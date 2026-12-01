@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: density
 module: density
-status: planned
+status: implemented
 row: RACKETT-AND-COSTALD
 functions: [rackett_volume, rackett_volume_ref, costald_volume]
 signatures: |
