@@ -1,7 +1,7 @@
 //! Saturated liquid molar volume: Rackett (Spencer-Danner), Rackett with a reference point, COSTALD.
 //!
-//! Status: planned. Row `RACKETT-AND-COSTALD` writes this module and its test file `tests/density.rs`, and sets
-//! `status: implemented` in `spec/density.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `RACKETT-AND-COSTALD` writes this module and its test file `tests/density.rs`, and sets
+//! `status: implemented` in `spec/density.yaml`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the citations and the
 //! routes):
@@ -44,3 +44,92 @@
 //! the fixtures were measured for this order with a float mirror (`tools/oracle/formulas.py`).
 //! Every constant of a method is written exactly as shown (the decimal literal; `2/7` is the `f64`
 //! quotient `2.0 / 7.0`).
+
+use crate::error::{Error, at_most, finite, invalid, positive, value_positive};
+use crate::float::Float;
+
+/// Saturated liquid molar volume by Rackett (Spencer-Danner).
+///
+/// `v = (R tc / pc) zra^(1 + w^(2/7))`, where `w = (tc - t) / tc`.
+/// Temperatures `tc` and `t` are in K, critical pressure `pc` in Pa, and the result
+/// in m^3/mol. The Rackett factor `zra` is dimensionless. All inputs must be finite
+/// and positive, with `t <= tc`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for the first invalid argument in signature order.
+/// [`Error::NoValue`] for a negative, nonfinite, or nonzero subnormal result in the output type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::density::rackett_volume;
+/// // Invented test inputs, not property data.
+/// let v = rackett_volume(640.0_f64, 3.2e6, 0.27, 320.0).unwrap();
+/// assert!(v > 0.00001 && v < 0.001);
+/// ```
+pub fn rackett_volume<T: Float>(tc: T, pc: T, zra: T, t: T) -> Result<T, Error> {
+    let tc = positive("tc", tc)?;
+    let pc = positive("pc", pc)?;
+    let zra = positive("zra", zra)?;
+    let t = at_most("t", positive("t", t)?, tc)?;
+    let w = (tc - t) / tc;
+    value_positive(
+        ((crate::GAS_CONSTANT * tc) / pc) * libm::pow(zra, 1.0 + libm::pow(w, 2.0 / 7.0)),
+    )
+}
+
+/// Saturated liquid molar volume from a Rackett reference point.
+///
+/// `v = v_ref zra^(w^(2/7) - wr^(2/7))`, with `w = (tc - t) / tc` and
+/// `wr = (tc - t_ref) / tc`. Temperatures are in K; `v_ref` and the result are
+/// in m^3/mol; `zra` is dimensionless. All inputs must be finite and positive.
+/// Both `t_ref` and `t` must be at most `tc`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for the first invalid argument in signature order, checking
+/// `t_ref <= tc` before `v_ref`. [`Error::NoValue`] for a negative, nonfinite,
+/// or nonzero subnormal result in the output type.
+pub fn rackett_volume_ref<T: Float>(tc: T, zra: T, t_ref: T, v_ref: T, t: T) -> Result<T, Error> {
+    let tc = positive("tc", tc)?;
+    let zra = positive("zra", zra)?;
+    let t_ref = at_most("t_ref", positive("t_ref", t_ref)?, tc)?;
+    let v_ref = positive("v_ref", v_ref)?;
+    let t = at_most("t", positive("t", t)?, tc)?;
+    let w = (tc - t) / tc;
+    let wr = (tc - t_ref) / tc;
+    value_positive(v_ref * libm::pow(zra, libm::pow(w, 2.0 / 7.0) - libm::pow(wr, 2.0 / 7.0)))
+}
+
+/// Saturated liquid molar volume by COSTALD: `v = (v_star v0) (1 - omega vd)`.
+///
+/// `v0` and `vd` are the reduced-volume functions defined in the module method.
+/// Critical temperature `tc` and temperature `t` are in K; characteristic volume
+/// `v_star` and the result are in m^3/mol. The acentric factor `omega` is dimensionless.
+/// All inputs must be finite; all except `omega` must be positive.
+/// The reduced temperature must satisfy `0.25 <= t / tc <= 0.95`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for the first invalid argument in signature order, including
+/// `t` outside the reduced-temperature range. [`Error::NoValue`] for a negative,
+/// nonfinite, or nonzero subnormal result in the output type.
+pub fn costald_volume<T: Float>(tc: T, v_star: T, omega: T, t: T) -> Result<T, Error> {
+    let tc = positive("tc", tc)?;
+    let v_star = positive("v_star", v_star)?;
+    let omega = finite("omega", omega)?;
+    let t = at_most("t", positive("t", t)?, tc)?;
+    let tr = t / tc;
+    if !(0.25..=0.95).contains(&tr) {
+        return Err(invalid("t", "t / tc must be in [0.25, 0.95]"));
+    }
+    let w = (tc - t) / tc;
+    let w13 = libm::cbrt(w);
+    let tr2 = tr * tr;
+    let v0 =
+        (((1.0 + -1.52816 * w13) + 1.43907 * (w13 * w13)) + -0.81446 * w) + 0.190_454 * (w13 * w);
+    let vd = (((-0.296_123 + 0.386_914 * tr) + -0.042_725_8 * tr2) + -0.048_064_5 * (tr2 * tr))
+        / (tr - 1.00001);
+    value_positive((v_star * v0) * (1.0 - omega * vd))
+}
