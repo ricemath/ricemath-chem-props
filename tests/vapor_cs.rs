@@ -37,11 +37,7 @@ fn acentric<T: Float>(c: &Case, _t: T, x: &[T]) -> Result<Vec<T>, Error> {
 }
 
 fn estimate<T: Float>(c: &Case, _t: T, x: &[T]) -> Result<Vec<T>, Error> {
-    Ok(vec![lee_kesler_acentric(
-        one(c, "tc"),
-        one(c, "pc"),
-        x[0],
-    )?])
+    Ok(vec![lee_kesler_acentric(one(c, "tc"), one(c, "pc"), x[0])?])
 }
 
 #[test]
@@ -129,23 +125,23 @@ fn f32_is_the_rounded_f64() {
         assert_eq!(a.unwrap().to_bits(), b.to_bits());
     };
     let (tc, pc, w) = (560.0_f32, 4.5e6_f32, 0.35_f32);
-    let (tc64, pc64, w64) = (f64::from(tc), f64::from(pc), f64::from(w));
+    let [crit_t, crit_p, omega] = [tc, pc, w].map(f64::from);
     for t in [250.0_f32, 370.25, 555.5] {
-        let t64 = f64::from(t);
+        let wide = f64::from(t);
         same(
             lee_kesler_pressure(tc, pc, w, t),
-            lee_kesler_pressure(tc64, pc64, w64, t64),
+            lee_kesler_pressure(crit_t, crit_p, omega, wide),
         );
         same(
             ambrose_walton_pressure(tc, pc, w, t),
-            ambrose_walton_pressure(tc64, pc64, w64, t64),
+            ambrose_walton_pressure(crit_t, crit_p, omega, wide),
         );
         same(
             lee_kesler_acentric(tc, pc, t),
-            lee_kesler_acentric(tc64, pc64, t64),
+            lee_kesler_acentric(crit_t, crit_p, wide),
         );
         // `t` serves as an invented vapor pressure here.
-        same(acentric_factor(pc, t), acentric_factor(pc64, t64));
+        same(acentric_factor(pc, t), acentric_factor(crit_p, wide));
     }
 }
 
@@ -158,10 +154,7 @@ fn input_checks() {
         _ => "ok",
     };
     let nan = f64::NAN;
-    for f in [
-        lee_kesler_pressure::<f64>,
-        ambrose_walton_pressure::<f64>,
-    ] {
+    for f in [lee_kesler_pressure::<f64>, ambrose_walton_pressure::<f64>] {
         assert_eq!(name(f(0.0, nan, nan, nan)), "tc");
         assert_eq!(name(f(TC, -1.0, nan, nan)), "pc");
         // `omega` is checked before `t`: the order of the signature.
