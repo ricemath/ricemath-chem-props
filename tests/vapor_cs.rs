@@ -77,11 +77,11 @@ const PC: f64 = 4.5e6;
 fn ambrose_walton_critical_point() {
     for omega in [-0.2, 0.0, 0.35, 1.5] {
         assert_eq!(ambrose_walton_pressure(TC, PC, omega, TC), Ok(PC));
-        assert_eq!(
-            ambrose_walton_pressure(560.0_f32, 4.5e6, 0.35, 560.0),
-            Ok(4.5e6)
-        );
     }
+    assert_eq!(
+        ambrose_walton_pressure(560.0_f32, 4.5e6, 0.35, 560.0),
+        Ok(4.5e6)
+    );
 }
 
 /// Route P: both pressures rise with `t`.
