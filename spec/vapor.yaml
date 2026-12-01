@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: vapor
+module: vapor
+status: implemented
+row: seed
+functions: [antoine_pressure, antoine_temperature, wagner_pressure, wagner36_pressure]
+signatures: |
+  pub fn antoine_pressure<T: Float>(a: T, b: T, c: T, t: T) -> Result<T, Error>
+  pub fn antoine_temperature<T: Float>(a: T, b: T, c: T, p: T) -> Result<T, Error>
+  pub fn wagner_pressure<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T) -> Result<T, Error>
+  pub fn wagner36_pressure<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T) -> Result<T, Error>
+summary: "vapor pressure by Antoine (base 10) and its inverse, and by the Wagner equation (2.5-5 and 3-6 forms), caller coefficients"
+fixture: values.tsv antoine_pressure
+formula: "log10 p = a - b/(t + c); t = b/(a - log10 p) - c; ln(p/pc) = (tc/t)(A tau + B tau^1.5 + C tau^2.5|3 + D tau^5|6), tau = (tc - t)/tc"
+range_note: "Antoine: t + c > 0; Wagner: 0 < t <= tc; overflow and underflow of the type give NoValue"
+citations:
+  - source: "Antoine, C. (1888), Tensions des vapeurs: nouvelle relation entre les tensions et les temperatures, C. R. Acad. Sci. 107; the equation as recalled by the seed author; paper not read"
+    locator: "missing"
+    read: none
+  - source: "Wagner, W. (1973), New vapour pressure measurements for argon and nitrogen and a new method for establishing rational vapour pressure equations, Cryogenics 13; the 2.5-5 and 3-6 forms as recalled; paper not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of tools/oracle/formulas.py, values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (InvalidInput with the argument name, or NoValue)"
+    test: tests/vapor.rs
+  - route: S
+    what: "inverse round trip for Antoine (t from p and p from t at 120 digits); Wagner: the sum of exp(e ln tau) terms at 120 digits with tau = 1 - t/tc; agree with route O within 1e-40 scale in the generator; the test replays the agreed values"
+    test: tests/vapor.rs
+  - route: P
+    what: "Antoine round trip and order in t; Wagner gives pc at tc and rises with t; the two Wagner forms agree near tc; f32 is the rounded f64"
+    test: tests/vapor.rs
+types: [f32, f64]

@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: vapor_cs
+module: vapor_cs
+status: planned
+row: VAPOR-CORRESPONDING-STATES
+functions: [lee_kesler_pressure, ambrose_walton_pressure, acentric_factor, lee_kesler_acentric]
+signatures: |
+  pub fn lee_kesler_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<T, Error>
+  pub fn ambrose_walton_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<T, Error>
+  pub fn acentric_factor<T: Float>(pc: T, psat: T) -> Result<T, Error>
+  pub fn lee_kesler_acentric<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error>
+summary: "corresponding-states vapor pressure (Lee-Kesler, Ambrose-Walton) and the acentric factor (definition and Lee-Kesler estimate)"
+fixture: values.tsv lee_kesler_pressure
+formula: "module doc of src/vapor_cs.rs"
+range_note: "0 < t <= tc; tb < tc; psat at t = 0.7 tc for the acentric factor"
+citations:
+  - source: "Lee, B. I. and Kesler, M. G. (1975), A generalized thermodynamic correlation based on three-parameter corresponding states, AIChE J. 21; the f0 and f1 forms as recalled; paper not read"
+    locator: "missing"
+    read: none
+  - source: "Ambrose, D. and Walton, J. (1989), Vapour pressures up to their critical temperatures of normal alkanes and 1-alkanols, Pure Appl. Chem. 61; the f0, f1, f2 forms as recalled; paper not read"
+    locator: "missing"
+    read: none
+  - source: "Pitzer, K. S. et al. (1955), The volumetric and thermodynamic properties of fluids II, J. Am. Chem. Soc. 77; the definition of the acentric factor as recalled; paper not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of tools/oracle/formulas.py, values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (InvalidInput with the argument name, or NoValue)"
+    test: tests/vapor_cs.rs
+  - route: S
+    what: "Lee-Kesler: the product form pc exp(f0) exp(omega f1) with tr^6 = exp(6 ln tr); Ambrose-Walton: exp(e ln tau) terms and the omega polynomial in Horner form; acentric_factor: natural logs; lee_kesler_acentric: the Lee-Kesler pressure at tb with the estimated omega gives 101325 Pa; agree with route O within 1e-40 scale in the generator; the test replays the agreed values"
+    test: tests/vapor_cs.rs
+  - route: P
+    what: "pressure rises with t; p = pc at t = tc; lee_kesler_pressure at tb with lee_kesler_acentric gives 101325 Pa; acentric_factor(pc, pc/10) = 0; f32 is the rounded f64"
+    test: tests/vapor_cs.rs
+types: [f32, f64]

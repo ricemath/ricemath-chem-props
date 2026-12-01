@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: transport
+module: transport
+status: planned
+row: TRANSPORT-ESTIMATES
+functions: [letsou_stiel_viscosity, chapman_enskog_viscosity, sato_riedel_conductivity, eucken_conductivity, eucken_modified_conductivity]
+signatures: |
+  pub fn letsou_stiel_viscosity<T: Float>(tc: T, pc: T, omega: T, mw: T, t: T) -> Result<T, Error>
+  pub fn chapman_enskog_viscosity<T: Float>(mw: T, sigma: T, eps_k: T, t: T) -> Result<T, Error>
+  pub fn sato_riedel_conductivity<T: Float>(tc: T, tb: T, mw: T, t: T) -> Result<T, Error>
+  pub fn eucken_conductivity<T: Float>(mw: T, cv: T, eta: T) -> Result<T, Error>
+  pub fn eucken_modified_conductivity<T: Float>(mw: T, cv: T, eta: T) -> Result<T, Error>
+summary: "liquid viscosity (Letsou-Stiel), gas viscosity (Chapman-Enskog with the Neufeld collision integral), liquid conductivity (Sato-Riedel), gas conductivity (Eucken, modified Eucken)"
+fixture: values.tsv letsou_stiel_viscosity
+formula: "module doc of src/transport.rs"
+range_note: "all arguments > 0 (omega finite); Sato-Riedel: tb < tc, t <= tc; Letsou-Stiel: NoValue when e0 + omega e1 < 0"
+citations:
+  - source: "Letsou, A. and Stiel, L. I. (1973), Viscosity of saturated nonpolar liquids at elevated pressures, AIChE J. 19; as recalled; paper not read"
+    locator: "missing"
+    read: none
+  - source: "Neufeld, P. D., Janzen, A. R. and Aziz, R. A. (1972), Empirical equations to calculate 16 of the transport collision integrals for the Lennard-Jones (12-6) potential, J. Chem. Phys. 57; as recalled; paper not read"
+    locator: "missing"
+    read: none
+  - source: "Sato and Riedel liquid conductivity, and the Eucken relations, as recalled from the textbook literature (Reid, Prausnitz and Poling); book not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of tools/oracle/formulas.py, values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (InvalidInput with the argument name, or NoValue)"
+    test: tests/transport.rs
+  - route: S
+    what: "rearranged forms at 120 digits (the Letsou-Stiel polynomial in tr, square roots split, the Eucken ratio form); agree with route O within 1e-40 scale in the generator; the test replays the agreed values"
+    test: tests/transport.rs
+  - route: P
+    what: "Chapman-Enskog viscosity scales with sqrt(mw) at fixed sigma and eps_k; Eucken k scales with eta; Sato-Riedel gives 1.11/sqrt(mw) at t = tb; f32 is the rounded f64"
+    test: tests/transport.rs
+types: [f32, f64]

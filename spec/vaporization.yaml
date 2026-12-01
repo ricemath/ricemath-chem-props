@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: vaporization
+module: vaporization
+status: planned
+row: ENTHALPY-OF-VAPORIZATION
+functions: [watson_enthalpy, pitzer_enthalpy, riedel_enthalpy, chen_enthalpy]
+signatures: |
+  pub fn watson_enthalpy<T: Float>(tc: T, t_ref: T, h_ref: T, n: T, t: T) -> Result<T, Error>
+  pub fn pitzer_enthalpy<T: Float>(tc: T, omega: T, t: T) -> Result<T, Error>
+  pub fn riedel_enthalpy<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error>
+  pub fn chen_enthalpy<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error>
+summary: "enthalpy of vaporization by Watson scaling, Pitzer corresponding states, and Riedel and Chen at the normal boiling point"
+fixture: values.tsv watson_enthalpy
+formula: "module doc of src/vaporization.rs"
+range_note: "t <= tc; t_ref < tc; tb < tc; a result < 0 gives NoValue"
+citations:
+  - source: "Watson, K. M. (1943), Thermodynamics of the liquid state, Ind. Eng. Chem. 35; Pitzer et al. (1955); Riedel, L. (1954); Chen, N. H. (1965), J. Chem. Eng. Data 10; the forms as recalled; papers not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of tools/oracle/formulas.py, values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (InvalidInput with the argument name, or NoValue)"
+    test: tests/vaporization.rs
+  - route: S
+    what: "exp-log forms at 120 digits; Riedel and Chen with tc tbr = tb; agree with route O within 1e-40 scale in the generator; the test replays the agreed values"
+    test: tests/vaporization.rs
+  - route: P
+    what: "Watson gives h_ref at t_ref and 0 at tc; Pitzer gives 0 at tc and falls with t; f32 is the rounded f64"
+    test: tests/vaporization.rs
+types: [f32, f64]

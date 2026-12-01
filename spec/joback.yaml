@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: joback
+module: joback
+status: planned
+row: JOBACK-ESTIMATION
+functions: [joback_tb, joback_tm, joback_tc, joback_pc, joback_vc, joback_hf, joback_gf, joback_hvap, joback_hfus, joback_cp, joback_viscosity]
+signatures: |
+  pub fn joback_tb<T: Float>(sum: T) -> Result<T, Error>
+  pub fn joback_tm<T: Float>(sum: T) -> Result<T, Error>
+  pub fn joback_tc<T: Float>(tb: T, sum: T) -> Result<T, Error>
+  pub fn joback_pc<T: Float>(atoms: T, sum: T) -> Result<T, Error>
+  pub fn joback_vc<T: Float>(sum: T) -> Result<T, Error>
+  pub fn joback_hf<T: Float>(sum: T) -> Result<T, Error>
+  pub fn joback_gf<T: Float>(sum: T) -> Result<T, Error>
+  pub fn joback_hvap<T: Float>(sum: T) -> Result<T, Error>
+  pub fn joback_hfus<T: Float>(sum: T) -> Result<T, Error>
+  pub fn joback_cp<T: Float>(sums: &[T; 4], t: T) -> Result<T, Error>
+  pub fn joback_viscosity<T: Float>(mw: T, sums: &[T; 2], t: T) -> Result<T, Error>
+summary: "the Joback group-contribution estimates (tb, tm, tc, pc, vc, hf, gf, hvap, hfus, ideal-gas cp, liquid viscosity) from caller sums"
+fixture: values.tsv joback_tb
+formula: "module doc of src/joback.rs"
+range_note: "sums finite; tb, atoms, mw, t > 0; SI results"
+citations:
+  - source: "Joback, K. G. and Reid, R. C. (1987), Estimation of pure-component properties from group-contributions, Chem. Eng. Commun. 57; the equation constants as recalled; paper not read; no group table in the crate"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of tools/oracle/formulas.py, values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (InvalidInput with the argument name, or NoValue)"
+    test: tests/joback.rs
+  - route: S
+    what: "fsum and power forms at 120 digits; agree with route O within 1e-40 scale in the generator; the test replays the agreed values"
+    test: tests/joback.rs
+  - route: P
+    what: "joback_tc of a sum s equals tb / (0.584 + 0.965 s - s^2) by a second test path; cp is linear in the sums; f32 is the rounded f64"
+    test: tests/joback.rs
+types: [f32, f64]

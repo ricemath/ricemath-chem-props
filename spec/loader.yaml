@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: loader
+module: loader
+status: planned
+row: USER-COEFFICIENT-LOADER
+functions: [parse_record, record_eval]
+signatures: |
+  pub fn parse_record<'a>(line: &'a str) -> Result<Option<Record<'a>>, Error>
+  pub fn record_eval<T: Float>(record: &Record<'_>, t: T) -> Result<T, Error>
+summary: "the parser of a caller coefficient record line and its evaluation by the form of the record"
+fixture: values.tsv parse_record
+formula: "module doc of src/loader.rs"
+range_note: "eight ;-separated fields; forms antoine, wagner25, wagner36, dippr100 to dippr107 (no 103), nasa7, shomate; tmin <= t <= tmax"
+citations:
+  - source: "The record format is a design of this crate (no source)."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of tools/oracle/formulas.py, values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (InvalidInput with the argument name, or NoValue)"
+    test: tests/loader.rs
+  - route: S
+    what: "record_eval: route S of the function of the form; parse_record: exact (the numbers read back); agree with route O within 1e-40 scale in the generator; the test replays the agreed values"
+    test: tests/loader.rs
+  - route: P
+    what: "a record evaluates as the direct call of its function with the same coefficients (same bits); comment and blank lines give Ok(None); f32 is the rounded f64"
+    test: tests/loader.rs
+types: [f32, f64]
