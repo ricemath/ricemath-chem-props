@@ -1,0 +1,29 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: lydersen
+module: lydersen
+status: planned
+row: LYDERSEN-AND-CONSTANTINOU-GANI
+functions: [lydersen_tc, lydersen_pc, lydersen_vc]
+signatures: |
+  pub fn lydersen_tc<T: Float>(tb: T, sum: T) -> Result<T, Error>
+  pub fn lydersen_pc<T: Float>(mw: T, sum: T) -> Result<T, Error>
+  pub fn lydersen_vc<T: Float>(sum: T) -> Result<T, Error>
+summary: "the Lydersen critical-property estimates (tc, pc, vc) from caller sums"
+fixture: values.tsv lydersen_tc
+formula: "module doc of src/lydersen.rs"
+range_note: "tb, mw > 0; sum finite"
+citations:
+  - source: "Lydersen, A. L. (1955), Estimation of critical properties of organic compounds, Univ. Wisconsin Coll. Eng., Eng. Exp. Stn. Rep. 3; the equation constants as recalled; report not read; no group table in the crate"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of tools/oracle/formulas.py, values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (InvalidInput with the argument name, or NoValue)"
+    test: tests/lydersen.rs
+  - route: S
+    what: "rearranged and power forms at 120 digits; agree with route O within 1e-40 scale in the generator; the test replays the agreed values"
+    test: tests/lydersen.rs
+  - route: P
+    what: "tc scales with tb; pc scales with mw; f32 is the rounded f64"
+    test: tests/lydersen.rs
+types: [f32, f64]

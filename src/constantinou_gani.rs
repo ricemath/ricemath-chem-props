@@ -1,0 +1,44 @@
+//! The Constantinou-Gani critical-property estimates from caller sums of contributions.
+//!
+//! Status: planned. Row `LYDERSEN-AND-CONSTANTINOU-GANI` writes this module and its test file `tests/constantinou_gani.rs`, and sets
+//! `status: implemented` in `spec/constantinou_gani.yaml`. Nothing else is in this file yet.
+//!
+//! Items to write (keep each signature exactly; the spec file holds the citations and the
+//! routes):
+//!
+//! ```text
+//! pub fn cg_tc<T: Float>(sum: T) -> Result<T, Error>
+//! pub fn cg_pc<T: Float>(sum: T) -> Result<T, Error>
+//! pub fn cg_vc<T: Float>(sum: T) -> Result<T, Error>
+//! pub fn cg_tb<T: Float>(sum: T) -> Result<T, Error>
+//! pub fn cg_tm<T: Float>(sum: T) -> Result<T, Error>
+//! pub fn cg_omega<T: Float>(sum: T) -> Result<T, Error>
+//! ```
+//!
+//! `sum` is the first-order sum plus the weighted second-order sum of the method, made by the
+//! caller (`crate::groups::group_sum`). The crate holds no Constantinou-Gani table. Results in K,
+//! Pa, m^3/mol; `cg_omega` (Constantinou, Gani and O'Connell) has no unit.
+//!
+//! Input rules: `cg_tc`, `cg_tb`, `cg_tm`, `cg_omega`: `sum` `positive`; `cg_pc`, `cg_vc`: `sum`
+//! `finite`.
+//!
+//! Method:
+//!
+//! ```text
+//! cg_tc = 181.128 ln(sum)        cg_tb = 204.359 ln(sum)        cg_tm = 102.425 ln(sum)
+//! cg_pc = (1 / (d d) + 1.3705) * 1e5,  d = sum + 0.10022
+//! cg_vc = (sum - 0.00435) * 1e-3
+//! cg_omega = 0.4085 * pow(ln(sum + 1.1507), 1.0 / 0.5050)
+//! ```
+//!
+//! Results through `value_positive`.
+//!
+//! Fixture layout: `x = [sum]`.
+//!
+//! Follow `src/vapor.rs` for the checks (the helpers of `crate::error`: `finite`, `positive`,
+//! `finite_array`, `at_most`, `invalid`, `value`, `value_positive`), the loops without indexing,
+//! the operation order and the docs. Every computation is in `f64` with `libm`; each sum adds its
+//! terms from left to right and each term is computed in the order shown: the tolerance factors of
+//! the fixtures were measured for this order with a float mirror (`tools/oracle/formulas.py`).
+//! Every constant of a method is written exactly as shown (the decimal literal; `2/7` is the `f64`
+//! quotient `2.0 / 7.0`).

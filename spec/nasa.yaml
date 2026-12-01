@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: nasa
+module: nasa
+status: planned
+row: NASA-AND-SHOMATE-POLYNOMIALS
+functions: [nasa7_cp_r, nasa7_h_rt, nasa7_s_r, nasa9_cp_r, nasa9_h_rt, nasa9_s_r, shomate_cp, shomate_enthalpy, shomate_entropy]
+signatures: |
+  pub fn nasa7_cp_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error>
+  pub fn nasa7_h_rt<T: Float>(a: &[T; 7], t: T) -> Result<T, Error>
+  pub fn nasa7_s_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error>
+  pub fn nasa9_cp_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error>
+  pub fn nasa9_h_rt<T: Float>(a: &[T; 9], t: T) -> Result<T, Error>
+  pub fn nasa9_s_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error>
+  pub fn shomate_cp<T: Float>(c: &[T; 8], t: T) -> Result<T, Error>
+  pub fn shomate_enthalpy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error>
+  pub fn shomate_entropy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error>
+summary: "ideal-gas cp, h and s by the NASA 7-term and 9-term polynomials and the Shomate form, caller coefficients"
+fixture: values.tsv nasa7_cp_r
+formula: "module doc of src/nasa.rs"
+range_note: "t > 0; the caller picks the temperature range of the coefficients"
+citations:
+  - source: "McBride, B. J., Zehe, M. J. and Gordon, S. (2002), NASA Glenn coefficients for calculating thermodynamic properties of individual species, NASA/TP-2002-211556; the 7-term and 9-term forms as recalled; report not read"
+    locator: "missing"
+    read: none
+  - source: "Shomate, C. H. (1954), A method for evaluating and correlating thermodynamic data, J. Phys. Chem. 58; the form as recalled; paper not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of tools/oracle/formulas.py, values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (InvalidInput with the argument name, or NoValue)"
+    test: tests/nasa.rs
+  - route: S
+    what: "cp: the derivative (mpmath.diff) of t h/(R t) (NASA) or 1000 dH/dt (Shomate); h and s: the value at 700 K plus mpmath.quad of cp and cp/t; agree with route O within 1e-40 scale in the generator; the test replays the agreed values"
+    test: tests/nasa.rs
+  - route: P
+    what: "d(t h_rt)/dt = cp_r by central differences; ds/dt = cp/t; constant cp gives h = cp t + a5 (NASA 7); f32 is the rounded f64"
+    test: tests/nasa.rs
+types: [f32, f64]

@@ -1,0 +1,27 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: groups
+module: groups
+status: implemented
+row: seed
+functions: [group_sum]
+signatures: |
+  pub fn group_sum<T: Float>(counts: &[T], values: &[T]) -> Result<T, Error>
+summary: "the sum of group contributions sum_k n_k v_k in index order"
+fixture: values.tsv group_sum
+formula: "sum_k counts_k values_k"
+range_note: "counts >= 0; values of the length of counts; empty slices give 0"
+citations:
+  - source: "The group-contribution principle (Joback and Reid 1987; Lydersen 1955; Constantinou and Gani 1994): the property is a function of a sum of group contributions; recalled by the seed author; papers not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of tools/oracle/formulas.py, values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (InvalidInput with the argument name, or NoValue)"
+    test: tests/groups.rs
+  - route: S
+    what: "mpmath.fsum of the products at 120 digits; agree with route O within 1e-40 scale in the generator; the test replays the agreed values"
+    test: tests/groups.rs
+  - route: P
+    what: "a permutation of the groups gives the same sum; doubling the counts doubles the sum; empty slices give 0"
+    test: tests/groups.rs
+types: [f32, f64]

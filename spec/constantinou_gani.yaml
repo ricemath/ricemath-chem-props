@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: constantinou_gani
+module: constantinou_gani
+status: planned
+row: LYDERSEN-AND-CONSTANTINOU-GANI
+functions: [cg_tc, cg_pc, cg_vc, cg_tb, cg_tm, cg_omega]
+signatures: |
+  pub fn cg_tc<T: Float>(sum: T) -> Result<T, Error>
+  pub fn cg_pc<T: Float>(sum: T) -> Result<T, Error>
+  pub fn cg_vc<T: Float>(sum: T) -> Result<T, Error>
+  pub fn cg_tb<T: Float>(sum: T) -> Result<T, Error>
+  pub fn cg_tm<T: Float>(sum: T) -> Result<T, Error>
+  pub fn cg_omega<T: Float>(sum: T) -> Result<T, Error>
+summary: "the Constantinou-Gani estimates (tc, pc, vc, tb, tm) and the Constantinou-Gani-O'Connell acentric factor from caller sums"
+fixture: values.tsv cg_tc
+formula: "module doc of src/constantinou_gani.rs"
+range_note: "sum > 0 (tc, tb, tm, omega); sum finite (pc, vc)"
+citations:
+  - source: "Constantinou, L. and Gani, R. (1994), New group contribution method for estimating properties of pure compounds, AIChE J. 40; Constantinou, L., Gani, R. and O'Connell, J. P. (1995), Fluid Phase Equilib. 103 (acentric factor); the constants as recalled; papers not read; no group table in the crate"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of tools/oracle/formulas.py, values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (InvalidInput with the argument name, or NoValue)"
+    test: tests/constantinou_gani.rs
+  - route: S
+    what: "ln by 2 atanh((s - 1)/(s + 1)); fsum and power forms at 120 digits; agree with route O within 1e-40 scale in the generator; the test replays the agreed values"
+    test: tests/constantinou_gani.rs
+  - route: P
+    what: "cg_tc gives 0 at sum = 1 and NoValue below 1; cg_tc, cg_tb, cg_tm are proportional; f32 is the rounded f64"
+    test: tests/constantinou_gani.rs
+types: [f32, f64]

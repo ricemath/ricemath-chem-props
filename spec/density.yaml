@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: density
+module: density
+status: planned
+row: RACKETT-AND-COSTALD
+functions: [rackett_volume, rackett_volume_ref, costald_volume]
+signatures: |
+  pub fn rackett_volume<T: Float>(tc: T, pc: T, zra: T, t: T) -> Result<T, Error>
+  pub fn rackett_volume_ref<T: Float>(tc: T, zra: T, t_ref: T, v_ref: T, t: T) -> Result<T, Error>
+  pub fn costald_volume<T: Float>(tc: T, v_star: T, omega: T, t: T) -> Result<T, Error>
+summary: "saturated liquid molar volume by Rackett (Spencer-Danner), Rackett with a reference point, and COSTALD"
+fixture: values.tsv rackett_volume
+formula: "module doc of src/density.rs"
+range_note: "0 < t <= tc; t_ref <= tc; COSTALD: 0.25 <= t/tc <= 0.95"
+citations:
+  - source: "Rackett, H. G. (1970), Equation of state for saturated liquids, J. Chem. Eng. Data 15; Spencer, C. F. and Danner, R. P. (1972), J. Chem. Eng. Data 17; the forms as recalled; papers not read"
+    locator: "missing"
+    read: none
+  - source: "Hankinson, R. W. and Thomson, G. H. (1979), A new correlation for saturated densities of liquids and their mixtures, AIChE J. 25; the constants as recalled; paper not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of tools/oracle/formulas.py, values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (InvalidInput with the argument name, or NoValue)"
+    test: tests/density.rs
+  - route: S
+    what: "exp-log forms (z^x = exp(x ln z), w^(k/3) = exp(k/3 ln w)) at 120 digits; agree with route O within 1e-40 scale in the generator; the test replays the agreed values"
+    test: tests/density.rs
+  - route: P
+    what: "rackett_volume_ref with v_ref = rackett_volume(t_ref) equals rackett_volume; the volume rises with t; f32 is the rounded f64"
+    test: tests/density.rs
+types: [f32, f64]

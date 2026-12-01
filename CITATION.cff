@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-chem-props"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Pure-component property correlations (Antoine, Wagner, Lee-Kesler, Ambrose-Walton, DIPPR forms, NASA and Shomate polynomials, Rackett, COSTALD, transport and enthalpy-of-vaporization estimates) and the Joback, Lydersen and Constantinou-Gani group-contribution methods, for f32 and f64, with caller coefficients and no embedded data."

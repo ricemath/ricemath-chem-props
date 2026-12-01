@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: dippr
+module: dippr
+status: planned
+row: DIPPR-EQUATION-FORMS
+functions: [dippr_100, dippr_101, dippr_102, dippr_104, dippr_105, dippr_106, dippr_107]
+signatures: |
+  pub fn dippr_100<T: Float>(c: &[T; 5], t: T) -> Result<T, Error>
+  pub fn dippr_101<T: Float>(c: &[T; 5], t: T) -> Result<T, Error>
+  pub fn dippr_102<T: Float>(c: &[T; 4], t: T) -> Result<T, Error>
+  pub fn dippr_104<T: Float>(c: &[T; 5], t: T) -> Result<T, Error>
+  pub fn dippr_105<T: Float>(c: &[T; 4], t: T) -> Result<T, Error>
+  pub fn dippr_106<T: Float>(c: &[T; 5], tc: T, t: T) -> Result<T, Error>
+  pub fn dippr_107<T: Float>(c: &[T; 5], t: T) -> Result<T, Error>
+summary: "the DIPPR equation forms 100, 101, 102, 104, 105, 106 and 107 with caller coefficients"
+fixture: values.tsv dippr_100
+formula: "module doc of src/dippr.rs"
+range_note: "t > 0; 105: B > 0, C > 0, t <= C; 106: t <= tc; 107: C > 0, E > 0"
+citations:
+  - source: "DIPPR project 801 equation forms (AIChE), as recalled by the seed author; no DIPPR document or data read; no DIPPR coefficient in the crate"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of tools/oracle/formulas.py, values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (InvalidInput with the argument name, or NoValue)"
+    test: tests/dippr.rs
+  - route: S
+    what: "power sums (100, 104); product and exp-log forms (101, 102, 105, 106); csch and sech (107), at 120 digits; agree with route O within 1e-40 scale in the generator; the test replays the agreed values"
+    test: tests/dippr.rs
+  - route: P
+    what: "100 with only A is constant; 106 gives 0 at tc; 105 gives A/B at t = C; 107 with B = D = 0 is A; f32 is the rounded f64"
+    test: tests/dippr.rs
+types: [f32, f64]
