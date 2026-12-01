@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: dippr
 module: dippr
-status: planned
+status: implemented
 row: DIPPR-EQUATION-FORMS
 functions: [dippr_100, dippr_101, dippr_102, dippr_104, dippr_105, dippr_106, dippr_107]
 signatures: |
