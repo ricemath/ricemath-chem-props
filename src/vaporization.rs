@@ -1,10 +1,8 @@
 //! Enthalpy of vaporization: Watson scaling, Pitzer corresponding states, Riedel and Chen at the normal boiling point.
 //!
-//! Status: planned. Row `ENTHALPY-OF-VAPORIZATION` writes this module and its test file `tests/vaporization.rs`, and sets
-//! `status: implemented` in `spec/vaporization.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Spec: `spec/vaporization.yaml`.
 //!
-//! Items to write (keep each signature exactly; the spec file holds the citations and the
-//! routes):
+//! Items (the spec file holds the citations and the routes):
 //!
 //! ```text
 //! pub fn watson_enthalpy<T: Float>(tc: T, t_ref: T, h_ref: T, n: T, t: T) -> Result<T, Error>
@@ -41,3 +39,126 @@
 //! the fixtures were measured for this order with a float mirror (`tools/oracle/formulas.py`).
 //! Every constant of a method is written exactly as shown (the decimal literal; `2/7` is the `f64`
 //! quotient `2.0 / 7.0`).
+
+use crate::GAS_CONSTANT;
+use crate::error::{Error, at_most, finite, invalid, positive, value_positive};
+use crate::float::Float;
+
+/// The enthalpy of vaporization by Watson scaling:
+/// `h = h_ref * ((tc - t) / (tc - t_ref))^n`.
+///
+/// `tc` and `t`, `t_ref` are in K; the result is in the unit of `h_ref`. The result is
+/// `h_ref` at `t = t_ref` and 0 at `t = tc`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `tc`, `t_ref` (not positive, then not less than
+/// `tc`), `h_ref`, `n`, `t` (not positive, then greater than `tc`). [`Error::NoValue`] when
+/// the result is less than 0 or not a value of the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::vaporization::watson_enthalpy;
+/// // invented test numbers, not property data
+/// let h = watson_enthalpy(560.0_f64, 300.0, 3.0e4, 0.38, 300.0).unwrap();
+/// assert_eq!(h, 3.0e4);
+/// ```
+pub fn watson_enthalpy<T: Float>(tc: T, t_ref: T, h_ref: T, n: T, t: T) -> Result<T, Error> {
+    let tc = positive("tc", tc)?;
+    let t_ref = positive("t_ref", t_ref)?;
+    if t_ref >= tc {
+        return Err(invalid("t_ref", "t_ref must be less than tc"));
+    }
+    let h_ref = positive("h_ref", h_ref)?;
+    let n = positive("n", n)?;
+    let t = at_most("t", positive("t", t)?, tc)?;
+    value_positive(h_ref * libm::pow((tc - t) / (tc - t_ref), n))
+}
+
+/// The enthalpy of vaporization by Pitzer corresponding states:
+/// `h = R tc (7.08 w^0.354 + 10.95 omega w^0.456)`, `w = (tc - t) / tc`.
+///
+/// Units: K and J/mol. The result is 0 at `t = tc`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `tc`, `omega` (not finite), `t` (not positive,
+/// then greater than `tc`). [`Error::NoValue`] when the result is less than 0.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::vaporization::pitzer_enthalpy;
+/// // invented test numbers, not property data
+/// assert_eq!(pitzer_enthalpy(560.0_f64, 0.3, 560.0).unwrap(), 0.0);
+/// ```
+pub fn pitzer_enthalpy<T: Float>(tc: T, omega: T, t: T) -> Result<T, Error> {
+    let tc = positive("tc", tc)?;
+    let omega = finite("omega", omega)?;
+    let t = at_most("t", positive("t", t)?, tc)?;
+    let w = (tc - t) / tc;
+    let s = 7.08 * libm::pow(w, 0.354) + (10.95 * omega) * libm::pow(w, 0.456);
+    value_positive((GAS_CONSTANT * tc) * s)
+}
+
+/// The enthalpy of vaporization at the normal boiling point by Riedel:
+/// `h = 1.093 R tc tbr (ln(pc / 1e5) - 1.013) / (0.930 - tbr)`, `tbr = tb / tc`.
+///
+/// Units: K, Pa, J/mol.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `tc`, `pc`, `tb` (not positive, then not less
+/// than `tc`). [`Error::NoValue`] when the result is less than 0 or not a value.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::vaporization::riedel_enthalpy;
+/// // invented test numbers, not property data
+/// let h = riedel_enthalpy(560.0_f64, 4.5e6, 336.0).unwrap();
+/// assert!(h > 1e4 && h < 1e5);
+/// ```
+pub fn riedel_enthalpy<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error> {
+    let (tc, pc, tb) = boiling_inputs(tc, pc, tb)?;
+    let tbr = tb / tc;
+    let k = ((1.093 * GAS_CONSTANT) * tc) * tbr;
+    value_positive(k * ((libm::log(pc / 1e5) - 1.013) / (0.930 - tbr)))
+}
+
+/// The enthalpy of vaporization at the normal boiling point by Chen:
+/// `h = R tc tbr (3.978 tbr - 3.958 + 1.555 ln(pc / 1e5)) / (1.07 - tbr)`, `tbr = tb / tc`.
+///
+/// Units, errors and checks as [`riedel_enthalpy`].
+///
+/// # Errors
+///
+/// As [`riedel_enthalpy`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::vaporization::chen_enthalpy;
+/// // invented test numbers, not property data
+/// let h = chen_enthalpy(560.0_f64, 4.5e6, 336.0).unwrap();
+/// assert!(h > 1e4 && h < 1e5);
+/// ```
+pub fn chen_enthalpy<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error> {
+    let (tc, pc, tb) = boiling_inputs(tc, pc, tb)?;
+    let tbr = tb / tc;
+    let k = (GAS_CONSTANT * tc) * tbr;
+    let num = (3.978 * tbr - 3.958) + 1.555 * libm::log(pc / 1e5);
+    value_positive(k * (num / (1.07 - tbr)))
+}
+
+/// The checked `tc`, `pc`, `tb` of the two boiling-point methods.
+fn boiling_inputs<T: Float>(tc: T, pc: T, tb: T) -> Result<(f64, f64, f64), Error> {
+    let tc = positive("tc", tc)?;
+    let pc = positive("pc", pc)?;
+    let tb = positive("tb", tb)?;
+    if tb >= tc {
+        return Err(invalid("tb", "tb must be less than tc"));
+    }
+    Ok((tc, pc, tb))
+}
