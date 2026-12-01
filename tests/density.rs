@@ -124,22 +124,35 @@ fn costald_range_endpoints() {
 fn f32_is_the_rounded_f64() {
     let [tc, pc, zra, t_ref, v_ref, v_star, omega] =
         [640.0_f32, 3.2e6, 0.27, 320.0, 0.00008, 0.00021, 0.18];
-    let [tc64, pc64, zra64, tr64, vr64, vs64, omega64] =
-        [tc, pc, zra, t_ref, v_ref, v_star, omega].map(f64::from);
+    let [
+        critical,
+        pressure,
+        factor,
+        reference_temperature,
+        reference_volume,
+        characteristic,
+        acentric,
+    ] = [tc, pc, zra, t_ref, v_ref, v_star, omega].map(f64::from);
     for t in [160.0_f32, 320.0, 608.0] {
-        let t64 = f64::from(t);
+        let temperature = f64::from(t);
         let pairs = [
             (
                 rackett_volume(tc, pc, zra, t),
-                rackett_volume(tc64, pc64, zra64, t64),
+                rackett_volume(critical, pressure, factor, temperature),
             ),
             (
                 rackett_volume_ref(tc, zra, t_ref, v_ref, t),
-                rackett_volume_ref(tc64, zra64, tr64, vr64, t64),
+                rackett_volume_ref(
+                    critical,
+                    factor,
+                    reference_temperature,
+                    reference_volume,
+                    temperature,
+                ),
             ),
             (
                 costald_volume(tc, v_star, omega, t),
-                costald_volume(tc64, vs64, omega64, t64),
+                costald_volume(critical, characteristic, acentric, temperature),
             ),
         ];
         for (a, b) in pairs {
