@@ -68,12 +68,12 @@ fn replay_eucken() {
 /// Given invented inputs, quadrupling molar mass doubles Chapman-Enskog viscosity.
 #[test]
 fn chapman_mass_scaling() {
-    for t in [20.0, 310.0, 9000.0] {
-        let a = chapman_enskog_viscosity(31.0_f64, 4.2, 83.0, t).unwrap();
-        let b = chapman_enskog_viscosity(124.0_f64, 4.2, 83.0, t).unwrap();
+    for t in [20.0_f32, 310.0, 9000.0] {
+        let a = chapman_enskog_viscosity(31.0_f64, 4.2, 83.0, f64::from(t)).unwrap();
+        let b = chapman_enskog_viscosity(124.0_f64, 4.2, 83.0, f64::from(t)).unwrap();
         assert!((b - 2.0 * a).abs() <= 2.0 * f64::EPSILON * b);
-        let a = chapman_enskog_viscosity(31.0_f32, 4.2, 83.0, t as f32).unwrap();
-        let b = chapman_enskog_viscosity(124.0_f32, 4.2, 83.0, t as f32).unwrap();
+        let a = chapman_enskog_viscosity(31.0_f32, 4.2, 83.0, t).unwrap();
+        let b = chapman_enskog_viscosity(124.0_f32, 4.2, 83.0, t).unwrap();
         assert!((b - 2.0 * a).abs() <= 2.0 * f32::EPSILON * b);
     }
 }
@@ -81,15 +81,15 @@ fn chapman_mass_scaling() {
 /// Given invented inputs, doubling viscosity doubles either Eucken result exactly.
 #[test]
 fn eucken_viscosity_scaling() {
-    for eta in [1e-6, 3e-5, 2e-4] {
+    for eta in [1e-6_f32, 3e-5, 2e-4] {
         for f in [eucken_conductivity::<f64>, eucken_modified_conductivity] {
-            let a = f(31.0, 24.0, eta).unwrap();
-            let b = f(31.0, 24.0, 2.0 * eta).unwrap();
+            let a = f(31.0, 24.0, f64::from(eta)).unwrap();
+            let b = f(31.0, 24.0, 2.0 * f64::from(eta)).unwrap();
             assert_eq!(b.to_bits(), (2.0 * a).to_bits());
         }
         for f in [eucken_conductivity::<f32>, eucken_modified_conductivity] {
-            let a = f(31.0, 24.0, eta as f32).unwrap();
-            let b = f(31.0, 24.0, 2.0 * eta as f32).unwrap();
+            let a = f(31.0, 24.0, eta).unwrap();
+            let b = f(31.0, 24.0, 2.0 * eta).unwrap();
             assert_eq!(b.to_bits(), (2.0 * a).to_bits());
         }
     }
@@ -98,11 +98,11 @@ fn eucken_viscosity_scaling() {
 /// At the boiling point, Sato-Riedel reduces to 1.11 / sqrt(mw).
 #[test]
 fn sato_boiling_point() {
-    for tb in [1.0, 390.0, 599.999] {
-        let a = sato_riedel_conductivity(600.0_f64, tb, 81.0, tb).unwrap();
+    for tb in [1.0_f32, 390.0, 599.999] {
+        let a = sato_riedel_conductivity(600.0_f64, f64::from(tb), 81.0, f64::from(tb)).unwrap();
         let expected = 1.11 / libm::sqrt(81.0);
         assert!((a - expected).abs() <= 4.0 * f64::EPSILON * expected);
-        let a = sato_riedel_conductivity(600.0_f32, tb as f32, 81.0, tb as f32).unwrap();
+        let a = sato_riedel_conductivity(600.0_f32, tb, 81.0, tb).unwrap();
         assert!((f64::from(a) - expected).abs() <= 4.0 * f64::from(f32::EPSILON) * expected);
     }
 }
