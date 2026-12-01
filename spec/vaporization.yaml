@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: vaporization
 module: vaporization
-status: planned
+status: implemented
 row: ENTHALPY-OF-VAPORIZATION
 functions: [watson_enthalpy, pitzer_enthalpy, riedel_enthalpy, chen_enthalpy]
 signatures: |
