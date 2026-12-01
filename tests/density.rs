@@ -11,35 +11,67 @@ fn one<T: Float>(c: &Case, name: &str) -> T {
 }
 
 fn rackett<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
-    Ok(vec![rackett_volume(one(c, "tc"), one(c, "pc"), one(c, "zra"), t)?])
+    Ok(vec![rackett_volume(
+        one(c, "tc"),
+        one(c, "pc"),
+        one(c, "zra"),
+        t,
+    )?])
 }
 
 fn reference<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
     Ok(vec![rackett_volume_ref(
-        one(c, "tc"), one(c, "zra"), one(c, "t_ref"), one(c, "v_ref"), t,
+        one(c, "tc"),
+        one(c, "zra"),
+        one(c, "t_ref"),
+        one(c, "v_ref"),
+        t,
     )?])
 }
 
 fn costald<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
-    Ok(vec![costald_volume(one(c, "tc"), one(c, "v_star"), one(c, "omega"), t)?])
+    Ok(vec![costald_volume(
+        one(c, "tc"),
+        one(c, "v_star"),
+        one(c, "omega"),
+        t,
+    )?])
 }
 
 #[test]
 fn replay_rackett() {
-    assert_eq!(common::replay::<f64, _>("rackett_volume", rackett).counts(), (25, 17));
-    assert_eq!(common::replay::<f32, _>("rackett_volume", rackett).counts(), (25, 17));
+    assert_eq!(
+        common::replay::<f64, _>("rackett_volume", rackett).counts(),
+        (25, 17)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("rackett_volume", rackett).counts(),
+        (25, 17)
+    );
 }
 
 #[test]
 fn replay_rackett_ref() {
-    assert_eq!(common::replay::<f64, _>("rackett_volume_ref", reference).counts(), (29, 22));
-    assert_eq!(common::replay::<f32, _>("rackett_volume_ref", reference).counts(), (29, 22));
+    assert_eq!(
+        common::replay::<f64, _>("rackett_volume_ref", reference).counts(),
+        (29, 22)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("rackett_volume_ref", reference).counts(),
+        (29, 22)
+    );
 }
 
 #[test]
 fn replay_costald() {
-    assert_eq!(common::replay::<f64, _>("costald_volume", costald).counts(), (26, 17));
-    assert_eq!(common::replay::<f32, _>("costald_volume", costald).counts(), (26, 17));
+    assert_eq!(
+        common::replay::<f64, _>("costald_volume", costald).counts(),
+        (26, 17)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("costald_volume", costald).counts(),
+        (26, 17)
+    );
 }
 
 /// Given a Rackett reference volume, both forms agree and rise with temperature for zra < 1.
@@ -49,7 +81,9 @@ fn reference_and_order<T: Float>() {
     let mut last = (0.0, 0.0);
     for t in [80.0, 160.0, 320.0, 480.0, 639.0, 640.0].map(T::from_f64) {
         let direct = rackett_volume(tc, pc, zra, t).unwrap().to_f64();
-        let referenced = rackett_volume_ref(tc, zra, t_ref, v_ref, t).unwrap().to_f64();
+        let referenced = rackett_volume_ref(tc, zra, t_ref, v_ref, t)
+            .unwrap()
+            .to_f64();
         assert!((direct - referenced).abs() <= 16.0 * T::EPSILON.to_f64() * direct);
         assert!(direct > last.0 && referenced > last.1);
         last = (direct, referenced);
@@ -95,13 +129,24 @@ fn f32_is_the_rounded_f64() {
     for t in [160.0_f32, 320.0, 608.0] {
         let t64 = f64::from(t);
         let pairs = [
-            (rackett_volume(tc, pc, zra, t), rackett_volume(tc64, pc64, zra64, t64)),
-            (rackett_volume_ref(tc, zra, t_ref, v_ref, t),
-             rackett_volume_ref(tc64, zra64, tr64, vr64, t64)),
-            (costald_volume(tc, v_star, omega, t), costald_volume(tc64, vs64, omega64, t64)),
+            (
+                rackett_volume(tc, pc, zra, t),
+                rackett_volume(tc64, pc64, zra64, t64),
+            ),
+            (
+                rackett_volume_ref(tc, zra, t_ref, v_ref, t),
+                rackett_volume_ref(tc64, zra64, tr64, vr64, t64),
+            ),
+            (
+                costald_volume(tc, v_star, omega, t),
+                costald_volume(tc64, vs64, omega64, t64),
+            ),
         ];
         for (a, b) in pairs {
-            assert_eq!(a.unwrap().to_bits(), <f32 as Float>::from_f64(b.unwrap()).to_bits());
+            assert_eq!(
+                a.unwrap().to_bits(),
+                <f32 as Float>::from_f64(b.unwrap()).to_bits()
+            );
         }
     }
 }
@@ -119,9 +164,18 @@ fn input_check_order_and_reference_endpoint() {
     assert_eq!(name(rackett_volume(640.0, 3.2e6, 0.27, 641.0)), "t");
     assert_eq!(name(rackett_volume_ref(0.0, 0.0, 0.0, 0.0, 0.0)), "tc");
     assert_eq!(name(rackett_volume_ref(640.0, 0.0, 0.0, 0.0, 0.0)), "zra");
-    assert_eq!(name(rackett_volume_ref(640.0, 0.27, 641.0, 0.0, 0.0)), "t_ref");
-    assert_eq!(name(rackett_volume_ref(640.0, 0.27, 320.0, 0.0, 0.0)), "v_ref");
-    assert_eq!(name(rackett_volume_ref(640.0, 0.27, 320.0, 0.00008, 641.0)), "t");
+    assert_eq!(
+        name(rackett_volume_ref(640.0, 0.27, 641.0, 0.0, 0.0)),
+        "t_ref"
+    );
+    assert_eq!(
+        name(rackett_volume_ref(640.0, 0.27, 320.0, 0.0, 0.0)),
+        "v_ref"
+    );
+    assert_eq!(
+        name(rackett_volume_ref(640.0, 0.27, 320.0, 0.00008, 641.0)),
+        "t"
+    );
     assert!(rackett_volume_ref(640.0, 0.27, 640.0, 0.00008, 640.0).is_ok());
     assert_eq!(name(costald_volume(0.0, 0.0, f64::NAN, 0.0)), "tc");
     assert_eq!(name(costald_volume(640.0, 0.0, f64::NAN, 0.0)), "v_star");
