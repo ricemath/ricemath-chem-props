@@ -1,7 +1,7 @@
 //! The DIPPR equation forms 100, 101, 102, 104, 105, 106 and 107 with caller coefficients.
 //!
-//! Status: planned. Row `DIPPR-EQUATION-FORMS` writes this module and its test file `tests/dippr.rs`, and sets
-//! `status: implemented` in `spec/dippr.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `DIPPR-EQUATION-FORMS` writes this module and its test file `tests/dippr.rs`, and sets
+//! `status: implemented` in `spec/dippr.yaml`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the citations and the
 //! routes):
@@ -50,3 +50,140 @@
 //! the fixtures were measured for this order with a float mirror (`tools/oracle/formulas.py`).
 //! Every constant of a method is written exactly as shown (the decimal literal; `2/7` is the `f64`
 //! quotient `2.0 / 7.0`).
+
+use crate::error::{Error, at_most, finite_array, invalid, positive, value, value_positive};
+use crate::float::Float;
+
+/// Form 100: `A + B t + C t^2 + D t^3 + E t^4`, evaluated in Horner order.
+///
+/// `c` holds caller coefficients; `t` is in K and the result uses their units.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `c`, then nonfinite or nonpositive `t`.
+/// [`Error::NoValue`] for a result outside the type's finite normal range, except zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::dippr::dippr_100;
+/// // Invented test coefficients, not property data.
+/// let y = dippr_100(&[2.0_f64, 0.5, 0.0, 0.0, 0.0], 300.0).unwrap();
+/// assert!((y - 152.0).abs() <= f64::EPSILON * 152.0);
+/// ```
+pub fn dippr_100<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
+    let [a, b, cc, d, e] = finite_array("c", c)?;
+    let t = positive("t", t)?;
+    value((((e * t + d) * t + cc) * t + b) * t + a)
+}
+
+/// Form 101: `exp(A + B/t + C ln(t) + D t^E)`.
+///
+/// `c` holds caller coefficients; `t` is in K and the result uses their units.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `c`, then nonfinite or nonpositive `t`.
+/// [`Error::NoValue`] for a result outside the type's finite normal range, except zero.
+pub fn dippr_101<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
+    let [a, b, cc, d, e] = finite_array("c", c)?;
+    let t = positive("t", t)?;
+    value_positive(libm::exp(
+        ((a + b / t) + cc * libm::log(t)) + d * libm::pow(t, e),
+    ))
+}
+
+/// Form 102: `A t^B / (1 + C/t + D/t^2)`.
+///
+/// `c` holds caller coefficients; `t` is in K and the result uses their units.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `c`, then nonfinite or nonpositive `t`.
+/// [`Error::NoValue`] for a result outside the type's finite normal range, except zero.
+pub fn dippr_102<T: Float>(c: &[T; 4], t: T) -> Result<T, Error> {
+    let [a, b, cc, d] = finite_array("c", c)?;
+    let t = positive("t", t)?;
+    value((a * libm::pow(t, b)) / ((1.0 + cc / t) + d / (t * t)))
+}
+
+/// Form 104: `A + B/t + C/t^3 + D/t^8 + E/t^9`.
+///
+/// `c` holds caller coefficients; `t` is in K and the result uses their units.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `c`, then nonfinite or nonpositive `t`.
+/// [`Error::NoValue`] for a result outside the type's finite normal range, except zero.
+pub fn dippr_104<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
+    let [a, b, cc, d, e] = finite_array("c", c)?;
+    let t = positive("t", t)?;
+    let t3 = (t * t) * t;
+    let t8 = (t3 * t3) * (t * t);
+    let t9 = t8 * t;
+    value((((a + b / t) + cc / t3) + d / t8) + e / t9)
+}
+
+/// Form 105: `A / B^(1 + ((C - t)/C)^D)`.
+///
+/// `c` holds caller coefficients; `t` and `C` are in K, and the result uses their units.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `c`, then `B <= 0` or `C <= 0`, then
+/// nonfinite or nonpositive `t`, then `t > C`.
+/// [`Error::NoValue`] for a result outside the type's finite normal range, except zero.
+pub fn dippr_105<T: Float>(c: &[T; 4], t: T) -> Result<T, Error> {
+    let [a, b, cc, d] = finite_array("c", c)?;
+    if b <= 0.0 || cc <= 0.0 {
+        return Err(invalid("c", "B and C must be greater than 0"));
+    }
+    let t = at_most("t", positive("t", t)?, cc)?;
+    let w = (cc - t) / cc;
+    value(a / libm::pow(b, 1.0 + libm::pow(w, d)))
+}
+
+/// Form 106: `A w^(B + C tr + D tr^2 + E tr^3)`, `w = (tc - t)/tc`, `tr = t/tc`.
+///
+/// `c` holds caller coefficients; `tc` and `t` are in K, and the result uses their units.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `c`, then nonfinite or nonpositive `tc`, then
+/// nonfinite or nonpositive `t`, then `t > tc`.
+/// [`Error::NoValue`] for a result outside the type's finite normal range, except zero.
+pub fn dippr_106<T: Float>(c: &[T; 5], tc: T, t: T) -> Result<T, Error> {
+    let [a, b, cc, d, e] = finite_array("c", c)?;
+    let tc = positive("tc", tc)?;
+    let t = at_most("t", positive("t", t)?, tc)?;
+    let w = (tc - t) / tc;
+    let tr = t / tc;
+    let tr2 = tr * tr;
+    let exponent = ((b + cc * tr) + d * tr2) + e * (tr2 * tr);
+    value(a * libm::pow(w, exponent))
+}
+
+/// Form 107: `A + B (u/sinh(u))^2 + D (v/cosh(v))^2`, `u = C/t`, `v = E/t`.
+///
+/// `c` holds caller coefficients; `t` is in K and the result uses their units.
+/// Overflow of either hyperbolic function gives the zero limit of its ratio.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `c`, then `C <= 0` or `E <= 0`, then
+/// nonfinite or nonpositive `t`.
+/// [`Error::NoValue`] for a result outside the type's finite normal range, except zero.
+pub fn dippr_107<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
+    let [a, b, cc, d, e] = finite_array("c", c)?;
+    if cc <= 0.0 || e <= 0.0 {
+        return Err(invalid("c", "C and E must be greater than 0"));
+    }
+    let t = positive("t", t)?;
+    let u = cc / t;
+    let v = e / t;
+    let sh = libm::sinh(u);
+    let ch = libm::cosh(v);
+    let r = if sh.is_infinite() { 0.0 } else { u / sh };
+    let s = if ch.is_infinite() { 0.0 } else { v / ch };
+    value((a + b * (r * r)) + d * (s * s))
+}
