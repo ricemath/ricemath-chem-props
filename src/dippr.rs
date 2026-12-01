@@ -88,7 +88,9 @@ pub fn dippr_100<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
 pub fn dippr_101<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
     let [a, b, cc, d, e] = finite_array("c", c)?;
     let t = positive("t", t)?;
-    value_positive(libm::exp(((a + b / t) + cc * libm::log(t)) + d * libm::pow(t, e)))
+    value_positive(libm::exp(
+        ((a + b / t) + cc * libm::log(t)) + d * libm::pow(t, e),
+    ))
 }
 
 /// Form 102: `A t^B / (1 + C/t + D/t^2)`.
