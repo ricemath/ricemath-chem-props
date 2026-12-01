@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: vapor_cs
 module: vapor_cs
-status: planned
+status: implemented
 row: VAPOR-CORRESPONDING-STATES
 functions: [lee_kesler_pressure, ambrose_walton_pressure, acentric_factor, lee_kesler_acentric]
 signatures: |
