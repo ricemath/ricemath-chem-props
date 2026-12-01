@@ -164,7 +164,7 @@ fn input_checks() {
     ] {
         assert_eq!(name(f(0.0, nan, nan, nan)), "tc");
         assert_eq!(name(f(TC, -1.0, nan, nan)), "pc");
-        // `t` is checked for sign before `omega` is not: the order of the signature.
+        // `omega` is checked before `t`: the order of the signature.
         assert_eq!(name(f(TC, PC, nan, 0.0)), "omega");
         assert_eq!(name(f(TC, PC, 0.3, 0.0)), "t");
         assert_eq!(name(f(TC, PC, 0.3, 560.5)), "t");
