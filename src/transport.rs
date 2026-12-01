@@ -75,8 +75,7 @@ pub fn letsou_stiel_viscosity<T: Float>(tc: T, pc: T, omega: T, mw: T, t: T) -> 
     let tr2 = tr * tr;
     let e0 = ((1.5174 - 2.135 * tr) + 0.75 * tr2) * 1e-5;
     let e1 = ((4.2552 - 7.674 * tr) + 3.4 * tr2) * 1e-5;
-    let xi = ((2173.424 * libm::pow(tc, 1.0 / 6.0)) / libm::sqrt(mw))
-        / libm::pow(pc, 2.0 / 3.0);
+    let xi = ((2173.424 * libm::pow(tc, 1.0 / 6.0)) / libm::sqrt(mw)) / libm::pow(pc, 2.0 / 3.0);
     value_positive((e0 + omega * e1) / xi)
 }
 

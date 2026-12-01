@@ -15,19 +15,29 @@ fn one<T: Float>(c: &Case, name: &str) -> T {
 
 fn letsou<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
     Ok(vec![letsou_stiel_viscosity(
-        one(c, "tc"), one(c, "pc"), one(c, "omega"), one(c, "mw"), t,
+        one(c, "tc"),
+        one(c, "pc"),
+        one(c, "omega"),
+        one(c, "mw"),
+        t,
     )?])
 }
 
 fn chapman<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
     Ok(vec![chapman_enskog_viscosity(
-        one(c, "mw"), one(c, "sigma"), one(c, "eps_k"), t,
+        one(c, "mw"),
+        one(c, "sigma"),
+        one(c, "eps_k"),
+        t,
     )?])
 }
 
 fn sato<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
     Ok(vec![sato_riedel_conductivity(
-        one(c, "tc"), one(c, "tb"), one(c, "mw"), t,
+        one(c, "tc"),
+        one(c, "tb"),
+        one(c, "mw"),
+        t,
     )?])
 }
 
@@ -36,33 +46,67 @@ fn eucken<T: Float>(c: &Case, _t: T, x: &[T]) -> Result<Vec<T>, Error> {
 }
 
 fn modified<T: Float>(c: &Case, _t: T, x: &[T]) -> Result<Vec<T>, Error> {
-    Ok(vec![eucken_modified_conductivity(one(c, "mw"), x[0], x[1])?])
+    Ok(vec![eucken_modified_conductivity(
+        one(c, "mw"),
+        x[0],
+        x[1],
+    )?])
 }
 
 #[test]
 fn replay_letsou_stiel() {
-    assert_eq!(common::replay::<f64, _>("letsou_stiel_viscosity", letsou).counts(), (27, 18));
-    assert_eq!(common::replay::<f32, _>("letsou_stiel_viscosity", letsou).counts(), (27, 18));
+    assert_eq!(
+        common::replay::<f64, _>("letsou_stiel_viscosity", letsou).counts(),
+        (27, 18)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("letsou_stiel_viscosity", letsou).counts(),
+        (27, 18)
+    );
 }
 
 #[test]
 fn replay_chapman_enskog() {
-    assert_eq!(common::replay::<f64, _>("chapman_enskog_viscosity", chapman).counts(), (25, 16));
-    assert_eq!(common::replay::<f32, _>("chapman_enskog_viscosity", chapman).counts(), (25, 16));
+    assert_eq!(
+        common::replay::<f64, _>("chapman_enskog_viscosity", chapman).counts(),
+        (25, 16)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("chapman_enskog_viscosity", chapman).counts(),
+        (25, 16)
+    );
 }
 
 #[test]
 fn replay_sato_riedel() {
-    assert_eq!(common::replay::<f64, _>("sato_riedel_conductivity", sato).counts(), (23, 18));
-    assert_eq!(common::replay::<f32, _>("sato_riedel_conductivity", sato).counts(), (23, 18));
+    assert_eq!(
+        common::replay::<f64, _>("sato_riedel_conductivity", sato).counts(),
+        (23, 18)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("sato_riedel_conductivity", sato).counts(),
+        (23, 18)
+    );
 }
 
 #[test]
 fn replay_eucken() {
-    assert_eq!(common::replay::<f64, _>("eucken_conductivity", eucken).counts(), (17, 12));
-    assert_eq!(common::replay::<f32, _>("eucken_conductivity", eucken).counts(), (17, 12));
-    assert_eq!(common::replay::<f64, _>("eucken_modified_conductivity", modified).counts(), (17, 12));
-    assert_eq!(common::replay::<f32, _>("eucken_modified_conductivity", modified).counts(), (17, 12));
+    assert_eq!(
+        common::replay::<f64, _>("eucken_conductivity", eucken).counts(),
+        (17, 12)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("eucken_conductivity", eucken).counts(),
+        (17, 12)
+    );
+    assert_eq!(
+        common::replay::<f64, _>("eucken_modified_conductivity", modified).counts(),
+        (17, 12)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("eucken_modified_conductivity", modified).counts(),
+        (17, 12)
+    );
 }
 
 /// Given invented inputs, quadrupling molar mass doubles Chapman-Enskog viscosity.
@@ -112,23 +156,46 @@ fn sato_boiling_point() {
 fn f32_is_the_rounded_f64() {
     let [tc, pc, omega, mw, sigma, eps_k, tb, cv, eta] =
         [600.0_f32, 4.3e6, 0.31, 81.0, 4.2, 83.0, 390.0, 24.0, 3e-5];
-    let [tc64, pc64, omega64, mw64, sigma64, eps_k64, tb64, cv64, eta64] =
-        [tc, pc, omega, mw, sigma, eps_k, tb, cv, eta].map(f64::from);
+    let [
+        tc64,
+        pc64,
+        omega64,
+        mw64,
+        sigma64,
+        eps_k64,
+        tb64,
+        cv64,
+        eta64,
+    ] = [tc, pc, omega, mw, sigma, eps_k, tb, cv, eta].map(f64::from);
     for t in [450.0_f32, 510.5, 599.99] {
         let t64 = f64::from(t);
         let pairs = [
-            (letsou_stiel_viscosity(tc, pc, omega, mw, t),
-             letsou_stiel_viscosity(tc64, pc64, omega64, mw64, t64)),
-            (chapman_enskog_viscosity(mw, sigma, eps_k, t),
-             chapman_enskog_viscosity(mw64, sigma64, eps_k64, t64)),
-            (sato_riedel_conductivity(tc, tb, mw, t),
-             sato_riedel_conductivity(tc64, tb64, mw64, t64)),
-            (eucken_conductivity(mw, cv, eta), eucken_conductivity(mw64, cv64, eta64)),
-            (eucken_modified_conductivity(mw, cv, eta),
-             eucken_modified_conductivity(mw64, cv64, eta64)),
+            (
+                letsou_stiel_viscosity(tc, pc, omega, mw, t),
+                letsou_stiel_viscosity(tc64, pc64, omega64, mw64, t64),
+            ),
+            (
+                chapman_enskog_viscosity(mw, sigma, eps_k, t),
+                chapman_enskog_viscosity(mw64, sigma64, eps_k64, t64),
+            ),
+            (
+                sato_riedel_conductivity(tc, tb, mw, t),
+                sato_riedel_conductivity(tc64, tb64, mw64, t64),
+            ),
+            (
+                eucken_conductivity(mw, cv, eta),
+                eucken_conductivity(mw64, cv64, eta64),
+            ),
+            (
+                eucken_modified_conductivity(mw, cv, eta),
+                eucken_modified_conductivity(mw64, cv64, eta64),
+            ),
         ];
         for (a, b) in pairs {
-            assert_eq!(a.unwrap().to_bits(), <f32 as Float>::from_f64(b.unwrap()).to_bits());
+            assert_eq!(
+                a.unwrap().to_bits(),
+                <f32 as Float>::from_f64(b.unwrap()).to_bits()
+            );
         }
     }
 }

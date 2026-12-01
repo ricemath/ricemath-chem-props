@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: transport
 module: transport
-status: planned
+status: implemented
 row: TRANSPORT-ESTIMATES
 functions: [letsou_stiel_viscosity, chapman_enskog_viscosity, sato_riedel_conductivity, eucken_conductivity, eucken_modified_conductivity]
 signatures: |
