@@ -1,6 +1,6 @@
 # Compute vapor pressure and saturation temperature
 
-Compute vapor pressure (vapour pressure, Pa) and saturation temperature with Antoine, Wagner, Lee-Kesler, or Ambrose-Walton. Antoine units follow your coefficients; the other pressure methods use K and Pa. Supply your own coefficients or critical constants: the crate embeds no fluid data.
+Compute vapor pressure (vapour pressure, Pa) with Antoine, Wagner, Lee-Kesler, or Ambrose-Walton, and recover saturation temperature with inverse Antoine. Antoine units follow your coefficients; the other pressure methods use K and Pa. Supply your own coefficients or critical constants: the crate embeds no fluid data.
 
 ## Compute pressure and recover temperature
 
