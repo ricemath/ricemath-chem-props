@@ -77,9 +77,10 @@ func euckenEval[T Float](mw, cv, eta T, modified bool) (T, error) {
 	if e != nil {
 		return 0, e
 	}
-	factor := v[1] + 2.25*8.31446261815324
+	r := float64(8.31446261815324)
+	factor := v[1] + float64(2.25*r)
 	if modified {
-		factor = float64(1.32*v[1]) + 1.77*8.31446261815324
+		factor = float64(1.32*v[1]) + float64(1.77*r)
 	}
 	return checkedValue[T]((v[2]*factor)/(v[0]*1e-3), true)
 }
