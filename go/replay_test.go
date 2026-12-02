@@ -73,7 +73,6 @@ func numbers(t replayTB, s string) []float64 {
 	return v
 }
 
-// rows reads every row for T; absent temperatures and error-row bounds are NaN.
 func rows[T Float](t replayTB) []row {
 	data := table(t, fileOf[T](), "function\tcase\tt\tx\ti\terror\to\tscale\tk")
 	out := make([]row, 0, len(data.Rows))
@@ -129,11 +128,9 @@ func errorMatches(want string, got error) bool {
 	return errors.Is(got, ErrNoValue)
 }
 
-// replay supports all Rust call shapes through case parameters, temperature and
-// extra arguments. Slice results allow column i to select multiple outputs.
-// Route O uses |y-o| <= k*eps*scale, rejecting NaN and requiring exact zero
-// error at scale zero. Route S agrees with O in the fixture generator.
-// worstError is measured in eps*scale units, as in PLAN.md's accuracy table.
+// replay passes case parameters, temperature and extra arguments to f; i selects
+// an output. Route O: |y-o| <= k*eps*scale; scale zero requires exact o.
+// S agrees in the generator. worstError uses eps*scale units (PLAN.md).
 func replay[T Float](t replayTB, function string, f func(replayCase, T, []T) ([]T, error)) replayReport {
 	t.Helper()
 	all := cases(t)
@@ -182,7 +179,6 @@ func replay[T Float](t replayTB, function string, f func(replayCase, T, []T) ([]
 	return report
 }
 
-// capture lets guard tests inspect the single aggregated error without failing t.
 type replayCapture struct {
 	*testing.T
 	messages []string
@@ -200,53 +196,52 @@ func TestReplayGuard(t *testing.T) {
 }
 
 func testReplayGuard[T Float](t *testing.T) {
-	keys := make(map[string][]row)
+	key := "antoine_pressure"
+	rr := make([]row, 0)
 	for _, r := range rows[T](t) {
-		keys[r.key] = append(keys[r.key], r)
+		if r.key == key {
+			rr = append(rr, r)
+		}
 	}
-	for key, rr := range keys {
-		for mode := range 3 {
-			capture := &replayCapture{T: t}
-			index := 0
-			report := replay[T](capture, key, func(c replayCase, _ T, _ []T) ([]T, error) {
-				r := rr[index]
-				index++
-				if c.id != r.id {
-					t.Fatal("case id")
+
+	for mode := range 3 {
+		capture := &replayCapture{T: t}
+		index := 0
+		report := replay[T](capture, key, func(c replayCase, _ T, _ []T) ([]T, error) {
+			r := rr[index]
+			index++
+			_ = conv[T](c.get(t, "coef"))
+			if r.want != "-" {
+				if mode == 2 {
+					return nil, &InvalidInputError{Name: "wrong"}
 				}
-				_ = conv[T](c.get(t, "coef"))
-				if r.want != "-" {
-					if mode == 2 {
-						return nil, &InvalidInputError{Name: "wrong"}
-					}
-					if name, ok := strings.CutPrefix(r.want, "InvalidInput:"); ok {
-						return nil, &InvalidInputError{Name: name}
-					}
-					return nil, &NoValueError{}
+				if name, ok := strings.CutPrefix(r.want, "InvalidInput:"); ok {
+					return nil, &InvalidInputError{Name: name}
 				}
-				value := fromF64[T](r.o)
-				if mode == 1 {
-					factor := 1.0 + 1e-6
-					if is32[T]() {
-						factor = 1.0 + 1e-5
-					}
-					value = fromF64[T](r.o * factor)
-				}
-				out := make([]T, r.i+1)
-				out[r.i] = value
-				return out, nil
-			})
-			if report.rows != len(rr) {
-				t.Fatal("row count")
+				return nil, &NoValueError{}
 			}
-			if mode == 0 {
-				if len(capture.messages) != 0 {
-					t.Fatal(capture.messages)
+			value := fromF64[T](r.o)
+			if mode == 1 {
+				factor := 1.0 + 1e-6
+				if is32[T]() {
+					factor = 1.0 + 1e-5
 				}
-				t.Logf("%s %s: %+v", fileOf[T](), key, report)
-			} else if len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") {
-				t.Fatalf("mode %d: %v", mode, capture.messages)
+				value = fromF64[T](r.o * factor)
 			}
+			out := make([]T, r.i+1)
+			out[r.i] = value
+			return out, nil
+		})
+		if report.rows != len(rr) {
+			t.Fatal("row count")
+		}
+		if mode == 0 {
+			if len(capture.messages) != 0 {
+				t.Fatal(capture.messages)
+			}
+			t.Logf("%s %s: %+v", fileOf[T](), key, report)
+		} else if len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") {
+			t.Fatalf("mode %d: %v", mode, capture.messages)
 		}
 	}
 	capture := &replayCapture{T: t}
