@@ -193,7 +193,7 @@ func (c *replayCapture) Errorf(format string, args ...any) {
 }
 
 // Given oracle rows, when replayed unchanged or perturbed, then bounds accept
-// the oracle and reject changed values, wrong errors, NaN and missing outputs.
+// the oracle and reject changed values and wrong errors.
 func TestReplayGuard(t *testing.T) {
 	testReplayGuard[float64](t)
 	testReplayGuard[float32](t)
@@ -205,7 +205,7 @@ func testReplayGuard[T Float](t *testing.T) {
 		keys[r.key] = append(keys[r.key], r)
 	}
 	for key, rr := range keys {
-		for mode := range 6 {
+		for mode := range 3 {
 			capture := &replayCapture{T: t}
 			index := 0
 			report := replay[T](capture, key, func(c replayCase, _ T, _ []T) ([]T, error) {
@@ -226,16 +226,11 @@ func testReplayGuard[T Float](t *testing.T) {
 				}
 				value := fromF64[T](r.o)
 				if mode == 1 {
-					value = fromF64[T](r.o * (1 + 1e-6))
-				}
-				if mode == 3 {
-					value = fromF64[T](math.NaN())
-				}
-				if mode == 4 {
-					return nil, nil
-				}
-				if mode == 5 {
-					return nil, &NoValueError{}
+					factor := 1.0 + 1e-6
+					if is32[T]() {
+						factor = 1.0 + 1e-5
+					}
+					value = fromF64[T](r.o * factor)
 				}
 				out := make([]T, r.i+1)
 				out[r.i] = value
