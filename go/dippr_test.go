@@ -3,12 +3,8 @@ package chemprops
 import "testing"
 
 // Given all seven DIPPR fixture sets, when replayed, then values and named errors match.
-func TestDippr100Through107(t *testing.T) {
-	dipprReplay[float64](t)
-	dipprReplay[float32](t)
-	dipprProperties[float64](t)
-	dipprProperties[float32](t)
-}
+func TestDippr100Through107(t *testing.T) { dipprTests[float64](t); dipprTests[float32](t) }
+func dipprTests[T Float](t *testing.T)    { dipprReplay[T](t); dipprProperties[T](t) }
 
 func dipprCall[T Float](i int, c [5]T, tc, at T) (T, error) {
 	return []func() (T, error){func() (T, error) { return Dippr100(c, at) }, func() (T, error) { return Dippr101(c, at) }, func() (T, error) { return Dippr102([4]T(c[:4]), at) }, func() (T, error) { return Dippr104(c, at) }, func() (T, error) { return Dippr105([4]T(c[:4]), at) }, func() (T, error) { return Dippr106(c, tc, at) }, func() (T, error) { return Dippr107(c, at) }}[i]()
@@ -34,11 +30,11 @@ func dipprProperties[T Float](t *testing.T) {
 	for _, at := range []T{1, 300, 640} {
 		a, e := Dippr100([5]T{-3, 0, 0, 0, 0}, at)
 		b, d := Dippr107([5]T{7, 0, 20, 0, 40}, at)
-		require(t, !(a != -3 || b != 7 || e != nil || d != nil), a, b, e, d)
+		require(t, a == -3 && b == 7 && e == nil && d == nil, a, b, e, d)
 	}
 	a, e := Dippr106([5]T{12, 0.5, 0.2, 0.1, 0.3}, T(640), T(640))
 	b, d := Dippr105([4]T{9, 1.5, 640, 0.4}, T(640))
-	require(t, !(a != 0 || b != 6 || e != nil || d != nil), a, b, e, d)
+	require(t, a == 0 && b == 6 && e == nil && d == nil, a, b, e, d)
 }
 
 // Given exact float32 inputs, when every form runs, then it rounds the float64 result once.

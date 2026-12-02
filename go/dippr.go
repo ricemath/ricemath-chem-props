@@ -55,22 +55,16 @@ func dipprEval[T Float](c []T, tc, t T, form int) (T, error) {
 
 func dipprFormula(k [5]float64, tc, t float64, form int) float64 {
 	a, b, c, d, e := k[0], k[1], k[2], k[3], k[4]
+	tr, tr2 := t/tc, (t/tc)*(t/tc)
+	t3 := (t * t) * t
+	t8 := (t3 * t3) * (t * t)
 	formulas := map[int]func() float64{
 		100: func() float64 { return float64(float64(float64(float64(e*t)+d)*t+c)*t+b)*t + a },
 		101: func() float64 { return math.Exp(((a + b/t) + float64(c*math.Log(t))) + float64(d*math.Pow(t, e))) },
 		102: func() float64 { return (a * math.Pow(t, b)) / ((1 + c/t) + d/(t*t)) },
-		104: func() float64 {
-			t3 := (t * t) * t
-			t8 := (t3 * t3) * (t * t)
-			return (((a + b/t) + c/t3) + d/t8) + e/(t8*t)
-		},
+		104: func() float64 { return (((a + b/t) + c/t3) + d/t8) + e/(t8*t) },
 		105: func() float64 { return a / math.Pow(b, 1+math.Pow((c-t)/c, d)) },
-		106: func() float64 {
-			tr := t / tc
-			tr2 := tr * tr
-			exponent := ((b + float64(c*tr)) + float64(d*tr2)) + float64(e*(tr2*tr))
-			return a * math.Pow((tc-t)/tc, exponent)
-		},
+		106: func() float64 { return a * math.Pow((tc-t)/tc, ((b+float64(c*tr))+float64(d*tr2))+float64(e*(tr2*tr))) },
 		107: func() float64 {
 			return (a + float64(b*hyperbolicRatio(c/t, true))) + float64(d*hyperbolicRatio(e/t, false))
 		},

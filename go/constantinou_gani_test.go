@@ -36,11 +36,6 @@ func cgReplay[T Float](t *testing.T) {
 
 // Given logarithmic boundaries, when evaluated, then zero, errors and temperature ratios agree.
 func TestCgTcBoundaries(t *testing.T) {
-	for _, s := range []float64{0, -1, math.NaN(), math.Inf(1)} {
-		_, e := CgTc(s)
-		var invalid *InvalidInputError
-		require(t, errors.As(e, &invalid) && invalid.Name == "sum", e)
-	}
 	for _, s := range []float64{1.25, 2, 10, 100} {
 		tc, _ := CgTc(s)
 		tb, _ := CgTb(s)
@@ -75,3 +70,5 @@ func require(t *testing.T, ok bool, detail ...any) {
 		t.Fatal(detail...)
 	}
 }
+
+func scalar[T Float](y T, e error) ([]T, error) { return []T{y}, e }

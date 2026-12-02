@@ -6,27 +6,20 @@ import (
 )
 
 // Given density fixtures, when replayed, then both output types obey the oracle bounds.
-func TestCostaldVolumeRackettVolume(t *testing.T) {
-	densityReplay[float64](t)
-	densityReplay[float32](t)
-	densityProperties[float64](t)
-	densityProperties[float32](t)
-}
+func TestCostaldVolumeRackettVolume(t *testing.T) { densityTests[float64](t); densityTests[float32](t) }
+func densityTests[T Float](t *testing.T)          { densityReplay[T](t); densityProperties[T](t) }
 
 func densityReplay[T Float](t *testing.T) {
 	field := func(c replayCase, n string) T { return T(c.get(t, n)[0]) }
 	checkReplays(t, []portReplay[T]{
 		{"rackett_volume", 25, 17, func(c replayCase, at T, _ []T) ([]T, error) {
-			y, e := RackettVolume(field(c, "tc"), field(c, "pc"), field(c, "zra"), at)
-			return []T{y}, e
+			return scalar(RackettVolume(field(c, "tc"), field(c, "pc"), field(c, "zra"), at))
 		}},
 		{"rackett_volume_ref", 29, 22, func(c replayCase, at T, _ []T) ([]T, error) {
-			y, e := RackettVolumeRef(field(c, "tc"), field(c, "zra"), field(c, "t_ref"), field(c, "v_ref"), at)
-			return []T{y}, e
+			return scalar(RackettVolumeRef(field(c, "tc"), field(c, "zra"), field(c, "t_ref"), field(c, "v_ref"), at))
 		}},
 		{"costald_volume", 26, 17, func(c replayCase, at T, _ []T) ([]T, error) {
-			y, e := CostaldVolume(field(c, "tc"), field(c, "v_star"), field(c, "omega"), at)
-			return []T{y}, e
+			return scalar(CostaldVolume(field(c, "tc"), field(c, "v_star"), field(c, "omega"), at))
 		}},
 	})
 }
@@ -44,7 +37,7 @@ func densityProperties[T Float](t *testing.T) {
 		last, ref = a, b
 	}
 	a, e := RackettVolumeRef(tc, z, tr, vr, tr)
-	require(t, !(e != nil || a != vr), a, e)
+	require(t, e == nil && a == vr, a, e)
 	for _, at := range []T{160, 608} {
 		_, e := CostaldVolume(tc, T(0.00021), T(0.18), at)
 		require(t, e == nil, e)
