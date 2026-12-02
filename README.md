@@ -2,6 +2,8 @@
 
 Compute pure-component vapor pressure (Pa), heat capacity (J/(mol K)), liquid molar volume (m³/mol), and transport properties in Rust for engineers and scientists using Antoine, Wagner, DIPPR, NASA, Shomate, and group-contribution methods.
 
+A pure Go port of every function is in `go/` (package `chemprops`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 All coefficients and group contributions are caller inputs. The crate embeds no property data.
 Compounds use names, InChIKeys, and PubChem CIDs as keys. Correlations allocate nothing.
 
