@@ -38,28 +38,25 @@ func nasaEvaluators[T Float]() []func(T) (T, error) {
 func TestNasaThermodynamicDerivatives(t *testing.T) {
 	fs := nasaEvaluators[float64]()
 	for _, at := range []float64{250, 700, 1800} {
-		for i := range 3 {
-			cp, e := fs[3*i](at)
+		// Each row selects cp, its integral, and the integral's conversion factor.
+		for _, p := range [][3]int{{0, 1, 1}, {0, 2, 0}, {3, 4, 1}, {3, 5, 0}, {6, 7, 1000}, {6, 8, 0}} {
+			cp, e := fs[p[0]](at)
 			require(t, e == nil, e)
-			for j := 1; j <= 2; j++ {
-				eval := func(x float64) float64 {
-					y, err := fs[3*i+j](x)
-					require(t, err == nil, err)
-					if j == 1 && i < 2 {
-						y *= x
-					}
-					return y
+			eval := func(x float64) float64 {
+				y, err := fs[p[1]](x)
+				require(t, err == nil, err)
+				if p[2] == 1 {
+					y *= x
 				}
-				got := (eval(at+1e-3) - eval(at-1e-3)) / 2e-3
-				want := cp / at
-				if j == 1 {
-					want = cp
-					if i == 2 {
-						got *= 1000
-					}
-				}
-				require(t, math.Abs(got-want) <= 1e-7*math.Abs(want), i, j, at, got, want)
+				return y
 			}
+			got := (eval(at+1e-3) - eval(at-1e-3)) / 2e-3
+			want := cp / at
+			if p[2] != 0 {
+				want = cp
+				got *= float64(p[2])
+			}
+			require(t, math.Abs(got-want) <= 1e-7*math.Abs(want), p, at, got, want)
 		}
 	}
 }
