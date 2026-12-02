@@ -12,6 +12,7 @@ func ExampleIsInchikey() {
 	// docs:start
 	fmt.Printf("valid key: %t\n", chemprops.IsInchikey("AAAAAAAAAAAAAA-BBBBBBBBBB-N"))
 	// docs:end
+
 	// Output:
 	// valid key: true
 }
@@ -61,6 +62,7 @@ func Example_errors() {
 	}
 	fmt.Printf("error: %v\n", err)
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// argument: a; reason: must be finite
