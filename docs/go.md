@@ -112,10 +112,7 @@ Temperatures are K, pressures Pa, molar volumes m³/mol, enthalpies J/mol, heat 
 
 The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use `errors.Is` to classify an error, including one wrapped with `fmt.Errorf("context: %w", err)`. Use `errors.As` with `var invalid *chemprops.InvalidInputError` to read `Name` and `Reason`, or with `var missing *chemprops.NoValueError` to read `Reason`. Both concrete types implement `error` through pointer receivers.
 
-The texts match Rust `Display`:
-
-- `invalid input {name}: {reason}` for `InvalidInputError`.
-- `no value: {reason}` for `NoValueError`.
+The texts match Rust `Display`: `invalid input {name}: {reason}` for `InvalidInputError`, and `no value: {reason}` for `NoValueError`.
 
 Arguments are checked in signature order; the first invalid argument is returned. Invalid input includes nonfinite numbers, domain violations, mismatched slices, and malformed record fields. Valid arguments can still produce `ErrNoValue`: nonfinite output, nonzero output below the type's smallest normal magnitude, or negative output where the method requires a nonnegative result. A computation that underflows to zero in float64 returns zero. See the checked error example below.
 
