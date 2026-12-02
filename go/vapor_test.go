@@ -14,7 +14,11 @@ func TestAntoinePressureAntoineTemperatureWagnerPressureWagner36PressureReplay(t
 func vaporReplay[T Float](t *testing.T) {
 	field := func(c replayCase, n string) T { return T(c.get(t, n)[0]) }
 	for i, key := range []string{"antoine_pressure", "antoine_temperature", "wagner_pressure", "wagner36_pressure"} {
-		report := replay[T](t, key, func(c replayCase, at T, x []T) ([]T, error) {
+		errors := []int{12, 14, 16, 16}[i]
+		if is32[T]() {
+			errors = []int{14, 14, 17, 17}[i]
+		}
+		checkReplays(t, []portReplay[T]{{key, []int{29, 28, 34, 34}[i], errors, func(c replayCase, at T, x []T) ([]T, error) {
 			switch i {
 			case 0:
 				return scalar(AntoinePressure(field(c, "a"), field(c, "b"), field(c, "c"), at))
@@ -25,13 +29,7 @@ func vaporReplay[T Float](t *testing.T) {
 			default:
 				return scalar(Wagner36Pressure([4]T(conv[T](c.get(t, "coef"))), field(c, "tc"), field(c, "pc"), at))
 			}
-		})
-		errors := []int{12, 14, 16, 16}[i]
-		if is32[T]() {
-			errors = []int{14, 14, 17, 17}[i]
-		}
-		require(t, report.rows == []int{29, 28, 34, 34}[i] && report.errorRows == errors, report)
-		t.Logf("%s %s: %+v", fileOf[T](), key, report)
+		}}})
 	}
 }
 
