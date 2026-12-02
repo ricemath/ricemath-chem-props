@@ -59,7 +59,7 @@ func dipprFormula(k [5]float64, tc, t float64, form int) float64 {
 	t3 := (t * t) * t
 	t8 := (t3 * t3) * (t * t)
 	formulas := map[int]func() float64{
-		100: func() float64 { return float64(float64(float64(float64(e*t)+d)*t+c)*t+b)*t + a },
+		100: func() float64 { return float64((float64((float64((float64(e*t)+d)*t)+c)*t)+b)*t) + a },
 		101: func() float64 { return math.Exp(((a + b/t) + float64(c*math.Log(t))) + float64(d*math.Pow(t, e))) },
 		102: func() float64 { return (a * math.Pow(t, b)) / ((1 + c/t) + d/(t*t)) },
 		104: func() float64 { return (((a + b/t) + c/t3) + d/t8) + e/(t8*t) },

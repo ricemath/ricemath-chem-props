@@ -5,7 +5,6 @@ import (
 	"testing"
 )
 
-// Given density fixtures, when replayed, then both output types obey the oracle bounds.
 func TestCostaldVolumeRackettVolume(t *testing.T) {
 	densityReplay[float64](t)
 	densityReplay[float32](t)
@@ -47,7 +46,6 @@ func densityReplay[T Float](t *testing.T) {
 	}
 }
 
-// Given multiple invalid inputs, when checked, then the first argument is reported.
 func TestDensityCheckOrderAndRounding(t *testing.T) {
 	tests := []func() (float64, error){
 		func() (float64, error) { return RackettVolume(0., 0, 0, 0) }, func() (float64, error) { return RackettVolume(640., 0, 0, 0) }, func() (float64, error) { return RackettVolume(640., 3.2e6, 0, 0) }, func() (float64, error) { return RackettVolume(640., 3.2e6, 0.27, 641) },

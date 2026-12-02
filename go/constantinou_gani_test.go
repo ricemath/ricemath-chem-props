@@ -6,7 +6,6 @@ import (
 	"testing"
 )
 
-// Given either fixture type, when each estimate runs, then values and named errors match.
 func TestCgTcCgPcCgVcCgTbCgTmCgOmega(t *testing.T) { cgReplay[float64](t); cgReplay[float32](t) }
 
 type portReplay[T Float] struct {
@@ -38,7 +37,6 @@ func cgReplay[T Float](t *testing.T) {
 	require(t, !(e != nil || math.Float64bits(float64(a)) != 0 || !errors.Is(d, ErrNoValue)), a, e, d)
 }
 
-// Given logarithmic boundaries, when evaluated, then zero, errors and temperature ratios agree.
 func TestCgTcBoundaries(t *testing.T) {
 	for _, s := range []float64{1.25, 2, 10, 100} {
 		tc, _ := CgTc(s)
