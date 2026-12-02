@@ -48,6 +48,10 @@ use crate::float::Float;
 
 /// Critical temperature in K: `181.128 * ln(sum)`, for finite, positive `sum`.
 ///
+/// # Usage
+///
+/// Pass the caller-computed contribution sum; no group table is embedded.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid `sum`. [`Error::NoValue`] for a negative,
@@ -61,6 +65,10 @@ use crate::float::Float;
 /// let tc = cg_tc(2.0_f64).unwrap();
 /// assert!(tc > 125.0 && tc < 126.0);
 /// ```
+///
+/// # See also
+///
+/// [`cg_pc`] for a related calculation.
 pub fn cg_tc<T: Float>(sum: T) -> Result<T, Error> {
     let sum = positive("sum", sum)?;
     value_positive(181.128 * libm::log(sum))
@@ -70,10 +78,27 @@ pub fn cg_tc<T: Float>(sum: T) -> Result<T, Error> {
 ///
 /// `sum` must be finite.
 ///
+/// # Usage
+///
+/// Pass the caller-computed contribution sum; no group table is embedded.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite `sum`. [`Error::NoValue`] for a negative,
 /// nonfinite or nonzero subnormal result in the output type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::constantinou_gani::cg_pc;
+/// // Invented inputs, not property data.
+/// let value = cg_pc(2.0_f64).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`cg_vc`] for a related calculation.
 pub fn cg_pc<T: Float>(sum: T) -> Result<T, Error> {
     let sum = finite("sum", sum)?;
     let d = sum + 0.10022;
@@ -82,10 +107,27 @@ pub fn cg_pc<T: Float>(sum: T) -> Result<T, Error> {
 
 /// Critical volume in m^3/mol: `(sum - 0.00435) * 1e-3`, for finite `sum`.
 ///
+/// # Usage
+///
+/// Pass the caller-computed contribution sum; no group table is embedded.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite `sum`. [`Error::NoValue`] for a negative,
 /// nonfinite or nonzero subnormal result in the output type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::constantinou_gani::cg_vc;
+/// // Invented inputs, not property data.
+/// let value = cg_vc(2.0_f64).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`cg_tb`] for a related calculation.
 pub fn cg_vc<T: Float>(sum: T) -> Result<T, Error> {
     let sum = finite("sum", sum)?;
     value_positive((sum - 0.00435) * 1e-3)
@@ -93,10 +135,27 @@ pub fn cg_vc<T: Float>(sum: T) -> Result<T, Error> {
 
 /// Boiling temperature in K: `204.359 * ln(sum)`, for finite, positive `sum`.
 ///
+/// # Usage
+///
+/// Pass the caller-computed contribution sum; no group table is embedded.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid `sum`. [`Error::NoValue`] for a negative,
 /// nonfinite or nonzero subnormal result in the output type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::constantinou_gani::cg_tb;
+/// // Invented inputs, not property data.
+/// let value = cg_tb(2.0_f64).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`cg_tm`] for a related calculation.
 pub fn cg_tb<T: Float>(sum: T) -> Result<T, Error> {
     let sum = positive("sum", sum)?;
     value_positive(204.359 * libm::log(sum))
@@ -104,10 +163,27 @@ pub fn cg_tb<T: Float>(sum: T) -> Result<T, Error> {
 
 /// Melting temperature in K: `102.425 * ln(sum)`, for finite, positive `sum`.
 ///
+/// # Usage
+///
+/// Pass the caller-computed contribution sum; no group table is embedded.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid `sum`. [`Error::NoValue`] for a negative,
 /// nonfinite or nonzero subnormal result in the output type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::constantinou_gani::cg_tm;
+/// // Invented inputs, not property data.
+/// let value = cg_tm(2.0_f64).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`cg_omega`] for a related calculation.
 pub fn cg_tm<T: Float>(sum: T) -> Result<T, Error> {
     let sum = positive("sum", sum)?;
     value_positive(102.425 * libm::log(sum))
@@ -117,10 +193,27 @@ pub fn cg_tm<T: Float>(sum: T) -> Result<T, Error> {
 ///
 /// `sum` must be finite and positive.
 ///
+/// # Usage
+///
+/// Pass the caller-computed contribution sum; no group table is embedded.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid `sum`. [`Error::NoValue`] for a negative,
 /// nonfinite or nonzero subnormal result in the output type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::constantinou_gani::cg_omega;
+/// // Invented inputs, not property data.
+/// let value = cg_omega(2.0_f64).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`cg_tc`] for a related calculation.
 pub fn cg_omega<T: Float>(sum: T) -> Result<T, Error> {
     let sum = positive("sum", sum)?;
     value_positive(0.4085 * libm::pow(libm::log(sum + 1.1507), 1.0 / 0.5050))

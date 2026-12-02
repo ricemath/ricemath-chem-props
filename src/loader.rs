@@ -116,6 +116,10 @@ pub struct Record<'a> {
 /// Blank and comment lines return `None`. Temperatures are in K; coefficients and output
 /// units follow the selected formula in the module documentation. Field whitespace is ignored.
 ///
+/// # Usage
+///
+/// Parse a caller-owned coefficient line, then evaluate within its temperature bounds.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] in order: `fields`, `name`, `inchikey`, `cid`, `form`, `tmin`,
@@ -131,6 +135,10 @@ pub struct Record<'a> {
 ///     .unwrap().unwrap();
 /// assert!((record_eval(&r, 300.0_f64).unwrap() - 152.0).abs() <= f64::EPSILON * 152.0);
 /// ```
+///
+/// # See also
+///
+/// [`record_eval`] for a related calculation.
 pub fn parse_record<'a>(line: &'a str) -> Result<Option<Record<'a>>, Error> {
     let line: &'a str = line.trim();
     if line.is_empty() || line.starts_with('#') {
@@ -217,10 +225,28 @@ pub fn parse_record<'a>(line: &'a str) -> Result<Option<Record<'a>>, Error> {
 /// coefficient rules apply. Results use caller coefficient units, except NASA 7 (`cp/R`)
 /// and Shomate (`cp` in J/(mol K)); see the module documentation for the dispatch.
 ///
+/// # Usage
+///
+/// Parse a caller-owned coefficient line, then evaluate within its temperature bounds.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid or out-of-range `t`, then errors from the form.
 /// [`Error::NoValue`] for a result outside the output type's finite normal range, except zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::loader::{parse_record, record_eval};
+/// // Invented coefficients, not property data.
+/// let record = parse_record("example;;;cp;dippr100;200;400;2 0.5 0 0 0")
+///     .unwrap().unwrap();
+/// assert!(record_eval(&record, 300.0_f64).unwrap().is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`parse_record`] for a related calculation.
 pub fn record_eval<T: Float>(record: &Record<'_>, t: T) -> Result<T, Error> {
     let t = positive("t", t)?;
     if t < record.tmin || t > record.tmax {
