@@ -5,11 +5,11 @@ mod common;
 use common::{Case, conv};
 use ricemath_chem_props::lydersen::{lydersen_pc, lydersen_tc, lydersen_vc};
 use ricemath_chem_props::{Error, Float};
-
-fn lydersen_tc_case<T: Float>(_c: &Case, _t: T, x: &[T]) -> Result<Vec<T>, Error> {
+fn lydersen_tc_case<T: Float>(c: &Case, _t: T, x: &[T]) -> Result<Vec<T>, Error> {
+    // These methods take sums from x, not a case coefficient field.
+    assert_eq!(c.get::<f64>("sum"), Vec::<f64>::new());
     Ok(vec![lydersen_tc(x[0], x[1])?])
 }
-
 #[test]
 fn replay_lydersen_tc() {
     assert_eq!(
@@ -21,11 +21,9 @@ fn replay_lydersen_tc() {
         (11, 6)
     );
 }
-
 fn lydersen_pc_case<T: Float>(_c: &Case, _t: T, x: &[T]) -> Result<Vec<T>, Error> {
     Ok(vec![lydersen_pc(x[0], x[1])?])
 }
-
 #[test]
 fn replay_lydersen_pc() {
     assert_eq!(
@@ -37,11 +35,9 @@ fn replay_lydersen_pc() {
         (10, 6)
     );
 }
-
 fn lydersen_vc_case<T: Float>(_c: &Case, _t: T, x: &[T]) -> Result<Vec<T>, Error> {
     Ok(vec![lydersen_vc(x[0])?])
 }
-
 #[test]
 fn replay_lydersen_vc() {
     assert_eq!(
