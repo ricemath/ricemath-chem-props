@@ -5,11 +5,11 @@ mod common;
 use common::{Case, conv};
 use ricemath_chem_props::constantinou_gani::{cg_omega, cg_pc, cg_tb, cg_tc, cg_tm, cg_vc};
 use ricemath_chem_props::{Error, Float};
-
-fn cg_tc_case<T: Float>(_c: &Case, _t: T, x: &[T]) -> Result<Vec<T>, Error> {
+fn cg_tc_case<T: Float>(c: &Case, _t: T, x: &[T]) -> Result<Vec<T>, Error> {
+    // These methods take sums from x, not a case coefficient field.
+    assert_eq!(c.get::<f64>("sum"), Vec::<f64>::new());
     Ok(vec![cg_tc(x[0])?])
 }
-
 #[test]
 fn replay_cg_tc() {
     assert_eq!(
@@ -21,11 +21,9 @@ fn replay_cg_tc() {
         (9, 5)
     );
 }
-
 fn cg_pc_case<T: Float>(_c: &Case, _t: T, x: &[T]) -> Result<Vec<T>, Error> {
     Ok(vec![cg_pc(x[0])?])
 }
-
 #[test]
 fn replay_cg_pc() {
     assert_eq!(
@@ -37,11 +35,9 @@ fn replay_cg_pc() {
         (6, 2)
     );
 }
-
 fn cg_vc_case<T: Float>(_c: &Case, _t: T, x: &[T]) -> Result<Vec<T>, Error> {
     Ok(vec![cg_vc(x[0])?])
 }
-
 #[test]
 fn replay_cg_vc() {
     assert_eq!(
@@ -53,11 +49,9 @@ fn replay_cg_vc() {
         (5, 3)
     );
 }
-
 fn cg_tb_case<T: Float>(_c: &Case, _t: T, x: &[T]) -> Result<Vec<T>, Error> {
     Ok(vec![cg_tb(x[0])?])
 }
-
 #[test]
 fn replay_cg_tb() {
     assert_eq!(
@@ -69,11 +63,9 @@ fn replay_cg_tb() {
         (8, 5)
     );
 }
-
 fn cg_tm_case<T: Float>(_c: &Case, _t: T, x: &[T]) -> Result<Vec<T>, Error> {
     Ok(vec![cg_tm(x[0])?])
 }
-
 #[test]
 fn replay_cg_tm() {
     assert_eq!(
@@ -85,11 +77,9 @@ fn replay_cg_tm() {
         (8, 5)
     );
 }
-
 fn cg_omega_case<T: Float>(_c: &Case, _t: T, x: &[T]) -> Result<Vec<T>, Error> {
     Ok(vec![cg_omega(x[0])?])
 }
-
 #[test]
 fn replay_cg_omega() {
     assert_eq!(
@@ -109,7 +99,7 @@ fn logarithmic_boundary_and_proportions() {
     assert_eq!(cg_tc(1.0_f32).unwrap().to_bits(), 0.0_f32.to_bits());
     assert!(matches!(cg_tc(0.5_f64), Err(Error::NoValue { .. })));
     assert!(matches!(cg_tc(0.5_f32), Err(Error::NoValue { .. })));
-    for sum in [1.25, 2.0, 10.0, 100.0] {
+    for sum in [1.25_f64, 2.0, 10.0, 100.0] {
         let tc = cg_tc(sum).unwrap();
         let tb = cg_tb(sum).unwrap();
         let tm = cg_tm(sum).unwrap();

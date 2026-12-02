@@ -75,7 +75,7 @@ pub fn lydersen_pc<T: Float>(mw: T, sum: T) -> Result<T, Error> {
     let mw = positive("mw", mw)?;
     let sum = finite("sum", sum)?;
     let d = 0.34 + sum;
-    value_positive((101325.0 * mw) / (d * d))
+    value_positive((101_325.0 * mw) / (d * d))
 }
 
 /// Critical volume in m^3/mol: `(40 + sum) * 1e-6`, for finite `sum`.
