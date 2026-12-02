@@ -57,21 +57,16 @@ func densityProperties[T Float](t *testing.T) {
 
 // Given multiple invalid inputs, when checked, then the first argument is reported.
 func TestDensityCheckOrderAndRounding(t *testing.T) {
-	for _, r := range []struct {
-		name string
-		args []float64
-		f    func([]float64) (float64, error)
-	}{
-		{"tc", []float64{0, 0, 0, 0}, func(x []float64) (float64, error) { return RackettVolume(x[0], x[1], x[2], x[3]) }},
-		{"pc", []float64{640, 0, 0, 0}, func(x []float64) (float64, error) { return RackettVolume(x[0], x[1], x[2], x[3]) }},
-		{"zra", []float64{640, 3.2e6, 0, 0}, func(x []float64) (float64, error) { return RackettVolume(x[0], x[1], x[2], x[3]) }},
-		{"t_ref", nil, func([]float64) (float64, error) { return RackettVolumeRef(640., 0.27, 641, 0, 0) }},
-		{"v_ref", nil, func([]float64) (float64, error) { return RackettVolumeRef(640., 0.27, 320, 0, 0) }},
-		{"omega", nil, func([]float64) (float64, error) { return CostaldVolume(640., 0.00021, math.NaN(), 0) }},
-	} {
-		_, e := r.f(r.args)
-		require(t, !(!errorMatches("InvalidInput:"+r.name, e)), r.name, e)
+	tests := []func() (float64, error){
+		func() (float64, error) { return RackettVolume(0., 0, 0, 0) }, func() (float64, error) { return RackettVolume(640., 0, 0, 0) }, func() (float64, error) { return RackettVolume(640., 3.2e6, 0, 0) }, func() (float64, error) { return RackettVolume(640., 3.2e6, 0.27, 641) },
+		func() (float64, error) { return RackettVolumeRef(0., 0, 0, 0, 0) }, func() (float64, error) { return RackettVolumeRef(640., 0, 0, 0, 0) }, func() (float64, error) { return RackettVolumeRef(640., 0.27, 641, 0, 0) }, func() (float64, error) { return RackettVolumeRef(640., 0.27, 320, 0, 0) }, func() (float64, error) { return RackettVolumeRef(640., 0.27, 320, 0.00008, 641) },
+		func() (float64, error) { return CostaldVolume(0., 0, math.NaN(), 0) }, func() (float64, error) { return CostaldVolume(640., 0, math.NaN(), 0) }, func() (float64, error) { return CostaldVolume(640., 0.00021, math.NaN(), 0) }, func() (float64, error) { return CostaldVolume(640., 0.00021, 0.18, 0) },
 	}
+	for i, f := range tests {
+		_, e := f()
+		require(t, errorMatches("InvalidInput:"+[]string{"tc", "pc", "zra", "t", "tc", "zra", "t_ref", "v_ref", "t", "tc", "v_star", "omega", "t"}[i], e), i, e)
+	}
+
 	_, e := RackettVolumeRef(640., 0.27, 640, 0.00008, 640)
 	require(t, e == nil, e)
 	for _, at := range []float32{160, 320, 608} {

@@ -2,32 +2,25 @@ package chemprops
 
 import "math"
 
-// Dippr100 evaluates (((E*t+D)*t+C)*t+B)*t+A in caller coefficient units, t in K.
-// InvalidInputError names nonfinite c before nonpositive or nonfinite t; NoValueError rejects nonfinite or nonzero subnormal results.
+// Dippr100 evaluates (((E*t+D)*t+C)*t+B)*t+A in caller coefficient units, t in K. InvalidInputError names nonfinite c before nonpositive or nonfinite t; NoValueError rejects nonfinite or nonzero subnormal results.
 func Dippr100[T Float](c [5]T, t T) (T, error) { return dipprEval(c[:], T(0), t, 100) }
 
-// Dippr101 evaluates exp(A+B/t+C*ln(t)+D*t^E) in caller coefficient units, t in K.
-// InvalidInputError names nonfinite c before nonpositive or nonfinite t; NoValueError rejects negative, nonfinite or nonzero subnormal results.
+// Dippr101 evaluates exp(A+B/t+C*ln(t)+D*t^E) in caller coefficient units, t in K. InvalidInputError names nonfinite c before nonpositive or nonfinite t; NoValueError rejects negative, nonfinite or nonzero subnormal results.
 func Dippr101[T Float](c [5]T, t T) (T, error) { return dipprEval(c[:], T(0), t, 101) }
 
-// Dippr102 evaluates A*t^B/(1+C/t+D/t^2) in caller coefficient units, t in K.
-// InvalidInputError names nonfinite c before nonpositive or nonfinite t; NoValueError rejects nonfinite or nonzero subnormal results.
+// Dippr102 evaluates A*t^B/(1+C/t+D/t^2) in caller coefficient units, t in K. InvalidInputError names nonfinite c before nonpositive or nonfinite t; NoValueError rejects nonfinite or nonzero subnormal results.
 func Dippr102[T Float](c [4]T, t T) (T, error) { return dipprEval(c[:], T(0), t, 102) }
 
-// Dippr104 evaluates A+B/t+C/t^3+D/t^8+E/t^9 in caller coefficient units, t in K.
-// InvalidInputError names nonfinite c before nonpositive or nonfinite t; NoValueError rejects nonfinite or nonzero subnormal results.
+// Dippr104 evaluates A+B/t+C/t^3+D/t^8+E/t^9 in caller coefficient units, t in K. InvalidInputError names nonfinite c before nonpositive or nonfinite t; NoValueError rejects nonfinite or nonzero subnormal results.
 func Dippr104[T Float](c [5]T, t T) (T, error) { return dipprEval(c[:], T(0), t, 104) }
 
-// Dippr105 evaluates A/B^(1+((C-t)/C)^D) in caller coefficient units, t and C in K.
-// InvalidInputError checks finite c, positive B and C, then positive finite t<=C; NoValueError rejects nonfinite or nonzero subnormal results.
+// Dippr105 evaluates A/B^(1+((C-t)/C)^D) in caller coefficient units, t and C in K. InvalidInputError checks finite c, positive B and C, then positive finite t<=C; NoValueError rejects nonfinite or nonzero subnormal results.
 func Dippr105[T Float](c [4]T, t T) (T, error) { return dipprEval(c[:], T(0), t, 105) }
 
-// Dippr106 evaluates A*((tc-t)/tc)^(B+C*tr+D*tr^2+E*tr^3), tr=t/tc, in caller coefficient units, temperatures in K.
-// InvalidInputError checks finite c, positive finite tc, then positive finite t<=tc; NoValueError rejects nonfinite or nonzero subnormal results.
+// Dippr106 evaluates A*((tc-t)/tc)^(B+C*tr+D*tr^2+E*tr^3), tr=t/tc, in caller coefficient units, temperatures in K. InvalidInputError checks finite c, positive finite tc, then positive finite t<=tc; NoValueError rejects nonfinite or nonzero subnormal results.
 func Dippr106[T Float](c [5]T, tc T, t T) (T, error) { return dipprEval(c[:], tc, t, 106) }
 
-// Dippr107 evaluates A+B*(u/sinh(u))^2+D*(v/cosh(v))^2, u=C/t, v=E/t, in caller coefficient units, t in K; overflowing hyperbolic terms use zero ratios.
-// InvalidInputError checks finite c, positive C and E, then positive finite t; NoValueError rejects nonfinite or nonzero subnormal results.
+// Dippr107 evaluates A+B*(u/sinh(u))^2+D*(v/cosh(v))^2, u=C/t, v=E/t, in caller coefficient units, t in K; overflowing hyperbolic terms use zero ratios. InvalidInputError checks finite c, positive C and E, then positive finite t; NoValueError rejects nonfinite or nonzero subnormal results.
 func Dippr107[T Float](c [5]T, t T) (T, error) { return dipprEval(c[:], T(0), t, 107) }
 
 func dipprEval[T Float](c []T, tc, t T, form int) (T, error) {
