@@ -42,7 +42,9 @@ func vaporizationProperties[T Float](t *testing.T) {
 	for _, at := range []T{300, 560} {
 		h, e := WatsonEnthalpy(T(560), T(300), T(3e4), T(0.38), at)
 		want := T(3e4)
-		if at == 560 { want = 0 }
+		if at == 560 {
+			want = 0
+		}
 		require(t, e == nil && h == want, h, e)
 	}
 	h, e := PitzerEnthalpy(T(560), T(0.3), T(560))
@@ -79,7 +81,9 @@ func TestWatsonEnthalpyPitzerEnthalpyRiedelEnthalpyChenEnthalpyRounding(t *testi
 // Given Rust root exports, when compared with callable Go ports, then the function sets are equal.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	data, err := os.ReadFile("../src/lib.rs")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	ports := rustGoPorts()
 	exports := regexp.MustCompile(`(?ms)^pub use [^;]+;`).FindAllString(string(data), -1)
 	seen := make(map[string]bool)
@@ -88,13 +92,19 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		require(t, ok, export)
 		for _, name := range strings.FieldsFunc(names, func(r rune) bool { return r == '{' || r == '}' || r == ',' || r == ';' || r == ' ' || r == '\n' }) {
 			// Public types and constants are not function exports.
-			if name == "Error" || name == "Float" || name == "Compound" || name == "Form" || name == "Record" || name == "INCHIKEY_LEN" { continue }
+			if name == "Error" || name == "Float" || name == "Compound" || name == "Form" || name == "Record" || name == "INCHIKEY_LEN" {
+				continue
+			}
 			seen[name] = true
-			if ports[name] == nil { t.Errorf("Rust function %s has no Go port", name) }
+			if ports[name] == nil {
+				t.Errorf("Rust function %s has no Go port", name)
+			}
 		}
 	}
 	for name := range ports {
-		if !seen[name] { t.Errorf("Go port %s has no Rust export", name) }
+		if !seen[name] {
+			t.Errorf("Go port %s has no Rust export", name)
+		}
 	}
 	require(t, len(seen) == 60 && len(ports) == 60, len(seen), len(ports))
 }
@@ -102,7 +112,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 func rustGoPorts() map[string]any {
 	return map[string]any{
 		"is_inchikey": IsInchikey,
-		"cg_tc": CgTc[float64], "cg_pc": CgPc[float64], "cg_vc": CgVc[float64], "cg_tb": CgTb[float64], "cg_tm": CgTm[float64], "cg_omega": CgOmega[float64],
+		"cg_tc":       CgTc[float64], "cg_pc": CgPc[float64], "cg_vc": CgVc[float64], "cg_tb": CgTb[float64], "cg_tm": CgTm[float64], "cg_omega": CgOmega[float64],
 		"rackett_volume": RackettVolume[float64], "rackett_volume_ref": RackettVolumeRef[float64], "costald_volume": CostaldVolume[float64],
 		"dippr_100": Dippr100[float64], "dippr_101": Dippr101[float64], "dippr_102": Dippr102[float64], "dippr_104": Dippr104[float64], "dippr_105": Dippr105[float64], "dippr_106": Dippr106[float64], "dippr_107": Dippr107[float64],
 		"group_sum": GroupSum[float64],
