@@ -20,6 +20,26 @@ pub struct Compound<'a> {
 
 /// Returns true when `key` has the form of a standard `InChIKey`: 14 upper-case letters, `-`,
 /// 10 upper-case letters, `-`, 1 upper-case letter. The check digit is not verified.
+///
+/// # Usage
+///
+/// Use this predicate to check key syntax without constructing a compound; use
+/// [`Compound::new`] to validate a complete compound key. Any string is accepted.
+/// Lower-case letters and misplaced hyphens return `false`; a `true` result does
+/// not establish that the key identifies a real compound.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::is_inchikey;
+/// assert!(is_inchikey("AAAAAAAAAAAAAA-BBBBBBBBBB-N"));
+/// assert!(!is_inchikey("invalid key"));
+/// ```
+///
+/// # See also
+///
+/// - [`Compound::new`]: validate the name and optional identifiers together.
+/// - [`Compound::inchikey`]: retrieve a previously checked key.
 #[must_use]
 pub fn is_inchikey(key: &str) -> bool {
     key.len() == INCHIKEY_LEN
@@ -31,6 +51,14 @@ pub fn is_inchikey(key: &str) -> bool {
 
 impl<'a> Compound<'a> {
     /// Makes a checked key.
+    ///
+    /// # Usage
+    ///
+    /// Use this constructor to borrow a nonblank name and optional identifiers.
+    /// `inchikey`, when present, must pass [`is_inchikey`]; `cid` must be greater
+    /// than 0. These identifiers have no physical units. Use [`is_inchikey`] alone
+    /// for a syntax check. Pass `None` for a missing CID rather than `Some(0)`;
+    /// the name is preserved, including surrounding whitespace.
     ///
     /// # Errors
     ///
@@ -45,6 +73,13 @@ impl<'a> Compound<'a> {
     /// assert_eq!(c.cid(), Some(1234));
     /// assert!(Compound::new(" ", None, None).is_err());
     /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`is_inchikey`]: check only the identifier syntax.
+    /// - [`Self::name`]: retrieve the original name.
+    /// - [`Self::inchikey`]: retrieve the optional checked key.
+    /// - [`Self::cid`]: retrieve the optional numeric identifier.
     pub fn new(name: &'a str, inchikey: Option<&'a str>, cid: Option<u64>) -> Result<Self, Error> {
         if name.trim().is_empty() {
             return Err(invalid("name", "must not be empty"));
@@ -66,18 +101,81 @@ impl<'a> Compound<'a> {
     }
 
     /// The name, as the caller gave it.
+    ///
+    /// # Usage
+    ///
+    /// Use this accessor for the borrowed, nonblank display name supplied to
+    /// [`Self::new`]. It takes no additional input and preserves whitespace;
+    /// it does not normalize names. Use [`Self::inchikey`] or [`Self::cid`] for
+    /// an optional identifier instead.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_chem_props::Compound;
+    /// let compound = Compound::new("test liquid", None, None).unwrap();
+    /// assert_eq!(compound.name(), "test liquid");
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::new`]: validate and borrow the name.
+    /// - [`Self::inchikey`]: retrieve the optional text identifier.
+    /// - [`Self::cid`]: retrieve the optional numeric identifier.
     #[must_use]
     pub fn name(&self) -> &'a str {
         self.name
     }
 
     /// The standard `InChIKey`, if given.
+    ///
+    /// # Usage
+    ///
+    /// Use this accessor for the optional borrowed key checked by [`Self::new`].
+    /// It takes no additional input; `None` means no key was supplied.
+    /// A present key has valid syntax, but its check digit is not verified.
+    /// Use [`Self::cid`] for the numeric identifier instead.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_chem_props::Compound;
+    /// let key = "AAAAAAAAAAAAAA-BBBBBBBBBB-N";
+    /// let compound = Compound::new("test liquid", Some(key), None).unwrap();
+    /// assert_eq!(compound.inchikey(), Some(key));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`is_inchikey`]: check syntax before constructing a compound.
+    /// - [`Self::cid`]: retrieve the optional numeric identifier.
+    /// - [`Self::name`]: retrieve the caller's name.
     #[must_use]
     pub fn inchikey(&self) -> Option<&'a str> {
         self.inchikey
     }
 
     /// The `PubChem` compound id (CID), if given.
+    ///
+    /// # Usage
+    ///
+    /// Use this accessor for the optional positive, unitless CID supplied to
+    /// [`Self::new`]. It takes no additional input; `None` means no CID was
+    /// supplied, rather than a CID of 0. Use [`Self::inchikey`] for the text key.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_chem_props::Compound;
+    /// let compound = Compound::new("test liquid", None, Some(1234)).unwrap();
+    /// assert_eq!(compound.cid(), Some(1234));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::new`]: check that a supplied CID is positive.
+    /// - [`Self::inchikey`]: retrieve the optional text identifier.
+    /// - [`Self::name`]: retrieve the caller's name.
     #[must_use]
     pub fn cid(&self) -> Option<u64> {
         self.cid
