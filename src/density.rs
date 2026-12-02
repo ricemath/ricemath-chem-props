@@ -55,6 +55,10 @@ use crate::float::Float;
 /// in m^3/mol. The Rackett factor `zra` is dimensionless. All inputs must be finite
 /// and positive, with `t <= tc`.
 ///
+/// # Usage
+///
+/// Use temperatures in K and caller parameters to obtain volume in m^3/mol.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for the first invalid argument in signature order.
@@ -68,6 +72,10 @@ use crate::float::Float;
 /// let v = rackett_volume(640.0_f64, 3.2e6, 0.27, 320.0).unwrap();
 /// assert!(v > 0.00001 && v < 0.001);
 /// ```
+///
+/// # See also
+///
+/// [`rackett_volume_ref`] for a related calculation.
 pub fn rackett_volume<T: Float>(tc: T, pc: T, zra: T, t: T) -> Result<T, Error> {
     let tc = positive("tc", tc)?;
     let pc = positive("pc", pc)?;
@@ -86,11 +94,28 @@ pub fn rackett_volume<T: Float>(tc: T, pc: T, zra: T, t: T) -> Result<T, Error> 
 /// in m^3/mol; `zra` is dimensionless. All inputs must be finite and positive.
 /// Both `t_ref` and `t` must be at most `tc`.
 ///
+/// # Usage
+///
+/// Use temperatures in K and caller parameters to obtain volume in m^3/mol.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for the first invalid argument in signature order, checking
 /// `t_ref <= tc` before `v_ref`. [`Error::NoValue`] for a negative, nonfinite,
 /// or nonzero subnormal result in the output type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::density::rackett_volume_ref;
+/// // Invented inputs, not property data.
+/// let value = rackett_volume_ref(640.0_f64, 0.27, 320.0, 0.0001, 400.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`costald_volume`] for a related calculation.
 pub fn rackett_volume_ref<T: Float>(tc: T, zra: T, t_ref: T, v_ref: T, t: T) -> Result<T, Error> {
     let tc = positive("tc", tc)?;
     let zra = positive("zra", zra)?;
@@ -110,11 +135,28 @@ pub fn rackett_volume_ref<T: Float>(tc: T, zra: T, t_ref: T, v_ref: T, t: T) -> 
 /// All inputs must be finite; all except `omega` must be positive.
 /// The reduced temperature must satisfy `0.25 <= t / tc <= 0.95`.
 ///
+/// # Usage
+///
+/// Use temperatures in K and caller parameters to obtain volume in m^3/mol.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for the first invalid argument in signature order, including
 /// `t` outside the reduced-temperature range. [`Error::NoValue`] for a negative,
 /// nonfinite, or nonzero subnormal result in the output type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::density::costald_volume;
+/// // Invented inputs, not property data.
+/// let value = costald_volume(640.0_f64, 0.0002, 0.2, 320.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`rackett_volume`] for a related calculation.
 pub fn costald_volume<T: Float>(tc: T, v_star: T, omega: T, t: T) -> Result<T, Error> {
     let tc = positive("tc", tc)?;
     let v_star = positive("v_star", v_star)?;

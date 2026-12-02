@@ -83,6 +83,10 @@ fn pressure_args<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<(f64, f64, f6
 /// `tc` and `t` are in K; `pc` and the result are in Pa (any one pressure unit works). `omega`
 /// is the acentric factor.
 ///
+/// # Usage
+///
+/// Pass critical constants and the required saturation state in K and Pa.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order: `tc`, `pc` (not finite or not greater than 0),
@@ -97,6 +101,10 @@ fn pressure_args<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<(f64, f64, f6
 /// let p = lee_kesler_pressure(560.0_f64, 4.5e6, 0.35, 300.0).unwrap();
 /// assert!(p > 1e2 && p < 1e5);
 /// ```
+///
+/// # See also
+///
+/// [`ambrose_walton_pressure`] for a related calculation.
 pub fn lee_kesler_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<T, Error> {
     let (tc, pc, omega, t) = pressure_args(tc, pc, omega, t)?;
     let (f0, f1) = lee_kesler_terms(t / tc);
@@ -111,6 +119,10 @@ pub fn lee_kesler_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<T, 
 /// `tc` and `t` are in K; `pc` and the result are in Pa (any one pressure unit works). `omega`
 /// is the acentric factor. At `t = tc` the result is `pc`.
 ///
+/// # Usage
+///
+/// Pass critical constants and the required saturation state in K and Pa.
+///
 /// # Errors
 ///
 /// As [`lee_kesler_pressure`].
@@ -122,6 +134,10 @@ pub fn lee_kesler_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<T, 
 /// // invented test numbers, not property data
 /// assert_eq!(ambrose_walton_pressure(560.0_f64, 4.5e6, 0.35, 560.0).unwrap(), 4.5e6);
 /// ```
+///
+/// # See also
+///
+/// [`acentric_factor`] for a related calculation.
 pub fn ambrose_walton_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<T, Error> {
     let (tc, pc, omega, t) = pressure_args(tc, pc, omega, t)?;
     let tr = t / tc;
@@ -141,10 +157,27 @@ pub fn ambrose_walton_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result
 /// `psat` is the vapor pressure at `t = 0.7 tc`, in the unit of `pc` (Pa). The result has no
 /// unit and can be less than 0.
 ///
+/// # Usage
+///
+/// Pass critical constants and the required saturation state in K and Pa.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order: `pc`, `psat` (not finite or not greater than 0).
 /// [`Error::NoValue`] when the result is not a value of the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::vapor_cs::acentric_factor;
+/// // Invented inputs, not property data.
+/// let value = acentric_factor(3.2e6_f64, 32000.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`lee_kesler_acentric`] for a related calculation.
 pub fn acentric_factor<T: Float>(pc: T, psat: T) -> Result<T, Error> {
     let pc = positive("pc", pc)?;
     let psat = positive("psat", psat)?;
@@ -157,11 +190,28 @@ pub fn acentric_factor<T: Float>(pc: T, psat: T) -> Result<T, Error> {
 /// `tc` and `tb` (the boiling temperature at 1 atm = 101325 Pa) are in K; `pc` is in Pa. The
 /// result has no unit and can be less than 0.
 ///
+/// # Usage
+///
+/// Pass critical constants and the required saturation state in K and Pa.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order: `tc`, `pc`, `tb` (not finite or not greater than 0),
 /// then `tb` when it is not less than `tc`. [`Error::NoValue`] when the result is not a value
 /// of the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::vapor_cs::lee_kesler_acentric;
+/// // Invented inputs, not property data.
+/// let value = lee_kesler_acentric(640.0_f64, 3.2e6, 400.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`lee_kesler_pressure`] for a related calculation.
 pub fn lee_kesler_acentric<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error> {
     let tc = positive("tc", tc)?;
     let pc = positive("pc", pc)?;
