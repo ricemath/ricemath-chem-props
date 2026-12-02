@@ -33,7 +33,7 @@ func cgEstimate[T Float](sum T, factor float64, form int) (T, error) {
 func checkArgument(name string, v float64, positive bool) error {
 	reason := "must be finite"
 	if positive {
-		reason = "must be finite and greater than 0"
+		reason += " and greater than 0"
 	}
 	if !isFinite(v) || (positive && v <= 0) {
 		return &InvalidInputError{Name: name, Reason: reason}

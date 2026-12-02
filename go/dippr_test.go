@@ -2,7 +2,6 @@ package chemprops
 
 import "testing"
 
-// Given all seven DIPPR fixture sets, when replayed, then values and named errors match.
 func TestDippr100Through107(t *testing.T) { dipprReplay[float64](t); dipprReplay[float32](t) }
 
 func dipprCall[T Float](i int, c [5]T, tc, at T) (T, error) {
@@ -33,7 +32,6 @@ func dipprReplay[T Float](t *testing.T) {
 	require(t, a == 0 && b == 6 && e == nil && d == nil, a, b, e, d)
 }
 
-// Given exact float32 inputs, when every form runs, then it rounds the float64 result once.
 func TestDipprRoundedFloat64(t *testing.T) {
 	for _, at := range []float32{10.5, 300.25, 639.5} {
 		for i := range 7 {
