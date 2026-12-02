@@ -4,16 +4,9 @@
 
 The pure Go package ports all 60 Rust free functions. All coefficients and group contributions are caller inputs. No property data or contribution tables are embedded. The fixture inputs are invented test inputs, not fluid data.
 
-| Part | Status |
-|---|---|
-| 1 | done |
-| 2 | done |
-| 3 | done |
-| 4 | done |
-| 5 | done |
-| 6 | done |
-| 7 | done |
-| 8 | done |
+| Part | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Status | done | done | done | done | done | done | done | done |
 
 ## Use
 
@@ -31,11 +24,7 @@ require github.com/ricemath/ricemath-chem-props-rust/go v0.0.0
 replace github.com/ricemath/ricemath-chem-props-rust/go => ../ricemath-chem-props-rust/go
 ```
 
-The `require` above belongs to the consuming application. Import the package with:
-
-```go
-import chemprops "github.com/ricemath/ricemath-chem-props-rust/go"
-```
+The `require` above belongs to the consuming application. Import as `chemprops "github.com/ricemath/ricemath-chem-props-rust/go"`.
 
 ## API
 
@@ -119,18 +108,7 @@ Temperatures are K, pressures Pa, molar volumes m³/mol, enthalpies J/mol, heat 
 | `Error::NoValue { reason }` | `*NoValueError { Reason }`, sentinel `ErrNoValue` |
 | `Record<'a>` | `Record[T]`, with `Compound`, `Property`, `Form`, `Tmin`, `Tmax`, `Coefficients`, `Count` |
 | `Form` | `Form`, with `String()` for the parser name |
-| `Form::Antoine` | `FormAntoine` |
-| `Form::Wagner25` | `FormWagner25` |
-| `Form::Wagner36` | `FormWagner36` |
-| `Form::Dippr100` | `FormDippr100` |
-| `Form::Dippr101` | `FormDippr101` |
-| `Form::Dippr102` | `FormDippr102` |
-| `Form::Dippr104` | `FormDippr104` |
-| `Form::Dippr105` | `FormDippr105` |
-| `Form::Dippr106` | `FormDippr106` |
-| `Form::Dippr107` | `FormDippr107` |
-| `Form::Nasa7` | `FormNasa7` |
-| `Form::Shomate` | `FormShomate` |
+| `Form::Antoine`, `Form::Wagner25`, `Form::Wagner36`, `Form::Dippr100`, `Form::Dippr101`, `Form::Dippr102`, `Form::Dippr104`, `Form::Dippr105`, `Form::Dippr106`, `Form::Dippr107`, `Form::Nasa7`, `Form::Shomate` | `FormAntoine`, `FormWagner25`, `FormWagner36`, `FormDippr100`, `FormDippr101`, `FormDippr102`, `FormDippr104`, `FormDippr105`, `FormDippr106`, `FormDippr107`, `FormNasa7`, `FormShomate` (respectively) |
 
 The Go-only `Version` constant is `"0.1.0"`. Rust's `INCHIKEY_LEN` (27) and `GAS_CONSTANT` have no exported Go constants; the applicable methods use their constants internally. `IsInchikey` checks uppercase ASCII syntax, not the check digit. `NewCompound[T]` takes nil pointers for absent InChIKey and PubChem CID. Compounds use names, InChIKeys, and PubChem CIDs, never CAS numbers.
 
@@ -159,11 +137,7 @@ Products that feed a sum are written `T(x*y) + z`, where `T` is the computation 
 
 Go replays `tests/fixtures/values.tsv` and `tests/fixtures/values_f32.tsv` with inputs from `tests/fixtures/cases.tsv`; loader tests also replay `tests/fixtures/records.tsv`. Fixtures come from `tools/oracle/gen_fixtures.py`. The repository gate verifies their MANIFEST; Go tests do not regenerate or modify fixtures. Tests also check error order, identities, endpoints, and float32 rounding.
 
-From the repository root, run the complete declared gate:
-
-```sh
-nice -n 10 tools/gate.sh
-```
+From the repository root, run `nice -n 10 tools/gate.sh`.
 
 Its final success line is `GATE GREEN`. Its Go steps use `GOTOOLCHAIN=local`, `GOPROXY=off`, `GOWORK=off`, and an empty `GOFLAGS`. With the tools installed, the following commands run from `go/` (the gate prints SKIPPED for missing tools):
 
@@ -184,11 +158,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 
 Formatting commands must print nothing. `golangci-lint` uses `go/.golangci.yml`. Without a C compiler, the gate runs tests without the race detector and with cgo disabled. Cross builds include big-endian linux/s390x.
 
-Run the five checked examples and guide tests directly from the root:
-
-```sh
-cd go && go test -race -run 'Example|Docs' -v ./...
-```
+Run the five checked examples and guide tests from the root: `cd go && go test -race -run 'Example|Docs' -v ./...`.
 
 `TestDocsGoHoldsTheExample` checks the marked code and output below. `TestDocsGoNamesEveryFunction` checks all 60 names against the existing port map. `TestDocsGoRejectsChangedOutput` checks that an edited output line is rejected with its document line number. Each new test completes in under one minute.
 
