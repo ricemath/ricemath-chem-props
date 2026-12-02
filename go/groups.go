@@ -17,7 +17,7 @@ func GroupSum[T Float](counts []T, values []T) (T, error) {
 		if e := checkArgument("values", float64(v), false); e != nil {
 			return 0, e
 		}
-		acc = float64(float64(counts[i])*float64(v)) + acc
+		acc = acc + float64(float64(counts[i])*float64(v))
 	}
 	return checkedValue[T](acc, false)
 }
