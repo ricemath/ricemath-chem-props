@@ -2,6 +2,7 @@ package chemprops
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"regexp"
 	"strings"
@@ -10,7 +11,7 @@ import (
 
 func docsRead(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := fs.ReadFile(os.DirFS(".."), path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,6 +65,10 @@ func docsExampleMismatch(document, source string) error {
 	if marked != 2 {
 		return fmt.Errorf("expected two marked examples, got %d", marked)
 	}
+	return docsOutputMismatch(document, outputs)
+}
+
+func docsOutputMismatch(document string, outputs []string) error {
 	marker := "<!-- expected output of go/example_test.go -->\n\n```text\n"
 	before, after, ok := strings.Cut(document, marker)
 	if !ok {
@@ -87,15 +92,15 @@ func docsExampleMismatch(document, source string) error {
 
 // Given the marked examples, when the guide is checked, then code and output match exactly.
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	if err := docsExampleMismatch(docsRead(t, "../docs/go.md"), docsRead(t, "example_test.go")); err != nil {
+	if err := docsExampleMismatch(docsRead(t, "docs/go.md"), docsRead(t, "go/example_test.go")); err != nil {
 		t.Fatal(err)
 	}
 }
 
 // Given the Rust-to-Go port map, when the guide is checked, then all 60 names are present.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	document := docsRead(t, "../docs/go.md")
-	source := docsRead(t, "vaporization_test.go")
+	document := docsRead(t, "docs/go.md")
+	source := docsRead(t, "go/vaporization_test.go")
 	_, ports, ok := strings.Cut(source, "ports := map[string]any{")
 	if !ok {
 		t.Fatal("port map missing")
@@ -119,7 +124,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 // Given an edited output line, when checked, then the guide check rejects it and names its line.
 func TestDocsGoRejectsChangedOutput(t *testing.T) {
-	document, source := docsRead(t, "../docs/go.md"), docsRead(t, "example_test.go")
+	document, source := docsRead(t, "docs/go.md"), docsRead(t, "go/example_test.go")
 	marker := "<!-- expected output of go/example_test.go -->\n\n```text\n"
 	before, after, ok := strings.Cut(document, marker)
 	if !ok {
@@ -139,7 +144,7 @@ func TestDocsGoRejectsChangedOutput(t *testing.T) {
 
 // Given the guide, when read, then the required sections and numerical limits are explicit.
 func TestDocsGoSectionsAndAccuracy(t *testing.T) {
-	document := docsRead(t, "../docs/go.md")
+	document := docsRead(t, "docs/go.md")
 	for _, section := range []string{"Status", "Use", "API", "Errors", "Results and bits", "Tests", "Example"} {
 		if !strings.Contains(document, "\n## "+section+"\n") {
 			t.Errorf("missing section %s", section)
