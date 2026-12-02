@@ -294,7 +294,7 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().ok_or("link target")?;
             let path = target.split('#').next().ok_or("link path")?;
-            assert!(!path.contains(":"), "external link in {}", page.display());
+            assert!(!path.contains(':'), "external link in {}", page.display());
             let resolved = page.parent().ok_or("page parent")?.join(path);
             assert!(
                 resolved.exists(),
@@ -354,11 +354,11 @@ fn properties_from_group_contributions_block_1() -> Result<(), Error> {
 
 /// Given invented guide inputs, when evaluated, then the public API example succeeds.
 #[test]
-fn load_and_evaluate_caller_coefficients_block_1() -> Result<(), Error> {
+fn load_and_evaluate_caller_coefficients_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_chem_props::{Error, parse_record, record_eval};
 
     let line = "example;;;cp J/(mol K);dippr100;200;400;30 0.01 0 0 0";
-    let record = parse_record(line)?.expect("invented record is not blank");
+    let record = parse_record(line)?.ok_or("invented record is not blank")?;
     let cp = record_eval(&record, 300.0_f64)?; // J/(mol K) for this invented fit
     assert!(cp.is_finite() && cp > 0.0);
     assert!(matches!(
@@ -366,5 +366,5 @@ fn load_and_evaluate_caller_coefficients_block_1() -> Result<(), Error> {
         Err(Error::InvalidInput { .. })
     ));
     assert!(parse_record("# caller comment")?.is_none());
-    Ok::<(), Error>(())
+    Ok::<(), Box<dyn core::error::Error>>(())
 }
