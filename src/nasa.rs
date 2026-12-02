@@ -1,7 +1,7 @@
 //! Ideal-gas heat capacity, enthalpy and entropy polynomials: NASA 7-term, NASA 9-term, Shomate.
 //!
-//! Status: planned. Row `NASA-AND-SHOMATE-POLYNOMIALS` writes this module and its test file `tests/nasa.rs`, and sets
-//! `status: implemented` in `spec/nasa.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `NASA-AND-SHOMATE-POLYNOMIALS` writes this module and its test file `tests/nasa.rs`, and sets
+//! `status: implemented` in `spec/nasa.yaml`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the citations and the
 //! routes):
@@ -53,3 +53,155 @@
 //! the fixtures were measured for this order with a float mirror (`tools/oracle/formulas.py`).
 //! Every constant of a method is written exactly as shown (the decimal literal; `2/7` is the `f64`
 //! quotient `2.0 / 7.0`).
+
+use crate::error::{Error, finite_array, positive, value};
+use crate::float::Float;
+
+/// Dimensionless NASA 7 heat capacity: `cp/R = a0 + a1 t + a2 t² + a3 t³ + a4 t⁴`.
+///
+/// Caller coefficients must be finite; `t` is finite and positive in K.
+/// The caller selects the coefficient temperature range.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a nonfinite `a` entry, then invalid `t`.
+/// [`Error::NoValue`] for a result outside the normal range of the output type, except zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::nasa::nasa7_cp_r;
+/// let a = [3.0_f64, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0]; // invented test coefficients
+/// assert!((nasa7_cp_r(&a, 500.0).unwrap() - 3.5).abs() < 1e-14);
+/// ```
+pub fn nasa7_cp_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error> {
+    let [a0, a1, a2, a3, a4, _, _] = finite_array("a", a)?;
+    let t = positive("t", t)?;
+    value((((a4 * t + a3) * t + a2) * t + a1) * t + a0)
+}
+
+/// Dimensionless NASA 7 enthalpy: `h/(R t) = a0 + a1 t/2 + a2 t²/3 + a3 t³/4 + a4 t⁴/5 + a5/t`.
+///
+/// All coefficients must be finite; `t` must be finite and positive in K.
+/// The caller selects the coefficient temperature range.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a nonfinite `a` entry, then invalid `t`.
+/// [`Error::NoValue`] for a result outside the normal range of the output type, except zero.
+pub fn nasa7_h_rt<T: Float>(a: &[T; 7], t: T) -> Result<T, Error> {
+    let [a0, a1, a2, a3, a4, a5, _] = finite_array("a", a)?;
+    let t = positive("t", t)?;
+    value(((((a4 / 5.0) * t + a3 / 4.0) * t + a2 / 3.0) * t + a1 / 2.0) * t + a0 + a5 / t)
+}
+
+/// Dimensionless NASA 7 entropy: `s/R = a0 ln(t) + a1 t + a2 t²/2 + a3 t³/3 + a4 t⁴/4 + a6`.
+///
+/// All coefficients must be finite; `t` must be finite and positive in K.
+/// The caller selects the coefficient temperature range.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a nonfinite `a` entry, then invalid `t`.
+/// [`Error::NoValue`] for a result outside the normal range of the output type, except zero.
+pub fn nasa7_s_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error> {
+    let [a0, a1, a2, a3, a4, _, a6] = finite_array("a", a)?;
+    let t = positive("t", t)?;
+    value((a0 * libm::log(t) + ((((a4 / 4.0) * t + a3 / 3.0) * t + a2 / 2.0) * t + a1) * t) + a6)
+}
+
+/// Dimensionless NASA 9 heat capacity: `cp/R = a0/t² + a1/t + a2 + a3 t + a4 t² + a5 t³ + a6 t⁴`.
+///
+/// All coefficients must be finite; `t` must be finite and positive in K.
+/// The caller selects the coefficient temperature range.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a nonfinite `a` entry, then invalid `t`.
+/// [`Error::NoValue`] for a result outside the normal range of the output type, except zero.
+pub fn nasa9_cp_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
+    let [a0, a1, a2, a3, a4, a5, a6, _, _] = finite_array("a", a)?;
+    let t = positive("t", t)?;
+    value(((a0 / t + a1) / t + a2) + t * (a3 + t * (a4 + t * (a5 + t * a6))))
+}
+
+/// Dimensionless NASA 9 enthalpy: `h/(R t) = -a0/t² + a1 ln(t)/t + a2 + a3 t/2 + a4 t²/3 + a5 t³/4 + a6 t⁴/5 + a7/t`.
+///
+/// All coefficients must be finite; `t` must be finite and positive in K.
+/// The caller selects the coefficient temperature range.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a nonfinite `a` entry, then invalid `t`.
+/// [`Error::NoValue`] for a result outside the normal range of the output type, except zero.
+pub fn nasa9_h_rt<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
+    let [a0, a1, a2, a3, a4, a5, a6, a7, _] = finite_array("a", a)?;
+    let t = positive("t", t)?;
+    value(
+        (((-a0 / t + a1 * libm::log(t)) / t + a2)
+            + t * (a3 / 2.0 + t * (a4 / 3.0 + t * (a5 / 4.0 + t * (a6 / 5.0)))))
+            + a7 / t,
+    )
+}
+
+/// Dimensionless NASA 9 entropy: `s/R = -a0/(2 t²) - a1/t + a2 ln(t) + a3 t + a4 t²/2 + a5 t³/3 + a6 t⁴/4 + a8`.
+///
+/// All coefficients must be finite; `t` must be finite and positive in K.
+/// The caller selects the coefficient temperature range.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a nonfinite `a` entry, then invalid `t`.
+/// [`Error::NoValue`] for a result outside the normal range of the output type, except zero.
+pub fn nasa9_s_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
+    let [a0, a1, a2, a3, a4, a5, a6, _, a8] = finite_array("a", a)?;
+    let t = positive("t", t)?;
+    value(
+        (((-a0 / (2.0 * t) - a1) / t + a2 * libm::log(t))
+            + t * (a3 + t * (a4 / 2.0 + t * (a5 / 3.0 + t * (a6 / 4.0)))))
+            + a8,
+    )
+}
+
+/// Shomate heat capacity in J/(mol K): `cp = A + B s + C s² + D s³ + E/s²`, `s = t/1000`.
+///
+/// `c = [A, B, C, D, E, F, G, H]` must be finite; `t` must be finite and positive in K.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a nonfinite `c` entry, then invalid `t`.
+/// [`Error::NoValue`] for a result outside the normal range of the output type, except zero.
+pub fn shomate_cp<T: Float>(c: &[T; 8], t: T) -> Result<T, Error> {
+    let [a, b, c, d, e, _, _, _] = finite_array("c", c)?;
+    let s = positive("t", t)? / 1000.0;
+    value((a + s * (b + s * (c + s * d))) + e / (s * s))
+}
+
+/// Shomate enthalpy `H - H(298.15 K)` in kJ/mol:
+/// `A s + B s²/2 + C s³/3 + D s⁴/4 - E/s + F - H`, `s = t/1000`.
+///
+/// `c = [A, B, C, D, E, F, G, H]` must be finite; `t` must be finite and positive in K.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a nonfinite `c` entry, then invalid `t`.
+/// [`Error::NoValue`] for a result outside the normal range of the output type, except zero.
+pub fn shomate_enthalpy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error> {
+    let [a, b, c, d, e, f, _, h] = finite_array("c", c)?;
+    let s = positive("t", t)? / 1000.0;
+    value(((s * (a + s * (b / 2.0 + s * (c / 3.0 + s * (d / 4.0))))) - e / s + f) - h)
+}
+
+/// Shomate entropy in J/(mol K): `A ln(s) + B s + C s²/2 + D s³/3 - E/(2 s²) + G`, `s = t/1000`.
+///
+/// `c = [A, B, C, D, E, F, G, H]` must be finite; `t` must be finite and positive in K.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a nonfinite `c` entry, then invalid `t`.
+/// [`Error::NoValue`] for a result outside the normal range of the output type, except zero.
+pub fn shomate_entropy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error> {
+    let [a, b, c, d, e, _, g, _] = finite_array("c", c)?;
+    let s = positive("t", t)? / 1000.0;
+    value((a * libm::log(s) + s * (b + s * (c / 2.0 + s * (d / 3.0)))) - e / (2.0 * (s * s)) + g)
+}
