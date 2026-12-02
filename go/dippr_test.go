@@ -3,8 +3,7 @@ package chemprops
 import "testing"
 
 // Given all seven DIPPR fixture sets, when replayed, then values and named errors match.
-func TestDippr100Through107(t *testing.T) { dipprTests[float64](t); dipprTests[float32](t) }
-func dipprTests[T Float](t *testing.T)    { dipprReplay[T](t); dipprProperties[T](t) }
+func TestDippr100Through107(t *testing.T) { dipprReplay[float64](t); dipprReplay[float32](t) }
 
 func dipprCall[T Float](i int, c [5]T, tc, at T) (T, error) {
 	return []func() (T, error){func() (T, error) { return Dippr100(c, at) }, func() (T, error) { return Dippr101(c, at) }, func() (T, error) { return Dippr102([4]T(c[:4]), at) }, func() (T, error) { return Dippr104(c, at) }, func() (T, error) { return Dippr105([4]T(c[:4]), at) }, func() (T, error) { return Dippr106(c, tc, at) }, func() (T, error) { return Dippr107(c, at) }}[i]()
@@ -23,10 +22,7 @@ func dipprReplay[T Float](t *testing.T) {
 			return []T{y}, e
 		}}})
 	}
-}
 
-// Given constant forms and critical endpoints, when evaluated, then exact limits hold.
-func dipprProperties[T Float](t *testing.T) {
 	for _, at := range []T{1, 300, 640} {
 		a, e := Dippr100([5]T{-3, 0, 0, 0, 0}, at)
 		b, d := Dippr107([5]T{7, 0, 20, 0, 40}, at)

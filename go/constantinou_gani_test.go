@@ -32,6 +32,10 @@ func cgReplay[T Float](t *testing.T) {
 			return []T{y}, e
 		}}})
 	}
+
+	a, e := CgTc(T(1))
+	_, d := CgTc(T(0.5))
+	require(t, !(e != nil || math.Float64bits(float64(a)) != 0 || !errors.Is(d, ErrNoValue)), a, e, d)
 }
 
 // Given logarithmic boundaries, when evaluated, then zero, errors and temperature ratios agree.
@@ -42,8 +46,6 @@ func TestCgTcBoundaries(t *testing.T) {
 		tm, _ := CgTm(s)
 		require(t, !(math.Abs(tc/tb-181.128/204.359) > 4*float64(epsilon[float64]())*181.128/204.359 || math.Abs(tm/tb-102.425/204.359) > 4*float64(epsilon[float64]())*102.425/204.359), s)
 	}
-	cgBoundary[float64](t)
-	cgBoundary[float32](t)
 	for _, s := range []float32{1, 1.25, 2.1, 10, 100} {
 		for i, f := range []func(float32) (float32, error){CgTc[float32], CgPc[float32], CgVc[float32], CgTb[float32], CgTm[float32], CgOmega[float32]} {
 			a, e := f(s)
@@ -51,12 +53,6 @@ func TestCgTcBoundaries(t *testing.T) {
 			rounded(t, a, e, b, d)
 		}
 	}
-}
-
-func cgBoundary[T Float](t *testing.T) {
-	a, e := CgTc(T(1))
-	_, d := CgTc(T(0.5))
-	require(t, !(e != nil || math.Float64bits(float64(a)) != 0 || !errors.Is(d, ErrNoValue)), a, e, d)
 }
 
 func rounded(t *testing.T, a float32, e error, b float64, d error) {
