@@ -7,7 +7,7 @@ Estimate liquid or gas viscosity (Pa s) and thermal conductivity (W/(m K)) with 
 These invented inputs describe no fluid. Use Chapman-Enskog for gas viscosity, then Eucken for gas conductivity from molar constant-volume heat capacity.
 
 ```rust
-use ricemath_chem_props::{chapman_enskog_viscosity, eucken_conductivity};
+use ricemath_chem_props::{Error, chapman_enskog_viscosity, eucken_conductivity};
 
 let mw = 44.0_f64; // g/mol; invented molar mass
 let sigma = 3.5_f64; // angstrom; invented collision diameter
@@ -18,7 +18,7 @@ let eta = chapman_enskog_viscosity(mw, sigma, eps_k, t)?; // Pa s
 let conductivity = eucken_conductivity(mw, cv, eta)?; // W/(m K)
 assert!(eta.is_finite() && eta > 0.0);
 assert!(conductivity.is_finite() && conductivity > 0.0);
-Ok::<(), ricemath_chem_props::Error>(())
+Ok::<(), Error>(())
 ```
 
 Use `letsou_stiel_viscosity(tc, pc, omega, mw, t)` for liquid viscosity and `sato_riedel_conductivity(tc, tb, mw, t)` for liquid conductivity. `eucken_modified_conductivity` is the modified Eucken gas relation with the same inputs as Eucken.

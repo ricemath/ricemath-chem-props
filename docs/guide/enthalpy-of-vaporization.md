@@ -7,7 +7,7 @@ Estimate molar enthalpy of vaporization (latent heat, J/mol) with Watson scaling
 These invented inputs describe no fluid. Watson scales a reference enthalpy to the target temperature using a caller exponent.
 
 ```rust
-use ricemath_chem_props::watson_enthalpy;
+use ricemath_chem_props::{Error, watson_enthalpy};
 
 let tc = 560.0_f64; // K; invented critical temperature
 let t_ref = 300.0_f64; // K
@@ -16,7 +16,7 @@ let n = 0.38_f64; // Dimensionless caller exponent
 let h = watson_enthalpy(tc, t_ref, h_ref, n, 400.0)?; // J/mol
 assert!(h > 0.0 && h < h_ref);
 assert_eq!(watson_enthalpy(tc, t_ref, h_ref, n, tc)?, 0.0);
-Ok::<(), ricemath_chem_props::Error>(())
+Ok::<(), Error>(())
 ```
 
 Use `pitzer_enthalpy(tc, omega, t)` when you have critical temperature and acentric factor. `riedel_enthalpy(tc, pc, tb)` and `chen_enthalpy(tc, pc, tb)` estimate enthalpy at the normal boiling point, rather than at an arbitrary target temperature.
