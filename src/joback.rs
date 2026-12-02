@@ -1,7 +1,7 @@
 //! The Joback group-contribution estimates from caller sums of contributions.
 //!
-//! Status: planned. Row `JOBACK-ESTIMATION` writes this module and its test file `tests/joback.rs`, and sets
-//! `status: implemented` in `spec/joback.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `JOBACK-ESTIMATION`; tests in `tests/joback.rs`,
+//! spec in `spec/joback.yaml`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the citations and the
 //! routes):
@@ -55,3 +55,152 @@
 //! the fixtures were measured for this order with a float mirror (`tools/oracle/formulas.py`).
 //! Every constant of a method is written exactly as shown (the decimal literal; `2/7` is the `f64`
 //! quotient `2.0 / 7.0`).
+
+use crate::error::{Error, finite, finite_array, positive, value, value_positive};
+use crate::float::Float;
+
+/// The boiling temperature in K: `198 + sum`, for a finite caller contribution sum.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `sum`; [`Error::NoValue`] for a negative
+/// result or a result that overflows or underflows the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::joback::joback_tb;
+/// let t = joback_tb(12.5_f64).unwrap(); // invented test sum, not property data
+/// assert!((t - 210.5).abs() < 1e-12);
+/// ```
+pub fn joback_tb<T: Float>(sum: T) -> Result<T, Error> {
+    let sum = finite("sum", sum)?;
+    value_positive(198.0 + sum)
+}
+
+/// The melting temperature in K: `122.5 + sum`, for a finite caller sum.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `sum`; [`Error::NoValue`] for a negative
+/// result or a result that overflows or underflows the type.
+pub fn joback_tm<T: Float>(sum: T) -> Result<T, Error> {
+    let sum = finite("sum", sum)?;
+    value_positive(122.5 + sum)
+}
+
+/// The critical temperature in K: `tb / ((0.584 + 0.965 * sum) - sum * sum)`.
+/// `tb` is the boiling temperature in K, finite and positive; `sum` must be finite.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `tb`, then `sum`; [`Error::NoValue`] for a
+/// negative result or a result that overflows or underflows the type.
+pub fn joback_tc<T: Float>(tb: T, sum: T) -> Result<T, Error> {
+    let tb = positive("tb", tb)?;
+    let sum = finite("sum", sum)?;
+    value_positive(tb / ((0.584 + 0.965 * sum) - sum * sum))
+}
+
+/// The critical pressure in Pa: `1e5 / (d * d)`, `d = (0.113 + 0.0032 * atoms) - sum`.
+/// The atom count must be finite and positive; the caller sum must be finite.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `atoms`, then `sum`; [`Error::NoValue`] for
+/// a result that overflows or underflows the type.
+pub fn joback_pc<T: Float>(atoms: T, sum: T) -> Result<T, Error> {
+    let atoms = positive("atoms", atoms)?;
+    let sum = finite("sum", sum)?;
+    let d = (0.113 + 0.0032 * atoms) - sum;
+    value_positive(1e5 / (d * d))
+}
+
+/// The critical molar volume in m³/mol: `(17.5 + sum) * 1e-6`, for finite `sum`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `sum`; [`Error::NoValue`] for a negative
+/// result or a result that overflows or underflows the type.
+pub fn joback_vc<T: Float>(sum: T) -> Result<T, Error> {
+    let sum = finite("sum", sum)?;
+    value_positive((17.5 + sum) * 1e-6)
+}
+
+/// The formation enthalpy in J/mol: `(68.29 + sum) * 1e3`, for finite `sum`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `sum`; [`Error::NoValue`] when the result
+/// overflows or underflows the type. Negative results are permitted.
+pub fn joback_hf<T: Float>(sum: T) -> Result<T, Error> {
+    let sum = finite("sum", sum)?;
+    value((68.29 + sum) * 1e3)
+}
+
+/// The formation Gibbs energy in J/mol: `(53.88 + sum) * 1e3`, for finite `sum`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `sum`; [`Error::NoValue`] when the result
+/// overflows or underflows the type. Negative results are permitted.
+pub fn joback_gf<T: Float>(sum: T) -> Result<T, Error> {
+    let sum = finite("sum", sum)?;
+    value((53.88 + sum) * 1e3)
+}
+
+/// The vaporization enthalpy in J/mol: `(15.30 + sum) * 1e3`, for finite `sum`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `sum`; [`Error::NoValue`] for a negative
+/// result or a result that overflows or underflows the type.
+pub fn joback_hvap<T: Float>(sum: T) -> Result<T, Error> {
+    let sum = finite("sum", sum)?;
+    value_positive((15.30 + sum) * 1e3)
+}
+
+/// The fusion enthalpy in J/mol: `(-0.88 + sum) * 1e3`, for finite `sum`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `sum`; [`Error::NoValue`] when the result
+/// overflows or underflows the type. Negative results are permitted.
+pub fn joback_hfus<T: Float>(sum: T) -> Result<T, Error> {
+    let sum = finite("sum", sum)?;
+    value((-0.88 + sum) * 1e3)
+}
+
+/// The ideal-gas heat capacity in J/(mol K): `a0 + t * (a1 + t * (a2 + t * a3))`.
+/// For finite `sums = [s0, s1, s2, s3]`, the coefficients are `a0 = s0 - 37.93`,
+/// `a1 = s1 + 0.210`, `a2 = s2 - 3.91e-4`, `a3 = s3 + 2.06e-7`.
+/// The temperature `t` in K must be finite and positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `sums`, then `t`; [`Error::NoValue`] when
+/// the result overflows or underflows the type. Negative results are permitted.
+pub fn joback_cp<T: Float>(sums: &[T; 4], t: T) -> Result<T, Error> {
+    let [s0, s1, s2, s3] = finite_array("sums", sums)?;
+    let t = positive("t", t)?;
+    let a0 = s0 - 37.93;
+    let a1 = s1 + 0.210;
+    let a2 = s2 - 3.91e-4;
+    let a3 = s3 + 2.06e-7;
+    value(a0 + t * (a1 + t * (a2 + t * a3)))
+}
+
+/// The liquid viscosity in Pa s: `mw * exp(((s0 - 597.82) / t + s1) - 11.202)`.
+/// `mw` in g/mol and `t` in K must be finite and positive; `sums = [s0, s1]`
+/// must contain finite caller contribution sums.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `mw`, then `sums`, then `t`;
+/// [`Error::NoValue`] when the result overflows or underflows the type.
+pub fn joback_viscosity<T: Float>(mw: T, sums: &[T; 2], t: T) -> Result<T, Error> {
+    let mw = positive("mw", mw)?;
+    let [s0, s1] = finite_array("sums", sums)?;
+    let t = positive("t", t)?;
+    value_positive(mw * libm::exp(((s0 - 597.82) / t + s1) - 11.202))
+}

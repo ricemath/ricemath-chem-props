@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: joback
 module: joback
-status: planned
+status: implemented
 row: JOBACK-ESTIMATION
 functions: [joback_tb, joback_tm, joback_tc, joback_pc, joback_vc, joback_hf, joback_gf, joback_hvap, joback_hfus, joback_cp, joback_viscosity]
 signatures: |
