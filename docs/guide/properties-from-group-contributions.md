@@ -37,29 +37,7 @@ Joback also supplies `joback_tm`, `joback_tc`, `joback_pc`, `joback_vc`, `joback
 
 [Validation report](../validation-report.json): `worst = |result - oracle| / (epsilon * scale)`, not percent error. The [plan](../../PLAN.md#sources-and-validation-routes) defines scales and tolerances. Invented cases test arithmetic, not physical accuracy or the correctness of group assignments.
 
-| Function | worst f64 | worst f32 |
-|---|---|---|
-| `group_sum` | 0.000e0 | 3.217e-1 |
-| `joback_tb` | 0.000e0 | 4.066e-1 |
-| `joback_tm` | 0.000e0 | 4.620e-1 |
-| `joback_tc` | 5.707e0 | 3.214e-1 |
-| `joback_pc` | 2.920e0 | 2.905e-1 |
-| `joback_vc` | 0.000e0 | 2.241e-1 |
-| `joback_hf` | 1.792e0 | 1.024e-1 |
-| `joback_gf` | 3.167e0 | 1.055e-1 |
-| `joback_hvap` | 0.000e0 | 1.146e-1 |
-| `joback_hfus` | 0.000e0 | 1.189e-1 |
-| `joback_cp` | 3.489e0 | 2.862e-1 |
-| `joback_viscosity` | 4.794e1 | 3.332e-1 |
-| `lydersen_tc` | 1.208e0 | 2.048e-1 |
-| `lydersen_pc` | 1.669e0 | 2.284e-1 |
-| `lydersen_vc` | 7.629e-1 | 2.119e-1 |
-| `cg_tc` | 9.436e-1 | 4.283e-1 |
-| `cg_pc` | 8.800e-1 | 2.517e-1 |
-| `cg_vc` | 9.939e-1 | 2.682e-1 |
-| `cg_tb` | 0.000e0 | 3.790e-1 |
-| `cg_tm` | 0.000e0 | 2.881e-1 |
-| `cg_omega` | 3.734e0 | 1.654e-1 |
+See the [README function index](../../README.md#function-index) for each function’s measured f64 and f32 errors.
 
 ## Avoid pitfalls near the domain edges
 

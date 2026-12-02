@@ -51,10 +51,7 @@ The format is `name;inchikey;cid;property;form;tmin;tmax;coefficients`. Fields a
 
 [Validation report](../validation-report.json): `worst = |result - oracle| / (epsilon * scale)`, not percent error. The [plan](../../PLAN.md#sources-and-validation-routes) defines scales and tolerances. These invented records test parsing and numerical evaluation, not physical accuracy.
 
-| Function | worst f64 | worst f32 |
-|---|---|---|
-| `parse_record` | 0.000e0 | 0.000e0 |
-| `record_eval` | 2.599e1 | 3.555e-1 |
+See the [README function index](../../README.md#function-index) for each function’s measured f64 and f32 errors.
 
 ## Avoid pitfalls near the domain edges
 
