@@ -1,7 +1,7 @@
 //! The Constantinou-Gani critical-property estimates from caller sums of contributions.
 //!
-//! Status: planned. Row `LYDERSEN-AND-CONSTANTINOU-GANI` writes this module and its test file `tests/constantinou_gani.rs`, and sets
-//! `status: implemented` in `spec/constantinou_gani.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `LYDERSEN-AND-CONSTANTINOU-GANI` writes this module and its test file `tests/constantinou_gani.rs`, and sets
+//! `status: implemented` in `spec/constantinou_gani.yaml`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the citations and the
 //! routes):
@@ -42,3 +42,86 @@
 //! the fixtures were measured for this order with a float mirror (`tools/oracle/formulas.py`).
 //! Every constant of a method is written exactly as shown (the decimal literal; `2/7` is the `f64`
 //! quotient `2.0 / 7.0`).
+
+use crate::error::{Error, finite, positive, value_positive};
+use crate::float::Float;
+
+/// Critical temperature in K: `181.128 * ln(sum)`, for finite, positive `sum`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `sum`. [`Error::NoValue`] for a negative,
+/// nonfinite or nonzero subnormal result in the output type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::constantinou_gani::cg_tc;
+/// // Invented test input, not property data.
+/// let tc = cg_tc(2.0_f64).unwrap();
+/// assert!(tc > 125.0 && tc < 126.0);
+/// ```
+pub fn cg_tc<T: Float>(sum: T) -> Result<T, Error> {
+    let sum = positive("sum", sum)?;
+    value_positive(181.128 * libm::log(sum))
+}
+
+/// Critical pressure in Pa: `(1 / (d * d) + 1.3705) * 1e5`, `d = sum + 0.10022`.
+///
+/// `sum` must be finite.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `sum`. [`Error::NoValue`] for a negative,
+/// nonfinite or nonzero subnormal result in the output type.
+pub fn cg_pc<T: Float>(sum: T) -> Result<T, Error> {
+    let sum = finite("sum", sum)?;
+    let d = sum + 0.10022;
+    value_positive((1.0 / (d * d) + 1.3705) * 1e5)
+}
+
+/// Critical volume in m^3/mol: `(sum - 0.00435) * 1e-3`, for finite `sum`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `sum`. [`Error::NoValue`] for a negative,
+/// nonfinite or nonzero subnormal result in the output type.
+pub fn cg_vc<T: Float>(sum: T) -> Result<T, Error> {
+    let sum = finite("sum", sum)?;
+    value_positive((sum - 0.00435) * 1e-3)
+}
+
+/// Boiling temperature in K: `204.359 * ln(sum)`, for finite, positive `sum`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `sum`. [`Error::NoValue`] for a negative,
+/// nonfinite or nonzero subnormal result in the output type.
+pub fn cg_tb<T: Float>(sum: T) -> Result<T, Error> {
+    let sum = positive("sum", sum)?;
+    value_positive(204.359 * libm::log(sum))
+}
+
+/// Melting temperature in K: `102.425 * ln(sum)`, for finite, positive `sum`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `sum`. [`Error::NoValue`] for a negative,
+/// nonfinite or nonzero subnormal result in the output type.
+pub fn cg_tm<T: Float>(sum: T) -> Result<T, Error> {
+    let sum = positive("sum", sum)?;
+    value_positive(102.425 * libm::log(sum))
+}
+
+/// Dimensionless acentric factor: `0.4085 * pow(ln(sum + 1.1507), 1 / 0.5050)`.
+///
+/// `sum` must be finite and positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `sum`. [`Error::NoValue`] for a negative,
+/// nonfinite or nonzero subnormal result in the output type.
+pub fn cg_omega<T: Float>(sum: T) -> Result<T, Error> {
+    let sum = positive("sum", sum)?;
+    value_positive(0.4085 * libm::pow(libm::log(sum + 1.1507), 1.0 / 0.5050))
+}
