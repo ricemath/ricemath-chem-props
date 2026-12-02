@@ -1,14 +1,24 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet published)
 
-- Repository seeded (gate, rules, licences, lint standard v1).
-- Shared API: the sealed `Float` trait (f32, f64; computation in f64), `Error` with the input checks,
-  the compound key `Compound` (name, InChIKey, PubChem CID; no CAS number), `GAS_CONSTANT`.
-- Antoine (`antoine_pressure`, `antoine_temperature`), Wagner (`wagner_pressure`,
-  `wagner36_pressure`) and `group_sum`, with unit tests and the replay of every fixture row (f64
-  and f32).
-- Stub modules and specs for the corresponding-states vapor pressure, the DIPPR forms, the NASA and
-  Shomate polynomials, Rackett and COSTALD, the transport estimates, the enthalpy of vaporization,
-  Joback, Lydersen, Constantinou-Gani and the record loader; fixtures for all of them from an mpmath
-  oracle with a second route; fixture and spec checks in the gate. No property data is embedded.
+- Pure-component correlations for f32/f64; no_std, no allocation, libm only.
+- Shared API: Float, Error, Compound, Form, Record, GAS_CONSTANT, INCHIKEY_LEN, VERSION,
+  and the is_inchikey format helper. No property data is embedded.
+- Implemented functions (all coefficients and contributions are caller inputs):
+  - constantinou_gani: `cg_tc`, `cg_pc`, `cg_vc`, `cg_tb`, `cg_tm`, `cg_omega`.
+  - density: `rackett_volume`, `rackett_volume_ref`, `costald_volume`.
+  - dippr: `dippr_100`, `dippr_101`, `dippr_102`, `dippr_104`, `dippr_105`, `dippr_106`, `dippr_107`.
+  - groups: `group_sum`.
+  - joback: `joback_tb`, `joback_tm`, `joback_tc`, `joback_pc`, `joback_vc`, `joback_hf`, `joback_gf`, `joback_hvap`, `joback_hfus`, `joback_cp`, `joback_viscosity`.
+  - loader: `parse_record`, `record_eval`.
+  - lydersen: `lydersen_tc`, `lydersen_pc`, `lydersen_vc`.
+  - nasa: `nasa7_cp_r`, `nasa7_h_rt`, `nasa7_s_r`, `nasa9_cp_r`, `nasa9_h_rt`, `nasa9_s_r`, `shomate_cp`, `shomate_enthalpy`, `shomate_entropy`.
+  - transport: `letsou_stiel_viscosity`, `chapman_enskog_viscosity`, `sato_riedel_conductivity`, `eucken_conductivity`, `eucken_modified_conductivity`.
+  - vapor: `antoine_pressure`, `antoine_temperature`, `wagner_pressure`, `wagner36_pressure`.
+  - vapor_cs: `lee_kesler_pressure`, `ambrose_walton_pressure`, `acentric_factor`, `lee_kesler_acentric`.
+  - vaporization: `watson_enthalpy`, `pitzer_enthalpy`, `riedel_enthalpy`, `chen_enthalpy`.
+- Root re-exports and docs/validation-report.json: 118 function/type measurements for
+  59 functions against route O; route S generation checks and route P Rust tests.
+- Release checklist: docs/release-checklist-0.1.md. Method constants await checks against
+  the original papers; publish remains disabled pending the owner's decision.
