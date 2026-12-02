@@ -23,13 +23,10 @@ func transportReplay[T Float](t *testing.T) {
 		{"sato_riedel_conductivity", 23, 18, func(c replayCase, at T, _ []T) ([]T, error) {
 			return scalar(SatoRiedelConductivity(field(c, "tc"), field(c, "tb"), field(c, "mw"), at))
 		}},
-		{"eucken_conductivity", 17, 12, func(c replayCase, _ T, x []T) ([]T, error) {
-			return scalar(EuckenConductivity(field(c, "mw"), x[0], x[1]))
-		}},
-		{"eucken_modified_conductivity", 17, 12, func(c replayCase, _ T, x []T) ([]T, error) {
-			return scalar(EuckenModifiedConductivity(field(c, "mw"), x[0], x[1]))
-		}},
 	})
+	for i, f := range []func(T, T, T) (T, error){EuckenConductivity[T], EuckenModifiedConductivity[T]} {
+		checkReplays(t, []portReplay[T]{{[]string{"eucken_conductivity", "eucken_modified_conductivity"}[i], 17, 12, func(c replayCase, _ T, x []T) ([]T, error) { return scalar(f(field(c, "mw"), x[0], x[1])) }}})
+	}
 }
 
 // Given invented inputs, when mass or viscosity scales, then transport follows its scale law.
