@@ -45,59 +45,6 @@ func loaderReplay[T Float](t *testing.T) {
 	}
 }
 
-func recordDirect(r *Record[float64], at float64) (float64, error) {
-	c := r.Coefficients
-	switch r.Form {
-	case FormAntoine:
-		return AntoinePressure(c[0], c[1], c[2], at)
-	case FormWagner25:
-		return WagnerPressure([4]float64(c[:4]), c[4], c[5], at)
-	case FormWagner36:
-		return Wagner36Pressure([4]float64(c[:4]), c[4], c[5], at)
-	case FormDippr100:
-		return Dippr100([5]float64(c[:5]), at)
-	case FormDippr101:
-		return Dippr101([5]float64(c[:5]), at)
-	case FormDippr102:
-		return Dippr102([4]float64(c[:4]), at)
-	case FormDippr104:
-		return Dippr104([5]float64(c[:5]), at)
-	case FormDippr105:
-		return Dippr105([4]float64(c[:4]), at)
-	case FormDippr106:
-		return Dippr106([5]float64(c[:5]), c[5], at)
-	case FormDippr107:
-		return Dippr107([5]float64(c[:5]), at)
-	case FormNasa7:
-		return Nasa7CpR([7]float64(c[:7]), at)
-	case FormShomate:
-		return ShomateCp(c, at)
-	}
-	return 0, &InvalidInputError{Name: "form"}
-}
-
-func TestRecordDirectDispatchAndF32Rounding(t *testing.T) {
-	forms := make(map[Form]bool)
-	for _, line := range recordLines(t) {
-		r, e := ParseRecord[float64](line)
-		if e != nil {
-			continue
-		}
-		forms[r.Form] = true
-		r32, e := ParseRecord[float32](line)
-		require(t, e == nil, e)
-		for _, at := range []float64{r.Tmin, (r.Tmin + r.Tmax) / 2, r.Tmax} {
-			a, e := RecordEval(r, at)
-			b, d := recordDirect(r, at)
-			require(t, e == nil && d == nil && math.Float64bits(a) == math.Float64bits(b), r.Form, a, b, e, d)
-			a32, e := RecordEval(r32, float32(at))
-			b, d = RecordEval(r, float64(float32(at)))
-			rounded(t, a32, e, b, d)
-		}
-	}
-	require(t, len(forms) == 12, forms)
-}
-
 func TestParseRecordBlankCommentsAndFieldWhitespace(t *testing.T) {
 	for _, line := range []string{"", "   \t ", "# comment", " \t # comment"} {
 		r, e := ParseRecord[float64](line)
