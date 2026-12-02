@@ -24,9 +24,9 @@ func nasaReplay[T Float](t *testing.T) {
 }
 
 func nasaEvaluators[T Float]() []func(T) (T, error) {
-	a7 := [7]T{2.5, 0.002, -3e-7, 4e-11, -2e-15, 17, -3}
-	a9 := [9]T{125, -0.3, 2.5, 0.002, -3e-7, 4e-11, -2e-15, 17, -3}
-	c := [8]T{21, 3, -0.5, 0.2, 0.1, -7, 4, 2}
+	a7 := [7]T{2.5, T(float32(0.002)), T(float32(-3e-7)), T(float32(4e-11)), T(float32(-2e-15)), 17, -3}
+	a9 := [9]T{125, T(float32(-0.3)), 2.5, a7[1], a7[2], a7[3], a7[4], 17, -3}
+	c := [8]T{21, 3, -0.5, T(float32(0.2)), T(float32(0.1)), -7, 4, 2}
 	return []func(T) (T, error){
 		func(at T) (T, error) { return Nasa7CpR(a7, at) }, func(at T) (T, error) { return Nasa7HRt(a7, at) }, func(at T) (T, error) { return Nasa7SR(a7, at) },
 		func(at T) (T, error) { return Nasa9CpR(a9, at) }, func(at T) (T, error) { return Nasa9HRt(a9, at) }, func(at T) (T, error) { return Nasa9SR(a9, at) },
@@ -76,32 +76,8 @@ func TestNasaConstantHeatCapacity(t *testing.T) {
 func TestNasaRoundedF64(t *testing.T) {
 	for _, at := range []float32{250.25, 700.5, 1800.75} {
 		for i, f := range nasaEvaluators[float32]() {
-			// Widen the rounded coefficients, rather than their original decimal literals.
-			a7 := [7]float32{2.5, 0.002, -3e-7, 4e-11, -2e-15, 17, -3}
-			a9 := [9]float32{125, -0.3, 2.5, 0.002, -3e-7, 4e-11, -2e-15, 17, -3}
-			c := [8]float32{21, 3, -0.5, 0.2, 0.1, -7, 4, 2}
-			var b7 [7]float64
-			var b9 [9]float64
-			var bc [8]float64
-			for k, v := range a7 {
-				b7[k] = float64(v)
-			}
-			for k, v := range a9 {
-				b9[k] = float64(v)
-			}
-			for k, v := range c {
-				bc[k] = float64(v)
-			}
-			var b float64
-			var d error
-			if i < 3 {
-				b, d = []func([7]float64, float64) (float64, error){Nasa7CpR[float64], Nasa7HRt[float64], Nasa7SR[float64]}[i](b7, float64(at))
-			} else if i < 6 {
-				b, d = []func([9]float64, float64) (float64, error){Nasa9CpR[float64], Nasa9HRt[float64], Nasa9SR[float64]}[i-3](b9, float64(at))
-			} else {
-				b, d = []func([8]float64, float64) (float64, error){ShomateCp[float64], ShomateEnthalpy[float64], ShomateEntropy[float64]}[i-6](bc, float64(at))
-			}
 			a, e := f(at)
+			b, d := nasaEvaluators[float64]()[i](float64(at))
 			rounded(t, a, e, b, d)
 		}
 	}
