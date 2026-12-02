@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: constantinou_gani
 module: constantinou_gani
-status: planned
+status: implemented
 row: LYDERSEN-AND-CONSTANTINOU-GANI
 functions: [cg_tc, cg_pc, cg_vc, cg_tb, cg_tm, cg_omega]
 signatures: |

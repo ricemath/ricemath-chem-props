@@ -1,7 +1,7 @@
 //! The Lydersen critical-property estimates from caller sums of contributions.
 //!
-//! Status: planned. Row `LYDERSEN-AND-CONSTANTINOU-GANI` writes this module and its test file `tests/lydersen.rs`, and sets
-//! `status: implemented` in `spec/lydersen.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `LYDERSEN-AND-CONSTANTINOU-GANI` writes this module and its test file `tests/lydersen.rs`, and sets
+//! `status: implemented` in `spec/lydersen.yaml`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the citations and the
 //! routes):
@@ -36,3 +36,55 @@
 //! the fixtures were measured for this order with a float mirror (`tools/oracle/formulas.py`).
 //! Every constant of a method is written exactly as shown (the decimal literal; `2/7` is the `f64`
 //! quotient `2.0 / 7.0`).
+
+use crate::error::{Error, finite, positive, value_positive};
+use crate::float::Float;
+
+/// Critical temperature in K: `tb / ((0.567 + sum) - sum * sum)`.
+///
+/// `tb` is the boiling temperature in K, finite and positive; `sum` is finite.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `tb`, then `sum`. [`Error::NoValue`]
+/// for a negative, nonfinite or nonzero subnormal result in the output type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::lydersen::lydersen_tc;
+/// // Invented test inputs, not property data.
+/// let tc = lydersen_tc(300.0_f64, 0.25).unwrap();
+/// assert!(tc > 390.0 && tc < 400.0);
+/// ```
+pub fn lydersen_tc<T: Float>(tb: T, sum: T) -> Result<T, Error> {
+    let tb = positive("tb", tb)?;
+    let sum = finite("sum", sum)?;
+    value_positive(tb / ((0.567 + sum) - sum * sum))
+}
+
+/// Critical pressure in Pa: `(101325 * mw) / (d * d)`, with `d = 0.34 + sum`.
+///
+/// `mw` is the molar mass in g/mol, finite and positive; `sum` is finite.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `mw`, then `sum`. [`Error::NoValue`]
+/// for a negative, nonfinite or nonzero subnormal result in the output type.
+pub fn lydersen_pc<T: Float>(mw: T, sum: T) -> Result<T, Error> {
+    let mw = positive("mw", mw)?;
+    let sum = finite("sum", sum)?;
+    let d = 0.34 + sum;
+    value_positive((101325.0 * mw) / (d * d))
+}
+
+/// Critical volume in m^3/mol: `(40 + sum) * 1e-6`, for finite `sum`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `sum`. [`Error::NoValue`] for a negative,
+/// nonfinite or nonzero subnormal result in the output type.
+pub fn lydersen_vc<T: Float>(sum: T) -> Result<T, Error> {
+    let sum = finite("sum", sum)?;
+    value_positive((40.0 + sum) * 1e-6)
+}
