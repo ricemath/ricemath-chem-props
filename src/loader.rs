@@ -132,7 +132,7 @@ pub struct Record<'a> {
 /// assert!((record_eval(&r, 300.0_f64).unwrap() - 152.0).abs() <= f64::EPSILON * 152.0);
 /// ```
 pub fn parse_record<'a>(line: &'a str) -> Result<Option<Record<'a>>, Error> {
-    let line = line.trim();
+    let line: &'a str = line.trim();
     if line.is_empty() || line.starts_with('#') {
         return Ok(None);
     }
