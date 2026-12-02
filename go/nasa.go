@@ -2,42 +2,31 @@ package chemprops
 
 import "math"
 
-// Nasa7CpR returns cp/R = a0+a1*t+a2*t^2+a3*t^3+a4*t^4 (dimensionless), t in K.
-// InvalidInputError names nonfinite a before nonpositive/nonfinite t; NoValueError rejects unrepresentable nonzero results.
+// Nasa7CpR returns cp/R = a0+a1*t+a2*t^2+a3*t^3+a4*t^4 (dimensionless), t in K. InvalidInputError names nonfinite a before nonpositive/nonfinite t; NoValueError rejects unrepresentable nonzero results.
 func Nasa7CpR[T Float](a [7]T, t T) (T, error) { return nasaEval(a[:], t, "a", 0) }
 
-// Nasa7HRt returns h/(R*t) = a0+a1*t/2+a2*t^2/3+a3*t^3/4+a4*t^4/5+a5/t (dimensionless), t in K.
-// InvalidInputError names nonfinite a before nonpositive/nonfinite t; NoValueError rejects unrepresentable nonzero results.
+// Nasa7HRt returns h/(R*t) = a0+a1*t/2+a2*t^2/3+a3*t^3/4+a4*t^4/5+a5/t (dimensionless), t in K. InvalidInputError names nonfinite a before nonpositive/nonfinite t; NoValueError rejects unrepresentable nonzero results.
 func Nasa7HRt[T Float](a [7]T, t T) (T, error) { return nasaEval(a[:], t, "a", 1) }
 
-// Nasa7SR returns s/R = a0*ln(t)+a1*t+a2*t^2/2+a3*t^3/3+a4*t^4/4+a6 (dimensionless), t in K.
-// InvalidInputError names nonfinite a before nonpositive/nonfinite t; NoValueError rejects unrepresentable nonzero results.
+// Nasa7SR returns s/R = a0*ln(t)+a1*t+a2*t^2/2+a3*t^3/3+a4*t^4/4+a6 (dimensionless), t in K. InvalidInputError names nonfinite a before nonpositive/nonfinite t; NoValueError rejects unrepresentable nonzero results.
 func Nasa7SR[T Float](a [7]T, t T) (T, error) { return nasaEval(a[:], t, "a", 2) }
 
-// Nasa9CpR returns cp/R = a0/t^2+a1/t+a2+a3*t+a4*t^2+a5*t^3+a6*t^4 (dimensionless), t in K.
-// InvalidInputError names nonfinite a before nonpositive/nonfinite t; NoValueError rejects unrepresentable nonzero results.
+// Nasa9CpR returns cp/R = a0/t^2+a1/t+a2+a3*t+a4*t^2+a5*t^3+a6*t^4 (dimensionless), t in K. InvalidInputError names nonfinite a before nonpositive/nonfinite t; NoValueError rejects unrepresentable nonzero results.
 func Nasa9CpR[T Float](a [9]T, t T) (T, error) { return nasaEval(a[:], t, "a", 3) }
 
-// Nasa9HRt returns h/(R*t) = -a0/t^2+a1*ln(t)/t+a2+a3*t/2+a4*t^2/3+a5*t^3/4+a6*t^4/5+a7/t (dimensionless), t in K.
-// InvalidInputError names nonfinite a before nonpositive/nonfinite t; NoValueError rejects unrepresentable nonzero results.
+// Nasa9HRt returns h/(R*t) = -a0/t^2+a1*ln(t)/t+a2+a3*t/2+a4*t^2/3+a5*t^3/4+a6*t^4/5+a7/t (dimensionless), t in K. InvalidInputError names nonfinite a before nonpositive/nonfinite t; NoValueError rejects unrepresentable nonzero results.
 func Nasa9HRt[T Float](a [9]T, t T) (T, error) { return nasaEval(a[:], t, "a", 4) }
 
-// Nasa9SR returns s/R = -a0/(2*t^2)-a1/t+a2*ln(t)+a3*t+a4*t^2/2+a5*t^3/3+a6*t^4/4+a8 (dimensionless), t in K.
-// InvalidInputError names nonfinite a before nonpositive/nonfinite t; NoValueError rejects unrepresentable nonzero results.
+// Nasa9SR returns s/R = -a0/(2*t^2)-a1/t+a2*ln(t)+a3*t+a4*t^2/2+a5*t^3/3+a6*t^4/4+a8 (dimensionless), t in K. InvalidInputError names nonfinite a before nonpositive/nonfinite t; NoValueError rejects unrepresentable nonzero results.
 func Nasa9SR[T Float](a [9]T, t T) (T, error) { return nasaEval(a[:], t, "a", 5) }
 
-// ShomateCp returns A+B*s+C*s^2+D*s^3+E/s^2 in J/(mol K), s=t/1000, t in K, c=[A,B,C,D,E,F,G,H].
-// InvalidInputError names nonfinite c before nonpositive/nonfinite t; NoValueError rejects unrepresentable nonzero results.
+// ShomateCp returns A+B*s+C*s^2+D*s^3+E/s^2 in J/(mol K), s=t/1000, t in K, c=[A,B,C,D,E,F,G,H]. InvalidInputError names nonfinite c before nonpositive/nonfinite t; NoValueError rejects unrepresentable nonzero results.
 func ShomateCp[T Float](c [8]T, t T) (T, error) { return nasaEval(c[:], t, "c", 6) }
 
-// ShomateEnthalpy returns A*s+B*s^2/2+C*s^3/3+D*s^4/4-E/s+F-H in kJ/mol relative to 298.15 K,
-// s=t/1000, t in K, c=[A,B,C,D,E,F,G,H]. InvalidInputError names nonfinite c before nonpositive/nonfinite t;
-// NoValueError rejects unrepresentable nonzero results.
+// ShomateEnthalpy returns A*s+B*s^2/2+C*s^3/3+D*s^4/4-E/s+F-H in kJ/mol relative to 298.15 K, s=t/1000, t in K, c=[A,B,C,D,E,F,G,H]. InvalidInputError names nonfinite c before nonpositive/nonfinite t; NoValueError rejects unrepresentable nonzero results.
 func ShomateEnthalpy[T Float](c [8]T, t T) (T, error) { return nasaEval(c[:], t, "c", 7) }
 
-// ShomateEntropy returns A*ln(s)+B*s+C*s^2/2+D*s^3/3-E/(2*s^2)+G in J/(mol K), s=t/1000,
-// t in K, c=[A,B,C,D,E,F,G,H]. InvalidInputError names nonfinite c before nonpositive/nonfinite t;
-// NoValueError rejects unrepresentable nonzero results.
+// ShomateEntropy returns A*ln(s)+B*s+C*s^2/2+D*s^3/3-E/(2*s^2)+G in J/(mol K), s=t/1000, t in K, c=[A,B,C,D,E,F,G,H]. InvalidInputError names nonfinite c before nonpositive/nonfinite t; NoValueError rejects unrepresentable nonzero results.
 func ShomateEntropy[T Float](c [8]T, t T) (T, error) { return nasaEval(c[:], t, "c", 8) }
 
 func nasaEval[T Float](coeff []T, t T, name string, form int) (T, error) {
