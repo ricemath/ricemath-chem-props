@@ -76,16 +76,24 @@ def doc_sections(text: str, code: str, start: int) -> set[str]:
 
 def returns_result(signature: str) -> bool:
     """Recognize a Result return type, including a qualified path."""
-    # Parentheses in generic bounds or function-pointer arguments precede the return type.
+    # Generic bounds may contain Fn(...) before the actual parameter list.
+    angles = 0
     depth = 0
+    previous = ""
     for offset, char in enumerate(signature):
-        if char == "(":
+        if not depth:
+            if char == "<":
+                angles += 1
+            elif char == ">" and previous != "-":
+                angles -= 1
+        if char == "(" and (depth or not angles):
             depth += 1
-        elif char == ")":
+        elif char == ")" and depth:
             depth -= 1
             if depth == 0:
                 tail = signature[offset + 1 :]
                 return bool(re.match(r"\s*->\s*(?:\w+\s*::\s*)*Result\b", tail))
+        previous = char
     return False
 
 
