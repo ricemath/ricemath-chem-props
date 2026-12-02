@@ -39,7 +39,7 @@ func TestCgTcBoundaries(t *testing.T) {
 	for _, s := range []float64{0, -1, math.NaN(), math.Inf(1)} {
 		_, e := CgTc(s)
 		var invalid *InvalidInputError
-		require(t, !(!errors.As(e, &invalid) || invalid.Name != "sum"), e)
+		require(t, errors.As(e, &invalid) && invalid.Name == "sum", e)
 	}
 	for _, s := range []float64{1.25, 2, 10, 100} {
 		tc, _ := CgTc(s)

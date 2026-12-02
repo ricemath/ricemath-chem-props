@@ -35,7 +35,7 @@ func densityReplay[T Float](t *testing.T) {
 func densityProperties[T Float](t *testing.T) {
 	tc, pc, z, tr := T(640), T(3.2e6), T(0.27), T(320)
 	vr, e := RackettVolume(tc, pc, z, tr)
-	require(t, !(e != nil), e)
+	require(t, e == nil, e)
 	last, ref := T(0), T(0)
 	for _, at := range []T{80, 160, 320, 480, 639, 640} {
 		a, e := RackettVolume(tc, pc, z, at)
@@ -51,7 +51,7 @@ func densityProperties[T Float](t *testing.T) {
 	}
 	for _, at := range []T{128, 620.8} {
 		_, e := CostaldVolume(tc, T(0.00021), T(0.18), at)
-		require(t, !(!errorMatches("InvalidInput:t", e)), e)
+		require(t, errorMatches("InvalidInput:t", e), e)
 	}
 }
 

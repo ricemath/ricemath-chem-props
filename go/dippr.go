@@ -55,33 +55,37 @@ func dipprEval[T Float](c []T, tc, t T, form int) (T, error) {
 
 func dipprFormula(k [5]float64, tc, t float64, form int) float64 {
 	a, b, c, d, e := k[0], k[1], k[2], k[3], k[4]
-	switch form {
-	case 100:
-		return float64(float64(float64(float64(e*t)+d)*t+c)*t+b)*t + a
-	case 101:
-		return math.Exp(((a + b/t) + float64(c*math.Log(t))) + float64(d*math.Pow(t, e)))
-	case 102:
-		return (a * math.Pow(t, b)) / ((1 + c/t) + d/(t*t))
-	case 104:
-		t3 := (t * t) * t
-		t8 := (t3 * t3) * (t * t)
-		return (((a + b/t) + c/t3) + d/t8) + e/(t8*t)
-	case 105:
-		return a / math.Pow(b, 1+math.Pow((c-t)/c, d))
-	case 106:
-		tr := t / tc
-		tr2 := tr * tr
-		exponent := ((b + float64(c*tr)) + float64(d*tr2)) + float64(e*(tr2*tr))
-		return a * math.Pow((tc-t)/tc, exponent)
-	default:
-		u, v := c/t, e/t
-		r, s := 0.0, 0.0
-		if sh := math.Sinh(u); !math.IsInf(sh, 0) {
-			r = u / sh
-		}
-		if ch := math.Cosh(v); !math.IsInf(ch, 0) {
-			s = v / ch
-		}
-		return (a + float64(b*(r*r))) + float64(d*(s*s))
+	formulas := map[int]func() float64{
+		100: func() float64 { return float64(float64(float64(float64(e*t)+d)*t+c)*t+b)*t + a },
+		101: func() float64 { return math.Exp(((a + b/t) + float64(c*math.Log(t))) + float64(d*math.Pow(t, e))) },
+		102: func() float64 { return (a * math.Pow(t, b)) / ((1 + c/t) + d/(t*t)) },
+		104: func() float64 {
+			t3 := (t * t) * t
+			t8 := (t3 * t3) * (t * t)
+			return (((a + b/t) + c/t3) + d/t8) + e/(t8*t)
+		},
+		105: func() float64 { return a / math.Pow(b, 1+math.Pow((c-t)/c, d)) },
+		106: func() float64 {
+			tr := t / tc
+			tr2 := tr * tr
+			exponent := ((b + float64(c*tr)) + float64(d*tr2)) + float64(e*(tr2*tr))
+			return a * math.Pow((tc-t)/tc, exponent)
+		},
+		107: func() float64 {
+			return (a + float64(b*hyperbolicRatio(c/t, true))) + float64(d*hyperbolicRatio(e/t, false))
+		},
 	}
+	return formulas[form]()
+}
+
+func hyperbolicRatio(x float64, sinh bool) float64 {
+	h := math.Cosh(x)
+	if sinh {
+		h = math.Sinh(x)
+	}
+	if math.IsInf(h, 0) {
+		return 0
+	}
+	r := x / h
+	return r * r
 }
