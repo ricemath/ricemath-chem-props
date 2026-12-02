@@ -140,3 +140,19 @@ func TestFormString(t *testing.T) {
 	}
 	require(t, Form(-1).String() == "unknown" && Form(12).String() == "unknown", "unknown forms")
 }
+
+// Given decimal syntax, when parsed, then Rust-compatible numbers alone are accepted.
+func TestParseRecordNumberSyntax(t *testing.T) {
+	for _, text := range []string{"e", "1e", "0x1p0", "1_0", "--NaN", "++NaN", "1e+"} {
+		_, e := ParseRecord[float64]("x;;;p;antoine;1;2;1 2 " + text)
+		requireInput(t, e, "coefficients")
+	}
+	for _, text := range []string{"NaN", "+nan", "-NaN", "inf", "+Infinity", "1e999"} {
+		_, e := ParseRecord[float64]("x;;;p;antoine;1;2;1 2 " + text)
+		requireInput(t, e, "coefficients")
+	}
+	for _, text := range []string{"1e-999", "+0", "-0", ".5", "1.", "1.e-1"} {
+		r, e := ParseRecord[float64]("x;;+1;p;antoine;1;2;1 2 " + text)
+		require(t, e == nil && r != nil, text, e)
+	}
+}

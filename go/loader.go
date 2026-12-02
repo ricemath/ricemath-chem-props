@@ -1,6 +1,7 @@
 package chemprops
 
 import (
+	"errors"
 	"math"
 	"strconv"
 	"strings"
@@ -141,7 +142,7 @@ func recordNumber(name, text string, positive bool) (float64, error) {
 	if strings.ContainsAny(text, "_xXpP") {
 		return 0, &InvalidInputError{Name: name, Reason: "must be a number"}
 	}
-	if err != nil && !(math.IsInf(v, 0) || v == 0 && strings.Contains(lower, "e")) {
+	if err != nil && !errors.Is(err, strconv.ErrRange) {
 		return 0, &InvalidInputError{Name: name, Reason: "must be a number"}
 	}
 	return v, checkArgument(name, v, positive)
