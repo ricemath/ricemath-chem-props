@@ -89,7 +89,7 @@ fn direct_dispatch_and_f32_rounding() {
             continue;
         };
         forms.push(r.form);
-        for t in [r.tmin, (r.tmin + r.tmax) / 2.0, r.tmax] {
+        for t in [r.tmin, r.tmin.midpoint(r.tmax), r.tmax] {
             assert_eq!(
                 record_eval(&r, t).map(f64::to_bits),
                 direct(&r, t).map(f64::to_bits)
