@@ -9,18 +9,28 @@ import (
 // Given either fixture type, when each estimate runs, then values and named errors match.
 func TestCgTcCgPcCgVcCgTbCgTmCgOmega(t *testing.T) { cgReplay[float64](t); cgReplay[float32](t) }
 
+type portReplay[T Float] struct {
+	key          string
+	rows, errors int
+	run          func(replayCase, T, []T) ([]T, error)
+}
+
+func checkReplays[T Float](t *testing.T, tests []portReplay[T]) {
+	for _, test := range tests {
+		r := replay[T](t, test.key, test.run)
+		require(t, r.rows == test.rows && r.errorRows == test.errors, r)
+		t.Logf("%s %s: %+v", fileOf[T](), test.key, r)
+	}
+}
+
 func cgReplay[T Float](t *testing.T) {
 	funcs := []func(T) (T, error){CgTc[T], CgPc[T], CgVc[T], CgTb[T], CgTm[T], CgOmega[T]}
 	for i, key := range []string{"cg_tc", "cg_pc", "cg_vc", "cg_tb", "cg_tm", "cg_omega"} {
-		r := replay[T](t, key, func(c replayCase, _ T, x []T) ([]T, error) {
-			require(t, !(len(c.get(t, "sum")) != 0), "unexpected sum")
+		checkReplays(t, []portReplay[T]{{key, []int{9, 6, 5, 8, 8, 9}[i], []int{5, 2, 3, 5, 5, 4}[i], func(c replayCase, _ T, x []T) ([]T, error) {
+			require(t, len(c.get(t, "sum")) == 0, "unexpected sum")
 			y, e := funcs[i](x[0])
 			return []T{y}, e
-		})
-		if r.rows != []int{9, 6, 5, 8, 8, 9}[i] || r.errorRows != []int{5, 2, 3, 5, 5, 4}[i] {
-			t.Fatal(r)
-		}
-		t.Logf("%s %s: %+v", fileOf[T](), key, r)
+		}}})
 	}
 }
 

@@ -10,28 +10,13 @@ func TestDippr100Through107(t *testing.T) {
 	dipprProperties[float32](t)
 }
 
-func dipprCall[T Float](i int, c [5]T, tc, at T) (T, error) {
-	switch i {
-	case 0:
-		return Dippr100(c, at)
-	case 1:
-		return Dippr101(c, at)
-	case 2:
-		return Dippr102([4]T(c[:4]), at)
-	case 3:
-		return Dippr104(c, at)
-	case 4:
-		return Dippr105([4]T(c[:4]), at)
-	case 5:
-		return Dippr106(c, tc, at)
-	default:
-		return Dippr107(c, at)
-	}
+func dipprCall[T Float](i int,c [5]T,tc,at T)(T,error) {
+ return []func()(T,error){func()(T,error){return Dippr100(c,at)},func()(T,error){return Dippr101(c,at)},func()(T,error){return Dippr102([4]T(c[:4]),at)},func()(T,error){return Dippr104(c,at)},func()(T,error){return Dippr105([4]T(c[:4]),at)},func()(T,error){return Dippr106(c,tc,at)},func()(T,error){return Dippr107(c,at)}}[i]()
 }
 
 func dipprReplay[T Float](t *testing.T) {
 	for i, key := range []string{"dippr_100", "dippr_101", "dippr_102", "dippr_104", "dippr_105", "dippr_106", "dippr_107"} {
-		r := replay[T](t, key, func(c replayCase, at T, _ []T) ([]T, error) {
+		checkReplays(t,[]portReplay[T]{{key,[]int{16,16,15,11,18,19,17}[i],[]int{6,6,6,6,10,11,8}[i],func(c replayCase,at T,_ []T)([]T,error){
 			var coef [5]T
 			copy(coef[:], conv[T](c.get(t, "c")))
 			var tc T
@@ -40,11 +25,7 @@ func dipprReplay[T Float](t *testing.T) {
 			}
 			y, e := dipprCall(i, coef, tc, at)
 			return []T{y}, e
-		})
-		if r.rows != []int{16, 16, 15, 11, 18, 19, 17}[i] || r.errorRows != []int{6, 6, 6, 6, 10, 11, 8}[i] {
-			t.Fatal(r)
-		}
-		t.Logf("%s %s: %+v", fileOf[T](), key, r)
+}})
 	}
 }
 
