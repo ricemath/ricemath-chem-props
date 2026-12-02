@@ -62,65 +62,65 @@ The fixture defines `scale`; full domains and summaries are in [spec/](spec/).
 
 | Function | What it gives | Domain (short form; see spec) | O f64 | O f32 |
 |---|---|---|---:|---:|
-| `acentric_factor` | Acentric factor (unitless); Corresponding-states pressure/acentric factor | 0 < t ≤ tc; tb < tc; psat at 0.7 tc for acentric factor | 2.500e-01 | 2.845e-01 |
-| `ambrose_walton_pressure` | Vapor pressure (Pa); Corresponding-states pressure/acentric factor | 0 < t ≤ tc; tb < tc; psat at 0.7 tc for acentric factor | 1.058e+02 | 3.127e-01 |
-| `antoine_pressure` | Vapor pressure (coefficient pressure units); Antoine/Wagner vapor pressure or inverse | Antoine: t + c > 0; Wagner: 0 < t ≤ tc | 3.127e+01 | 4.694e-01 |
-| `antoine_temperature` | Saturation temperature (coefficient temperature units); Antoine/Wagner vapor pressure or inverse | Antoine: t + c > 0; Wagner: 0 < t ≤ tc | 3.262e+01 | 4.073e-01 |
-| `cg_omega` | Acentric factor (unitless); Constantinou-Gani estimate | Finite sum; positive for tc, tb, tm, omega | 3.734e+00 | 1.654e-01 |
-| `cg_pc` | Critical pressure (Pa); Constantinou-Gani estimate | Finite sum; positive for tc, tb, tm, omega | 8.800e-01 | 2.517e-01 |
-| `cg_tb` | Normal boiling temperature (K); Constantinou-Gani estimate | Finite sum; positive for tc, tb, tm, omega | 0.000e+00 | 3.790e-01 |
-| `cg_tc` | Critical temperature (K); Constantinou-Gani estimate | Finite sum; positive for tc, tb, tm, omega | 9.436e-01 | 4.283e-01 |
-| `cg_tm` | Melting temperature (K); Constantinou-Gani estimate | Finite sum; positive for tc, tb, tm, omega | 0.000e+00 | 2.881e-01 |
-| `cg_vc` | Critical molar volume (m³/mol); Constantinou-Gani estimate | Finite sum; positive for tc, tb, tm, omega | 9.939e-01 | 2.682e-01 |
-| `chapman_enskog_viscosity` | Gas viscosity (Pa s); Viscosity/thermal conductivity estimate | Positive arguments; finite omega; Sato: tb < tc, t ≤ tc; Letsou: nonnegative estimate | 7.733e-01 | 4.268e-01 |
-| `chen_enthalpy` | Enthalpy of vaporization (J/mol); Enthalpy of vaporization | t ≤ tc; t_ref, tb < tc; negative result gives NoValue | 6.671e+00 | 3.543e-01 |
-| `costald_volume` | Saturated liquid molar volume (m³/mol); Saturated liquid molar volume | 0 < t ≤ tc; t_ref ≤ tc; COSTALD: 0.25 ≤ t/tc ≤ 0.95 | 2.827e+00 | 2.899e-01 |
-| `dippr_100` | Property (coefficient units); DIPPR form with caller coefficients | t > 0; form-specific coefficient and temperature limits | 1.721e+00 | 3.277e-01 |
-| `dippr_101` | Property (coefficient units); DIPPR form with caller coefficients | t > 0; form-specific coefficient and temperature limits | 2.149e+01 | 2.462e-01 |
-| `dippr_102` | Property (coefficient units); DIPPR form with caller coefficients | t > 0; form-specific coefficient and temperature limits | 1.600e+01 | 3.555e-01 |
-| `dippr_104` | Property (coefficient units); DIPPR form with caller coefficients | t > 0; form-specific coefficient and temperature limits | 6.872e-01 | 3.399e-01 |
-| `dippr_105` | Density (coefficient units); DIPPR form with caller coefficients | t > 0; form-specific coefficient and temperature limits | 9.840e-01 | 4.262e-01 |
-| `dippr_106` | Property (coefficient units); DIPPR form with caller coefficients | t > 0; form-specific coefficient and temperature limits | 4.169e+00 | 2.863e-01 |
-| `dippr_107` | Heat capacity (coefficient units); DIPPR form with caller coefficients | t > 0; form-specific coefficient and temperature limits | 6.957e-01 | 4.601e-01 |
-| `eucken_conductivity` | Gas thermal conductivity (W/(m K)); Viscosity/thermal conductivity estimate | Positive arguments; finite omega; Sato: tb < tc, t ≤ tc; Letsou: nonnegative estimate | 6.948e-01 | 2.705e-01 |
-| `eucken_modified_conductivity` | Gas thermal conductivity (W/(m K)); Viscosity/thermal conductivity estimate | Positive arguments; finite omega; Sato: tb < tc, t ≤ tc; Letsou: nonnegative estimate | 7.007e-01 | 1.762e-01 |
-| `group_sum` | Weighted contribution sum (contribution units); Weighted group contribution sum | Counts ≥ 0; equal lengths; empty gives 0 | 0.000e+00 | 3.217e-01 |
-| `joback_cp` | Ideal-gas heat capacity (J/(mol K)); Joback estimate from caller sums | Finite sums; applicable tb, atoms, mw, t > 0 | 3.489e+00 | 2.862e-01 |
-| `joback_gf` | Gibbs energy of formation (J/mol); Joback estimate from caller sums | Finite sums; applicable tb, atoms, mw, t > 0 | 3.167e+00 | 1.055e-01 |
-| `joback_hf` | Enthalpy of formation (J/mol); Joback estimate from caller sums | Finite sums; applicable tb, atoms, mw, t > 0 | 1.792e+00 | 1.024e-01 |
-| `joback_hfus` | Enthalpy of fusion (J/mol); Joback estimate from caller sums | Finite sums; applicable tb, atoms, mw, t > 0 | 0.000e+00 | 1.189e-01 |
-| `joback_hvap` | Enthalpy of vaporization (J/mol); Joback estimate from caller sums | Finite sums; applicable tb, atoms, mw, t > 0 | 0.000e+00 | 1.146e-01 |
-| `joback_pc` | Critical pressure (Pa); Joback estimate from caller sums | Finite sums; applicable tb, atoms, mw, t > 0 | 2.920e+00 | 2.905e-01 |
-| `joback_tb` | Normal boiling temperature (K); Joback estimate from caller sums | Finite sums; applicable tb, atoms, mw, t > 0 | 0.000e+00 | 4.066e-01 |
-| `joback_tc` | Critical temperature (K); Joback estimate from caller sums | Finite sums; applicable tb, atoms, mw, t > 0 | 5.707e+00 | 3.214e-01 |
-| `joback_tm` | Melting temperature (K); Joback estimate from caller sums | Finite sums; applicable tb, atoms, mw, t > 0 | 0.000e+00 | 4.620e-01 |
-| `joback_vc` | Critical molar volume (m³/mol); Joback estimate from caller sums | Finite sums; applicable tb, atoms, mw, t > 0 | 0.000e+00 | 2.241e-01 |
-| `joback_viscosity` | Liquid viscosity (Pa s); Joback estimate from caller sums | Finite sums; applicable tb, atoms, mw, t > 0 | 4.794e+01 | 3.332e-01 |
-| `lee_kesler_acentric` | Acentric factor (unitless); Corresponding-states pressure/acentric factor | 0 < t ≤ tc; tb < tc; psat at 0.7 tc for acentric factor | 3.468e+01 | 2.399e-01 |
-| `lee_kesler_pressure` | Vapor pressure (Pa); Corresponding-states pressure/acentric factor | 0 < t ≤ tc; tb < tc; psat at 0.7 tc for acentric factor | 1.525e+01 | 4.635e-01 |
-| `letsou_stiel_viscosity` | Liquid viscosity (Pa s); Viscosity/thermal conductivity estimate | Positive arguments; finite omega; Sato: tb < tc, t ≤ tc; Letsou: nonnegative estimate | 8.609e+00 | 3.426e-01 |
-| `lydersen_pc` | Critical pressure (Pa); Lydersen critical property | Finite sum; applicable tb, mw > 0 | 1.669e+00 | 2.284e-01 |
-| `lydersen_tc` | Critical temperature (K); Lydersen critical property | Finite sum; applicable tb, mw > 0 | 1.208e+00 | 2.048e-01 |
-| `lydersen_vc` | Critical molar volume (m³/mol); Lydersen critical property | Finite sum; applicable tb, mw > 0 | 7.629e-01 | 2.119e-01 |
-| `nasa7_cp_r` | Heat capacity / R (unitless); Ideal-gas NASA/Shomate polynomial | t > 0; caller selects coefficient temperature range | 0.000e+00 | 3.690e-01 |
-| `nasa7_h_rt` | Enthalpy / (R T) (unitless); Ideal-gas NASA/Shomate polynomial | t > 0; caller selects coefficient temperature range | 1.106e+00 | 4.194e-01 |
-| `nasa7_s_r` | Entropy / R (unitless); Ideal-gas NASA/Shomate polynomial | t > 0; caller selects coefficient temperature range | 7.893e-01 | 3.782e-01 |
-| `nasa9_cp_r` | Heat capacity / R (unitless); Ideal-gas NASA/Shomate polynomial | t > 0; caller selects coefficient temperature range | 7.911e-01 | 3.312e-01 |
-| `nasa9_h_rt` | Enthalpy / (R T) (unitless); Ideal-gas NASA/Shomate polynomial | t > 0; caller selects coefficient temperature range | 5.862e-01 | 2.720e-01 |
-| `nasa9_s_r` | Entropy / R (unitless); Ideal-gas NASA/Shomate polynomial | t > 0; caller selects coefficient temperature range | 1.318e+00 | 2.498e-01 |
-| `parse_record` | Optional borrowed record (no numeric unit); Caller record parsing/evaluation | Eight fields; supported form; tmin ≤ t ≤ tmax for evaluation | 0.000e+00 | 0.000e+00 |
-| `pitzer_enthalpy` | Enthalpy of vaporization (J/mol); Enthalpy of vaporization | t ≤ tc; t_ref, tb < tc; negative result gives NoValue | 6.951e+00 | 2.398e-01 |
-| `rackett_volume` | Saturated liquid molar volume (m³/mol); Saturated liquid molar volume | 0 < t ≤ tc; t_ref ≤ tc; COSTALD: 0.25 ≤ t/tc ≤ 0.95 | 9.002e-01 | 2.622e-01 |
-| `rackett_volume_ref` | Saturated liquid molar volume (m³/mol); Saturated liquid molar volume | 0 < t ≤ tc; t_ref ≤ tc; COSTALD: 0.25 ≤ t/tc ≤ 0.95 | 6.407e-01 | 4.193e-01 |
-| `record_eval` | Property (selected form's units); Caller record parsing/evaluation | Eight fields; supported form; tmin ≤ t ≤ tmax for evaluation | 2.599e+01 | 3.555e-01 |
-| `riedel_enthalpy` | Enthalpy of vaporization (J/mol); Enthalpy of vaporization | t ≤ tc; t_ref, tb < tc; negative result gives NoValue | 2.340e+00 | 2.615e-01 |
-| `sato_riedel_conductivity` | Liquid thermal conductivity (W/(m K)); Viscosity/thermal conductivity estimate | Positive arguments; finite omega; Sato: tb < tc, t ≤ tc; Letsou: nonnegative estimate | 1.702e+00 | 4.107e-01 |
-| `shomate_cp` | Heat capacity (J/(mol K)); Ideal-gas NASA/Shomate polynomial | t > 0; caller selects coefficient temperature range | 0.000e+00 | 3.479e-01 |
-| `shomate_enthalpy` | H − H(298.15 K) (kJ/mol); Ideal-gas NASA/Shomate polynomial | t > 0; caller selects coefficient temperature range | 5.119e+01 | 1.397e-01 |
-| `shomate_entropy` | Entropy (J/(mol K)); Ideal-gas NASA/Shomate polynomial | t > 0; caller selects coefficient temperature range | 0.000e+00 | 3.780e-01 |
-| `wagner36_pressure` | Vapor pressure (Pa); Antoine/Wagner vapor pressure or inverse | Antoine: t + c > 0; Wagner: 0 < t ≤ tc | 7.554e+01 | 4.542e-01 |
-| `wagner_pressure` | Vapor pressure (Pa); Antoine/Wagner vapor pressure or inverse | Antoine: t + c > 0; Wagner: 0 < t ≤ tc | 5.023e+01 | 4.207e-01 |
-| `watson_enthalpy` | Enthalpy of vaporization (reference enthalpy units); Enthalpy of vaporization | t ≤ tc; t_ref, tb < tc; negative result gives NoValue | 8.471e-01 | 3.283e-01 |
+| `acentric_factor` | Acentric factor (unitless) | pc, psat > 0; supply psat at 0.7 tc | 2.500e-01 | 2.845e-01 |
+| `ambrose_walton_pressure` | Vapor pressure (Pa) (Ambrose-Walton) | 0 < t ≤ tc; finite omega | 1.058e+02 | 3.127e-01 |
+| `antoine_pressure` | Vapor pressure (coefficient pressure units) (Antoine) | t + c > 0 | 3.127e+01 | 4.694e-01 |
+| `antoine_temperature` | Saturation temperature (coefficient temperature units) (Antoine) | p > 0; finite coefficients; attainable inverse | 3.262e+01 | 4.073e-01 |
+| `cg_omega` | Acentric factor (unitless) (Constantinou-Gani-O'Connell) | sum > 0 | 3.734e+00 | 1.654e-01 |
+| `cg_pc` | Critical pressure (Pa) (Constantinou-Gani) | Finite sum | 8.800e-01 | 2.517e-01 |
+| `cg_tb` | Normal boiling temperature (K) (Constantinou-Gani) | sum > 0 | 0.000e+00 | 3.790e-01 |
+| `cg_tc` | Critical temperature (K) (Constantinou-Gani) | sum > 0 | 9.436e-01 | 4.283e-01 |
+| `cg_tm` | Melting temperature (K) (Constantinou-Gani) | sum > 0 | 0.000e+00 | 2.881e-01 |
+| `cg_vc` | Critical molar volume (m³/mol) (Constantinou-Gani) | Finite sum | 9.939e-01 | 2.682e-01 |
+| `chapman_enskog_viscosity` | Gas viscosity (Pa s) (Chapman-Enskog/Neufeld) | mw, sigma, eps_k, t > 0 | 7.733e-01 | 4.268e-01 |
+| `chen_enthalpy` | Enthalpy of vaporization (J/mol) (Chen) | 0 < tb < tc; pc > 0 | 6.671e+00 | 3.543e-01 |
+| `costald_volume` | Saturated liquid molar volume (m³/mol) (COSTALD) | 0.25 ≤ t/tc ≤ 0.95 | 2.827e+00 | 2.899e-01 |
+| `dippr_100` | Property (coefficient units) (DIPPR 100) | t > 0 | 1.721e+00 | 3.277e-01 |
+| `dippr_101` | Property (coefficient units) (DIPPR 101) | t > 0 | 2.149e+01 | 2.462e-01 |
+| `dippr_102` | Property (coefficient units) (DIPPR 102) | t > 0 | 1.600e+01 | 3.555e-01 |
+| `dippr_104` | Property (coefficient units) (DIPPR 104) | t > 0 | 6.872e-01 | 3.399e-01 |
+| `dippr_105` | Density (coefficient units) (DIPPR 105) | t > 0; B, C > 0; t ≤ C | 9.840e-01 | 4.262e-01 |
+| `dippr_106` | Property (coefficient units) (DIPPR 106) | 0 < t ≤ tc | 4.169e+00 | 2.863e-01 |
+| `dippr_107` | Heat capacity (coefficient units) (DIPPR 107) | t > 0; C, E > 0 | 6.957e-01 | 4.601e-01 |
+| `eucken_conductivity` | Gas thermal conductivity (W/(m K)) (Eucken) | mw, cv, eta > 0 | 6.948e-01 | 2.705e-01 |
+| `eucken_modified_conductivity` | Gas thermal conductivity (W/(m K)) (Modified Eucken) | mw, cv, eta > 0 | 7.007e-01 | 1.762e-01 |
+| `group_sum` | Weighted contribution sum (contribution units) | Counts ≥ 0; equal lengths; empty gives 0 | 0.000e+00 | 3.217e-01 |
+| `joback_cp` | Ideal-gas heat capacity (J/(mol K)) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 3.489e+00 | 2.862e-01 |
+| `joback_gf` | Gibbs energy of formation (J/mol) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 3.167e+00 | 1.055e-01 |
+| `joback_hf` | Enthalpy of formation (J/mol) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 1.792e+00 | 1.024e-01 |
+| `joback_hfus` | Enthalpy of fusion (J/mol) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 0.000e+00 | 1.189e-01 |
+| `joback_hvap` | Enthalpy of vaporization (J/mol) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 0.000e+00 | 1.146e-01 |
+| `joback_pc` | Critical pressure (Pa) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 2.920e+00 | 2.905e-01 |
+| `joback_tb` | Normal boiling temperature (K) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 0.000e+00 | 4.066e-01 |
+| `joback_tc` | Critical temperature (K) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 5.707e+00 | 3.214e-01 |
+| `joback_tm` | Melting temperature (K) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 0.000e+00 | 4.620e-01 |
+| `joback_vc` | Critical molar volume (m³/mol) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 0.000e+00 | 2.241e-01 |
+| `joback_viscosity` | Liquid viscosity (Pa s) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 4.794e+01 | 3.332e-01 |
+| `lee_kesler_acentric` | Acentric factor (unitless) (Lee-Kesler) | 0 < tb < tc | 3.468e+01 | 2.399e-01 |
+| `lee_kesler_pressure` | Vapor pressure (Pa) (Lee-Kesler) | 0 < t ≤ tc; finite omega | 1.525e+01 | 4.635e-01 |
+| `letsou_stiel_viscosity` | Liquid viscosity (Pa s) (Letsou-Stiel) | tc, pc, mw, t > 0; finite omega; nonnegative estimate | 8.609e+00 | 3.426e-01 |
+| `lydersen_pc` | Critical pressure (Pa) (Lydersen) | mw > 0; finite sum | 1.669e+00 | 2.284e-01 |
+| `lydersen_tc` | Critical temperature (K) (Lydersen) | tb > 0; finite sum | 1.208e+00 | 2.048e-01 |
+| `lydersen_vc` | Critical molar volume (m³/mol) (Lydersen) | Finite sum | 7.629e-01 | 2.119e-01 |
+| `nasa7_cp_r` | Heat capacity / R (unitless) (NASA 7-term) | t > 0; caller selects coefficient temperature range | 0.000e+00 | 3.690e-01 |
+| `nasa7_h_rt` | Enthalpy / (R T) (unitless) (NASA 7-term) | t > 0; caller selects coefficient temperature range | 1.106e+00 | 4.194e-01 |
+| `nasa7_s_r` | Entropy / R (unitless) (NASA 7-term) | t > 0; caller selects coefficient temperature range | 7.893e-01 | 3.782e-01 |
+| `nasa9_cp_r` | Heat capacity / R (unitless) (NASA 9-term) | t > 0; caller selects coefficient temperature range | 7.911e-01 | 3.312e-01 |
+| `nasa9_h_rt` | Enthalpy / (R T) (unitless) (NASA 9-term) | t > 0; caller selects coefficient temperature range | 5.862e-01 | 2.720e-01 |
+| `nasa9_s_r` | Entropy / R (unitless) (NASA 9-term) | t > 0; caller selects coefficient temperature range | 1.318e+00 | 2.498e-01 |
+| `parse_record` | Optional borrowed record (no numeric unit) | Eight fields; 12 supported forms; 0 < tmin < tmax | 0.000e+00 | 0.000e+00 |
+| `pitzer_enthalpy` | Enthalpy of vaporization (J/mol) (Pitzer) | 0 < t ≤ tc; finite omega | 6.951e+00 | 2.398e-01 |
+| `rackett_volume` | Saturated liquid molar volume (m³/mol) (Rackett) | 0 < t ≤ tc | 9.002e-01 | 2.622e-01 |
+| `rackett_volume_ref` | Saturated liquid molar volume (m³/mol) (Rackett) | 0 < t ≤ tc; t_ref ≤ tc | 6.407e-01 | 4.193e-01 |
+| `record_eval` | Property (selected form's units) | Supported record form; tmin ≤ t ≤ tmax | 2.599e+01 | 3.555e-01 |
+| `riedel_enthalpy` | Enthalpy of vaporization (J/mol) (Riedel) | 0 < tb < tc; pc > 0 | 2.340e+00 | 2.615e-01 |
+| `sato_riedel_conductivity` | Liquid thermal conductivity (W/(m K)) (Sato-Riedel) | mw, tb, tc, t > 0; tb < tc; t ≤ tc | 1.702e+00 | 4.107e-01 |
+| `shomate_cp` | Heat capacity (J/(mol K)) (Shomate) | t > 0; caller selects coefficient temperature range | 0.000e+00 | 3.479e-01 |
+| `shomate_enthalpy` | H − H(298.15 K) (kJ/mol) (Shomate) | t > 0; caller selects coefficient temperature range | 5.119e+01 | 1.397e-01 |
+| `shomate_entropy` | Entropy (J/(mol K)) (Shomate) | t > 0; caller selects coefficient temperature range | 0.000e+00 | 3.780e-01 |
+| `wagner36_pressure` | Vapor pressure (Pa) (Wagner 3-6) | 0 < t ≤ tc | 7.554e+01 | 4.542e-01 |
+| `wagner_pressure` | Vapor pressure (Pa) (Wagner 2.5-5) | 0 < t ≤ tc | 5.023e+01 | 4.207e-01 |
+| `watson_enthalpy` | Enthalpy of vaporization (reference enthalpy units) (Watson) | 0 < t ≤ tc; 0 < t_ref < tc | 8.471e-01 | 3.283e-01 |
 
 The shared key helper has no numerical route O measurement:
 
