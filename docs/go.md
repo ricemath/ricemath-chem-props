@@ -39,7 +39,7 @@ replace github.com/ricemath/ricemath-chem-props-rust/go => ../ricemath-chem-prop
 The `require` above belongs to the consuming application. Import the package with:
 
 ```go
-import "github.com/ricemath/ricemath-chem-props-rust/go"
+import chemprops "github.com/ricemath/ricemath-chem-props-rust/go"
 ```
 
 ## API
