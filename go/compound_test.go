@@ -39,20 +39,14 @@ func TestCompoundChecksInOrder(t *testing.T) {
 		}
 	}
 	c, err := NewCompound[float32](" x ", &key, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
 	k, ok := c.Inchikey()
 	_, hasCID := c.Cid()
-	if c.Name() != " x " || !ok || k != key || hasCID {
+	if err != nil || c.Name() != " x " || !ok || k != key || hasCID {
 		t.Fatal("compound accessors")
 	}
 	c64, err := NewCompound[float64]("x", nil, &one)
-	if err != nil {
-		t.Fatal(err)
-	}
 	cid, present := c64.Cid()
-	if cid != 1 || !present {
+	if err != nil || cid != 1 || !present {
 		t.Fatal("CID must be preserved")
 	}
 	t.Logf("Compound replay: rows=7 error_rows=4 worst_error=0")
