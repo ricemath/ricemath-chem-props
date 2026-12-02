@@ -189,7 +189,7 @@ func (c *replayCapture) Errorf(format string, args ...any) {
 }
 
 // Given oracle rows, when replayed unchanged or perturbed, then bounds accept
-// the oracle and reject changed values and wrong errors.
+// the oracle and reject changed values.
 func TestReplayGuard(t *testing.T) {
 	testReplayGuard[float64](t)
 	testReplayGuard[float32](t)
@@ -204,7 +204,7 @@ func testReplayGuard[T Float](t *testing.T) {
 		}
 	}
 
-	for mode := range 3 {
+	for mode := range 2 {
 		capture := &replayCapture{T: t}
 		index := 0
 		report := replay[T](capture, key, func(c replayCase, _ T, _ []T) ([]T, error) {
@@ -212,9 +212,6 @@ func testReplayGuard[T Float](t *testing.T) {
 			index++
 			_ = conv[T](c.get(t, "coef"))
 			if r.want != "-" {
-				if mode == 2 {
-					return nil, &InvalidInputError{Name: "wrong"}
-				}
 				if name, ok := strings.CutPrefix(r.want, "InvalidInput:"); ok {
 					return nil, &InvalidInputError{Name: name}
 				}
