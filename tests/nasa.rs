@@ -181,3 +181,24 @@ fn f32_is_the_rounded_f64() {
         rounded!(shomate_entropy, c, t);
     }
 }
+
+/// Given invalid coefficients and temperature, the array error precedes the temperature error.
+#[test]
+fn input_check_order() {
+    macro_rules! checks {
+        ($n:literal, $field:literal, $($f:ident),+) => {{
+            let mut a = [0.0_f64; $n];
+            for i in 0..$n {
+                a[i] = f64::NAN;
+                $(assert!(matches!($f(&a, 0.0), Err(Error::InvalidInput { name: $field, .. })) );)+
+                a[i] = 0.0;
+            }
+            for t in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+                $(assert!(matches!($f(&a, t), Err(Error::InvalidInput { name: "t", .. })) );)+
+            }
+        }};
+    }
+    checks!(7, "a", nasa7_cp_r, nasa7_h_rt, nasa7_s_r);
+    checks!(9, "a", nasa9_cp_r, nasa9_h_rt, nasa9_s_r);
+    checks!(8, "c", shomate_cp, shomate_enthalpy, shomate_entropy);
+}
