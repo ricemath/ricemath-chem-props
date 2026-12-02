@@ -1,0 +1,4 @@
+Prepare release 0.1 documentation and metadata within the assigned seven-file release scope.
+Read the plan and provenance first; derive function tables from specs and the validation report.
+Inspect the package file list, document owner release steps and unresolved scope, then run the gate.
+Keep publish disabled and leave publishing, tagging, and git writes to the owner and launcher.
