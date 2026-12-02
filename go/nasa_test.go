@@ -69,7 +69,6 @@ func TestNasaConstantHeatCapacity(t *testing.T) {
 	}
 }
 
-// Given promoted float32 inputs, when evaluated, then narrowing float64 gives identical bits.
 func TestNasaRoundedF64(t *testing.T) {
 	for _, at := range []float32{250.25, 700.5, 1800.75} {
 		for i, f := range nasaEvaluators[float32]() {
