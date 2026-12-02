@@ -8,3 +8,4 @@ Added replay, property, input-order, rounding, and public-export parity tests be
 Confirmed tests fail on absent functions; added all eight ports using float64 math and ordered validation.
 Focused race tests and full gate are running; implementation and test files total 402 lines before any formatting expansion.
 Focused compilation found no shared gas constant in earlier Go ports; added the Rust SI constant locally and reran race tests.
+All 392 fixture rows and 60-function parity pass under race detection. Gate passed Rust checks but staticcheck cache was read-only; rerun with temporary lint caches.
