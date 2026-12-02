@@ -2,9 +2,8 @@
 package fixture
 
 import (
-	"encoding/csv"
+	"bufio"
 	"fmt"
-	"io"
 	"os"
 	"slices"
 	"strconv"
@@ -19,28 +18,35 @@ type Table struct {
 
 // Read skips comment lines and rejects rows whose width differs from the header.
 func Read(path string) (*Table, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // Test callers select fixture files; no untrusted service input.
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
 	}
-	reader := csv.NewReader(strings.NewReader(string(data)))
-	reader.Comma, reader.Comment = '\t', '#'
-	reader.LazyQuotes = true
-	columns, err := reader.Read()
-	if err != nil {
-		return nil, fmt.Errorf("fixture header: %w", err)
-	}
-	table := &Table{Columns: columns}
-	for {
-		row, err := reader.Read()
-		if err == io.EOF {
-			return table, nil
+	table := &Table{}
+	scanner := bufio.NewScanner(strings.NewReader(string(data)))
+	scanner.Buffer(make([]byte, 1024), len(data)+1)
+	for scanner.Scan() {
+		line := scanner.Text()
+		if strings.HasPrefix(line, "#") {
+			continue
 		}
-		if err != nil {
-			return nil, fmt.Errorf("fixture row: %w", err)
+		fields := strings.Split(line, "\t")
+		if table.Columns == nil {
+			table.Columns = fields
+			continue
 		}
-		table.Rows = append(table.Rows, row)
+		if len(fields) != len(table.Columns) {
+			return nil, fmt.Errorf("fixture row: got %d fields, want %d", len(fields), len(table.Columns))
+		}
+		table.Rows = append(table.Rows, fields)
 	}
+	if err := scanner.Err(); err != nil {
+		return nil, fmt.Errorf("fixture scan: %w", err)
+	}
+	if table.Columns == nil {
+		return nil, fmt.Errorf("fixture header missing")
+	}
+	return table, nil
 }
 
 // Col returns the index of name, or -1 when absent.
