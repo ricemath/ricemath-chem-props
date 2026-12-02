@@ -17,16 +17,12 @@ use crate::float::Float;
 ///
 /// # Usage
 ///
-/// Use this to prepare a contribution sum for methods such as [`crate::joback_tb`];
-/// those methods turn the sum into a property. Counts must be finite and nonnegative;
-/// values must be finite and have the same length. Counts are unitless and values
-/// and the result use the contribution units required by the chosen method.
-/// Do not mix contributions for different properties or methods.
+/// Use this to prepare sums for methods such as [`crate::joback_tb`], which
+/// convert sums to properties. Counts are unitless, finite and nonnegative;
+/// fractional counts are allowed. Values must be finite and have the same length.
+/// Values and the result use the chosen method's contribution units.
+/// Empty slices give 0. Do not mix contributions for different properties or methods.
 /// Prefer `f64` when the sum may exceed the normal `f32` range.
-///
-/// `counts` holds the number of each group in the molecule (a count may be a fraction, for
-/// example a weight of a second-order group); `values` holds the contribution of each group
-/// to one property. Empty slices give 0.
 ///
 /// # Errors
 ///
