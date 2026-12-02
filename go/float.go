@@ -10,12 +10,7 @@ import "math"
 // agreement with Rust is checked with the unchanged fixture bounds.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
 
-func epsilon[T Float]() T {
-	if is32[T]() {
-		return T(0x1p-23)
-	}
-	return T(0x1p-52)
-}
+func epsilon[T Float]() T { return fromF64[T](math.Ldexp(1, 1-mantissaDigits[T]())) }
 
 func mantissaDigits[T Float]() int {
 	if is32[T]() {
