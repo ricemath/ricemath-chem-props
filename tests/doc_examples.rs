@@ -119,3 +119,32 @@ fn search_metadata_meets_limits() -> Result<(), Box<dyn core::error::Error>> {
     }
     Ok(())
 }
+
+/// Given each guide, when read, then it has task sections and an identical runnable Rust block.
+#[test]
+fn guide_pages_have_sections_and_tested_blocks() -> Result<(), Box<dyn core::error::Error>> {
+    let tests = include_str!("doc_examples.rs");
+    for page in [
+        "vapor-pressure-and-saturation-temperature",
+        "dippr-equation-forms",
+        "ideal-gas-heat-capacity-enthalpy-entropy",
+        "saturated-liquid-molar-volume",
+    ] {
+        let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
+        let guide = std::fs::read_to_string(path)?;
+        assert!(guide.lines().count() <= 70, "guide too long: {page}");
+        for section in ["## Compute", "## Check inputs", "## Handle errors", "## Accuracy", "## Avoid pitfalls", "## Related"] {
+            assert!(guide.contains(section), "missing {section}: {page}");
+        }
+        let blocks: Vec<_> = guide.split("```rust\n").skip(1).collect();
+        assert_eq!(blocks.len(), 1, "one complete example per guide: {page}");
+        for block in blocks {
+            let body = block.split("```").next().unwrap_or_default().trim_end();
+            let indented = body.lines().map(|line| {
+                if line.is_empty() { String::new() } else { format!("    {line}") }
+            }).collect::<Vec<_>>().join("\n");
+            assert!(tests.contains(&indented), "example must match its test: {page}");
+        }
+    }
+    Ok(())
+}
