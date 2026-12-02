@@ -32,22 +32,16 @@
 //!
 //! ```
 //! use ricemath_chem_props::{
-//!     cg_tc, cg_pc, cg_vc, cg_tb,
-//!     cg_tm, cg_omega, rackett_volume, rackett_volume_ref,
-//!     costald_volume, dippr_100, dippr_101, dippr_102,
-//!     dippr_104, dippr_105, dippr_106, dippr_107,
-//!     group_sum, joback_tb, joback_tm, joback_tc,
-//!     joback_pc, joback_vc, joback_hf, joback_gf,
-//!     joback_hvap, joback_hfus, joback_cp, joback_viscosity,
-//!     parse_record, record_eval, lydersen_tc, lydersen_pc,
-//!     lydersen_vc, nasa7_cp_r, nasa7_h_rt, nasa7_s_r,
-//!     nasa9_cp_r, nasa9_h_rt, nasa9_s_r, shomate_cp,
+//!     cg_tc, cg_pc, cg_vc, cg_tb, cg_tm, cg_omega, rackett_volume, rackett_volume_ref, costald_volume,
+//!     dippr_100, dippr_101, dippr_102, dippr_104, dippr_105, dippr_106, dippr_107, group_sum,
+//!     joback_tb, joback_tm, joback_tc, joback_pc, joback_vc, joback_hf, joback_gf, joback_hvap,
+//!     joback_hfus, joback_cp, joback_viscosity, parse_record, record_eval, lydersen_tc, lydersen_pc,
+//!     lydersen_vc, nasa7_cp_r, nasa7_h_rt, nasa7_s_r, nasa9_cp_r, nasa9_h_rt, nasa9_s_r, shomate_cp,
 //!     shomate_enthalpy, shomate_entropy, letsou_stiel_viscosity, chapman_enskog_viscosity,
 //!     sato_riedel_conductivity, eucken_conductivity, eucken_modified_conductivity, antoine_pressure,
 //!     antoine_temperature, wagner_pressure, wagner36_pressure, lee_kesler_pressure,
-//!     ambrose_walton_pressure, acentric_factor, lee_kesler_acentric, watson_enthalpy,
-//!     pitzer_enthalpy, riedel_enthalpy, chen_enthalpy, Form,
-//!     Record,
+//!     ambrose_walton_pressure, acentric_factor, lee_kesler_acentric, watson_enthalpy, pitzer_enthalpy,
+//!     riedel_enthalpy, chen_enthalpy, Form, Record,
 //! };
 //! ```
 #![forbid(unsafe_code)]
