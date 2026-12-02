@@ -10,7 +10,7 @@ This invented DIPPR 100 record describes no fluid. The caller owns the text for 
 use ricemath_chem_props::{Error, parse_record, record_eval};
 
 let line = "example;;;cp J/(mol K);dippr100;200;400;30 0.01 0 0 0";
-let record = parse_record(line)?.expect("invented record is not blank");
+let record = parse_record(line)?.ok_or("invented record is not blank")?;
 let cp = record_eval(&record, 300.0_f64)?; // J/(mol K) for this invented fit
 assert!(cp.is_finite() && cp > 0.0);
 assert!(matches!(
@@ -18,7 +18,7 @@ assert!(matches!(
     Err(Error::InvalidInput { .. })
 ));
 assert!(parse_record("# caller comment")?.is_none());
-Ok::<(), Error>(())
+Ok::<(), Box<dyn core::error::Error>>(())
 ```
 
 The format is `name;inchikey;cid;property;form;tmin;tmax;coefficients`. Fields are trimmed; coefficients are separated by whitespace. `property` is a caller label, not a unit converter or function selector. The caller reads any file and passes one line at a time.
