@@ -136,3 +136,26 @@ func TestDocsGoRejectsChangedOutput(t *testing.T) {
 		t.Fatalf("changed output: expected line %d, got %v", line, err)
 	}
 }
+
+// Given the guide, when read, then the required sections and numerical limits are explicit.
+func TestDocsGoSectionsAndAccuracy(t *testing.T) {
+	document := docsRead(t, "../docs/go.md")
+	for _, section := range []string{"Status", "Use", "API", "Errors", "Results and bits", "Tests", "Example"} {
+		if !strings.Contains(document, "\n## "+section+"\n") {
+			t.Errorf("missing section %s", section)
+		}
+	}
+	for _, phrase := range []string{
+		"Go 1.24 or newer", "not published", "standard library only",
+		"within the tolerance of its fixture row", "same bounds as the Rust tests",
+		"not guaranteed to be bit-identical to Rust", "T(x*y) + z",
+		"FMA (fused multiply-add)",
+	} {
+		if !strings.Contains(document, phrase) {
+			t.Errorf("missing statement %q", phrase)
+		}
+	}
+	if strings.Contains(document, "TODO") {
+		t.Error("guide contains TODO")
+	}
+}
