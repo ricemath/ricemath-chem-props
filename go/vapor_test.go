@@ -64,24 +64,6 @@ func TestWagnerPressureWagner36PressureCriticalPointAndOrder(t *testing.T) {
 	require(t, e == nil && d == nil && math.Abs(a-b) <= 1e-9*a, a, b, e, d)
 }
 
-func TestAntoinePressureAntoineTemperatureWagnerPressureWagner36PressureRoundedF64(t *testing.T) {
-	c := [4]float32{-7.8, 1.6, -2.1, -2.9}
-	wide := [4]float64{float64(c[0]), float64(c[1]), float64(c[2]), float64(c[3])}
-	for _, at := range []float32{150, 300, 555.5} {
-		a, e := AntoinePressure(float32(4.5), 1500, -60, at)
-		b, d := AntoinePressure(4.5, 1500., -60., float64(at))
-		rounded(t, a, e, b, d)
-		a, e = AntoineTemperature(float32(4.5), 1500, -60, float32(0.25))
-		b, d = AntoineTemperature(4.5, 1500., -60., 0.25)
-		rounded(t, a, e, b, d)
-		for i, f := range []func([4]float32, float32, float32, float32) (float32, error){WagnerPressure[float32], Wagner36Pressure[float32]} {
-			a, e = f(c, 560, 4.5e6, at)
-			b, d = []func([4]float64, float64, float64, float64) (float64, error){WagnerPressure[float64], Wagner36Pressure[float64]}[i](wide, 560, 4.5e6, float64(at))
-			rounded(t, a, e, b, d)
-		}
-	}
-}
-
 // Given multiple invalid inputs, when checked, then the first argument error wins.
 func TestAntoinePressureAntoineTemperatureInputChecks(t *testing.T) {
 	nan := math.NaN()

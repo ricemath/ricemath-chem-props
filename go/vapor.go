@@ -2,10 +2,9 @@ package chemprops
 
 import "math"
 
-// AntoinePressure evaluates p=10^(a-b/(t+c)); units follow the caller coefficients.
-// InvalidInputError checks finite a, b, c, t, then t+c>0, naming t for the latter.
-// NoValueError rejects negative, nonfinite or nonzero subnormal results after rounding.
-// A float64 computation that underflows to zero is accepted; negative b is allowed.
+// AntoinePressure evaluates p=10^(a-b/(t+c)) in caller coefficient units; negative b is allowed.
+// InvalidInputError checks finite a,b,c,t then t+c>0 (named t). NoValueError rejects negative,
+// nonfinite or nonzero subnormal rounded results; float64 underflow to zero is accepted.
 func AntoinePressure[T Float](a T, b T, c T, t T) (T, error) {
 	if err := antoineInputs(a, b, c, t, "t", false); err != nil {
 		return 0, err
@@ -17,9 +16,9 @@ func AntoinePressure[T Float](a T, b T, c T, t T) (T, error) {
 	return checkedValue[T](math.Pow(10, float64(a)-float64(b)/d), true)
 }
 
-// AntoineTemperature evaluates t=b/(a-log10(p))-c in the coefficient temperature unit.
-// InvalidInputError checks finite a, b, c, then finite positive p in caller pressure units.
-// NoValueError rejects b/(a-log10(p))<=0 or NaN, and nonfinite or nonzero subnormal results.
+// AntoineTemperature evaluates t=b/(a-log10(p))-c in caller coefficient units.
+// InvalidInputError checks finite a,b,c then positive finite p. NoValueError rejects
+// b/(a-log10(p))<=0 or NaN, and nonfinite or nonzero subnormal rounded results.
 func AntoineTemperature[T Float](a T, b T, c T, p T) (T, error) {
 	if err := antoineInputs(a, b, c, p, "p", true); err != nil {
 		return 0, err

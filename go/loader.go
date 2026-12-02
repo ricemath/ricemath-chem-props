@@ -7,39 +7,25 @@ import (
 	"strings"
 )
 
-// Form selects a caller correlation; each formula uses its coefficient units.
-// Form itself performs no calculation or validation; ParseRecord checks its name.
+// Form selects a caller correlation in its coefficient units; ParseRecord validates names.
 type Form int
 
 const (
-	// FormAntoine selects p=10^(a-b/(t+c)), in caller coefficient units.
 	FormAntoine Form = iota
-	// FormWagner25 selects Wagner pressure with powers 1, 1.5, 2.5, 5, in pc units.
 	FormWagner25
-	// FormWagner36 selects Wagner pressure with powers 1, 1.5, 3, 6, in pc units.
 	FormWagner36
-	// FormDippr100 selects the DIPPR quartic polynomial, in coefficient units.
 	FormDippr100
-	// FormDippr101 selects the DIPPR exponential, in coefficient units.
 	FormDippr101
-	// FormDippr102 selects the DIPPR rational power, in coefficient units.
 	FormDippr102
-	// FormDippr104 selects the DIPPR inverse-power sum, in coefficient units.
 	FormDippr104
-	// FormDippr105 selects the DIPPR density power, in coefficient units.
 	FormDippr105
-	// FormDippr106 selects the DIPPR reduced-temperature power, in coefficient units.
 	FormDippr106
-	// FormDippr107 selects the DIPPR hyperbolic heat capacity, in coefficient units.
 	FormDippr107
-	// FormNasa7 selects NASA 7 heat capacity cp/R, dimensionless.
 	FormNasa7
-	// FormShomate selects Shomate heat capacity, in J/(mol K).
 	FormShomate
 )
 
-// String returns the parser name, or "unknown" for an unsupported form.
-// No formula, units, or errors apply to this conversion.
+// String returns the parser name, or "unknown"; no calculation or errors apply.
 func (f Form) String() string {
 	names := [...]string{"antoine", "wagner25", "wagner36", "dippr100", "dippr101", "dippr102", "dippr104", "dippr105", "dippr106", "dippr107", "nasa7", "shomate"}
 	if f < FormAntoine || f > FormShomate {
@@ -60,12 +46,10 @@ type Record[T Float] struct {
 	Count        int
 }
 
-// ParseRecord parses name;inchikey;cid;property;form;tmin;tmax;coefficients.
-// Blank and comment lines return nil. Bounds are K; coefficients use Form units.
-// Formulas are those of AntoinePressure, WagnerPressure, Wagner36Pressure,
-// Dippr100/101/102/104/105/106/107, Nasa7CpR, and ShomateCp.
-// InvalidInputError checks fields, name, inchikey, cid, form, tmin, tmax, coefficients,
-// in order. Bounds require 0<tmin<tmax, finite numbers and the form coefficient count.
+// ParseRecord parses name;inchikey;cid;property;form;tmin;tmax;coefficients, or nil for blank/comments.
+// Bounds are K; formulas and coefficient units follow Form and its correlation functions.
+// InvalidInputError checks fields, name, inchikey, cid, form, tmin, tmax, coefficients in order.
+// Bounds require finite 0<tmin<tmax; coefficients must be finite with the form's count.
 func ParseRecord[T Float](line string) (*Record[T], error) {
 	line = strings.TrimSpace(line)
 	if line == "" || strings.HasPrefix(line, "#") {
@@ -167,10 +151,9 @@ func recordCoefficients(text string, count int) ([8]float64, error) {
 	return coef, nil
 }
 
-// RecordEval applies the selected Form in float64 and rounds once to T.
-// Temperature is K; output uses caller coefficient units, NASA cp/R, or Shomate J/(mol K).
-// InvalidInputError checks positive finite t within [Tmin,Tmax], then the form inputs.
-// Form errors pass through; NoValueError rejects nonfinite or nonzero subnormal output.
+// RecordEval applies Form in float64, then rounds to T. Temperatures are K; output uses
+// coefficient units, NASA cp/R, or Shomate J/(mol K). InvalidInputError checks positive finite
+// t in [Tmin,Tmax], then form inputs; NoValueError rejects nonfinite or nonzero subnormal output.
 func RecordEval[T Float](record *Record[T], t T) (T, error) {
 	if err := checkArgument("t", float64(t), true); err != nil {
 		return 0, err
