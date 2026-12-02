@@ -68,8 +68,8 @@ func TestFixtureTables(t *testing.T) {
 	}{
 		{"cases.tsv", "case\tfield\tvalues", 1324},
 		{"records.tsv", "record\tline", 28},
-		{"values.tsv", "key\tcase\tt\tx\ti\terror\to\tscale\tk", 1114},
-		{"values_f32.tsv", "key\tcase\tt\tx\ti\terror\to\tscale\tk", 1114},
+		{"values.tsv", "function\tcase\tt\tx\ti\terror\to\tscale\tk", 1114},
+		{"values_f32.tsv", "function\tcase\tt\tx\ti\terror\to\tscale\tk", 1114},
 	} {
 		table, err := fixture.Read("../tests/fixtures/" + tc.name)
 		if err != nil {
