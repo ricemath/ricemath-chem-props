@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: lydersen
 module: lydersen
-status: planned
+status: implemented
 row: LYDERSEN-AND-CONSTANTINOU-GANI
 functions: [lydersen_tc, lydersen_pc, lydersen_vc]
 signatures: |
