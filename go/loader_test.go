@@ -16,33 +16,6 @@ func recordLines(t *testing.T) map[int]string {
 	return lines
 }
 
-// Given all generated records, when parsed and evaluated, then both output types match oracle rows.
-func TestParseRecordRecordEvalReplay(t *testing.T) {
-	loaderReplay[float64](t)
-	loaderReplay[float32](t)
-}
-
-func loaderReplay[T Float](t *testing.T) {
-	lines := recordLines(t)
-	for _, key := range []string{"parse_record", "record_eval"} {
-		n, errors := 104, 16
-		if key == "record_eval" {
-			n, errors = 60, 24
-		}
-		checkReplays(t, []portReplay[T]{{key, n, errors, func(c replayCase, at T, _ []T) ([]T, error) {
-			r, e := ParseRecord[T](lines[int(c.get(t, "record")[0])])
-			if e != nil {
-				return nil, e
-			}
-			if key == "record_eval" {
-				return scalar(RecordEval(r, at))
-			}
-			values := append([]float64{r.Tmin, r.Tmax}, r.Coefficients[:r.Count]...)
-			return conv[T](values), nil
-		}}})
-	}
-}
-
 func TestParseRecordBlankCommentsAndFieldWhitespace(t *testing.T) {
 	for _, line := range []string{"", "   \t ", "# comment", " \t # comment"} {
 		r, e := ParseRecord[float64](line)

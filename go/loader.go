@@ -34,9 +34,7 @@ func (f Form) String() string {
 	return names[f]
 }
 
-// Record holds caller coefficients for its Form formula, with inclusive K bounds.
-// Bounds and coefficients remain float64 even for Record[float32], matching Rust.
-// ParseRecord validates fields; RecordEval checks temperature and the form inputs.
+// Record holds Form coefficients in float64 and inclusive K bounds; ParseRecord checks fields, RecordEval checks inputs.
 type Record[T Float] struct {
 	Compound     Compound[T]
 	Property     string
@@ -47,9 +45,7 @@ type Record[T Float] struct {
 }
 
 // ParseRecord parses name;inchikey;cid;property;form;tmin;tmax;coefficients, or nil for blank/comments.
-// Bounds are K; formulas and coefficient units follow Form and its correlation functions.
-// InvalidInputError checks fields, name, inchikey, cid, form, tmin, tmax, coefficients in order.
-// Bounds require finite 0<tmin<tmax; coefficients must be finite with the form's count.
+// Form defines formulas and coefficient units; bounds are K. InvalidInputError checks fields,name,inchikey,cid,form,tmin,tmax,coefficients in order: finite 0<tmin<tmax and finite coefficients with the form count.
 func ParseRecord[T Float](line string) (*Record[T], error) {
 	line = strings.TrimSpace(line)
 	if line == "" || strings.HasPrefix(line, "#") {
@@ -151,9 +147,8 @@ func recordCoefficients(text string, count int) ([8]float64, error) {
 	return coef, nil
 }
 
-// RecordEval applies Form in float64, then rounds to T. Temperatures are K; output uses
-// coefficient units, NASA cp/R, or Shomate J/(mol K). InvalidInputError checks positive finite
-// t in [Tmin,Tmax], then form inputs; NoValueError rejects nonfinite or nonzero subnormal output.
+// RecordEval applies Form in float64, then rounds to T; t is K, output uses coefficient units, NASA cp/R or Shomate J/(mol K).
+// InvalidInputError checks positive finite t in [Tmin,Tmax], then form inputs; NoValueError rejects unrepresentable output.
 func RecordEval[T Float](record *Record[T], t T) (T, error) {
 	if err := checkArgument("t", float64(t), true); err != nil {
 		return 0, err
