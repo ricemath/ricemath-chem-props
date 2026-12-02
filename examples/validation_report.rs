@@ -1,10 +1,26 @@
 //! Replay the invented fixtures and write deterministic route O measurements as JSON.
+#[expect(
+    clippy::panic,
+    clippy::indexing_slicing,
+    reason = "the unchanged test helper checks fixture structure and panics on failed rows"
+)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
 use common::{Case, conv};
 use core::any::type_name;
-use ricemath_chem_props::*;
+use ricemath_chem_props::{
+    Error, Float, Record, acentric_factor, ambrose_walton_pressure, antoine_pressure,
+    antoine_temperature, cg_omega, cg_pc, cg_tb, cg_tc, cg_tm, cg_vc, chapman_enskog_viscosity,
+    chen_enthalpy, costald_volume, dippr_100, dippr_101, dippr_102, dippr_104, dippr_105,
+    dippr_106, dippr_107, eucken_conductivity, eucken_modified_conductivity, group_sum, joback_cp,
+    joback_gf, joback_hf, joback_hfus, joback_hvap, joback_pc, joback_tb, joback_tc, joback_tm,
+    joback_vc, joback_viscosity, lee_kesler_acentric, lee_kesler_pressure, letsou_stiel_viscosity,
+    lydersen_pc, lydersen_tc, lydersen_vc, nasa7_cp_r, nasa7_h_rt, nasa7_s_r, nasa9_cp_r,
+    nasa9_h_rt, nasa9_s_r, parse_record, pitzer_enthalpy, rackett_volume, rackett_volume_ref,
+    record_eval, riedel_enthalpy, sato_riedel_conductivity, shomate_cp, shomate_enthalpy,
+    shomate_entropy, wagner_pressure, wagner36_pressure, watson_enthalpy,
+};
 use std::collections::HashMap;
 use std::io::{self, Write};
 
@@ -192,6 +208,15 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     let path = std::env::args_os()
         .nth(1)
         .ok_or("usage: validation_report OUTPUT")?;
+    let entries = measurements()?;
+    let mut out = io::BufWriter::new(std::fs::File::create(path)?);
+    // The array delimiters share the first and last entry lines: exactly 118 lines.
+    writeln!(out, "[{}]", entries.join(",\n"))?;
+    out.flush()?;
+    Ok(())
+}
+
+fn measurements() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     let mut entries = Vec::new();
     for module in [constantinou_gani, density, dippr, groups, joback] {
         module(&mut entries);
@@ -201,9 +226,28 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
         module(&mut entries);
     }
     assert_eq!(entries.len(), 118);
-    let mut out = io::BufWriter::new(std::fs::File::create(path)?);
-    // The array delimiters share the first and last entry lines: exactly 118 lines.
-    writeln!(out, "[{}]", entries.join(",\n"))?;
-    out.flush()?;
+    Ok(entries)
+}
+
+#[test]
+fn complete_ordered_report() -> Result<(), Box<dyn core::error::Error>> {
+    // Given all fixtures, when measured twice, then all 118 entries are stable and paired.
+    let entries = measurements()?;
+    assert_eq!(entries, measurements()?);
+    let mut names = std::collections::HashSet::new();
+    for pair in entries.chunks_exact(2) {
+        let mut items = pair.iter();
+        let a = items.next().ok_or("missing f64 entry")?;
+        let b = items.next().ok_or("missing f32 entry")?;
+        let (name, _) = a.split_once(",\"type\":").ok_or("missing type")?;
+        assert!(names.insert(name));
+        assert_eq!(
+            a.replace("f64", "f32")
+                .split_once(",\"rows\":")
+                .map(|v| v.0),
+            b.split_once(",\"rows\":").map(|v| v.0)
+        );
+    }
+    assert_eq!(names.len(), 59);
     Ok(())
 }
