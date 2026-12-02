@@ -95,7 +95,7 @@ fn search_metadata_meets_limits() -> Result<(), Box<dyn core::error::Error>> {
             .lines()
             .find_map(|line| line.strip_prefix("description = \""))
             .unwrap_or_default();
-        assert!(!description.is_empty());
+        assert_ne!(description, "");
         assert!(description.trim_end_matches('"').len() <= limit);
     }
     for (text, key, min, max) in [
@@ -107,6 +107,15 @@ fn search_metadata_meets_limits() -> Result<(), Box<dyn core::error::Error>> {
         let array = after.split(']').next().unwrap_or_default();
         let entries: Vec<_> = array.split('"').skip(1).step_by(2).collect();
         assert!((min..=max).contains(&entries.len()), "invalid {key} count");
+        if key != "search_phrases" {
+            for entry in entries {
+                assert!(
+                    entry
+                        .bytes()
+                        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')
+                );
+            }
+        }
     }
     Ok(())
 }
