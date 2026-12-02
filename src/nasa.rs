@@ -1,9 +1,9 @@
 //! Ideal-gas heat capacity, enthalpy and entropy polynomials: NASA 7-term, NASA 9-term, Shomate.
 //!
-//! Status: implemented. Row `NASA-AND-SHOMATE-POLYNOMIALS` implements this module and its test file `tests/nasa.rs`, with
+//! Status: implemented. Row `NASA-AND-SHOMATE-POLYNOMIALS` writes this module and its test file `tests/nasa.rs`, and sets
 //! `status: implemented` in `spec/nasa.yaml`.
 //!
-//! Public signatures (the spec file holds the citations and the
+//! Items to write (keep each signature exactly; the spec file holds the citations and the
 //! routes):
 //!
 //! ```text
@@ -125,8 +125,7 @@ pub fn nasa9_cp_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
     value(((a0 / t + a1) / t + a2) + t * (a3 + t * (a4 + t * (a5 + t * a6))))
 }
 
-/// Dimensionless NASA 9 enthalpy: `h/(R t) = -a0/t² + a1 ln(t)/t + a2
-/// + a3 t/2 + a4 t²/3 + a5 t³/4 + a6 t⁴/5 + a7/t`.
+/// Dimensionless NASA 9 enthalpy: `h/(R t) = -a0/t² + a1 ln(t)/t + a2 + a3 t/2 + a4 t²/3 + a5 t³/4 + a6 t⁴/5 + a7/t`.
 ///
 /// All coefficients must be finite; `t` must be finite and positive in K.
 /// The caller selects the coefficient temperature range.
@@ -145,8 +144,7 @@ pub fn nasa9_h_rt<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
     )
 }
 
-/// Dimensionless NASA 9 entropy: `s/R = -a0/(2 t²) - a1/t + a2 ln(t)
-/// + a3 t + a4 t²/2 + a5 t³/3 + a6 t⁴/4 + a8`.
+/// Dimensionless NASA 9 entropy: `s/R = -a0/(2 t²) - a1/t + a2 ln(t) + a3 t + a4 t²/2 + a5 t³/3 + a6 t⁴/4 + a8`.
 ///
 /// All coefficients must be finite; `t` must be finite and positive in K.
 /// The caller selects the coefficient temperature range.
