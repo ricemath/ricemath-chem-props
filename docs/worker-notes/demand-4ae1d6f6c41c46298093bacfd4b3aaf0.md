@@ -4,3 +4,4 @@ Inspect the package file list, document owner release steps and unresolved scope
 Keep publish disabled and leave publishing, tagging, and git writes to the owner and launcher.
 Read specs, report computation, and existing documentation tests: report covers 59 functions plus a separate unmeasured key helper; preserve existing tested README block and headings.
 Updated all seven release files; package listing succeeds and includes fixtures and tools. Tables use the report's epsilon-scaled errors; next run the gate and compile/check the new loader example.
+Gate lint stages passed. Refined the README table to use function-specific short domains and methods instead of repeating whole-module summaries; no source or test files changed.
