@@ -1,0 +1,88 @@
+//! Runnable README examples and documentation acceptance checks.
+
+use ricemath_chem_props::Error;
+
+/// Given invented coefficients, when Antoine pressure is inverted, then temperature is recovered.
+#[test]
+fn readme_quick_start_block_1() -> Result<(), Error> {
+    use ricemath_chem_props::{Error, antoine_pressure, antoine_temperature};
+
+    // Invented test coefficients, not property data; choose consistent units.
+    let temperature = 400.0_f64;
+    let pressure = antoine_pressure(4.5_f64, 1500.0, -60.0, temperature)?;
+    let recovered = antoine_temperature(4.5_f64, 1500.0, -60.0, pressure)?;
+    assert!((recovered - temperature).abs() < 1e-9);
+    let pressure_f32 = antoine_pressure(4.5_f32, 1500.0, -60.0, 400.0)?;
+    assert!(pressure_f32 > 0.0);
+    Ok::<(), Error>(())
+}
+
+/// Given README Rust blocks, when checked, then each has an identical runnable test body.
+#[test]
+fn readme_rust_blocks_match_tests() {
+    let readme = include_str!("../README.md");
+    let tests = include_str!("doc_examples.rs");
+    let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
+    assert_eq!(blocks.len(), 1);
+    for block in blocks {
+        let body = block.split("```").next().unwrap_or_default().trim_end();
+        let indented = body.lines().map(|line| {
+            if line.is_empty() { String::new() } else { format!("    {line}") }
+        }).collect::<Vec<_>>().join("\n");
+        assert!(tests.contains(&indented), "README example must match its test");
+    }
+}
+
+/// Given crate-root exports, when reading the index, then every free function has a table row.
+#[test]
+fn readme_indexes_all_root_functions() {
+    let root = include_str!("../src/lib.rs");
+    let readme = include_str!("../README.md");
+    for export in root.split("pub use ").skip(1) {
+        let statement = export.split(';').next().unwrap_or_default();
+        let Some((_, names)) = statement.split_once('{') else { continue };
+        for name in names.trim_end_matches('}').split(',').map(str::trim) {
+            if name.chars().next().is_some_and(char::is_lowercase) {
+                assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+            }
+        }
+    }
+}
+
+/// Given the requested README sections, when rendered, then they appear in task order.
+#[test]
+fn readme_sections_follow_task_order() {
+    let readme = include_str!("../README.md");
+    let mut remaining = readme;
+    for heading in [
+        "## What you can compute", "## Install and compute vapor pressure",
+        "## Function index", "## Handle errors and choose input types",
+        "## Accuracy and validation", "## Citations and licence",
+    ] {
+        let (_, after) = remaining.split_once(heading).unwrap_or_default();
+        assert!(!after.is_empty(), "missing or out-of-order section {heading}");
+        remaining = after;
+    }
+}
+
+/// Given package and repository metadata, when checked, then search fields meet their limits.
+#[test]
+fn search_metadata_meets_limits() -> Result<(), Box<dyn core::error::Error>> {
+    let package = include_str!("../Cargo.toml");
+    let metadata = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/metadata.toml"))?;
+    for (text, limit) in [(package, 200), (metadata.as_str(), 350)] {
+        let description = text.lines().find_map(|line| line.strip_prefix("description = \"")).unwrap_or_default();
+        assert!(!description.is_empty());
+        assert!(description.trim_end_matches('"').len() <= limit);
+    }
+    for (text, key, min, max) in [
+        (package, "keywords", 1, 5), (metadata.as_str(), "topics", 1, 20),
+        (metadata.as_str(), "search_phrases", 10, 20),
+    ] {
+        let (_, after) = text.split_once(&format!("{key} = [")).unwrap_or_default();
+        let array = after.split(']').next().unwrap_or_default();
+        let entries: Vec<_> = array.split('"').skip(1).step_by(2).collect();
+        assert!((min..=max).contains(&entries.len()), "invalid {key} count");
+    }
+    Ok(())
+}
