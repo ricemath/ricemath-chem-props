@@ -3,3 +3,4 @@ Read the plan and provenance first; derive function tables from specs and the va
 Inspect the package file list, document owner release steps and unresolved scope, then run the gate.
 Keep publish disabled and leave publishing, tagging, and git writes to the owner and launcher.
 Read specs, report computation, and existing documentation tests: report covers 59 functions plus a separate unmeasured key helper; preserve existing tested README block and headings.
+Updated all seven release files; package listing succeeds and includes fixtures and tools. Tables use the report's epsilon-scaled errors; next run the gate and compile/check the new loader example.

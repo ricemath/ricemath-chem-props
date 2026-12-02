@@ -38,4 +38,109 @@ From PLAN.md, "Not measured or not done in the seed" and "Later, not in 0.1":
 
 ## Package contents
 
-Pending the local package-list inspection.
+Output of `cargo package --offline --locked --list --allow-dirty` (local release preparation):
+
+- `.cargo/config.toml`
+- `.cargo_vcs_info.json`
+- `.gitignore`
+- `AGENTS.md`
+- `CHANGELOG.md`
+- `CITATION.cff`
+- `CLAUDE.md`
+- `Cargo.lock`
+- `Cargo.toml`
+- `Cargo.toml.orig`
+- `LICENSE-APACHE`
+- `LICENSE-MIT`
+- `NOTICE`
+- `PLAN.md`
+- `PROVENANCE.md`
+- `README.md`
+- `deny.toml`
+- `docs/guide/dippr-equation-forms.md`
+- `docs/guide/ideal-gas-heat-capacity-enthalpy-entropy.md`
+- `docs/guide/saturated-liquid-molar-volume.md`
+- `docs/guide/vapor-pressure-and-saturation-temperature.md`
+- `docs/metadata.toml`
+- `docs/release-checklist-0.1.md`
+- `docs/validation-report.json`
+- `docs/worker-notes/demand-4ae1d6f6c41c46298093bacfd4b3aaf0.md`
+- `examples/validation_report.rs`
+- `rust-toolchain.toml`
+- `spec/constantinou_gani.yaml`
+- `spec/density.yaml`
+- `spec/dippr.yaml`
+- `spec/groups.yaml`
+- `spec/joback.yaml`
+- `spec/loader.yaml`
+- `spec/lydersen.yaml`
+- `spec/nasa.yaml`
+- `spec/transport.yaml`
+- `spec/vapor.yaml`
+- `spec/vapor_cs.yaml`
+- `spec/vaporization.yaml`
+- `src/compound.rs`
+- `src/constantinou_gani.rs`
+- `src/density.rs`
+- `src/dippr.rs`
+- `src/error.rs`
+- `src/float.rs`
+- `src/groups.rs`
+- `src/joback.rs`
+- `src/lib.rs`
+- `src/loader.rs`
+- `src/lydersen.rs`
+- `src/nasa.rs`
+- `src/transport.rs`
+- `src/vapor.rs`
+- `src/vapor_cs.rs`
+- `src/vaporization.rs`
+- `tests/common/mod.rs`
+- `tests/constantinou_gani.rs`
+- `tests/density.rs`
+- `tests/dippr.rs`
+- `tests/doc_examples.rs`
+- `tests/fixtures/MANIFEST`
+- `tests/fixtures/cases.tsv`
+- `tests/fixtures/records.tsv`
+- `tests/fixtures/values.tsv`
+- `tests/fixtures/values_f32.tsv`
+- `tests/fixtures.rs`
+- `tests/groups.rs`
+- `tests/joback.rs`
+- `tests/loader.rs`
+- `tests/lydersen.rs`
+- `tests/nasa.rs`
+- `tests/replay_guard.rs`
+- `tests/transport.rs`
+- `tests/vapor.rs`
+- `tests/vapor_cs.rs`
+- `tests/vaporization.rs`
+- `tools/check_fixtures.py`
+- `tools/check_specs.py`
+- `tools/gate.sh`
+- `tools/lint/baseline.txt`
+- `tools/lint/check_lints.py`
+- `tools/lint/clang-tidy.yaml`
+- `tools/lint/clippy.toml`
+- `tools/lint/ruff-baseline.toml`
+- `tools/lint/ruff.toml`
+- `tools/lint/tsconfig.lint.json`
+- `tools/oracle/README.md`
+- `tools/oracle/formulas.py`
+- `tools/oracle/gen_fixtures.py`
+
+Both `tests/fixtures/` and `tools/` are included, as listed above.
+Fixture files total 174,643 bytes (uncompressed):
+
+| Fixture file | Bytes |
+|---|---:|
+| `tests/fixtures/MANIFEST` | 640 |
+| `tests/fixtures/cases.tsv` | 34,767 |
+| `tests/fixtures/records.tsv` | 2,369 |
+| `tests/fixtures/values.tsv` | 68,682 |
+| `tests/fixtures/values_f32.tsv` | 68,185 |
+
+The owner decides whether the package should hold these fixtures and tools.
+The list includes Cargo-generated metadata and this run's required worker notes;
+repeat the listing for the final owner-approved tree before publishing.
