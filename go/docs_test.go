@@ -112,17 +112,13 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 func TestDocsGoRejectsChangedOutput(t *testing.T) {
 	document, source := docsRead(t, "docs/go.md"), docsRead(t, "go/example_test.go")
 	marker := "<!-- expected output of go/example_test.go -->\n\n```text\n"
-	before, after, ok := strings.Cut(document, marker)
-	if !ok {
+	start := strings.Index(document, marker)
+	if start < 0 {
 		t.Fatal("output marker missing")
 	}
-	_, rest, ok := strings.Cut(after, "\n")
-	if !ok {
-		t.Fatal("first output line missing")
-	}
-	changed := before + marker + "changed\n" + rest
-	err := docsExampleMismatch(changed, source)
-	line := strings.Count(before+marker, "\n") + 1
+	start += len(marker)
+	err := docsExampleMismatch(document[:start]+"changed"+document[start:], source)
+	line := strings.Count(document[:start], "\n") + 1
 	if err == nil || !strings.Contains(err.Error(), fmt.Sprintf("docs/go.md line %d:", line)) {
 		t.Fatalf("changed output: expected line %d, got %v", line, err)
 	}
@@ -131,12 +127,9 @@ func TestDocsGoRejectsChangedOutput(t *testing.T) {
 // Given the guide, when read, then the required sections and numerical limits are explicit.
 func TestDocsGoSectionsAndAccuracy(t *testing.T) {
 	document := docsRead(t, "docs/go.md")
-	for _, section := range []string{"Status", "Use", "API", "Errors", "Results and bits", "Tests", "Example"} {
-		if !strings.Contains(document, "\n## "+section+"\n") {
-			t.Errorf("missing section %s", section)
-		}
-	}
 	for _, phrase := range []string{
+		"\n## Status\n", "\n## Use\n", "\n## API\n", "\n## Errors\n",
+		"\n## Results and bits\n", "\n## Tests\n", "\n## Example\n",
 		"Go 1.24 or newer", "not published", "standard library only",
 		"within the tolerance of its fixture row", "same bounds as the Rust tests",
 		"not guaranteed to be bit-identical to Rust", "T(x*y) + z",
