@@ -6,8 +6,10 @@ import (
 )
 
 // Given density fixtures, when replayed, then both output types obey the oracle bounds.
-func TestCostaldVolumeRackettVolume(t *testing.T) { densityTests[float64](t); densityTests[float32](t) }
-func densityTests[T Float](t *testing.T)          { densityReplay[T](t); densityProperties[T](t) }
+func TestCostaldVolumeRackettVolume(t *testing.T) {
+	densityReplay[float64](t)
+	densityReplay[float32](t)
+}
 
 func densityReplay[T Float](t *testing.T) {
 	field := func(c replayCase, n string) T { return T(c.get(t, n)[0]) }
@@ -22,10 +24,7 @@ func densityReplay[T Float](t *testing.T) {
 			return scalar(CostaldVolume(field(c, "tc"), field(c, "v_star"), field(c, "omega"), at))
 		}},
 	})
-}
 
-// Given reference and range endpoints, when evaluated, then volumes rise and only valid ranges pass.
-func densityProperties[T Float](t *testing.T) {
 	tc, pc, z, tr := T(640), T(3.2e6), T(0.27), T(320)
 	vr, e := RackettVolume(tc, pc, z, tr)
 	require(t, e == nil, e)
