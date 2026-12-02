@@ -129,6 +129,10 @@ fn guide_pages_have_sections_and_tested_blocks() -> Result<(), Box<dyn core::err
         "dippr-equation-forms",
         "ideal-gas-heat-capacity-enthalpy-entropy",
         "saturated-liquid-molar-volume",
+        "viscosity-and-thermal-conductivity",
+        "enthalpy-of-vaporization",
+        "properties-from-group-contributions",
+        "load-and-evaluate-caller-coefficients",
     ] {
         let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
         let guide = std::fs::read_to_string(path)?;
@@ -236,5 +240,131 @@ fn vapor_pressure_and_saturation_temperature_block_1() -> Result<(), Box<dyn cor
         std::io::stdout(),
         "pressure = {p} Pa; saturation temperature = {recovered} K"
     )?;
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+/// Given README task groups, when browsing the index, then each has a page or a pending entry.
+#[test]
+fn guide_index_covers_readme_tasks() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    assert!(index.contains("## Which function do I need?"));
+    let readme = include_str!("../README.md");
+    let tasks = readme
+        .split("## What you can compute")
+        .nth(1)
+        .unwrap_or_default()
+        .split("## Install")
+        .next()
+        .unwrap_or_default();
+    for line in tasks.lines().filter(|line| line.starts_with("- [")) {
+        let (title, after) = line
+            .trim_start_matches("- [")
+            .split_once("](")
+            .ok_or("link")?;
+        let target = after.split(')').next().ok_or("target")?;
+        let filename = target.strip_prefix("docs/guide/").ok_or("guide path")?;
+        assert!(index.contains(title), "index missing {title}");
+        if root.join(target).is_file() {
+            assert!(index.contains(&format!("]({filename})")));
+        } else {
+            let pending = index
+                .split("## Pages still to write")
+                .nth(1)
+                .unwrap_or_default();
+            assert!(pending.contains(title), "unlisted pending guide: {title}");
+        }
+    }
+    Ok(())
+}
+
+/// Given README and all guides, when checking their links, then each resolves inside the repo.
+#[test]
+fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).canonicalize()?;
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page)?;
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().ok_or("link target")?;
+            let path = target.split('#').next().ok_or("link path")?;
+            assert!(!path.contains(':'), "external link in {}", page.display());
+            let resolved = page.parent().ok_or("page parent")?.join(path);
+            assert!(
+                resolved.exists(),
+                "broken link {target} in {}",
+                page.display()
+            );
+            assert!(resolved.canonicalize()?.starts_with(&root));
+        }
+    }
+    Ok(())
+}
+
+/// Given invented guide inputs, when evaluated, then the public API example succeeds.
+#[test]
+fn viscosity_and_thermal_conductivity_block_1() -> Result<(), Error> {
+    use ricemath_chem_props::{Error, chapman_enskog_viscosity, eucken_conductivity};
+
+    let mw = 44.0_f64; // g/mol; invented molar mass
+    let sigma = 3.5_f64; // angstrom; invented collision diameter
+    let eps_k = 200.0_f64; // K; invented Lennard-Jones epsilon/k
+    let t = 400.0_f64; // K
+    let cv = 25.0_f64; // J/(mol K); invented molar constant-volume heat capacity
+    let eta = chapman_enskog_viscosity(mw, sigma, eps_k, t)?; // Pa s
+    let conductivity = eucken_conductivity(mw, cv, eta)?; // W/(m K)
+    assert!(eta.is_finite() && eta > 0.0);
+    assert!(conductivity.is_finite() && conductivity > 0.0);
+    Ok::<(), Error>(())
+}
+
+/// Given invented guide inputs, when evaluated, then the public API example succeeds.
+#[test]
+fn enthalpy_of_vaporization_block_1() -> Result<(), Error> {
+    use ricemath_chem_props::{Error, watson_enthalpy};
+
+    let tc = 560.0_f64; // K; invented critical temperature
+    let t_ref = 300.0_f64; // K
+    let h_ref = 30_000.0_f64; // J/mol; invented reference enthalpy
+    let n = 0.38_f64; // Dimensionless caller exponent
+    let h = watson_enthalpy(tc, t_ref, h_ref, n, 400.0)?; // J/mol
+    assert!(h > 0.0 && h < h_ref);
+    assert_eq!(watson_enthalpy(tc, t_ref, h_ref, n, tc)?, 0.0);
+    Ok::<(), Error>(())
+}
+
+/// Given invented guide inputs, when evaluated, then the public API example succeeds.
+#[test]
+fn properties_from_group_contributions_block_1() -> Result<(), Error> {
+    use ricemath_chem_props::{Error, group_sum, joback_tb};
+
+    let counts = [2.0_f64, 1.0]; // Invented group counts
+    let contributions = [12.0_f64, 20.0]; // Invented Joback boiling contributions, K
+    let sum = group_sum(&counts, &contributions)?;
+    let tb = joback_tb(sum)?; // K
+    assert!(tb.is_finite() && tb > 0.0);
+    Ok::<(), Error>(())
+}
+
+/// Given invented guide inputs, when evaluated, then the public API example succeeds.
+#[test]
+fn load_and_evaluate_caller_coefficients_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_chem_props::{Error, parse_record, record_eval};
+
+    let line = "example;;;cp J/(mol K);dippr100;200;400;30 0.01 0 0 0";
+    let record = parse_record(line)?.ok_or("invented record is not blank")?;
+    let cp = record_eval(&record, 300.0_f64)?; // J/(mol K) for this invented fit
+    assert!(cp.is_finite() && cp > 0.0);
+    assert!(matches!(
+        record_eval(&record, 401.0_f64),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(parse_record("# caller comment")?.is_none());
     Ok::<(), Box<dyn core::error::Error>>(())
 }
