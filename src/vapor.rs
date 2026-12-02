@@ -31,23 +31,36 @@ use crate::float::Float;
 
 /// The vapor pressure by the Antoine equation, base 10: `p = 10^(a - b / (t + c))`.
 ///
-/// `a`, `b`, `c` are the caller's coefficients; `t` and the result are in their units (for
-/// example K and Pa, or degrees Celsius and mmHg).
+/// # Usage
+///
+/// Use this with base-10 coefficients; use [`antoine_temperature`] to find `t`
+/// from pressure, or [`wagner_pressure`] with a Wagner fit and critical constants.
+/// `a`, `b`, `c`, `t` must be finite and `t + c > 0`; negative `b` is allowed.
+/// Temperature and pressure units follow the coefficients (e.g. K and Pa, or
+/// degrees Celsius and mmHg). Do not mix units or use natural-log coefficients.
+/// Stay within the caller's fit range; the crate checks no fit interval.
+/// Prefer `f64` for pressures outside the normal `f32` range, especially near `t + c = 0`.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order: `a`, `b`, `c`, `t` (each not finite), then `t`
-/// when `t + c` is not greater than 0. [`Error::NoValue`] when the result overflows or
-/// underflows the type.
+/// when `t + c` is not greater than 0. [`Error::NoValue`] when the computed result
+/// is not finite in the result type, or its rounded magnitude is below the type's
+/// smallest normal value and the `f64` result is nonzero. `f64` underflow to 0 is accepted.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_chem_props::vapor::antoine_pressure;
+/// use ricemath_chem_props::antoine_pressure;
 /// // test coefficients, not property data
 /// let p = antoine_pressure(4.5_f64, 1500.0, -60.0, 360.0).unwrap();
 /// assert!((p - 0.316_227_766_016_837_94).abs() < 1e-15); // 10^-0.5
 /// ```
+///
+/// # See also
+///
+/// - [`antoine_temperature`]: invert the same base-10 fit.
+/// - [`wagner_pressure`]: use a Wagner 2.5-5 fit with critical constants.
 pub fn antoine_pressure<T: Float>(a: T, b: T, c: T, t: T) -> Result<T, Error> {
     let a = finite("a", a)?;
     let b = finite("b", b)?;
@@ -62,19 +75,37 @@ pub fn antoine_pressure<T: Float>(a: T, b: T, c: T, t: T) -> Result<T, Error> {
 
 /// The temperature at which the Antoine equation gives `p`: `t = b / (a - log10(p)) - c`.
 ///
+/// # Usage
+///
+/// Use this to invert a base-10 Antoine fit; use [`antoine_pressure`] for pressure
+/// at a known temperature. Coefficients must be finite and `p` finite and positive.
+/// Pressure must use the fit's pressure unit; the result uses its temperature unit.
+/// A solution requires `b / (a - log10(p)) > 0` and must lie in the caller's fit range.
+/// Avoid `p` near `10^a`, where the denominator approaches 0, and natural-log coefficients.
+/// Prefer `f64` when the result is outside the normal `f32` range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order: `a`, `b`, `c` (each not finite), `p` (not finite or
 /// not greater than 0). [`Error::NoValue`] when `b / (a - log10(p))` is not greater than 0 (no
-/// temperature with `t + c > 0` gives `p`) or the result is not a value of the type.
+/// temperature with `t + c > 0` gives `p`), the computation produces NaN, or the
+/// result is not finite in the result type or has a rounded magnitude below its
+/// smallest normal value while the `f64` result is nonzero. A `f64` result of 0 is accepted.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_chem_props::vapor::antoine_temperature;
-/// let t = antoine_temperature(4.5_f64, 1500.0, -60.0, 0.316_227_766_016_837_94).unwrap();
-/// assert!((t - 360.0).abs() < 1e-10);
+/// use ricemath_chem_props::antoine_temperature;
+/// use ricemath_chem_props::antoine_pressure;
+/// // Test coefficients, not property data; pressure uses the fit's units.
+/// let p = antoine_pressure(4.5_f64, 1500.0, -60.0, 360.0).unwrap();
+/// let t = antoine_temperature(4.5_f64, 1500.0, -60.0, p).unwrap();
+/// assert!((t - 360.0).abs() <= 256.0 * f64::EPSILON * 360.0);
 /// ```
+///
+/// # See also
+///
+/// - [`antoine_pressure`]: evaluate pressure with the same coefficients.
 pub fn antoine_temperature<T: Float>(a: T, b: T, c: T, p: T) -> Result<T, Error> {
     let a = finite("a", a)?;
     let b = finite("b", b)?;
@@ -103,45 +134,74 @@ fn wagner<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T, e3: f64, e4: f64) -> Resu
 
 /// The vapor pressure by the Wagner equation in the 2.5-5 form.
 ///
-/// `coef` holds `[A, B, C, D]`; `tc` is the critical temperature and `pc` the critical
-/// pressure; `t` is in the unit of `tc` (K) and the result in the unit of `pc`. At `t = tc`
-/// the result is `pc`.
+/// # Usage
+///
+/// Use this with a 2.5-5 fit; use [`wagner36_pressure`] for a 3-6 fit, or
+/// [`antoine_pressure`] when supplied Antoine coefficients instead.
+/// `coef` holds finite, dimensionless `[A, B, C, D]`; `tc` and `pc` must be finite
+/// and positive. Temperatures `t` and `tc` are in K with `0 < t <= tc`.
+/// The result uses the unit of `pc` (normally Pa); at `t = tc` it is `pc`.
+/// Do not use Celsius or evaluate above `tc`. Prefer `f64` for low-temperature
+/// pressures below the normal `f32` range.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order: `coef` (an entry not finite), `tc`, `pc`, `t` (not
 /// finite or not greater than 0), then `t` when it is greater than `tc`. [`Error::NoValue`]
-/// when the result overflows or underflows the type.
+/// when the computed result is not finite in the result type, or its rounded
+/// magnitude is below the type's smallest normal value and the `f64` result is
+/// nonzero. `f64` underflow to 0 is accepted.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_chem_props::vapor::wagner_pressure;
+/// use ricemath_chem_props::wagner_pressure;
 /// let coef = [-7.8_f64, 1.6, -2.1, -2.9]; // test coefficients, not property data
 /// assert_eq!(wagner_pressure(&coef, 560.0, 4.5e6, 560.0).unwrap(), 4.5e6);
 /// let p = wagner_pressure(&coef, 560.0, 4.5e6, 300.0).unwrap();
 /// assert!(p > 1e3 && p < 1e5);
 /// ```
+///
+/// # See also
+///
+/// - [`wagner36_pressure`]: use the 3-6 exponents with their own fitted coefficients.
+/// - [`antoine_pressure`]: use a base-10 Antoine fit without critical constants.
 pub fn wagner_pressure<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T) -> Result<T, Error> {
     wagner(coef, tc, pc, t, 2.5, 5.0)
 }
 
 /// The vapor pressure by the Wagner equation in the 3-6 form.
 ///
-/// The arguments, the result and the checks are those of [`wagner_pressure`]; the third and
-/// fourth terms use `tau^3` and `tau^6`.
+/// # Usage
+///
+/// Use this with a 3-6 fit (`tau^3`, `tau^6` in the last terms); use
+/// [`wagner_pressure`] with a 2.5-5 fit. Do not interchange their coefficients.
+/// `coef` holds finite, dimensionless `[A, B, C, D]`; `tc` and `pc` must be finite
+/// and positive. Temperatures `t` and `tc` are in K with `0 < t <= tc`.
+/// The result uses the unit of `pc` (normally Pa); at `t = tc` it is `pc`.
+/// Do not use Celsius or evaluate above `tc`. Prefer `f64` for low-temperature
+/// pressures below the normal `f32` range.
 ///
 /// # Errors
 ///
-/// As [`wagner_pressure`].
+/// [`Error::InvalidInput`], in this order: `coef` (an entry not finite), `tc`,
+/// `pc`, `t` (not finite or not greater than 0), then `t` when greater than `tc`.
+/// [`Error::NoValue`] when the computed result is not finite in the result type,
+/// or its rounded magnitude is below the type's smallest normal value and the
+/// `f64` result is nonzero. `f64` underflow to 0 is accepted.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_chem_props::vapor::wagner36_pressure;
-/// let coef = [-7.8_f64, 1.6, -2.1, -2.9];
-/// assert!(wagner36_pressure(&coef, 560.0, 4.5e6, 600.0).is_err());
+/// use ricemath_chem_props::wagner36_pressure;
+/// let coef = [-7.8_f64, 1.6, -2.1, -2.9]; // test coefficients, not property data
+/// assert_eq!(wagner36_pressure(&coef, 560.0, 4.5e6, 560.0).unwrap(), 4.5e6);
 /// ```
+///
+/// # See also
+///
+/// - [`wagner_pressure`]: use the 2.5-5 exponents with their own fitted coefficients.
+/// - [`antoine_pressure`]: use a base-10 Antoine fit without critical constants.
 pub fn wagner36_pressure<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T) -> Result<T, Error> {
     wagner(coef, tc, pc, t, 3.0, 6.0)
 }
