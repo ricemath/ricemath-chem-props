@@ -10,10 +10,8 @@ func leeKeslerTerms(tr float64) (float64, float64) {
 }
 
 func pressureInputs[T Float](tc, pc, omega, t T) error {
-	for i, v := range []T{tc, pc, omega} {
-		if err := checkArgument([]string{"tc", "pc", "omega"}[i], float64(v), i != 2); err != nil {
-			return err
-		}
+	if _, err := transportInputs([]T{tc, pc, omega}, []string{"tc", "pc", "omega"}); err != nil {
+		return err
 	}
 	return checkLimit("t", float64(t), float64(tc))
 }
@@ -57,10 +55,7 @@ func AmbroseWaltonPressure[T Float](tc T, pc T, omega T, t T) (T, error) {
 // AcentricFactor returns dimensionless -log10(psat/pc)-1; psat at t=0.7*tc and pc use Pa.
 // InvalidInputError checks positive finite pc then psat. NoValueError rejects unrepresentable results.
 func AcentricFactor[T Float](pc T, psat T) (T, error) {
-	if err := checkArgument("pc", float64(pc), true); err != nil {
-		return 0, err
-	}
-	if err := checkArgument("psat", float64(psat), true); err != nil {
+	if _, err := transportInputs([]T{pc, psat}, []string{"pc", "psat"}); err != nil {
 		return 0, err
 	}
 	return checkedValue[T](-math.Log10(float64(psat)/float64(pc))-1, false)
@@ -70,10 +65,8 @@ func AcentricFactor[T Float](pc T, psat T) (T, error) {
 // using the functions documented by LeeKeslerPressure; temperatures are K and pc is Pa.
 // InvalidInputError checks positive finite tc,pc,tb then tb<tc. NoValueError rejects unrepresentable results.
 func LeeKeslerAcentric[T Float](tc T, pc T, tb T) (T, error) {
-	for i, v := range []T{tc, pc, tb} {
-		if err := checkArgument([]string{"tc", "pc", "tb"}[i], float64(v), true); err != nil {
-			return 0, err
-		}
+	if _, err := transportInputs([]T{tc, pc, tb}, []string{"tc", "pc", "tb"}); err != nil {
+		return 0, err
 	}
 	if tb >= tc {
 		return 0, &InvalidInputError{Name: "tb", Reason: "must be less than tc"}
