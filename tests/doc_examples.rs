@@ -238,3 +238,57 @@ fn vapor_pressure_and_saturation_temperature_block_1() -> Result<(), Box<dyn cor
     )?;
     Ok::<(), Box<dyn core::error::Error>>(())
 }
+
+/// Given README task groups, when browsing the index, then each has a page or a pending entry.
+#[test]
+fn guide_index_covers_readme_tasks() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    assert!(index.contains("## Which function do I need?"));
+    let readme = include_str!("../README.md");
+    let tasks = readme
+        .split("## What you can compute")
+        .nth(1)
+        .unwrap_or_default()
+        .split("## Install")
+        .next()
+        .unwrap_or_default();
+    for line in tasks.lines().filter(|line| line.starts_with("- [")) {
+        let (title, after) = line.trim_start_matches("- [").split_once("](").ok_or("link")?;
+        let target = after.split(')').next().ok_or("target")?;
+        let filename = target.strip_prefix("docs/guide/").ok_or("guide path")?;
+        assert!(index.contains(title), "index missing {title}");
+        if root.join(target).is_file() {
+            assert!(index.contains(&format!("]({filename})")));
+        } else {
+            let pending = index.split("## Pages still to write").nth(1).unwrap_or_default();
+            assert!(pending.contains(title), "unlisted pending guide: {title}");
+        }
+    }
+    Ok(())
+}
+
+/// Given README and all guides, when checking their links, then each resolves inside the repo.
+#[test]
+fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).canonicalize()?;
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page)?;
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().ok_or("link target")?;
+            let path = target.split('#').next().ok_or("link path")?;
+            assert!(!path.contains(":"), "external link in {}", page.display());
+            let resolved = page.parent().ok_or("page parent")?.join(path);
+            assert!(resolved.exists(), "broken link {target} in {}", page.display());
+            assert!(resolved.canonicalize()?.starts_with(&root));
+        }
+    }
+    Ok(())
+}
