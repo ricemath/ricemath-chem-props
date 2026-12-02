@@ -2,16 +2,14 @@ package chemprops
 
 import "strings"
 
-// Compound holds a checked name and optional identifiers, all unitless.
-// No formula is evaluated; NewCompound reports invalid input.
+// Compound holds unitless identifiers; no formula applies. NewCompound checks errors.
 type Compound[T Float] struct {
 	name, inchikey string
 	cid            uint64
 }
 
-// IsInchikey checks the unitless syntax: 14 uppercase ASCII letters, '-',
-// 10 uppercase letters, '-', one uppercase letter. It returns no errors and
-// checks no check digit; a syntactically valid key need not identify a compound.
+// IsInchikey checks unitless syntax: 14 uppercase ASCII letters, dash, 10 letters,
+// dash, one letter. It checks no check digit and returns no errors.
 func IsInchikey(key string) bool {
 	if len(key) != 27 {
 		return false
@@ -28,9 +26,9 @@ func IsInchikey(key string) bool {
 	return true
 }
 
-// NewCompound preserves name and copies optional identifier values (nil means
-// absent). No formula or physical units apply. InvalidInputError checks name
-// (blank), inchikey (syntax), then cid (zero), in that order.
+// NewCompound preserves name and copies optional identifiers (nil means absent).
+// No formula or units apply. InvalidInputError checks name (blank), inchikey
+// (syntax), then cid (zero), in that order.
 func NewCompound[T Float](name string, inchikey *string, cid *uint64) (Compound[T], error) {
 	c := Compound[T]{name: name}
 	if strings.TrimSpace(name) == "" {
