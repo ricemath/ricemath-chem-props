@@ -60,11 +60,28 @@ use crate::float::Float;
 /// `tc` and `t` are in K, `pc` in Pa, `mw` in g/mol and `omega` is dimensionless.
 /// All inputs must be finite; all except `omega` must be greater than zero.
 ///
+/// # Usage
+///
+/// Pass caller parameters in the module units to estimate the transport property.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for the first invalid argument in signature order.
 /// [`Error::NoValue`] for a negative result (outside the method range), overflow or
 /// a nonzero result below the smallest normal value of the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::transport::letsou_stiel_viscosity;
+/// // Invented inputs, not property data.
+/// let value = letsou_stiel_viscosity(640.0_f64, 3.2e6, 0.2, 44.0, 400.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`chapman_enskog_viscosity`] for a related calculation.
 pub fn letsou_stiel_viscosity<T: Float>(tc: T, pc: T, omega: T, mw: T, t: T) -> Result<T, Error> {
     let tc = positive("tc", tc)?;
     let pc = positive("pc", pc)?;
@@ -85,11 +102,28 @@ pub fn letsou_stiel_viscosity<T: Float>(tc: T, pc: T, omega: T, mw: T, t: T) -> 
 /// `mw` is in g/mol, `sigma` in angstrom, and `eps_k` and `t` in K.
 /// Each argument must be finite and greater than zero.
 ///
+/// # Usage
+///
+/// Pass caller parameters in the module units to estimate the transport property.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for the first invalid argument in signature order.
 /// [`Error::NoValue`] when the result is not finite, negative, or nonzero and below
 /// the smallest normal value of the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::transport::chapman_enskog_viscosity;
+/// // Invented inputs, not property data.
+/// let value = chapman_enskog_viscosity(44.0_f64, 3.5, 200.0, 300.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`sato_riedel_conductivity`] for a related calculation.
 pub fn chapman_enskog_viscosity<T: Float>(mw: T, sigma: T, eps_k: T, t: T) -> Result<T, Error> {
     let mw = positive("mw", mw)?;
     let sigma = positive("sigma", sigma)?;
@@ -108,6 +142,10 @@ pub fn chapman_enskog_viscosity<T: Float>(mw: T, sigma: T, eps_k: T, t: T) -> Re
 /// `tc`, `tb` and `t` are in K; `mw` is in g/mol. All must be finite and greater
 /// than zero, with `tb < tc` and `t <= tc`.
 ///
+/// # Usage
+///
+/// Pass caller parameters in the module units to estimate the transport property.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for the first invalid argument in signature order;
@@ -122,6 +160,10 @@ pub fn chapman_enskog_viscosity<T: Float>(mw: T, sigma: T, eps_k: T, t: T) -> Re
 /// let k = sato_riedel_conductivity(600.0_f64, 390.0, 81.0, 390.0).unwrap();
 /// assert!((k - 1.11 / 9.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`eucken_conductivity`] for a related calculation.
 pub fn sato_riedel_conductivity<T: Float>(tc: T, tb: T, mw: T, t: T) -> Result<T, Error> {
     let tc = positive("tc", tc)?;
     let tb = positive("tb", tb)?;
@@ -144,11 +186,28 @@ pub fn sato_riedel_conductivity<T: Float>(tc: T, tb: T, mw: T, t: T) -> Result<T
 /// `mw` is in g/mol, `cv` in J/(mol K) and `eta` in Pa s.
 /// Each argument must be finite and greater than zero.
 ///
+/// # Usage
+///
+/// Pass caller parameters in the module units to estimate the transport property.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for the first invalid argument in signature order.
 /// [`Error::NoValue`] when the result is not finite, negative, or nonzero and below
 /// the smallest normal value of the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::transport::eucken_conductivity;
+/// // Invented inputs, not property data.
+/// let value = eucken_conductivity(44.0_f64, 30.0, 0.00001).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`eucken_modified_conductivity`] for a related calculation.
 pub fn eucken_conductivity<T: Float>(mw: T, cv: T, eta: T) -> Result<T, Error> {
     let mw = positive("mw", mw)?;
     let cv = positive("cv", cv)?;
@@ -162,11 +221,28 @@ pub fn eucken_conductivity<T: Float>(mw: T, cv: T, eta: T) -> Result<T, Error> {
 /// `mw` is in g/mol, `cv` in J/(mol K) and `eta` in Pa s.
 /// Each argument must be finite and greater than zero.
 ///
+/// # Usage
+///
+/// Pass caller parameters in the module units to estimate the transport property.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for the first invalid argument in signature order.
 /// [`Error::NoValue`] when the result is not finite, negative, or nonzero and below
 /// the smallest normal value of the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::transport::eucken_modified_conductivity;
+/// // Invented inputs, not property data.
+/// let value = eucken_modified_conductivity(44.0_f64, 30.0, 0.00001).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`letsou_stiel_viscosity`] for a related calculation.
 pub fn eucken_modified_conductivity<T: Float>(mw: T, cv: T, eta: T) -> Result<T, Error> {
     let mw = positive("mw", mw)?;
     let cv = positive("cv", cv)?;
