@@ -25,19 +25,9 @@ func cgEstimate[T Float](sum T, factor float64, form int) (T, error) {
 	if e := checkArgument("sum", s, form != 1 && form != 2); e != nil {
 		return 0, e
 	}
-	y := 0.0
-	switch form {
-	case 0:
-		y = factor * math.Log(s)
-	case 1:
-		d := s + 0.10022
-		y = (1/(d*d) + 1.3705) * 1e5
-	case 2:
-		y = (s - 0.00435) * 1e-3
-	case 3:
-		y = 0.4085 * math.Pow(math.Log(s+1.1507), 1/0.5050)
-	}
-	return checkedValue[T](y, true)
+	d := s + 0.10022
+	formulas := []func() float64{func() float64 { return factor * math.Log(s) }, func() float64 { return (1/(d*d) + 1.3705) * 1e5 }, func() float64 { return (s - 0.00435) * 1e-3 }, func() float64 { return 0.4085 * math.Pow(math.Log(s+1.1507), 1/0.5050) }}
+	return checkedValue[T](formulas[form](), true)
 }
 
 func checkArgument(name string, v float64, positive bool) error {

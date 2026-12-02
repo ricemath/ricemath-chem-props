@@ -13,9 +13,7 @@ func cgReplay[T Float](t *testing.T) {
 	funcs := []func(T) (T, error){CgTc[T], CgPc[T], CgVc[T], CgTb[T], CgTm[T], CgOmega[T]}
 	for i, key := range []string{"cg_tc", "cg_pc", "cg_vc", "cg_tb", "cg_tm", "cg_omega"} {
 		r := replay[T](t, key, func(c replayCase, _ T, x []T) ([]T, error) {
-			if len(c.get(t, "sum")) != 0 {
-				t.Fatal("unexpected sum")
-			}
+			require(t, !(len(c.get(t, "sum")) != 0), "unexpected sum")
 			y, e := funcs[i](x[0])
 			return []T{y}, e
 		})
@@ -31,17 +29,13 @@ func TestCgTcBoundaries(t *testing.T) {
 	for _, s := range []float64{0, -1, math.NaN(), math.Inf(1)} {
 		_, e := CgTc(s)
 		var invalid *InvalidInputError
-		if !errors.As(e, &invalid) || invalid.Name != "sum" {
-			t.Fatal(e)
-		}
+		require(t, !(!errors.As(e, &invalid) || invalid.Name != "sum"), e)
 	}
 	for _, s := range []float64{1.25, 2, 10, 100} {
 		tc, _ := CgTc(s)
 		tb, _ := CgTb(s)
 		tm, _ := CgTm(s)
-		if math.Abs(tc/tb-181.128/204.359) > 4*float64(epsilon[float64]())*181.128/204.359 || math.Abs(tm/tb-102.425/204.359) > 4*float64(epsilon[float64]())*102.425/204.359 {
-			t.Fatal(s)
-		}
+		require(t, !(math.Abs(tc/tb-181.128/204.359) > 4*float64(epsilon[float64]())*181.128/204.359 || math.Abs(tm/tb-102.425/204.359) > 4*float64(epsilon[float64]())*102.425/204.359), s)
 	}
 	cgBoundary[float64](t)
 	cgBoundary[float32](t)
@@ -57,14 +51,17 @@ func TestCgTcBoundaries(t *testing.T) {
 func cgBoundary[T Float](t *testing.T) {
 	a, e := CgTc(T(1))
 	_, d := CgTc(T(0.5))
-	if e != nil || math.Float64bits(float64(a)) != 0 || !errors.Is(d, ErrNoValue) {
-		t.Fatal(a, e, d)
-	}
+	require(t, !(e != nil || math.Float64bits(float64(a)) != 0 || !errors.Is(d, ErrNoValue)), a, e, d)
 }
 
 func rounded(t *testing.T, a float32, e error, b float64, d error) {
 	t.Helper()
-	if e != nil || d != nil || math.Float32bits(a) != math.Float32bits(float32(b)) {
-		t.Fatal(a, e, b, d)
+	require(t, !(e != nil || d != nil || math.Float32bits(a) != math.Float32bits(float32(b))), a, e, b, d)
+}
+
+func require(t *testing.T, ok bool, detail ...any) {
+	t.Helper()
+	if !ok {
+		t.Fatal(detail...)
 	}
 }

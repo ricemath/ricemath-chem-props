@@ -53,15 +53,11 @@ func dipprProperties[T Float](t *testing.T) {
 	for _, at := range []T{1, 300, 640} {
 		a, e := Dippr100([5]T{-3, 0, 0, 0, 0}, at)
 		b, d := Dippr107([5]T{7, 0, 20, 0, 40}, at)
-		if a != -3 || b != 7 || e != nil || d != nil {
-			t.Fatal(a, b, e, d)
-		}
+		require(t, !(a != -3 || b != 7 || e != nil || d != nil), a, b, e, d)
 	}
 	a, e := Dippr106([5]T{12, 0.5, 0.2, 0.1, 0.3}, T(640), T(640))
 	b, d := Dippr105([4]T{9, 1.5, 640, 0.4}, T(640))
-	if a != 0 || b != 6 || e != nil || d != nil {
-		t.Fatal(a, b, e, d)
-	}
+	require(t, !(a != 0 || b != 6 || e != nil || d != nil), a, b, e, d)
 }
 
 // Given exact float32 inputs, when every form runs, then it rounds the float64 result once.

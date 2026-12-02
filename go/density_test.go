@@ -40,32 +40,22 @@ func densityReplay[T Float](t *testing.T) {
 func densityProperties[T Float](t *testing.T) {
 	tc, pc, z, tr := T(640), T(3.2e6), T(0.27), T(320)
 	vr, e := RackettVolume(tc, pc, z, tr)
-	if e != nil {
-		t.Fatal(e)
-	}
+	require(t, !(e != nil), e)
 	last, ref := T(0), T(0)
 	for _, at := range []T{80, 160, 320, 480, 639, 640} {
 		a, e := RackettVolume(tc, pc, z, at)
 		b, d := RackettVolumeRef(tc, z, tr, vr, at)
-		if e != nil || d != nil || a <= last || b <= ref || math.Abs(float64(a)-float64(b)) > 16*float64(epsilon[T]())*float64(a) {
-			t.Fatal(a, b, e, d)
-		}
+		require(t, !(e != nil || d != nil || a <= last || b <= ref || math.Abs(float64(a)-float64(b)) > 16*float64(epsilon[T]())*float64(a)), a, b, e, d)
 		last, ref = a, b
 	}
 	a, e := RackettVolumeRef(tc, z, tr, vr, tr)
-	if e != nil || a != vr {
-		t.Fatal(a, e)
-	}
+	require(t, !(e != nil || a != vr), a, e)
 	for _, at := range []T{160, 608} {
-		if _, e := CostaldVolume(tc, T(0.00021), T(0.18), at); e != nil {
-			t.Fatal(e)
-		}
+		require(t, !(_, e := CostaldVolume(tc, T(0.00021), T(0.18), at); e != nil), e)
 	}
 	for _, at := range []T{128, 620.8} {
 		_, e := CostaldVolume(tc, T(0.00021), T(0.18), at)
-		if !errorMatches("InvalidInput:t", e) {
-			t.Fatal(e)
-		}
+		require(t, !(!errorMatches("InvalidInput:t", e)), e)
 	}
 }
 
@@ -84,13 +74,9 @@ func TestDensityCheckOrderAndRounding(t *testing.T) {
 		{"omega", nil, func([]float64) (float64, error) { return CostaldVolume(640., 0.00021, math.NaN(), 0) }},
 	} {
 		_, e := r.f(r.args)
-		if !errorMatches("InvalidInput:"+r.name, e) {
-			t.Fatal(r.name, e)
-		}
+		require(t, !(!errorMatches("InvalidInput:"+r.name, e)), r.name, e)
 	}
-	if _, e := RackettVolumeRef(640., 0.27, 640, 0.00008, 640); e != nil {
-		t.Fatal(e)
-	}
+	require(t, !(_, e := RackettVolumeRef(640., 0.27, 640, 0.00008, 640); e != nil), e)
 	for _, at := range []float32{160, 320, 608} {
 		x := []float32{640, 3.2e6, 0.27, 320, 0.00008, 0.00021, 0.18}
 		d := conv[float64]([]float64{float64(x[0]), float64(x[1]), float64(x[2]), float64(x[3]), float64(x[4]), float64(x[5]), float64(x[6])})
