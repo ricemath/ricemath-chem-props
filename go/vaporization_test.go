@@ -78,6 +78,25 @@ func TestWatsonEnthalpyPitzerEnthalpyRiedelEnthalpyChenEnthalpyRounding(t *testi
 	}
 }
 
+// Given competing invalid inputs, when evaluated, then validation stops in signature order.
+func TestWatsonEnthalpyPitzerEnthalpyRiedelEnthalpyChenEnthalpyInputChecks(t *testing.T) {
+	nan := math.NaN()
+	for i, a := range [][5]float64{{0, nan, nan, nan, nan}, {560, 0, nan, nan, nan}, {560, 560, nan, nan, nan}, {560, 300, 0, nan, nan}, {560, 300, 3e4, 0, nan}, {560, 300, 3e4, 0.38, 0}, {560, 300, 3e4, 0.38, 561}} {
+		_, e := WatsonEnthalpy(a[0], a[1], a[2], a[3], a[4])
+		requireInput(t, e, []string{"tc", "t_ref", "t_ref", "h_ref", "n", "t", "t"}[i])
+	}
+	for i, a := range [][3]float64{{0, nan, 0}, {560, nan, 0}, {560, 0.3, 0}, {560, 0.3, 561}} {
+		_, e := PitzerEnthalpy(a[0], a[1], a[2])
+		requireInput(t, e, []string{"tc", "omega", "t", "t"}[i])
+	}
+	for _, f := range []func(float64, float64, float64) (float64, error){RiedelEnthalpy[float64], ChenEnthalpy[float64]} {
+		for i, a := range [][3]float64{{0, nan, nan}, {560, 0, nan}, {560, 4.5e6, 0}, {560, 4.5e6, 560}} {
+			_, e := f(a[0], a[1], a[2])
+			requireInput(t, e, []string{"tc", "pc", "tb", "tb"}[i])
+		}
+	}
+}
+
 // Given Rust root exports, when compared with callable Go ports, then the function sets are equal.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	data, err := os.ReadFile("../src/lib.rs")
