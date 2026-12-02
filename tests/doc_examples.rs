@@ -119,3 +119,122 @@ fn search_metadata_meets_limits() -> Result<(), Box<dyn core::error::Error>> {
     }
     Ok(())
 }
+
+/// Given each guide, when read, then it has task sections and an identical runnable Rust block.
+#[test]
+fn guide_pages_have_sections_and_tested_blocks() -> Result<(), Box<dyn core::error::Error>> {
+    let tests = include_str!("doc_examples.rs");
+    for page in [
+        "vapor-pressure-and-saturation-temperature",
+        "dippr-equation-forms",
+        "ideal-gas-heat-capacity-enthalpy-entropy",
+        "saturated-liquid-molar-volume",
+    ] {
+        let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
+        let guide = std::fs::read_to_string(path)?;
+        assert!(guide.lines().count() <= 70, "guide too long: {page}");
+        for section in [
+            "## Compute",
+            "## Check inputs",
+            "## Handle errors",
+            "## Accuracy",
+            "## Avoid pitfalls",
+            "## Related",
+        ] {
+            assert!(guide.contains(section), "missing {section}: {page}");
+        }
+        let blocks: Vec<_> = guide.split("```rust\n").skip(1).collect();
+        assert_eq!(blocks.len(), 1, "one complete example per guide: {page}");
+        for block in blocks {
+            let body = block.split("```").next().unwrap_or_default().trim_end();
+            let indented = body
+                .lines()
+                .map(|line| {
+                    if line.is_empty() {
+                        String::new()
+                    } else {
+                        format!("    {line}")
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert!(
+                tests.contains(&indented),
+                "example must match its test: {page}"
+            );
+        }
+    }
+    Ok(())
+}
+
+/// Given the guide inputs, when its example runs, then its public API calls succeed.
+#[test]
+fn dippr_equation_forms_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_chem_props::dippr_100;
+    use std::io::Write;
+
+    let c = [30.0_f64, 0.01, 0.0, 0.0, 0.0]; // Invented heat-capacity fit
+    let t = 400.0_f64; // K
+    let cp = dippr_100(&c, t)?; // J/(mol K) for this fit
+    assert!(cp.is_finite() && cp > 0.0);
+    writeln!(std::io::stdout(), "heat capacity = {cp} J/(mol K)")?;
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+/// Given the guide inputs, when its example runs, then its public API calls succeed.
+#[test]
+fn ideal_gas_heat_capacity_enthalpy_entropy_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_chem_props::{GAS_CONSTANT, nasa7_cp_r, nasa7_h_rt, nasa7_s_r};
+    use std::io::Write;
+
+    let a = [3.5_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]; // Invented coefficients
+    let t = 400.0_f64; // K
+    let cp = GAS_CONSTANT * nasa7_cp_r(&a, t)?; // J/(mol K)
+    let h = GAS_CONSTANT * t * nasa7_h_rt(&a, t)?; // J/mol
+    let s = GAS_CONSTANT * nasa7_s_r(&a, t)?; // J/(mol K)
+    assert!(cp.is_finite() && h.is_finite() && s.is_finite());
+    writeln!(
+        std::io::stdout(),
+        "cp = {cp} J/(mol K); h = {h} J/mol; s = {s} J/(mol K)"
+    )?;
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+/// Given the guide inputs, when its example runs, then its public API calls succeed.
+#[test]
+fn saturated_liquid_molar_volume_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_chem_props::{rackett_volume, rackett_volume_ref};
+    use std::io::Write;
+
+    let tc = 640.0_f64; // K; invented critical temperature
+    let pc = 3.2e6_f64; // Pa; invented critical pressure
+    let zra = 0.27_f64; // Dimensionless invented Rackett factor
+    let t_ref = 320.0_f64; // K
+    let t = 400.0_f64; // K
+    let v_ref = rackett_volume(tc, pc, zra, t_ref)?; // m^3/mol
+    let v = rackett_volume_ref(tc, zra, t_ref, v_ref, t)?;
+    let direct = rackett_volume(tc, pc, zra, t)?;
+    assert!((v - direct).abs() <= 16.0 * f64::EPSILON * direct.abs());
+    writeln!(
+        std::io::stdout(),
+        "saturated liquid molar volume = {v} m^3/mol"
+    )?;
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+/// Given the guide inputs, when its example runs, then its public API calls succeed.
+#[test]
+fn vapor_pressure_and_saturation_temperature_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_chem_props::{antoine_pressure, antoine_temperature};
+    use std::io::Write;
+
+    let t = 400.0_f64; // K
+    let p = antoine_pressure(4.5_f64, 1500.0, -60.0, t)?; // Pa for this fit
+    let recovered = antoine_temperature(4.5_f64, 1500.0, -60.0, p)?;
+    assert!((recovered - t).abs() < 1e-9);
+    writeln!(
+        std::io::stdout(),
+        "pressure = {p} Pa; saturation temperature = {recovered} K"
+    )?;
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
