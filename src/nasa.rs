@@ -1,7 +1,7 @@
 //! Ideal-gas heat capacity, enthalpy and entropy polynomials: NASA 7-term, NASA 9-term, Shomate.
 //!
 //! Status: implemented. Row `NASA-AND-SHOMATE-POLYNOMIALS` implements this module and its test file `tests/nasa.rs`, with
-//! `status: implemented` in `spec/nasa.yaml`. 
+//! `status: implemented` in `spec/nasa.yaml`.
 //!
 //! Public signatures (the spec file holds the citations and the
 //! routes):
@@ -138,8 +138,11 @@ pub fn nasa9_cp_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
 pub fn nasa9_h_rt<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
     let [a0, a1, a2, a3, a4, a5, a6, a7, _] = finite_array("a", a)?;
     let t = positive("t", t)?;
-    value((((-a0 / t + a1 * libm::log(t)) / t + a2)
-        + t * (a3 / 2.0 + t * (a4 / 3.0 + t * (a5 / 4.0 + t * (a6 / 5.0))))) + a7 / t)
+    value(
+        (((-a0 / t + a1 * libm::log(t)) / t + a2)
+            + t * (a3 / 2.0 + t * (a4 / 3.0 + t * (a5 / 4.0 + t * (a6 / 5.0)))))
+            + a7 / t,
+    )
 }
 
 /// Dimensionless NASA 9 entropy: `s/R = -a0/(2 t²) - a1/t + a2 ln(t)
@@ -155,8 +158,11 @@ pub fn nasa9_h_rt<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
 pub fn nasa9_s_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
     let [a0, a1, a2, a3, a4, a5, a6, _, a8] = finite_array("a", a)?;
     let t = positive("t", t)?;
-    value((((-a0 / (2.0 * t) - a1) / t + a2 * libm::log(t))
-        + t * (a3 + t * (a4 / 2.0 + t * (a5 / 3.0 + t * (a6 / 4.0))))) + a8)
+    value(
+        (((-a0 / (2.0 * t) - a1) / t + a2 * libm::log(t))
+            + t * (a3 + t * (a4 / 2.0 + t * (a5 / 3.0 + t * (a6 / 4.0)))))
+            + a8,
+    )
 }
 
 /// Shomate heat capacity in J/(mol K): `cp = A + B s + C s² + D s³ + E/s²`, `s = t/1000`.
@@ -199,6 +205,5 @@ pub fn shomate_enthalpy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error> {
 pub fn shomate_entropy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error> {
     let [a, b, c, d, e, _, g, _] = finite_array("c", c)?;
     let s = positive("t", t)? / 1000.0;
-    value(((a * libm::log(s) + s * (b + s * (c / 2.0 + s * (d / 3.0)))))
-        - e / (2.0 * (s * s))) + g)
+    value((a * libm::log(s) + s * (b + s * (c / 2.0 + s * (d / 3.0)))) - e / (2.0 * (s * s)) + g)
 }

@@ -2,60 +2,93 @@
 mod common;
 use common::{Case, conv};
 use ricemath_chem_props::nasa::{
-    nasa7_cp_r, nasa7_h_rt, nasa7_s_r, nasa9_cp_r, nasa9_h_rt, nasa9_s_r,
-    shomate_cp, shomate_enthalpy, shomate_entropy,
+    nasa7_cp_r, nasa7_h_rt, nasa7_s_r, nasa9_cp_r, nasa9_h_rt, nasa9_s_r, shomate_cp,
+    shomate_enthalpy, shomate_entropy,
 };
 use ricemath_chem_props::{Error, Float};
 
 fn nasa7_cp_r_case<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
     let k = conv::<T>(&c.get("a"));
-    Ok(vec![nasa7_cp_r(&[k[0], k[1], k[2], k[3], k[4], k[5], k[6]], t)?])
+    Ok(vec![nasa7_cp_r(
+        &[k[0], k[1], k[2], k[3], k[4], k[5], k[6]],
+        t,
+    )?])
 }
 
 fn nasa7_h_rt_case<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
     let k = conv::<T>(&c.get("a"));
-    Ok(vec![nasa7_h_rt(&[k[0], k[1], k[2], k[3], k[4], k[5], k[6]], t)?])
+    Ok(vec![nasa7_h_rt(
+        &[k[0], k[1], k[2], k[3], k[4], k[5], k[6]],
+        t,
+    )?])
 }
 
 fn nasa7_s_r_case<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
     let k = conv::<T>(&c.get("a"));
-    Ok(vec![nasa7_s_r(&[k[0], k[1], k[2], k[3], k[4], k[5], k[6]], t)?])
+    Ok(vec![nasa7_s_r(
+        &[k[0], k[1], k[2], k[3], k[4], k[5], k[6]],
+        t,
+    )?])
 }
 
 fn nasa9_cp_r_case<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
     let k = conv::<T>(&c.get("a"));
-    Ok(vec![nasa9_cp_r(&[k[0], k[1], k[2], k[3], k[4], k[5], k[6], k[7], k[8]], t)?])
+    Ok(vec![nasa9_cp_r(
+        &[k[0], k[1], k[2], k[3], k[4], k[5], k[6], k[7], k[8]],
+        t,
+    )?])
 }
 
 fn nasa9_h_rt_case<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
     let k = conv::<T>(&c.get("a"));
-    Ok(vec![nasa9_h_rt(&[k[0], k[1], k[2], k[3], k[4], k[5], k[6], k[7], k[8]], t)?])
+    Ok(vec![nasa9_h_rt(
+        &[k[0], k[1], k[2], k[3], k[4], k[5], k[6], k[7], k[8]],
+        t,
+    )?])
 }
 
 fn nasa9_s_r_case<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
     let k = conv::<T>(&c.get("a"));
-    Ok(vec![nasa9_s_r(&[k[0], k[1], k[2], k[3], k[4], k[5], k[6], k[7], k[8]], t)?])
+    Ok(vec![nasa9_s_r(
+        &[k[0], k[1], k[2], k[3], k[4], k[5], k[6], k[7], k[8]],
+        t,
+    )?])
 }
 
 fn shomate_cp_case<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
     let k = conv::<T>(&c.get("c"));
-    Ok(vec![shomate_cp(&[k[0], k[1], k[2], k[3], k[4], k[5], k[6], k[7]], t)?])
+    Ok(vec![shomate_cp(
+        &[k[0], k[1], k[2], k[3], k[4], k[5], k[6], k[7]],
+        t,
+    )?])
 }
 
 fn shomate_enthalpy_case<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
     let k = conv::<T>(&c.get("c"));
-    Ok(vec![shomate_enthalpy(&[k[0], k[1], k[2], k[3], k[4], k[5], k[6], k[7]], t)?])
+    Ok(vec![shomate_enthalpy(
+        &[k[0], k[1], k[2], k[3], k[4], k[5], k[6], k[7]],
+        t,
+    )?])
 }
 
 fn shomate_entropy_case<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
     let k = conv::<T>(&c.get("c"));
-    Ok(vec![shomate_entropy(&[k[0], k[1], k[2], k[3], k[4], k[5], k[6], k[7]], t)?])
+    Ok(vec![shomate_entropy(
+        &[k[0], k[1], k[2], k[3], k[4], k[5], k[6], k[7]],
+        t,
+    )?])
 }
 
 macro_rules! replay {
     ($name:ident, $case:ident, $rows:literal) => {
-        assert_eq!(common::replay::<f64, _>(stringify!($name), $case).counts(), ($rows, 6));
-        assert_eq!(common::replay::<f32, _>(stringify!($name), $case).counts(), ($rows, 6));
+        assert_eq!(
+            common::replay::<f64, _>(stringify!($name), $case).counts(),
+            ($rows, 6)
+        );
+        assert_eq!(
+            common::replay::<f32, _>(stringify!($name), $case).counts(),
+            ($rows, 6)
+        );
     };
 }
 
@@ -84,12 +117,30 @@ fn thermodynamic_derivatives() {
     let c = [21.0, 3.0, -0.5, 0.2, 0.1, -7.0, 4.0, 2.0];
     let close = |a: f64, b: f64| assert!((a - b).abs() <= 1e-7 * b.abs(), "{a} {b}");
     for t in [250.0, 700.0, 1800.0] {
-        close(derivative(|x| x * nasa7_h_rt(&a7, x).unwrap(), t), nasa7_cp_r(&a7, t).unwrap());
-        close(derivative(|x| x * nasa9_h_rt(&a9, x).unwrap(), t), nasa9_cp_r(&a9, t).unwrap());
-        close(derivative(|x| nasa7_s_r(&a7, x).unwrap(), t), nasa7_cp_r(&a7, t).unwrap() / t);
-        close(derivative(|x| nasa9_s_r(&a9, x).unwrap(), t), nasa9_cp_r(&a9, t).unwrap() / t);
-        close(1000.0 * derivative(|x| shomate_enthalpy(&c, x).unwrap(), t), shomate_cp(&c, t).unwrap());
-        close(derivative(|x| shomate_entropy(&c, x).unwrap(), t), shomate_cp(&c, t).unwrap() / t);
+        close(
+            derivative(|x| x * nasa7_h_rt(&a7, x).unwrap(), t),
+            nasa7_cp_r(&a7, t).unwrap(),
+        );
+        close(
+            derivative(|x| x * nasa9_h_rt(&a9, x).unwrap(), t),
+            nasa9_cp_r(&a9, t).unwrap(),
+        );
+        close(
+            derivative(|x| nasa7_s_r(&a7, x).unwrap(), t),
+            nasa7_cp_r(&a7, t).unwrap() / t,
+        );
+        close(
+            derivative(|x| nasa9_s_r(&a9, x).unwrap(), t),
+            nasa9_cp_r(&a9, t).unwrap() / t,
+        );
+        close(
+            1000.0 * derivative(|x| shomate_enthalpy(&c, x).unwrap(), t),
+            shomate_cp(&c, t).unwrap(),
+        );
+        close(
+            derivative(|x| shomate_entropy(&c, x).unwrap(), t),
+            shomate_cp(&c, t).unwrap() / t,
+        );
     }
 }
 
@@ -106,12 +157,16 @@ fn constant_heat_capacity() {
 #[test]
 fn f32_is_the_rounded_f64() {
     let a7 = [2.5_f32, 0.002, -3e-7, 4e-11, -2e-15, 17.0, -3.0];
-    let a9 = [125.0_f32, -0.3, 2.5, 0.002, -3e-7, 4e-11, -2e-15, 17.0, -3.0];
+    let a9 = [
+        125.0_f32, -0.3, 2.5, 0.002, -3e-7, 4e-11, -2e-15, 17.0, -3.0,
+    ];
     let c = [21.0_f32, 3.0, -0.5, 0.2, 0.1, -7.0, 4.0, 2.0];
     macro_rules! rounded {
         ($f:ident, $a:ident, $t:ident) => {
-            assert_eq!($f(&$a, $t).unwrap().to_bits(), <f32 as Float>::from_f64(
-                $f(&$a.map(f64::from), f64::from($t)).unwrap()).to_bits());
+            assert_eq!(
+                $f(&$a, $t).unwrap().to_bits(),
+                <f32 as Float>::from_f64($f(&$a.map(f64::from), f64::from($t)).unwrap()).to_bits()
+            );
         };
     }
     for t in [250.25_f32, 700.5, 1800.75] {
