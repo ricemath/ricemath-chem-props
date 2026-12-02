@@ -103,7 +103,6 @@ func cases(t replayTB) map[int]replayCase {
 	return out
 }
 
-// get returns an empty list when a field is missing, matching Case::get.
 func (c replayCase) get(t replayTB, name string) []float64 {
 	s, ok := c.fields[name]
 	if !ok {
@@ -188,8 +187,7 @@ func (c *replayCapture) Errorf(format string, args ...any) {
 	c.messages = append(c.messages, fmt.Sprintf(format, args...))
 }
 
-// Given oracle rows, when replayed unchanged or perturbed, then bounds accept
-// the oracle and reject changed values.
+// Given oracle rows, when replayed, then bounds accept them and reject perturbations.
 func TestReplayGuard(t *testing.T) {
 	testReplayGuard[float64](t)
 	testReplayGuard[float32](t)

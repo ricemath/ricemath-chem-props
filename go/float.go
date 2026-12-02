@@ -2,12 +2,10 @@ package chemprops
 
 import "math"
 
-// Conversions round ties to even (including float32) or widen exactly, matching
-// the Rust Float trait bits. No transcendental wrappers belong to that trait.
-// Later correlations use math's float64 algorithms: Sqrt is correctly rounded;
-// Exp, Log, Log10, Pow, Cbrt, Sinh and Cosh need not match libm bit for bit.
-// Float32 inputs widen before those algorithms and round only at the result;
-// agreement with Rust is checked with the unchanged fixture bounds.
+// Conversions match Rust bits: ties-to-even narrowing and exact widening.
+// Math Sqrt is correctly rounded. Exp, Log, Log10, Pow, Cbrt, Sinh and Cosh
+// use other float64 algorithms than libm; float32 widens before computation
+// and rounds afterward. Fixture bounds, rather than identical bits, apply.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
 
 func epsilon[T Float]() T { return fromF64[T](math.Ldexp(1, 1-mantissaDigits[T]())) }
