@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: nasa
 module: nasa
-status: planned
+status: implemented
 row: NASA-AND-SHOMATE-POLYNOMIALS
 functions: [nasa7_cp_r, nasa7_h_rt, nasa7_s_r, nasa9_cp_r, nasa9_h_rt, nasa9_s_r, shomate_cp, shomate_enthalpy, shomate_entropy]
 signatures: |
