@@ -5,3 +5,4 @@ Run focused race tests and the configured project gate.
 Read Rust formulas and fixture layout; CodeGraph index has zero nodes, using direct source fallback.
 - 2026-12-02T19:59:12Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-1eeb113ac9be4055a030f81bc8b91b3d.md.
 Added replay, property, input-order, rounding, and public-export parity tests before implementation; checking expected missing-function failure.
+Confirmed tests fail on absent functions; added all eight ports using float64 math and ordered validation.

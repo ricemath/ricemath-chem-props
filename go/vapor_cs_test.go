@@ -14,7 +14,9 @@ func TestLeeKeslerPressureAmbroseWaltonPressureAcentricFactorLeeKeslerAcentricRe
 func vaporCSReplay[T Float](t *testing.T) {
 	field := func(c replayCase, n string) T { return T(c.get(t, n)[0]) }
 	errors := 15
-	if is32[T]() { errors = 17 }
+	if is32[T]() {
+		errors = 17
+	}
 	checkReplays(t, []portReplay[T]{
 		{"lee_kesler_pressure", 33, errors, func(c replayCase, at T, _ []T) ([]T, error) {
 			return scalar(LeeKeslerPressure(field(c, "tc"), field(c, "pc"), field(c, "omega"), at))
