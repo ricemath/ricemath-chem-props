@@ -194,49 +194,47 @@ func TestReplayGuard(t *testing.T) {
 }
 
 func testReplayGuard[T Float](t *testing.T) {
-	key := "antoine_pressure"
-	rr := make([]row, 0)
+	keys := make(map[string][]row)
 	for _, r := range rows[T](t) {
-		if r.key == key {
-			rr = append(rr, r)
-		}
+		keys[r.key] = append(keys[r.key], r)
 	}
-
-	for mode := range 2 {
-		capture := &replayCapture{T: t}
-		index := 0
-		report := replay[T](capture, key, func(c replayCase, _ T, _ []T) ([]T, error) {
-			r := rr[index]
-			index++
-			_ = conv[T](c.get(t, "coef"))
-			if r.want != "-" {
-				if name, ok := strings.CutPrefix(r.want, "InvalidInput:"); ok {
-					return nil, &InvalidInputError{Name: name}
+	for key, rr := range keys {
+		for mode := range 2 {
+			capture := &replayCapture{T: t}
+			index := 0
+			report := replay[T](capture, key, func(c replayCase, _ T, _ []T) ([]T, error) {
+				r := rr[index]
+				index++
+				_ = conv[T](c.get(t, "coef"))
+				if r.want != "-" {
+					if name, ok := strings.CutPrefix(r.want, "InvalidInput:"); ok {
+						return nil, &InvalidInputError{Name: name}
+					}
+					return nil, &NoValueError{}
 				}
-				return nil, &NoValueError{}
-			}
-			value := fromF64[T](r.o)
-			if mode == 1 {
-				factor := 1.0 + 1e-6
-				if is32[T]() {
-					factor = 1.0 + 1e-5
+				value := fromF64[T](r.o)
+				if mode == 1 {
+					factor := 1.0 + 1e-6
+					if is32[T]() {
+						factor = 1.0 + 1e-5
+					}
+					value = fromF64[T](r.o * factor)
 				}
-				value = fromF64[T](r.o * factor)
+				out := make([]T, r.i+1)
+				out[r.i] = value
+				return out, nil
+			})
+			if report.rows != len(rr) {
+				t.Fatal("row count")
 			}
-			out := make([]T, r.i+1)
-			out[r.i] = value
-			return out, nil
-		})
-		if report.rows != len(rr) {
-			t.Fatal("row count")
-		}
-		if mode == 0 {
-			if len(capture.messages) != 0 {
-				t.Fatal(capture.messages)
+			if mode == 0 {
+				if len(capture.messages) != 0 {
+					t.Fatal(capture.messages)
+				}
+				t.Logf("%s %s: %+v", fileOf[T](), key, report)
+			} else if len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") {
+				t.Fatalf("mode %d: %v", mode, capture.messages)
 			}
-			t.Logf("%s %s: %+v", fileOf[T](), key, report)
-		} else if len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") {
-			t.Fatalf("mode %d: %v", mode, capture.messages)
 		}
 	}
 	capture := &replayCapture{T: t}
