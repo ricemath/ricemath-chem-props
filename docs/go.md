@@ -6,16 +6,16 @@ The pure Go package ports all 60 Rust free functions. All coefficients and group
 contributions are caller inputs. No property data or contribution tables are embedded.
 The fixture inputs are invented test inputs, not fluid data.
 
-| Part | Scope | Status |
-|---|---|---|
-| 1 | Module, floating types, errors, compound keys, fixture helpers | done |
-| 2 | Vapor pressure and group sums | done |
-| 3 | DIPPR forms | done |
-| 4 | NASA and Shomate polynomials | done |
-| 5 | Density and transport estimates | done |
-| 6 | Group-contribution estimates and coefficient loader | done |
-| 7 | Corresponding-states vapor pressure and vaporization enthalpy | done |
-| 8 | Guide, checked examples, and README link | done |
+| Part | Status |
+|---|---|
+| 1 | done |
+| 2 | done |
+| 3 | done |
+| 4 | done |
+| 5 | done |
+| 6 | done |
+| 7 | done |
+| 8 | done |
 
 ## Use
 
