@@ -26,10 +26,21 @@ fn readme_rust_blocks_match_tests() {
     assert_eq!(blocks.len(), 1);
     for block in blocks {
         let body = block.split("```").next().unwrap_or_default().trim_end();
-        let indented = body.lines().map(|line| {
-            if line.is_empty() { String::new() } else { format!("    {line}") }
-        }).collect::<Vec<_>>().join("\n");
-        assert!(tests.contains(&indented), "README example must match its test");
+        let indented = body
+            .lines()
+            .map(|line| {
+                if line.is_empty() {
+                    String::new()
+                } else {
+                    format!("    {line}")
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(
+            tests.contains(&indented),
+            "README example must match its test"
+        );
     }
 }
 
@@ -40,7 +51,9 @@ fn readme_indexes_all_root_functions() {
     let readme = include_str!("../README.md");
     for export in root.split("pub use ").skip(1) {
         let statement = export.split(';').next().unwrap_or_default();
-        let Some((_, names)) = statement.split_once('{') else { continue };
+        let Some((_, names)) = statement.split_once('{') else {
+            continue;
+        };
         for name in names.trim_end_matches('}').split(',').map(str::trim) {
             if name.chars().next().is_some_and(char::is_lowercase) {
                 assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
@@ -55,12 +68,18 @@ fn readme_sections_follow_task_order() {
     let readme = include_str!("../README.md");
     let mut remaining = readme;
     for heading in [
-        "## What you can compute", "## Install and compute vapor pressure",
-        "## Function index", "## Handle errors and choose input types",
-        "## Accuracy and validation", "## Citations and licence",
+        "## What you can compute",
+        "## Install and compute vapor pressure",
+        "## Function index",
+        "## Handle errors and choose input types",
+        "## Accuracy and validation",
+        "## Citations and licence",
     ] {
         let (_, after) = remaining.split_once(heading).unwrap_or_default();
-        assert!(!after.is_empty(), "missing or out-of-order section {heading}");
+        assert!(
+            !after.is_empty(),
+            "missing or out-of-order section {heading}"
+        );
         remaining = after;
     }
 }
@@ -69,14 +88,19 @@ fn readme_sections_follow_task_order() {
 #[test]
 fn search_metadata_meets_limits() -> Result<(), Box<dyn core::error::Error>> {
     let package = include_str!("../Cargo.toml");
-    let metadata = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/metadata.toml"))?;
+    let metadata =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/metadata.toml"))?;
     for (text, limit) in [(package, 200), (metadata.as_str(), 350)] {
-        let description = text.lines().find_map(|line| line.strip_prefix("description = \"")).unwrap_or_default();
+        let description = text
+            .lines()
+            .find_map(|line| line.strip_prefix("description = \""))
+            .unwrap_or_default();
         assert!(!description.is_empty());
         assert!(description.trim_end_matches('"').len() <= limit);
     }
     for (text, key, min, max) in [
-        (package, "keywords", 1, 5), (metadata.as_str(), "topics", 1, 20),
+        (package, "keywords", 1, 5),
+        (metadata.as_str(), "topics", 1, 20),
         (metadata.as_str(), "search_phrases", 10, 20),
     ] {
         let (_, after) = text.split_once(&format!("{key} = [")).unwrap_or_default();
