@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-chem-props"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Chemical property correlations: vapor pressure, heat capacity, liquid volume, viscosity, thermal conductivity, and group contributions with Antoine, DIPPR, NASA, Joback; f32/f64, no_std."
