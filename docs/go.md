@@ -2,9 +2,7 @@
 
 ## Status
 
-The pure Go package ports all 60 Rust free functions. All coefficients and group
-contributions are caller inputs. No property data or contribution tables are embedded.
-The fixture inputs are invented test inputs, not fluid data.
+The pure Go package ports all 60 Rust free functions. All coefficients and group contributions are caller inputs. No property data or contribution tables are embedded. The fixture inputs are invented test inputs, not fluid data.
 
 | Part | Status |
 |---|---|
@@ -19,12 +17,9 @@ The fixture inputs are invented test inputs, not fluid data.
 
 ## Use
 
-Module path: `github.com/ricemath/ricemath-chem-props-rust/go`.
-The import name is `chemprops`. Use Go 1.24 or newer. The package uses the
-standard library only, with no third-party modules, `require` entries, or `go.sum`.
+Module path: `github.com/ricemath/ricemath-chem-props-rust/go`. The import name is `chemprops`. Use Go 1.24 or newer. The package uses the standard library only, with no third-party modules, `require` entries, or `go.sum`.
 
-The module is not published. Use a clone of this repository and a local `replace`
-line in your application's `go.mod`, adjusting the relative path:
+The module is not published. Use a clone of this repository and a local `replace` line in your application's `go.mod`, adjusting the relative path:
 
 ```gomod
 module example.com/myapp
@@ -44,20 +39,9 @@ import chemprops "github.com/ricemath/ricemath-chem-props-rust/go"
 
 ## API
 
-The type set `Float` is `~float32 | ~float64`: functions accept `float32`, `float64`,
-and named types with either underlying type. For example, `CgTc(float32(20))`
-returns a `float32`; `CgTc(20.0)` returns a `float64`. Numerical functions return
-`(T, error)`. `IsInchikey` returns `bool`, and `ParseRecord[T]` returns
-`(*Record[T], error)` with a nil record for blank lines and comments.
+The type set `Float` is `~float32 | ~float64`: functions accept `float32`, `float64`, and named types with either underlying type. For example, `CgTc(float32(20))` returns a `float32`; `CgTc(20.0)` returns a `float64`. Numerical functions return `(T, error)`. `IsInchikey` returns `bool`, and `ParseRecord[T]` returns `(*Record[T], error)` with a nil record for blank lines and comments.
 
-Temperatures are K, pressures Pa, molar volumes m³/mol, enthalpies J/mol,
-heat capacities and entropies J/(mol K), viscosities Pa s, conductivities W/(m K),
-and molar masses g/mol. NASA ratios and acentric factors are dimensionless.
-Chapman-Enskog collision diameter is in angstrom and well-depth temperature in K.
-Antoine, DIPPR, and other caller-coefficient forms require consistent coefficient
-units. Shomate enthalpy is in kJ/mol relative to 298.15 K. Watson preserves the
-reference enthalpy units. Group sums use the supplied contribution units.
-The Go source comments specify argument order, array sizes, domains, and units.
+Temperatures are K, pressures Pa, molar volumes m³/mol, enthalpies J/mol, heat capacities and entropies J/(mol K), viscosities Pa s, conductivities W/(m K), and molar masses g/mol. NASA ratios and acentric factors are dimensionless. Chapman-Enskog collision diameter is in angstrom and well-depth temperature in K. Antoine, DIPPR, and other caller-coefficient forms require consistent coefficient units. Shomate enthalpy is in kJ/mol relative to 298.15 K. Watson preserves the reference enthalpy units. Group sums use the supplied contribution units. The Go source comments specify argument order, array sizes, domains, and units.
 
 | Rust function | Go function | Result / units |
 |---|---|---|
@@ -148,63 +132,32 @@ The Go source comments specify argument order, array sizes, domains, and units.
 | `Form::Nasa7` | `FormNasa7` |
 | `Form::Shomate` | `FormShomate` |
 
-The Go-only `Version` constant is `"0.1.0"`. Rust's `INCHIKEY_LEN` (27) and
-`GAS_CONSTANT` have no exported Go constants; the applicable methods use their
-constants internally. `IsInchikey` checks uppercase ASCII syntax, not the check
-digit. `NewCompound[T]` takes nil pointers for absent InChIKey and PubChem CID.
-Compounds use names, InChIKeys, and PubChem CIDs, never CAS numbers.
+The Go-only `Version` constant is `"0.1.0"`. Rust's `INCHIKEY_LEN` (27) and `GAS_CONSTANT` have no exported Go constants; the applicable methods use their constants internally. `IsInchikey` checks uppercase ASCII syntax, not the check digit. `NewCompound[T]` takes nil pointers for absent InChIKey and PubChem CID. Compounds use names, InChIKeys, and PubChem CIDs, never CAS numbers.
 
-The loader accepts eight semicolon-separated fields:
-`name;inchikey;cid;property;form;tmin;tmax;coefficients`.
-Coefficients are whitespace-separated. `RecordEval` checks the inclusive record
-temperature bounds before evaluating the selected form. Go records own their text;
-Rust records borrow it.
+The loader accepts eight semicolon-separated fields: `name;inchikey;cid;property;form;tmin;tmax;coefficients`. Coefficients are whitespace-separated. `RecordEval` checks the inclusive record temperature bounds before evaluating the selected form. Go records own their text; Rust records borrow it.
 
 ## Errors
 
-The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use `errors.Is` to
-classify an error, including one wrapped with `fmt.Errorf("context: %w", err)`.
-Use `errors.As` with `var invalid *chemprops.InvalidInputError` to read `Name`
-and `Reason`, or with `var missing *chemprops.NoValueError` to read `Reason`.
-Both concrete types implement `error` through pointer receivers.
+The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use `errors.Is` to classify an error, including one wrapped with `fmt.Errorf("context: %w", err)`. Use `errors.As` with `var invalid *chemprops.InvalidInputError` to read `Name` and `Reason`, or with `var missing *chemprops.NoValueError` to read `Reason`. Both concrete types implement `error` through pointer receivers.
 
 The texts match Rust `Display`:
 
 - `invalid input {name}: {reason}` for `InvalidInputError`.
 - `no value: {reason}` for `NoValueError`.
 
-Arguments are checked in signature order; the first invalid argument is returned.
-Invalid input includes nonfinite numbers, domain violations, mismatched slices,
-and malformed record fields. Valid arguments can still produce `ErrNoValue`:
-nonfinite output, nonzero output below the type's smallest normal magnitude, or
-negative output where the method requires a nonnegative result. A computation that
-underflows to zero in float64 returns zero. See the checked error example below.
+Arguments are checked in signature order; the first invalid argument is returned. Invalid input includes nonfinite numbers, domain violations, mismatched slices, and malformed record fields. Valid arguments can still produce `ErrNoValue`: nonfinite output, nonzero output below the type's smallest normal magnitude, or negative output where the method requires a nonnegative result. A computation that underflows to zero in float64 returns zero. See the checked error example below.
 
 ## Results and bits
 
-Go functions follow the computation steps of the Rust code. Transcendental functions
-in Go's `math` package use algorithms different from Rust's `libm`. Go computes the
-`float32` functions in `float64`, then rounds the final result to `float32`, as Rust
-does. Go results can therefore differ from Rust results in the last bits: they are
-not guaranteed to be bit-identical to Rust.
+Go functions follow the computation steps of the Rust code. Transcendental functions in Go's `math` package use algorithms different from Rust's `libm`. Go computes the `float32` functions in `float64`, then rounds the final result to `float32`, as Rust does. Go results can therefore differ from Rust results in the last bits: they are not guaranteed to be bit-identical to Rust.
 
-The Go tests hold every result within the tolerance of its fixture row, with the
-same bounds as the Rust tests: `abs(result - oracle) <= k * epsilon * scale`.
-Each row supplies `k` and `scale`; epsilon is `2^-52` for float64 and `2^-23` for
-float32. A zero scale requires the exact oracle value. These checks measure equation
-evaluation on invented inputs, not the physical accuracy of supplied coefficients.
+The Go tests hold every result within the tolerance of its fixture row, with the same bounds as the Rust tests: `abs(result - oracle) <= k * epsilon * scale`. Each row supplies `k` and `scale`; epsilon is `2^-52` for float64 and `2^-23` for float32. A zero scale requires the exact oracle value. These checks measure equation evaluation on invented inputs, not the physical accuracy of supplied coefficients.
 
-Products that feed a sum are written `T(x*y) + z`, where `T` is the computation
-type (`float64` internally). The explicit conversion rounds the product before
-addition so no architecture fuses it into an FMA (fused multiply-add).
+Products that feed a sum are written `T(x*y) + z`, where `T` is the computation type (`float64` internally). The explicit conversion rounds the product before addition so no architecture fuses it into an FMA (fused multiply-add).
 
 ## Tests
 
-Go replays `tests/fixtures/values.tsv` and `tests/fixtures/values_f32.tsv` with inputs
-from `tests/fixtures/cases.tsv`; loader tests also replay `tests/fixtures/records.tsv`.
-Fixtures come from `tools/oracle/gen_fixtures.py`. The repository gate verifies their
-MANIFEST; Go tests do not regenerate or modify fixtures. Tests also check error
-order, identities, endpoints, and float32 rounding.
+Go replays `tests/fixtures/values.tsv` and `tests/fixtures/values_f32.tsv` with inputs from `tests/fixtures/cases.tsv`; loader tests also replay `tests/fixtures/records.tsv`. Fixtures come from `tools/oracle/gen_fixtures.py`. The repository gate verifies their MANIFEST; Go tests do not regenerate or modify fixtures. Tests also check error order, identities, endpoints, and float32 rounding.
 
 From the repository root, run the complete declared gate:
 
@@ -212,9 +165,7 @@ From the repository root, run the complete declared gate:
 nice -n 10 tools/gate.sh
 ```
 
-Its final success line is `GATE GREEN`. Its Go steps use `GOTOOLCHAIN=local`,
-`GOPROXY=off`, `GOWORK=off`, and an empty `GOFLAGS`. With the tools installed,
-the following commands run from `go/` (the gate prints SKIPPED for missing tools):
+Its final success line is `GATE GREEN`. Its Go steps use `GOTOOLCHAIN=local`, `GOPROXY=off`, `GOWORK=off`, and an empty `GOFLAGS`. With the tools installed, the following commands run from `go/` (the gate prints SKIPPED for missing tools):
 
 ```sh
 go build ./...
@@ -231,9 +182,7 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-Formatting commands must print nothing. `golangci-lint` uses `go/.golangci.yml`.
-Without a C compiler, the gate runs tests without the race detector and with cgo
-disabled. Cross builds include big-endian linux/s390x.
+Formatting commands must print nothing. `golangci-lint` uses `go/.golangci.yml`. Without a C compiler, the gate runs tests without the race detector and with cgo disabled. Cross builds include big-endian linux/s390x.
 
 Run the five checked examples and guide tests directly from the root:
 
@@ -241,20 +190,11 @@ Run the five checked examples and guide tests directly from the root:
 cd go && go test -race -run 'Example|Docs' -v ./...
 ```
 
-`TestDocsGoHoldsTheExample` checks the marked code and output below.
-`TestDocsGoNamesEveryFunction` checks all 60 names against the existing port map.
-`TestDocsGoRejectsChangedOutput` checks that an edited output line is rejected
-with its document line number. Each new test completes in under one minute.
+`TestDocsGoHoldsTheExample` checks the marked code and output below. `TestDocsGoNamesEveryFunction` checks all 60 names against the existing port map. `TestDocsGoRejectsChangedOutput` checks that an edited output line is rejected with its document line number. Each new test completes in under one minute.
 
 ## Example
 
-These snippets are the marked bodies of `ExampleIsInchikey` and `Example_errors`
-in `go/example_test.go`. Use imports `errors`, `fmt`, `math`, and `chemprops`
-from the module path above. The key is invented. `IsInchikey` has no numerical
-row in `values.tsv`; it uses the existing key replay input. The numeric examples
-`ExampleCgTc`, `ExampleGroupSum`, and `ExampleNasa7CpR` use the first successful
-row of each function in `values.tsv`, and print 10 significant digits.
-The error example uses its first `antoine_pressure` error row (`InvalidInput:a`).
+These snippets are the marked bodies of `ExampleIsInchikey` and `Example_errors` in `go/example_test.go`. Use imports `errors`, `fmt`, `math`, and `chemprops` from the module path above. The key is invented. `IsInchikey` has no numerical row in `values.tsv`; it uses the existing key replay input. The numeric examples `ExampleCgTc`, `ExampleGroupSum`, and `ExampleNasa7CpR` use the first successful row of each function in `values.tsv`, and print 10 significant digits. The error example uses its first `antoine_pressure` error row (`InvalidInput:a`).
 
 ```go
 fmt.Printf("valid key: %t\n", chemprops.IsInchikey("AAAAAAAAAAAAAA-BBBBBBBBBB-N"))

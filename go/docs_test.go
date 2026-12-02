@@ -18,16 +18,6 @@ func docsRead(t *testing.T, path string) string {
 	return string(data)
 }
 
-func docsBlocks(document, language string) []string {
-	pattern := regexp.MustCompile("(?m)^```" + language + "\\n([\\s\\S]*?)^```$")
-	matches := pattern.FindAllStringSubmatch(document, -1)
-	blocks := make([]string, 0, len(matches))
-	for _, match := range matches {
-		blocks = append(blocks, match[1])
-	}
-	return blocks
-}
-
 func docsExampleMismatch(document, source string) error {
 	pattern := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n(.*?)^\}`)
 	outputs := make([]string, 0, 2)
@@ -42,11 +32,7 @@ func docsExampleMismatch(document, source string) error {
 			return fmt.Errorf("%s: missing docs:end", example[1])
 		}
 		code = strings.TrimPrefix(strings.ReplaceAll(code, "\n\t", "\n"), "\t")
-		found := false
-		for _, block := range docsBlocks(document, "go") {
-			found = found || block == code
-		}
-		if !found {
+		if !strings.Contains(document, "```go\n"+code+"```\n") {
 			return fmt.Errorf("%s: marked code missing from a go block", example[1])
 		}
 		_, output, ok := strings.Cut(rest, "\t// Output:\n")
