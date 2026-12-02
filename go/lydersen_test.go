@@ -6,6 +6,7 @@ import (
 )
 
 func TestLydersenTcPcVcReplay(t *testing.T) { lydersenReplay[float64](t); lydersenReplay[float32](t) }
+
 func lydersenReplay[T Float](t *testing.T) {
 	checkReplays(t, []portReplay[T]{
 		{"lydersen_tc", 11, 6, func(c replayCase, _ T, x []T) ([]T, error) {

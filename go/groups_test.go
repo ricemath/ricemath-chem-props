@@ -8,6 +8,7 @@ import (
 
 // Given both fixture types, when GroupSum runs, then all values and named errors match.
 func TestGroupSumReplay(t *testing.T) { groupReplay[float64](t); groupReplay[float32](t) }
+
 func groupReplay[T Float](t *testing.T) {
 	n := 7
 	if is32[T]() {
