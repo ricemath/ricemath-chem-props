@@ -43,13 +43,7 @@ All inputs must be finite. These checks do not establish the method's applicabil
 
 [Validation report](../validation-report.json): `worst = |result - oracle| / (epsilon * scale)`, not percent error. The [plan](../../PLAN.md#sources-and-validation-routes) defines scales and tolerances. Invented cases measure numerical evaluation, not physical accuracy.
 
-| Function | worst f64 | worst f32 |
-|---|---|---|
-| `letsou_stiel_viscosity` | 8.609e0 | 3.426e-1 |
-| `chapman_enskog_viscosity` | 7.733e-1 | 4.268e-1 |
-| `sato_riedel_conductivity` | 1.702e0 | 4.107e-1 |
-| `eucken_conductivity` | 6.948e-1 | 2.705e-1 |
-| `eucken_modified_conductivity` | 7.007e-1 | 1.762e-1 |
+See the [README function index](../../README.md#function-index) for each function’s measured f64 and f32 errors.
 
 ## Avoid pitfalls near the domain edges
 

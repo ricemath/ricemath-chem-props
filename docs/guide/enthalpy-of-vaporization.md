@@ -41,12 +41,7 @@ All inputs must be finite.
 
 [Validation report](../validation-report.json): `worst = |result - oracle| / (epsilon * scale)`, not percent error. The [plan](../../PLAN.md#sources-and-validation-routes) defines scales and tolerances. These invented cases test equation evaluation, not physical accuracy.
 
-| Function | worst f64 | worst f32 |
-|---|---|---|
-| `watson_enthalpy` | 8.471e-1 | 3.283e-1 |
-| `pitzer_enthalpy` | 6.951e0 | 2.398e-1 |
-| `riedel_enthalpy` | 2.340e0 | 2.615e-1 |
-| `chen_enthalpy` | 6.671e0 | 3.543e-1 |
+See the [README function index](../../README.md#function-index) for each function’s measured f64 and f32 errors.
 
 ## Avoid pitfalls near the domain edges
 
