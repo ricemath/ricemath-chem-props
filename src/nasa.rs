@@ -62,6 +62,10 @@ use crate::float::Float;
 /// Caller coefficients must be finite; `t` is finite and positive in K.
 /// The caller selects the coefficient temperature range.
 ///
+/// # Usage
+///
+/// Select caller coefficients for the temperature range, then pass temperature in K.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a nonfinite `a` entry, then invalid `t`.
@@ -74,6 +78,10 @@ use crate::float::Float;
 /// let a = [3.0_f64, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0]; // invented test coefficients
 /// assert!((nasa7_cp_r(&a, 500.0).unwrap() - 3.5).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`nasa7_h_rt`] for a related calculation.
 pub fn nasa7_cp_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error> {
     let [a0, a1, a2, a3, a4, _, _] = finite_array("a", a)?;
     let t = positive("t", t)?;
@@ -85,10 +93,27 @@ pub fn nasa7_cp_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error> {
 /// All coefficients must be finite; `t` must be finite and positive in K.
 /// The caller selects the coefficient temperature range.
 ///
+/// # Usage
+///
+/// Select caller coefficients for the temperature range, then pass temperature in K.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a nonfinite `a` entry, then invalid `t`.
 /// [`Error::NoValue`] for a result outside the normal range of the output type, except zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::nasa::nasa7_h_rt;
+/// // Invented inputs, not property data.
+/// let value = nasa7_h_rt(&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`nasa7_s_r`] for a related calculation.
 pub fn nasa7_h_rt<T: Float>(a: &[T; 7], t: T) -> Result<T, Error> {
     let [a0, a1, a2, a3, a4, a5, _] = finite_array("a", a)?;
     let t = positive("t", t)?;
@@ -100,10 +125,27 @@ pub fn nasa7_h_rt<T: Float>(a: &[T; 7], t: T) -> Result<T, Error> {
 /// All coefficients must be finite; `t` must be finite and positive in K.
 /// The caller selects the coefficient temperature range.
 ///
+/// # Usage
+///
+/// Select caller coefficients for the temperature range, then pass temperature in K.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a nonfinite `a` entry, then invalid `t`.
 /// [`Error::NoValue`] for a result outside the normal range of the output type, except zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::nasa::nasa7_s_r;
+/// // Invented inputs, not property data.
+/// let value = nasa7_s_r(&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`nasa9_cp_r`] for a related calculation.
 pub fn nasa7_s_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error> {
     let [a0, a1, a2, a3, a4, _, a6] = finite_array("a", a)?;
     let t = positive("t", t)?;
@@ -115,10 +157,27 @@ pub fn nasa7_s_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error> {
 /// All coefficients must be finite; `t` must be finite and positive in K.
 /// The caller selects the coefficient temperature range.
 ///
+/// # Usage
+///
+/// Select caller coefficients for the temperature range, then pass temperature in K.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a nonfinite `a` entry, then invalid `t`.
 /// [`Error::NoValue`] for a result outside the normal range of the output type, except zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::nasa::nasa9_cp_r;
+/// // Invented inputs, not property data.
+/// let value = nasa9_cp_r(&[0.0_f64, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`nasa9_h_rt`] for a related calculation.
 pub fn nasa9_cp_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
     let [a0, a1, a2, a3, a4, a5, a6, _, _] = finite_array("a", a)?;
     let t = positive("t", t)?;
@@ -130,10 +189,27 @@ pub fn nasa9_cp_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
 /// All coefficients must be finite; `t` must be finite and positive in K.
 /// The caller selects the coefficient temperature range.
 ///
+/// # Usage
+///
+/// Select caller coefficients for the temperature range, then pass temperature in K.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a nonfinite `a` entry, then invalid `t`.
 /// [`Error::NoValue`] for a result outside the normal range of the output type, except zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::nasa::nasa9_h_rt;
+/// // Invented inputs, not property data.
+/// let value = nasa9_h_rt(&[0.0_f64, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`nasa9_s_r`] for a related calculation.
 pub fn nasa9_h_rt<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
     let [a0, a1, a2, a3, a4, a5, a6, a7, _] = finite_array("a", a)?;
     let t = positive("t", t)?;
@@ -149,10 +225,27 @@ pub fn nasa9_h_rt<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
 /// All coefficients must be finite; `t` must be finite and positive in K.
 /// The caller selects the coefficient temperature range.
 ///
+/// # Usage
+///
+/// Select caller coefficients for the temperature range, then pass temperature in K.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a nonfinite `a` entry, then invalid `t`.
 /// [`Error::NoValue`] for a result outside the normal range of the output type, except zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::nasa::nasa9_s_r;
+/// // Invented inputs, not property data.
+/// let value = nasa9_s_r(&[0.0_f64, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`shomate_cp`] for a related calculation.
 pub fn nasa9_s_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
     let [a0, a1, a2, a3, a4, a5, a6, _, a8] = finite_array("a", a)?;
     let t = positive("t", t)?;
@@ -167,10 +260,27 @@ pub fn nasa9_s_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
 ///
 /// `c = [A, B, C, D, E, F, G, H]` must be finite; `t` must be finite and positive in K.
 ///
+/// # Usage
+///
+/// Select caller coefficients for the temperature range, then pass temperature in K.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a nonfinite `c` entry, then invalid `t`.
 /// [`Error::NoValue`] for a result outside the normal range of the output type, except zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::nasa::shomate_cp;
+/// // Invented inputs, not property data.
+/// let value = shomate_cp(&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`shomate_enthalpy`] for a related calculation.
 pub fn shomate_cp<T: Float>(c: &[T; 8], t: T) -> Result<T, Error> {
     let [a, b, c, d, e, _, _, _] = finite_array("c", c)?;
     let s = positive("t", t)? / 1000.0;
@@ -182,10 +292,27 @@ pub fn shomate_cp<T: Float>(c: &[T; 8], t: T) -> Result<T, Error> {
 ///
 /// `c = [A, B, C, D, E, F, G, H]` must be finite; `t` must be finite and positive in K.
 ///
+/// # Usage
+///
+/// Select caller coefficients for the temperature range, then pass temperature in K.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a nonfinite `c` entry, then invalid `t`.
 /// [`Error::NoValue`] for a result outside the normal range of the output type, except zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::nasa::shomate_enthalpy;
+/// // Invented inputs, not property data.
+/// let value = shomate_enthalpy(&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`shomate_entropy`] for a related calculation.
 pub fn shomate_enthalpy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error> {
     let [a, b, c, d, e, f, _, h] = finite_array("c", c)?;
     let s = positive("t", t)? / 1000.0;
@@ -196,10 +323,27 @@ pub fn shomate_enthalpy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error> {
 ///
 /// `c = [A, B, C, D, E, F, G, H]` must be finite; `t` must be finite and positive in K.
 ///
+/// # Usage
+///
+/// Select caller coefficients for the temperature range, then pass temperature in K.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a nonfinite `c` entry, then invalid `t`.
 /// [`Error::NoValue`] for a result outside the normal range of the output type, except zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::nasa::shomate_entropy;
+/// // Invented inputs, not property data.
+/// let value = shomate_entropy(&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`nasa7_cp_r`] for a related calculation.
 pub fn shomate_entropy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error> {
     let [a, b, c, d, e, _, g, _] = finite_array("c", c)?;
     let s = positive("t", t)? / 1000.0;

@@ -44,6 +44,10 @@ use crate::float::Float;
 ///
 /// `tb` is the boiling temperature in K, finite and positive; `sum` is finite.
 ///
+/// # Usage
+///
+/// Pass the caller-computed Lydersen sum and any required boiling point or molar mass.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid `tb`, then `sum`. [`Error::NoValue`]
@@ -57,6 +61,10 @@ use crate::float::Float;
 /// let tc = lydersen_tc(300.0_f64, 0.25).unwrap();
 /// assert!(tc > 390.0 && tc < 400.0);
 /// ```
+///
+/// # See also
+///
+/// [`lydersen_pc`] for a related calculation.
 pub fn lydersen_tc<T: Float>(tb: T, sum: T) -> Result<T, Error> {
     let tb = positive("tb", tb)?;
     let sum = finite("sum", sum)?;
@@ -67,10 +75,27 @@ pub fn lydersen_tc<T: Float>(tb: T, sum: T) -> Result<T, Error> {
 ///
 /// `mw` is the molar mass in g/mol, finite and positive; `sum` is finite.
 ///
+/// # Usage
+///
+/// Pass the caller-computed Lydersen sum and any required boiling point or molar mass.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid `mw`, then `sum`. [`Error::NoValue`]
 /// for a negative, nonfinite or nonzero subnormal result in the output type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::lydersen::lydersen_pc;
+/// // Invented inputs, not property data.
+/// let value = lydersen_pc(44.0_f64, 0.2).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`lydersen_vc`] for a related calculation.
 pub fn lydersen_pc<T: Float>(mw: T, sum: T) -> Result<T, Error> {
     let mw = positive("mw", mw)?;
     let sum = finite("sum", sum)?;
@@ -80,10 +105,27 @@ pub fn lydersen_pc<T: Float>(mw: T, sum: T) -> Result<T, Error> {
 
 /// Critical volume in m^3/mol: `(40 + sum) * 1e-6`, for finite `sum`.
 ///
+/// # Usage
+///
+/// Pass the caller-computed Lydersen sum and any required boiling point or molar mass.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite `sum`. [`Error::NoValue`] for a negative,
 /// nonfinite or nonzero subnormal result in the output type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::lydersen::lydersen_vc;
+/// // Invented inputs, not property data.
+/// let value = lydersen_vc(20.0_f64).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`lydersen_tc`] for a related calculation.
 pub fn lydersen_vc<T: Float>(sum: T) -> Result<T, Error> {
     let sum = finite("sum", sum)?;
     value_positive((40.0 + sum) * 1e-6)

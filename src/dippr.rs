@@ -58,6 +58,10 @@ use crate::float::Float;
 ///
 /// `c` holds caller coefficients; `t` is in K and the result uses their units.
 ///
+/// # Usage
+///
+/// Supply coefficients in form order and a temperature within their fitted range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite `c`, then nonfinite or nonpositive `t`.
@@ -71,6 +75,10 @@ use crate::float::Float;
 /// let y = dippr_100(&[2.0_f64, 0.5, 0.0, 0.0, 0.0], 300.0).unwrap();
 /// assert!((y - 152.0).abs() <= f64::EPSILON * 152.0);
 /// ```
+///
+/// # See also
+///
+/// [`dippr_101`] for a related calculation.
 pub fn dippr_100<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
     let [a, b, cc, d, e] = finite_array("c", c)?;
     let t = positive("t", t)?;
@@ -81,10 +89,27 @@ pub fn dippr_100<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
 ///
 /// `c` holds caller coefficients; `t` is in K and the result uses their units.
 ///
+/// # Usage
+///
+/// Supply coefficients in form order and a temperature within their fitted range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite `c`, then nonfinite or nonpositive `t`.
 /// [`Error::NoValue`] for a result outside the type's finite normal range, except zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::dippr::dippr_101;
+/// // Invented inputs, not property data.
+/// let value = dippr_101(&[1.0_f64, 0.0, 0.0, 0.0, 1.0], 300.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`dippr_102`] for a related calculation.
 pub fn dippr_101<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
     let [a, b, cc, d, e] = finite_array("c", c)?;
     let t = positive("t", t)?;
@@ -97,10 +122,27 @@ pub fn dippr_101<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
 ///
 /// `c` holds caller coefficients; `t` is in K and the result uses their units.
 ///
+/// # Usage
+///
+/// Supply coefficients in form order and a temperature within their fitted range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite `c`, then nonfinite or nonpositive `t`.
 /// [`Error::NoValue`] for a result outside the type's finite normal range, except zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::dippr::dippr_102;
+/// // Invented inputs, not property data.
+/// let value = dippr_102(&[1.0_f64, 0.5, 0.0, 0.0], 300.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`dippr_104`] for a related calculation.
 pub fn dippr_102<T: Float>(c: &[T; 4], t: T) -> Result<T, Error> {
     let [a, b, cc, d] = finite_array("c", c)?;
     let t = positive("t", t)?;
@@ -111,10 +153,27 @@ pub fn dippr_102<T: Float>(c: &[T; 4], t: T) -> Result<T, Error> {
 ///
 /// `c` holds caller coefficients; `t` is in K and the result uses their units.
 ///
+/// # Usage
+///
+/// Supply coefficients in form order and a temperature within their fitted range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite `c`, then nonfinite or nonpositive `t`.
 /// [`Error::NoValue`] for a result outside the type's finite normal range, except zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::dippr::dippr_104;
+/// // Invented inputs, not property data.
+/// let value = dippr_104(&[1.0_f64, 0.0, 0.0, 0.0, 0.0], 300.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`dippr_105`] for a related calculation.
 pub fn dippr_104<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
     let [a, b, cc, d, e] = finite_array("c", c)?;
     let t = positive("t", t)?;
@@ -128,11 +187,28 @@ pub fn dippr_104<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
 ///
 /// `c` holds caller coefficients; `t` and `C` are in K, and the result uses their units.
 ///
+/// # Usage
+///
+/// Supply coefficients in form order and a temperature within their fitted range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite `c`, then `B <= 0` or `C <= 0`, then
 /// nonfinite or nonpositive `t`, then `t > C`.
 /// [`Error::NoValue`] for a result outside the type's finite normal range, except zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::dippr::dippr_105;
+/// // Invented inputs, not property data.
+/// let value = dippr_105(&[1.0_f64, 2.0, 600.0, 0.3], 300.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`dippr_106`] for a related calculation.
 pub fn dippr_105<T: Float>(c: &[T; 4], t: T) -> Result<T, Error> {
     let [a, b, cc, d] = finite_array("c", c)?;
     if b <= 0.0 || cc <= 0.0 {
@@ -147,11 +223,28 @@ pub fn dippr_105<T: Float>(c: &[T; 4], t: T) -> Result<T, Error> {
 ///
 /// `c` holds caller coefficients; `tc` and `t` are in K, and the result uses their units.
 ///
+/// # Usage
+///
+/// Supply coefficients in form order and a temperature within their fitted range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite `c`, then nonfinite or nonpositive `tc`, then
 /// nonfinite or nonpositive `t`, then `t > tc`.
 /// [`Error::NoValue`] for a result outside the type's finite normal range, except zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::dippr::dippr_106;
+/// // Invented inputs, not property data.
+/// let value = dippr_106(&[2.0_f64, 0.5, 0.0, 0.0, 0.0], 600.0, 300.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`dippr_107`] for a related calculation.
 pub fn dippr_106<T: Float>(c: &[T; 5], tc: T, t: T) -> Result<T, Error> {
     let [a, b, cc, d, e] = finite_array("c", c)?;
     let tc = positive("tc", tc)?;
@@ -168,11 +261,28 @@ pub fn dippr_106<T: Float>(c: &[T; 5], tc: T, t: T) -> Result<T, Error> {
 /// `c` holds caller coefficients; `t` is in K and the result uses their units.
 /// Overflow of either hyperbolic function gives the zero limit of its ratio.
 ///
+/// # Usage
+///
+/// Supply coefficients in form order and a temperature within their fitted range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite `c`, then `C <= 0` or `E <= 0`, then
 /// nonfinite or nonpositive `t`.
 /// [`Error::NoValue`] for a result outside the type's finite normal range, except zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::dippr::dippr_107;
+/// // Invented inputs, not property data.
+/// let value = dippr_107(&[1.0_f64, 1.0, 1.0, 1.0, 1.0], 300.0).unwrap();
+/// assert!(value.is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`dippr_100`] for a related calculation.
 pub fn dippr_107<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
     let [a, b, cc, d, e] = finite_array("c", c)?;
     if cc <= 0.0 || e <= 0.0 {

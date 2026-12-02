@@ -50,6 +50,10 @@ use crate::float::Float;
 /// `tc` and `t`, `t_ref` are in K; the result is in the unit of `h_ref`. The result is
 /// `h_ref` at `t = t_ref` and 0 at `t = tc`.
 ///
+/// # Usage
+///
+/// Use caller critical and reference properties in K, Pa and J/mol.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order: `tc`, `t_ref` (not positive, then not less than
@@ -64,6 +68,10 @@ use crate::float::Float;
 /// let h = watson_enthalpy(560.0_f64, 300.0, 3.0e4, 0.38, 300.0).unwrap();
 /// assert_eq!(h, 3.0e4);
 /// ```
+///
+/// # See also
+///
+/// [`pitzer_enthalpy`] for a related calculation.
 pub fn watson_enthalpy<T: Float>(tc: T, t_ref: T, h_ref: T, n: T, t: T) -> Result<T, Error> {
     let tc = positive("tc", tc)?;
     let t_ref = positive("t_ref", t_ref)?;
@@ -81,6 +89,10 @@ pub fn watson_enthalpy<T: Float>(tc: T, t_ref: T, h_ref: T, n: T, t: T) -> Resul
 ///
 /// Units: K and J/mol. The result is 0 at `t = tc`.
 ///
+/// # Usage
+///
+/// Use caller critical and reference properties in K, Pa and J/mol.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order: `tc`, `omega` (not finite), `t` (not positive,
@@ -93,6 +105,10 @@ pub fn watson_enthalpy<T: Float>(tc: T, t_ref: T, h_ref: T, n: T, t: T) -> Resul
 /// // invented test numbers, not property data
 /// assert_eq!(pitzer_enthalpy(560.0_f64, 0.3, 560.0).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`riedel_enthalpy`] for a related calculation.
 pub fn pitzer_enthalpy<T: Float>(tc: T, omega: T, t: T) -> Result<T, Error> {
     let tc = positive("tc", tc)?;
     let omega = finite("omega", omega)?;
@@ -107,6 +123,10 @@ pub fn pitzer_enthalpy<T: Float>(tc: T, omega: T, t: T) -> Result<T, Error> {
 ///
 /// Units: K, Pa, J/mol.
 ///
+/// # Usage
+///
+/// Use caller critical and reference properties in K, Pa and J/mol.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order: `tc`, `pc`, `tb` (not positive, then not less
@@ -120,6 +140,10 @@ pub fn pitzer_enthalpy<T: Float>(tc: T, omega: T, t: T) -> Result<T, Error> {
 /// let h = riedel_enthalpy(560.0_f64, 4.5e6, 336.0).unwrap();
 /// assert!(h > 1e4 && h < 1e5);
 /// ```
+///
+/// # See also
+///
+/// [`chen_enthalpy`] for a related calculation.
 pub fn riedel_enthalpy<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error> {
     let (tc, pc, tb) = boiling_inputs(tc, pc, tb)?;
     let tbr = tb / tc;
@@ -131,6 +155,10 @@ pub fn riedel_enthalpy<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error> {
 /// `h = R tc tbr (3.978 tbr - 3.958 + 1.555 ln(pc / 1e5)) / (1.07 - tbr)`, `tbr = tb / tc`.
 ///
 /// Units, errors and checks as [`riedel_enthalpy`].
+///
+/// # Usage
+///
+/// Use caller critical and reference properties in K, Pa and J/mol.
 ///
 /// # Errors
 ///
@@ -144,6 +172,10 @@ pub fn riedel_enthalpy<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error> {
 /// let h = chen_enthalpy(560.0_f64, 4.5e6, 336.0).unwrap();
 /// assert!(h > 1e4 && h < 1e5);
 /// ```
+///
+/// # See also
+///
+/// [`watson_enthalpy`] for a related calculation.
 pub fn chen_enthalpy<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error> {
     let (tc, pc, tb) = boiling_inputs(tc, pc, tb)?;
     let tbr = tb / tc;
