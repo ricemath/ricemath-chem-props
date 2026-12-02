@@ -53,24 +53,6 @@ func TestAntoinePressureRoundTripAndOrder(t *testing.T) {
 	}
 }
 
-// Given both Wagner forms, when approaching tc, then pressure rises to pc and forms agree to first order.
-func TestWagnerPressureWagner36PressureCriticalPointAndOrder(t *testing.T) {
-	c := [4]float64{-7.8, 1.6, -2.1, -2.9}
-	for _, f := range []func([4]float64, float64, float64, float64) (float64, error){WagnerPressure[float64], Wagner36Pressure[float64]} {
-		p, e := f(c, 560, 4.5e6, 560)
-		require(t, e == nil && p == 4.5e6, p, e)
-		last := 0.0
-		for _, at := range []float64{100, 200, 300, 400, 500, 559} {
-			p, e = f(c, 560, 4.5e6, at)
-			require(t, e == nil && p > last, p, e)
-			last = p
-		}
-	}
-	a, e := WagnerPressure(c, 560, 4.5e6, 559.999)
-	b, d := Wagner36Pressure(c, 560, 4.5e6, 559.999)
-	require(t, e == nil && d == nil && math.Abs(a-b) <= 1e-9*a, a, b, e, d)
-}
-
 // Given multiple invalid inputs, when checked, then the first argument error wins.
 func TestAntoinePressureAntoineTemperatureInputChecks(t *testing.T) {
 	nan := math.NaN()

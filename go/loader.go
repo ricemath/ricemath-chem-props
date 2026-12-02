@@ -10,19 +10,20 @@ import (
 // Form selects a caller correlation in its coefficient units; ParseRecord validates names.
 type Form int
 
+// Forms select the following formulas and units; parsing rejects unknown names.
 const (
-	FormAntoine Form = iota
-	FormWagner25
-	FormWagner36
-	FormDippr100
-	FormDippr101
-	FormDippr102
-	FormDippr104
-	FormDippr105
-	FormDippr106
-	FormDippr107
-	FormNasa7
-	FormShomate
+	FormAntoine  Form = iota // FormAntoine selects p=10^(a-b/(t+c)), in coefficient units.
+	FormWagner25             // FormWagner25 selects Wagner powers 1,1.5,2.5,5, in pc units.
+	FormWagner36             // FormWagner36 selects Wagner powers 1,1.5,3,6, in pc units.
+	FormDippr100             // FormDippr100 selects the quartic polynomial, in coefficient units.
+	FormDippr101             // FormDippr101 selects the exponential, in coefficient units.
+	FormDippr102             // FormDippr102 selects the rational power, in coefficient units.
+	FormDippr104             // FormDippr104 selects the inverse-power sum, in coefficient units.
+	FormDippr105             // FormDippr105 selects the density power, in coefficient units.
+	FormDippr106             // FormDippr106 selects the reduced-temperature power, in coefficient units.
+	FormDippr107             // FormDippr107 selects hyperbolic heat capacity, in coefficient units.
+	FormNasa7                // FormNasa7 selects dimensionless NASA cp/R.
+	FormShomate              // FormShomate selects Shomate cp in J/(mol K).
 )
 
 // String returns the parser name, or "unknown"; no calculation or errors apply.
@@ -119,10 +120,7 @@ func recordNumber(name, text string, positive bool) (float64, error) {
 	if unsigned == "nan" && len(lower)-len(unsigned) <= 1 {
 		v, err = math.NaN(), nil
 	}
-	if strings.ContainsAny(text, "_xXpP") {
-		return 0, &InvalidInputError{Name: name, Reason: "must be a number"}
-	}
-	if err != nil && !errors.Is(err, strconv.ErrRange) {
+	if strings.ContainsAny(text, "_xXpP") || (err != nil && !errors.Is(err, strconv.ErrRange)) {
 		return 0, &InvalidInputError{Name: name, Reason: "must be a number"}
 	}
 	return v, checkArgument(name, v, positive)
