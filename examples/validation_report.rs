@@ -63,53 +63,15 @@ fn entry<T: Float>(
    ));
 }
 macro_rules! scalar {
-    ($out:ident, $name:ident, $c:ident, $t:ident, $x:ident; $value:expr) => {
+    ($out:expr, $name:ident, $c:ident, $t:ident, $x:ident; $value:expr) => {
         entry::<f64>($out, stringify!($name), |$c, $t, $x| Ok(vec![$value?]));
         entry::<f32>($out, stringify!($name), |$c, $t, $x| Ok(vec![$value?]));
     };
 }
 macro_rules! polynomial {
-    ($out:ident, $name:ident, $field:literal) => {
+    ($out:expr, $name:ident, $field:literal) => {
         scalar!($out, $name, c, t, _x; $name(&field(c, $field), t));
     };
-}
-fn constantinou_gani(out: &mut Vec<String>) {
-    scalar!(out, cg_tc, _c, _t, x; cg_tc(argument(x, 0)));
-    scalar!(out, cg_pc, _c, _t, x; cg_pc(argument(x, 0)));
-    scalar!(out, cg_vc, _c, _t, x; cg_vc(argument(x, 0)));
-    scalar!(out, cg_tb, _c, _t, x; cg_tb(argument(x, 0)));
-    scalar!(out, cg_tm, _c, _t, x; cg_tm(argument(x, 0)));
-    scalar!(out, cg_omega, _c, _t, x; cg_omega(argument(x, 0)));
-}
-fn density(out: &mut Vec<String>) {
-    scalar!(out, rackett_volume, c, t, _x; rackett_volume(one(c, "tc"), one(c, "pc"), one(c, "zra"), t));
-    scalar!(out, rackett_volume_ref, c, t, _x; rackett_volume_ref(one(c, "tc"), one(c, "zra"), one(c, "t_ref"), one(c, "v_ref"), t));
-    scalar!(out, costald_volume, c, t, _x; costald_volume(one(c, "tc"), one(c, "v_star"), one(c, "omega"), t));
-}
-fn dippr(out: &mut Vec<String>) {
-    polynomial!(out, dippr_100, "c");
-    polynomial!(out, dippr_101, "c");
-    polynomial!(out, dippr_102, "c");
-    polynomial!(out, dippr_104, "c");
-    polynomial!(out, dippr_105, "c");
-    scalar!(out, dippr_106, c, t, _x; dippr_106(&field(c, "c"), one(c, "tc"), t));
-    polynomial!(out, dippr_107, "c");
-}
-fn groups(out: &mut Vec<String>) {
-    scalar!(out, group_sum, c, _t, _x; group_sum( &conv(&c.get("counts")), &conv(&c.get("values"))));
-}
-fn joback(out: &mut Vec<String>) {
-    scalar!(out, joback_tb, _c, _t, x; joback_tb(argument(x, 0)));
-    scalar!(out, joback_tm, _c, _t, x; joback_tm(argument(x, 0)));
-    scalar!(out, joback_tc, _c, _t, x; joback_tc( argument(x, 0), argument(x, 1)));
-    scalar!(out, joback_pc, _c, _t, x; joback_pc( argument(x, 0), argument(x, 1)));
-    scalar!(out, joback_vc, _c, _t, x; joback_vc(argument(x, 0)));
-    scalar!(out, joback_hf, _c, _t, x; joback_hf(argument(x, 0)));
-    scalar!(out, joback_gf, _c, _t, x; joback_gf(argument(x, 0)));
-    scalar!(out, joback_hvap, _c, _t, x; joback_hvap(argument(x, 0)));
-    scalar!(out, joback_hfus, _c, _t, x; joback_hfus(argument(x, 0)));
-    polynomial!(out, joback_cp, "sums");
-    scalar!(out, joback_viscosity, c, t, _x; joback_viscosity(one(c, "mw"), &field(c, "sums"), t));
 }
 fn record<'a>(c: &Case, lines: &'a HashMap<usize, String>) -> Result<Record<'a>, Error> {
     let invalid = || Error::InvalidInput {
@@ -152,47 +114,6 @@ fn loader(out: &mut Vec<String>) -> Result<(), Box<dyn core::error::Error>> {
     scalar!(out, record_eval, c, t, _x; record_eval( &record(c, &lines)?, t));
     Ok(())
 }
-fn lydersen(out: &mut Vec<String>) {
-    scalar!(out, lydersen_tc, _c, _t, x; lydersen_tc( argument(x, 0), argument(x, 1)));
-    scalar!(out, lydersen_pc, _c, _t, x; lydersen_pc( argument(x, 0), argument(x, 1)));
-    scalar!(out, lydersen_vc, _c, _t, x; lydersen_vc(argument(x, 0)));
-}
-fn nasa(out: &mut Vec<String>) {
-    polynomial!(out, nasa7_cp_r, "a");
-    polynomial!(out, nasa7_h_rt, "a");
-    polynomial!(out, nasa7_s_r, "a");
-    polynomial!(out, nasa9_cp_r, "a");
-    polynomial!(out, nasa9_h_rt, "a");
-    polynomial!(out, nasa9_s_r, "a");
-    polynomial!(out, shomate_cp, "c");
-    polynomial!(out, shomate_enthalpy, "c");
-    polynomial!(out, shomate_entropy, "c");
-}
-fn transport(out: &mut Vec<String>) {
-    scalar!(out, letsou_stiel_viscosity, c, t, _x; letsou_stiel_viscosity(one(c, "tc"), one(c, "pc"), one(c, "omega"), one(c, "mw"), t));
-    scalar!(out, chapman_enskog_viscosity, c, t, _x; chapman_enskog_viscosity(one(c, "mw"), one(c, "sigma"), one(c, "eps_k"), t));
-    scalar!(out, sato_riedel_conductivity, c, t, _x; sato_riedel_conductivity(one(c, "tc"), one(c, "tb"), one(c, "mw"), t));
-    scalar!(out, eucken_conductivity, c, _t, x; eucken_conductivity(one(c, "mw"), argument(x, 0), argument(x, 1)));
-    scalar!(out, eucken_modified_conductivity, c, _t, x; eucken_modified_conductivity(one(c, "mw"), argument(x, 0), argument(x, 1)));
-}
-fn vapor(out: &mut Vec<String>) {
-    scalar!(out, antoine_pressure, c, t, _x; antoine_pressure(one(c, "a"), one(c, "b"), one(c, "c"), t));
-    scalar!(out, antoine_temperature, c, _t, x; antoine_temperature(one(c, "a"), one(c, "b"), one(c, "c"), argument(x, 0)));
-    scalar!(out, wagner_pressure, c, t, _x; wagner_pressure(&field(c, "coef"), one(c, "tc"), one(c, "pc"), t));
-    scalar!(out, wagner36_pressure, c, t, _x; wagner36_pressure(&field(c, "coef"), one(c, "tc"), one(c, "pc"), t));
-}
-fn vapor_cs(out: &mut Vec<String>) {
-    scalar!(out, lee_kesler_pressure, c, t, _x; lee_kesler_pressure(one(c, "tc"), one(c, "pc"), one(c, "omega"), t));
-    scalar!(out, ambrose_walton_pressure, c, t, _x; ambrose_walton_pressure(one(c, "tc"), one(c, "pc"), one(c, "omega"), t));
-    scalar!(out, acentric_factor, c, _t, x; acentric_factor(one(c, "pc"), argument(x, 0)));
-    scalar!(out, lee_kesler_acentric, c, _t, x; lee_kesler_acentric(one(c, "tc"), one(c, "pc"), argument(x, 0)));
-}
-fn vaporization(out: &mut Vec<String>) {
-    scalar!(out, watson_enthalpy, c, t, _x; watson_enthalpy(one(c, "tc"), one(c, "t_ref"), one(c, "h_ref"), one(c, "n"), t));
-    scalar!(out, pitzer_enthalpy, c, t, _x; pitzer_enthalpy(one(c, "tc"), one(c, "omega"), t));
-    scalar!(out, riedel_enthalpy, c, _t, x; riedel_enthalpy(one(c, "tc"), one(c, "pc"), argument(x, 0)));
-    scalar!(out, chen_enthalpy, c, _t, x; chen_enthalpy(one(c, "tc"), one(c, "pc"), argument(x, 0)));
-}
 fn main() -> Result<(), Box<dyn core::error::Error>> {
     let path = std::env::args_os()
         .nth(1)
@@ -206,13 +127,64 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
 }
 fn measurements() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     let mut entries = Vec::new();
-    for module in [constantinou_gani, density, dippr, groups, joback] {
-        module(&mut entries);
-    }
+    scalar!(&mut entries, cg_tc, _c, _t, x; cg_tc(argument(x, 0)));
+    scalar!(&mut entries, cg_pc, _c, _t, x; cg_pc(argument(x, 0)));
+    scalar!(&mut entries, cg_vc, _c, _t, x; cg_vc(argument(x, 0)));
+    scalar!(&mut entries, cg_tb, _c, _t, x; cg_tb(argument(x, 0)));
+    scalar!(&mut entries, cg_tm, _c, _t, x; cg_tm(argument(x, 0)));
+    scalar!(&mut entries, cg_omega, _c, _t, x; cg_omega(argument(x, 0)));
+    scalar!(&mut entries, rackett_volume, c, t, _x; rackett_volume(one(c, "tc"), one(c, "pc"), one(c, "zra"), t));
+    scalar!(&mut entries, rackett_volume_ref, c, t, _x; rackett_volume_ref(one(c, "tc"), one(c, "zra"), one(c, "t_ref"), one(c, "v_ref"), t));
+    scalar!(&mut entries, costald_volume, c, t, _x; costald_volume(one(c, "tc"), one(c, "v_star"), one(c, "omega"), t));
+    polynomial!(&mut entries, dippr_100, "c");
+    polynomial!(&mut entries, dippr_101, "c");
+    polynomial!(&mut entries, dippr_102, "c");
+    polynomial!(&mut entries, dippr_104, "c");
+    polynomial!(&mut entries, dippr_105, "c");
+    scalar!(&mut entries, dippr_106, c, t, _x; dippr_106(&field(c, "c"), one(c, "tc"), t));
+    polynomial!(&mut entries, dippr_107, "c");
+    scalar!(&mut entries, group_sum, c, _t, _x; group_sum( &conv(&c.get("counts")), &conv(&c.get("values"))));
+    scalar!(&mut entries, joback_tb, _c, _t, x; joback_tb(argument(x, 0)));
+    scalar!(&mut entries, joback_tm, _c, _t, x; joback_tm(argument(x, 0)));
+    scalar!(&mut entries, joback_tc, _c, _t, x; joback_tc( argument(x, 0), argument(x, 1)));
+    scalar!(&mut entries, joback_pc, _c, _t, x; joback_pc( argument(x, 0), argument(x, 1)));
+    scalar!(&mut entries, joback_vc, _c, _t, x; joback_vc(argument(x, 0)));
+    scalar!(&mut entries, joback_hf, _c, _t, x; joback_hf(argument(x, 0)));
+    scalar!(&mut entries, joback_gf, _c, _t, x; joback_gf(argument(x, 0)));
+    scalar!(&mut entries, joback_hvap, _c, _t, x; joback_hvap(argument(x, 0)));
+    scalar!(&mut entries, joback_hfus, _c, _t, x; joback_hfus(argument(x, 0)));
+    polynomial!(&mut entries, joback_cp, "sums");
+    scalar!(&mut entries, joback_viscosity, c, t, _x; joback_viscosity(one(c, "mw"), &field(c, "sums"), t));
     loader(&mut entries)?;
-    for module in [lydersen, nasa, transport, vapor, vapor_cs, vaporization] {
-        module(&mut entries);
-    }
+    scalar!(&mut entries, lydersen_tc, _c, _t, x; lydersen_tc( argument(x, 0), argument(x, 1)));
+    scalar!(&mut entries, lydersen_pc, _c, _t, x; lydersen_pc( argument(x, 0), argument(x, 1)));
+    scalar!(&mut entries, lydersen_vc, _c, _t, x; lydersen_vc(argument(x, 0)));
+    polynomial!(&mut entries, nasa7_cp_r, "a");
+    polynomial!(&mut entries, nasa7_h_rt, "a");
+    polynomial!(&mut entries, nasa7_s_r, "a");
+    polynomial!(&mut entries, nasa9_cp_r, "a");
+    polynomial!(&mut entries, nasa9_h_rt, "a");
+    polynomial!(&mut entries, nasa9_s_r, "a");
+    polynomial!(&mut entries, shomate_cp, "c");
+    polynomial!(&mut entries, shomate_enthalpy, "c");
+    polynomial!(&mut entries, shomate_entropy, "c");
+    scalar!(&mut entries, letsou_stiel_viscosity, c, t, _x; letsou_stiel_viscosity(one(c, "tc"), one(c, "pc"), one(c, "omega"), one(c, "mw"), t));
+    scalar!(&mut entries, chapman_enskog_viscosity, c, t, _x; chapman_enskog_viscosity(one(c, "mw"), one(c, "sigma"), one(c, "eps_k"), t));
+    scalar!(&mut entries, sato_riedel_conductivity, c, t, _x; sato_riedel_conductivity(one(c, "tc"), one(c, "tb"), one(c, "mw"), t));
+    scalar!(&mut entries, eucken_conductivity, c, _t, x; eucken_conductivity(one(c, "mw"), argument(x, 0), argument(x, 1)));
+    scalar!(&mut entries, eucken_modified_conductivity, c, _t, x; eucken_modified_conductivity(one(c, "mw"), argument(x, 0), argument(x, 1)));
+    scalar!(&mut entries, antoine_pressure, c, t, _x; antoine_pressure(one(c, "a"), one(c, "b"), one(c, "c"), t));
+    scalar!(&mut entries, antoine_temperature, c, _t, x; antoine_temperature(one(c, "a"), one(c, "b"), one(c, "c"), argument(x, 0)));
+    scalar!(&mut entries, wagner_pressure, c, t, _x; wagner_pressure(&field(c, "coef"), one(c, "tc"), one(c, "pc"), t));
+    scalar!(&mut entries, wagner36_pressure, c, t, _x; wagner36_pressure(&field(c, "coef"), one(c, "tc"), one(c, "pc"), t));
+    scalar!(&mut entries, lee_kesler_pressure, c, t, _x; lee_kesler_pressure(one(c, "tc"), one(c, "pc"), one(c, "omega"), t));
+    scalar!(&mut entries, ambrose_walton_pressure, c, t, _x; ambrose_walton_pressure(one(c, "tc"), one(c, "pc"), one(c, "omega"), t));
+    scalar!(&mut entries, acentric_factor, c, _t, x; acentric_factor(one(c, "pc"), argument(x, 0)));
+    scalar!(&mut entries, lee_kesler_acentric, c, _t, x; lee_kesler_acentric(one(c, "tc"), one(c, "pc"), argument(x, 0)));
+    scalar!(&mut entries, watson_enthalpy, c, t, _x; watson_enthalpy(one(c, "tc"), one(c, "t_ref"), one(c, "h_ref"), one(c, "n"), t));
+    scalar!(&mut entries, pitzer_enthalpy, c, t, _x; pitzer_enthalpy(one(c, "tc"), one(c, "omega"), t));
+    scalar!(&mut entries, riedel_enthalpy, c, _t, x; riedel_enthalpy(one(c, "tc"), one(c, "pc"), argument(x, 0)));
+    scalar!(&mut entries, chen_enthalpy, c, _t, x; chen_enthalpy(one(c, "tc"), one(c, "pc"), argument(x, 0)));
     assert_eq!(entries.len(), 118);
     Ok(entries)
 }
@@ -221,6 +193,10 @@ fn complete_ordered_report() -> Result<(), Box<dyn core::error::Error>> {
     // Given all fixtures, when measured twice, then all 118 entries are stable and paired.
     let entries = measurements()?;
     assert_eq!(entries, measurements()?);
+    assert_eq!(
+        format!("[{}]\n", entries.join(",\n")),
+        include_str!("../docs/validation-report.json")
+    );
     let mut names = std::collections::HashSet::new();
     for pair in entries.chunks_exact(2) {
         let [a, b] = pair else {
