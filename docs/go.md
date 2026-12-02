@@ -100,19 +100,13 @@ Temperatures are K, pressures Pa, molar volumes m³/mol, enthalpies J/mol, heat 
 | `Float` | `Float` type set |
 | `Compound<'a>` | `Compound[T]`; owned strings, optional identifiers |
 | `Compound::new` | `NewCompound[T]` |
-| `Compound::name` | `Compound.Name` |
-| `Compound::inchikey` | `Compound.Inchikey`, returns `(string, bool)` |
-| `Compound::cid` | `Compound.Cid`, returns `(uint64, bool)` |
+| `Compound::name`, `Compound::inchikey`, `Compound::cid` | `Compound.Name`, `Compound.Inchikey` → `(string, bool)`, `Compound.Cid` → `(uint64, bool)` |
 | `Error` | `error` interface |
 | `Error::InvalidInput { name, reason }` | `*InvalidInputError { Name, Reason }`, sentinel `ErrInvalidInput` |
 | `Error::NoValue { reason }` | `*NoValueError { Reason }`, sentinel `ErrNoValue` |
 | `Record<'a>` | `Record[T]`, with `Compound`, `Property`, `Form`, `Tmin`, `Tmax`, `Coefficients`, `Count` |
 | `Form` | `Form`, with `String()` for the parser name |
 | `Form::Antoine`, `Form::Wagner25`, `Form::Wagner36`, `Form::Dippr100`, `Form::Dippr101`, `Form::Dippr102`, `Form::Dippr104`, `Form::Dippr105`, `Form::Dippr106`, `Form::Dippr107`, `Form::Nasa7`, `Form::Shomate` | `FormAntoine`, `FormWagner25`, `FormWagner36`, `FormDippr100`, `FormDippr101`, `FormDippr102`, `FormDippr104`, `FormDippr105`, `FormDippr106`, `FormDippr107`, `FormNasa7`, `FormShomate` (respectively) |
-
-The Go-only `Version` constant is `"0.1.0"`. Rust's `INCHIKEY_LEN` (27) and `GAS_CONSTANT` have no exported Go constants; the applicable methods use their constants internally. `IsInchikey` checks uppercase ASCII syntax, not the check digit. `NewCompound[T]` takes nil pointers for absent InChIKey and PubChem CID. Compounds use names, InChIKeys, and PubChem CIDs, never CAS numbers.
-
-The loader accepts eight semicolon-separated fields: `name;inchikey;cid;property;form;tmin;tmax;coefficients`. Coefficients are whitespace-separated. `RecordEval` checks the inclusive record temperature bounds before evaluating the selected form. Go records own their text; Rust records borrow it.
 
 ## Errors
 
@@ -137,9 +131,7 @@ Products that feed a sum are written `T(x*y) + z`, where `T` is the computation 
 
 Go replays `tests/fixtures/values.tsv` and `tests/fixtures/values_f32.tsv` with inputs from `tests/fixtures/cases.tsv`; loader tests also replay `tests/fixtures/records.tsv`. Fixtures come from `tools/oracle/gen_fixtures.py`. The repository gate verifies their MANIFEST; Go tests do not regenerate or modify fixtures. Tests also check error order, identities, endpoints, and float32 rounding.
 
-From the repository root, run `nice -n 10 tools/gate.sh`.
-
-Its final success line is `GATE GREEN`. Its Go steps use `GOTOOLCHAIN=local`, `GOPROXY=off`, `GOWORK=off`, and an empty `GOFLAGS`. With the tools installed, the following commands run from `go/` (the gate prints SKIPPED for missing tools):
+From the repository root, run `nice -n 10 tools/gate.sh`. Its final success line is `GATE GREEN`. Its Go steps use `GOTOOLCHAIN=local`, `GOPROXY=off`, `GOWORK=off`, and an empty `GOFLAGS`. With the tools installed, the following commands run from `go/` (the gate prints SKIPPED for missing tools):
 
 ```sh
 go build ./...
@@ -159,8 +151,6 @@ CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 Formatting commands must print nothing. `golangci-lint` uses `go/.golangci.yml`. Without a C compiler, the gate runs tests without the race detector and with cgo disabled. Cross builds include big-endian linux/s390x.
 
 Run the five checked examples and guide tests from the root: `cd go && go test -race -run 'Example|Docs' -v ./...`.
-
-`TestDocsGoHoldsTheExample` checks the marked code and output below. `TestDocsGoNamesEveryFunction` checks all 60 names against the existing port map. `TestDocsGoRejectsChangedOutput` checks that an edited output line is rejected with its document line number. Each new test completes in under one minute.
 
 ## Example
 
