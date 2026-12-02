@@ -8,3 +8,5 @@ Four Go files now total 398 lines (was 423); focused race tests pass, including 
 Running the full project gate to verify all importers, lint, and cross-builds.
 Gate passed Rust checks and Go build/vet/formatting, then staticcheck failed because its default cache is read-only.
 Retrying the unchanged gate with XDG_CACHE_HOME in the permitted temporary directory.
+Temporary cache resolved staticcheck; golangci-lint reports 0 issues. Full race suite and cross-builds are running.
+Complete: 398 Go lines, no tests removed; focused race tests and full gate pass (last line GATE GREEN).
