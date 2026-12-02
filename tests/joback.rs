@@ -50,11 +50,11 @@ fn viscosity<T: Float>(c: &Case, t: T, _: &[T]) -> Result<Vec<T>, Error> {
 }
 
 macro_rules! replay {
-        ($key:literal, $f:ident, $rows:literal, $e64:literal, $e32:literal) => {
-            assert_eq!(common::replay::<f64, _>($key, $f).counts(), ($rows, $e64));
-            assert_eq!(common::replay::<f32, _>($key, $f).counts(), ($rows, $e32));
-        };
-    }
+    ($key:literal, $f:ident, $rows:literal, $e64:literal, $e32:literal) => {
+        assert_eq!(common::replay::<f64, _>($key, $f).counts(), ($rows, $e64));
+        assert_eq!(common::replay::<f32, _>($key, $f).counts(), ($rows, $e32));
+    };
+}
 
 #[test]
 fn replay_temperatures_pressure_and_volume() {
