@@ -1,4 +1,4 @@
-[{"name":"cg_tc","type":"f64","rows":9,"error_rows":5,"worst":9.436e-1},
+[{"name":"cg_tc","type":"f64","rows":8,"error_rows":5,"worst":9.436e-1},
 {"name":"cg_tc","type":"f32","rows":9,"error_rows":5,"worst":4.283e-1},
 {"name":"cg_pc","type":"f64","rows":6,"error_rows":2,"worst":8.800e-1},
 {"name":"cg_pc","type":"f32","rows":6,"error_rows":2,"worst":2.517e-1},
