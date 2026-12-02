@@ -1,9 +1,7 @@
 # PLAN: ricemath-chem-props
 
-Status: seeded. The seed holds the shared API, the Antoine and Wagner vapor pressure, the group
-sum, the oracle fixtures of every planned function, the specs, the stubs and the gate. The SkyBuild
-factory writes the other modules row by row (section "Rows"). Nothing is published; the crate has
-`publish = false`.
+Status: all rows of release 0.1 are done. Release 0.1 is ready for the owner's decision;
+the owner decides and then publishes. Nothing is published; the crate keeps `publish = false`.
 
 Plan row: THERMO-5 (`ricemathplan/domains/thermo-thermo-chem.md`), crate `ricemath-chem-props`. Its
 scope: "Correlations: vapor pressure (Antoine, Wagner, DIPPR forms), heat capacity, density
@@ -138,11 +136,72 @@ row of the key.
 
 ## Accuracy table
 
-ACCURACY: the release row fills this table from `docs/validation-report.json`. The fixture tolerance
-factors (f64): antoine_pressure 128, antoine_temperature 256, wagner 256, wagner36 512, lee_kesler_pressure
-64, ambrose_walton 512, lee_kesler_acentric 256, dippr_101 128, dippr_102 128, dippr_106 32,
-shomate_enthalpy 256, letsou_stiel 64, pitzer 32, chen 32, joback_tc 32, joback_viscosity 256,
-record_eval 128, all other keys 16 (f32: 16 for every key).
+Largest route O errors from `docs/validation-report.json`, in units of `epsilon * scale`:
+`abs(result - oracle) / (epsilon * scale)`, using each fixture's scale and each type's epsilon.
+These measure equation evaluation with invented inputs, not physical accuracy. They are not
+ratios to the fixture bound (which also includes the tolerance factor k).
+
+| Function | O f64 | O f32 |
+|---|---:|---:|
+| `acentric_factor` | 2.500e-01 | 2.845e-01 |
+| `ambrose_walton_pressure` | 1.058e+02 | 3.127e-01 |
+| `antoine_pressure` | 3.127e+01 | 4.694e-01 |
+| `antoine_temperature` | 3.262e+01 | 4.073e-01 |
+| `cg_omega` | 3.734e+00 | 1.654e-01 |
+| `cg_pc` | 8.800e-01 | 2.517e-01 |
+| `cg_tb` | 0.000e+00 | 3.790e-01 |
+| `cg_tc` | 9.436e-01 | 4.283e-01 |
+| `cg_tm` | 0.000e+00 | 2.881e-01 |
+| `cg_vc` | 9.939e-01 | 2.682e-01 |
+| `chapman_enskog_viscosity` | 7.733e-01 | 4.268e-01 |
+| `chen_enthalpy` | 6.671e+00 | 3.543e-01 |
+| `costald_volume` | 2.827e+00 | 2.899e-01 |
+| `dippr_100` | 1.721e+00 | 3.277e-01 |
+| `dippr_101` | 2.149e+01 | 2.462e-01 |
+| `dippr_102` | 1.600e+01 | 3.555e-01 |
+| `dippr_104` | 6.872e-01 | 3.399e-01 |
+| `dippr_105` | 9.840e-01 | 4.262e-01 |
+| `dippr_106` | 4.169e+00 | 2.863e-01 |
+| `dippr_107` | 6.957e-01 | 4.601e-01 |
+| `eucken_conductivity` | 6.948e-01 | 2.705e-01 |
+| `eucken_modified_conductivity` | 7.007e-01 | 1.762e-01 |
+| `group_sum` | 0.000e+00 | 3.217e-01 |
+| `joback_cp` | 3.489e+00 | 2.862e-01 |
+| `joback_gf` | 3.167e+00 | 1.055e-01 |
+| `joback_hf` | 1.792e+00 | 1.024e-01 |
+| `joback_hfus` | 0.000e+00 | 1.189e-01 |
+| `joback_hvap` | 0.000e+00 | 1.146e-01 |
+| `joback_pc` | 2.920e+00 | 2.905e-01 |
+| `joback_tb` | 0.000e+00 | 4.066e-01 |
+| `joback_tc` | 5.707e+00 | 3.214e-01 |
+| `joback_tm` | 0.000e+00 | 4.620e-01 |
+| `joback_vc` | 0.000e+00 | 2.241e-01 |
+| `joback_viscosity` | 4.794e+01 | 3.332e-01 |
+| `lee_kesler_acentric` | 3.468e+01 | 2.399e-01 |
+| `lee_kesler_pressure` | 1.525e+01 | 4.635e-01 |
+| `letsou_stiel_viscosity` | 8.609e+00 | 3.426e-01 |
+| `lydersen_pc` | 1.669e+00 | 2.284e-01 |
+| `lydersen_tc` | 1.208e+00 | 2.048e-01 |
+| `lydersen_vc` | 7.629e-01 | 2.119e-01 |
+| `nasa7_cp_r` | 0.000e+00 | 3.690e-01 |
+| `nasa7_h_rt` | 1.106e+00 | 4.194e-01 |
+| `nasa7_s_r` | 7.893e-01 | 3.782e-01 |
+| `nasa9_cp_r` | 7.911e-01 | 3.312e-01 |
+| `nasa9_h_rt` | 5.862e-01 | 2.720e-01 |
+| `nasa9_s_r` | 1.318e+00 | 2.498e-01 |
+| `parse_record` | 0.000e+00 | 0.000e+00 |
+| `pitzer_enthalpy` | 6.951e+00 | 2.398e-01 |
+| `rackett_volume` | 9.002e-01 | 2.622e-01 |
+| `rackett_volume_ref` | 6.407e-01 | 4.193e-01 |
+| `record_eval` | 2.599e+01 | 3.555e-01 |
+| `riedel_enthalpy` | 2.340e+00 | 2.615e-01 |
+| `sato_riedel_conductivity` | 1.702e+00 | 4.107e-01 |
+| `shomate_cp` | 0.000e+00 | 3.479e-01 |
+| `shomate_enthalpy` | 5.119e+01 | 1.397e-01 |
+| `shomate_entropy` | 0.000e+00 | 3.780e-01 |
+| `wagner36_pressure` | 7.554e+01 | 4.542e-01 |
+| `wagner_pressure` | 5.023e+01 | 4.207e-01 |
+| `watson_enthalpy` | 8.471e-01 | 3.283e-01 |
 
 ## Fixture rule for the rows
 
