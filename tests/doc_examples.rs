@@ -51,10 +51,10 @@ fn readme_indexes_all_root_functions() {
     let readme = include_str!("../README.md");
     for export in root.split("pub use ").skip(1) {
         let statement = export.split(';').next().unwrap_or_default();
-        let Some((_, names)) = statement.split_once('{') else {
+        let Some((_, names)) = statement.split_once("::") else {
             continue;
         };
-        for name in names.trim_end_matches('}').split(',').map(str::trim) {
+        for name in names.trim_matches(['{', '}']).split(',').map(str::trim) {
             if name.chars().next().is_some_and(char::is_lowercase) {
                 assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
             }
