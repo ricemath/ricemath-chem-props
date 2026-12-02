@@ -8,19 +8,14 @@ const vaporizationGasConstant = 8.31446261815324
 // InvalidInputError checks positive finite tc,t_ref then t_ref<tc, positive finite h_ref,n,t then t<=tc.
 // NoValueError rejects negative or unrepresentable results; zero is allowed.
 func WatsonEnthalpy[T Float](tc T, tRef T, hRef T, n T, t T) (T, error) {
-	if err := checkArgument("tc", float64(tc), true); err != nil {
-		return 0, err
-	}
-	if err := checkArgument("t_ref", float64(tRef), true); err != nil {
+	if _, err := transportInputs([]T{tc, tRef}, []string{"tc", "t_ref"}); err != nil {
 		return 0, err
 	}
 	if tRef >= tc {
 		return 0, &InvalidInputError{Name: "t_ref", Reason: "t_ref must be less than tc"}
 	}
-	for i, v := range []T{hRef, n} {
-		if err := checkArgument([]string{"h_ref", "n"}[i], float64(v), true); err != nil {
-			return 0, err
-		}
+	if _, err := transportInputs([]T{hRef, n}, []string{"h_ref", "n"}); err != nil {
+		return 0, err
 	}
 	if err := checkLimit("t", float64(t), float64(tc)); err != nil {
 		return 0, err
@@ -33,10 +28,7 @@ func WatsonEnthalpy[T Float](tc T, tRef T, hRef T, n T, t T) (T, error) {
 // InvalidInputError checks positive finite tc, finite omega, then positive finite t<=tc.
 // NoValueError rejects negative or unrepresentable results; zero is allowed.
 func PitzerEnthalpy[T Float](tc T, omega T, t T) (T, error) {
-	if err := checkArgument("tc", float64(tc), true); err != nil {
-		return 0, err
-	}
-	if err := checkArgument("omega", float64(omega), false); err != nil {
+	if _, err := transportInputs([]T{tc, omega}, []string{"tc", "omega"}); err != nil {
 		return 0, err
 	}
 	if err := checkLimit("t", float64(t), float64(tc)); err != nil {
@@ -75,10 +67,8 @@ func ChenEnthalpy[T Float](tc T, pc T, tb T) (T, error) {
 }
 
 func boilingInputs[T Float](tc, pc, tb T) error {
-	for i, v := range []T{tc, pc, tb} {
-		if err := checkArgument([]string{"tc", "pc", "tb"}[i], float64(v), true); err != nil {
-			return err
-		}
+	if _, err := transportInputs([]T{tc, pc, tb}, []string{"tc", "pc", "tb"}); err != nil {
+		return err
 	}
 	if tb >= tc {
 		return &InvalidInputError{Name: "tb", Reason: "tb must be less than tc"}

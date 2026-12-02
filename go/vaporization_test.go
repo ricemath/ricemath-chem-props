@@ -39,13 +39,9 @@ func TestWatsonEnthalpyPitzerEnthalpyEndpointsAndOrder(t *testing.T) {
 }
 
 func vaporizationProperties[T Float](t *testing.T) {
-	for _, at := range []T{300, 560} {
-		h, e := WatsonEnthalpy(T(560), T(300), T(3e4), T(0.38), at)
-		want := T(3e4)
-		if at == 560 {
-			want = 0
-		}
-		require(t, e == nil && h == want, h, e)
+	for _, point := range [][2]T{{300, 3e4}, {560, 0}} {
+		h, e := WatsonEnthalpy(T(560), T(300), T(3e4), T(0.38), point[0])
+		require(t, e == nil && h == point[1], h, e)
 	}
 	h, e := PitzerEnthalpy(T(560), T(0.3), T(560))
 	require(t, e == nil && h == 0, h, e)
@@ -103,7 +99,22 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ports := rustGoPorts()
+	ports := map[string]any{
+		"is_inchikey": IsInchikey,
+		"cg_tc":       CgTc[float64], "cg_pc": CgPc[float64], "cg_vc": CgVc[float64], "cg_tb": CgTb[float64], "cg_tm": CgTm[float64], "cg_omega": CgOmega[float64],
+		"rackett_volume": RackettVolume[float64], "rackett_volume_ref": RackettVolumeRef[float64], "costald_volume": CostaldVolume[float64],
+		"dippr_100": Dippr100[float64], "dippr_101": Dippr101[float64], "dippr_102": Dippr102[float64], "dippr_104": Dippr104[float64], "dippr_105": Dippr105[float64], "dippr_106": Dippr106[float64], "dippr_107": Dippr107[float64],
+		"group_sum": GroupSum[float64],
+		"joback_tb": JobackTb[float64], "joback_tm": JobackTm[float64], "joback_tc": JobackTc[float64], "joback_pc": JobackPc[float64], "joback_vc": JobackVc[float64], "joback_hf": JobackHf[float64], "joback_gf": JobackGf[float64], "joback_hvap": JobackHvap[float64], "joback_hfus": JobackHfus[float64], "joback_cp": JobackCp[float64], "joback_viscosity": JobackViscosity[float64],
+		"lydersen_tc": LydersenTc[float64], "lydersen_pc": LydersenPc[float64], "lydersen_vc": LydersenVc[float64],
+		"nasa7_cp_r": Nasa7CpR[float64], "nasa7_h_rt": Nasa7HRt[float64], "nasa7_s_r": Nasa7SR[float64], "nasa9_cp_r": Nasa9CpR[float64], "nasa9_h_rt": Nasa9HRt[float64], "nasa9_s_r": Nasa9SR[float64],
+		"shomate_cp": ShomateCp[float64], "shomate_enthalpy": ShomateEnthalpy[float64], "shomate_entropy": ShomateEntropy[float64],
+		"letsou_stiel_viscosity": LetsouStielViscosity[float64], "chapman_enskog_viscosity": ChapmanEnskogViscosity[float64], "sato_riedel_conductivity": SatoRiedelConductivity[float64], "eucken_conductivity": EuckenConductivity[float64], "eucken_modified_conductivity": EuckenModifiedConductivity[float64],
+		"antoine_pressure": AntoinePressure[float64], "antoine_temperature": AntoineTemperature[float64], "wagner_pressure": WagnerPressure[float64], "wagner36_pressure": Wagner36Pressure[float64],
+		"parse_record": ParseRecord[float64], "record_eval": RecordEval[float64],
+		"lee_kesler_pressure": LeeKeslerPressure[float64], "ambrose_walton_pressure": AmbroseWaltonPressure[float64], "acentric_factor": AcentricFactor[float64], "lee_kesler_acentric": LeeKeslerAcentric[float64],
+		"watson_enthalpy": WatsonEnthalpy[float64], "pitzer_enthalpy": PitzerEnthalpy[float64], "riedel_enthalpy": RiedelEnthalpy[float64], "chen_enthalpy": ChenEnthalpy[float64],
+	}
 	exports := regexp.MustCompile(`(?ms)^pub use [^;]+;`).FindAllString(string(data), -1)
 	seen := make(map[string]bool)
 	for _, export := range exports {
@@ -126,23 +137,4 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		}
 	}
 	require(t, len(seen) == 60 && len(ports) == 60, len(seen), len(ports))
-}
-
-func rustGoPorts() map[string]any {
-	return map[string]any{
-		"is_inchikey": IsInchikey,
-		"cg_tc":       CgTc[float64], "cg_pc": CgPc[float64], "cg_vc": CgVc[float64], "cg_tb": CgTb[float64], "cg_tm": CgTm[float64], "cg_omega": CgOmega[float64],
-		"rackett_volume": RackettVolume[float64], "rackett_volume_ref": RackettVolumeRef[float64], "costald_volume": CostaldVolume[float64],
-		"dippr_100": Dippr100[float64], "dippr_101": Dippr101[float64], "dippr_102": Dippr102[float64], "dippr_104": Dippr104[float64], "dippr_105": Dippr105[float64], "dippr_106": Dippr106[float64], "dippr_107": Dippr107[float64],
-		"group_sum": GroupSum[float64],
-		"joback_tb": JobackTb[float64], "joback_tm": JobackTm[float64], "joback_tc": JobackTc[float64], "joback_pc": JobackPc[float64], "joback_vc": JobackVc[float64], "joback_hf": JobackHf[float64], "joback_gf": JobackGf[float64], "joback_hvap": JobackHvap[float64], "joback_hfus": JobackHfus[float64], "joback_cp": JobackCp[float64], "joback_viscosity": JobackViscosity[float64],
-		"lydersen_tc": LydersenTc[float64], "lydersen_pc": LydersenPc[float64], "lydersen_vc": LydersenVc[float64],
-		"nasa7_cp_r": Nasa7CpR[float64], "nasa7_h_rt": Nasa7HRt[float64], "nasa7_s_r": Nasa7SR[float64], "nasa9_cp_r": Nasa9CpR[float64], "nasa9_h_rt": Nasa9HRt[float64], "nasa9_s_r": Nasa9SR[float64],
-		"shomate_cp": ShomateCp[float64], "shomate_enthalpy": ShomateEnthalpy[float64], "shomate_entropy": ShomateEntropy[float64],
-		"letsou_stiel_viscosity": LetsouStielViscosity[float64], "chapman_enskog_viscosity": ChapmanEnskogViscosity[float64], "sato_riedel_conductivity": SatoRiedelConductivity[float64], "eucken_conductivity": EuckenConductivity[float64], "eucken_modified_conductivity": EuckenModifiedConductivity[float64],
-		"antoine_pressure": AntoinePressure[float64], "antoine_temperature": AntoineTemperature[float64], "wagner_pressure": WagnerPressure[float64], "wagner36_pressure": Wagner36Pressure[float64],
-		"parse_record": ParseRecord[float64], "record_eval": RecordEval[float64],
-		"lee_kesler_pressure": LeeKeslerPressure[float64], "ambrose_walton_pressure": AmbroseWaltonPressure[float64], "acentric_factor": AcentricFactor[float64], "lee_kesler_acentric": LeeKeslerAcentric[float64],
-		"watson_enthalpy": WatsonEnthalpy[float64], "pitzer_enthalpy": PitzerEnthalpy[float64], "riedel_enthalpy": RiedelEnthalpy[float64], "chen_enthalpy": ChenEnthalpy[float64],
-	}
 }
