@@ -169,31 +169,22 @@ func RecordEval[T Float](record *Record[T], t T) (T, error) {
 }
 
 func recordDispatch(form Form, c [8]float64, t float64) (float64, error) {
-	switch form {
-	case FormAntoine:
-		return AntoinePressure(c[0], c[1], c[2], t)
-	case FormWagner25:
-		return WagnerPressure([4]float64(c[:4]), c[4], c[5], t)
-	case FormWagner36:
-		return Wagner36Pressure([4]float64(c[:4]), c[4], c[5], t)
-	case FormDippr100:
-		return Dippr100([5]float64(c[:5]), t)
-	case FormDippr101:
-		return Dippr101([5]float64(c[:5]), t)
-	case FormDippr102:
-		return Dippr102([4]float64(c[:4]), t)
-	case FormDippr104:
-		return Dippr104([5]float64(c[:5]), t)
-	case FormDippr105:
-		return Dippr105([4]float64(c[:4]), t)
-	case FormDippr106:
-		return Dippr106([5]float64(c[:5]), c[5], t)
-	case FormDippr107:
-		return Dippr107([5]float64(c[:5]), t)
-	case FormNasa7:
-		return Nasa7CpR([7]float64(c[:7]), t)
-	case FormShomate:
-		return ShomateCp(c, t)
+	forms := [...]func() (float64, error){
+		func() (float64, error) { return AntoinePressure(c[0], c[1], c[2], t) },
+		func() (float64, error) { return WagnerPressure([4]float64(c[:4]), c[4], c[5], t) },
+		func() (float64, error) { return Wagner36Pressure([4]float64(c[:4]), c[4], c[5], t) },
+		func() (float64, error) { return Dippr100([5]float64(c[:5]), t) },
+		func() (float64, error) { return Dippr101([5]float64(c[:5]), t) },
+		func() (float64, error) { return Dippr102([4]float64(c[:4]), t) },
+		func() (float64, error) { return Dippr104([5]float64(c[:5]), t) },
+		func() (float64, error) { return Dippr105([4]float64(c[:4]), t) },
+		func() (float64, error) { return Dippr106([5]float64(c[:5]), c[5], t) },
+		func() (float64, error) { return Dippr107([5]float64(c[:5]), t) },
+		func() (float64, error) { return Nasa7CpR([7]float64(c[:7]), t) },
+		func() (float64, error) { return ShomateCp(c, t) },
 	}
-	return 0, &InvalidInputError{Name: "form", Reason: "unknown form"}
+	if form < FormAntoine || form > FormShomate {
+		return 0, &InvalidInputError{Name: "form", Reason: "unknown form"}
+	}
+	return forms[form]()
 }

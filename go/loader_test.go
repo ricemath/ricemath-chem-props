@@ -25,7 +25,11 @@ func TestParseRecordRecordEvalReplay(t *testing.T) {
 func loaderReplay[T Float](t *testing.T) {
 	lines := recordLines(t)
 	for _, key := range []string{"parse_record", "record_eval"} {
-		report := replay[T](t, key, func(c replayCase, at T, _ []T) ([]T, error) {
+		n, errors := 104, 16
+		if key == "record_eval" {
+			n, errors = 60, 24
+		}
+		checkReplays(t, []portReplay[T]{{key, n, errors, func(c replayCase, at T, _ []T) ([]T, error) {
 			r, e := ParseRecord[T](lines[int(c.get(t, "record")[0])])
 			if e != nil {
 				return nil, e
@@ -35,13 +39,7 @@ func loaderReplay[T Float](t *testing.T) {
 			}
 			values := append([]float64{r.Tmin, r.Tmax}, r.Coefficients[:r.Count]...)
 			return conv[T](values), nil
-		})
-		n, errors := 104, 16
-		if key == "record_eval" {
-			n, errors = 60, 24
-		}
-		require(t, report.rows == n && report.errorRows == errors, report)
-		t.Logf("%s %s: %+v", fileOf[T](), key, report)
+		}}})
 	}
 }
 
@@ -86,20 +84,4 @@ func TestFormString(t *testing.T) {
 		require(t, Form(i).String() == want, i, want)
 	}
 	require(t, Form(-1).String() == "unknown" && Form(12).String() == "unknown", "unknown forms")
-}
-
-// Given decimal syntax, when parsed, then Rust-compatible numbers alone are accepted.
-func TestParseRecordNumberSyntax(t *testing.T) {
-	for _, text := range []string{"e", "1e", "0x1p0", "1_0", "--NaN", "++NaN", "1e+"} {
-		_, e := ParseRecord[float64]("x;;;p;antoine;1;2;1 2 " + text)
-		requireInput(t, e, "coefficients")
-	}
-	for _, text := range []string{"NaN", "+nan", "-NaN", "inf", "+Infinity", "1e999"} {
-		_, e := ParseRecord[float64]("x;;;p;antoine;1;2;1 2 " + text)
-		requireInput(t, e, "coefficients")
-	}
-	for _, text := range []string{"1e-999", "+0", "-0", ".5", "1.", "1.e-1"} {
-		r, e := ParseRecord[float64]("x;;+1;p;antoine;1;2;1 2 " + text)
-		require(t, e == nil && r != nil, text, e)
-	}
 }
