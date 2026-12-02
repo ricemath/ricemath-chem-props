@@ -45,6 +45,7 @@ func nasaEval[T Float](coeff []T, t T, name string, form int) (T, error) {
 
 func nasaFormula(a [9]float64, t float64, form int) float64 {
 	a0, a1, a2, a3, a4, a5, a6 := a[0], a[1], a[2], a[3], a[4], a[5], a[6]
+	s := t / 1000
 	switch form {
 	case 0:
 		q := float64(a4*t) + a3
@@ -68,18 +69,15 @@ func nasaFormula(a [9]float64, t float64, form int) float64 {
 	case 5:
 		return (((-a0/(2*t)-a1)/t + float64(a2*math.Log(t))) + nasa9Tail(a, t, [4]float64{1, 2, 3, 4})) + a[8]
 	case 6:
-		s := t / 1000
 		q := a2 + float64(s*a3)
 		q = a1 + float64(s*q)
 		return (a0 + float64(s*q)) + a4/(s*s)
 	case 7:
-		s := t / 1000
 		q := a2/3 + float64(s*(a3/4))
 		q = a1/2 + float64(s*q)
 		q = a0 + float64(s*q)
 		return ((float64(s*q) - a4/s) + a5) - a[7]
 	default:
-		s := t / 1000
 		q := a2/2 + float64(s*(a3/3))
 		q = a1 + float64(s*q)
 		return ((float64(a0*math.Log(s)) + float64(s*q)) - a4/(2*(s*s))) + a6

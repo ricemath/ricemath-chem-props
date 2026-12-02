@@ -66,7 +66,6 @@ func transportEvaluators[T Float]() []func(T) (T, error) {
 	}
 }
 
-// Given exactly promoted inputs, when float32 runs, then its bits equal narrowed float64.
 func TestTransportRoundedF64(t *testing.T) {
 	for _, at := range []float32{450, 510.5, 599.99} {
 		for i, f := range transportEvaluators[float32]() {
