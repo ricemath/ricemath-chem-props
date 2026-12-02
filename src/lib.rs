@@ -9,11 +9,8 @@
 //! caller coefficient records. Every function is generic over the sealed trait [`Float`] and
 //! returns a value or an [`Error`].
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`vapor`] and [`groups`] are written, with the compound key
-//! [`Compound`]. Each other function module holds the description of the functions that a row
-//! writes; functions are called by their module path, for example
-//! `ricemath_chem_props::dippr::dippr_101`.
+//! All correlation functions and loader types are available at the crate root and through
+//! their module paths. [`Compound`] provides the compound key.
 //!
 //! All coefficients and group contributions are caller inputs: the crate embeds no property
 //! data (the licence rules of the plan). Compounds are keyed by name, `InChIKey` and `PubChem`
@@ -29,6 +26,23 @@
 //! let p = antoine_pressure(4.5_f64, 1500.0, -60.0, 400.0).unwrap();
 //! let t = antoine_temperature(4.5_f64, 1500.0, -60.0, p).unwrap();
 //! assert!((t - 400.0).abs() < 1e-9);
+//! ```
+//! Given the crate, when all correlation functions and loader types are imported at the
+//! root, then this example compiles.
+//!
+//! ```
+//! use ricemath_chem_props::{
+//!     cg_tc, cg_pc, cg_vc, cg_tb, cg_tm, cg_omega, rackett_volume, rackett_volume_ref, costald_volume,
+//!     dippr_100, dippr_101, dippr_102, dippr_104, dippr_105, dippr_106, dippr_107, group_sum,
+//!     joback_tb, joback_tm, joback_tc, joback_pc, joback_vc, joback_hf, joback_gf, joback_hvap,
+//!     joback_hfus, joback_cp, joback_viscosity, parse_record, record_eval, lydersen_tc, lydersen_pc,
+//!     lydersen_vc, nasa7_cp_r, nasa7_h_rt, nasa7_s_r, nasa9_cp_r, nasa9_h_rt, nasa9_s_r, shomate_cp,
+//!     shomate_enthalpy, shomate_entropy, letsou_stiel_viscosity, chapman_enskog_viscosity,
+//!     sato_riedel_conductivity, eucken_conductivity, eucken_modified_conductivity, antoine_pressure,
+//!     antoine_temperature, wagner_pressure, wagner36_pressure, lee_kesler_pressure,
+//!     ambrose_walton_pressure, acentric_factor, lee_kesler_acentric, watson_enthalpy, pitzer_enthalpy,
+//!     riedel_enthalpy, chen_enthalpy, Form, Record,
+//! };
 //! ```
 #![forbid(unsafe_code)]
 #![cfg_attr(not(feature = "std"), no_std)]
@@ -54,10 +68,30 @@ pub use compound::{Compound, INCHIKEY_LEN, is_inchikey};
 pub use error::Error;
 pub use float::Float;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Correlation functions and loader types are also available at the crate root.
+pub use constantinou_gani::{cg_omega, cg_pc, cg_tb, cg_tc, cg_tm, cg_vc};
+pub use density::{costald_volume, rackett_volume, rackett_volume_ref};
+pub use dippr::{dippr_100, dippr_101, dippr_102, dippr_104, dippr_105, dippr_106, dippr_107};
 pub use groups::group_sum;
+pub use joback::{
+    joback_cp, joback_gf, joback_hf, joback_hfus, joback_hvap, joback_pc, joback_tb, joback_tc,
+    joback_tm, joback_vc, joback_viscosity,
+};
+pub use loader::{Form, Record, parse_record, record_eval};
+pub use lydersen::{lydersen_pc, lydersen_tc, lydersen_vc};
+pub use nasa::{
+    nasa7_cp_r, nasa7_h_rt, nasa7_s_r, nasa9_cp_r, nasa9_h_rt, nasa9_s_r, shomate_cp,
+    shomate_enthalpy, shomate_entropy,
+};
+pub use transport::{
+    chapman_enskog_viscosity, eucken_conductivity, eucken_modified_conductivity,
+    letsou_stiel_viscosity, sato_riedel_conductivity,
+};
 pub use vapor::{antoine_pressure, antoine_temperature, wagner_pressure, wagner36_pressure};
+pub use vapor_cs::{
+    acentric_factor, ambrose_walton_pressure, lee_kesler_acentric, lee_kesler_pressure,
+};
+pub use vaporization::{chen_enthalpy, pitzer_enthalpy, riedel_enthalpy, watson_enthalpy};
 
 /// The molar gas constant `R` in J/(mol K): the product of the exact SI values of the
 /// Avogadro and Boltzmann constants.
