@@ -22,6 +22,7 @@ func JobackHvap[T Float](sum T) (T, error) { return jobackAffine(sum, 15.30, 1e3
 
 // JobackHfus returns (-0.88+sum)*1e3 in J/mol. InvalidInputError names nonfinite sum; NoValueError rejects unrepresentable results.
 func JobackHfus[T Float](sum T) (T, error) { return jobackAffine(sum, -0.88, 1e3, false) }
+
 func jobackAffine[T Float](sum T, offset, scale float64, positive bool) (T, error) {
 	if e := checkArgument("sum", float64(sum), false); e != nil {
 		return 0, e
@@ -39,7 +40,7 @@ func JobackTc[T Float](tb T, sum T) (T, error) {
 		return 0, e
 	}
 	s := float64(sum)
-	return checkedValue[T](float64(tb)/((0.584+float64(0.965*s))-s*s), true)
+	return checkedValue[T](float64(tb)/((0.584+float64(0.965*s))-float64(s*s)), true)
 }
 
 // JobackPc returns 1e5/d^2 in Pa, d=(0.113+0.0032*atoms)-sum.
@@ -78,6 +79,7 @@ func JobackViscosity[T Float](mw T, sums [2]T, t T) (T, error) {
 	}
 	return checkedValue[T](float64(mw)*math.Exp(((float64(sums[0])-597.82)/float64(t)+float64(sums[1]))-11.202), true)
 }
+
 func jobackInputs[T Float](sums []T, t T) error {
 	for _, s := range sums {
 		if e := checkArgument("sums", float64(s), false); e != nil {

@@ -10,7 +10,7 @@ func LydersenTc[T Float](tb T, sum T) (T, error) {
 		return 0, e
 	}
 	s := float64(sum)
-	return checkedValue[T](float64(tb)/((0.567+s)-s*s), true)
+	return checkedValue[T](float64(tb)/((0.567+s)-float64(s*s)), true)
 }
 
 // LydersenPc returns (101325*mw)/(0.34+sum)^2 in Pa.

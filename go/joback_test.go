@@ -10,6 +10,7 @@ func TestJobackTbTmTcPcVcHfGfHvapHfusCpViscosityReplay(t *testing.T) {
 	jobackReplay[float64](t)
 	jobackReplay[float32](t)
 }
+
 func jobackReplay[T Float](t *testing.T) {
 	funcs := []func(T) (T, error){JobackTb[T], JobackTm[T], JobackVc[T], JobackHf[T], JobackGf[T], JobackHvap[T], JobackHfus[T]}
 	for i, key := range []string{"joback_tb", "joback_tm", "joback_vc", "joback_hf", "joback_gf", "joback_hvap", "joback_hfus"} {
