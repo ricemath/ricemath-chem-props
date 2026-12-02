@@ -87,15 +87,11 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	document := docsRead(t, "docs/go.md")
 	source := docsRead(t, "go/vaporization_test.go")
-	_, ports, ok := strings.Cut(source, "ports := map[string]any{")
-	if !ok {
-		t.Fatal("port map missing")
+	portMap := regexp.MustCompile(`(?s)ports := map\[string\]any\{(.*?)\n\t\}`).FindStringSubmatch(source)
+	if len(portMap) != 2 {
+		t.Fatal("port map missing or unterminated")
 	}
-	ports, _, ok = strings.Cut(ports, "\n\t}")
-	if !ok {
-		t.Fatal("port map is unterminated")
-	}
-	names := regexp.MustCompile(`"([a-z0-9_]+)":\s*([A-Za-z0-9]+)`).FindAllStringSubmatch(ports, -1)
+	names := regexp.MustCompile(`"([a-z0-9_]+)":\s*([A-Za-z0-9]+)`).FindAllStringSubmatch(portMap[1], -1)
 	if len(names) != 60 {
 		t.Fatalf("expected 60 ports, got %d", len(names))
 	}
