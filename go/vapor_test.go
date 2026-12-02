@@ -5,20 +5,21 @@ import (
 	"testing"
 )
 
-// Given generated rows, when both vapor APIs run, then oracle bounds and named errors match.
-func TestAntoinePressureAntoineTemperatureWagnerPressureWagner36PressureReplay(t *testing.T) {
-	vaporReplay[float64](t)
-	vaporReplay[float32](t)
+// Given generated rows, when all six APIs run, then both types match oracle bounds and named errors.
+func TestAntoinePressureAntoineTemperatureWagnerPressureWagner36PressureParseRecordRecordEvalReplay(t *testing.T) {
+	vaporLoaderReplay[float64](t)
+	vaporLoaderReplay[float32](t)
 }
 
-func vaporReplay[T Float](t *testing.T) {
+func vaporLoaderReplay[T Float](t *testing.T) {
+	lines := recordLines(t)
 	field := func(c replayCase, n string) T { return T(c.get(t, n)[0]) }
-	for i, key := range []string{"antoine_pressure", "antoine_temperature", "wagner_pressure", "wagner36_pressure"} {
-		errors := []int{12, 14, 16, 16}[i]
+	for i, key := range []string{"antoine_pressure", "antoine_temperature", "wagner_pressure", "wagner36_pressure", "parse_record", "record_eval"} {
+		errors := []int{12, 14, 16, 16, 16, 24}[i]
 		if is32[T]() {
-			errors = []int{14, 14, 17, 17}[i]
+			errors = []int{14, 14, 17, 17, 16, 24}[i]
 		}
-		checkReplays(t, []portReplay[T]{{key, []int{29, 28, 34, 34}[i], errors, func(c replayCase, at T, x []T) ([]T, error) {
+		checkReplays(t, []portReplay[T]{{key, []int{29, 28, 34, 34, 104, 60}[i], errors, func(c replayCase, at T, x []T) ([]T, error) {
 			switch i {
 			case 0:
 				return scalar(AntoinePressure(field(c, "a"), field(c, "b"), field(c, "c"), at))
@@ -26,9 +27,17 @@ func vaporReplay[T Float](t *testing.T) {
 				return scalar(AntoineTemperature(field(c, "a"), field(c, "b"), field(c, "c"), x[0]))
 			case 2:
 				return scalar(WagnerPressure([4]T(conv[T](c.get(t, "coef"))), field(c, "tc"), field(c, "pc"), at))
-			default:
+			case 3:
 				return scalar(Wagner36Pressure([4]T(conv[T](c.get(t, "coef"))), field(c, "tc"), field(c, "pc"), at))
 			}
+			r, e := ParseRecord[T](lines[int(c.get(t, "record")[0])])
+			if e != nil {
+				return nil, e
+			}
+			if i == 5 {
+				return scalar(RecordEval(r, at))
+			}
+			return conv[T](append([]float64{r.Tmin, r.Tmax}, r.Coefficients[:r.Count]...)), nil
 		}}})
 	}
 }
