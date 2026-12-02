@@ -67,7 +67,7 @@ fn result_requires_errors_and_non_result_does_not() {
 fn attached_docs_attributes_and_lexical_decoys() {
     // Given comments, strings and restricted functions, when checked, then only public items count.
     let source = format!(
-        r###"
+        r##"
 /* outer /* nested */ pub fn decoy() {{}} */
 const TEXT: &str = r#"
 pub fn decoy() {{}}
@@ -77,10 +77,10 @@ pub(crate) fn internal() {{}}
 fn private() {{}}
 {DOCS}#[must_use = "result"]
 pub const fn sample() -> bool {{ true }}
-"###
+"##
     );
     let result = check(&source);
-    assert!(result.status.success(), "{:?}", result);
+    assert!(result.status.success(), "{result:?}");
     // Given headings only inside a code fence, when checked, then they do not supply sections.
     assert!(!check("/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn sample() {}\n").status.success());
     // Given docs on a different item, when checked, then they do not carry to the function.
@@ -99,7 +99,7 @@ fn crate_and_gate_enforce_function_docs() {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
-    assert!(result.status.success(), "{:?}", result);
+    assert!(result.status.success(), "{result:?}");
     let gate = include_str!("../tools/gate.sh");
     assert!(
         gate.lines()
@@ -110,4 +110,21 @@ fn crate_and_gate_enforce_function_docs() {
             && line.contains("--no-deps")
     ));
     assert!(!gate.contains("check_lints.py &&"));
+}
+
+#[test]
+fn generic_bounds_and_each_required_section() {
+    // Given generic Fn bounds, when Result is returned, then Errors is still required.
+    let result = check(&format!(
+        "{DOCS}pub fn sample<F: Fn() -> bool>(f: F) -> Result<(), Error> {{ Ok(()) }}"
+    ));
+    assert_eq!(result.status.code(), Some(1));
+    assert!(String::from_utf8(result.stdout).unwrap().contains("Errors"));
+    // Given each common heading removed in turn, when checked, then its absence is reported.
+    for section in ["Usage", "Examples", "See also"] {
+        let docs = DOCS.replace(&format!("# {section}"), "Other heading");
+        let result = check(&format!("{docs}pub fn sample() {{}}"));
+        assert_eq!(result.status.code(), Some(1));
+        assert!(String::from_utf8(result.stdout).unwrap().contains(section));
+    }
 }
