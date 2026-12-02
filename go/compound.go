@@ -5,10 +5,8 @@ import "strings"
 // Compound holds a checked name and optional identifiers, all unitless.
 // No formula is evaluated; NewCompound reports invalid input.
 type Compound[T Float] struct {
-	name           string
-	inchikey       string
+	name, inchikey string
 	cid            uint64
-	hasKey, hasCID bool
 }
 
 // IsInchikey checks the unitless syntax: 14 uppercase ASCII letters, '-',
@@ -42,13 +40,13 @@ func NewCompound[T Float](name string, inchikey *string, cid *uint64) (Compound[
 		if !IsInchikey(*inchikey) {
 			return c, &InvalidInputError{Name: "inchikey", Reason: "is not of the form of a standard InChIKey"}
 		}
-		c.inchikey, c.hasKey = *inchikey, true
+		c.inchikey = *inchikey
 	}
 	if cid != nil {
 		if *cid == 0 {
 			return c, &InvalidInputError{Name: "cid", Reason: "must be greater than 0"}
 		}
-		c.cid, c.hasCID = *cid, true
+		c.cid = *cid
 	}
 	return c, nil
 }
@@ -57,7 +55,7 @@ func NewCompound[T Float](name string, inchikey *string, cid *uint64) (Compound[
 func (c Compound[T]) Name() string { return c.name }
 
 // Inchikey returns the unitless checked key and whether it was supplied; no formula or errors apply.
-func (c Compound[T]) Inchikey() (string, bool) { return c.inchikey, c.hasKey }
+func (c Compound[T]) Inchikey() (string, bool) { return c.inchikey, c.inchikey != "" }
 
 // Cid returns the unitless PubChem CID and whether it was supplied; no formula or errors apply.
-func (c Compound[T]) Cid() (uint64, bool) { return c.cid, c.hasCID }
+func (c Compound[T]) Cid() (uint64, bool) { return c.cid, c.cid != 0 }
