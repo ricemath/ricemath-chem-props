@@ -1,0 +1,26 @@
+description = "Rust pure-component chemical property correlations for vapor pressure, heat capacity, enthalpy, entropy, liquid molar volume, viscosity, and thermal conductivity. Antoine, Wagner, DIPPR, NASA, Shomate, Rackett, COSTALD, and group-contribution estimates. Caller-supplied coefficients; f32/f64, no_std, no allocation."
+topics = [
+    "rust", "no-std", "thermodynamics", "chemical-engineering",
+    "vapor-pressure", "heat-capacity", "enthalpy", "entropy", "molar-volume",
+    "viscosity", "thermal-conductivity", "antoine", "wagner", "dippr",
+    "nasa-polynomials", "shomate", "rackett", "costald", "joback", "group-contribution",
+]
+search_phrases = [
+    "Rust chemical property correlations",
+    "Antoine vapor pressure saturation temperature Rust",
+    "Wagner vapor pressure correlation",
+    "Lee Kesler Ambrose Walton acentric factor",
+    "DIPPR equation forms caller coefficients",
+    "NASA 7 term 9 term heat capacity enthalpy entropy",
+    "Shomate heat capacity enthalpy entropy Rust",
+    "Rackett Spencer Danner saturated liquid molar volume",
+    "COSTALD Hankinson Thomson liquid volume",
+    "Letsou Stiel liquid viscosity",
+    "Chapman Enskog Neufeld gas viscosity",
+    "Sato Riedel Eucken thermal conductivity",
+    "Watson Pitzer Riedel Chen enthalpy of vaporization",
+    "Joback Reid group contribution critical properties",
+    "Lydersen Constantinou Gani property estimation",
+    "no_std thermodynamics f32 f64 caller coefficients",
+    "Rust parse evaluate chemical coefficient records",
+]
