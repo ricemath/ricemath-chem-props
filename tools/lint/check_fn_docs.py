@@ -6,8 +6,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PUBLIC_FN = re.compile(r'\bpub\s+(?:(?:const|async|unsafe|extern)\s+)*fn\s+(\w+)')
-LITERAL = re.compile(r'''(?:b?r(\#*)".*?"\1|b?"(?:\\.|[^"\\])*"|b?'(?:\\.|[^'\\\n])')''', re.DOTALL)
+PUBLIC_FN = re.compile(r"\bpub\s+(?:(?:const|async|unsafe|extern)\s+)*fn\s+(\w+)")
+LITERAL = re.compile(r"""(?:b?r(\#*)".*?"\1|b?"(?:\\.|[^"\\])*"|b?'(?:\\.|[^'\\\n])')""", re.DOTALL)
 
 
 def code_only(text: str) -> str:
