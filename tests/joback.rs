@@ -4,8 +4,8 @@ mod common;
 use common::{Case, conv};
 use ricemath_chem_props::groups::group_sum;
 use ricemath_chem_props::joback::{
-    joback_cp, joback_gf, joback_hf, joback_hfus, joback_hvap, joback_pc, joback_tb,
-    joback_tc, joback_tm, joback_vc, joback_viscosity,
+    joback_cp, joback_gf, joback_hf, joback_hfus, joback_hvap, joback_pc, joback_tb, joback_tc,
+    joback_tm, joback_vc, joback_viscosity,
 };
 use ricemath_chem_props::{Error, Float};
 
@@ -42,22 +42,31 @@ fn cp<T: Float>(c: &Case, t: T, _: &[T]) -> Result<Vec<T>, Error> {
 }
 fn viscosity<T: Float>(c: &Case, t: T, _: &[T]) -> Result<Vec<T>, Error> {
     let k = conv::<T>(&c.get("sums"));
-    Ok(vec![joback_viscosity(conv::<T>(&c.get("mw"))[0], &[k[0], k[1]], t)?])
+    Ok(vec![joback_viscosity(
+        conv::<T>(&c.get("mw"))[0],
+        &[k[0], k[1]],
+        t,
+    )?])
 }
 
-#[test]
-fn replay_all_functions_both_types() {
-    macro_rules! replay {
+macro_rules! replay {
         ($key:literal, $f:ident, $rows:literal, $e64:literal, $e32:literal) => {
             assert_eq!(common::replay::<f64, _>($key, $f).counts(), ($rows, $e64));
             assert_eq!(common::replay::<f32, _>($key, $f).counts(), ($rows, $e32));
         };
     }
+
+#[test]
+fn replay_temperatures_pressure_and_volume() {
     replay!("joback_tb", tb, 9, 3, 3);
     replay!("joback_tm", tm, 9, 3, 3);
     replay!("joback_tc", tc, 12, 7, 7);
     replay!("joback_pc", pc, 10, 6, 6);
     replay!("joback_vc", vc, 9, 3, 3);
+}
+
+#[test]
+fn replay_energies_heat_capacity_and_viscosity() {
     replay!("joback_hf", hf, 8, 2, 2);
     replay!("joback_gf", gf, 8, 2, 2);
     replay!("joback_hvap", hvap, 8, 4, 4);
@@ -140,6 +149,9 @@ fn checks_follow_signature_order() {
     assert_eq!(name(joback_pc(0.0_f64, f64::NAN)), "atoms");
     assert_eq!(name(joback_cp(&[f64::NAN; 4], 0.0)), "sums");
     assert_eq!(name(joback_viscosity(0.0_f64, &[f64::NAN; 2], 0.0)), "mw");
-    assert_eq!(name(joback_viscosity(80.0_f64, &[f64::NAN; 2], 0.0)), "sums");
+    assert_eq!(
+        name(joback_viscosity(80.0_f64, &[f64::NAN; 2], 0.0)),
+        "sums"
+    );
     assert_eq!(name(joback_viscosity(80.0_f64, &[0.0; 2], 0.0)), "t");
 }
