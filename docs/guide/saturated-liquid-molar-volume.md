@@ -19,7 +19,10 @@ let v_ref = rackett_volume(tc, pc, zra, t_ref)?; // m^3/mol
 let v = rackett_volume_ref(tc, zra, t_ref, v_ref, t)?;
 let direct = rackett_volume(tc, pc, zra, t)?;
 assert!((v - direct).abs() <= 16.0 * f64::EPSILON * direct.abs());
-writeln!(std::io::stdout(), "saturated liquid molar volume = {v} m^3/mol")?;
+writeln!(
+    std::io::stdout(),
+    "saturated liquid molar volume = {v} m^3/mol"
+)?;
 Ok::<(), Box<dyn core::error::Error>>(())
 ```
 

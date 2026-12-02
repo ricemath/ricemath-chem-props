@@ -14,7 +14,10 @@ let t = 400.0_f64; // K
 let p = antoine_pressure(4.5_f64, 1500.0, -60.0, t)?; // Pa for this fit
 let recovered = antoine_temperature(4.5_f64, 1500.0, -60.0, p)?;
 assert!((recovered - t).abs() < 1e-9);
-writeln!(std::io::stdout(), "pressure = {p} Pa; saturation temperature = {recovered} K")?;
+writeln!(
+    std::io::stdout(),
+    "pressure = {p} Pa; saturation temperature = {recovered} K"
+)?;
 Ok::<(), Box<dyn core::error::Error>>(())
 ```
 
