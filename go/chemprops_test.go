@@ -13,6 +13,7 @@ import (
 	"github.com/ricemath/ricemath-chem-props-rust/go/internal/fixture"
 )
 
+// Given module metadata, when read, then version, module path and dependency rules match.
 func TestVersionAndModule(t *testing.T) {
 	cargo, err := os.ReadFile("../Cargo.toml")
 	if err != nil {
@@ -33,6 +34,7 @@ func TestVersionAndModule(t *testing.T) {
 	}
 }
 
+// Given wrapped typed errors, when inspected, then sentinel identity, fields and Rust text survive.
 func TestErrors(t *testing.T) {
 	invalid := &InvalidInputError{Name: "t", Reason: "must be finite"}
 	missing := &NoValueError{Reason: "overflow"}
@@ -61,6 +63,7 @@ func TestErrors(t *testing.T) {
 	}
 }
 
+// Given shared fixtures, when read, then every row count and header matches.
 func TestFixtureTables(t *testing.T) {
 	for _, tc := range []struct {
 		name, header string
@@ -89,9 +92,10 @@ func TestFixtureTables(t *testing.T) {
 	}
 }
 
+// Given malformed or missing input, when read, then errors are returned; literal fields survive.
 func TestFixtureReadErrors(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "table.tsv")
-	for _, content := range []string{"a\tb\n1\n", "a\tb\n1\t2\t3\n", "# comment\n"} {
+	for _, content := range []string{"", "a\tb\n1\n", "a\tb\n1\t2\t3\n", "# comment\n"} {
 		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 			t.Fatal(err)
 		}
@@ -102,15 +106,16 @@ func TestFixtureReadErrors(t *testing.T) {
 	if _, err := fixture.Read(path + ".missing"); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("missing file: %v", err)
 	}
-	if err := os.WriteFile(path, []byte("# comment\na\tb\n# ignored\n1\t\n"), 0o600); err != nil {
+	if err := os.WriteFile(path, []byte("# comment\na\tb\n# ignored\n\"1\"\t\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	table, err := fixture.Read(path)
-	if err != nil || len(table.Rows) != 1 || table.Rows[0][1] != "" {
+	if err != nil || len(table.Rows) != 1 || table.Rows[0][0] != "\"1\"" || table.Rows[0][1] != "" {
 		t.Fatalf("empty trailing field: %v, %v", table, err)
 	}
 }
 
+// Given numeric fields, when parsed, then absence, special values and invalid lists are handled.
 func TestFixtureNumbers(t *testing.T) {
 	for _, field := range []string{"nan", "inf", "-inf", "1.25", "-"} {
 		value, ok, err := fixture.Float(field)
