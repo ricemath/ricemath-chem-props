@@ -1,7 +1,7 @@
 //! A loader for caller coefficient records: one text line per record, checked, then evaluated.
 //!
-//! Status: planned. Row `USER-COEFFICIENT-LOADER` writes this module and its test file `tests/loader.rs`, and sets
-//! `status: implemented` in `spec/loader.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `USER-COEFFICIENT-LOADER` writes this module and its test file `tests/loader.rs`, and sets
+//! `status: implemented` in `spec/loader.yaml`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the citations and the
 //! routes):
@@ -53,3 +53,193 @@
 //! the fixtures were measured for this order with a float mirror (`tools/oracle/formulas.py`).
 //! Every constant of a method is written exactly as shown (the decimal literal; `2/7` is the `f64`
 //! quotient `2.0 / 7.0`).
+
+use crate::compound::Compound;
+use crate::error::{Error, finite, invalid, positive, value};
+use crate::float::Float;
+use crate::{dippr, nasa, vapor};
+
+/// The caller's correlation, with coefficients and units listed in the module documentation.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum Form {
+    /// Antoine pressure, `10^(a - b/(t + c))`.
+    Antoine,
+    /// Wagner pressure with exponents 1, 1.5, 2.5, 5.
+    Wagner25,
+    /// Wagner pressure with exponents 1, 1.5, 3, 6.
+    Wagner36,
+    /// DIPPR polynomial form 100.
+    Dippr100,
+    /// DIPPR exponential form 101.
+    Dippr101,
+    /// DIPPR rational power form 102.
+    Dippr102,
+    /// DIPPR inverse-power form 104.
+    Dippr104,
+    /// DIPPR density form 105.
+    Dippr105,
+    /// DIPPR reduced-temperature power form 106.
+    Dippr106,
+    /// DIPPR hyperbolic heat-capacity form 107.
+    Dippr107,
+    /// Dimensionless NASA 7 heat capacity, `cp/R`.
+    Nasa7,
+    /// Shomate heat capacity in J/(mol K).
+    Shomate,
+}
+
+/// A borrowed caller record; temperatures are in K and coefficients use the form's units.
+///
+/// [`parse_record`] checks the fields. Evaluation applies the selected form's formula and
+/// input rules; the caller supplies all coefficients, with no embedded property data.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Record<'a> {
+    /// The checked compound key, borrowing the input line.
+    pub compound: Compound<'a>,
+    /// The caller's property description and units, borrowing the input line.
+    pub property: &'a str,
+    /// The correlation to evaluate.
+    pub form: Form,
+    /// The inclusive lower temperature bound in K.
+    pub tmin: f64,
+    /// The inclusive upper temperature bound in K, greater than `tmin`.
+    pub tmax: f64,
+    /// The coefficients in form order, with unused entries zero.
+    pub coefficients: [f64; 8],
+    /// The number of coefficients used by the form.
+    pub count: usize,
+}
+
+/// Parses eight semicolon-separated fields, borrowing text and reading numbers as `f64`.
+///
+/// Blank and comment lines return `None`. Temperatures are in K; coefficients and output
+/// units follow the selected formula in the module documentation. Field whitespace is ignored.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] in order: `fields`, `name`, `inchikey`, `cid`, `form`, `tmin`,
+/// `tmax`, `coefficients`. Bounds must be finite with `0 < tmin < tmax`; coefficients must
+/// be finite and have exactly the form's count. Compound keys follow [`Compound::new`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::loader::{parse_record, record_eval};
+/// // Invented test coefficients, not property data.
+/// let r = parse_record("example;;;cp;dippr100;200;400;2 0.5 0 0 0")
+///     .unwrap().unwrap();
+/// assert!((record_eval(&r, 300.0_f64).unwrap() - 152.0).abs() <= f64::EPSILON * 152.0);
+/// ```
+pub fn parse_record<'a>(line: &'a str) -> Result<Option<Record<'a>>, Error> {
+    let line: &'a str = line.trim();
+    if line.is_empty() || line.starts_with('#') {
+        return Ok(None);
+    }
+    let mut fields = line.split(';').map(str::trim);
+    let first = core::array::from_fn::<_, 8, _>(|_| fields.next());
+    let [
+        Some(name),
+        Some(key),
+        Some(cid),
+        Some(property),
+        Some(form),
+        Some(tmin),
+        Some(tmax),
+        Some(coef),
+    ] = first
+    else {
+        return Err(invalid("fields", "must have exactly eight fields"));
+    };
+    if fields.next().is_some() {
+        return Err(invalid("fields", "must have exactly eight fields"));
+    }
+    let inchikey = (!key.is_empty()).then_some(key);
+    Compound::new(name, inchikey, None)?;
+    let cid = if cid.is_empty() {
+        None
+    } else {
+        Some(
+            cid.parse::<u64>()
+                .map_err(|_| invalid("cid", "must be a positive whole number"))?,
+        )
+    };
+    let compound = Compound::new(name, inchikey, cid)?;
+    let (form, count) = match form {
+        "antoine" => (Form::Antoine, 3),
+        "wagner25" => (Form::Wagner25, 6),
+        "wagner36" => (Form::Wagner36, 6),
+        "dippr100" => (Form::Dippr100, 5),
+        "dippr101" => (Form::Dippr101, 5),
+        "dippr102" => (Form::Dippr102, 4),
+        "dippr104" => (Form::Dippr104, 5),
+        "dippr105" => (Form::Dippr105, 4),
+        "dippr106" => (Form::Dippr106, 6),
+        "dippr107" => (Form::Dippr107, 5),
+        "nasa7" => (Form::Nasa7, 7),
+        "shomate" => (Form::Shomate, 8),
+        _ => return Err(invalid("form", "unknown form")),
+    };
+    let number = |name, text: &str| {
+        text.parse::<f64>()
+            .map_err(|_| invalid(name, "must be a number"))
+    };
+    let tmin = positive("tmin", number("tmin", tmin)?)?;
+    let tmax = finite("tmax", number("tmax", tmax)?)?;
+    if tmax <= tmin {
+        return Err(invalid("tmax", "must be greater than tmin"));
+    }
+    let mut coefficients = [0.0; 8];
+    let mut entries = coef.split_whitespace();
+    for slot in coefficients.iter_mut().take(count) {
+        let text = entries
+            .next()
+            .ok_or_else(|| invalid("coefficients", "too few coefficients"))?;
+        *slot = finite("coefficients", number("coefficients", text)?)?;
+    }
+    if entries.next().is_some() {
+        return Err(invalid("coefficients", "too many coefficients"));
+    }
+    Ok(Some(Record {
+        compound,
+        property,
+        form,
+        tmin,
+        tmax,
+        coefficients,
+        count,
+    }))
+}
+
+/// Evaluates the record's formula in `f64`, then rounds once to `T`.
+///
+/// `t` is finite and positive in K and must be in `[tmin, tmax]`. The selected form's
+/// coefficient rules apply. Results use caller coefficient units, except NASA 7 (`cp/R`)
+/// and Shomate (`cp` in J/(mol K)); see the module documentation for the dispatch.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid or out-of-range `t`, then errors from the form.
+/// [`Error::NoValue`] for a result outside the output type's finite normal range, except zero.
+pub fn record_eval<T: Float>(record: &Record<'_>, t: T) -> Result<T, Error> {
+    let t = positive("t", t)?;
+    if t < record.tmin || t > record.tmax {
+        return Err(invalid("t", "must be in the record temperature range"));
+    }
+    let [a, b, c, d, e, f, g, h] = record.coefficients;
+    let result = match record.form {
+        Form::Antoine => vapor::antoine_pressure(a, b, c, t),
+        Form::Wagner25 => vapor::wagner_pressure(&[a, b, c, d], e, f, t),
+        Form::Wagner36 => vapor::wagner36_pressure(&[a, b, c, d], e, f, t),
+        Form::Dippr100 => dippr::dippr_100(&[a, b, c, d, e], t),
+        Form::Dippr101 => dippr::dippr_101(&[a, b, c, d, e], t),
+        Form::Dippr102 => dippr::dippr_102(&[a, b, c, d], t),
+        Form::Dippr104 => dippr::dippr_104(&[a, b, c, d, e], t),
+        Form::Dippr105 => dippr::dippr_105(&[a, b, c, d], t),
+        Form::Dippr106 => dippr::dippr_106(&[a, b, c, d, e], f, t),
+        Form::Dippr107 => dippr::dippr_107(&[a, b, c, d, e], t),
+        Form::Nasa7 => nasa::nasa7_cp_r(&[a, b, c, d, e, f, g], t),
+        Form::Shomate => nasa::shomate_cp(&[a, b, c, d, e, f, g, h], t),
+    }?;
+    value(result)
+}
