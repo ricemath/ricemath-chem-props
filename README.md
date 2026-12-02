@@ -7,7 +7,7 @@ Compounds use names, InChIKeys, and PubChem CIDs as keys. Correlations allocate 
 
 ## What you can compute
 
-These links reserve the filenames for the upcoming guides; the guide pages are not yet present.
+See the [guide index and “Which function do I need?” map](docs/guide/index.md).
 
 - [Compute vapor pressure and saturation temperature](docs/guide/vapor-pressure-and-saturation-temperature.md): Antoine, Wagner, Lee-Kesler, Ambrose-Walton, and acentric factors.
 - [Evaluate DIPPR equation forms](docs/guide/dippr-equation-forms.md): caller coefficients for forms 100, 101, 102, 104, 105, 106, and 107.
