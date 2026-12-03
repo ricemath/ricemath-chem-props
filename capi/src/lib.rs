@@ -429,7 +429,11 @@ mod tests {
         where
             T::Err: core::fmt::Debug,
         {
-            self.field(name).split(',').map(|v| v.parse().unwrap()).collect()
+            self.field(name)
+                .split(',')
+                .filter(|v| !v.is_empty() && *v != "-")
+                .map(|v| v.parse().unwrap())
+                .collect()
         }
         fn array<T: core::str::FromStr, const N: usize>(&self) -> [T; N]
         where
@@ -479,7 +483,7 @@ mod tests {
             let code = unsafe { $ffi(ptr::null(), $($p,)* ptr::null_mut(), ptr::null_mut()) };
             assert_eq!(code, 259);
         }};
-        ($ffi:ident, $ty:ty, ($($p:ident: real),*)) => {};
+        ($ffi:ident, $ty:ty, ($($rest:tt)*)) => {};
     }
     macro_rules! fixture_values {
         (f64) => {
@@ -590,9 +594,14 @@ mod tests {
                 let (mut successes, mut errors) = (0, 0);
                 for line in fixture_values!($ty).lines() {
                     let mut columns = line.split('\t');
-                    if columns.next() != Some("group_sum") { continue; }
-                    let f = Fixture { case: columns.next().unwrap(),
-                        t: columns.next().unwrap(), x: columns.next().unwrap() };
+                    if columns.next() != Some("group_sum") {
+                        continue;
+                    }
+                    let f = Fixture {
+                        case: columns.next().unwrap(),
+                        t: columns.next().unwrap(),
+                        x: columns.next().unwrap(),
+                    };
                     let counts: Vec<$ty> = f.list("counts");
                     let values: Vec<$ty> = f.list("values");
                     let (c, v) = (counts.as_ptr(), values.as_ptr());
@@ -611,14 +620,17 @@ mod tests {
                         Err(Error::InvalidInput { name, reason }) => {
                             errors += 1;
                             let position = ["counts", "counts_len", "values", "values_len"]
-                                .iter().position(|&p| p == name).unwrap();
+                                .iter()
+                                .position(|&p| p == name)
+                                .unwrap();
                             let expected = 256 * (i32::try_from(position).unwrap() + 1) + 1;
                             assert_eq!(code, expected);
                             assert_eq!(out.to_bits(), sentinel.to_bits());
                             assert_eq!(text(&detail.field), name);
                             assert_eq!(text(&detail.reason), reason);
                             // SAFETY: inputs are readable; null detail is permitted.
-                            let no_detail = unsafe { $ffi(c, cn, v, vn, &raw mut out, ptr::null_mut()) };
+                            let no_detail =
+                                unsafe { $ffi(c, cn, v, vn, &raw mut out, ptr::null_mut()) };
                             assert_eq!(no_detail, code);
                         }
                         Err(Error::NoValue { .. }) => {
@@ -636,11 +648,13 @@ mod tests {
                     let code = unsafe { $ffi(c, cn, v, vn, ptr::null_mut(), ptr::null_mut()) };
                     assert_eq!(code, 1283);
                     // SAFETY: null counts is rejected before access.
-                    let code = unsafe { $ffi(ptr::null(), 0, v, vn, &raw mut out, &raw mut detail) };
+                    let code =
+                        unsafe { $ffi(ptr::null(), 0, v, vn, &raw mut out, &raw mut detail) };
                     assert_eq!(code, 259);
                     assert_eq!(text(&detail.field), "counts");
                     // SAFETY: null values is rejected before access.
-                    let code = unsafe { $ffi(c, cn, ptr::null(), 0, &raw mut out, &raw mut detail) };
+                    let code =
+                        unsafe { $ffi(c, cn, ptr::null(), 0, &raw mut out, &raw mut detail) };
                     assert_eq!(code, 771);
                     assert_eq!(text(&detail.field), "values");
                 }
