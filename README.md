@@ -193,6 +193,12 @@ The unpublished `wasm/` crate builds a WebAssembly module with the same 60 funct
 `wasm/js/` holds a JavaScript wrapper with types. Nothing is published to npm or crates.io.
 See [docs/wasm.md](docs/wasm.md) for the build, use from Node, and a checked example.
 
+## Python
+
+The unpublished `ricemath_chem_props` package in `python/` uses standard-library ctypes
+with the C library; no wheel is published. See [docs/python.md](docs/python.md) for setup,
+errors, threads, equal-bit checks, and a checked example.
+
 ## Citations and licence
 
 The specs record every citation below as `read: none`, `locator: missing`. Equations and constants

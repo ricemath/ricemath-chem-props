@@ -3,8 +3,8 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -36,23 +36,37 @@ def test_example_output() -> None:
         "capi/examples/example.c",
     )
     _require(expected == c_expected)
-    result = subprocess.run(
-        args=[sys.executable, str(ROOT / "python/examples/example.py")],
+    stdout, stderr = asyncio.run(_run_example())
+    _require(stdout.decode() == expected)
+    _require(stderr == b"")
+
+
+async def _run_example() -> tuple[bytes, bytes]:
+    """Run only the checked-in example with this interpreter; bound its runtime."""
+    process = await asyncio.create_subprocess_exec(
+        sys.executable,
+        str(ROOT / "python/examples/example.py"),
         cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=10,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
     )
-    _require(result.stdout == expected)
-    _require(result.stderr == "")
+    try:
+        output = await asyncio.wait_for(process.communicate(), timeout=10)
+    finally:
+        if process.returncode is None:
+            process.kill()
+            await process.wait()
+    _require(process.returncode == 0, repr(output))
+    return output
 
 
 def test_document_sections_and_api() -> None:
     """Given the guide, when checked, then required sections and every export are present."""
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     sections = re.findall(r"^## (.+)$", document, re.MULTILINE)
-    _require(sections == ["Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"])
+    _require(
+        sections == ["Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"]
+    )
     api = document.split("## API\n", 1)[1].split("\n## Threads", 1)[0]
     names = set()
     for line in api.splitlines():
