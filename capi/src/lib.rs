@@ -606,6 +606,7 @@ mod tests {
                     let values: Vec<$ty> = f.list("values");
                     let (c, v) = (counts.as_ptr(), values.as_ptr());
                     let (cn, vn) = (counts.len(), values.len());
+                    let nul: *const $ty = ptr::null();
                     let mut out = sentinel;
                     let mut detail = RmChempropsErrorDetail::default();
                     // SAFETY: the vectors are readable for their lengths; outputs are writable.
@@ -629,8 +630,9 @@ mod tests {
                             assert_eq!(text(&detail.field), name);
                             assert_eq!(text(&detail.reason), reason);
                             // SAFETY: inputs are readable; null detail is permitted.
-                            let no_detail =
-                                unsafe { $ffi(c, cn, v, vn, &raw mut out, ptr::null_mut()) };
+                            let nd = ptr::null_mut();
+                            // SAFETY: inputs are readable; null detail is permitted.
+                            let no_detail = unsafe { $ffi(c, cn, v, vn, &raw mut out, nd) };
                             assert_eq!(no_detail, code);
                         }
                         Err(Error::NoValue { .. }) => {
@@ -648,13 +650,11 @@ mod tests {
                     let code = unsafe { $ffi(c, cn, v, vn, ptr::null_mut(), ptr::null_mut()) };
                     assert_eq!(code, 1283);
                     // SAFETY: null counts is rejected before access.
-                    let code =
-                        unsafe { $ffi(ptr::null(), 0, v, vn, &raw mut out, &raw mut detail) };
+                    let code = unsafe { $ffi(nul, 0, v, vn, &raw mut out, &raw mut detail) };
                     assert_eq!(code, 259);
                     assert_eq!(text(&detail.field), "counts");
                     // SAFETY: null values is rejected before access.
-                    let code =
-                        unsafe { $ffi(c, cn, ptr::null(), 0, &raw mut out, &raw mut detail) };
+                    let code = unsafe { $ffi(c, cn, nul, 0, &raw mut out, &raw mut detail) };
                     assert_eq!(code, 771);
                     assert_eq!(text(&detail.field), "values");
                 }
