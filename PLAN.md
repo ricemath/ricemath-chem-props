@@ -229,6 +229,7 @@ Key prefix `CHEMPROPS-`.
 | USER-COEFFICIENT-LOADER | `loader` | DIPPR-EQUATION-FORMS, NASA-AND-SHOMATE-POLYNOMIALS |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -9 | Unpublished C library (`capi/`), 123 functions, header, replay and thread tests, `docs/c-api.md` and checked C99 example | release rows above |
 
 The eight rows without a dependency edit disjoint files (their own module, test and spec files) and
 run in parallel. Only the seed and the report row edit `src/lib.rs` and `tools/gate.sh`; only the seed
