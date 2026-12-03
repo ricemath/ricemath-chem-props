@@ -7,9 +7,13 @@ import os
 import struct
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 from unittest.mock import patch
 
 import ricemath_chem_props as pkg
+
+if TYPE_CHECKING:
+    from ctypes import Array, c_double
 
 # In wasm/src/lib.rs function-number order. Each entry names the public package
 # function, its flat argument layout, and the integer positions in that layout.
@@ -137,7 +141,9 @@ def decode_line(line: str) -> ReplayRow:
 def read_rows() -> tuple[list[ReplayRow], int]:
     """Read the required native results and their END count; never skip absent input."""
     path = os.environ.get("RICEMATH_CHEM_PROPS_RESULTS")
-    _require(path, "RICEMATH_CHEM_PROPS_RESULTS must name the native fixture results")
+    if not path:
+        msg = "RICEMATH_CHEM_PROPS_RESULTS must name the native fixture results"
+        raise AssertionError(msg)
     lines = Path(path).read_text(encoding="utf-8").splitlines()
     _require(lines and lines[-1].startswith("END "), "Missing END count")
     tag, count = lines[-1].split()
@@ -161,9 +167,11 @@ def _call_arguments(row: ReplayRow) -> tuple[object, ...]:
         record = pkg.Record()
         record.present, record.form, record.count = (int(value) for value in args[:3])
         record.tmin, record.tmax = args[3:5]
-        record.coefficients[:] = args[5:13]
+        cast("Array[c_double]", record.coefficients)[:] = args[5:13]
         return (record, args[13])
-    _require(isinstance(layout, tuple))
+    if not isinstance(layout, tuple):
+        msg = f"Unknown argument layout for {row.name}: {layout}"
+        raise TypeError(msg)
     grouped: list[object] = []
     offset = 0
     for size in layout:
