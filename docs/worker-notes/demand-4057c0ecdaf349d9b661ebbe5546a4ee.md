@@ -5,3 +5,4 @@ Removed the annotation-only ctypes imports and redundant cast; the record coeffi
 Ruff check and formatting passed; all 95 Python tests passed in 0.44 seconds. Next: run the project gate.
 Vulture at 90 percent confidence passed with no findings; the replay stream contains 2,228 rows. The full gate is still running.
 The gate stopped because Staticcheck could not write its default cache outside the checkout. I will rerun with XDG_CACHE_HOME set to target/cache; no source change is needed.
+The gate rerun has passed Rust checks and is continuing with the remaining language checks using the writable cache.
