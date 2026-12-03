@@ -8,3 +8,4 @@ Implemented replay helpers and full dispatch table; initial missing-variable tes
 First suite run caught a missing scalar in the Sato-Riedel table entry; corrected layout to match Rust dispatch. Native END count is 2228.
 Full Python suite passed: 95 tests in 0.79 s, including exact replay of all 2228 native rows. Package-wide ruff check and format check passed; full gate is running.
 Scope check against supplied dependency head: only the 247-line replay test and required worker notes differ; whitespace check passed. Waiting for full gate compilation.
+Gate passed workspace Rust tests and validation-report comparison; now compiling no_std tests. No further source changes needed.
