@@ -4,6 +4,8 @@ Compute pure-component vapor pressure (Pa), heat capacity (J/(mol K)), liquid mo
 
 A pure Go port of every function is in `go/` (package `chemprops`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+A Perl binding through FFI::Platypus and the C library is in `perl/`; see [docs/perl.md](docs/perl.md).
+
 All coefficients and group contributions are caller inputs. The crate embeds no property data.
 Compounds use names, InChIKeys, and PubChem CIDs as keys. Correlations allocate nothing.
 

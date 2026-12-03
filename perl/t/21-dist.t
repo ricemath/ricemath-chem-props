@@ -3,17 +3,18 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp             qw(croak);
-use Config           ();
-use File::Copy       qw(copy);
-use File::Find       ();
-use File::Path       qw(make_path);
-use File::Spec       ();
-use File::Temp       qw(tempdir);
-use FindBin          ();
-use Text::ParseWords qw(shellwords);
+use Carp               qw(croak);
+use Config             ();
+use ExtUtils::Manifest ();
+use File::Copy         qw(copy);
+use File::Find         ();
+use File::Path         qw(make_path);
+use File::Spec         ();
+use File::Temp         qw(tempdir);
+use FindBin            ();
+use Text::ParseWords   qw(shellwords);
 
-my @make = shellwords( $Config::Config{make} || 'make' );
+my @make = shellwords( $Config{make} || 'make' );
 my $make_path;
 for my $dir ( File::Spec->path ) {
     my $candidate = File::Spec->catfile( $dir, $make[0] );
@@ -23,7 +24,7 @@ skip_all('make is not available; distribution commands need make') if !$make_pat
 $make[0] = $make_path;
 
 my $source = File::Spec->rel2abs( File::Spec->catdir( $FindBin::Bin, File::Spec->updir ) );
-my $tmp = tempdir( 'chemprops-dist-XXXXXX', DIR => File::Spec->tmpdir, CLEANUP => 1 );
+my $tmp    = tempdir( 'chemprops-dist-XXXXXX', DIR => File::Spec->tmpdir, CLEANUP => 1 );
 
 # Given the source dist, when packaging, then all writes stay in an external temporary copy.
 File::Find::find(
@@ -54,9 +55,11 @@ sub run_command {
 
 chdir $tmp or croak "chdir temporary copy: $!";
 run_command( $^X, 'Makefile.PL' );
-my $check = run_command( @make, 'distcheck' );
-is( $check, q{}, 'distcheck reports no missing or unlisted files' );
-run_command( @make, 'dist' );
+run_command( @make, '-j', '2', 'distcheck' );
+my ( $missing, $extra ) = ExtUtils::Manifest::fullcheck();
+is( $missing, [], 'distcheck has no missing files' );
+is( $extra,   [], 'distcheck has no unlisted files' );
+run_command( @make, '-j', '2', 'dist' );
 my @archives = glob 'Math-RiceMath-ChemProps-*.tar.gz';
 is( scalar @archives, 1, 'make dist produced one tarball' );
 ok( -s $archives[0], 'distribution tarball is nonempty' ) if @archives;
