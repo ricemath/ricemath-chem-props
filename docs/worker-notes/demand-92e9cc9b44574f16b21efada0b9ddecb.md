@@ -3,3 +3,4 @@ Read the repository plan, provenance, ABI, and function signatures before editin
 Write native tests first, preserve the numbered function order, and document the ABI.
 Build the wasm target, inspect imports and size, then run the project gate.
 Confirmed all 60 C exports already exist, with this row occupying numbers 0–28. Added the first native test; the focused command fails because the wasm package is absent, as expected.
+Added the workspace member, lockfile entry, generic core dispatcher, thread-local buffers, and ABI exports. The first focused build is running; next add all direct-core bit comparisons and ABI documentation.
