@@ -109,3 +109,21 @@ sub replay_row {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Replay - native fixture replay helpers for the Perl binding tests
+
+=head1 DESCRIPTION
+
+Reads the results file named by C<RICEMATH_CHEM_PROPS_RESULTS>, including its
+final C<END> count. Decodes hexadecimal argument bits and replays each row
+through the public Perl functions, returning status, result bits and detail
+field for comparison with the Rust core.
+
+C<FUNCTION_NAMES> lists functions in native number order. Function zero,
+C<is_inchikey>, has no fixture row.
+
+=cut
