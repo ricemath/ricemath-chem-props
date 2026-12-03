@@ -208,8 +208,9 @@ macro_rules! export {
         /// Same pointer and buffer requirements as the double-precision entry point.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f32($($p: abi!($kind),)* detail: *mut RmChempropsErrorDetail) -> i32 {
-            // SAFETY: both entry points have identical pointer contracts and types.
-            unsafe { $name($($p,)* detail) }
+            let result = run(&[$((null!($p, $kind), stringify!($p))),*], || $body);
+            // SAFETY: detail obeys this function's caller contract.
+            unsafe { finish(result, detail) }
         }
     };
 }
