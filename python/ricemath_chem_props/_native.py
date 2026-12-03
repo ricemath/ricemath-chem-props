@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Locate and load the C library; ctypes mirrors of its structs; table of its prototypes."""
 
 from __future__ import annotations

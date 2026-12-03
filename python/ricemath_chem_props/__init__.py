@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """ctypes bindings over the ricemath-chem-props C library."""
 
 from __future__ import annotations
@@ -26,5 +27,5 @@ __all__ = [
     "PanicError",
     "UnknownError",
     "__version__",
-    *_functions.FUNCTIONS,
 ]
+__all__ += list(_functions.FUNCTIONS)

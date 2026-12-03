@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Exceptions that carry the status code and the detail of a failed C call."""
 
 from __future__ import annotations
@@ -6,6 +7,7 @@ import enum
 
 from ._native import LIB, Detail
 
+_POSITION_MIN = 256
 _SET_FIELDS = (
     (1, "expected"),
     (2, "found"),
@@ -36,7 +38,7 @@ class ChemPropsError(Exception):
         self.kind_name = LIB.rm_chemprops_error_kind_name(status).decode()
         self.name = detail.field.decode("utf-8", "replace")
         self.reason = detail.reason.decode("utf-8", "replace")
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        self.position = (status >> 8) - 1 if status >= _POSITION_MIN else None
         for bit, attr in _SET_FIELDS:
             setattr(self, attr, getattr(detail, attr) if detail.set & bit else None)
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
