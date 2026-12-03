@@ -1,2 +1,3 @@
 Plan: add perl/t/lib/Replay.pm and perl/t/10-replay.t replaying R lines (modelled on python/tests/test_replay.py); MANIFEST edit.
 Wrote files, replay passes; running gate
+- 2026-12-03T18:38:44Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-b1831973aa9e469ebcd44f9e0802afef.md, perl/MANIFEST, perl/t/10-replay.t, perl/t/lib/Replay.pm.
