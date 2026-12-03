@@ -16,8 +16,163 @@ COEF = [-7.0, 1.5, -2.0, -3.0]
 LINE = "invented;;;pressure;antoine;200;600;8 1500 -20"
 
 
-@pytest.mark.parametrize("suffix", ["", "_f32"])
-def test_part2_exports(suffix: str) -> None:
-    """Given part 2, when imported, then each new entry is public and callable."""
-    assert callable(getattr(pkg, "lydersen_tc" + suffix))
-    assert callable(getattr(pkg, "parse_record" + suffix))
+# Hex bytes recorded in one direct C-library run of the Rust core, independently of
+# the Python factory. Each pair is f64:f32; f32 uses struct.pack("<f", value).
+BITS = [
+    (
+        "lydersen_tc",
+        [(300.0, 0.25), (400.0, 0.5)],
+        "84ab093bd4d97840:a2cec643 6404928e89997e40:4cccf443",
+    ),
+    (
+        "lydersen_pc",
+        [(44.0, 1.0), (60.0, 2.0)],
+        "507e51536bf14241:5b8b174a 0eb08a4811f13041:8a888749",
+    ),
+    ("lydersen_vc", [(20.0,), (100.0,)], "681d554d10750f3f:82a87b38 d2fbc6d79e59223f:f7cc1239"),
+    (
+        "nasa7_cp_r",
+        [(A7, 300.0), (A7, 700.0)],
+        "ec2fbb270f8b0940:79584c40 a779c7293a120c40:d1916040",
+    ),
+    (
+        "nasa7_h_rt",
+        [(A7, 300.0), (A7, 700.0)],
+        "1f95751224890b40:21495c40 0de55b73dc000b40:e4065840",
+    ),
+    (
+        "nasa7_s_r",
+        [(A7, 300.0), (A7, 700.0)],
+        "0cd11c96a8583340:45c59a41 a02f80696e253640:732bb141",
+    ),
+    (
+        "nasa9_cp_r",
+        [(A9, 300.0), (A9, 700.0)],
+        "36cfaf71ae7f0940:74fd4b40 6deded31cb0c0c40:5a666040",
+    ),
+    (
+        "nasa9_h_rt",
+        [(A9, 300.0), (A9, 700.0)],
+        "35205a3bdb160940:dab64840 5738e0870df00940:6c804f40",
+    ),
+    (
+        "nasa9_s_r",
+        [(A9, 300.0), (A9, 700.0)],
+        "582e8b15395a3240:c9d19241 365971f822263540:1831a941",
+    ),
+    (
+        "shomate_cp",
+        [(C8, 300.0), (C8, 700.0)],
+        "83e6afdf75a23440:af13a541 7f6b44a7161a3540:b5d0a841",
+    ),
+    (
+        "shomate_enthalpy",
+        [(C8, 300.0), (C8, 700.0)],
+        "dcb8b2319c38ffbf:e2c4f9bf fe60f771c9901940:4c86cc40",
+    ),
+    (
+        "shomate_entropy",
+        [(C8, 300.0), (C8, 700.0)],
+        "212d21bb549333c0:a69a9cc1 0473ca9992e7febf:953cf7bf",
+    ),
+    (
+        "letsou_stiel_viscosity",
+        [(640.0, 3200000.0, 0.2, 44.0, 400.0), (700.0, 4000000.0, 0.3, 60.0, 450.0)],
+        "a5d7675648be223f:43f21539 f72a368672952a3f:94ab5439",
+    ),
+    (
+        "chapman_enskog_viscosity",
+        [(44.0, 3.5, 200.0, 300.0), (60.0, 4.0, 250.0, 500.0)],
+        "4a9166e35ffaf33e:ffd29f37 d1017fe746c3f93e:371ace37",
+    ),
+    (
+        "sato_riedel_conductivity",
+        [(640.0, 350.0, 44.0, 400.0), (700.0, 400.0, 60.0, 700.0)],
+        "a9d7d5772e65c33f:74291b3e 1b1f3dfc23a39e3f:2019f53c",
+    ),
+    (
+        "eucken_conductivity",
+        [(44.0, 20.0, 1e-05), (60.0, 30.0, 2e-05)],
+        "012e10f43f04823f:ff21103c 2725ed3e21a0903f:0a01853c",
+    ),
+    (
+        "eucken_modified_conductivity",
+        [(44.0, 20.0, 1e-05), (60.0, 30.0, 2e-05)],
+        "f5f54ced4d23833f:6f1a193c 84297fbf418a923f:0e52943c",
+    ),
+    (
+        "antoine_pressure",
+        [(8.0, 1500.0, -20.0, 300.0), (8.0, 1500.0, -20.0, 400.0)],
+        "08d778575a767b40:d3b2db43 a3e45880300cc640:84613046",
+    ),
+    (
+        "antoine_temperature",
+        [(8.0, 1500.0, -20.0, 1000.0), (8.0, 1500.0, -20.0, 10000.0)],
+        "0000000000007440:0000a043 0000000000b07840:0080c543",
+    ),
+    (
+        "wagner_pressure",
+        [(COEF, 640.0, 3200000.0, 400.0), (COEF, 640.0, 3200000.0, 640.0)],
+        "763d980908c9ed40:40486e47 00000000006a4841:0050434a",
+    ),
+    (
+        "wagner36_pressure",
+        [(COEF, 640.0, 3200000.0, 400.0), (COEF, 640.0, 3200000.0, 640.0)],
+        "da8f2b36bef1f040:f28d8747 00000000006a4841:0050434a",
+    ),
+    (
+        "lee_kesler_pressure",
+        [(640.0, 3200000.0, 0.2, 400.0), (640.0, 3200000.0, 0.2, 640.0)],
+        "9793ac88eb53ef40:5c9f7a47 a4b8b099216a4841:0d51434a",
+    ),
+    (
+        "ambrose_walton_pressure",
+        [(640.0, 3200000.0, 0.2, 400.0), (640.0, 3200000.0, 0.2, 640.0)],
+        "a119383c29c6ef40:4a317e47 00000000006a4841:0050434a",
+    ),
+    (
+        "acentric_factor",
+        [(3200000.0, 100000.0), (4000000.0, 200000.0)],
+        "feb08e49302ae03f:8251013f 007a9f501344d33f:9b209a3e",
+    ),
+    (
+        "lee_kesler_acentric",
+        [(640.0, 3200000.0, 350.0), (700.0, 4000000.0, 400.0)],
+        "a8cda6e845d9c7bf:2fca3ebe 0d2db6814aacb2bf:546295bd",
+    ),
+    (
+        "watson_enthalpy",
+        [(640.0, 350.0, 30000.0, 0.38, 400.0), (640.0, 350.0, 30000.0, 0.38, 640.0)],
+        "4ae5ff9e9843db40:c51cda46 0000000000000000:00000000",
+    ),
+    (
+        "pitzer_enthalpy",
+        [(640.0, 0.2, 400.0), (640.0, 0.2, 640.0)],
+        "b6d1e1293ca3e040:e1190547 0000000000000000:00000000",
+    ),
+    (
+        "riedel_enthalpy",
+        [(640.0, 3200000.0, 350.0), (700.0, 4000000.0, 400.0)],
+        "72fac3c5a4e2d340:26159f46 e809c6bacd7dda40:6eeed346",
+    ),
+    (
+        "chen_enthalpy",
+        [(640.0, 3200000.0, 350.0), (700.0, 4000000.0, 400.0)],
+        "b2e03ffcdb97d340:e0be9c46 bf65fb8f4364da40:1c22d346",
+    ),
+]
+
+
+def _ok(condition: object) -> None:
+    if not condition:
+        raise AssertionError
+
+
+@pytest.mark.parametrize(("name", "inputs", "bits"), BITS)
+def test_core_bits(name: str, inputs: list, bits: str) -> None:
+    """Given two valid inputs, when either precision runs, then Rust bits match."""
+    for args, expected in zip(inputs, bits.split(), strict=True):
+        for suffix, fmt, want in zip(("", "_f32"), ("<d", "<f"), expected.split(":"), strict=True):
+            fn = getattr(pkg, name + suffix)
+            _ok(name + suffix in pkg.__all__)
+            _ok(struct.pack(fmt, fn(*args)).hex() == want)
