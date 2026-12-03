@@ -64,12 +64,14 @@ def test_document_sections_and_api() -> None:
     """Given the guide, when checked, then required sections and every export are present."""
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     sections = re.findall(r"^## (.+)$", document, re.MULTILINE)
-    _require(
-        sections == ["Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"]
-    )
+    expected_sections = ["Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"]
+    _require(sections == expected_sections)
     api = document.split("## API\n", 1)[1].split("\n## Threads", 1)[0]
+    api = api.split("
+Every `ChemPropsError`", 1)[0]
     names = set()
     for line in api.splitlines():
         if line.startswith("| `"):
             names.update(re.findall(r"`([^`]+)`", line.split("|", 2)[1]))
-    _require(names == set(pkg.__all__))
+    expected = set(pkg.__all__)
+    _require(names == expected, f"API names: missing={expected - names}, extra={names - expected}")
