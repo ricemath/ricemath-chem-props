@@ -6,3 +6,4 @@ Read the exported interface, layout assertions, gate, and fixture rules; proceed
 Created the smoke source with all exports exercised through null-output checks and exact integer/zero results extracted from generated fixture rows; adding module failures and loader round trips next.
 Completed smoke checks and added the cc-conditional gate step; the first focused release build and smoke run are in progress.
 Focused smoke run passed 2233 checks. Strict GCC flagged double promotion in VALUE comparisons; changed the helper to explicit double comparisons and started the full gate.
+The gate passed fixture integrity, specs, Rust formatting, Clippy, and lint-standard checks; C analysis and optional C linters are now running.
