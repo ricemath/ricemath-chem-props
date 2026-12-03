@@ -851,122 +851,144 @@ mod tests {
     both!(chen_f64, chen_f32, vaporization, chen_enthalpy, rm_chemprops_chen_enthalpy, rm_chemprops_chen_enthalpy_f32, (tc: real = scalar(>("tc")), pc: real = scalar(>("pc")), tb: real = scalar(>("sum"))));
     macro_rules! loader_test {
         ($test:ident, $ty:ident, $parse:ident, $eval:ident) => {
-            #[test]
-            fn $test() {
-                let line = include_str!("../../tests/fixtures/records.tsv")
-                    .lines()
-                    .find(|l| l.starts_with("615\t"))
-                    .unwrap()
-                    .split_once('\t')
-                    .unwrap()
-                    .1;
-                let expected = ricemath_chem_props::loader::parse_record(line)
-                    .unwrap()
-                    .unwrap();
-                let mut rec = RmChempropsRecord {
-                    present: -1,
-                    ..RmChempropsRecord::default()
-                };
-                let mut detail = RmChempropsErrorDetail::default();
-                // SAFETY: the line is readable; outputs are writable.
-                let code = unsafe {
-                    $parse(
-                        line.as_ptr().cast(),
-                        line.len(),
-                        &raw mut rec,
-                        &raw mut detail,
-                    )
-                };
-                assert_eq!(code, 0);
-                assert_eq!(detail, RmChempropsErrorDetail::default());
-                assert_eq!(
-                    (rec.present, rec.form, rec.count),
-                    (1, 0, u64::try_from(expected.count).unwrap())
-                );
-                assert_eq!(rec.tmin.to_bits(), expected.tmin.to_bits());
-                assert_eq!(rec.tmax.to_bits(), expected.tmax.to_bits());
-                for (a, b) in rec.coefficients.iter().zip(expected.coefficients.iter()) {
-                    assert_eq!(a.to_bits(), b.to_bits());
+            mod $test {
+                use super::*;
+
+                #[test]
+                fn round_trip_and_eval_errors() {
+                    let line = include_str!("../../tests/fixtures/records.tsv")
+                        .lines()
+                        .find(|l| l.starts_with("615\t"))
+                        .unwrap()
+                        .split_once('\t')
+                        .unwrap()
+                        .1;
+                    let expected = ricemath_chem_props::loader::parse_record(line)
+                        .unwrap()
+                        .unwrap();
+                    let mut rec = RmChempropsRecord {
+                        present: -1,
+                        ..RmChempropsRecord::default()
+                    };
+                    let mut detail = RmChempropsErrorDetail::default();
+                    // SAFETY: the line is readable; outputs are writable.
+                    let code = unsafe {
+                        $parse(
+                            line.as_ptr().cast(),
+                            line.len(),
+                            &raw mut rec,
+                            &raw mut detail,
+                        )
+                    };
+                    assert_eq!(code, 0);
+                    assert_eq!(detail, RmChempropsErrorDetail::default());
+                    assert_eq!(
+                        (rec.present, rec.form, rec.count),
+                        (1, 0, u64::try_from(expected.count).unwrap())
+                    );
+                    assert_eq!(rec.tmin.to_bits(), expected.tmin.to_bits());
+                    assert_eq!(rec.tmax.to_bits(), expected.tmax.to_bits());
+                    for (a, b) in rec.coefficients.iter().zip(expected.coefficients.iter()) {
+                        assert_eq!(a.to_bits(), b.to_bits());
+                    }
+                    let t: $ty = 300.0;
+                    let core_value =
+                        ricemath_chem_props::loader::record_eval(&expected, t).unwrap();
+                    let mut out: $ty = -123.0;
+                    // SAFETY: the record and outputs are valid.
+                    let code = unsafe { $eval(&raw const rec, t, &raw mut out, &raw mut detail) };
+                    assert_eq!(code, 0);
+                    assert_eq!(out.to_bits(), core_value.to_bits());
+                    out = -123.0;
+                    // SAFETY: out of range t gives a core error; outputs are valid.
+                    let code = unsafe { $eval(&raw const rec, 1.0, &raw mut out, &raw mut detail) };
+                    assert_eq!(code, 513);
+                    let sentinel: $ty = -123.0;
+                    assert_eq!(out.to_bits(), sentinel.to_bits());
+                    assert_eq!(text(&detail.field), "t");
+                    assert_eq!(
+                        text(&detail.reason),
+                        "must be in the record temperature range"
+                    );
+                    // SAFETY: valid pointers; null detail is permitted.
+                    let code = unsafe { $eval(&raw const rec, 1.0, &raw mut out, ptr::null_mut()) };
+                    assert_eq!(code, 513);
+                    // SAFETY: null output is rejected before access.
+                    let code =
+                        unsafe { $eval(&raw const rec, t, ptr::null_mut(), &raw mut detail) };
+                    assert_eq!(code, 771);
+                    assert_eq!(text(&detail.field), "out");
+                    // SAFETY: null record is rejected before access.
+                    let code = unsafe { $eval(ptr::null(), t, &raw mut out, &raw mut detail) };
+                    assert_eq!(code, 259);
+                    assert_eq!(text(&detail.field), "record");
+                    // SAFETY: null output and null detail are both handled.
+                    let code =
+                        unsafe { $eval(&raw const rec, t, ptr::null_mut(), ptr::null_mut()) };
+                    assert_eq!(code, 771);
                 }
-                let t: $ty = 300.0;
-                let core_value = ricemath_chem_props::loader::record_eval(&expected, t).unwrap();
-                let mut out: $ty = -123.0;
-                // SAFETY: the record and outputs are valid.
-                let code = unsafe { $eval(&raw const rec, t, &raw mut out, &raw mut detail) };
-                assert_eq!(code, 0);
-                assert_eq!(out.to_bits(), core_value.to_bits());
-                out = -123.0;
-                // SAFETY: out of range t gives a core error; outputs are valid.
-                let code = unsafe { $eval(&raw const rec, 1.0, &raw mut out, &raw mut detail) };
-                assert_eq!(code, 513);
-                let sentinel: $ty = -123.0;
-                assert_eq!(out.to_bits(), sentinel.to_bits());
-                assert_eq!(text(&detail.field), "t");
-                assert_eq!(
-                    text(&detail.reason),
-                    "must be in the record temperature range"
-                );
-                // SAFETY: valid pointers; null detail is permitted.
-                let code = unsafe { $eval(&raw const rec, 1.0, &raw mut out, ptr::null_mut()) };
-                assert_eq!(code, 513);
-                // SAFETY: null output is rejected before access.
-                let code = unsafe { $eval(&raw const rec, t, ptr::null_mut(), &raw mut detail) };
-                assert_eq!(code, 771);
-                assert_eq!(text(&detail.field), "out");
-                // SAFETY: null record is rejected before access.
-                let code = unsafe { $eval(ptr::null(), t, &raw mut out, &raw mut detail) };
-                assert_eq!(code, 259);
-                assert_eq!(text(&detail.field), "record");
-                // SAFETY: null output and null detail are both handled.
-                let code = unsafe { $eval(&raw const rec, t, ptr::null_mut(), ptr::null_mut()) };
-                assert_eq!(code, 771);
-                let bad = "a;b";
-                let before = rec;
-                // SAFETY: the line is readable; outputs are writable.
-                let code = unsafe {
-                    $parse(
-                        bad.as_ptr().cast(),
-                        bad.len(),
-                        &raw mut rec,
-                        &raw mut detail,
-                    )
-                };
-                assert_eq!(code, 1);
-                assert_eq!(text(&detail.field), "fields");
-                assert!(!text(&detail.reason).is_empty());
-                assert_eq!(rec, before);
-                // SAFETY: valid line and output; null detail is permitted.
-                let code = unsafe {
-                    $parse(
-                        bad.as_ptr().cast(),
-                        bad.len(),
-                        &raw mut rec,
-                        ptr::null_mut(),
-                    )
-                };
-                assert_eq!(code, 1);
-                // SAFETY: null output is rejected before access.
-                let code = unsafe {
-                    $parse(
-                        bad.as_ptr().cast(),
-                        bad.len(),
-                        ptr::null_mut(),
-                        &raw mut detail,
-                    )
-                };
-                assert_eq!(code, 771);
-                assert_eq!(text(&detail.field), "out");
-                // SAFETY: null line is rejected before access.
-                let code = unsafe { $parse(ptr::null(), 0, &raw mut rec, &raw mut detail) };
-                assert_eq!(code, 259);
-                assert_eq!(text(&detail.field), "line");
-                // SAFETY: null output and null detail are both handled.
-                let code =
-                    unsafe { $parse(bad.as_ptr().cast(), 3, ptr::null_mut(), ptr::null_mut()) };
-                assert_eq!(code, 771);
-                // SAFETY: a blank line is readable and parses to an absent record.
-                let code = unsafe { $parse(c"".as_ptr(), 0, &raw mut rec, &raw mut detail) };
-                assert_eq!((code, rec.present), (0, 0));
+
+                #[test]
+                fn parse_errors_and_blank() {
+                    let mut rec = RmChempropsRecord {
+                        present: -1,
+                        ..RmChempropsRecord::default()
+                    };
+                    let mut detail = RmChempropsErrorDetail::default();
+                    let bad = "a;b";
+                    let before = rec;
+                    // SAFETY: the line is readable; outputs are writable.
+                    let code = unsafe {
+                        $parse(
+                            bad.as_ptr().cast(),
+                            bad.len(),
+                            &raw mut rec,
+                            &raw mut detail,
+                        )
+                    };
+                    assert_eq!(code, 1);
+                    assert_eq!(text(&detail.field), "fields");
+                    assert!(!text(&detail.reason).is_empty());
+                    assert_eq!(rec, before);
+                    // SAFETY: valid line and output; null detail is permitted.
+                    let code = unsafe {
+                        $parse(
+                            bad.as_ptr().cast(),
+                            bad.len(),
+                            &raw mut rec,
+                            ptr::null_mut(),
+                        )
+                    };
+                    assert_eq!(code, 1);
+                    // SAFETY: null output is rejected before access.
+                    let code = unsafe {
+                        $parse(
+                            bad.as_ptr().cast(),
+                            bad.len(),
+                            ptr::null_mut(),
+                            &raw mut detail,
+                        )
+                    };
+                    assert_eq!(code, 771);
+                    assert_eq!(text(&detail.field), "out");
+                    // SAFETY: null line is rejected before access.
+                    let code = unsafe { $parse(ptr::null(), 0, &raw mut rec, &raw mut detail) };
+                    assert_eq!(code, 259);
+                    assert_eq!(text(&detail.field), "line");
+                    // SAFETY: null output and null detail are both handled.
+                    let code = unsafe {
+                        $parse(
+                            bad.as_ptr().cast(),
+                            bad.len(),
+                            ptr::null_mut(),
+                            ptr::null_mut(),
+                        )
+                    };
+                    assert_eq!(code, 771);
+                    // SAFETY: a blank line is readable and parses to an absent record.
+                    let code = unsafe { $parse(c"".as_ptr(), 0, &raw mut rec, &raw mut detail) };
+                    assert_eq!((code, rec.present), (0, 0));
+                }
             }
         };
     }
