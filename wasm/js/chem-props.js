@@ -85,3 +85,89 @@ const MEMBERS = [
   ['parseRecord', 'parse_record', 'line'],
   ['recordEval', 'record_eval', 'record t'],
 ];
+
+/**
+ * Instantiate caller-supplied bytes or a compiled module without fetching.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * @returns {Promise<import('./chem-props.js').ChemPropsModule>}
+ */
+export async function load(source) {
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
+    ArrayBuffer.isView(source)
+      ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength).slice().buffer
+      : source,
+  );
+  const { exports } = await WebAssembly.instantiate(module);
+  const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
+  /** @param {string} name @param {...number} args @returns {number} */
+  const abi = (name, ...args) => {
+    const fn = /** @type {(...values: number[]) => number} */ (exports[`rm_chemprops_wasm_${name}`]);
+    return fn(...args);
+  };
+  /** @param {number} pointer @returns {string} */
+  const text = (pointer) => {
+    const bytes = new Uint8Array(memory.buffer);
+    let end = pointer;
+    while (bytes[end] !== 0 && end < bytes.length) end++;
+    return new TextDecoder().decode(bytes.subarray(pointer, end));
+  };
+  const functionNames = Object.freeze(Array.from(
+    { length: abi('function_count') }, (_, n) => text(abi('function_name', n)),
+  ));
+  const numbers = new Map(functionNames.map((name, n) => [name, n]));
+  /** @param {string} reason @returns {never} */
+  const badCall = (reason) => { throw new ChemPropsError(STATUS.BAD_CALL, 'bad_call', '', reason); };
+  /** @param {boolean} single @returns {Functions} */
+  const precision = (single) => {
+    /** @param {string} name @param {readonly number[]} args @returns {Result} */
+    const call = (name, args) => {
+      const number = numbers.get(name);
+      if (number === undefined) return badCall(`unknown function: ${name}`);
+      if (args.length > 16777216) return badCall('argument limit');
+      const pointer = abi('args', args.length);
+      if (!pointer) return badCall('argument buffer');
+      new Float64Array(memory.buffer, pointer, args.length).set(args);
+      const status = abi(single ? 'call_f32' : 'call', number);
+      if (status !== STATUS.OK) {
+        const detail = abi('error_ptr');
+        throw new ChemPropsError(status, text(abi('status_name', status)),
+          text(detail + 48), text(detail + 80));
+      }
+      const resultPointer = abi('result_ptr');
+      const length = abi('result_len');
+      const result = new Float64Array(memory.buffer, resultPointer, length);
+      if (name === 'is_inchikey') return result[0] !== 0;
+      if (name === 'parse_record') return Object.freeze({
+        present: result[0], form: result[1], count: result[2],
+        tmin: result[3], tmax: result[4],
+        coefficients: Object.freeze(Array.from(result.subarray(5))),
+      });
+      return result[0];
+    };
+    /** @type {Record<string, Function>} */
+    const functions = { call };
+    for (const [member, name, arguments_] of MEMBERS) {
+      /** @param {...(number | string | readonly number[] | RecordResult)} values */
+      functions[member] = (...values) => {
+        if (values.length !== arguments_.split(' ').length) return badCall('argument count');
+        if (name === 'is_inchikey' || name === 'parse_record') {
+          const value = values[0];
+          if (typeof value !== 'string') return badCall('expected string');
+          return call(name, name === 'parse_record' ? Array.from(new TextEncoder().encode(value))
+            : Array.from(value, (c) => c.charCodeAt(0)));
+        }
+        if (name === 'record_eval') {
+          const record = /** @type {RecordResult} */ (values[0]);
+          return call(name, [record.present, record.form, record.count, record.tmin,
+            record.tmax, ...record.coefficients, /** @type {number} */ (values[1])]);
+        }
+        const flat = /** @type {number[]} */ (values.flat());
+        if (name === 'group_sum') flat.unshift(/** @type {readonly number[]} */ (values[0]).length);
+        return call(name, flat);
+      };
+    }
+    return /** @type {Functions} */ (/** @type {unknown} */ (Object.freeze(functions)));
+  };
+  return Object.freeze({ version: text(abi('version')), exports, functionNames,
+    f64: precision(false), f32: precision(true) });
+}
