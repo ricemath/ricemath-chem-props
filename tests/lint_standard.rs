@@ -42,9 +42,9 @@ fn checker(arguments: &[&str]) -> Output {
 fn reasons_are_text_and_each_lint_is_counted() {
     // Given a reason containing lint syntax, when checked, then only actual lint names count.
     let (count, faults) = exceptions(
-        r##"#[expect(dead_code, unused_imports, reason = "replace allow(x), expect(y) later")]
+        r#"#[expect(dead_code, unused_imports, reason = "replace allow(x), expect(y) later")]
 #[cfg_attr(test, expect(clippy::unwrap_used, reason = "a (nested) explanation"))]
-fn probe() {}"##,
+fn probe() {}"#,
     );
     assert_eq!(count, 3);
     assert!(faults.is_empty(), "{faults}");
