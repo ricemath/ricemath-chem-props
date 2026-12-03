@@ -1,0 +1,3 @@
+CHEMPROPS-PERL-2-FFI-ERRORS-COMPOUND-CONSTANTINOU-GANI: FFI plumbing, error classes and 29 functions
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
