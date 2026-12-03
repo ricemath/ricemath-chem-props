@@ -92,11 +92,10 @@ def constants(src: str, seen: set[str]) -> list[str]:
     pattern = re.compile(
         r"^((?:/// .*\n)?)pub const (RM_CHEMPROPS_\w+): (\w+) = (\d+);$", re.MULTILINE
     )
-    found = pattern.findall(src)
-    if len(found) != len(re.findall(r"^pub const RM_CHEMPROPS_", src, re.MULTILINE)):
+    if len(pattern.findall(src)) != len(re.findall(r"^pub const RM_CHEMPROPS_", src, re.MULTILINE)):
         fail("a constant cannot be read")
     lines = []
-    for doc, name, kind, value in found:
+    for doc, name, kind, value in pattern.findall(src):
         if kind not in {"i32", "u32"}:
             fail(f"unknown kind {kind} of constant {name}")
         suffix = "u" if kind == "u32" else ""
@@ -124,27 +123,20 @@ def structs(src: str, seen: set[str]) -> tuple[list[str], set[str]]:
         fields = []
         end += 1
         while rows[end] != "}":
-            field = re.fullmatch(r"    pub (\w+): (.+),", rows[end])
+            field = re.fullmatch(r"    pub (\w+): (?:\[(.+); (\d+)\]|(.+)),", rows[end])
             if field is None and not rows[end].startswith("    ///"):
                 fail(f"struct {name} has a field that cannot be read: {rows[end].strip()}")
-            if field is not None:
-                fields.append(field.groups())
+            fields += [field.groups()] if field else []
             end += 1
-        for twin, real in ((name, "double"), (name + "_f32", "float")):
-            if twin != name and not generic:
-                continue
+        for twin, real in [(name, "double"), (name + "_f32", "float")][: 2 if generic else 1]:
             names.add(twin)
-            body = " ".join(field_text(f, t, real, names, twin) for f, t in fields)
+            parts = []
+            for field, elem, size, plain in fields:
+                label = f"{field}[{size}]" if size else field
+                parts.append(declare(conv(elem or plain, real, names, twin), label) + ";")
+            body = " ".join(parts)
             lines.append(f"typedef struct {unique(seen, twin)} {{ {body} }} {twin};")
     return lines, names
-
-
-def field_text(field: str, rust: str, real: str, known: set[str], item: str) -> str:
-    """Return one struct field declaration."""
-    array = re.fullmatch(r"\[(.+); (\d+)\]", rust)
-    if array is None:
-        return declare(conv(rust, real, known, item), field) + ";"
-    return declare(conv(array.group(1), real, known, item), f"{field}[{array.group(2)}]") + ";"
 
 
 def abi_arms(src: str) -> dict[str, str]:
@@ -157,11 +149,6 @@ def abi_arms(src: str) -> dict[str, str]:
     if not arms:
         fail("abi macro has no arms")
     return arms
-
-
-def line_of(name: str, args: list[str], ret: str, doc: str) -> str:
-    """Return one declaration line."""
-    return f"{declare(ret, name)}({', '.join(args) or 'void'});{comment(doc, name)}"
 
 
 def fixed_functions(src: str, known: set[str], seen: set[str]) -> list[tuple[int, str]]:
@@ -181,8 +168,8 @@ def fixed_functions(src: str, known: set[str], seen: set[str]) -> list[tuple[int
             pname, _, ptype = param.partition(":")
             args.append(declare(conv(ptype, "double", known, name), pname.strip()))
         text = doc.replace("///", "")
-        line = line_of(unique(seen, name), args, conv(ret, "double", known, name), text)
-        result.append((match.start(), line))
+        head = declare(conv(ret, "double", known, name), unique(seen, name))
+        result.append((match.start(), f"{head}({', '.join(args) or 'void'});{comment(text, name)}"))
     return result
 
 
@@ -204,8 +191,8 @@ def exports(src: str, known: set[str], seen: set[str]) -> list[tuple[int, str]]:
                     fail(f"unknown kind {kind!r} in {name}")
                 args.append(declare(conv(arms[kind], real, known, name), pname))
             args.append(f"{DETAIL} *detail")
-            line = line_of(unique(seen, name), args, "int32_t", doc)
-            result.append((match.start(), line))
+            head = declare("int32_t", unique(seen, name))
+            result.append((match.start(), f"{head}({', '.join(args)});{comment(doc, name)}"))
     return result
 
 
