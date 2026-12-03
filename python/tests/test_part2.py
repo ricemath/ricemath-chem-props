@@ -33,42 +33,15 @@ BITS = {
         "507e51536bf14241:5b8b174a 0eb08a4811f13041:8a888749",
     ),
     "lydersen_vc": ([(20.0,), (100.0,)], "681d554d10750f3f:82a87b38 d2fbc6d79e59223f:f7cc1239"),
-    "nasa7_cp_r": (
-        NASA7_INPUTS,
-        "ec2fbb270f8b0940:79584c40 a779c7293a120c40:d1916040",
-    ),
-    "nasa7_h_rt": (
-        NASA7_INPUTS,
-        "1f95751224890b40:21495c40 0de55b73dc000b40:e4065840",
-    ),
-    "nasa7_s_r": (
-        NASA7_INPUTS,
-        "0cd11c96a8583340:45c59a41 a02f80696e253640:732bb141",
-    ),
-    "nasa9_cp_r": (
-        NASA9_INPUTS,
-        "36cfaf71ae7f0940:74fd4b40 6deded31cb0c0c40:5a666040",
-    ),
-    "nasa9_h_rt": (
-        NASA9_INPUTS,
-        "35205a3bdb160940:dab64840 5738e0870df00940:6c804f40",
-    ),
-    "nasa9_s_r": (
-        NASA9_INPUTS,
-        "582e8b15395a3240:c9d19241 365971f822263540:1831a941",
-    ),
-    "shomate_cp": (
-        SHOMATE_INPUTS,
-        "83e6afdf75a23440:af13a541 7f6b44a7161a3540:b5d0a841",
-    ),
-    "shomate_enthalpy": (
-        SHOMATE_INPUTS,
-        "dcb8b2319c38ffbf:e2c4f9bf fe60f771c9901940:4c86cc40",
-    ),
-    "shomate_entropy": (
-        SHOMATE_INPUTS,
-        "212d21bb549333c0:a69a9cc1 0473ca9992e7febf:953cf7bf",
-    ),
+    "nasa7_cp_r": (NASA7_INPUTS, "ec2fbb270f8b0940:79584c40 a779c7293a120c40:d1916040"),
+    "nasa7_h_rt": (NASA7_INPUTS, "1f95751224890b40:21495c40 0de55b73dc000b40:e4065840"),
+    "nasa7_s_r": (NASA7_INPUTS, "0cd11c96a8583340:45c59a41 a02f80696e253640:732bb141"),
+    "nasa9_cp_r": (NASA9_INPUTS, "36cfaf71ae7f0940:74fd4b40 6deded31cb0c0c40:5a666040"),
+    "nasa9_h_rt": (NASA9_INPUTS, "35205a3bdb160940:dab64840 5738e0870df00940:6c804f40"),
+    "nasa9_s_r": (NASA9_INPUTS, "582e8b15395a3240:c9d19241 365971f822263540:1831a941"),
+    "shomate_cp": (SHOMATE_INPUTS, "83e6afdf75a23440:af13a541 7f6b44a7161a3540:b5d0a841"),
+    "shomate_enthalpy": (SHOMATE_INPUTS, "dcb8b2319c38ffbf:e2c4f9bf fe60f771c9901940:4c86cc40"),
+    "shomate_entropy": (SHOMATE_INPUTS, "212d21bb549333c0:a69a9cc1 0473ca9992e7febf:953cf7bf"),
     "letsou_stiel_viscosity": (
         [(640.0, 3200000.0, 0.2, 44.0, 400.0), (700.0, 4000000.0, 0.3, 60.0, 450.0)],
         "a5d7675648be223f:43f21539 f72a368672952a3f:94ab5439",
