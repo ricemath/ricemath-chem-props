@@ -1,0 +1,214 @@
+# Python
+
+## Status
+
+The `ricemath_chem_props` package in `python/` is not published. There is no wheel.
+It binds the local C library and embeds no property data. All coefficients and group
+contributions are caller inputs; example inputs are invented and describe no fluid.
+
+## Why ctypes
+
+The package uses only the Python standard library and `ctypes.CDLL`. There is no
+Python extension to compile and no separate implementation of the correlations.
+The Rust core, through the C boundary, computes every numerical result. Python
+annotations are provided by `python/ricemath_chem_props/__init__.pyi`.
+
+## Setup
+
+From the repository root, build the C shared library, then run the example:
+
+```sh
+cargo build --offline --locked -j 2 --release -p ricemath-chem-props-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+`PYTHONPATH=python` makes the source package importable. By default the loader looks
+in this checkout at `target/release/libricemath_chem_props_capi.so` on Linux,
+`libricemath_chem_props_capi.dylib` on macOS, or
+`libricemath_chem_props_capi.dll` on Windows. To select another shared-library path,
+set `RICEMATH_CHEM_PROPS_LIB` before importing the package, for example on Linux:
+
+```sh
+PYTHONPATH=python RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" python3 python/examples/example.py
+```
+
+The environment variable selects the library; the package must still be on the
+Python import path. A missing selected library raises `LibraryNotFoundError`
+during import. An incompatible library can raise the underlying ctypes load or
+symbol error. No installation or download is needed for the runtime package.
+
+## API
+
+Import with `import ricemath_chem_props as chem`. Function arguments accept
+positional or keyword values in the order shown. Fixed arrays accept sequences
+of exactly the indicated length; group slices may be empty and must have equal
+lengths. Text arguments are Python strings encoded as UTF-8. `record_eval` takes
+a `Record`. Real inputs are converted to the selected C precision.
+
+Every numerical function has a default double entry and an `_f32` twin, both
+returning a Python `float`. The twin rounds inputs to C float and returns its
+single-precision result exactly represented as a Python float. Numerical units
+and domains follow the [C API](c-api.md) and [Rust specifications](../spec/): K, Pa,
+m³/mol, g/mol, Pa s and W/(m K), with coefficient-dependent Antoine and DIPPR
+units. NASA functions return dimensionless ratios; Shomate enthalpy is kJ/mol.
+
+The table lists every public function and both C symbols. C status/out/detail
+arguments are handled internally; a nonzero status raises `ChemPropsError` as
+described below. Invalid Python argument binding or conversion may instead raise
+`TypeError`, `ValueError` (including wrong fixed-array length), or `OverflowError`
+before a C call occurs.
+
+| Python functions | Arguments | C functions | Python result |
+|---|---|---|---|
+| `cg_omega`, `cg_omega_f32` | `sum` | `rm_chemprops_cg_omega`, `rm_chemprops_cg_omega_f32` | `float` |
+| `cg_pc`, `cg_pc_f32` | `sum` | `rm_chemprops_cg_pc`, `rm_chemprops_cg_pc_f32` | `float` |
+| `cg_tb`, `cg_tb_f32` | `sum` | `rm_chemprops_cg_tb`, `rm_chemprops_cg_tb_f32` | `float` |
+| `cg_tc`, `cg_tc_f32` | `sum` | `rm_chemprops_cg_tc`, `rm_chemprops_cg_tc_f32` | `float` |
+| `cg_tm`, `cg_tm_f32` | `sum` | `rm_chemprops_cg_tm`, `rm_chemprops_cg_tm_f32` | `float` |
+| `cg_vc`, `cg_vc_f32` | `sum` | `rm_chemprops_cg_vc`, `rm_chemprops_cg_vc_f32` | `float` |
+| `costald_volume`, `costald_volume_f32` | `tc, v_star, omega, t` | `rm_chemprops_costald_volume`, `rm_chemprops_costald_volume_f32` | `float` |
+| `dippr_100`, `dippr_100_f32` | `c, t` | `rm_chemprops_dippr_100`, `rm_chemprops_dippr_100_f32` | `float` |
+| `dippr_101`, `dippr_101_f32` | `c, t` | `rm_chemprops_dippr_101`, `rm_chemprops_dippr_101_f32` | `float` |
+| `dippr_102`, `dippr_102_f32` | `c, t` | `rm_chemprops_dippr_102`, `rm_chemprops_dippr_102_f32` | `float` |
+| `dippr_104`, `dippr_104_f32` | `c, t` | `rm_chemprops_dippr_104`, `rm_chemprops_dippr_104_f32` | `float` |
+| `dippr_105`, `dippr_105_f32` | `c, t` | `rm_chemprops_dippr_105`, `rm_chemprops_dippr_105_f32` | `float` |
+| `dippr_106`, `dippr_106_f32` | `c, tc, t` | `rm_chemprops_dippr_106`, `rm_chemprops_dippr_106_f32` | `float` |
+| `dippr_107`, `dippr_107_f32` | `c, t` | `rm_chemprops_dippr_107`, `rm_chemprops_dippr_107_f32` | `float` |
+| `group_sum`, `group_sum_f32` | `counts, values` | `rm_chemprops_group_sum`, `rm_chemprops_group_sum_f32` | `float` |
+| `is_inchikey`, `is_inchikey_f32` | `key` | `rm_chemprops_is_inchikey`, `rm_chemprops_is_inchikey_f32` | `bool` |
+| `joback_cp`, `joback_cp_f32` | `sums, t` | `rm_chemprops_joback_cp`, `rm_chemprops_joback_cp_f32` | `float` |
+| `joback_gf`, `joback_gf_f32` | `sum` | `rm_chemprops_joback_gf`, `rm_chemprops_joback_gf_f32` | `float` |
+| `joback_hf`, `joback_hf_f32` | `sum` | `rm_chemprops_joback_hf`, `rm_chemprops_joback_hf_f32` | `float` |
+| `joback_hfus`, `joback_hfus_f32` | `sum` | `rm_chemprops_joback_hfus`, `rm_chemprops_joback_hfus_f32` | `float` |
+| `joback_hvap`, `joback_hvap_f32` | `sum` | `rm_chemprops_joback_hvap`, `rm_chemprops_joback_hvap_f32` | `float` |
+| `joback_pc`, `joback_pc_f32` | `atoms, sum` | `rm_chemprops_joback_pc`, `rm_chemprops_joback_pc_f32` | `float` |
+| `joback_tb`, `joback_tb_f32` | `sum` | `rm_chemprops_joback_tb`, `rm_chemprops_joback_tb_f32` | `float` |
+| `joback_tc`, `joback_tc_f32` | `tb, sum` | `rm_chemprops_joback_tc`, `rm_chemprops_joback_tc_f32` | `float` |
+| `joback_tm`, `joback_tm_f32` | `sum` | `rm_chemprops_joback_tm`, `rm_chemprops_joback_tm_f32` | `float` |
+| `joback_vc`, `joback_vc_f32` | `sum` | `rm_chemprops_joback_vc`, `rm_chemprops_joback_vc_f32` | `float` |
+| `joback_viscosity`, `joback_viscosity_f32` | `mw, sums, t` | `rm_chemprops_joback_viscosity`, `rm_chemprops_joback_viscosity_f32` | `float` |
+| `rackett_volume`, `rackett_volume_f32` | `tc, pc, zra, t` | `rm_chemprops_rackett_volume`, `rm_chemprops_rackett_volume_f32` | `float` |
+| `rackett_volume_ref`, `rackett_volume_ref_f32` | `tc, zra, t_ref, v_ref, t` | `rm_chemprops_rackett_volume_ref`, `rm_chemprops_rackett_volume_ref_f32` | `float` |
+| `lydersen_tc`, `lydersen_tc_f32` | `tb, sum` | `rm_chemprops_lydersen_tc`, `rm_chemprops_lydersen_tc_f32` | `float` |
+| `lydersen_pc`, `lydersen_pc_f32` | `mw, sum` | `rm_chemprops_lydersen_pc`, `rm_chemprops_lydersen_pc_f32` | `float` |
+| `lydersen_vc`, `lydersen_vc_f32` | `sum` | `rm_chemprops_lydersen_vc`, `rm_chemprops_lydersen_vc_f32` | `float` |
+| `nasa7_cp_r`, `nasa7_cp_r_f32` | `a, t` | `rm_chemprops_nasa7_cp_r`, `rm_chemprops_nasa7_cp_r_f32` | `float` |
+| `nasa7_h_rt`, `nasa7_h_rt_f32` | `a, t` | `rm_chemprops_nasa7_h_rt`, `rm_chemprops_nasa7_h_rt_f32` | `float` |
+| `nasa7_s_r`, `nasa7_s_r_f32` | `a, t` | `rm_chemprops_nasa7_s_r`, `rm_chemprops_nasa7_s_r_f32` | `float` |
+| `nasa9_cp_r`, `nasa9_cp_r_f32` | `a, t` | `rm_chemprops_nasa9_cp_r`, `rm_chemprops_nasa9_cp_r_f32` | `float` |
+| `nasa9_h_rt`, `nasa9_h_rt_f32` | `a, t` | `rm_chemprops_nasa9_h_rt`, `rm_chemprops_nasa9_h_rt_f32` | `float` |
+| `nasa9_s_r`, `nasa9_s_r_f32` | `a, t` | `rm_chemprops_nasa9_s_r`, `rm_chemprops_nasa9_s_r_f32` | `float` |
+| `shomate_cp`, `shomate_cp_f32` | `c, t` | `rm_chemprops_shomate_cp`, `rm_chemprops_shomate_cp_f32` | `float` |
+| `shomate_enthalpy`, `shomate_enthalpy_f32` | `c, t` | `rm_chemprops_shomate_enthalpy`, `rm_chemprops_shomate_enthalpy_f32` | `float` |
+| `shomate_entropy`, `shomate_entropy_f32` | `c, t` | `rm_chemprops_shomate_entropy`, `rm_chemprops_shomate_entropy_f32` | `float` |
+| `letsou_stiel_viscosity`, `letsou_stiel_viscosity_f32` | `tc, pc, omega, mw, t` | `rm_chemprops_letsou_stiel_viscosity`, `rm_chemprops_letsou_stiel_viscosity_f32` | `float` |
+| `chapman_enskog_viscosity`, `chapman_enskog_viscosity_f32` | `mw, sigma, eps_k, t` | `rm_chemprops_chapman_enskog_viscosity`, `rm_chemprops_chapman_enskog_viscosity_f32` | `float` |
+| `sato_riedel_conductivity`, `sato_riedel_conductivity_f32` | `tc, tb, mw, t` | `rm_chemprops_sato_riedel_conductivity`, `rm_chemprops_sato_riedel_conductivity_f32` | `float` |
+| `eucken_conductivity`, `eucken_conductivity_f32` | `mw, cv, eta` | `rm_chemprops_eucken_conductivity`, `rm_chemprops_eucken_conductivity_f32` | `float` |
+| `eucken_modified_conductivity`, `eucken_modified_conductivity_f32` | `mw, cv, eta` | `rm_chemprops_eucken_modified_conductivity`, `rm_chemprops_eucken_modified_conductivity_f32` | `float` |
+| `antoine_pressure`, `antoine_pressure_f32` | `a, b, c, t` | `rm_chemprops_antoine_pressure`, `rm_chemprops_antoine_pressure_f32` | `float` |
+| `antoine_temperature`, `antoine_temperature_f32` | `a, b, c, p` | `rm_chemprops_antoine_temperature`, `rm_chemprops_antoine_temperature_f32` | `float` |
+| `wagner_pressure`, `wagner_pressure_f32` | `coef, tc, pc, t` | `rm_chemprops_wagner_pressure`, `rm_chemprops_wagner_pressure_f32` | `float` |
+| `wagner36_pressure`, `wagner36_pressure_f32` | `coef, tc, pc, t` | `rm_chemprops_wagner36_pressure`, `rm_chemprops_wagner36_pressure_f32` | `float` |
+| `lee_kesler_pressure`, `lee_kesler_pressure_f32` | `tc, pc, omega, t` | `rm_chemprops_lee_kesler_pressure`, `rm_chemprops_lee_kesler_pressure_f32` | `float` |
+| `ambrose_walton_pressure`, `ambrose_walton_pressure_f32` | `tc, pc, omega, t` | `rm_chemprops_ambrose_walton_pressure`, `rm_chemprops_ambrose_walton_pressure_f32` | `float` |
+| `acentric_factor`, `acentric_factor_f32` | `pc, psat` | `rm_chemprops_acentric_factor`, `rm_chemprops_acentric_factor_f32` | `float` |
+| `lee_kesler_acentric`, `lee_kesler_acentric_f32` | `tc, pc, tb` | `rm_chemprops_lee_kesler_acentric`, `rm_chemprops_lee_kesler_acentric_f32` | `float` |
+| `watson_enthalpy`, `watson_enthalpy_f32` | `tc, t_ref, h_ref, n, t` | `rm_chemprops_watson_enthalpy`, `rm_chemprops_watson_enthalpy_f32` | `float` |
+| `pitzer_enthalpy`, `pitzer_enthalpy_f32` | `tc, omega, t` | `rm_chemprops_pitzer_enthalpy`, `rm_chemprops_pitzer_enthalpy_f32` | `float` |
+| `riedel_enthalpy`, `riedel_enthalpy_f32` | `tc, pc, tb` | `rm_chemprops_riedel_enthalpy`, `rm_chemprops_riedel_enthalpy_f32` | `float` |
+| `chen_enthalpy`, `chen_enthalpy_f32` | `tc, pc, tb` | `rm_chemprops_chen_enthalpy`, `rm_chemprops_chen_enthalpy_f32` | `float` |
+| `parse_record`, `parse_record_f32` | `line` | `rm_chemprops_parse_record`, `rm_chemprops_parse_record_f32` | `Record` |
+| `record_eval`, `record_eval_f32` | `record, t` | `rm_chemprops_record_eval`, `rm_chemprops_record_eval_f32` | `float` |
+
+The remaining public names describe records, version information, and errors:
+
+| Python name | C counterpart | Meaning |
+|---|---|---|
+| `Record` | `RmChempropsRecord` | Caller-owned numeric record, described below |
+| `__version__` | `rm_chemprops_version` | Version string of the loaded C library |
+| `ChemPropsError` | Nonzero status and `RmChempropsErrorDetail` | Base exception |
+| `InvalidInputError` | Kind 1 | Invalid input; also a `ValueError` |
+| `NoValueError` | Kind 2 | Numeric failure; also an `ArithmeticError` |
+| `NullPointerError` | Kind 3 | Null required pointer |
+| `PanicError` | Kind 4 | C boundary caught an internal panic |
+| `UnknownError` | Kind 5 or an unrecognized kind | Unknown failure |
+| `LibraryNotFoundError` | No C call | Import-time missing library; an `OSError` |
+
+Every `ChemPropsError` copies these fields from its call; no later call changes them:
+
+| Field | Python type | Meaning |
+|---|---|---|
+| `status` | int | Full encoded C status |
+| `kind` | int | Low status byte, as returned by `rm_chemprops_error_kind` |
+| `kind_name` | str | Name returned by `rm_chemprops_error_kind_name` |
+| `name` | str | Core field name from C detail `field` |
+| `reason` | str | Explanation from C detail `reason` |
+| `position` | int or None | Zero-based C parameter position if encoded |
+| `expected`, `found`, `index` | int or None | Integer detail values when their presence bits are set |
+| `expected_value`, `found_value` | float or None | Real detail values when their presence bits are set |
+
+Unset numeric details are `None`; the current C boundary leaves these unset.
+`LibraryNotFoundError` has the ordinary `OSError` interface, without C detail fields.
+
+`Record` has fields `present`, `form`, `count`, `tmin`, `tmax`, and
+`coefficients` (an eight-element double array). Both parsers store double bounds
+and coefficients, including `parse_record_f32`. Blank or comment lines return a
+zeroed `Record` with `present == 0`; evaluation requires `present == 1`.
+Prefer `parse_record` to assigning form codes by hand. The numeric record holds
+no compound metadata or borrowed strings. See the [C record description](c-api.md)
+for form codes and the [loader guide](guide/load-and-evaluate-caller-coefficients.md)
+for the eight-field text format and temperature bounds.
+
+## Threads
+
+The C library has no stored state. Every Python call creates its own output and
+error detail struct, and ctypes releases the Python lock during the C call.
+Threads can share immutable inputs. Do not mutate input sequences or a `Record`
+while another thread uses them. Calls do not retain references to output details.
+
+`test_threads_equal_serial_bits` in `python/tests/test_threads.py` uses
+`ThreadPoolExecutor(max_workers=8)` to run every R-line call four times, including
+both precisions, successful calls, invalid inputs, and numeric failures. It checks
+result bits and exception classes and fields against serial calls, within 20 s.
+The replay file has no `is_inchikey` rows; its two entries have separate package tests.
+
+## Equal bits
+
+`python/tests/test_replay.py` decodes every native R line from
+`RICEMATH_CHEM_PROPS_RESULTS`, reconstructs the Python arguments, and compares
+result bits, status and field name with the Rust results. This includes signed
+zero and all numeric record fields. It also checks the END count and coverage.
+These checks measure equation evaluation with invented inputs, not physical accuracy.
+
+The project gate builds the C library, generates native results, and runs all
+Python tests when pytest is installed. To repeat just that Python step after building:
+
+```sh
+mkdir -p target/python
+cargo run --offline --locked -j 2 --quiet -p ricemath-chem-props-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+```
+
+## Example
+
+[`python/examples/example.py`](../python/examples/example.py) imports only the
+package and `sys`. It uses the invented inputs of the [C example](c-api.md),
+prints double results with `.15g` and the float result with `.6g`, then catches
+an invalid-temperature error and prints its detail fields.
+
+`test_example_output` in `python/tests/test_example.py` runs the script in a
+subprocess and checks its stdout against this nonempty block and the C example
+block. `test_document_sections_and_api` checks the guide sections and every
+`__all__` name in the API tables. The existing gate runs both tests.
+
+<!-- expected output of python/examples/example.py -->
+
+```text
+antoine_pressure = 1.22527985738286
+dippr_100 = 152
+rackett_volume = 0.00011503150432343
+joback_tb_f32 = 298
+eucken_conductivity = 0.0129025136302816
+error code=1025 kind=1 name=invalid_input position=3 field=t reason=must be finite and greater than 0
+```
