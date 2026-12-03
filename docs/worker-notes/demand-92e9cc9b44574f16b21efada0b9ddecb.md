@@ -9,3 +9,4 @@ All core comparison tests passed. Clippy found exact-float comparison style and 
 Clippy passes and the release wasm target builds. Inspected the binary with WebAssembly.Module; next verify its import list and exercise the exported ABI in Node while finishing documentation.
 Documented every numbered function, memory lifetime, C detail offsets, precision conversion, and reserved calls. The full gate is running; final ABI checks will cover malformed shapes and allocation-limit recovery.
 Expanded native bad-call tests to cover missing/extra values, reserved/unknown numbers, malformed slice lengths and bytes, and allocation-limit recovery with cleared error details. No C exports or protected core files needed changes.
+The 32 focused native tests pass in 0.03 seconds, including all required calls and error cases. The gate has passed workspace tests and is continuing through no_std and cross-language checks.
