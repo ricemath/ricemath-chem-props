@@ -204,4 +204,10 @@ with this block. It skips that comparison when `cc` is unavailable.
 <!-- expected output of capi/examples/example.c -->
 
 ```text
+antoine_pressure = 1.22527985738286
+dippr_100 = 152
+rackett_volume = 0.00011503150432343
+joback_tb_f32 = 298
+eucken_conductivity = 0.0129025136302816
+error code=1025 kind=1 name=invalid_input position=3 field=t reason=must be finite and greater than 0
 ```
