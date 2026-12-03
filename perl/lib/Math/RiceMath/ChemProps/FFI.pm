@@ -110,10 +110,4 @@ __END__
 
 Math::RiceMath::ChemProps::FFI - internal FFI::Platypus plumbing of ChemProps
 
-=head1 DESCRIPTION
-
-Internal. C<library_path> finds the C library (C<RICEMATH_CHEM_PROPS_LIB>, else
-C<target/release/libricemath_chem_props_capi.so>) or throws C<LibraryNotFound>.
-C<call> calls one C function and throws the error class of a non-zero status.
-
 =cut
