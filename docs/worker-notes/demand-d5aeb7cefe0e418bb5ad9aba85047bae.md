@@ -19,3 +19,4 @@ Gate stopped in Go staticcheck because its default cache is outside the writable
 - 2026-12-03T10:34:23Z launcher: no commit for 61 s; 584 s elapsed. Files changed so far: capi/tests/smoke.c, docs/worker-notes/demand-d5aeb7cefe0e418bb5ad9aba85047bae.md, tools/gate.sh.
 With XDG_CACHE_HOME inside target/, staticcheck and golangci-lint pass (0 issues); the rerun has reached Go race tests and benchmarks. All earlier gate steps passed again.
 Go race tests and benchmark invocation passed; the gate is performing its cross-platform and big-endian Go builds before the final C checks.
+DONE: XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh exited 0, final smoke printed 2253 checks, and last line was GATE GREEN. All requested code and validation are complete; only smoke.c, gate.sh, and required worker notes differ from the base.
