@@ -163,6 +163,30 @@ for my $type (qw(f64 f32)) {
     for my $group (@GROUPS) { ok( $errors{"$type $group->[0]"}, "$type $group->[0] error tested" ) }
 }
 
+# Given empty text or a comment, when parsed, then the owned record is zeroed
+# and cannot be evaluated. Both twins keep the C record's double layout.
+sub check_empty_records {
+    for my $suffix ( q{}, '_f32' ) {
+        my $parse = Math::RiceMath::ChemProps->can( 'parse_record' . $suffix );
+        my $eval  = Math::RiceMath::ChemProps->can( 'record_eval' . $suffix );
+        return if !$parse || !$eval;
+        for my $line ( q{}, '   ', '  # caller comment' ) {
+            my $empty = $parse->($line);
+            is( [   ( map { $empty->$_ } qw(present form count tmin tmax) ),
+                    @{ $empty->coefficients }
+                ],
+                [ (0) x 13 ],
+                'empty numeric record'
+            );
+            my $error = dies { $eval->( $empty, 300 ) };
+            isa_ok( $error, ['Math::RiceMath::ChemProps::Error::InvalidInput'] );
+            is( $error->field, 'record', 'absent record error field' );
+        }
+    }
+    return;
+}
+check_empty_records();
+
 # Given all exported names, when reading POD, then each has a documented signature.
 my $pm = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, 'lib', 'Math', 'RiceMath',
     'ChemProps.pm' );
