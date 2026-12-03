@@ -185,6 +185,7 @@ macro_rules! abi {
     (boolean, $ty:ty) => { *mut i32 }; (real, $ty:ty) => { $ty };
     (output, $ty:ty) => { *mut $ty };
     (c4, $ty:ty) => { *const $ty }; (c5, $ty:ty) => { *const $ty };
+    (c2, $ty:ty) => { *const $ty }; (slice, $ty:ty) => { *const $ty };
 }
 macro_rules! null {
     ($p:ident, real) => {
@@ -236,6 +237,17 @@ macro_rules! coefficients {
         let c = unsafe { &*$c.cast::<[_; $n]>() };
         let value = ricemath_chem_props::dippr::$function(c, $($p),*)
             .map_err(|e| fault_of(&e, &[names!($c), $(names!($p),)* names!($out)]))?;
+        // SAFETY: run checked null; the caller guarantees a writable output.
+        unsafe { put($out, value); }
+        Ok(())
+    }};
+}
+macro_rules! fixed {
+    ($module:ident, $function:ident, ($($b:ident),*), $c:ident, $n:literal, ($($a:ident),*), $out:ident) => {{
+        // SAFETY: run checked null; the caller guarantees an aligned, readable fixed array.
+        let c = unsafe { &*$c.cast::<[_; $n]>() };
+        let value = ricemath_chem_props::$module::$function($($b,)* c, $($a),*)
+            .map_err(|e| fault_of(&e, &[$(names!($b),)* names!($c), $(names!($a),)* names!($out)]))?;
         // SAFETY: run checked null; the caller guarantees a writable output.
         unsafe { put($out, value); }
         Ok(())
@@ -304,6 +316,30 @@ export!("Core `dippr_104`; result in caller coefficient units.", rm_chemprops_di
 export!("Core `dippr_105`; result in caller coefficient units.", rm_chemprops_dippr_105, rm_chemprops_dippr_105_f32, (c: c4, t: real, out: output), coefficients!(dippr_105, 4, c, out, (t)));
 export!("Core `dippr_106`; result in caller coefficient units.", rm_chemprops_dippr_106, rm_chemprops_dippr_106_f32, (c: c5, tc: real, t: real, out: output), coefficients!(dippr_106, 5, c, out, (tc, t)));
 export!("Core `dippr_107`; result in caller coefficient units.", rm_chemprops_dippr_107, rm_chemprops_dippr_107_f32, (c: c5, t: real, out: output), coefficients!(dippr_107, 5, c, out, (t)));
+export!("Core `group_sum`; result in caller contribution units.", rm_chemprops_group_sum, rm_chemprops_group_sum_f32,
+(counts: slice, counts_len: len, values: slice, values_len: len, out: output), {
+    // SAFETY: run checked null; the caller guarantees counts_len readable elements.
+    let counts_slice = unsafe { core::slice::from_raw_parts(counts, counts_len) };
+    // SAFETY: run checked null; the caller guarantees values_len readable elements.
+    let values_slice = unsafe { core::slice::from_raw_parts(values, values_len) };
+    let value = ricemath_chem_props::groups::group_sum(counts_slice, values_slice).map_err(|e| {
+        fault_of(&e, &[names!(counts), names!(counts_len), names!(values), names!(values_len), names!(out)])
+    })?;
+    // SAFETY: run checked null; the caller guarantees a writable output.
+    unsafe { put(out, value); }
+    Ok(())
+});
+export!("Core `joback_tb`; result in K.", rm_chemprops_joback_tb, rm_chemprops_joback_tb_f32, (sum: real, out: output), scalar!(joback, joback_tb, out, (sum)));
+export!("Core `joback_tm`; result in K.", rm_chemprops_joback_tm, rm_chemprops_joback_tm_f32, (sum: real, out: output), scalar!(joback, joback_tm, out, (sum)));
+export!("Core `joback_tc`; result in K.", rm_chemprops_joback_tc, rm_chemprops_joback_tc_f32, (tb: real, sum: real, out: output), scalar!(joback, joback_tc, out, (tb, sum)));
+export!("Core `joback_pc`; result in Pa.", rm_chemprops_joback_pc, rm_chemprops_joback_pc_f32, (atoms: real, sum: real, out: output), scalar!(joback, joback_pc, out, (atoms, sum)));
+export!("Core `joback_vc`; result in m^3/mol.", rm_chemprops_joback_vc, rm_chemprops_joback_vc_f32, (sum: real, out: output), scalar!(joback, joback_vc, out, (sum)));
+export!("Core `joback_hf`; result in J/mol.", rm_chemprops_joback_hf, rm_chemprops_joback_hf_f32, (sum: real, out: output), scalar!(joback, joback_hf, out, (sum)));
+export!("Core `joback_gf`; result in J/mol.", rm_chemprops_joback_gf, rm_chemprops_joback_gf_f32, (sum: real, out: output), scalar!(joback, joback_gf, out, (sum)));
+export!("Core `joback_hvap`; result in J/mol.", rm_chemprops_joback_hvap, rm_chemprops_joback_hvap_f32, (sum: real, out: output), scalar!(joback, joback_hvap, out, (sum)));
+export!("Core `joback_hfus`; result in J/mol.", rm_chemprops_joback_hfus, rm_chemprops_joback_hfus_f32, (sum: real, out: output), scalar!(joback, joback_hfus, out, (sum)));
+export!("Core `joback_cp`; result in J/(mol K).", rm_chemprops_joback_cp, rm_chemprops_joback_cp_f32, (sums: c4, t: real, out: output), fixed!(joback, joback_cp, (), sums, 4, (t), out));
+export!("Core `joback_viscosity`; result in Pa s.", rm_chemprops_joback_viscosity, rm_chemprops_joback_viscosity_f32, (mw: real, sums: c2, t: real, out: output), fixed!(joback, joback_viscosity, (mw), sums, 2, (t), out));
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -383,11 +419,33 @@ mod tests {
         {
             self.field(name).parse().unwrap()
         }
+        fn pair<T: core::str::FromStr>(&self, index: usize) -> T
+        where
+            T::Err: core::fmt::Debug,
+        {
+            self.x.split(',').nth(index).unwrap().parse().unwrap()
+        }
+        fn list<T: core::str::FromStr>(&self, name: &str) -> Vec<T>
+        where
+            T::Err: core::fmt::Debug,
+        {
+            self.field(name)
+                .split(',')
+                .filter(|v| !v.is_empty() && *v != "-")
+                .map(|v| v.parse().unwrap())
+                .collect()
+        }
         fn array<T: core::str::FromStr, const N: usize>(&self) -> [T; N]
         where
             T::Err: core::fmt::Debug,
         {
-            let mut values = self.field("c").split(',');
+            self.named_array("c")
+        }
+        fn named_array<T: core::str::FromStr, const N: usize>(&self, name: &str) -> [T; N]
+        where
+            T::Err: core::fmt::Debug,
+        {
+            let mut values = self.field(name).split(',');
             let result = core::array::from_fn(|_| values.next().unwrap().parse().unwrap());
             assert!(values.next().is_none());
             result
@@ -418,14 +476,14 @@ mod tests {
             let code = unsafe { $ffi(ptr::null(), $($p,)* &raw mut out, &raw mut detail) };
             assert_eq!(code, 259);
             assert_eq!(detail.code, code);
-            assert_eq!(text(&detail.field), "c");
+            assert_eq!(text(&detail.field), stringify!($c));
             assert_eq!(text(&detail.reason), "the pointer is null");
             assert_eq!(out.to_bits(), sentinel);
             // SAFETY: null required pointers are rejected; null detail is permitted.
             let code = unsafe { $ffi(ptr::null(), $($p,)* ptr::null_mut(), ptr::null_mut()) };
             assert_eq!(code, 259);
         }};
-        ($ffi:ident, $ty:ty, ($($p:ident: real),*)) => {};
+        ($ffi:ident, $ty:ty, ($($rest:tt)*)) => {};
     }
     macro_rules! fixture_values {
         (f64) => {
@@ -528,6 +586,106 @@ mod tests {
     numeric_test!(dippr_106_f32, f32, dippr, dippr_106, rm_chemprops_dippr_106_f32, f, (c: coefficients = f.array::<f32, 5>(), tc: real = f.scalar::<f32>("tc"), t: real = f.scalar::<f32>("t")));
     numeric_test!(dippr_107_f64, f64, dippr, dippr_107, rm_chemprops_dippr_107, f, (c: coefficients = f.array::<f64, 5>(), t: real = f.scalar::<f64>("t")));
     numeric_test!(dippr_107_f32, f32, dippr, dippr_107, rm_chemprops_dippr_107_f32, f, (c: coefficients = f.array::<f32, 5>(), t: real = f.scalar::<f32>("t")));
+    macro_rules! group_test {
+        ($test:ident, $ty:ident, $ffi:ident) => {
+            #[test]
+            fn $test() {
+                let sentinel: $ty = -123.0;
+                let (mut successes, mut errors) = (0, 0);
+                for line in fixture_values!($ty).lines() {
+                    let mut columns = line.split('\t');
+                    if columns.next() != Some("group_sum") {
+                        continue;
+                    }
+                    let f = Fixture {
+                        case: columns.next().unwrap(),
+                        t: columns.next().unwrap(),
+                        x: columns.next().unwrap(),
+                    };
+                    let counts: Vec<$ty> = f.list("counts");
+                    let values: Vec<$ty> = f.list("values");
+                    let (c, v) = (counts.as_ptr(), values.as_ptr());
+                    let (cn, vn) = (counts.len(), values.len());
+                    let nul: *const $ty = ptr::null();
+                    let mut out = sentinel;
+                    let mut detail = RmChempropsErrorDetail::default();
+                    // SAFETY: the vectors are readable for their lengths; outputs are writable.
+                    let code = unsafe { $ffi(c, cn, v, vn, &raw mut out, &raw mut detail) };
+                    match ricemath_chem_props::groups::group_sum(&counts, &values) {
+                        Ok(value) => {
+                            successes += 1;
+                            assert_eq!(code, 0);
+                            assert_eq!(out.to_bits(), value.to_bits());
+                            assert_eq!(detail, RmChempropsErrorDetail::default());
+                        }
+                        Err(Error::InvalidInput { name, reason }) => {
+                            errors += 1;
+                            let position = ["counts", "counts_len", "values", "values_len"]
+                                .iter()
+                                .position(|&p| p == name)
+                                .unwrap();
+                            let expected = 256 * (i32::try_from(position).unwrap() + 1) + 1;
+                            assert_eq!(code, expected);
+                            assert_eq!(out.to_bits(), sentinel.to_bits());
+                            assert_eq!(text(&detail.field), name);
+                            assert_eq!(text(&detail.reason), reason);
+                            // SAFETY: inputs are readable; null detail is permitted.
+                            let nd = ptr::null_mut();
+                            // SAFETY: inputs are readable; null detail is permitted.
+                            let no_detail = unsafe { $ffi(c, cn, v, vn, &raw mut out, nd) };
+                            assert_eq!(no_detail, code);
+                        }
+                        Err(Error::NoValue { .. }) => {
+                            errors += 1;
+                            assert_eq!(code, 2);
+                            assert_eq!(out.to_bits(), sentinel.to_bits());
+                        }
+                        Err(_) => panic!("unexpected core error"),
+                    }
+                    // SAFETY: null output is rejected before access.
+                    let code = unsafe { $ffi(c, cn, v, vn, ptr::null_mut(), &raw mut detail) };
+                    assert_eq!(code, 1283);
+                    assert_eq!(text(&detail.field), "out");
+                    // SAFETY: null output and null detail are both handled.
+                    let code = unsafe { $ffi(c, cn, v, vn, ptr::null_mut(), ptr::null_mut()) };
+                    assert_eq!(code, 1283);
+                    // SAFETY: null counts is rejected before access.
+                    let code = unsafe { $ffi(nul, 0, v, vn, &raw mut out, &raw mut detail) };
+                    assert_eq!(code, 259);
+                    assert_eq!(text(&detail.field), "counts");
+                    // SAFETY: null values is rejected before access.
+                    let code = unsafe { $ffi(c, cn, nul, 0, &raw mut out, &raw mut detail) };
+                    assert_eq!(code, 771);
+                    assert_eq!(text(&detail.field), "values");
+                }
+                assert!(successes > 0 && errors > 0);
+            }
+        };
+    }
+    numeric_test!(joback_tb_f64, f64, joback, joback_tb, rm_chemprops_joback_tb, f, (sum: real = f.scalar::<f64>("sum")));
+    numeric_test!(joback_tb_f32, f32, joback, joback_tb, rm_chemprops_joback_tb_f32, f, (sum: real = f.scalar::<f32>("sum")));
+    numeric_test!(joback_tm_f64, f64, joback, joback_tm, rm_chemprops_joback_tm, f, (sum: real = f.scalar::<f64>("sum")));
+    numeric_test!(joback_tm_f32, f32, joback, joback_tm, rm_chemprops_joback_tm_f32, f, (sum: real = f.scalar::<f32>("sum")));
+    numeric_test!(joback_vc_f64, f64, joback, joback_vc, rm_chemprops_joback_vc, f, (sum: real = f.scalar::<f64>("sum")));
+    numeric_test!(joback_vc_f32, f32, joback, joback_vc, rm_chemprops_joback_vc_f32, f, (sum: real = f.scalar::<f32>("sum")));
+    numeric_test!(joback_hf_f64, f64, joback, joback_hf, rm_chemprops_joback_hf, f, (sum: real = f.scalar::<f64>("sum")));
+    numeric_test!(joback_hf_f32, f32, joback, joback_hf, rm_chemprops_joback_hf_f32, f, (sum: real = f.scalar::<f32>("sum")));
+    numeric_test!(joback_gf_f64, f64, joback, joback_gf, rm_chemprops_joback_gf, f, (sum: real = f.scalar::<f64>("sum")));
+    numeric_test!(joback_gf_f32, f32, joback, joback_gf, rm_chemprops_joback_gf_f32, f, (sum: real = f.scalar::<f32>("sum")));
+    numeric_test!(joback_hvap_f64, f64, joback, joback_hvap, rm_chemprops_joback_hvap, f, (sum: real = f.scalar::<f64>("sum")));
+    numeric_test!(joback_hvap_f32, f32, joback, joback_hvap, rm_chemprops_joback_hvap_f32, f, (sum: real = f.scalar::<f32>("sum")));
+    numeric_test!(joback_hfus_f64, f64, joback, joback_hfus, rm_chemprops_joback_hfus, f, (sum: real = f.scalar::<f64>("sum")));
+    numeric_test!(joback_hfus_f32, f32, joback, joback_hfus, rm_chemprops_joback_hfus_f32, f, (sum: real = f.scalar::<f32>("sum")));
+    numeric_test!(joback_tc_f64, f64, joback, joback_tc, rm_chemprops_joback_tc, f, (tb: real = f.pair::<f64>(0), sum: real = f.pair::<f64>(1)));
+    numeric_test!(joback_tc_f32, f32, joback, joback_tc, rm_chemprops_joback_tc_f32, f, (tb: real = f.pair::<f32>(0), sum: real = f.pair::<f32>(1)));
+    numeric_test!(joback_pc_f64, f64, joback, joback_pc, rm_chemprops_joback_pc, f, (atoms: real = f.pair::<f64>(0), sum: real = f.pair::<f64>(1)));
+    numeric_test!(joback_pc_f32, f32, joback, joback_pc, rm_chemprops_joback_pc_f32, f, (atoms: real = f.pair::<f32>(0), sum: real = f.pair::<f32>(1)));
+    numeric_test!(joback_cp_f64, f64, joback, joback_cp, rm_chemprops_joback_cp, f, (sums: coefficients = f.named_array::<f64, 4>("sums"), t: real = f.scalar::<f64>("t")));
+    numeric_test!(joback_viscosity_f64, f64, joback, joback_viscosity, rm_chemprops_joback_viscosity, f, (mw: real = f.scalar::<f64>("mw"), sums: coefficients = f.named_array::<f64, 2>("sums"), t: real = f.scalar::<f64>("t")));
+    numeric_test!(joback_cp_f32, f32, joback, joback_cp, rm_chemprops_joback_cp_f32, f, (sums: coefficients = f.named_array::<f32, 4>("sums"), t: real = f.scalar::<f32>("t")));
+    numeric_test!(joback_viscosity_f32, f32, joback, joback_viscosity, rm_chemprops_joback_viscosity_f32, f, (mw: real = f.scalar::<f32>("mw"), sums: coefficients = f.named_array::<f32, 2>("sums"), t: real = f.scalar::<f32>("t")));
+    group_test!(group_sum_f64, f64, rm_chemprops_group_sum);
+    group_test!(group_sum_f32, f32, rm_chemprops_group_sum_f32);
     fn text(bytes: &[c_char]) -> String {
         let bytes = bytes.iter().take_while(|&&b| b != 0);
         String::from_utf8(bytes.map(|b| b.to_ne_bytes()[0]).collect()).unwrap()
