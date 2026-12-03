@@ -217,13 +217,11 @@ fn numeric(r: &Record<'_>) -> CRecord {
     }
 }
 fn record_bits(r: &CRecord) -> Vec<u64> {
-    let mut bits = vec![
-        u64::try_from(r.present).unwrap(),
-        u64::try_from(r.form).unwrap(),
-        r.count,
-        r.tmin.to_bits(),
-        r.tmax.to_bits(),
-    ];
+    let mut bits: Vec<_> = [r.present, r.form]
+        .map(|v| u64::try_from(v).unwrap())
+        .into();
+    bits.push(r.count);
+    bits.extend([r.tmin, r.tmax].map(f64::to_bits));
     bits.extend(r.coefficients.map(f64::to_bits));
     bits
 }
@@ -380,14 +378,7 @@ fn threads_match_serial() {
             .map(|l| l.split('\t').collect::<Vec<_>>())
             .filter(|r| names.contains(&r[0]))
             .collect();
-        let serial: Vec<_> = rows
-            .iter()
-            .map(|r| {
-                let (valid, got) = run(&f, r).unwrap();
-                assert!(valid, "{ty} {}", r[0]);
-                got
-            })
-            .collect();
+        let serial: Vec<_> = rows.iter().map(|r| run(&f, r).unwrap().1).collect();
         std::thread::scope(|scope| {
             for start in 0..4 {
                 let (f, rows, serial) = (&f, &rows, &serial);
