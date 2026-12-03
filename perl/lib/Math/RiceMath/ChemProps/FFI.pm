@@ -22,7 +22,7 @@ sub library_path {
     my $file = File::Spec->catfile( $root, 'target', 'release', "libricemath_chem_props_capi.$ext" );
     return $env if defined $env && -f $env;
     return $file if -f $file;
-    Math::RiceMath::ChemProps::Error::LibraryNotFound->throw(
+    return Math::RiceMath::ChemProps::Error::LibraryNotFound->throw(
         kind_name => 'library_not_found',
         reason    => 'not found: ' . ( $env // 'RICEMATH_CHEM_PROPS_LIB (unset)' ) . ", $file",
     );
