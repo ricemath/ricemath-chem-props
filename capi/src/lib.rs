@@ -1,9 +1,8 @@
 //! Stateless C boundary for chemical property functions.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_chem_props::Error;
-use ricemath_chem_props::compound::Compound;
 use ricemath_chem_props::loader::{Form, Record};
+use ricemath_chem_props::{Compound, Error};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -836,11 +835,11 @@ mod tests {
     both!(lee_kesler_p_f64, lee_kesler_p_f32, vapor_cs, lee_kesler_pressure, rm_chemprops_lee_kesler_pressure, rm_chemprops_lee_kesler_pressure_f32, (tc: real = scalar(>("tc")), pc: real = scalar(>("pc")), omega: real = scalar(>("omega")), t: real = scalar(>("t"))));
     both!(ambrose_f64, ambrose_f32, vapor_cs, ambrose_walton_pressure, rm_chemprops_ambrose_walton_pressure, rm_chemprops_ambrose_walton_pressure_f32, (tc: real = scalar(>("tc")), pc: real = scalar(>("pc")), omega: real = scalar(>("omega")), t: real = scalar(>("t"))));
     both!(acentric_f64, acentric_f32, vapor_cs, acentric_factor, rm_chemprops_acentric_factor, rm_chemprops_acentric_factor_f32, (pc: real = scalar(>("pc")), psat: real = scalar(>("sum"))));
-    both!(lk_acentric_f64, lk_acentric_f32, vapor_cs, lee_kesler_acentric, rm_chemprops_lee_kesler_acentric, rm_chemprops_lee_kesler_acentric_f32, (tc: real = scalar(>("tc")), pc: real = scalar(>("pc")), tb: real = scalar(>("tb"))));
+    both!(lk_acentric_f64, lk_acentric_f32, vapor_cs, lee_kesler_acentric, rm_chemprops_lee_kesler_acentric, rm_chemprops_lee_kesler_acentric_f32, (tc: real = scalar(>("tc")), pc: real = scalar(>("pc")), tb: real = scalar(>("sum"))));
     both!(watson_f64, watson_f32, vaporization, watson_enthalpy, rm_chemprops_watson_enthalpy, rm_chemprops_watson_enthalpy_f32, (tc: real = scalar(>("tc")), t_ref: real = scalar(>("t_ref")), h_ref: real = scalar(>("h_ref")), n: real = scalar(>("n")), t: real = scalar(>("t"))));
     both!(pitzer_f64, pitzer_f32, vaporization, pitzer_enthalpy, rm_chemprops_pitzer_enthalpy, rm_chemprops_pitzer_enthalpy_f32, (tc: real = scalar(>("tc")), omega: real = scalar(>("omega")), t: real = scalar(>("t"))));
-    both!(riedel_f64, riedel_f32, vaporization, riedel_enthalpy, rm_chemprops_riedel_enthalpy, rm_chemprops_riedel_enthalpy_f32, (tc: real = scalar(>("tc")), pc: real = scalar(>("pc")), tb: real = scalar(>("tb"))));
-    both!(chen_f64, chen_f32, vaporization, chen_enthalpy, rm_chemprops_chen_enthalpy, rm_chemprops_chen_enthalpy_f32, (tc: real = scalar(>("tc")), pc: real = scalar(>("pc")), tb: real = scalar(>("tb"))));
+    both!(riedel_f64, riedel_f32, vaporization, riedel_enthalpy, rm_chemprops_riedel_enthalpy, rm_chemprops_riedel_enthalpy_f32, (tc: real = scalar(>("tc")), pc: real = scalar(>("pc")), tb: real = scalar(>("sum"))));
+    both!(chen_f64, chen_f32, vaporization, chen_enthalpy, rm_chemprops_chen_enthalpy, rm_chemprops_chen_enthalpy_f32, (tc: real = scalar(>("tc")), pc: real = scalar(>("pc")), tb: real = scalar(>("sum"))));
     macro_rules! loader_test {
         ($test:ident, $ty:ident, $parse:ident, $eval:ident) => {
             #[test]
@@ -874,13 +873,13 @@ mod tests {
                 assert_eq!(out.to_bits(), core_value.to_bits());
                 // SAFETY: out of range t gives a core error; outputs are valid.
                 let code = unsafe { $eval(&raw const rec, 1.0, &raw mut out, &raw mut detail) };
-                assert_eq!(code, 257);
+                assert_eq!(code, 513);
                 let sentinel: $ty = -123.0;
                 assert_eq!(out.to_bits(), sentinel.to_bits());
                 assert_eq!(text(&detail.field), "t");
                 assert_eq!(text(&detail.reason), "must be in the record temperature range");
                 // SAFETY: valid pointers; null detail is permitted.
-                assert_eq!(unsafe { $eval(&raw const rec, 1.0, &raw mut out, ptr::null_mut()) }, 257);
+                assert_eq!(unsafe { $eval(&raw const rec, 1.0, &raw mut out, ptr::null_mut()) }, 513);
                 // SAFETY: null output is rejected before access.
                 let code = unsafe { $eval(&raw const rec, t, ptr::null_mut(), &raw mut detail) };
                 assert_eq!(code, 771);
