@@ -176,13 +176,10 @@ macro_rules! abi {
     (text) => { *const c_char }; (len) => { usize }; (boolean) => { *mut i32 };
 }
 macro_rules! null {
-    ($p:ident, text) => {
-        $p.is_null()
-    };
     ($p:ident, len) => {
         false
     };
-    ($p:ident, boolean) => {
+    ($p:ident, $kind:ident) => {
         $p.is_null()
     };
 }
@@ -270,7 +267,6 @@ mod tests {
         ($test:ident, $function:ident) => {
             #[test]
             fn $test() {
-                // Given a fixture key, when called through C, then the core predicate agrees.
                 let record = include_str!("../../tests/fixtures/records.tsv")
                     .lines()
                     .find(|line| line.starts_with("616\t"))
@@ -285,7 +281,6 @@ mod tests {
                 assert_eq!(code, 0);
                 assert_eq!(out, i32::from(ricemath_chem_props::is_inchikey(key)));
                 assert_eq!(detail, RmChempropsErrorDetail::default());
-                // Given invalid UTF-8, then the output stays unchanged and detail identifies key.
                 let bad = [255_u8];
                 let b = bad.as_ptr().cast();
                 out = -1;
@@ -321,7 +316,6 @@ mod tests {
     predicate_test!(predicate_f32, rm_chemprops_is_inchikey_f32);
     #[test]
     fn detail_layout() {
-        // Given the detail, when inspected, then its layout matches the C ABI.
         macro_rules! offsets {
             ($($field:ident => $offset:literal),*) => {
                 $(assert_eq!(offset_of!(RmChempropsErrorDetail, $field), $offset);)*
@@ -333,7 +327,6 @@ mod tests {
     }
     #[test]
     fn errors_and_fixed_functions() {
-        // Given core errors, when mapped, then names locate the first matching parameter.
         let e = Error::InvalidInput {
             name: "alias",
             reason: "bad",
@@ -360,13 +353,10 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn panic_becomes_fault() {
-        // Given an internal unwind, when run catches it, then it becomes a stateless fault.
         let result = run(&[], || std::panic::resume_unwind(Box::new(())));
         let fault = result.unwrap_err();
         assert_eq!(fault.code, RM_CHEMPROPS_PANIC);
-        assert_eq!(
-            text(&fault.detail().reason),
-            "the library had an internal error"
-        );
+        let detail = fault.detail();
+        assert_eq!(text(&detail.reason), "the library had an internal error");
     }
 }
