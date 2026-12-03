@@ -187,9 +187,9 @@ macro_rules! functions {
         vaporization::pitzer_enthalpy, rm_chemprops_pitzer_enthalpy, rm_chemprops_pitzer_enthalpy_f32, (0 real $f.one::<$ty>($id, "tc"), 1 real $f.one::<$ty>($id, "omega"), 2 real $t), &[("tc", 257), ("omega", 513), ("t", 769)];
         vaporization::riedel_enthalpy, rm_chemprops_riedel_enthalpy, rm_chemprops_riedel_enthalpy_f32, (0 real $f.one::<$ty>($id, "tc"), 1 real $f.one::<$ty>($id, "pc"), 2 real $x[0]), &[("tc", 257), ("pc", 513), ("tb", 769)];
         vaporization::chen_enthalpy, rm_chemprops_chen_enthalpy, rm_chemprops_chen_enthalpy_f32, (0 real $f.one::<$ty>($id, "tc"), 1 real $f.one::<$ty>($id, "pc"), 2 real $x[0]), &[("tc", 257), ("pc", 513), ("tb", 769)];
-        special::group_sum, rm_chemprops_group_sum, rm_chemprops_group_sum_f32, (), &[("counts", 257), ("values", 769)];
-        special::parse_record, rm_chemprops_parse_record, rm_chemprops_parse_record_f32, (), &[("fields", 1), ("name", 1), ("inchikey", 1), ("cid", 1), ("form", 1), ("tmin", 1), ("tmax", 1), ("coefficients", 1)];
-        special::record_eval, rm_chemprops_record_eval, rm_chemprops_record_eval_f32, (), &[("t", 513)];
+        groups::group_sum, rm_chemprops_group_sum, rm_chemprops_group_sum_f32, (group), &[("counts", 257), ("values", 769)];
+        loader::parse_record, rm_chemprops_parse_record, rm_chemprops_parse_record_f32, (parse), &[("fields", 1), ("name", 1), ("inchikey", 1), ("cid", 1), ("form", 1), ("tmin", 1), ("tmax", 1), ("coefficients", 1)];
+        loader::record_eval, rm_chemprops_record_eval, rm_chemprops_record_eval_f32, (eval), &[("t", 513)];
     } };
 }
 const FORMS: [Form; 12] = [
@@ -226,12 +226,12 @@ fn record_bits(r: &CRecord) -> Vec<u64> {
     bits
 }
 macro_rules! invoke {
-    ($ty:ty, special, group_sum, $cfn:ident, $args:tt, $pos:expr, $f:ident, $id:ident, $t:ident) => {{
+    ($ty:ty, $module:ident, $function:ident, $cfn:ident, (group), $pos:expr, $f:ident, $id:ident, $t:ident) => {{
         let counts = $f.values::<$ty>($id, "counts");
         let values = $f.values::<$ty>($id, "values");
         let c_counts = counts.clone();
         let c_values = values.clone();
-        let core = ricemath_chem_props::groups::group_sum(&counts, &values).map(|v| vec![v]);
+        let core = ricemath_chem_props::$module::$function(&counts, &values).map(|v| vec![v]);
         let mut out = <$ty>::NAN;
         let initial = vec![f64::from(out).to_bits()];
         let mut d = Detail::default();
@@ -249,10 +249,10 @@ macro_rules! invoke {
         let got = snapshot(code, vec![f64::from(out).to_bits()], &d);
         (compare(core, &got, &initial, $pos), got)
     }};
-    ($ty:ty, special, parse_record, $cfn:ident, $args:tt, $pos:expr, $f:ident, $id:ident, $t:ident) => {{
+    ($ty:ty, $module:ident, $function:ident, $cfn:ident, (parse), $pos:expr, $f:ident, $id:ident, $t:ident) => {{
         let line = $f.record($id);
         let c_line = line.to_owned();
-        let core = ricemath_chem_props::loader::parse_record(line)
+        let core = ricemath_chem_props::$module::$function(line)
             .map(|r| r.as_ref().map_or_else(CRecord::default, numeric));
         let mut out = CRecord {
             present: 7,
@@ -283,12 +283,12 @@ macro_rules! invoke {
         };
         (valid, got)
     }};
-    ($ty:ty, special, record_eval, $cfn:ident, $args:tt, $pos:expr, $f:ident, $id:ident, $t:ident) => {{
+    ($ty:ty, $module:ident, $function:ident, $cfn:ident, (eval), $pos:expr, $f:ident, $id:ident, $t:ident) => {{
         let record = ricemath_chem_props::loader::parse_record($f.record($id))
             .unwrap()
             .unwrap();
         let c_record = numeric(&record);
-        let core = ricemath_chem_props::loader::record_eval(&record, $t).map(|v| vec![v]);
+        let core = ricemath_chem_props::$module::$function(&record, $t).map(|v| vec![v]);
         let mut out = <$ty>::NAN;
         let initial = vec![f64::from(out).to_bits()];
         let mut d = Detail::default();
