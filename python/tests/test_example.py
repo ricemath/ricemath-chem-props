@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Check the runnable example, its documented output, and the public API table."""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import ricemath_chem_props as pkg
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _output_block(document: str, example: str) -> str:
+    """Extract a nonempty text block immediately after the expected-output marker."""
+    marker = f"<!-- expected output of {example} -->"
+    assert document.count(marker) == 1
+    match = re.match(r"\s*```text\n(.+?)\n```", document.split(marker, 1)[1], re.DOTALL)
+    assert match is not None and match[1].strip()
+    return match[1] + "\n"
+
+
+def test_example_output() -> None:
+    """Given the example, when run, then stdout equals both Python and C documentation."""
+    expected = _output_block(
+        (ROOT / "docs/python.md").read_text(encoding="utf-8"),
+        "python/examples/example.py",
+    )
+    c_expected = _output_block(
+        (ROOT / "docs/c-api.md").read_text(encoding="utf-8"),
+        "capi/examples/example.c",
+    )
+    assert expected == c_expected
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "python/examples/example.py")],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=10,
+    )
+    assert result.stdout == expected
+    assert result.stderr == ""
+
+
+def test_document_sections_and_api() -> None:
+    """Given the guide, when checked, then required sections and every export are present."""
+    document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
+    sections = re.findall(r"^## (.+)$", document, re.MULTILINE)
+    assert sections == ["Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"]
+    api = document.split("## API\n", 1)[1].split("\n## Threads", 1)[0]
+    names = set()
+    for line in api.splitlines():
+        if line.startswith("| `"):
+            names.update(re.findall(r"`([^`]+)`", line.split("|", 2)[1]))
+    assert names == set(pkg.__all__)
