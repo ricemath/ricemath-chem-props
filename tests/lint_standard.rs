@@ -16,7 +16,12 @@ fn exceptions(source: &str) -> (usize, String) {
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    child.stdin.take().unwrap().write_all(source.as_bytes()).unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(source.as_bytes())
+        .unwrap();
     let result = child.wait_with_output().unwrap();
     assert!(result.status.success(), "{result:?}");
     let output = String::from_utf8(result.stdout).unwrap();
@@ -99,6 +104,12 @@ fn gate_runs_all_standard_steps() {
     ] {
         assert!(gate.contains(&format!("step \"{stage}\"")));
     }
-    assert!(gate.lines().any(|line| line == "python3 -I tools/lint/check_lints.py"));
-    assert!(gate.lines().any(|line| line == "python3 -I tools/lint/check_lints.py --self-test"));
+    assert!(
+        gate.lines()
+            .any(|line| line == "python3 -I tools/lint/check_lints.py")
+    );
+    assert!(
+        gate.lines()
+            .any(|line| line == "python3 -I tools/lint/check_lints.py --self-test")
+    );
 }
