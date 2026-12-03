@@ -65,56 +65,45 @@ class Record(ctypes.Structure):
 
 # Parameter names and kinds follow the C exports; outputs retain the core precision.
 _PART2 = {
-    "lydersen_tc": (("tb", "sum"), ("real",) * 2, "real"),
-    "lydersen_pc": (("mw", "sum"), ("real",) * 2, "real"),
-    "lydersen_vc": (("sum",), ("real",), "real"),
-    "nasa7_cp_r": (("a", "t"), ("a7", "real"), "real"),
-    "nasa7_h_rt": (("a", "t"), ("a7", "real"), "real"),
-    "nasa7_s_r": (("a", "t"), ("a7", "real"), "real"),
-    "nasa9_cp_r": (("a", "t"), ("a9", "real"), "real"),
-    "nasa9_h_rt": (("a", "t"), ("a9", "real"), "real"),
-    "nasa9_s_r": (("a", "t"), ("a9", "real"), "real"),
-    "shomate_cp": (("c", "t"), ("a8", "real"), "real"),
-    "shomate_enthalpy": (("c", "t"), ("a8", "real"), "real"),
-    "shomate_entropy": (("c", "t"), ("a8", "real"), "real"),
-    "letsou_stiel_viscosity": (
-        ("tc", "pc", "omega", "mw", "t"),
-        ("real",) * 5,
-        "real",
-    ),
-    "chapman_enskog_viscosity": (
-        ("mw", "sigma", "eps_k", "t"),
-        ("real",) * 4,
-        "real",
-    ),
-    "sato_riedel_conductivity": (("tc", "tb", "mw", "t"), ("real",) * 4, "real"),
-    "eucken_conductivity": (("mw", "cv", "eta"), ("real",) * 3, "real"),
-    "eucken_modified_conductivity": (("mw", "cv", "eta"), ("real",) * 3, "real"),
-    "antoine_pressure": (("a", "b", "c", "t"), ("real",) * 4, "real"),
-    "antoine_temperature": (("a", "b", "c", "p"), ("real",) * 4, "real"),
-    "wagner_pressure": (("coef", "tc", "pc", "t"), ("a4", "real", "real", "real"), "real"),
-    "wagner36_pressure": (("coef", "tc", "pc", "t"), ("a4", "real", "real", "real"), "real"),
-    "lee_kesler_pressure": (("tc", "pc", "omega", "t"), ("real",) * 4, "real"),
-    "ambrose_walton_pressure": (
-        ("tc", "pc", "omega", "t"),
-        ("real",) * 4,
-        "real",
-    ),
-    "acentric_factor": (("pc", "psat"), ("real",) * 2, "real"),
-    "lee_kesler_acentric": (("tc", "pc", "tb"), ("real",) * 3, "real"),
-    "watson_enthalpy": (
-        ("tc", "t_ref", "h_ref", "n", "t"),
-        ("real",) * 5,
-        "real",
-    ),
-    "pitzer_enthalpy": (("tc", "omega", "t"), ("real",) * 3, "real"),
-    "riedel_enthalpy": (("tc", "pc", "tb"), ("real",) * 3, "real"),
-    "chen_enthalpy": (("tc", "pc", "tb"), ("real",) * 3, "real"),
-    "parse_record": (("line",), ("text",), "record"),
-    "record_eval": (("record", "t"), ("record", "real"), "real"),
+    "lydersen_tc": (("tb", "sum"), ("real",) * 2),
+    "lydersen_pc": (("mw", "sum"), ("real",) * 2),
+    "lydersen_vc": (("sum",), ("real",) * 1),
+    "nasa7_cp_r": (("a", "t"), ("a7", "real")),
+    "nasa7_h_rt": (("a", "t"), ("a7", "real")),
+    "nasa7_s_r": (("a", "t"), ("a7", "real")),
+    "nasa9_cp_r": (("a", "t"), ("a9", "real")),
+    "nasa9_h_rt": (("a", "t"), ("a9", "real")),
+    "nasa9_s_r": (("a", "t"), ("a9", "real")),
+    "shomate_cp": (("c", "t"), ("a8", "real")),
+    "shomate_enthalpy": (("c", "t"), ("a8", "real")),
+    "shomate_entropy": (("c", "t"), ("a8", "real")),
+    "letsou_stiel_viscosity": (("tc", "pc", "omega", "mw", "t"), ("real",) * 5),
+    "chapman_enskog_viscosity": (("mw", "sigma", "eps_k", "t"), ("real",) * 4),
+    "sato_riedel_conductivity": (("tc", "tb", "mw", "t"), ("real",) * 4),
+    "eucken_conductivity": (("mw", "cv", "eta"), ("real",) * 3),
+    "eucken_modified_conductivity": (("mw", "cv", "eta"), ("real",) * 3),
+    "antoine_pressure": (("a", "b", "c", "t"), ("real",) * 4),
+    "antoine_temperature": (("a", "b", "c", "p"), ("real",) * 4),
+    "wagner_pressure": (("coef", "tc", "pc", "t"), ("a4", "real", "real", "real")),
+    "wagner36_pressure": (("coef", "tc", "pc", "t"), ("a4", "real", "real", "real")),
+    "lee_kesler_pressure": (("tc", "pc", "omega", "t"), ("real",) * 4),
+    "ambrose_walton_pressure": (("tc", "pc", "omega", "t"), ("real",) * 4),
+    "acentric_factor": (("pc", "psat"), ("real",) * 2),
+    "lee_kesler_acentric": (("tc", "pc", "tb"), ("real",) * 3),
+    "watson_enthalpy": (("tc", "t_ref", "h_ref", "n", "t"), ("real",) * 5),
+    "pitzer_enthalpy": (("tc", "omega", "t"), ("real",) * 3),
+    "riedel_enthalpy": (("tc", "pc", "tb"), ("real",) * 3),
+    "chen_enthalpy": (("tc", "pc", "tb"), ("real",) * 3),
+    "parse_record": (("line",), ("text",)),
+    "record_eval": (("record", "t"), ("record", "real")),
 }
-PARAMETERS.update({name: params for name, (params, _, _) in _PART2.items()})
-PROTOTYPES.update({name: (kinds, out) for name, (_, kinds, out) in _PART2.items()})
+PARAMETERS.update({name: params for name, (params, _) in _PART2.items()})
+PROTOTYPES.update(
+    {
+        name: (kinds, "record" if name == "parse_record" else "real")
+        for name, (_, kinds) in _PART2.items()
+    }
+)
 
 
 def _convert(kind: str, value: object, real: type[ctypes.c_double], name: str) -> list[object]:
