@@ -3,7 +3,6 @@
 ## Unreleased
 
 - `python/`: unpublished ctypes package, fixture replay and thread tests, and a documented Python example.
-
 - `capi/`: unpublished C library with 123 functions, caller-owned error details, replay and thread tests, and a documented C99 example.
 - `wasm/`: unpublished WebAssembly module and JavaScript wrapper, with a gate replay of the fixtures and a documented Node example.
 
