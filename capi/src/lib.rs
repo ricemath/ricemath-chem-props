@@ -186,6 +186,8 @@ macro_rules! abi {
     (output, $ty:ty) => { *mut $ty };
     (c4, $ty:ty) => { *const $ty }; (c5, $ty:ty) => { *const $ty };
     (c2, $ty:ty) => { *const $ty }; (slice, $ty:ty) => { *const $ty };
+    (c7, $ty:ty) => { *const $ty }; (c8, $ty:ty) => { *const $ty };
+    (c9, $ty:ty) => { *const $ty };
 }
 macro_rules! null {
     ($p:ident, real) => {
@@ -340,6 +342,23 @@ export!("Core `joback_hvap`; result in J/mol.", rm_chemprops_joback_hvap, rm_che
 export!("Core `joback_hfus`; result in J/mol.", rm_chemprops_joback_hfus, rm_chemprops_joback_hfus_f32, (sum: real, out: output), scalar!(joback, joback_hfus, out, (sum)));
 export!("Core `joback_cp`; result in J/(mol K).", rm_chemprops_joback_cp, rm_chemprops_joback_cp_f32, (sums: c4, t: real, out: output), fixed!(joback, joback_cp, (), sums, 4, (t), out));
 export!("Core `joback_viscosity`; result in Pa s.", rm_chemprops_joback_viscosity, rm_chemprops_joback_viscosity_f32, (mw: real, sums: c2, t: real, out: output), fixed!(joback, joback_viscosity, (mw), sums, 2, (t), out));
+export!("Core `lydersen_tc`; result in K.", rm_chemprops_lydersen_tc, rm_chemprops_lydersen_tc_f32, (tb: real, sum: real, out: output), scalar!(lydersen, lydersen_tc, out, (tb, sum)));
+export!("Core `lydersen_pc`; result in Pa.", rm_chemprops_lydersen_pc, rm_chemprops_lydersen_pc_f32, (mw: real, sum: real, out: output), scalar!(lydersen, lydersen_pc, out, (mw, sum)));
+export!("Core `lydersen_vc`; result in m^3/mol.", rm_chemprops_lydersen_vc, rm_chemprops_lydersen_vc_f32, (sum: real, out: output), scalar!(lydersen, lydersen_vc, out, (sum)));
+export!("Core `nasa7_cp_r`; result dimensionless.", rm_chemprops_nasa7_cp_r, rm_chemprops_nasa7_cp_r_f32, (a: c7, t: real, out: output), fixed!(nasa, nasa7_cp_r, (), a, 7, (t), out));
+export!("Core `nasa7_h_rt`; result dimensionless.", rm_chemprops_nasa7_h_rt, rm_chemprops_nasa7_h_rt_f32, (a: c7, t: real, out: output), fixed!(nasa, nasa7_h_rt, (), a, 7, (t), out));
+export!("Core `nasa7_s_r`; result dimensionless.", rm_chemprops_nasa7_s_r, rm_chemprops_nasa7_s_r_f32, (a: c7, t: real, out: output), fixed!(nasa, nasa7_s_r, (), a, 7, (t), out));
+export!("Core `nasa9_cp_r`; result dimensionless.", rm_chemprops_nasa9_cp_r, rm_chemprops_nasa9_cp_r_f32, (a: c9, t: real, out: output), fixed!(nasa, nasa9_cp_r, (), a, 9, (t), out));
+export!("Core `nasa9_h_rt`; result dimensionless.", rm_chemprops_nasa9_h_rt, rm_chemprops_nasa9_h_rt_f32, (a: c9, t: real, out: output), fixed!(nasa, nasa9_h_rt, (), a, 9, (t), out));
+export!("Core `nasa9_s_r`; result dimensionless.", rm_chemprops_nasa9_s_r, rm_chemprops_nasa9_s_r_f32, (a: c9, t: real, out: output), fixed!(nasa, nasa9_s_r, (), a, 9, (t), out));
+export!("Core `shomate_cp`; result in J/(mol K).", rm_chemprops_shomate_cp, rm_chemprops_shomate_cp_f32, (c: c8, t: real, out: output), fixed!(nasa, shomate_cp, (), c, 8, (t), out));
+export!("Core `shomate_enthalpy`; result in kJ/mol.", rm_chemprops_shomate_enthalpy, rm_chemprops_shomate_enthalpy_f32, (c: c8, t: real, out: output), fixed!(nasa, shomate_enthalpy, (), c, 8, (t), out));
+export!("Core `shomate_entropy`; result in J/(mol K).", rm_chemprops_shomate_entropy, rm_chemprops_shomate_entropy_f32, (c: c8, t: real, out: output), fixed!(nasa, shomate_entropy, (), c, 8, (t), out));
+export!("Core `letsou_stiel_viscosity`; result in Pa s.", rm_chemprops_letsou_stiel_viscosity, rm_chemprops_letsou_stiel_viscosity_f32, (tc: real, pc: real, omega: real, mw: real, t: real, out: output), scalar!(transport, letsou_stiel_viscosity, out, (tc, pc, omega, mw, t)));
+export!("Core `chapman_enskog_viscosity`; result in Pa s.", rm_chemprops_chapman_enskog_viscosity, rm_chemprops_chapman_enskog_viscosity_f32, (mw: real, sigma: real, eps_k: real, t: real, out: output), scalar!(transport, chapman_enskog_viscosity, out, (mw, sigma, eps_k, t)));
+export!("Core `sato_riedel_conductivity`; result in W/(m K).", rm_chemprops_sato_riedel_conductivity, rm_chemprops_sato_riedel_conductivity_f32, (tc: real, tb: real, mw: real, t: real, out: output), scalar!(transport, sato_riedel_conductivity, out, (tc, tb, mw, t)));
+export!("Core `eucken_conductivity`; result in W/(m K).", rm_chemprops_eucken_conductivity, rm_chemprops_eucken_conductivity_f32, (mw: real, cv: real, eta: real, out: output), scalar!(transport, eucken_conductivity, out, (mw, cv, eta)));
+export!("Core `eucken_modified_conductivity`; result in W/(m K).", rm_chemprops_eucken_modified_conductivity, rm_chemprops_eucken_modified_conductivity_f32, (mw: real, cv: real, eta: real, out: output), scalar!(transport, eucken_modified_conductivity, out, (mw, cv, eta)));
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -684,6 +703,30 @@ mod tests {
     numeric_test!(joback_viscosity_f64, f64, joback, joback_viscosity, rm_chemprops_joback_viscosity, f, (mw: real = f.scalar::<f64>("mw"), sums: coefficients = f.named_array::<f64, 2>("sums"), t: real = f.scalar::<f64>("t")));
     numeric_test!(joback_cp_f32, f32, joback, joback_cp, rm_chemprops_joback_cp_f32, f, (sums: coefficients = f.named_array::<f32, 4>("sums"), t: real = f.scalar::<f32>("t")));
     numeric_test!(joback_viscosity_f32, f32, joback, joback_viscosity, rm_chemprops_joback_viscosity_f32, f, (mw: real = f.scalar::<f32>("mw"), sums: coefficients = f.named_array::<f32, 2>("sums"), t: real = f.scalar::<f32>("t")));
+    macro_rules! both {
+        ($t64:ident, $t32:ident, $module:ident, $core:ident, $f64:ident, $f32:ident,
+         ($($p:ident: $kind:ident = $get:ident($($arg:tt)*)),*)) => {
+            numeric_test!($t64, f64, $module, $core, $f64, f, ($($p: $kind = f.$get::<f64 $($arg)*),*));
+            numeric_test!($t32, f32, $module, $core, $f32, f, ($($p: $kind = f.$get::<f32 $($arg)*),*));
+        };
+    }
+    both!(lydersen_tc_f64, lydersen_tc_f32, lydersen, lydersen_tc, rm_chemprops_lydersen_tc, rm_chemprops_lydersen_tc_f32, (tb: real = pair(>(0)), sum: real = pair(>(1))));
+    both!(lydersen_pc_f64, lydersen_pc_f32, lydersen, lydersen_pc, rm_chemprops_lydersen_pc, rm_chemprops_lydersen_pc_f32, (mw: real = pair(>(0)), sum: real = pair(>(1))));
+    both!(lydersen_vc_f64, lydersen_vc_f32, lydersen, lydersen_vc, rm_chemprops_lydersen_vc, rm_chemprops_lydersen_vc_f32, (sum: real = scalar(>("sum"))));
+    both!(nasa7_cp_r_f64, nasa7_cp_r_f32, nasa, nasa7_cp_r, rm_chemprops_nasa7_cp_r, rm_chemprops_nasa7_cp_r_f32, (a: coefficients = named_array(, 7>("a")), t: real = scalar(>("t"))));
+    both!(nasa7_h_rt_f64, nasa7_h_rt_f32, nasa, nasa7_h_rt, rm_chemprops_nasa7_h_rt, rm_chemprops_nasa7_h_rt_f32, (a: coefficients = named_array(, 7>("a")), t: real = scalar(>("t"))));
+    both!(nasa7_s_r_f64, nasa7_s_r_f32, nasa, nasa7_s_r, rm_chemprops_nasa7_s_r, rm_chemprops_nasa7_s_r_f32, (a: coefficients = named_array(, 7>("a")), t: real = scalar(>("t"))));
+    both!(nasa9_cp_r_f64, nasa9_cp_r_f32, nasa, nasa9_cp_r, rm_chemprops_nasa9_cp_r, rm_chemprops_nasa9_cp_r_f32, (a: coefficients = named_array(, 9>("a")), t: real = scalar(>("t"))));
+    both!(nasa9_h_rt_f64, nasa9_h_rt_f32, nasa, nasa9_h_rt, rm_chemprops_nasa9_h_rt, rm_chemprops_nasa9_h_rt_f32, (a: coefficients = named_array(, 9>("a")), t: real = scalar(>("t"))));
+    both!(nasa9_s_r_f64, nasa9_s_r_f32, nasa, nasa9_s_r, rm_chemprops_nasa9_s_r, rm_chemprops_nasa9_s_r_f32, (a: coefficients = named_array(, 9>("a")), t: real = scalar(>("t"))));
+    both!(shomate_cp_f64, shomate_cp_f32, nasa, shomate_cp, rm_chemprops_shomate_cp, rm_chemprops_shomate_cp_f32, (c: coefficients = named_array(, 8>("c")), t: real = scalar(>("t"))));
+    both!(shomate_enthalpy_f64, shomate_enthalpy_f32, nasa, shomate_enthalpy, rm_chemprops_shomate_enthalpy, rm_chemprops_shomate_enthalpy_f32, (c: coefficients = named_array(, 8>("c")), t: real = scalar(>("t"))));
+    both!(shomate_entropy_f64, shomate_entropy_f32, nasa, shomate_entropy, rm_chemprops_shomate_entropy, rm_chemprops_shomate_entropy_f32, (c: coefficients = named_array(, 8>("c")), t: real = scalar(>("t"))));
+    both!(letsou_f64, letsou_f32, transport, letsou_stiel_viscosity, rm_chemprops_letsou_stiel_viscosity, rm_chemprops_letsou_stiel_viscosity_f32, (tc: real = scalar(>("tc")), pc: real = scalar(>("pc")), omega: real = scalar(>("omega")), mw: real = scalar(>("mw")), t: real = scalar(>("t"))));
+    both!(chapman_f64, chapman_f32, transport, chapman_enskog_viscosity, rm_chemprops_chapman_enskog_viscosity, rm_chemprops_chapman_enskog_viscosity_f32, (mw: real = scalar(>("mw")), sigma: real = scalar(>("sigma")), eps_k: real = scalar(>("eps_k")), t: real = scalar(>("t"))));
+    both!(sato_f64, sato_f32, transport, sato_riedel_conductivity, rm_chemprops_sato_riedel_conductivity, rm_chemprops_sato_riedel_conductivity_f32, (tc: real = scalar(>("tc")), tb: real = scalar(>("tb")), mw: real = scalar(>("mw")), t: real = scalar(>("t"))));
+    both!(eucken_f64, eucken_f32, transport, eucken_conductivity, rm_chemprops_eucken_conductivity, rm_chemprops_eucken_conductivity_f32, (mw: real = scalar(>("mw")), cv: real = pair(>(0)), eta: real = pair(>(1))));
+    both!(eucken_mod_f64, eucken_mod_f32, transport, eucken_modified_conductivity, rm_chemprops_eucken_modified_conductivity, rm_chemprops_eucken_modified_conductivity_f32, (mw: real = scalar(>("mw")), cv: real = pair(>(0)), eta: real = pair(>(1))));
     group_test!(group_sum_f64, f64, rm_chemprops_group_sum);
     group_test!(group_sum_f32, f32, rm_chemprops_group_sum_f32);
     fn text(bytes: &[c_char]) -> String {
