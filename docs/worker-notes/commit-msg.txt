@@ -1,0 +1,6 @@
+CHEMPROPS-PERL-2: fix perlcritic findings in Perl part 2 files
+
+Unpack @_ in accessors and helpers, replace the complex map, remove the unused
+capture, end the test with 1;.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
