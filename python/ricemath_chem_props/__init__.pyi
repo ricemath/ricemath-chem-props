@@ -4,13 +4,7 @@ from typing import override
 
 __version__: str
 
-class ErrorKind(int):
-    OK: int
-    INVALID_INPUT: int
-    NO_VALUE: int
-    NULL_POINTER: int
-    PANIC: int
-    UNKNOWN_ERROR: int
+__all__ = ["__version__"]
 
 class LibraryNotFoundError(OSError): ...
 

@@ -47,7 +47,7 @@ PARAMETERS: dict[str, tuple[str, ...]] = {
 }
 
 
-def _convert(kind: str, value: object, real: type, name: str) -> list[object]:
+def _convert(kind: str, value: object, real: type[ctypes.c_double], name: str) -> list[object]:
     """Turn one Python argument into the C arguments of its kind."""
     if kind == "real":
         return [float(value)]  # type: ignore[arg-type]
@@ -67,7 +67,7 @@ def _convert(kind: str, value: object, real: type, name: str) -> list[object]:
 def _make(name: str, params: tuple[str, ...], *, f32: bool) -> Callable[..., object]:
     """Build one public function over the C entry of `name`."""
     kinds, out_kind = PROTOTYPES[name]
-    real = ctypes.c_float if f32 else ctypes.c_double
+    real: type[ctypes.c_double] = ctypes.c_float if f32 else ctypes.c_double  # type: ignore[assignment]
     out_type = ctypes.c_int32 if out_kind == "int" else real
     argtypes: list[object] = []
     annotations: dict[str, object] = {}
@@ -106,11 +106,14 @@ def _make(name: str, params: tuple[str, ...], *, f32: bool) -> Callable[..., obj
         check(cfunc(*cargs, ctypes.byref(out), ctypes.byref(detail)), detail)
         return returns(out.value)
 
-    function.__name__ = function.__qualname__ = public
-    function.__doc__ = (
-        f"Call `rm_chemprops_{public}`; raise a `ChemPropsError` on a nonzero status."
-    )
-    function.__signature__ = signature  # type: ignore[attr-defined]
+    doc = f"Call `rm_chemprops_{public}`; raise a `ChemPropsError` on a nonzero status."
+    for attr, value in (
+        ("__name__", public),
+        ("__qualname__", public),
+        ("__doc__", doc),
+        ("__signature__", signature),
+    ):
+        setattr(function, attr, value)
     return function
 
 
@@ -119,3 +122,5 @@ FUNCTIONS: dict[str, Callable[..., object]] = {
     for name, params in PARAMETERS.items()
     for suffix in ("", "_f32")
 }
+
+__all__ = list(FUNCTIONS)
