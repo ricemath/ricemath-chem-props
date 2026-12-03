@@ -18,3 +18,4 @@ Gate stopped at Go step: no space left on /tmp (environment). Perl steps checked
 - 2026-12-03T18:54:22Z launcher: no commit for 60 s; 1088 s elapsed. Files changed so far: docs/worker-notes/demand-b1831973aa9e469ebcd44f9e0802afef.md, perl/MANIFEST, perl/t/10-replay.t, perl/t/lib/Replay.pm.
 - 2026-12-03T18:55:22Z launcher: no commit for 60 s; 1148 s elapsed. Files changed so far: docs/worker-notes/demand-b1831973aa9e469ebcd44f9e0802afef.md, perl/MANIFEST, perl/t/10-replay.t, perl/t/lib/Replay.pm.
 - 2026-12-03T18:56:22Z launcher: no commit for 60 s; 1208 s elapsed. Files changed so far: docs/worker-notes/demand-b1831973aa9e469ebcd44f9e0802afef.md, perl/MANIFEST, perl/t/10-replay.t, perl/t/lib/Replay.pm.
+- 2026-12-03T18:57:22Z launcher: no commit for 60 s; 1269 s elapsed. Files changed so far: docs/worker-notes/demand-b1831973aa9e469ebcd44f9e0802afef.md, perl/MANIFEST, perl/t/10-replay.t, perl/t/lib/Replay.pm.
