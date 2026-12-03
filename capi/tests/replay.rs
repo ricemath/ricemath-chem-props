@@ -56,6 +56,9 @@ struct Snapshot {
     bits: Vec<u64>,
     field: Vec<u8>,
 }
+fn bits<T: Into<u64>>(value: T) -> u64 {
+    value.into()
+}
 fn snapshot(code: i32, bits: Vec<u64>, d: &Detail) -> Snapshot {
     Snapshot {
         code,
@@ -82,21 +85,14 @@ fn expected(error: &Error, positions: &[(&str, i32)]) -> (i32, &'static str) {
         _ => panic!("unmapped core error {error:?}"),
     }
 }
-fn compare<T: Float>(
-    reference: Result<Vec<T>, Error>,
+fn compare(
+    reference: Result<Vec<u64>, Error>,
     got: &Snapshot,
     initial: &[u64],
     positions: &[(&str, i32)],
 ) -> bool {
     match reference {
-        Ok(v) => {
-            got.code == 0
-                && got.bits
-                    == v.into_iter()
-                        .map(|v| v.to_f64().to_bits())
-                        .collect::<Vec<_>>()
-                && got.field.is_empty()
-        }
+        Ok(v) => got.code == 0 && got.bits == v && got.field.is_empty(),
         Err(e) => {
             let (code, field) = expected(&e, positions);
             got.code == code && got.bits == initial && got.field == field.as_bytes()
@@ -118,13 +114,13 @@ macro_rules! call {
     ($ty:ty, $module:ident, $function:ident, $cfn:ident, ($($i:tt $kind:ident $value:expr),*), $positions:expr) => {{
         let core_args = ($($value,)*);
         let c_args = ($($value,)*);
-        let core = ricemath_chem_props::$module::$function($(argument!(core, $kind, core_args.$i)),*).map(|v| vec![v]);
+        let core = ricemath_chem_props::$module::$function($(argument!(core, $kind, core_args.$i)),*).map(|v| vec![bits(v.to_bits())]);
         let mut out = <$ty>::NAN;
-        let initial = vec![f64::from(out).to_bits()];
+        let initial = vec![bits(out.to_bits())];
         let mut detail = Detail::default();
         // SAFETY: arrays remain live; output and detail are writable and disjoint.
         let code = unsafe { c::$cfn($(argument!(c, $kind, c_args.$i),)* &raw mut out, &raw mut detail) };
-        let got = snapshot(code, vec![f64::from(out).to_bits()], &detail);
+        let got = snapshot(code, vec![bits(out.to_bits())], &detail);
         (compare(core, &got, &initial, $positions), got)
     }};
 }
@@ -231,9 +227,10 @@ macro_rules! invoke {
         let values = $f.values::<$ty>($id, "values");
         let c_counts = counts.clone();
         let c_values = values.clone();
-        let core = ricemath_chem_props::$module::$function(&counts, &values).map(|v| vec![v]);
+        let core = ricemath_chem_props::$module::$function(&counts, &values)
+            .map(|v| vec![bits(v.to_bits())]);
         let mut out = <$ty>::NAN;
-        let initial = vec![f64::from(out).to_bits()];
+        let initial = vec![bits(out.to_bits())];
         let mut d = Detail::default();
         // SAFETY: separate live slices and disjoint writable outputs satisfy the C contract.
         let code = unsafe {
@@ -246,7 +243,7 @@ macro_rules! invoke {
                 &raw mut d,
             )
         };
-        let got = snapshot(code, vec![f64::from(out).to_bits()], &d);
+        let got = snapshot(code, vec![bits(out.to_bits())], &d);
         (compare(core, &got, &initial, $pos), got)
     }};
     ($ty:ty, $module:ident, $function:ident, $cfn:ident, (parse), $pos:expr, $f:ident, $id:ident, $t:ident) => {{
@@ -288,13 +285,14 @@ macro_rules! invoke {
             .unwrap()
             .unwrap();
         let c_record = numeric(&record);
-        let core = ricemath_chem_props::$module::$function(&record, $t).map(|v| vec![v]);
+        let core =
+            ricemath_chem_props::$module::$function(&record, $t).map(|v| vec![bits(v.to_bits())]);
         let mut out = <$ty>::NAN;
-        let initial = vec![f64::from(out).to_bits()];
+        let initial = vec![bits(out.to_bits())];
         let mut d = Detail::default();
         // SAFETY: independent record and disjoint writable outputs are live and aligned.
         let code = unsafe { c::$cfn(&raw const c_record, $t, &raw mut out, &raw mut d) };
-        let got = snapshot(code, vec![f64::from(out).to_bits()], &d);
+        let got = snapshot(code, vec![bits(out.to_bits())], &d);
         (compare(core, &got, &initial, $pos), got)
     }};
     ($ty:ty, $module:ident, $function:ident, $cfn:ident, $args:tt, $pos:expr, $f:ident, $id:ident, $t:ident) => {
