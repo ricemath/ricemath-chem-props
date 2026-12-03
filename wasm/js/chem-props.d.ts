@@ -89,4 +89,4 @@ export interface ChemPropsModule {
   readonly f64: Functions;
   readonly f32: Functions;
 }
-export async function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<ChemPropsModule>;
+export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<ChemPropsModule>;
