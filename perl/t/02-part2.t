@@ -95,7 +95,8 @@ for my $row (@rows) {
     my $label     = "$perl_name case $row->{number}";
     if ( $row->{status} == 0 ) {
         next if ++$bits_checked{$perl_name} > 2;
-        is( convert( 'd>', 'H16', $code->(@args) ), $row->{out}, "$label has the bits of the Rust core" );
+        is( convert( 'd>', 'H16', $code->(@args) ),
+            $row->{out}, "$label has the bits of the Rust core" );
     }
     else {
         next if $module_checked{ $row->{type} . $module }++;
