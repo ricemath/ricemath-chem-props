@@ -8,7 +8,14 @@ from time import monotonic
 
 import ricemath_chem_props as pkg
 
-from .test_replay import FUNCTIONS, ReplayRow, _call_arguments, _require, _result_bits, read_rows
+from .test_replay import (
+    FUNCTIONS,
+    ReplayRow,
+    _call_arguments,
+    _require,
+    _result_bits,
+    read_rows,
+)
 
 MAX_SECONDS = 20
 
