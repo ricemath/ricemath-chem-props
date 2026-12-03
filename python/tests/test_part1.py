@@ -1,12 +1,14 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Kevin J. Rice
 """Package tests: the functions return the bits of the Rust core; errors carry the C detail."""
 
 from __future__ import annotations
 
 import ast
+import importlib
 import inspect
 import re
 import struct
-import subprocess
 import sys
 from pathlib import Path
 
@@ -181,13 +183,19 @@ BITS = [
 ]
 KEY = "BQJCRHHNABKAKU-KBQPJGBKSA-N"
 ERRORS = [
-    ("cg_tc", (-1.0,), pkg.InvalidInputError, 257, "sum", 0),
-    ("rackett_volume", (0.0, 4e6, 0.27, 300.0), pkg.InvalidInputError, 257, "tc", 0),
-    ("dippr_106", ([1.0] * 5, 300.0, 400.0), pkg.InvalidInputError, 769, "t", 2),
-    ("group_sum", ([1.0], [1.0, 2.0]), pkg.InvalidInputError, 769, "values", 2),
-    ("joback_tc", (-1.0, 1.0), pkg.InvalidInputError, 257, "tb", 0),
-    ("joback_pc", (1.0, float("nan")), pkg.InvalidInputError, 513, "sum", 1),
+    ("cg_tc", (-1.0,), pkg.InvalidInputError, (257, "sum", 0)),
+    ("rackett_volume", (0.0, 4e6, 0.27, 300.0), pkg.InvalidInputError, (257, "tc", 0)),
+    ("dippr_106", ([1.0] * 5, 300.0, 400.0), pkg.InvalidInputError, (769, "t", 2)),
+    ("group_sum", ([1.0], [1.0, 2.0]), pkg.InvalidInputError, (769, "values", 2)),
+    ("joback_tc", (-1.0, 1.0), pkg.InvalidInputError, (257, "tb", 0)),
+    ("joback_pc", (1.0, float("nan")), pkg.InvalidInputError, (513, "sum", 1)),
 ]
+
+
+def _ok(cond: object) -> None:
+    """Fail the test when `cond` is false."""
+    if not cond:
+        raise AssertionError
 
 
 def _bits(value: float, *, f32: bool) -> str:
@@ -198,31 +206,34 @@ def _bits(value: float, *, f32: bool) -> str:
 def test_bits_of_the_core(name: str, args: list, f64: list, f32: list) -> None:
     """Both entries of a function return the recorded bits for two inputs."""
     for call_args, want64, want32 in zip(args, f64, f32, strict=True):
-        assert _bits(getattr(pkg, name)(*call_args), f32=False) == want64
-        assert _bits(getattr(pkg, name + "_f32")(*call_args), f32=True) == want32
+        _ok(_bits(getattr(pkg, name)(*call_args), f32=False) == want64)
+        _ok(_bits(getattr(pkg, name + "_f32")(*call_args), f32=True) == want32)
 
 
 def test_is_inchikey() -> None:
     """`is_inchikey` answers a bool for both entries."""
     for fn in (pkg.is_inchikey, pkg.is_inchikey_f32):
-        assert fn(KEY) is True
-        assert fn("not-a-key") is False
+        _ok(fn(KEY) is True)
+        _ok(fn("not-a-key") is False)
 
 
-@pytest.mark.parametrize(("name", "args", "cls", "status", "field", "position"), ERRORS)
+@pytest.mark.parametrize(("name", "args", "cls", "want"), ERRORS)
 def test_error_carries_c_detail(
-    name: str, args: tuple, cls: type, status: int, field: str, position: int
+    name: str,
+    args: tuple,
+    cls: type,
+    want: tuple[int, str, int],
 ) -> None:
     """A failing call raises the class with the status, name, reason and position of the C call."""
     for fn in (getattr(pkg, name), getattr(pkg, name + "_f32")):
         with pytest.raises(cls) as info:
             fn(*args)
         err = info.value
-        assert isinstance(err, ValueError)
-        assert (err.status, err.name, err.position) == (status, field, position)
-        assert (err.kind, err.kind_name) == (1, "invalid_input")
-        assert err.reason
-        assert err.expected is None
+        _ok(isinstance(err, ValueError))
+        _ok((err.status, err.name, err.position) == want)
+        _ok((err.kind, err.kind_name) == (1, "invalid_input"))
+        _ok(err.reason)
+        _ok(err.expected is None)
 
 
 def test_wrong_array_length_is_refused() -> None:
@@ -254,35 +265,28 @@ def test_stub_matches_all() -> None:
     )
     signatures = _pyi_signatures()
     for name in pkg.__all__:
-        assert name in stub_names, name
+        _ok(name in stub_names)
         obj = getattr(pkg, name)
         if inspect.isfunction(obj):
-            assert list(inspect.signature(obj).parameters) == signatures[name], name
+            _ok(list(inspect.signature(obj).parameters) == signatures[name])
 
 
 def test_version_is_cargo_version() -> None:
     """`__version__` equals the version of `Cargo.toml`."""
     text = (ROOT / "Cargo.toml").read_text()
     match = re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)
-    assert match
-    assert pkg.__version__ == match.group(1)
+    _ok(match)
+    _ok(pkg.__version__ == match.group(1))
 
 
-def test_missing_library_fails_import(tmp_path: Path) -> None:
+def test_missing_library_fails_import(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """A `RICEMATH_CHEM_PROPS_LIB` path that does not exist makes the import fail."""
-    code = "import ricemath_chem_props"
-    env = {"PYTHONPATH": str(ROOT / "python"), "RICEMATH_CHEM_PROPS_LIB": str(tmp_path / "none.so")}
-    done = subprocess.run(
-        [
-            sys.executable,
-            "-I",
-            "-c",
-            "import os,sys;sys.path.insert(0,os.environ['PYTHONPATH']);" + code,
-        ],
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert done.returncode != 0
-    assert "LibraryNotFoundError" in done.stderr
+    monkeypatch.setenv("RICEMATH_CHEM_PROPS_LIB", str(tmp_path / "none.so"))
+    for name in [n for n in sys.modules if n.startswith("ricemath_chem_props")]:
+        monkeypatch.delitem(sys.modules, name)
+    with pytest.raises(OSError, match="C library not found") as info:
+        importlib.import_module("ricemath_chem_props")
+    _ok(type(info.value).__name__ == "LibraryNotFoundError")
