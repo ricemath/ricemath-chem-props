@@ -311,6 +311,9 @@ mod tests {
                     771
                 );
                 assert_eq!(text(&detail.field), "out");
+                // SAFETY: null output is rejected and null detail is permitted.
+                let code = unsafe { $function(k, n, ptr::null_mut(), ptr::null_mut()) };
+                assert_eq!(code, 771);
             }
         };
     }
