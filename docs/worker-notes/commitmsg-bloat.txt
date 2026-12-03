@@ -1,3 +1,0 @@
-CHEMPROPS-PERL-2: cut the Perl part 2 files under the 400-line budget
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
