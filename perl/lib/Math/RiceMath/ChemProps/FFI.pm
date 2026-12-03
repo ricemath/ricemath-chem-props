@@ -83,15 +83,15 @@ sub init {
     return 1 if $ready++;
     require FFI::Platypus::Record;
     FFI::Platypus::Record::record_layout_1(
-    int32         => 'code',
-    uint32        => 'set',
-    uint64        => 'expected',
-    uint64        => 'found',
-    uint64        => 'index',
-    double        => 'expected_value',
-    double        => 'found_value',
-    'string(32)'  => 'field',
-    'string(128)' => 'reason',
+        int32         => 'code',
+        uint32        => 'set',
+        uint64        => 'expected',
+        uint64        => 'found',
+        uint64        => 'index',
+        double        => 'expected_value',
+        double        => 'found_value',
+        'string(32)'  => 'field',
+        'string(128)' => 'reason',
     );
     return 1;
 }
