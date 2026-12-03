@@ -89,47 +89,20 @@ __END__
 
 Math::RiceMath::ChemProps::Error - errors of the ChemProps functions
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::ChemProps qw(dippr_100);
-    my $value = eval { dippr_100( [ 1, 2, 3, 4, 5 ], -1 ) };
-    if ( ref $@ && $@->isa('Math::RiceMath::ChemProps::Error::InvalidInput') ) {
-        print $@->field, ': ', $@->reason, "\n";
-    }
-
 =head1 DESCRIPTION
 
 Base class of the errors. A failed call throws one object of a subclass, one per
 kind of the C library: C<InvalidInput>, C<NoValue>, C<NullPointer>, C<Panic> and
-C<UnknownError>, all under C<Math::RiceMath::ChemProps::Error::>. The class
-C<LibraryNotFound> is thrown when the C library is not found. The object
-stringifies to its message.
+C<UnknownError>, all under C<Math::RiceMath::ChemProps::Error::>. C<LibraryNotFound>
+is thrown when the C library is not found. The object stringifies to its message.
 
 =head1 METHODS
 
-=over 4
-
-=item status, kind, kind_name, field, reason, position
-
-The complete code, its low byte, the name of the kind, the field name, the text
-and the C parameter position (-1 when none) of the failure.
-
-=item expected, found, index, expected_value, found_value
-
-The numeric fields of the C detail; undef when the C detail does not mark them.
-
-=item throw
-
-Class method: builds an object from the pairs given and dies with it.
-
-=item from_detail
-
-Class method: builds the object of a status code, its detail record and kind name.
-
-=item message
-
-The text that the object gives when it is used as a string.
-
-=back
+C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, C<position> (-1 when none)
+and C<message> give the code, its low byte, the kind name, the field name, the text,
+the C parameter position and the string form. C<expected>, C<found>, C<index>,
+C<expected_value> and C<found_value> are undef when the C detail does not mark them.
+C<throw> builds an object from pairs and dies with it; C<from_detail> builds the
+object of a status code, its detail record and kind name.
 
 =cut
