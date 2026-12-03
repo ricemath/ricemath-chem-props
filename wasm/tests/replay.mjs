@@ -2,7 +2,6 @@
 // Usage: node wasm/tests/replay.mjs <chem-props.wasm> <fixture_results.tsv>
 // Standard library only. Exit 1 on any difference of status, bits (NaN by bits) or detail field.
 import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
 
 const MAX_SHOWN = 20;
 const [wasmPath, resultsPath] = process.argv.slice(2);
@@ -10,7 +9,7 @@ if (!wasmPath || !resultsPath) {
   console.error('usage: replay.mjs <chem-props.wasm> <fixture_results.tsv>');
   process.exit(1);
 }
-const wrapper = new URL('../js/chem-props.js', pathToFileURL(new URL(import.meta.url).pathname));
+const wrapper = new URL('../js/chem-props.js', import.meta.url);
 const { load, ChemPropsError } = await import(wrapper.href);
 
 const bytes = readFileSync(wasmPath);
