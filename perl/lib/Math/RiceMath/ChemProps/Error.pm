@@ -37,7 +37,7 @@ sub new {
 
 sub throw {
     my ( $class, @arg ) = @_;
-    croak $class->new(@arg);
+    die $class->new(@arg);    ## no critic (ErrorHandling::RequireCarping) -- croak would turn the object into text
 }
 
 sub message {
