@@ -47,6 +47,65 @@ PARAMETERS: dict[str, tuple[str, ...]] = {
 }
 
 
+class Record(ctypes.Structure):
+    """Numeric C record; `present` is zero for blank or comment lines.
+
+    Bounds and coefficients remain f64 even for the f32 entry points.
+    """
+
+    _fields_ = (
+        ("present", ctypes.c_int32),
+        ("form", ctypes.c_int32),
+        ("count", ctypes.c_uint64),
+        ("tmin", ctypes.c_double),
+        ("tmax", ctypes.c_double),
+        ("coefficients", ctypes.c_double * 8),
+    )
+
+
+# Parameter names and kinds follow the C exports; outputs retain the core precision.
+_PART2 = {
+    "lydersen_tc": (("tb", "sum"), ("real",) * 2),
+    "lydersen_pc": (("mw", "sum"), ("real",) * 2),
+    "lydersen_vc": (("sum",), ("real",) * 1),
+    "nasa7_cp_r": (("a", "t"), ("a7", "real")),
+    "nasa7_h_rt": (("a", "t"), ("a7", "real")),
+    "nasa7_s_r": (("a", "t"), ("a7", "real")),
+    "nasa9_cp_r": (("a", "t"), ("a9", "real")),
+    "nasa9_h_rt": (("a", "t"), ("a9", "real")),
+    "nasa9_s_r": (("a", "t"), ("a9", "real")),
+    "shomate_cp": (("c", "t"), ("a8", "real")),
+    "shomate_enthalpy": (("c", "t"), ("a8", "real")),
+    "shomate_entropy": (("c", "t"), ("a8", "real")),
+    "letsou_stiel_viscosity": (("tc", "pc", "omega", "mw", "t"), ("real",) * 5),
+    "chapman_enskog_viscosity": (("mw", "sigma", "eps_k", "t"), ("real",) * 4),
+    "sato_riedel_conductivity": (("tc", "tb", "mw", "t"), ("real",) * 4),
+    "eucken_conductivity": (("mw", "cv", "eta"), ("real",) * 3),
+    "eucken_modified_conductivity": (("mw", "cv", "eta"), ("real",) * 3),
+    "antoine_pressure": (("a", "b", "c", "t"), ("real",) * 4),
+    "antoine_temperature": (("a", "b", "c", "p"), ("real",) * 4),
+    "wagner_pressure": (("coef", "tc", "pc", "t"), ("a4", "real", "real", "real")),
+    "wagner36_pressure": (("coef", "tc", "pc", "t"), ("a4", "real", "real", "real")),
+    "lee_kesler_pressure": (("tc", "pc", "omega", "t"), ("real",) * 4),
+    "ambrose_walton_pressure": (("tc", "pc", "omega", "t"), ("real",) * 4),
+    "acentric_factor": (("pc", "psat"), ("real",) * 2),
+    "lee_kesler_acentric": (("tc", "pc", "tb"), ("real",) * 3),
+    "watson_enthalpy": (("tc", "t_ref", "h_ref", "n", "t"), ("real",) * 5),
+    "pitzer_enthalpy": (("tc", "omega", "t"), ("real",) * 3),
+    "riedel_enthalpy": (("tc", "pc", "tb"), ("real",) * 3),
+    "chen_enthalpy": (("tc", "pc", "tb"), ("real",) * 3),
+    "parse_record": (("line",), ("text",)),
+    "record_eval": (("record", "t"), ("record", "real")),
+}
+PARAMETERS.update({name: params for name, (params, _) in _PART2.items()})
+PROTOTYPES.update(
+    {
+        name: (kinds, "record" if name == "parse_record" else "real")
+        for name, (_, kinds) in _PART2.items()
+    },
+)
+
+
 def _convert(kind: str, value: object, real: type[ctypes.c_double], name: str) -> list[object]:
     """Turn one Python argument into the C arguments of its kind."""
     if kind == "real":
@@ -54,6 +113,11 @@ def _convert(kind: str, value: object, real: type[ctypes.c_double], name: str) -
     if kind == "text":
         data = str(value).encode("utf-8")
         return [data, len(data)]
+    if kind == "record":
+        if not isinstance(value, Record):
+            msg = f"{name} needs a Record"
+            raise TypeError(msg)
+        return [ctypes.byref(value)]
     values: Sequence[float] = value  # type: ignore[assignment]
     if kind == "slice":
         return [(real * len(values))(*values), len(values)]
@@ -68,7 +132,7 @@ def _make(name: str, params: tuple[str, ...], *, f32: bool) -> Callable[..., obj
     """Build one public function over the C entry of `name`."""
     kinds, out_kind = PROTOTYPES[name]
     real: type[ctypes.c_double] = ctypes.c_float if f32 else ctypes.c_double  # type: ignore[assignment]
-    out_type = ctypes.c_int32 if out_kind == "int" else real
+    out_type = Record if out_kind == "record" else ctypes.c_int32 if out_kind == "int" else real
     argtypes: list[object] = []
     annotations: dict[str, object] = {}
     for kind, param in zip(kinds, params, strict=True):
@@ -78,6 +142,9 @@ def _make(name: str, params: tuple[str, ...], *, f32: bool) -> Callable[..., obj
         elif kind == "text":
             argtypes += [ctypes.c_char_p, ctypes.c_size_t]
             annotations[param] = str
+        elif kind == "record":
+            argtypes.append(ctypes.POINTER(Record))
+            annotations[param] = Record
         else:
             argtypes.append(ctypes.POINTER(real))
             if kind == "slice":
@@ -87,7 +154,7 @@ def _make(name: str, params: tuple[str, ...], *, f32: bool) -> Callable[..., obj
     cfunc = getattr(LIB, f"rm_chemprops_{public}")
     cfunc.argtypes = [*argtypes, ctypes.POINTER(out_type), ctypes.POINTER(Detail)]
     cfunc.restype = ctypes.c_int32
-    returns = bool if out_kind == "int" else float
+    returns = Record if out_kind == "record" else bool if out_kind == "int" else float
     signature = inspect.Signature(
         [
             inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=annotations[p])
@@ -104,7 +171,7 @@ def _make(name: str, params: tuple[str, ...], *, f32: bool) -> Callable[..., obj
         out = out_type()
         detail = Detail()
         check(cfunc(*cargs, ctypes.byref(out), ctypes.byref(detail)), detail)
-        return returns(out.value)
+        return out if out_kind == "record" else returns(out.value)
 
     doc = f"Call `rm_chemprops_{public}`; raise a `ChemPropsError` on a nonzero status."
     for attr, value in (

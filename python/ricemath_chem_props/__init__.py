@@ -12,6 +12,7 @@ from ._errors import (
     PanicError,
     UnknownError,
 )
+from ._functions import Record
 from ._native import LIB, LibraryNotFoundError
 
 __version__ = LIB.rm_chemprops_version().decode()
@@ -23,6 +24,7 @@ __all__ = [
     "NoValueError",
     "NullPointerError",
     "PanicError",
+    "Record",
     "UnknownError",
     "__version__",
 ]
@@ -86,3 +88,5 @@ __all__ += [
     "rackett_volume_ref",
     "rackett_volume_ref_f32",
 ]
+
+__all__ += [name for name in _functions.FUNCTIONS if name not in __all__]
