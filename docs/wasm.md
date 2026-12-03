@@ -6,7 +6,7 @@
 |---|---|
 | 1: crate, ABI, compound and first 28 numeric functions | Implemented |
 | 2: remaining numbered calls | Implemented |
-| 3: JavaScript wrapper | Pending |
+| 3: JavaScript wrapper | done |
 | 4: gate, types and fixture replay | Pending |
 | 5: wrapper documentation and example | Pending |
 
@@ -72,3 +72,120 @@ Function numbers follow the 60 C export declarations. Array notation gives the e
 The numeric record is `[present, form, count, tmin, tmax, c0, …, c7]`, matching the fields of the C record. Form numbers 0–11 are `antoine`, `wagner25`, `wagner36`, `dippr100`, `dippr101`, `dippr102`, `dippr104`, `dippr105`, `dippr106`, `dippr107`, `nasa7`, `shomate`. Parsing a blank or comment line succeeds with thirteen zeros. Text fields are validated by the core and are not retained in the numeric record.
 
 `record_eval` requires `present = 1`, an integer form code 0–11, and an integer coefficient count 0–8. Invalid form/count encodings return 100; an absent record returns the C invalid-input code for `record`. As with the C record, `count` is metadata; the form selects the coefficients used. The record's bounds and coefficients stay f64 in both entry points, as in the core loader; only `t` and the evaluation result use f32 in `call_f32`. Parsing also preserves f64 bits in both entry points. Line bytes must be exact integers 0–255 (otherwise 100); invalid UTF-8 returns the C invalid-input code for `line`.
+
+## JavaScript wrapper
+
+`wasm/js/chem-props.js` is an ES module for Node 22 and browsers. It exports
+`STATUS` (frozen C kinds and `BAD_CALL: 100`), `ChemPropsError`, and `load`.
+`await load(source)` accepts an `ArrayBuffer`, any typed-array view (including a
+Node Buffer or a subarray), or a compiled `WebAssembly.Module`. It performs no
+imports or network access. The returned object has exactly `version`, `exports`
+(the raw module exports), `functionNames`, `f64`, and `f32`.
+
+Both precision objects provide `call(name, args)` for the flattened ABI above and
+the named members below. Function numbers are discovered by name from the module.
+Named members accept coefficient arrays, strings for `key` and `line`, and a
+record object for `record`. `groupSum` supplies the counts length automatically.
+Results are numbers, except `isInchikey` (boolean) and `parseRecord` (a frozen
+object with `present`, `form`, `count`, `tmin`, `tmax`, and frozen `coefficients`).
+Blank/comment records have `present: 0`. `recordEval` accepts that same object.
+All property calculations and precision conversion run in WebAssembly.
+
+`ChemPropsError` has `status` (the full C code, including parameter position),
+`code` (the module's kind name), `input` (the detail field), and `reason`.
+Unknown function names throw status 100 before any module call. Memory views
+are recreated after ABI calls, so growth does not leave detached views in use.
+The hand-written `chem-props.d.ts` declares the same members and result types.
+
+```js
+import { load, ChemPropsError } from './wasm/js/chem-props.js';
+// bytes is a caller-supplied ArrayBuffer or typed array; loading never fetches.
+const m = await load(bytes);
+console.log(m.version, m.f64.antoinePressure(8, 1500, -40, 300));
+try { m.f32.cgTc(0); } catch (e) {
+  if (e instanceof ChemPropsError) console.log(e.status, e.input, e.reason);
+}
+```
+
+After building, run this Node smoke check from the repository root. It checks
+the pressure round trip, both error paths, and declaration/member parity.
+
+```sh
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { load, ChemPropsError } from './wasm/js/chem-props.js';
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_chem_props_wasm.wasm'));
+const p = m.f64.antoinePressure(8, 1500, -40, 300);
+const t = m.f64.antoineTemperature(8, 1500, -40, p);
+assert.ok(Math.abs(t - 300) < 1e-12);
+assert.throws(() => m.f64.cgTc(0), e => e instanceof ChemPropsError && e.status === 257 && e.code === 'invalid_input' && e.input === 'sum');
+assert.throws(() => m.f64.call('unknown', []), e => e instanceof ChemPropsError && e.status === 100);
+const d = readFileSync('wasm/js/chem-props.d.ts', 'utf8').split('export interface Functions {')[1].split('\n}')[0];
+assert.deepEqual([...d.matchAll(/^  (\w+)\(/gm)].map(x => x[1]).sort(), Object.keys(m.f64).sort());
+console.log(p, t, 'wrapper smoke: PASS');
+JS
+```
+
+| Member | Module function | Arguments |
+|---|---|---|
+| `isInchikey` | `is_inchikey` | key |
+| `cgTc` | `cg_tc` | sum |
+| `cgPc` | `cg_pc` | sum |
+| `cgVc` | `cg_vc` | sum |
+| `cgTb` | `cg_tb` | sum |
+| `cgTm` | `cg_tm` | sum |
+| `cgOmega` | `cg_omega` | sum |
+| `rackettVolume` | `rackett_volume` | tc, pc, zra, t |
+| `rackettVolumeRef` | `rackett_volume_ref` | tc, zra, tRef, vRef, t |
+| `costaldVolume` | `costald_volume` | tc, vStar, omega, t |
+| `dippr100` | `dippr_100` | c, t |
+| `dippr101` | `dippr_101` | c, t |
+| `dippr102` | `dippr_102` | c, t |
+| `dippr104` | `dippr_104` | c, t |
+| `dippr105` | `dippr_105` | c, t |
+| `dippr106` | `dippr_106` | c, tc, t |
+| `dippr107` | `dippr_107` | c, t |
+| `groupSum` | `group_sum` | counts, values |
+| `jobackTb` | `joback_tb` | sum |
+| `jobackTm` | `joback_tm` | sum |
+| `jobackTc` | `joback_tc` | tb, sum |
+| `jobackPc` | `joback_pc` | atoms, sum |
+| `jobackVc` | `joback_vc` | sum |
+| `jobackHf` | `joback_hf` | sum |
+| `jobackGf` | `joback_gf` | sum |
+| `jobackHvap` | `joback_hvap` | sum |
+| `jobackHfus` | `joback_hfus` | sum |
+| `jobackCp` | `joback_cp` | sums, t |
+| `jobackViscosity` | `joback_viscosity` | mw, sums, t |
+| `lydersenTc` | `lydersen_tc` | tb, sum |
+| `lydersenPc` | `lydersen_pc` | mw, sum |
+| `lydersenVc` | `lydersen_vc` | sum |
+| `nasa7CpR` | `nasa7_cp_r` | a, t |
+| `nasa7HRt` | `nasa7_h_rt` | a, t |
+| `nasa7SR` | `nasa7_s_r` | a, t |
+| `nasa9CpR` | `nasa9_cp_r` | a, t |
+| `nasa9HRt` | `nasa9_h_rt` | a, t |
+| `nasa9SR` | `nasa9_s_r` | a, t |
+| `shomateCp` | `shomate_cp` | c, t |
+| `shomateEnthalpy` | `shomate_enthalpy` | c, t |
+| `shomateEntropy` | `shomate_entropy` | c, t |
+| `letsouStielViscosity` | `letsou_stiel_viscosity` | tc, pc, omega, mw, t |
+| `chapmanEnskogViscosity` | `chapman_enskog_viscosity` | mw, sigma, epsK, t |
+| `satoRiedelConductivity` | `sato_riedel_conductivity` | tc, tb, mw, t |
+| `euckenConductivity` | `eucken_conductivity` | mw, cv, eta |
+| `euckenModifiedConductivity` | `eucken_modified_conductivity` | mw, cv, eta |
+| `antoinePressure` | `antoine_pressure` | a, b, c, t |
+| `antoineTemperature` | `antoine_temperature` | a, b, c, p |
+| `wagnerPressure` | `wagner_pressure` | coef, tc, pc, t |
+| `wagner36Pressure` | `wagner36_pressure` | coef, tc, pc, t |
+| `leeKeslerPressure` | `lee_kesler_pressure` | tc, pc, omega, t |
+| `ambroseWaltonPressure` | `ambrose_walton_pressure` | tc, pc, omega, t |
+| `acentricFactor` | `acentric_factor` | pc, psat |
+| `leeKeslerAcentric` | `lee_kesler_acentric` | tc, pc, tb |
+| `watsonEnthalpy` | `watson_enthalpy` | tc, tRef, hRef, n, t |
+| `pitzerEnthalpy` | `pitzer_enthalpy` | tc, omega, t |
+| `riedelEnthalpy` | `riedel_enthalpy` | tc, pc, tb |
+| `chenEnthalpy` | `chen_enthalpy` | tc, pc, tb |
+| `parseRecord` | `parse_record` | line |
+| `recordEval` | `record_eval` | record, t |
