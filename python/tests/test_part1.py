@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Package tests: the functions return the bits of the Rust core; errors carry the C detail."""
 
