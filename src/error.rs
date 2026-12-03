@@ -190,6 +190,20 @@ mod tests {
         assert!(value_positive::<f64>(f64::NAN).is_err());
     }
 
+    #[test]
+    fn value_at_smallest_normal_magnitude_is_a_value() {
+        assert_eq!(value::<f64>(f64::MIN_POSITIVE), Ok(f64::MIN_POSITIVE));
+        assert_eq!(value::<f64>(-f64::MIN_POSITIVE), Ok(-f64::MIN_POSITIVE));
+        assert_eq!(
+            value::<f32>(f64::from(f32::MIN_POSITIVE)),
+            Ok(f32::MIN_POSITIVE)
+        );
+        assert_eq!(
+            value_positive::<f32>(f64::from(f32::MIN_POSITIVE)),
+            Ok(f32::MIN_POSITIVE)
+        );
+    }
+
     #[cfg(feature = "std")]
     #[test]
     fn errors_display() {
