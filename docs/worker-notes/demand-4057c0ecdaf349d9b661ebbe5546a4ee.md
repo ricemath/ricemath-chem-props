@@ -1,3 +1,5 @@
 I will address the two unused-import findings in python/tests/test_replay.py.
 I will keep the replay behavior unchanged and inspect the declared gate checks.
 I will run the Python checks and project gate, then record the results here.
+Removed the annotation-only ctypes imports and redundant cast; the record coefficient assignment keeps the same runtime behavior.
+Ruff check and formatting passed; all 95 Python tests passed in 0.44 seconds. Next: run the project gate.
