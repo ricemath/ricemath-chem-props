@@ -107,6 +107,26 @@ try { m.f32.cgTc(0); } catch (e) {
 }
 ```
 
+After building, run this Node smoke check from the repository root. It checks
+the pressure round trip, both error paths, and declaration/member parity.
+
+```sh
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { load, ChemPropsError } from './wasm/js/chem-props.js';
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_chem_props_wasm.wasm'));
+const p = m.f64.antoinePressure(8, 1500, -40, 300);
+const t = m.f64.antoineTemperature(8, 1500, -40, p);
+assert.ok(Math.abs(t - 300) < 1e-12);
+assert.throws(() => m.f64.cgTc(0), e => e instanceof ChemPropsError && e.status === 257 && e.code === 'invalid_input' && e.input === 'sum');
+assert.throws(() => m.f64.call('unknown', []), e => e instanceof ChemPropsError && e.status === 100);
+const d = readFileSync('wasm/js/chem-props.d.ts', 'utf8').split('export interface Functions {')[1].split('\n}')[0];
+assert.deepEqual([...d.matchAll(/^  (\w+)\(/gm)].map(x => x[1]).sort(), Object.keys(m.f64).sort());
+console.log(p, t, 'wrapper smoke: PASS');
+JS
+```
+
 | Member | Module function | Arguments |
 |---|---|---|
 | `isInchikey` | `is_inchikey` | key |
