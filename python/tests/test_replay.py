@@ -7,7 +7,6 @@ import os
 import struct
 from dataclasses import dataclass
 from pathlib import Path
-from unittest import TestCase
 from unittest.mock import patch
 
 import ricemath_chem_props as pkg
@@ -60,7 +59,7 @@ FUNCTIONS: dict[str, tuple[tuple[int, ...] | str, tuple[int, ...]]] = {
     "shomate_entropy": ((8, 0), ()),
     "letsou_stiel_viscosity": ((0, 0, 0, 0, 0), ()),
     "chapman_enskog_viscosity": ((0, 0, 0, 0), ()),
-    "sato_riedel_conductivity": ((0, 0, 0), ()),
+    "sato_riedel_conductivity": ((0, 0, 0, 0), ()),
     "eucken_conductivity": ((0, 0, 0), ()),
     "eucken_modified_conductivity": ((0, 0, 0), ()),
     "antoine_pressure": ((0, 0, 0, 0), ()),
@@ -79,6 +78,15 @@ FUNCTIONS: dict[str, tuple[tuple[int, ...] | str, tuple[int, ...]]] = {
     "record_eval": ("record", (0, 1, 2)),
 }
 FUNCTION_NAMES = tuple(FUNCTIONS)
+HEX_WORD_LENGTH = 16
+WORD_BYTES = 8
+RECORD_ARGUMENTS = 14
+
+
+def _require(condition: object, message: str = "Replay check failed") -> None:
+    """Fail with a useful message without changing the package's error handling."""
+    if not condition:
+        raise AssertionError(message)
 
 
 @dataclass(frozen=True)
@@ -99,16 +107,22 @@ def _hex_list(text: str) -> tuple[str, ...]:
     if text == "-":
         return ()
     words = tuple(text.split(","))
-    assert all(len(word) == 16 and len(bytes.fromhex(word)) == 8 for word in words)
+    _require(
+        all(
+            len(word) == HEX_WORD_LENGTH and len(bytes.fromhex(word)) == WORD_BYTES
+            for word in words
+        ),
+        "Malformed f64 bits",
+    )
     return words
 
 
 def decode_line(line: str) -> ReplayRow:
     """Decode one R line without rounding the f64-encoded f32 arguments."""
     tag, precision, number, case, arguments, results, status, detail = line.split("\t")
-    assert tag == "R" and precision in {"f64", "f32"}, f"Bad replay line: {line!r}"
+    _require(tag == "R" and precision in {"f64", "f32"}, f"Bad replay line: {line!r}")
     index = int(number)
-    assert 0 <= index < len(FUNCTION_NAMES), f"No table entry for function {number}"
+    _require(0 <= index < len(FUNCTION_NAMES), f"No table entry for function {number}")
     return ReplayRow(
         precision,
         FUNCTION_NAMES[index],
@@ -123,11 +137,11 @@ def decode_line(line: str) -> ReplayRow:
 def read_rows() -> tuple[list[ReplayRow], int]:
     """Read the required native results and their END count; never skip absent input."""
     path = os.environ.get("RICEMATH_CHEM_PROPS_RESULTS")
-    assert path, "RICEMATH_CHEM_PROPS_RESULTS must name the native fixture results"
+    _require(path, "RICEMATH_CHEM_PROPS_RESULTS must name the native fixture results")
     lines = Path(path).read_text(encoding="utf-8").splitlines()
-    assert lines and lines[-1].startswith("END "), "Missing END count"
+    _require(lines and lines[-1].startswith("END "), "Missing END count")
     tag, count = lines[-1].split()
-    assert tag == "END"
+    _require(tag == "END")
     return [decode_line(line) for line in lines[:-1]], int(count)
 
 
@@ -143,19 +157,19 @@ def _call_arguments(row: ReplayRow) -> tuple[object, ...]:
         count = int(args[0])
         return (args[1 : count + 1], args[count + 1 :])
     if layout == "record":
-        assert len(args) == 14
+        _require(len(args) == RECORD_ARGUMENTS)
         record = pkg.Record()
         record.present, record.form, record.count = (int(value) for value in args[:3])
         record.tmin, record.tmax = args[3:5]
         record.coefficients[:] = args[5:13]
         return (record, args[13])
-    assert isinstance(layout, tuple)
+    _require(isinstance(layout, tuple))
     grouped: list[object] = []
     offset = 0
     for size in layout:
         grouped.append(args[offset : offset + size] if size else args[offset])
         offset += size or 1
-    assert offset == len(args), f"Wrong argument layout for {row.name}"
+    _require(offset == len(args), f"Wrong argument layout for {row.name}")
     return tuple(grouped)
 
 
@@ -200,22 +214,23 @@ def test_fixture_rows_replay() -> None:
         difference = compare_call(row)
         if difference is not None:
             differences.append(difference)
-    assert not differences, f"{len(differences)} differences:\n" + "\n".join(differences[:10])
+    _require(not differences, f"{len(differences)} differences:\n" + "\n".join(differences[:10]))
 
 
 def test_every_function_covered() -> None:
     """Given native rows, when counted, then every function is mapped and END agrees."""
     rows, count = read_rows()
-    assert len(rows) == count and count > 0, f"END says {count}; decoded {len(rows)} R lines"
+    _require(len(rows) == count and count > 0, f"END says {count}; decoded {len(rows)} R lines")
     # is_inchikey (number 0) has no fixture row; package tests cover both twins.
     expected = set(FUNCTIONS) - {"is_inchikey"}
     for precision in ("f64", "f32"):
         seen = {row.name for row in rows if row.precision == precision}
-        assert seen == expected, (
-            f"{precision} coverage: missing={expected - seen}, extra={seen - expected}"
+        _require(
+            seen == expected,
+            f"{precision} coverage: missing={expected - seen}, extra={seen - expected}",
         )
     for name in FUNCTIONS:
-        assert callable(getattr(pkg, name)) and callable(getattr(pkg, name + "_f32"))
+        _require(callable(getattr(pkg, name)) and callable(getattr(pkg, name + "_f32")))
 
 
 def test_missing_results_fails() -> None:
@@ -223,5 +238,10 @@ def test_missing_results_fails() -> None:
     with patch.dict(os.environ):
         os.environ.pop("RICEMATH_CHEM_PROPS_RESULTS", None)
         for test in (test_fixture_rows_replay, test_every_function_covered):
-            with TestCase().assertRaisesRegex(AssertionError, "RICEMATH_CHEM_PROPS_RESULTS"):
+            try:
                 test()
+            except AssertionError as error:
+                _require("RICEMATH_CHEM_PROPS_RESULTS" in str(error))
+            else:
+                msg = "Missing results did not fail"
+                raise AssertionError(msg)
