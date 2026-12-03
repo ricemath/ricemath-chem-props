@@ -1,1 +1,10 @@
-line count check done: 399 added lines under perl/
+6bc519d
+
+ docs/worker-notes/count.txt                              |  1 +
+ .../demand-f9504dd5423746fab779580e612ea6b4.md           |  1 +
+ perl/lib/Math/RiceMath/ChemProps.pm                      |  4 +---
+ perl/lib/Math/RiceMath/ChemProps/Error.pm                |  8 +++-----
+ perl/lib/Math/RiceMath/ChemProps/FFI.pm                  |  5 -----
+ perl/t/02-part2.t                                        | 16 +++++-----------
+ 6 files changed, 11 insertions(+), 24 deletions(-)
+ M docs/worker-notes/count.txt
