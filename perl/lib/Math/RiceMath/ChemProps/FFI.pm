@@ -81,7 +81,7 @@ sub call {
     return $out if $code == 0;
     my $kind
         = _ffi()->function( rm_chemprops_error_kind_name => ['sint32'] => 'string' )->call($code);
-    return croak Math::RiceMath::ChemProps::Error->from_detail( $code, $detail, $kind );
+    die Math::RiceMath::ChemProps::Error->from_detail( $code, $detail, $kind );    ## no critic (ErrorHandling::RequireCarping) -- croak would turn the object into text
 }
 
 ## no critic (Modules::ProhibitMultiplePackages) -- the C record is a small class of this file
