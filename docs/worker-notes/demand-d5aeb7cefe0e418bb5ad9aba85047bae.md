@@ -4,3 +4,5 @@ Will add the gate step, demonstrate a field-order failure, restore the source, a
 The launcher owns commits; these notes will record the check count and mutation result.
 Read the exported interface, layout assertions, gate, and fixture rules; proceeding with paired type checks and hard-coded ABI offsets independent of the generated header.
 Created the smoke source with all exports exercised through null-output checks and exact integer/zero results extracted from generated fixture rows; adding module failures and loader round trips next.
+Completed smoke checks and added the cc-conditional gate step; the first focused release build and smoke run are in progress.
+Focused smoke run passed 2233 checks. Strict GCC flagged double promotion in VALUE comparisons; changed the helper to explicit double comparisons and started the full gate.
