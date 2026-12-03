@@ -102,7 +102,7 @@ PROTOTYPES.update(
     {
         name: (kinds, "record" if name == "parse_record" else "real")
         for name, (_, kinds) in _PART2.items()
-    }
+    },
 )
 
 
