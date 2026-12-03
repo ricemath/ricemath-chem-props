@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `capi/`: unpublished C library with 123 functions, caller-owned error details, replay and thread tests, and a documented C99 example.
+
 ## 0.1.0 (not yet published)
 
 - Pure-component correlations for f32/f64; no_std, no allocation, libm only.

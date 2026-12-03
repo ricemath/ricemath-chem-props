@@ -181,6 +181,12 @@ Route S checks alternative evaluations at 120 digits during generation; route P 
 These are equation-evaluation checks with invented inputs, not measured physical accuracy; route X (an independent property library) is absent.
 The report counts route O rows only; it supplies no S/P counts. Method constants still need checking against the cited originals before release.
 
+## C library
+
+The unpublished `capi/` library exports 123 C functions: 60 Rust functions with two
+entry points each (`double` and `_f32`), plus three error and version helpers.
+See [docs/c-api.md](docs/c-api.md) for building, linking, error details, and a tested C99 example.
+
 ## Citations and licence
 
 The specs record every citation below as `read: none`, `locator: missing`. Equations and constants
