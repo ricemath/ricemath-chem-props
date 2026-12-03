@@ -3,3 +3,4 @@ Will add a C99 smoke test covering exported functions, layouts, and complete err
 Will add the gate step, demonstrate a field-order failure, restore the source, and run the gate.
 The launcher owns commits; these notes will record the check count and mutation result.
 Read the exported interface, layout assertions, gate, and fixture rules; proceeding with paired type checks and hard-coded ABI offsets independent of the generated header.
+Created the smoke source with all exports exercised through null-output checks and exact integer/zero results extracted from generated fixture rows; adding module failures and loader round trips next.
