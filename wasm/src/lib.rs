@@ -96,6 +96,8 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
                 .map_err(|e| Fault::Core(capi::fault_of(&e, &[&["counts"], &[], &["values"]])))?
                 .to_f64()
         }
+        58 => return parse_line(args, out),
+        59 => eval_record::<T>(args)?,
         _ => dispatch!(function, args;
             1 => cg_tc(sum: scalar);
             2 => cg_pc(sum: scalar);
@@ -124,11 +126,129 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             26 => joback_hfus(sum: scalar);
             27 => joback_cp(sums: 4, t: scalar);
             28 => joback_viscosity(mw: scalar, sums: 2, t: scalar);
+            29 => lydersen_tc(tb: scalar, sum: scalar);
+            30 => lydersen_pc(mw: scalar, sum: scalar);
+            31 => lydersen_vc(sum: scalar);
+            32 => nasa7_cp_r(a: 7, t: scalar);
+            33 => nasa7_h_rt(a: 7, t: scalar);
+            34 => nasa7_s_r(a: 7, t: scalar);
+            35 => nasa9_cp_r(a: 9, t: scalar);
+            36 => nasa9_h_rt(a: 9, t: scalar);
+            37 => nasa9_s_r(a: 9, t: scalar);
+            38 => shomate_cp(c: 8, t: scalar);
+            39 => shomate_enthalpy(c: 8, t: scalar);
+            40 => shomate_entropy(c: 8, t: scalar);
+            41 => letsou_stiel_viscosity(tc: scalar, pc: scalar, omega: scalar, mw: scalar, t: scalar);
+            42 => chapman_enskog_viscosity(mw: scalar, sigma: scalar, eps_k: scalar, t: scalar);
+            43 => sato_riedel_conductivity(tc: scalar, tb: scalar, mw: scalar, t: scalar);
+            44 => eucken_conductivity(mw: scalar, cv: scalar, eta: scalar);
+            45 => eucken_modified_conductivity(mw: scalar, cv: scalar, eta: scalar);
+            46 => antoine_pressure(a: scalar, b: scalar, c: scalar, t: scalar);
+            47 => antoine_temperature(a: scalar, b: scalar, c: scalar, p: scalar);
+            48 => wagner_pressure(coef: 4, tc: scalar, pc: scalar, t: scalar);
+            49 => wagner36_pressure(coef: 4, tc: scalar, pc: scalar, t: scalar);
+            50 => lee_kesler_pressure(tc: scalar, pc: scalar, omega: scalar, t: scalar);
+            51 => ambrose_walton_pressure(tc: scalar, pc: scalar, omega: scalar, t: scalar);
+            52 => acentric_factor(pc: scalar, psat: scalar);
+            53 => lee_kesler_acentric(tc: scalar, pc: scalar, tb: scalar);
+            54 => watson_enthalpy(tc: scalar, t_ref: scalar, h_ref: scalar, n: scalar, t: scalar);
+            55 => pitzer_enthalpy(tc: scalar, omega: scalar, t: scalar);
+            56 => riedel_enthalpy(tc: scalar, pc: scalar, tb: scalar);
+            57 => chen_enthalpy(tc: scalar, pc: scalar, tb: scalar);
         )?,
     };
     out.push(value);
     Ok(())
 }
+
+const FORMS: [core_api::loader::Form; 12] = {
+    use core_api::loader::Form;
+    [
+        Form::Antoine,
+        Form::Wagner25,
+        Form::Wagner36,
+        Form::Dippr100,
+        Form::Dippr101,
+        Form::Dippr102,
+        Form::Dippr104,
+        Form::Dippr105,
+        Form::Dippr106,
+        Form::Dippr107,
+        Form::Nasa7,
+        Form::Shomate,
+    ]
+};
+fn parse_line(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let bytes: Result<Vec<_>, _> = args
+        .iter()
+        .map(|&value| {
+            (0_u8..=255)
+                .find(|&b| f64::from(b).to_bits() == value.to_bits())
+                .ok_or(Fault::BadCall("line must contain bytes"))
+        })
+        .collect();
+    let bytes = bytes?;
+    let bad_utf8 = core_api::Error::InvalidInput {
+        name: "line",
+        reason: "must be UTF-8",
+    };
+    let text = core::str::from_utf8(&bytes)
+        .map_err(|_| Fault::Core(capi::fault_of(&bad_utf8, &[&["line"]])))?;
+    let parsed = core_api::parse_record(text)
+        .map_err(|e| Fault::Core(capi::fault_of(&e, &[&["line"], &["line_len"]])))?;
+    if let Some(r) = parsed {
+        let form = FORMS
+            .iter()
+            .position(|&f| f == r.form)
+            .and_then(|n| u32::try_from(n).ok())
+            .ok_or(Fault::BadCall("form"))?;
+        let count = u32::try_from(r.count).map_err(|_| Fault::BadCall("count"))?;
+        out.extend([1.0, f64::from(form), f64::from(count), r.tmin, r.tmax]);
+        out.extend(r.coefficients);
+    } else {
+        out.resize(13, 0.0);
+    }
+    Ok(())
+}
+fn eval_record<T: Float>(args: &[f64]) -> Result<f64, Fault> {
+    let &[present, form, count, tmin, tmax, a, b, c, d, e, f, g, h, t] = args else {
+        return Err(Fault::BadCall("argument count"));
+    };
+    if present.to_bits() != 1.0_f64.to_bits() {
+        return Err(Fault::Core(capi::fault_of(
+            &core_api::Error::InvalidInput {
+                name: "record",
+                reason: "must hold a parsed record",
+            },
+            &[&["record"]],
+        )));
+    }
+    let form = FORMS
+        .iter()
+        .zip(0_u32..)
+        .find(|&(_, n)| f64::from(n).to_bits() == form.to_bits())
+        .map(|(&form, _)| form)
+        .ok_or(Fault::BadCall("form code"))?;
+    let count = (0_u32..=8)
+        .find(|&n| f64::from(n).to_bits() == count.to_bits())
+        .and_then(|n| usize::try_from(n).ok())
+        .ok_or(Fault::BadCall("coefficient count"))?;
+    let compound = core_api::Compound::new("record", None, None)
+        .map_err(|e| Fault::Core(capi::fault_of(&e, &[&["record"], &["t"]])))?;
+    let record = core_api::loader::Record {
+        compound,
+        property: "",
+        form,
+        count,
+        tmin,
+        tmax,
+        coefficients: [a, b, c, d, e, f, g, h],
+    };
+    core_api::record_eval(&record, T::from_f64(t))
+        .map(Float::to_f64)
+        .map_err(|e| Fault::Core(capi::fault_of(&e, &[&["record"], &["t"]])))
+}
+
 #[derive(Default)]
 struct State {
     args: Vec<f64>,
@@ -235,20 +355,37 @@ mod tests {
         expected.extend(r.coefficients);
         for is_f32 in [false, true] {
             let mut out = Vec::new();
-            if is_f32 { call::<f32>(58, &args, &mut out).unwrap(); }
-            else { call::<f64>(58, &args, &mut out).unwrap(); }
+            if is_f32 {
+                call::<f32>(58, &args, &mut out).unwrap();
+            } else {
+                call::<f64>(58, &args, &mut out).unwrap();
+            }
             assert_eq!(out, expected);
             let mut record = out;
             record.push(300.1);
             let value = if is_f32 {
-                core_api::record_eval(&r, <f32 as Float>::from_f64(300.1)).unwrap().to_f64()
-            } else { core_api::record_eval(&r, 300.1_f64).unwrap() };
+                core_api::record_eval(&r, <f32 as Float>::from_f64(300.1))
+                    .unwrap()
+                    .to_f64()
+            } else {
+                core_api::record_eval(&r, 300.1_f64).unwrap()
+            };
             let mut result = Vec::new();
-            if is_f32 { call::<f32>(59, &record, &mut result).unwrap(); }
-            else { call::<f64>(59, &record, &mut result).unwrap(); }
+            if is_f32 {
+                call::<f32>(59, &record, &mut result).unwrap();
+            } else {
+                call::<f64>(59, &record, &mut result).unwrap();
+            }
             assert_eq!(result[0].to_bits(), value.to_bits());
         }
-        error(59, &[1.0, 3.0, 5.0, 200.1, 400.1, 2.1, 0.51, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 100.0], 513, "t");
+        error(
+            59,
+            &[
+                1.0, 3.0, 5.0, 200.1, 400.1, 2.1, 0.51, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 100.0,
+            ],
+            513,
+            "t",
+        );
     }
     fn compare<T: Float>(n: u32, args: &[f64], expected: Result<T, core_api::Error>) {
         let mut out = Vec::new();
