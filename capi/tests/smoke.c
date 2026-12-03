@@ -34,19 +34,17 @@ static void detail_check(const RmChempropsErrorDetail *detail, int32_t code,
     check(memcmp(detail->reason, reason, strlen(reason) + 1) == 0, name);
 }
 
-#define ERROR(call, code, field, reason) do { \
-    memset(&detail, 0xff, sizeof detail); \
-    check((call) == (code), #call " code"); \
-    detail_check(&detail, code, field, reason, #call " detail"); \
-} while (0)
+#define ERROR(call, code, field, reason) ( \
+    memset(&detail, 0xff, sizeof detail), \
+    check((call) == (code), #call " code"), \
+    detail_check(&detail, code, field, reason, #call " detail"))
 
-#define VALUE(call, expected) do { \
-    out = -123; \
-    memset(&detail, 0xff, sizeof detail); \
-    check((call) == 0, #call " code"); \
-    check((double)out == (double)(expected), #call " value"); \
-    detail_check(&detail, 0, "", "", #call " detail"); \
-} while (0)
+#define VALUE(call, expected) ( \
+    out = -123, \
+    memset(&detail, 0xff, sizeof detail), \
+    check((call) == 0, #call " code"), \
+    check((double)out == (double)(expected), #call " value"), \
+    detail_check(&detail, 0, "", "", #call " detail"))
 
 #define OFFSET(type, field, offset) CHECK(offsetof(type, field) == (offset))
 
@@ -244,6 +242,7 @@ static void loader##S(void) \
     RmChempropsErrorDetail detail; \
     RmChempropsRecord record = {0}; \
     RmChempropsRecord before; \
+    size_t index; \
     T out = -123; \
     int32_t valid = -1; \
     const char key[] = "AAAAAAAAAAAAAA-BBBBBBBBBB-N"; \
@@ -269,7 +268,12 @@ static void loader##S(void) \
     CHECK(record.coefficients[5] == 0 && record.coefficients[6] == 0 && record.coefficients[7] == 0); \
     before = record; \
     ERROR(rm_chemprops_parse_record##S("a;b", 3, &record, &detail), 1, "fields", "must have exactly eight fields"); \
-    CHECK(memcmp(&record, &before, sizeof record) == 0); \
+    CHECK(record.present == before.present && record.form == before.form); \
+    CHECK(record.count == before.count); \
+    CHECK(record.tmin == before.tmin && record.tmax == before.tmax); \
+    for (index = 0; index < 8; ++index) { \
+        CHECK(record.coefficients[index] == before.coefficients[index]); \
+    } \
     ERROR(rm_chemprops_record_eval##S(&record, 1, &out, &detail), 513, "t", "must be in the record temperature range"); \
     CHECK(out == -123); \
     CHECK(rm_chemprops_record_eval##S(&record, 300, &out, NULL) == 0); \
