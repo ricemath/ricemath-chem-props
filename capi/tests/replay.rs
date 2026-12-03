@@ -5,7 +5,6 @@ use ricemath_chem_props::loader::{Form, Record};
 use ricemath_chem_props::{Error, Float};
 use ricemath_chem_props_capi as c;
 use std::collections::HashMap;
-
 fn lines(text: &str) -> impl Iterator<Item = &str> {
     text.lines().filter(|l| !l.starts_with('#')).skip(1)
 }
@@ -88,12 +87,12 @@ fn expected(error: &Error, positions: &[(&str, i32)]) -> (i32, &'static str) {
     }
 }
 fn compare<T: Float>(
-    core: Result<Vec<T>, Error>,
+    reference: Result<Vec<T>, Error>,
     got: &Snapshot,
     initial: &[u64],
     positions: &[(&str, i32)],
 ) -> bool {
-    match core {
+    match reference {
         Ok(v) => {
             got.code == 0
                 && got.bits
@@ -200,7 +199,6 @@ macro_rules! functions {
         special::record_eval, rm_chemprops_record_eval, rm_chemprops_record_eval_f32, (), &[("t", 513)];
     } };
 }
-
 const FORMS: [Form; 12] = [
     Form::Antoine,
     Form::Wagner25,
