@@ -187,6 +187,12 @@ The unpublished `capi/` library exports 123 C functions: 60 Rust functions with 
 entry points each (`double` and `_f32`), plus three error and version helpers.
 See [docs/c-api.md](docs/c-api.md) for building, linking, error details, and a tested C99 example.
 
+## JavaScript and WebAssembly
+
+The unpublished `wasm/` crate builds a WebAssembly module with the same 60 functions, and
+`wasm/js/` holds a JavaScript wrapper with types. Nothing is published to npm or crates.io.
+See [docs/wasm.md](docs/wasm.md) for the build, use from Node, and a checked example.
+
 ## Citations and licence
 
 The specs record every citation below as `read: none`, `locator: missing`. Equations and constants
