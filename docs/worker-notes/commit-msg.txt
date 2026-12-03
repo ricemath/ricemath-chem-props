@@ -1,0 +1,5 @@
+CHEMPROPS-C-LIBRARY-4-LYDERSEN-NASA-TRANSPORT: C functions for lydersen, nasa and transport
+
+17 exports in f64 and f32, with fixture-driven tests.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
