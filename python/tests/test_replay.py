@@ -7,13 +7,9 @@ import os
 import struct
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
 from unittest.mock import patch
 
 import ricemath_chem_props as pkg
-
-if TYPE_CHECKING:
-    from ctypes import Array, c_double
 
 # In wasm/src/lib.rs function-number order. Each entry names the public package
 # function, its flat argument layout, and the integer positions in that layout.
@@ -167,7 +163,7 @@ def _call_arguments(row: ReplayRow) -> tuple[object, ...]:
         record = pkg.Record()
         record.present, record.form, record.count = (int(value) for value in args[:3])
         record.tmin, record.tmax = args[3:5]
-        cast("Array[c_double]", record.coefficients)[:] = args[5:13]
+        record.coefficients[:] = args[5:13]
         return (record, args[13])
     if not isinstance(layout, tuple):
         msg = f"Unknown argument layout for {row.name}: {layout}"
