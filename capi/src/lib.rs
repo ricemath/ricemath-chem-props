@@ -79,9 +79,7 @@ pub struct Fault {
 fn located(kind: i32, position: Option<usize>) -> i32 {
     position
         .and_then(|p| i32::try_from(p).ok())
-        .and_then(|p| p.checked_add(1))
-        .and_then(|p| p.checked_mul(256))
-        .and_then(|p| p.checked_add(kind))
+        .and_then(|p| p.checked_add(1)?.checked_mul(256)?.checked_add(kind))
         .unwrap_or(kind)
 }
 /// Maps core error names to their C parameter positions.
@@ -317,14 +315,8 @@ mod tests {
         };
     }
     fn text(bytes: &[c_char]) -> String {
-        String::from_utf8(
-            bytes
-                .iter()
-                .take_while(|&&b| b != 0)
-                .map(|b| b.to_ne_bytes()[0])
-                .collect(),
-        )
-        .unwrap()
+        let bytes = bytes.iter().take_while(|&&b| b != 0);
+        String::from_utf8(bytes.map(|b| b.to_ne_bytes()[0]).collect()).unwrap()
     }
     predicate_test!(predicate_f64, rm_chemprops_is_inchikey);
     predicate_test!(predicate_f32, rm_chemprops_is_inchikey_f32);
