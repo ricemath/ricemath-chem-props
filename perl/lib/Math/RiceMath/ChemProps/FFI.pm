@@ -7,7 +7,6 @@ use Carp           qw(croak);
 use Encode         ();
 use File::Basename qw(dirname);
 use File::Spec     ();
-use FFI::Platypus 2.00;
 use Math::RiceMath::ChemProps::Error ();
 
 our $VERSION = '0.1.0';
@@ -30,6 +29,9 @@ sub library_path {
 }
 
 sub _ffi {
+    require FFI::Platypus;
+    FFI::Platypus->VERSION('2.00');
+    Math::RiceMath::ChemProps::FFI::Detail::init();
     $FFI //= FFI::Platypus->new( api => 2, lib => [ library_path() ] );
     return $FFI;
 }
@@ -74,9 +76,13 @@ sub call {
 ## no critic (Modules::ProhibitMultiplePackages) -- the C record is a small class of this file
 package Math::RiceMath::ChemProps::FFI::Detail;
 
-use FFI::Platypus::Record;
+my $ready;
 
-record_layout_1(
+# Defines the record on first use, so that the module loads without FFI::Platypus.
+sub init {
+    return 1 if $ready++;
+    require FFI::Platypus::Record;
+    FFI::Platypus::Record::record_layout_1(
     int32         => 'code',
     uint32        => 'set',
     uint64        => 'expected',
@@ -86,7 +92,9 @@ record_layout_1(
     double        => 'found_value',
     'string(32)'  => 'field',
     'string(128)' => 'reason',
-);
+    );
+    return 1;
+}
 
 1;
 
