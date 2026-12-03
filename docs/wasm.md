@@ -4,8 +4,8 @@
 
 | Part | Status |
 |---|---|
-| 1: crate, ABI, compound and first 28 numeric functions | Implemented |
-| 2: remaining numbered calls | Implemented |
+| 1: crate, ABI, compound and first 28 numeric functions | done |
+| 2: remaining numbered calls | done |
 | 3: JavaScript wrapper | done |
 | 4: gate, types and fixture replay | done |
 | 5: wrapper documentation and example | done |
@@ -43,6 +43,13 @@ node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_chem_pro
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
+version 0.1.0, 60 functions
+antoinePressure 170.1254279852589
+dippr101 3537.44834545549
+jobackTb 298
+rackettVolume 0.00008194782195686445
+nasa7CpR f32 3.799999952316284
+error status=257 code=invalid_input input=sum reason=must be finite and greater than 0
 ```
 
 ## Module ABI
