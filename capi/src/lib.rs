@@ -172,14 +172,14 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmChempropsErrorDetail)
     }
     code
 }
-/// C argument mapping: f64 is double; generic T has double and `_f32` float entries.
-/// Integers retain width: u64/uint64_t, i64/int64_t, usize/size_t, u32/uint32_t.
-/// A bool is int32_t, 0 or 1. A slice is a pointer and size_t length; even an
+/// C argument mapping: `f64` is `double`; generic `T` has `double` and `_f32` `float` entries.
+/// Integers retain width: `u64/uint64_t`, `i64/int64_t`, `usize/size_t`, `u32/uint32_t`.
+/// A `bool` is `int32_t`, 0 or 1. A slice is a pointer and `size_t` length; even an
 /// empty slice requires a nonnull pointer. Fixed arrays are pointers to N elements.
-/// Result structs are repr(C) mirrors with From conversions from core structs.
-/// Option results use a value and int32_t presence flag. Vec results use a caller
+/// Result structs are `#[repr(C)]` mirrors with `From` conversions from core structs.
+/// `Option` results use a value and `int32_t` presence flag. `Vec` results use a caller
 /// buffer, capacity and written count. Callbacks are C function pointers with a
-/// void *ctx; enums without data are int32_t codes. Outputs precede optional detail.
+/// `void *ctx`; enums without data are `int32_t` codes. Outputs precede optional detail.
 macro_rules! abi {
     (text, $ty:ty) => { *const c_char }; (len, $ty:ty) => { usize };
     (boolean, $ty:ty) => { *mut i32 }; (real, $ty:ty) => { $ty };
@@ -409,13 +409,40 @@ mod tests {
             $p.as_ptr()
         };
     }
+    macro_rules! check_input_null {
+        ($ffi:ident, $ty:ty, ($c:ident: coefficients, $($p:ident: real),*)) => {{
+            let mut out: $ty = -123.0;
+            let sentinel = out.to_bits();
+            let mut detail = RmChempropsErrorDetail::default();
+            // SAFETY: null coefficient pointer is rejected before access; outputs are valid.
+            let code = unsafe { $ffi(ptr::null(), $($p,)* &raw mut out, &raw mut detail) };
+            assert_eq!(code, 259);
+            assert_eq!(detail.code, code);
+            assert_eq!(text(&detail.field), "c");
+            assert_eq!(text(&detail.reason), "the pointer is null");
+            assert_eq!(out.to_bits(), sentinel);
+            // SAFETY: null required pointers are rejected; null detail is permitted.
+            let code = unsafe { $ffi(ptr::null(), $($p,)* ptr::null_mut(), ptr::null_mut()) };
+            assert_eq!(code, 259);
+        }};
+        ($ffi:ident, $ty:ty, ($($p:ident: real),*)) => {};
+    }
+    macro_rules! fixture_values {
+        (f64) => {
+            include_str!("../../tests/fixtures/values.tsv")
+        };
+        (f32) => {
+            include_str!("../../tests/fixtures/values_f32.tsv")
+        };
+    }
     macro_rules! numeric_test {
-        ($test:ident, $ty:ty, $module:ident, $core:ident, $ffi:ident,
+        ($test:ident, $ty:ident, $module:ident, $core:ident, $ffi:ident,
          $fixture:ident, ($($p:ident: $kind:ident = $input:expr),*)) => {
             #[test]
             fn $test() {
-                let mut count = 0;
-                for line in include_str!("../../tests/fixtures/values.tsv").lines() {
+                let mut successes = 0;
+                let mut errors = 0;
+                for line in fixture_values!($ty).lines() {
                     let mut columns = line.split('\t');
                     if columns.next() != Some(stringify!($core)) { continue; }
                     let $fixture = Fixture { case: columns.next().unwrap(),
@@ -428,10 +455,12 @@ mod tests {
                     let code = unsafe { $ffi($(c_arg!($p, $kind),)* &raw mut out, &raw mut detail) };
                     let expected_detail = match expected {
                         Ok(value) => {
+                            successes += 1;
                             assert_eq!(out.to_bits(), value.to_bits());
                             RmChempropsErrorDetail::default()
                         }
                         Err(error) => {
+                            errors += 1;
                             assert_eq!(out.to_bits(), { let sentinel: $ty = -123.0; sentinel.to_bits() });
                             let (code, field, reason) = match error {
                                 Error::InvalidInput { name, reason } => {
@@ -461,9 +490,9 @@ mod tests {
                     // SAFETY: null output is rejected; null detail is permitted.
                     let null_both = unsafe { $ffi($(c_arg!($p, $kind),)* ptr::null_mut(), ptr::null_mut()) };
                     assert_eq!(null_both, null_out);
-                    count += 1;
+                    check_input_null!($ffi, $ty, ($($p: $kind),*));
                 }
-                assert!(count > 0);
+                assert!(successes > 0 && errors > 0);
             }
         };
     }
