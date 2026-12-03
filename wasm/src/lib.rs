@@ -98,7 +98,14 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         }
         58 => return parse_line(args, out),
         59 => eval_record::<T>(args)?,
-        _ => dispatch!(function, args;
+        _ => numeric::<T>(function, args)?,
+    };
+    out.push(value);
+    Ok(())
+}
+
+fn numeric<T: Float>(function: u32, args: &[f64]) -> Result<f64, Fault> {
+    dispatch!(function, args;
             1 => cg_tc(sum: scalar);
             2 => cg_pc(sum: scalar);
             3 => cg_vc(sum: scalar);
@@ -155,10 +162,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             55 => pitzer_enthalpy(tc: scalar, omega: scalar, t: scalar);
             56 => riedel_enthalpy(tc: scalar, pc: scalar, tb: scalar);
             57 => chen_enthalpy(tc: scalar, pc: scalar, tb: scalar);
-        )?,
-    };
-    out.push(value);
-    Ok(())
+    )
 }
 
 const FORMS: [core_api::loader::Form; 12] = {
@@ -388,6 +392,32 @@ mod tests {
             513,
             "t",
         );
+    }
+    #[test]
+    fn given_loader_edge_inputs_when_called_then_encoding_and_errors() {
+        for line in ["", "  # comment", "   "] {
+            let args: Vec<_> = line.bytes().map(f64::from).collect();
+            for run in [run::<f64>, run::<f32>] {
+                STATE.with(|s| s.borrow_mut().args = args.clone());
+                assert_eq!(run(58), 0);
+                STATE.with(|s| assert_eq!(s.borrow().out, vec![0.0; 13]));
+            }
+        }
+        for bad in [f64::NAN, f64::INFINITY, -1.0, 0.5, -0.0] {
+            error(58, &[bad], 100, "");
+        }
+        error(58, &[255.0], 257, "line");
+        error(59, &[0.0; 14], 257, "record");
+        let mut args = [1.0; 14];
+        for bad in [f64::NAN, 0.5, -1.0, 12.0] {
+            args[1] = bad;
+            error(59, &args, 100, "");
+        }
+        args[1] = 0.0;
+        for bad in [f64::NAN, 0.5, -1.0, 9.0] {
+            args[2] = bad;
+            error(59, &args, 100, "");
+        }
     }
     fn compare<T: Float>(n: u32, args: &[f64], expected: Result<T, core_api::Error>) {
         let mut out = Vec::new();
