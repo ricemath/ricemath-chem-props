@@ -3,8 +3,6 @@
 
 from __future__ import annotations
 
-import enum
-
 from ._native import LIB, Detail
 
 _POSITION_MIN = 256
@@ -15,17 +13,6 @@ _SET_FIELDS = (
     (8, "expected_value"),
     (16, "found_value"),
 )
-
-
-class ErrorKind(enum.IntEnum):
-    """Low byte of a status code."""
-
-    OK = 0
-    INVALID_INPUT = 1
-    NO_VALUE = 2
-    NULL_POINTER = 3
-    PANIC = 4
-    UNKNOWN_ERROR = 5
 
 
 class ChemPropsError(Exception):
@@ -64,11 +51,11 @@ class UnknownError(ChemPropsError):
     """Kind 5, or a kind that this package does not know."""
 
 
-_CLASSES = {
-    ErrorKind.INVALID_INPUT: InvalidInputError,
-    ErrorKind.NO_VALUE: NoValueError,
-    ErrorKind.NULL_POINTER: NullPointerError,
-    ErrorKind.PANIC: PanicError,
+_CLASSES: dict[int, type[ChemPropsError]] = {
+    1: InvalidInputError,
+    2: NoValueError,
+    3: NullPointerError,
+    4: PanicError,
 }
 
 

@@ -274,7 +274,8 @@ def test_version_is_cargo_version() -> None:
     """`__version__` equals the version of `Cargo.toml`."""
     text = (ROOT / "Cargo.toml").read_text()
     match = re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)
-    _ok(match)
+    if match is None:
+        raise AssertionError
     _ok(pkg.__version__ == match.group(1))
 
 

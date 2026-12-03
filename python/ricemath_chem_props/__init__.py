@@ -6,7 +6,6 @@ from __future__ import annotations
 from . import _functions
 from ._errors import (
     ChemPropsError,
-    ErrorKind,
     InvalidInputError,
     NoValueError,
     NullPointerError,
@@ -19,7 +18,6 @@ __version__ = LIB.rm_chemprops_version().decode()
 globals().update(_functions.FUNCTIONS)
 __all__ = [
     "ChemPropsError",
-    "ErrorKind",
     "InvalidInputError",
     "LibraryNotFoundError",
     "NoValueError",
@@ -28,4 +26,4 @@ __all__ = [
     "UnknownError",
     "__version__",
 ]
-__all__ += list(_functions.FUNCTIONS)
+__all__ += _functions.__all__
