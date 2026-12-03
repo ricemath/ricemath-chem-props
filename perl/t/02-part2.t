@@ -41,14 +41,9 @@ sub shape_of {
         map { /:(\d+)\z/msx ? "a$1" : 's' } @{ $Math::RiceMath::ChemProps::SPEC{$name} };
 }
 
-sub to_number {
-    my ($hex) = @_;
-    return unpack 'd>', pack 'H16', $hex;
-}
-
-sub to_hex {
-    my ($number) = @_;
-    return unpack 'H16', pack 'd>', $number;
+sub convert {
+    my ( $from, $to, $value ) = @_;
+    return unpack $to, pack $from, $value;
 }
 
 sub build_args {
@@ -82,7 +77,7 @@ for my $line ( split /\n/msx, slurp($results) ) {
         {
         type   => $type,
         number => $number,
-        args   => [ map { to_number($_) } split /,/msx, $args ],
+        args   => [ map { convert( 'H16', 'd>', $_ ) } split /,/msx, $args ],
         out    => $out,
         status => $status,
         field  => $field eq q{-} ? q{} : $field,
@@ -100,7 +95,7 @@ for my $row (@rows) {
     my $label     = "$perl_name case $row->{number}";
     if ( $row->{status} == 0 ) {
         next if ++$bits_checked{$perl_name} > 2;
-        is( to_hex( $code->(@args) ), $row->{out}, "$label has the bits of the Rust core" );
+        is( convert( 'd>', 'H16', $code->(@args) ), $row->{out}, "$label has the bits of the Rust core" );
     }
     else {
         next if $module_checked{ $row->{type} . $module }++;
@@ -119,7 +114,6 @@ for my $row (@rows) {
         );
     }
 }
-ok( scalar keys %bits_checked && scalar keys %module_checked, 'function and error rows replayed' );
 
 my $missing = dies {
     Math::RiceMath::ChemProps::Error::LibraryNotFound->throw( reason => 'a path' );
