@@ -3,3 +3,4 @@ Read the Rust emitter and JavaScript replay to preserve argument layouts and exa
 Expose decoding and single-call comparison helpers for the later thread tests.
 Run focused Python checks, ruff, and the declared project gate; record line count and elapsed time.
 Confirmed empty CodeGraph index; read emitter, dispatch layouts, package API, and gate directly.
+- 2026-12-03T16:15:23Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-4057c0ecdaf349d9b661ebbe5546a4ee.md, python/tests/test_replay.py.
