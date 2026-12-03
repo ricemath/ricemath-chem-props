@@ -15,6 +15,12 @@ C8 = [20.0, 2.0, -1.0, 0.5, 0.01, -3.0, 4.0, 5.0]
 COEF = [-7.0, 1.5, -2.0, -3.0]
 
 
+NASA7_INPUTS = [(A7, 300.0), (A7, 700.0)]
+
+NASA9_INPUTS = [(A9, 300.0), (A9, 700.0)]
+
+SHOMATE_INPUTS = [(C8, 300.0), (C8, 700.0)]
+
 # Hex bytes recorded in one direct C-library run of the Rust core, independently of
 # the Python factory. Each pair is f64:f32; f32 uses struct.pack("<f", value).
 BITS = {
@@ -28,39 +34,39 @@ BITS = {
     ),
     "lydersen_vc": ([(20.0,), (100.0,)], "681d554d10750f3f:82a87b38 d2fbc6d79e59223f:f7cc1239"),
     "nasa7_cp_r": (
-        [(A7, 300.0), (A7, 700.0)],
+        NASA7_INPUTS,
         "ec2fbb270f8b0940:79584c40 a779c7293a120c40:d1916040",
     ),
     "nasa7_h_rt": (
-        [(A7, 300.0), (A7, 700.0)],
+        NASA7_INPUTS,
         "1f95751224890b40:21495c40 0de55b73dc000b40:e4065840",
     ),
     "nasa7_s_r": (
-        [(A7, 300.0), (A7, 700.0)],
+        NASA7_INPUTS,
         "0cd11c96a8583340:45c59a41 a02f80696e253640:732bb141",
     ),
     "nasa9_cp_r": (
-        [(A9, 300.0), (A9, 700.0)],
+        NASA9_INPUTS,
         "36cfaf71ae7f0940:74fd4b40 6deded31cb0c0c40:5a666040",
     ),
     "nasa9_h_rt": (
-        [(A9, 300.0), (A9, 700.0)],
+        NASA9_INPUTS,
         "35205a3bdb160940:dab64840 5738e0870df00940:6c804f40",
     ),
     "nasa9_s_r": (
-        [(A9, 300.0), (A9, 700.0)],
+        NASA9_INPUTS,
         "582e8b15395a3240:c9d19241 365971f822263540:1831a941",
     ),
     "shomate_cp": (
-        [(C8, 300.0), (C8, 700.0)],
+        SHOMATE_INPUTS,
         "83e6afdf75a23440:af13a541 7f6b44a7161a3540:b5d0a841",
     ),
     "shomate_enthalpy": (
-        [(C8, 300.0), (C8, 700.0)],
+        SHOMATE_INPUTS,
         "dcb8b2319c38ffbf:e2c4f9bf fe60f771c9901940:4c86cc40",
     ),
     "shomate_entropy": (
-        [(C8, 300.0), (C8, 700.0)],
+        SHOMATE_INPUTS,
         "212d21bb549333c0:a69a9cc1 0473ca9992e7febf:953cf7bf",
     ),
     "letsou_stiel_viscosity": (
