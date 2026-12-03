@@ -1,17 +1,27 @@
 //! Fixture replay and concurrent calls through the exported C boundary.
 #![cfg(test)]
-use ricemath_chem_props::{Error, Float};
-use ricemath_chem_props::loader::{Form, Record};
-use ricemath_chem_props_capi as c;
 use c::{RmChempropsErrorDetail as Detail, RmChempropsRecord as CRecord};
+use ricemath_chem_props::loader::{Form, Record};
+use ricemath_chem_props::{Error, Float};
+use ricemath_chem_props_capi as c;
 use std::collections::HashMap;
 
 fn lines(text: &str) -> impl Iterator<Item = &str> {
     text.lines().filter(|l| !l.starts_with('#')).skip(1)
 }
-fn number(s: &str) -> f64 { if s == "-" { f64::NAN } else { s.parse().unwrap() } }
+fn number(s: &str) -> f64 {
+    if s == "-" {
+        f64::NAN
+    } else {
+        s.parse().unwrap()
+    }
+}
 fn list<T: Float>(s: &str) -> Vec<T> {
-    if s == "-" { Vec::new() } else { s.split(',').map(|v| T::from_f64(number(v))).collect() }
+    if s == "-" {
+        Vec::new()
+    } else {
+        s.split(',').map(|v| T::from_f64(number(v))).collect()
+    }
 }
 struct Fixtures {
     cases: HashMap<(&'static str, &'static str), &'static str>,
@@ -19,44 +29,98 @@ struct Fixtures {
 }
 impl Fixtures {
     fn new() -> Self {
-        let cases = lines(include_str!("../../tests/fixtures/cases.tsv")).map(|l| {
-            let f: Vec<_> = l.split('\t').collect(); ((f[0], f[1]), f[2])
-        }).collect();
+        let cases = lines(include_str!("../../tests/fixtures/cases.tsv"))
+            .map(|l| {
+                let f: Vec<_> = l.split('\t').collect();
+                ((f[0], f[1]), f[2])
+            })
+            .collect();
         let records = lines(include_str!("../../tests/fixtures/records.tsv"))
-            .map(|l| l.split_once('\t').unwrap()).collect();
+            .map(|l| l.split_once('\t').unwrap())
+            .collect();
         Self { cases, records }
     }
     fn values<T: Float>(&self, id: &str, field: &str) -> Vec<T> {
-        self.cases.get(&(id, field)).map_or_else(Vec::new, |s| list(s))
+        self.cases
+            .get(&(id, field))
+            .map_or_else(Vec::new, |s| list(s))
     }
-    fn one<T: Float>(&self, id: &str, field: &str) -> T { self.values::<T>(id, field)[0] }
+    fn one<T: Float>(&self, id: &str, field: &str) -> T {
+        self.values::<T>(id, field)[0]
+    }
     fn array<T: Float, const N: usize>(&self, id: &str, field: &str) -> [T; N] {
         self.values(id, field).try_into().ok().unwrap()
     }
-    fn record(&self, id: &str) -> &str { self.records[self.cases[&(id, "record")]] }
+    fn record(&self, id: &str) -> &str {
+        self.records[self.cases[&(id, "record")]]
+    }
 }
 #[derive(Debug, PartialEq, Eq)]
-struct Snapshot { code: i32, bits: Vec<u64>, field: Vec<u8> }
+struct Snapshot {
+    code: i32,
+    bits: Vec<u64>,
+    field: Vec<u8>,
+}
 fn snapshot(code: i32, bits: Vec<u64>, d: &Detail) -> Snapshot {
-    Snapshot { code, bits, field: d.field.iter().take_while(|v| **v != 0).map(|v| v.to_ne_bytes()[0]).collect() }
+    Snapshot {
+        code,
+        bits,
+        field: d
+            .field
+            .iter()
+            .take_while(|v| **v != 0)
+            .map(|v| v.to_ne_bytes()[0])
+            .collect(),
+    }
 }
 fn expected(error: &Error, positions: &[(&str, i32)]) -> (i32, &'static str) {
     match error {
         Error::InvalidInput { name, .. } => (
-            positions.iter().find(|(n, _)| n == name).unwrap_or_else(|| panic!("unmapped core error {name}")).1, name),
+            positions
+                .iter()
+                .find(|(n, _)| n == name)
+                .unwrap_or_else(|| panic!("unmapped core error {name}"))
+                .1,
+            name,
+        ),
         Error::NoValue { .. } => (2, ""),
         _ => panic!("unmapped core error {error:?}"),
     }
 }
-fn compare<T: Float>(core: Result<Vec<T>, Error>, got: &Snapshot, initial: &[u64], positions: &[(&str, i32)]) -> bool {
+fn compare<T: Float>(
+    core: Result<Vec<T>, Error>,
+    got: &Snapshot,
+    initial: &[u64],
+    positions: &[(&str, i32)],
+) -> bool {
     match core {
-        Ok(v) => got.code == 0 && got.bits == v.into_iter().map(|v| v.to_f64().to_bits()).collect::<Vec<_>>() && got.field.is_empty(),
-        Err(e) => { let (code, field) = expected(&e, positions); got.code == code && got.bits == initial && got.field == field.as_bytes() }
+        Ok(v) => {
+            got.code == 0
+                && got.bits
+                    == v.into_iter()
+                        .map(|v| v.to_f64().to_bits())
+                        .collect::<Vec<_>>()
+                && got.field.is_empty()
+        }
+        Err(e) => {
+            let (code, field) = expected(&e, positions);
+            got.code == code && got.bits == initial && got.field == field.as_bytes()
+        }
     }
 }
 macro_rules! argument {
-    (core, real, $v:expr) => { $v }; (c, real, $v:expr) => { $v };
-    (core, array, $v:expr) => { &$v }; (c, array, $v:expr) => { $v.as_ptr() };
+    (core, real, $v:expr) => {
+        $v
+    };
+    (c, real, $v:expr) => {
+        $v
+    };
+    (core, array, $v:expr) => {
+        &$v
+    };
+    (c, array, $v:expr) => {
+        $v.as_ptr()
+    };
 }
 macro_rules! call {
     ($ty:ty, $module:ident, $function:ident, $cfn:ident, ($($i:tt $kind:ident $value:expr),*), $positions:expr) => {{
@@ -74,7 +138,7 @@ macro_rules! call {
 }
 // The only function-name table; each entry supplies both calls and an independent code table.
 macro_rules! functions {
-    ($emit:ident, $f:ident, $id:ident, $t:ident, $x:ident, $ty:ty) => { $emit! {
+    ($emit:ident, $f:ident, $id:ident, $t:ident, $x:ident, $ty:ty, $name:ident, $pick:ident) => { $emit! { $name, $ty, $pick, $f, $id, $t, $x;
         constantinou_gani::cg_tc, rm_chemprops_cg_tc, rm_chemprops_cg_tc_f32, (0 real $x[0]), &[("sum", 257)];
         constantinou_gani::cg_pc, rm_chemprops_cg_pc, rm_chemprops_cg_pc_f32, (0 real $x[0]), &[("sum", 257)];
         constantinou_gani::cg_vc, rm_chemprops_cg_vc, rm_chemprops_cg_vc_f32, (0 real $x[0]), &[("sum", 257)];
@@ -137,43 +201,108 @@ macro_rules! functions {
     } };
 }
 
-const FORMS: [Form; 12] = [Form::Antoine, Form::Wagner25, Form::Wagner36, Form::Dippr100, Form::Dippr101, Form::Dippr102, Form::Dippr104, Form::Dippr105, Form::Dippr106, Form::Dippr107, Form::Nasa7, Form::Shomate];
+const FORMS: [Form; 12] = [
+    Form::Antoine,
+    Form::Wagner25,
+    Form::Wagner36,
+    Form::Dippr100,
+    Form::Dippr101,
+    Form::Dippr102,
+    Form::Dippr104,
+    Form::Dippr105,
+    Form::Dippr106,
+    Form::Dippr107,
+    Form::Nasa7,
+    Form::Shomate,
+];
 fn numeric(r: &Record<'_>) -> CRecord {
-    CRecord { present: 1, form: i32::try_from(FORMS.iter().position(|v| *v == r.form).unwrap()).unwrap(),
-        count: u64::try_from(r.count).unwrap(), tmin: r.tmin, tmax: r.tmax, coefficients: r.coefficients }
+    CRecord {
+        present: 1,
+        form: i32::try_from(FORMS.iter().position(|v| *v == r.form).unwrap()).unwrap(),
+        count: u64::try_from(r.count).unwrap(),
+        tmin: r.tmin,
+        tmax: r.tmax,
+        coefficients: r.coefficients,
+    }
 }
 fn record_bits(r: &CRecord) -> Vec<u64> {
-    let mut bits = vec![u64::try_from(r.present).unwrap(), u64::try_from(r.form).unwrap(), r.count, r.tmin.to_bits(), r.tmax.to_bits()];
-    bits.extend(r.coefficients.map(f64::to_bits)); bits
+    let mut bits = vec![
+        u64::try_from(r.present).unwrap(),
+        u64::try_from(r.form).unwrap(),
+        r.count,
+        r.tmin.to_bits(),
+        r.tmax.to_bits(),
+    ];
+    bits.extend(r.coefficients.map(f64::to_bits));
+    bits
 }
 macro_rules! invoke {
     ($ty:ty, special, group_sum, $cfn:ident, $args:tt, $pos:expr, $f:ident, $id:ident, $t:ident) => {{
-        let counts = $f.values::<$ty>($id, "counts"); let values = $f.values::<$ty>($id, "values");
-        let c_counts = counts.clone(); let c_values = values.clone();
+        let counts = $f.values::<$ty>($id, "counts");
+        let values = $f.values::<$ty>($id, "values");
+        let c_counts = counts.clone();
+        let c_values = values.clone();
         let core = ricemath_chem_props::groups::group_sum(&counts, &values).map(|v| vec![v]);
-        let mut out = <$ty>::NAN; let initial = vec![f64::from(out).to_bits()]; let mut d = Detail::default();
+        let mut out = <$ty>::NAN;
+        let initial = vec![f64::from(out).to_bits()];
+        let mut d = Detail::default();
         // SAFETY: separate live slices and disjoint writable outputs satisfy the C contract.
-        let code = unsafe { c::$cfn(c_counts.as_ptr(), c_counts.len(), c_values.as_ptr(), c_values.len(), &raw mut out, &raw mut d) };
+        let code = unsafe {
+            c::$cfn(
+                c_counts.as_ptr(),
+                c_counts.len(),
+                c_values.as_ptr(),
+                c_values.len(),
+                &raw mut out,
+                &raw mut d,
+            )
+        };
         let got = snapshot(code, vec![f64::from(out).to_bits()], &d);
         (compare(core, &got, &initial, $pos), got)
     }};
     ($ty:ty, special, parse_record, $cfn:ident, $args:tt, $pos:expr, $f:ident, $id:ident, $t:ident) => {{
-        let line = $f.record($id); let c_line = line.to_owned();
-        let core = ricemath_chem_props::loader::parse_record(line).map(|r| r.as_ref().map_or_else(CRecord::default, numeric));
-        let mut out = CRecord { present: 7, form: 7, count: 7, tmin: -1.0, tmax: -1.0, coefficients: [-1.0; 8] };
-        let initial = record_bits(&out); let mut d = Detail::default();
+        let line = $f.record($id);
+        let c_line = line.to_owned();
+        let core = ricemath_chem_props::loader::parse_record(line)
+            .map(|r| r.as_ref().map_or_else(CRecord::default, numeric));
+        let mut out = CRecord {
+            present: 7,
+            form: 7,
+            count: 7,
+            tmin: -1.0,
+            tmax: -1.0,
+            coefficients: [-1.0; 8],
+        };
+        let initial = record_bits(&out);
+        let mut d = Detail::default();
         // SAFETY: text and disjoint writable outputs are valid for the whole call.
-        let code = unsafe { c::$cfn(c_line.as_ptr().cast(), c_line.len(), &raw mut out, &raw mut d) };
+        let code = unsafe {
+            c::$cfn(
+                c_line.as_ptr().cast(),
+                c_line.len(),
+                &raw mut out,
+                &raw mut d,
+            )
+        };
         let got = snapshot(code, record_bits(&out), &d);
-        let valid = match core { Ok(r) => code == 0 && got.bits == record_bits(&r) && got.field.is_empty(),
-            Err(e) => { let (want, field) = expected(&e, $pos); code == want && got.bits == initial && got.field == field.as_bytes() } };
+        let valid = match core {
+            Ok(r) => code == 0 && got.bits == record_bits(&r) && got.field.is_empty(),
+            Err(e) => {
+                let (want, field) = expected(&e, $pos);
+                code == want && got.bits == initial && got.field == field.as_bytes()
+            }
+        };
         (valid, got)
     }};
     ($ty:ty, special, record_eval, $cfn:ident, $args:tt, $pos:expr, $f:ident, $id:ident, $t:ident) => {{
-        let record = ricemath_chem_props::loader::parse_record($f.record($id)).unwrap().unwrap();
+        let record = ricemath_chem_props::loader::parse_record($f.record($id))
+            .unwrap()
+            .unwrap();
         let c_record = numeric(&record);
         let core = ricemath_chem_props::loader::record_eval(&record, $t).map(|v| vec![v]);
-        let mut out = <$ty>::NAN; let initial = vec![f64::from(out).to_bits()]; let mut d = Detail::default();
+        let mut out = <$ty>::NAN;
+        let initial = vec![f64::from(out).to_bits()];
+        let mut d = Detail::default();
         // SAFETY: independent record and disjoint writable outputs are live and aligned.
         let code = unsafe { c::$cfn(&raw const c_record, $t, &raw mut out, &raw mut d) };
         let got = snapshot(code, vec![f64::from(out).to_bits()], &d);
@@ -183,52 +312,91 @@ macro_rules! invoke {
         call!($ty, $module, $function, $cfn, $args, $pos)
     };
 }
+macro_rules! select {
+    (wide, $ty:ty, $module:ident, $function:ident, $c64:ident, $c32:ident, $args:tt, $pos:expr, $f:ident, $id:ident, $t:ident) => {
+        invoke!($ty, $module, $function, $c64, $args, $pos, $f, $id, $t)
+    };
+    (narrow, $ty:ty, $module:ident, $function:ident, $c64:ident, $c32:ident, $args:tt, $pos:expr, $f:ident, $id:ident, $t:ident) => {
+        invoke!($ty, $module, $function, $c32, $args, $pos, $f, $id, $t)
+    };
+}
 macro_rules! dispatch {
-    ($name:ident, $ty:ty, $pick:ident) => {
-        fn $name(f: &Fixtures, row: &[&str]) -> Option<(bool, Snapshot)> {
-            let id = row[1]; let t = <$ty>::from_f64(number(row[2])); let x = list::<$ty>(row[3]);
-            macro_rules! emit {
-                ($( $module:ident::$function:ident, $c64:ident, $c32:ident, $args:tt, $pos:expr; )*) => {
-                    match row[0] { $(stringify!($function) => Some(invoke!($ty, $module, $function, $pick!($c64, $c32), $args, $pos, f, id, t)),)* _ => None }
-                };
-            }
-            functions!(emit, f, id, t, x, $ty)
+    ($name:ident, $ty:ty, $pick:ident, $f:ident, $id:ident, $t:ident, $x:ident;
+        $( $module:ident::$function:ident, $c64:ident, $c32:ident, $args:tt, $pos:expr; )*) => {
+        fn $name($f: &Fixtures, row: &[&str]) -> Option<(bool, Snapshot)> {
+            let $id = row[1]; let $t = <$ty>::from_f64(number(row[2])); let $x = list::<$ty>(row[3]);
+            match row[0] { $(stringify!($function) => Some(select!($pick, $ty, $module, $function, $c64, $c32, $args, $pos, $f, $id, $t)),)* _ => None }
         }
     };
 }
-macro_rules! pick64 { ($a:ident, $b:ident) => { $a }; }
-macro_rules! pick32 { ($a:ident, $b:ident) => { $b }; }
-dispatch!(run64, f64, pick64);
-dispatch!(run32, f32, pick32);
+functions!(dispatch, f, id, t, x, f64, run64, wide);
+functions!(dispatch, f, id, t, x, f32, run32, narrow);
 type Runner = fn(&Fixtures, &[&str]) -> Option<(bool, Snapshot)>;
 const RUNS: [(&str, &str, Runner); 2] = [
-    ("f64", include_str!("../../tests/fixtures/values.tsv"), run64),
-    ("f32", include_str!("../../tests/fixtures/values_f32.tsv"), run32),
+    (
+        "f64",
+        include_str!("../../tests/fixtures/values.tsv"),
+        run64,
+    ),
+    (
+        "f32",
+        include_str!("../../tests/fixtures/values_f32.tsv"),
+        run32,
+    ),
 ];
 #[test]
 fn replay_exported_fixtures() {
-    let f = Fixtures::new(); let mut failures = Vec::new();
+    let f = Fixtures::new();
+    let mut failures = Vec::new();
     println!("cases={} records={}", f.cases.len(), f.records.len());
     for (ty, text, run) in RUNS {
         let (mut used, mut skipped, mut errors) = (0, 0, 0);
         for line in lines(text) {
             let row: Vec<_> = line.split('\t').collect();
             if let Some((valid, got)) = run(&f, &row) {
-                used += 1; errors += usize::from(got.code != 0);
-                if !valid { failures.push(format!("{ty} {} case {} t {} x {}: {got:?}", row[0], row[1], row[2], row[3])); }
-            } else { skipped += 1; }
+                used += 1;
+                errors += usize::from(got.code != 0);
+                if !valid {
+                    failures.push(format!(
+                        "{ty} {} case {} t {} x {}: {got:?}",
+                        row[0], row[1], row[2], row[3]
+                    ));
+                }
+            } else {
+                skipped += 1;
+            }
         }
         println!("{ty}: replayed={used} errors={errors} skipped={skipped}");
     }
-    assert!(failures.is_empty(), "{} differences:\n{}", failures.len(), failures.into_iter().take(20).collect::<Vec<_>>().join("\n"));
+    assert!(
+        failures.is_empty(),
+        "{} differences:\n{}",
+        failures.len(),
+        failures.into_iter().take(20).collect::<Vec<_>>().join("\n")
+    );
 }
 #[test]
 fn threads_match_serial() {
     let f = Fixtures::new();
-    let names = ["antoine_pressure", "dippr_100", "nasa7_cp_r", "joback_viscosity"];
+    let names = [
+        "antoine_pressure",
+        "dippr_100",
+        "nasa7_cp_r",
+        "joback_viscosity",
+    ];
     for (ty, text, run) in RUNS {
-        let rows: Vec<Vec<_>> = lines(text).map(|l| l.split('\t').collect::<Vec<_>>()).filter(|r| names.contains(&r[0])).collect();
-        let serial: Vec<_> = rows.iter().map(|r| { let (valid, got) = run(&f, r).unwrap(); assert!(valid, "{ty} {}", r[0]); got }).collect();
+        let rows: Vec<Vec<_>> = lines(text)
+            .map(|l| l.split('\t').collect::<Vec<_>>())
+            .filter(|r| names.contains(&r[0]))
+            .collect();
+        let serial: Vec<_> = rows
+            .iter()
+            .map(|r| {
+                let (valid, got) = run(&f, r).unwrap();
+                assert!(valid, "{ty} {}", r[0]);
+                got
+            })
+            .collect();
         std::thread::scope(|scope| {
             for start in 0..4 {
                 let (f, rows, serial) = (&f, &rows, &serial);
@@ -237,7 +405,8 @@ fn threads_match_serial() {
                         for offset in 0..rows.len() {
                             let i = (start + repeat + offset) % rows.len();
                             let (valid, got) = run(f, &rows[i]).unwrap();
-                            assert!(valid, "{ty} {}", rows[i][0]); assert_eq!(got, serial[i], "{ty} {}", rows[i][0]);
+                            assert!(valid, "{ty} {}", rows[i][0]);
+                            assert_eq!(got, serial[i], "{ty} {}", rows[i][0]);
                         }
                     }
                 });
