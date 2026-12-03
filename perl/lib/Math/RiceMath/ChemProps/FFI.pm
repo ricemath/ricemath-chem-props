@@ -94,7 +94,7 @@ sub init {
     return 1 if $ready++;
     require FFI::Platypus::Record;
     FFI::Platypus::Record::record_layout_1(
-        int32         => 'code',
+        sint32        => 'code',
         uint32        => 'set',
         uint64        => 'expected',
         uint64        => 'found',
