@@ -1,9 +1,7 @@
 //! Stateless C boundary for chemical property functions.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_chem_props::Error;
-
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -11,7 +9,6 @@ fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Success.
 pub const RM_CHEMPROPS_OK: i32 = 0;
 /// Core invalid input.
@@ -34,7 +31,6 @@ pub const RM_CHEMPROPS_DETAIL_INDEX: u32 = 4;
 pub const RM_CHEMPROPS_DETAIL_EXPECTED_VALUE: u32 = 8;
 /// Found real value is present.
 pub const RM_CHEMPROPS_DETAIL_FOUND_VALUE: u32 = 16;
-
 /// Caller-owned error information; unset fields are zero.
 #[repr(C)]
 #[derive(Debug, PartialEq)]
@@ -73,7 +69,6 @@ impl Default for RmChempropsErrorDetail {
         }
     }
 }
-
 /// A stateless boundary failure.
 #[derive(Debug)]
 pub struct Fault {
@@ -255,7 +250,6 @@ static VERSION: [u8; ricemath_chem_props::VERSION.len() + 1] = {
 pub extern "C" fn rm_chemprops_version() -> *const c_char {
     VERSION.as_ptr().cast()
 }
-
 export!("Checks `InChIKey` syntax; output is dimensionless (0 or 1).", rm_chemprops_is_inchikey, rm_chemprops_is_inchikey_f32,
 (key: text, key_len: len, out: boolean), {
     // SAFETY: run checked null; the caller guarantees key_len readable bytes.
@@ -267,13 +261,11 @@ export!("Checks `InChIKey` syntax; output is dimensionless (0 or 1).", rm_chempr
     unsafe { put(out, value); }
     Ok(())
 });
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
     use core::ptr;
-
     macro_rules! predicate_test {
         ($test:ident, $function:ident) => {
             #[test]
@@ -351,24 +343,63 @@ mod tests {
     }
     predicate_test!(predicate_f64, rm_chemprops_is_inchikey);
     predicate_test!(predicate_f32, rm_chemprops_is_inchikey_f32);
-
     #[test]
     fn detail_layout() {
-        // Given the C detail, when its layout is inspected, then offsets match the ABI.
+        // Given the detail, when inspected, then its layout matches the C ABI.
+        macro_rules! offsets {
+            ($($field:ident => $offset:literal),*) => {
+                $(assert_eq!(offset_of!(RmChempropsErrorDetail, $field), $offset);)*
+            };
+        }
         assert_eq!(size_of::<RmChempropsErrorDetail>(), 208);
+        offsets!(code => 0, set => 4, expected => 8, found => 16, index => 24,
+            expected_value => 32, found_value => 40, field => 48, reason => 80);
+    }
+    #[test]
+    fn errors_and_fixed_functions() {
+        // Given core errors, when mapped, then names locate the first matching parameter.
+        let e = Error::InvalidInput {
+            name: "alias",
+            reason: "bad",
+        };
+        assert_eq!(error_code(&e, &[&[], &["x", "alias"], &["alias"]]), 513);
+        assert_eq!(error_code(&e, &[]), RM_CHEMPROPS_INVALID_INPUT);
+        let fault = fault_of(&e, &[&["alias"]]);
+        assert_eq!(text(&fault.detail().field), "alias");
+        assert_eq!(text(&fault.detail().reason), "bad");
+        let e = Error::NoValue {
+            reason: "no result",
+        };
+        assert_eq!(error_code(&e, &[]), RM_CHEMPROPS_NO_VALUE);
+        assert_eq!(text(&fault_of(&e, &[]).detail().reason), "no result");
+        // Given long UTF-8, then truncation preserves whole characters and zero termination.
         assert_eq!(
+            copy_text::<4>("éé"),
             [
-                offset_of!(RmChempropsErrorDetail, code),
-                offset_of!(RmChempropsErrorDetail, set),
-                offset_of!(RmChempropsErrorDetail, expected),
-                offset_of!(RmChempropsErrorDetail, found),
-                offset_of!(RmChempropsErrorDetail, index),
-                offset_of!(RmChempropsErrorDetail, expected_value),
-                offset_of!(RmChempropsErrorDetail, found_value),
-                offset_of!(RmChempropsErrorDetail, field),
-                offset_of!(RmChempropsErrorDetail, reason)
-            ],
-            [0, 4, 8, 16, 24, 32, 40, 48, 80]
+                c_char::from_ne_bytes([195]),
+                c_char::from_ne_bytes([169]),
+                0,
+                0
+            ]
+        );
+        assert_eq!(rm_chemprops_error_kind(771), 3);
+        // SAFETY: the fixed functions return static zero-terminated strings.
+        let name = unsafe { core::ffi::CStr::from_ptr(rm_chemprops_error_kind_name(771)) };
+        assert_eq!(name, c"null_pointer");
+        // SAFETY: the version is a static zero-terminated string.
+        let version = unsafe { core::ffi::CStr::from_ptr(rm_chemprops_version()) };
+        assert_eq!(version.to_bytes(), ricemath_chem_props::VERSION.as_bytes());
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_becomes_fault() {
+        // Given an internal unwind, when run catches it, then it becomes a stateless fault.
+        let result = run(&[], || std::panic::resume_unwind(Box::new(())));
+        let fault = result.unwrap_err();
+        assert_eq!(fault.code, RM_CHEMPROPS_PANIC);
+        assert_eq!(
+            text(&fault.detail().reason),
+            "the library had an internal error"
         );
     }
 }
