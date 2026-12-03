@@ -13,3 +13,4 @@ Mutation result: swapped RmChempropsRecord tmin/tmax in Rust, regenerated the he
 Suggested commit message: Add C99 ABI smoke test (2253 checks); confirmed swapped tmin/tmax causes both offset checks to fail, then restored source/header.
 Verified the exact new gate tail under PATH=/nonexistent: prints SKIPPED: cc is not installed and ends GATE GREEN. The full gate passed all C lint checks, ASan/UBSan, clang-tidy and cppcheck and is running Rust tests.
 Confirmed the final diff is 318 C lines, five gate lines, and required worker notes; Rust source/header match the authorized base. Waiting for the full gate's initial Rust test compilation.
+- 2026-12-03T10:32:17Z launcher: no commit for 60 s; 457 s elapsed. Files changed so far: capi/tests/smoke.c, docs/worker-notes/demand-d5aeb7cefe0e418bb5ad9aba85047bae.md, tools/gate.sh.
