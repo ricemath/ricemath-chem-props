@@ -12,3 +12,4 @@ Clang-tidy and cppcheck now pass. Member-by-member preservation checks bring the
 Mutation result: swapped RmChempropsRecord tmin/tmax in Rust, regenerated the header, rebuilt and ran smoke: exit 1 with both offsetof(tmin)==16 and offsetof(tmax)==24 failures. Restored source/header byte-for-byte and rebuilt: 2253 checks pass. No C boundary fault found.
 Suggested commit message: Add C99 ABI smoke test (2253 checks); confirmed swapped tmin/tmax causes both offset checks to fail, then restored source/header.
 Verified the exact new gate tail under PATH=/nonexistent: prints SKIPPED: cc is not installed and ends GATE GREEN. The full gate passed all C lint checks, ASan/UBSan, clang-tidy and cppcheck and is running Rust tests.
+Confirmed the final diff is 318 C lines, five gate lines, and required worker notes; Rust source/header match the authorized base. Waiting for the full gate's initial Rust test compilation.
