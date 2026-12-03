@@ -1,5 +1,0 @@
-CHEMPROPS-PERL-1: fix perlcritic findings in perl/t/00-dist.t
-
-No $_ mutation in list functions, croak instead of die, file ends with 1;.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
