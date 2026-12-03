@@ -3,17 +3,16 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp qw(croak);
+use Carp       qw(croak);
 use File::Find ();
 use File::Spec ();
-use FindBin ();
+use FindBin    ();
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 
 my %on_disk;
 File::Find::find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if -d $File::Find::name;
             my $rel = File::Spec->abs2rel( $File::Find::name, $root );
