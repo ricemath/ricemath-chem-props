@@ -37,9 +37,9 @@ sub read_results {
     my @lines = <$fh>;
     close $fh or croak "close $path: $!";
     chomp @lines;
-    my $last = pop @lines // q{};
-    croak "missing END line in $path" if $last !~ /\AEND\ (\d+)\z/msx;
-    return ( $1, \@lines );
+    my $final = pop @lines // q{};
+    croak "missing END line in $path" if $final !~ /\AEND\ \d+\z/msx;
+    return ( $final =~ s/\AEND\ //msxr, \@lines );
 }
 
 sub bits_of {
