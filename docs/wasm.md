@@ -4,11 +4,53 @@
 
 | Part | Status |
 |---|---|
-| 1: crate, ABI, compound and first 28 numeric functions | Implemented |
-| 2: remaining numbered calls | Implemented |
+| 1: crate, ABI, compound and first 28 numeric functions | done |
+| 2: remaining numbered calls | done |
 | 3: JavaScript wrapper | done |
-| 4: gate, types and fixture replay | Pending |
-| 5: wrapper documentation and example | Pending |
+| 4: gate, types and fixture replay | done |
+| 5: wrapper documentation and example | done |
+
+## Build
+
+The owner installs the target once: `rustup target add wasm32-unknown-unknown`. Then build from the repository root:
+
+```sh
+cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-chem-props-wasm
+```
+
+The module is `target/wasm32-unknown-unknown/release/ricemath_chem_props_wasm.wasm`.
+
+## Use from Node
+
+Read the `.wasm` file, pass the bytes to `load` from `wasm/js/chem-props.js`, then call members of `f64` or `f32`. See the code under [JavaScript wrapper](#javascript-wrapper) and the full program in `wasm/js/example.mjs`. Node 22 or later is required.
+
+## Rules
+
+- One instance per thread. The module keeps one call state; do not share an instance between threads or overlap calls.
+- The module has no imports. `WebAssembly.instantiate` needs an empty import list.
+- `f32` members round every numeric property argument to f32 and widen the result to f64.
+- A call takes at most 16777216 values; a larger request fails with status 100.
+- A panic in the module is a `WebAssembly.RuntimeError`, not a `ChemPropsError`.
+- The package `wasm/js/package.json` is private. It is not published to npm.
+
+## Example
+
+`wasm/js/example.mjs` prints one line for each of five members and one error. The gate runs it on the built module and compares its output with the block below.
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_chem_props_wasm.wasm
+```
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+version 0.1.0, 60 functions
+antoinePressure 170.1254279852589
+dippr101 3537.44834545549
+jobackTb 298
+rackettVolume 0.00008194782195686445
+nasa7CpR f32 3.799999952316284
+error status=257 code=invalid_input input=sum reason=must be finite and greater than 0
+```
 
 ## Module ABI
 
