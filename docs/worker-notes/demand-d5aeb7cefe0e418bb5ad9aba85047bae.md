@@ -8,3 +8,4 @@ Completed smoke checks and added the cc-conditional gate step; the first focused
 Focused smoke run passed 2233 checks. Strict GCC flagged double promotion in VALUE comparisons; changed the helper to explicit double comparisons and started the full gate.
 The gate passed fixture integrity, specs, Rust formatting, Clippy, and lint-standard checks; C analysis and optional C linters are now running.
 First gate reached clang-tidy: it rejected do/while assertion macro complexity and a whole-record memcmp. Replaced the macros with sequenced comma expressions and compare record members individually, with no suppressions.
+Clang-tidy and cppcheck now pass. Member-by-member preservation checks bring the focused smoke count to 2253; performing the single requested layout mutation with guaranteed source/header restoration.
