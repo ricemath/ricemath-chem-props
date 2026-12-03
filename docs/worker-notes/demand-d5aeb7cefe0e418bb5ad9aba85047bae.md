@@ -7,3 +7,4 @@ Created the smoke source with all exports exercised through null-output checks a
 Completed smoke checks and added the cc-conditional gate step; the first focused release build and smoke run are in progress.
 Focused smoke run passed 2233 checks. Strict GCC flagged double promotion in VALUE comparisons; changed the helper to explicit double comparisons and started the full gate.
 The gate passed fixture integrity, specs, Rust formatting, Clippy, and lint-standard checks; C analysis and optional C linters are now running.
+First gate reached clang-tidy: it rejected do/while assertion macro complexity and a whole-record memcmp. Replaced the macros with sequenced comma expressions and compare record members individually, with no suppressions.
