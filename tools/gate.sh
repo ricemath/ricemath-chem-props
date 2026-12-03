@@ -116,4 +116,26 @@ if have_go "cross builds"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+step "C library: header is generated"
+python3 -I tools/gen_capi.py --check
+
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-chem-props-capi
+mkdir -p target/capi
+
+step "C library: header names equal the exported symbols"
+if have nm; then
+  nm -D --defined-only target/release/libricemath_chem_props_capi.so | awk '{print $3}' | grep '^rm_chemprops_' | sort > target/capi/exported.txt
+  grep -oE 'rm_chemprops_[a-z0-9_]+\(' capi/include/ricemath_chemprops.h | tr -d '(' | sort > target/capi/declared.txt
+  diff -u target/capi/declared.txt target/capi/exported.txt
+fi
+
+step "C library: header is valid C99 and C++11"
+if have cc; then
+  echo '#include "capi/include/ricemath_chemprops.h"' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I . -x c -
+fi
+if have c++; then
+  echo '#include "capi/include/ricemath_chemprops.h"' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I . -x c++ -
+fi
+
 printf '\nGATE GREEN\n'
