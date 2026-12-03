@@ -14,7 +14,13 @@ our $VERSION = '0.1.0';
 
 my @FIELDS = qw(status kind kind_name field reason position
     expected found index expected_value found_value);
-my %CLASS_OF_KIND = ( 1 => 'InvalidInput', 2 => 'NoValue', 3 => 'NullPointer', 4 => 'Panic', 5 => 'UnknownError' );
+my %CLASS_OF_KIND = (
+    1 => 'InvalidInput',
+    2 => 'NoValue',
+    3 => 'NullPointer',
+    4 => 'Panic',
+    5 => 'UnknownError'
+);
 
 for my $suffix ( values %CLASS_OF_KIND, 'LibraryNotFound' ) {
     *{ qualify_to_ref( 'ISA', __PACKAGE__ . q{::} . $suffix ) } = [__PACKAGE__];
@@ -44,7 +50,10 @@ sub from_detail {
     my ( $class, $code, $detail, $kind_name ) = @_;
     my $kind = $code & 255;
     my %arg  = (
-        status => $code, kind => $kind, kind_name => $kind_name, position => int( $code / 256 ) - 1,
+        status    => $code,
+        kind      => $kind,
+        kind_name => $kind_name,
+        position  => int( $code / 256 ) - 1,
         map { $_ => $detail->$_ =~ s/\0.*//msxr } qw(field reason),
     );
     my $bit = 1;
