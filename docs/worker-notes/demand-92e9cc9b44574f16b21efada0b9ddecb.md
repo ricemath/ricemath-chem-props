@@ -12,3 +12,4 @@ Expanded native bad-call tests to cover missing/extra values, reserved/unknown n
 The 32 focused native tests pass in 0.03 seconds, including all required calls and error cases. The gate has passed workspace tests and is continuing through no_std and cross-language checks.
 A compacting edit temporarily referred to an absent helper; restored the exact integer comparison and added a NoValue case. Re-running native tests, rebuilding wasm, and checking live linear-memory calls against the linked C ABI in Node.
 Core, C API, wasm, documentation, fixture, and no_std checks have passed so far. The gate is continuing through Go checks; no gate or lint configuration changes have been needed.
+Final wasm: 262794 bytes; WebAssembly.Module.imports is []; Node ABI checks pass, including f32/f64 equality with C exports. Gate stopped only because staticcheck tried a read-only home cache; rerunning unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
