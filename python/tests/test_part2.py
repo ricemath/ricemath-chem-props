@@ -13,7 +13,6 @@ A7 = [3.0, 0.001, -0.000002, 0.000000003, -0.000000000001, 100.0, 2.0]
 A9 = [100.0, -2.0, *A7[:5], 20.0, 1.0]
 C8 = [20.0, 2.0, -1.0, 0.5, 0.01, -3.0, 4.0, 5.0]
 COEF = [-7.0, 1.5, -2.0, -3.0]
-LINE = "invented;;;pressure;antoine;200;600;8 1500 -20"
 
 
 # Hex bytes recorded in one direct C-library run of the Rust core, independently of
@@ -198,7 +197,7 @@ ERRORS = [
     (
         "watson_enthalpy",
         (640.0, 640.0, 30000.0, 0.38, 400.0),
-        (513, "t_ref", "must be less than the critical temperature", 1),
+        (513, "t_ref", "t_ref must be less than tc", 1),
     ),
 ]
 
@@ -227,3 +226,10 @@ def test_absent_record(line: str, suffix: str) -> None:
     err = info.value
     want = (257, "record", "must hold a parsed record", 0)
     _ok((err.status, err.name, err.reason, err.position) == want)
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_record_type(suffix: str) -> None:
+    """Given an arbitrary object, when evaluated, then it cannot reach the C pointer API."""
+    with pytest.raises(TypeError, match="needs a Record"):
+        getattr(pkg, "record_eval" + suffix)(object(), 300.0)
