@@ -227,11 +227,20 @@ def check_configs(root: Path) -> list[str]:
 def rust_exceptions(text: str, name: str, faults: list[str]) -> int:
     """Count expected lints and reject forbidden or unexplained attributes."""
     count = 0
+    # Consume strings before lint metadata, including strings inside expect bodies.
+    # A reason may contain parentheses or examples of other lint attributes.
+    tokens = re.compile(
+        r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/|\ballow\s*\('
+        r'|\bexpect\s*\((?P<body>(?:"(?:\\.|[^"\\])*"|[^"\)])*)\)',
+        re.DOTALL,
+    )
     for attribute in rust_attributes(text):
-        if re.search(r"\ballow\s*\(", attribute):
-            faults.append(f"check_lints: {name}: allow attribute is forbidden")
-        for match in re.finditer(r"\bexpect\s*\((.*?)\)", attribute, re.DOTALL):
-            body = match.group(1)
+        for match in tokens.finditer(attribute):
+            body = match.group("body")
+            if body is None:
+                if re.match(r"allow\s*\(", match.group()):
+                    faults.append(f"check_lints: {name}: allow attribute is forbidden")
+                continue
             if not re.search(r'\breason\s*=\s*"', body):
                 faults.append(f"check_lints: {name}: expect attribute needs a reason string")
             lints = re.split(r"\breason\s*=", body)[0]
