@@ -188,6 +188,7 @@ macro_rules! abi {
     (c2, $ty:ty) => { *const $ty }; (slice, $ty:ty) => { *const $ty };
     (c7, $ty:ty) => { *const $ty }; (c8, $ty:ty) => { *const $ty };
     (c9, $ty:ty) => { *const $ty };
+    (rec_in, $ty:ty) => { *const RmChempropsRecord }; (rec_out, $ty:ty) => { *mut RmChempropsRecord };
 }
 macro_rules! null {
     ($p:ident, real) => {
