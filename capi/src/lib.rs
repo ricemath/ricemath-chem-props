@@ -276,39 +276,28 @@ mod tests {
                     .find(|line| line.starts_with("616\t"))
                     .unwrap();
                 let key = record.split(';').nth(1).unwrap();
+                let k = key.as_ptr().cast();
+                let n = key.len();
                 let mut out = -1;
                 let mut detail = RmChempropsErrorDetail::default();
                 // SAFETY: key bytes and both writable outputs are valid for this call.
-                let code = unsafe {
-                    $function(
-                        key.as_ptr().cast(),
-                        key.len(),
-                        &raw mut out,
-                        &raw mut detail,
-                    )
-                };
+                let code = unsafe { $function(k, n, &raw mut out, &raw mut detail) };
                 assert_eq!(code, 0);
                 assert_eq!(out, i32::from(ricemath_chem_props::is_inchikey(key)));
                 assert_eq!(detail, RmChempropsErrorDetail::default());
                 // Given invalid UTF-8, then the output stays unchanged and detail identifies key.
                 let bad = [255_u8];
+                let b = bad.as_ptr().cast();
                 out = -1;
                 // SAFETY: bad is readable and outputs are writable.
-                let code = unsafe {
-                    $function(
-                        bad.as_ptr().cast(),
-                        bad.len(),
-                        &raw mut out,
-                        &raw mut detail,
-                    )
-                };
+                let code = unsafe { $function(b, bad.len(), &raw mut out, &raw mut detail) };
                 assert_eq!(code, 257);
                 assert_eq!(out, -1);
                 assert_eq!(text(&detail.field), "key");
                 assert_eq!(text(&detail.reason), "must be UTF-8");
                 assert_eq!(
                     // SAFETY: bad is readable, out writable, and null detail is permitted.
-                    unsafe { $function(bad.as_ptr().cast(), 1, &raw mut out, ptr::null_mut()) },
+                    unsafe { $function(b, 1, &raw mut out, ptr::null_mut()) },
                     code
                 );
                 assert_eq!(
@@ -320,14 +309,7 @@ mod tests {
                 assert_eq!(text(&detail.reason), "the pointer is null");
                 assert_eq!(
                     // SAFETY: key is readable and the null output is rejected before access.
-                    unsafe {
-                        $function(
-                            key.as_ptr().cast(),
-                            key.len(),
-                            ptr::null_mut(),
-                            &raw mut detail,
-                        )
-                    },
+                    unsafe { $function(k, n, ptr::null_mut(), &raw mut detail,) },
                     771
                 );
                 assert_eq!(text(&detail.field), "out");
@@ -335,11 +317,14 @@ mod tests {
         };
     }
     fn text(bytes: &[c_char]) -> String {
-        bytes
-            .iter()
-            .take_while(|&&b| b != 0)
-            .map(|&b| char::from(b.to_ne_bytes()[0]))
-            .collect()
+        String::from_utf8(
+            bytes
+                .iter()
+                .take_while(|&&b| b != 0)
+                .map(|b| b.to_ne_bytes()[0])
+                .collect(),
+        )
+        .unwrap()
     }
     predicate_test!(predicate_f64, rm_chemprops_is_inchikey);
     predicate_test!(predicate_f32, rm_chemprops_is_inchikey_f32);
@@ -373,15 +358,7 @@ mod tests {
         assert_eq!(error_code(&e, &[]), RM_CHEMPROPS_NO_VALUE);
         assert_eq!(text(&fault_of(&e, &[]).detail().reason), "no result");
         // Given long UTF-8, then truncation preserves whole characters and zero termination.
-        assert_eq!(
-            copy_text::<4>("éé"),
-            [
-                c_char::from_ne_bytes([195]),
-                c_char::from_ne_bytes([169]),
-                0,
-                0
-            ]
-        );
+        assert_eq!(text(&copy_text::<4>("éé")), "é");
         assert_eq!(rm_chemprops_error_kind(771), 3);
         // SAFETY: the fixed functions return static zero-terminated strings.
         let name = unsafe { core::ffi::CStr::from_ptr(rm_chemprops_error_kind_name(771)) };
