@@ -6,7 +6,7 @@ use warnings;
 use Exporter 'import';
 use Math::RiceMath::ChemProps::Error ();
 use Math::RiceMath::ChemProps::FFI   ();
-use Symbol qw(qualify_to_ref);
+use Symbol                           qw(qualify_to_ref);
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
@@ -16,20 +16,20 @@ our %SPEC;
 # and rm_chemprops_<name>_f32 for the twin) and the argument names. "name:N" is an
 # array of N numbers, "name*" a list of numbers, "name$" a text.
 my @TABLE = (
-    [ 'is_inchikey',                                   'key$' ],
-    [ 'cg_tc cg_pc cg_vc cg_tb cg_tm cg_omega',        'sum' ],
-    [ 'rackett_volume',                                'tc pc zra t' ],
-    [ 'rackett_volume_ref',                            'tc zra t_ref v_ref t' ],
-    [ 'costald_volume',                                'tc v_star omega t' ],
-    [ 'dippr_100 dippr_101 dippr_104 dippr_107',       'c:5 t' ],
-    [ 'dippr_102 dippr_105',                           'c:4 t' ],
-    [ 'dippr_106',                                     'c:5 tc t' ],
-    [ 'group_sum',                                     'counts* values*' ],
+    [ 'is_inchikey',                             'key$' ],
+    [ 'cg_tc cg_pc cg_vc cg_tb cg_tm cg_omega',  'sum' ],
+    [ 'rackett_volume',                          'tc pc zra t' ],
+    [ 'rackett_volume_ref',                      'tc zra t_ref v_ref t' ],
+    [ 'costald_volume',                          'tc v_star omega t' ],
+    [ 'dippr_100 dippr_101 dippr_104 dippr_107', 'c:5 t' ],
+    [ 'dippr_102 dippr_105',                     'c:4 t' ],
+    [ 'dippr_106',                               'c:5 tc t' ],
+    [ 'group_sum',                               'counts* values*' ],
     [ 'joback_tb joback_tm joback_vc joback_hf joback_gf joback_hvap joback_hfus', 'sum' ],
-    [ 'joback_tc',                                     'tb sum' ],
-    [ 'joback_pc',                                     'atoms sum' ],
-    [ 'joback_cp',                                     'sums:4 t' ],
-    [ 'joback_viscosity',                              'mw sums:2 t' ],
+    [ 'joback_tc',                                                                 'tb sum' ],
+    [ 'joback_pc',                                                                 'atoms sum' ],
+    [ 'joback_cp',                                                                 'sums:4 t' ],
+    [ 'joback_viscosity',                                                          'mw sums:2 t' ],
 );
 
 for my $row (@TABLE) {

@@ -24,10 +24,10 @@ sub expand_module {
 }
 
 my @FUNCTIONS = map { expand_module($_) } (
-    [ compound => 'is_inchikey' ],
+    [ compound          => 'is_inchikey' ],
     [ constantinou_gani => 'cg_tc cg_pc cg_vc cg_tb cg_tm cg_omega' ],
-    [ density => 'rackett_volume rackett_volume_ref costald_volume' ],
-    [ dippr => 'dippr_100 dippr_101 dippr_102 dippr_104 dippr_105 dippr_106 dippr_107' ],
+    [ density           => 'rackett_volume rackett_volume_ref costald_volume' ],
+    [ dippr  => 'dippr_100 dippr_101 dippr_102 dippr_104 dippr_105 dippr_106 dippr_107' ],
     [ groups => 'group_sum' ],
     [   joback => 'joback_tb joback_tm joback_tc joback_pc joback_vc joback_hf joback_gf '
             . 'joback_hvap joback_hfus joback_cp joback_viscosity'
@@ -37,11 +37,12 @@ my @FUNCTIONS = map { expand_module($_) } (
 sub shape_of {
     my ($name) = @_;
     return 'g' if $name eq 'group_sum';
-    return join q{ }, map { /:(\d+)\z/msx ? "a$1" : 's' } @{ $Math::RiceMath::ChemProps::SPEC{$name} };
+    return join q{ },
+        map { /:(\d+)\z/msx ? "a$1" : 's' } @{ $Math::RiceMath::ChemProps::SPEC{$name} };
 }
 
-sub to_number { my ($hex) = @_; return unpack 'd>', pack 'H16', $hex }
-sub to_hex    { my ($num) = @_; return unpack 'H16', pack 'd>', $num }
+sub to_number { my ($hex) = @_; return unpack 'd>',  pack 'H16', $hex }
+sub to_hex    { my ($num) = @_; return unpack 'H16', pack 'd>',  $num }
 
 sub build_args {
     my ( $shape, @flat ) = @_;
@@ -86,7 +87,7 @@ my %module_checked;
 my %bits_checked;
 for my $row (@rows) {
     my ( $name, $module ) = @{ $FUNCTIONS[ $row->{number} ] };
-    my $shape = shape_of($name);
+    my $shape     = shape_of($name);
     my $perl_name = $row->{type} eq 'f32' ? "${name}_f32" : $name;
     my $code      = Math::RiceMath::ChemProps->can($perl_name);
     my @args      = build_args( $shape, @{ $row->{args} } );
@@ -101,26 +102,25 @@ for my $row (@rows) {
         my $kind  = $row->{status} & 255;
         my $class = $kind == 2 ? 'NoValue' : 'InvalidInput';
         isa_ok( $error, ["Math::RiceMath::ChemProps::Error::$class"], "$label error class" );
-        is(
-            $error,
+        is( $error,
             object {
-                call status => $row->{status};
-                call kind   => $kind;
-                call field  => $row->{field};
+                call status   => $row->{status};
+                call kind     => $kind;
+                call field    => $row->{field};
                 call position => int( $row->{status} / 256 ) - 1;
             },
             "$label error fields"
         );
     }
 }
-ok( scalar keys %bits_checked, 'some function rows were replayed' );
+ok( scalar keys %bits_checked,   'some function rows were replayed' );
 ok( scalar keys %module_checked, 'some error rows were replayed' );
 
 my $key = ( 'A' x 14 ) . q{-} . ( 'B' x 10 ) . q{-} . 'N';
-is( Math::RiceMath::ChemProps::is_inchikey($key),                 1, 'is_inchikey: a key' );
-is( Math::RiceMath::ChemProps::is_inchikey_f32($key),             1, 'is_inchikey_f32: a key' );
-is( Math::RiceMath::ChemProps::is_inchikey('invalid key'),        0, 'is_inchikey: not a key' );
-is( Math::RiceMath::ChemProps::is_inchikey_f32('invalid key'),    0, 'is_inchikey_f32: not a key' );
+is( Math::RiceMath::ChemProps::is_inchikey($key),              1, 'is_inchikey: a key' );
+is( Math::RiceMath::ChemProps::is_inchikey_f32($key),          1, 'is_inchikey_f32: a key' );
+is( Math::RiceMath::ChemProps::is_inchikey('invalid key'),     0, 'is_inchikey: not a key' );
+is( Math::RiceMath::ChemProps::is_inchikey_f32('invalid key'), 0, 'is_inchikey_f32: not a key' );
 
 my $missing = dies {
     Math::RiceMath::ChemProps::Error::LibraryNotFound->throw( reason => 'a path' );
@@ -135,7 +135,7 @@ open my $pf, '<', $pm or croak "$pm: $!";
 my $pod = do { local $/ = undef; <$pf> };
 close $pf or croak "close: $!";
 my @no_pod = grep { $pod !~ /\b\Q$_\E[(]/msx } @Math::RiceMath::ChemProps::EXPORT_OK;
-is( \@no_pod, [], 'every name of @EXPORT_OK has POD' );
+is( \@no_pod,                                     [], 'every name of @EXPORT_OK has POD' );
 is( scalar @Math::RiceMath::ChemProps::EXPORT_OK, 58, '29 functions and 29 twins' );
 
 done_testing;
