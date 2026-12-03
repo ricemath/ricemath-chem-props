@@ -141,7 +141,10 @@ fn hex(values: &[f64]) -> String {
     if values.is_empty() {
         return String::from("-");
     }
-    let parts: Vec<String> = values.iter().map(|v| format!("{:016x}", v.to_bits())).collect();
+    let parts: Vec<String> = values
+        .iter()
+        .map(|v| format!("{:016x}", v.to_bits()))
+        .collect();
     parts.join(",")
 }
 
@@ -157,8 +160,11 @@ fn record_line(ctx: &Context<'_>, fields: &Fields) -> Result<Vec<f64>, String> {
         .get("record")
         .and_then(|v| v.first())
         .ok_or("case has no record")?;
-    let id = (0_usize..).find(|&n| f64::from(u32::try_from(n).unwrap_or(u32::MAX)) == *id);
-    let line = id.and_then(|id| ctx.records.get(&id)).ok_or("no such record")?;
+    let id = (0_u16..=u16::MAX).find(|&n| f64::from(n).to_bits() == id.to_bits());
+    let id = id.map(usize::from);
+    let line = id
+        .and_then(|id| ctx.records.get(&id))
+        .ok_or("no such record")?;
     Ok(line.bytes().map(f64::from).collect())
 }
 
@@ -196,7 +202,9 @@ fn arguments(
     let args = match name {
         "group_sum" => {
             let counts = field_values(fields, "counts")?;
-            let mut args = vec![f64::from(u32::try_from(counts.len()).map_err(|e| e.to_string())?)];
+            let mut args = vec![f64::from(
+                u32::try_from(counts.len()).map_err(|e| e.to_string())?,
+            )];
             args.extend(counts);
             args.extend(field_values(fields, "values")?);
             args
@@ -249,7 +257,10 @@ fn row(ctx: &Context<'_>, line: &str) -> Result<String, String> {
         .get(&case_id)
         .ok_or_else(|| format!("no case {case_id}"))?;
     let (function, args) = arguments(ctx, name, case_fields, t, &list(x)?)?;
-    let at = format!("{} {name} case {case_id}", if ctx.is_f32 { "f32" } else { "f64" });
+    let at = format!(
+        "{} {name} case {case_id}",
+        if ctx.is_f32 { "f32" } else { "f64" }
+    );
     let mut out = Vec::new();
     let result = invoke(ctx.is_f32, function, &args, &mut out);
     let (status, detail, kind) = match &result {
@@ -268,7 +279,9 @@ fn row(ctx: &Context<'_>, line: &str) -> Result<String, String> {
             .is_some_and(|field| kind == 1 && detail == field),
     };
     if !expected_ok {
-        return Err(format!("{at}: expected {error:?}, got status {status} field {detail:?}"));
+        return Err(format!(
+            "{at}: expected {error:?}, got status {status} field {detail:?}"
+        ));
     }
     let detail = if detail.is_empty() { "-" } else { &detail };
     let kind = if ctx.is_f32 { "f32" } else { "f64" };
@@ -286,7 +299,11 @@ fn run() -> Result<String, String> {
     let mut text = String::new();
     let mut count = 0_usize;
     for (is_f32, file) in [(false, VALUES), (true, VALUES_F32)] {
-        let ctx = Context { cases: &cases, records: &records, is_f32 };
+        let ctx = Context {
+            cases: &cases,
+            records: &records,
+            is_f32,
+        };
         for line in data_lines(file, columns)? {
             text.push_str(&row(&ctx, &line)?);
             count += 1;
