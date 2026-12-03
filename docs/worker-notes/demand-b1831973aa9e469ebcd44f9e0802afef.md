@@ -5,3 +5,4 @@ Wrote files, replay passes; running gate
 - 2026-12-03T18:40:45Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-b1831973aa9e469ebcd44f9e0802afef.md, perl/MANIFEST, perl/t/10-replay.t, perl/t/lib/Replay.pm.
 - 2026-12-03T18:41:45Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/worker-notes/demand-b1831973aa9e469ebcd44f9e0802afef.md, perl/MANIFEST, perl/t/10-replay.t, perl/t/lib/Replay.pm.
 - 2026-12-03T18:42:47Z launcher: no commit for 61 s; 393 s elapsed. Files changed so far: docs/worker-notes/demand-b1831973aa9e469ebcd44f9e0802afef.md, perl/MANIFEST, perl/t/10-replay.t, perl/t/lib/Replay.pm.
+- 2026-12-03T18:43:47Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: docs/worker-notes/demand-b1831973aa9e469ebcd44f9e0802afef.md, perl/MANIFEST, perl/t/10-replay.t, perl/t/lib/Replay.pm.
