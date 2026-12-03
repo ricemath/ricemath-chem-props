@@ -220,6 +220,36 @@ mod tests {
         STATE.with(|s| assert_eq!(s.borrow().detail, RmChempropsErrorDetail::default()));
     }
 
+    #[test]
+    fn given_new_functions_when_wrong_count_then_bad_call_and_no_results() {
+        for n in 29..=59 {
+            error(n, &[1.0; 20], 100, "");
+        }
+    }
+    #[test]
+    fn given_loader_line_when_parsed_and_evaluated_then_core_bits() {
+        let line = "example;;;cp;dippr100;200.1;400.1;2.1 0.51 0 0 0";
+        let args: Vec<_> = line.bytes().map(f64::from).collect();
+        let r = core_api::parse_record(line).unwrap().unwrap();
+        let mut expected = vec![1.0, 3.0, 5.0, r.tmin, r.tmax];
+        expected.extend(r.coefficients);
+        for is_f32 in [false, true] {
+            let mut out = Vec::new();
+            if is_f32 { call::<f32>(58, &args, &mut out).unwrap(); }
+            else { call::<f64>(58, &args, &mut out).unwrap(); }
+            assert_eq!(out, expected);
+            let mut record = out;
+            record.push(300.1);
+            let value = if is_f32 {
+                core_api::record_eval(&r, <f32 as Float>::from_f64(300.1)).unwrap().to_f64()
+            } else { core_api::record_eval(&r, 300.1_f64).unwrap() };
+            let mut result = Vec::new();
+            if is_f32 { call::<f32>(59, &record, &mut result).unwrap(); }
+            else { call::<f64>(59, &record, &mut result).unwrap(); }
+            assert_eq!(result[0].to_bits(), value.to_bits());
+        }
+        error(59, &[1.0, 3.0, 5.0, 200.1, 400.1, 2.1, 0.51, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 100.0], 513, "t");
+    }
     fn compare<T: Float>(n: u32, args: &[f64], expected: Result<T, core_api::Error>) {
         let mut out = Vec::new();
         call::<T>(n, args, &mut out).unwrap();
@@ -265,6 +295,37 @@ mod tests {
             27 => joback_cp(&[30.1, 0.21, 0.003, 0.0004], 300.1) = [30.1, 0.21, 0.003, 0.0004, 300.1];
             28 => joback_viscosity(44.1, &[500.1, -10.1], 300.1) = [44.1, 500.1, -10.1, 300.1];
     }
+    cases! {
+            32 => nasa7_cp_r(&[1.1, 0.002, 0.00003, 0.0, 0.0, 0.0, 0.0], 300.1) = [1.1, 0.002, 0.00003, 0.0, 0.0, 0.0, 0.0, 300.1];
+            33 => nasa7_h_rt(&[1.1, 0.002, 0.00003, 0.0, 0.0, 0.0, 0.0], 300.1) = [1.1, 0.002, 0.00003, 0.0, 0.0, 0.0, 0.0, 300.1];
+            34 => nasa7_s_r(&[1.1, 0.002, 0.00003, 0.0, 0.0, 0.0, 0.0], 300.1) = [1.1, 0.002, 0.00003, 0.0, 0.0, 0.0, 0.0, 300.1];
+            35 => nasa9_cp_r(&[1.1, 0.002, 0.00003, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.1) = [1.1, 0.002, 0.00003, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 300.1];
+            36 => nasa9_h_rt(&[1.1, 0.002, 0.00003, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.1) = [1.1, 0.002, 0.00003, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 300.1];
+            37 => nasa9_s_r(&[1.1, 0.002, 0.00003, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.1) = [1.1, 0.002, 0.00003, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 300.1];
+            38 => shomate_cp(&[1.1, 0.002, 0.00003, 0.0, 0.0, 0.0, 0.0, 0.0], 300.1) = [1.1, 0.002, 0.00003, 0.0, 0.0, 0.0, 0.0, 0.0, 300.1];
+            39 => shomate_enthalpy(&[1.1, 0.002, 0.00003, 0.0, 0.0, 0.0, 0.0, 0.0], 300.1) = [1.1, 0.002, 0.00003, 0.0, 0.0, 0.0, 0.0, 0.0, 300.1];
+            40 => shomate_entropy(&[1.1, 0.002, 0.00003, 0.0, 0.0, 0.0, 0.0, 0.0], 300.1) = [1.1, 0.002, 0.00003, 0.0, 0.0, 0.0, 0.0, 0.0, 300.1];
+            29 => lydersen_tc(300.1, 0.123) = [300.1, 0.123];
+            30 => lydersen_pc(44.1, 0.12) = [44.1, 0.12];
+            31 => lydersen_vc(2.123) = [2.123];
+            41 => letsou_stiel_viscosity(640.1, 3.2e6, 0.23, 44.1, 500.1) = [640.1, 3.2e6, 0.23, 44.1, 500.1];
+            42 => chapman_enskog_viscosity(44.1, 3.7, 200.1, 300.1) = [44.1, 3.7, 200.1, 300.1];
+            43 => sato_riedel_conductivity(640.1, 350.1, 44.1, 300.1) = [640.1, 350.1, 44.1, 300.1];
+            44 => eucken_conductivity(44.1, 30.1, 0.00001) = [44.1, 30.1, 0.00001];
+            45 => eucken_modified_conductivity(44.1, 30.1, 0.00001) = [44.1, 30.1, 0.00001];
+            46 => antoine_pressure(8.1, 1500.1, -20.1, 300.1) = [8.1, 1500.1, -20.1, 300.1];
+            47 => antoine_temperature(8.1, 1500.1, -20.1, 1000.1) = [8.1, 1500.1, -20.1, 1000.1];
+            50 => lee_kesler_pressure(640.1, 3.2e6, 0.23, 300.1) = [640.1, 3.2e6, 0.23, 300.1];
+            51 => ambrose_walton_pressure(640.1, 3.2e6, 0.23, 300.1) = [640.1, 3.2e6, 0.23, 300.1];
+            52 => acentric_factor(3.2e6, 10000.1) = [3.2e6, 10000.1];
+            53 => lee_kesler_acentric(640.1, 3.2e6, 350.1) = [640.1, 3.2e6, 350.1];
+            54 => watson_enthalpy(640.1, 350.1, 30000.1, 0.38, 400.1) = [640.1, 350.1, 30000.1, 0.38, 400.1];
+            55 => pitzer_enthalpy(640.1, 0.23, 300.1) = [640.1, 0.23, 300.1];
+            56 => riedel_enthalpy(640.1, 3.2e6, 350.1) = [640.1, 3.2e6, 350.1];
+            57 => chen_enthalpy(640.1, 3.2e6, 350.1) = [640.1, 3.2e6, 350.1];
+            48 => wagner_pressure(&[-7.1, 1.1, -2.1, -3.1], 640.1, 3.2e6, 300.1) = [-7.1, 1.1, -2.1, -3.1, 640.1, 3.2e6, 300.1];
+            49 => wagner36_pressure(&[-7.1, 1.1, -2.1, -3.1], 640.1, 3.2e6, 300.1) = [-7.1, 1.1, -2.1, -3.1, 640.1, 3.2e6, 300.1];
+    }
     #[test]
     fn given_key_when_dispatched_then_core_boolean() {
         let key = "AAAAAAAAAAAAAA-BBBBBBBBBB-N";
@@ -298,6 +359,13 @@ mod tests {
         error(17, &[1.0, -1.0, 2.0], 257, "counts");
         error(17, &[1.0, 1.0], 769, "values");
         error(18, &[f64::NAN], 257, "sum");
+        error(29, &[0.0, 0.1], 257, "tb");
+        error(32, &[0.0; 8], 513, "t");
+        error(41, &[0.0; 5], 257, "tc");
+        error(46, &[f64::NAN, 1.0, 1.0, 1.0], 257, "a");
+        error(50, &[0.0; 4], 257, "tc");
+        error(54, &[0.0; 5], 257, "tc");
+        error(58, &[120.0], 1, "fields");
     }
     #[test]
     fn given_c_exports_when_numbered_then_names_match() {
