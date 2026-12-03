@@ -7,3 +7,4 @@ Added the workspace member, lockfile entry, generic core dispatcher, thread-loca
 Added direct-core tests for all 29 calls in both precisions, C error-code/detail checks for each fallible module, and export-order checks. Oversized allocation requests remain rejected until the caller requests a valid argument buffer.
 All core comparison tests passed. Clippy found exact-float comparison style and a large macro-expanded test; changed integer encoding checks to bit comparisons and split the generated tests by function, without lint exceptions.
 Clippy passes and the release wasm target builds. Inspected the binary with WebAssembly.Module; next verify its import list and exercise the exported ABI in Node while finishing documentation.
+Documented every numbered function, memory lifetime, C detail offsets, precision conversion, and reserved calls. The full gate is running; final ABI checks will cover malformed shapes and allocation-limit recovery.
