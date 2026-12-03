@@ -15,39 +15,25 @@ use Math::RiceMath::ChemProps ();
 my $results = $ENV{RICEMATH_CHEM_PROPS_RESULTS};
 skip_all('RICEMATH_CHEM_PROPS_RESULTS is not set') if !$results;
 
-# Rust function number => [ name, module, shape ]. Shape: s number, aN array of N,
-# g counts and values of group_sum.
-my @FUNCTIONS = (
-    [ 'is_inchikey',        'compound',          'k' ],
-    [ 'cg_tc',              'constantinou_gani', 's' ],
-    [ 'cg_pc',              'constantinou_gani', 's' ],
-    [ 'cg_vc',              'constantinou_gani', 's' ],
-    [ 'cg_tb',              'constantinou_gani', 's' ],
-    [ 'cg_tm',              'constantinou_gani', 's' ],
-    [ 'cg_omega',           'constantinou_gani', 's' ],
-    [ 'rackett_volume',     'density',           's s s s' ],
-    [ 'rackett_volume_ref', 'density',           's s s s s' ],
-    [ 'costald_volume',     'density',           's s s s' ],
-    [ 'dippr_100',          'dippr',             'a5 s' ],
-    [ 'dippr_101',          'dippr',             'a5 s' ],
-    [ 'dippr_102',          'dippr',             'a4 s' ],
-    [ 'dippr_104',          'dippr',             'a5 s' ],
-    [ 'dippr_105',          'dippr',             'a4 s' ],
-    [ 'dippr_106',          'dippr',             'a5 s s' ],
-    [ 'dippr_107',          'dippr',             'a5 s' ],
-    [ 'group_sum',          'groups',            'g' ],
-    [ 'joback_tb',          'joback',            's' ],
-    [ 'joback_tm',          'joback',            's' ],
-    [ 'joback_tc',          'joback',            's s' ],
-    [ 'joback_pc',          'joback',            's s' ],
-    [ 'joback_vc',          'joback',            's' ],
-    [ 'joback_hf',          'joback',            's' ],
-    [ 'joback_gf',          'joback',            's' ],
-    [ 'joback_hvap',        'joback',            's' ],
-    [ 'joback_hfus',        'joback',            's' ],
-    [ 'joback_cp',          'joback',            'a4 s' ],
-    [ 'joback_viscosity',   'joback',            's a2 s' ],
+# Rust function number => [ name, module ]; the argument shapes come from the
+# table of the module (s number, aN array of N, g counts and values of group_sum).
+my @FUNCTIONS = map { my $m = $_->[0]; map { [ $_, $m ] } split q{ }, $_->[1] } (
+    [ compound => 'is_inchikey' ],
+    [ constantinou_gani => 'cg_tc cg_pc cg_vc cg_tb cg_tm cg_omega' ],
+    [ density => 'rackett_volume rackett_volume_ref costald_volume' ],
+    [ dippr => 'dippr_100 dippr_101 dippr_102 dippr_104 dippr_105 dippr_106 dippr_107' ],
+    [ groups => 'group_sum' ],
+    [   joback => 'joback_tb joback_tm joback_tc joback_pc joback_vc joback_hf joback_gf '
+            . 'joback_hvap joback_hfus joback_cp joback_viscosity'
+    ],
 );
+
+sub shape_of {
+    my ($name) = @_;
+    my @tokens = map { /:(\d+)\z/msx ? "a$1" : /[*]\z/msx ? 'g' : 's' }
+        @{ $Math::RiceMath::ChemProps::SPEC{$name} };
+    return join q{ }, grep { $_ ne 'g' || !$a::seen++ } @tokens;
+}
 
 sub to_number { my ($hex) = @_; return unpack 'd>', pack 'H16', $hex }
 sub to_hex    { my ($num) = @_; return unpack 'H16', pack 'd>', $num }

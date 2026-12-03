@@ -135,22 +135,7 @@ C<target/release/libricemath_chem_props_capi.so> under the repository root, with
 C<.dylib> on macOS), declares the C records and calls the C functions. When the
 library is missing it throws C<Math::RiceMath::ChemProps::Error::LibraryNotFound>.
 
-=head1 FUNCTIONS
-
-=over 4
-
-=item library_path
-
-The path of the C library.
-
-=item kind_name
-
-The name of the kind of a status code, from the C library.
-
-=item call
-
-Calls one C function and throws the error class of a non-zero status.
-
-=back
+C<library_path> gives the path, C<kind_name> the kind name of a status code, and
+C<call> calls one C function and throws the error class of a non-zero status.
 
 =cut
