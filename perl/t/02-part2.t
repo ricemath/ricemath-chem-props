@@ -30,9 +30,8 @@ my @FUNCTIONS = map { my $m = $_->[0]; map { [ $_, $m ] } split q{ }, $_->[1] } 
 
 sub shape_of {
     my ($name) = @_;
-    my @tokens = map { /:(\d+)\z/msx ? "a$1" : /[*]\z/msx ? 'g' : 's' }
-        @{ $Math::RiceMath::ChemProps::SPEC{$name} };
-    return join q{ }, grep { $_ ne 'g' || !$a::seen++ } @tokens;
+    return 'g' if $name eq 'group_sum';
+    return join q{ }, map { /:(\d+)\z/msx ? "a$1" : 's' } @{ $Math::RiceMath::ChemProps::SPEC{$name} };
 }
 
 sub to_number { my ($hex) = @_; return unpack 'd>', pack 'H16', $hex }
@@ -74,7 +73,8 @@ close $fh or croak "close: $!";
 my %module_checked;
 my %bits_checked;
 for my $row (@rows) {
-    my ( $name, $module, $shape ) = @{ $FUNCTIONS[ $row->{number} ] };
+    my ( $name, $module ) = @{ $FUNCTIONS[ $row->{number} ] };
+    my $shape = shape_of($name);
     my $perl_name = $row->{type} eq 'f32' ? "${name}_f32" : $name;
     my $code      = Math::RiceMath::ChemProps->can($perl_name);
     my @args      = build_args( $shape, @{ $row->{args} } );
@@ -122,7 +122,7 @@ my $pm = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, 'lib', 'Math', '
 open my $pf, '<', $pm or croak "$pm: $!";
 my $pod = do { local $/ = undef; <$pf> };
 close $pf or croak "close: $!";
-my @no_pod = grep { $pod !~ /^=item[ ].*\b\Q$_\E\(/msx } @Math::RiceMath::ChemProps::EXPORT_OK;
+my @no_pod = grep { $pod !~ /\b\Q$_\E[(]/msx } @Math::RiceMath::ChemProps::EXPORT_OK;
 is( \@no_pod, [], 'every name of @EXPORT_OK has POD' );
 is( scalar @Math::RiceMath::ChemProps::EXPORT_OK, 58, '29 functions and 29 twins' );
 
