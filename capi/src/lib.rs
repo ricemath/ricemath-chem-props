@@ -385,9 +385,9 @@ pub struct RmChempropsRecord {
     /// Number of coefficients used.
     pub count: u64,
     /// Lower bound in K.
-    pub tmax: f64,
-    /// Upper bound in K.
     pub tmin: f64,
+    /// Upper bound in K.
+    pub tmax: f64,
     /// Coefficients in form order.
     pub coefficients: [f64; 8],
 }
