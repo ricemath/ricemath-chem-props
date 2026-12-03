@@ -3,8 +3,8 @@ package Math::RiceMath::ChemProps::Error;
 use strict;
 use warnings;
 
-use Carp    qw(croak);
-use Symbol  qw(qualify_to_ref);
+use Carp   qw(croak);
+use Symbol qw(qualify_to_ref);
 use overload
     q{""}    => \&message,
     q{bool}  => sub { return 1 },
@@ -14,22 +14,14 @@ our $VERSION = '0.1.0';
 
 my @FIELDS = qw(status kind kind_name field reason position
     expected found index expected_value found_value);
-my %CLASS_OF_KIND = (
-    1 => 'InvalidInput',
-    2 => 'NoValue',
-    3 => 'NullPointer',
-    4 => 'Panic',
-    5 => 'UnknownError',
-);
+my %CLASS_OF_KIND = ( 1 => 'InvalidInput', 2 => 'NoValue', 3 => 'NullPointer', 4 => 'Panic', 5 => 'UnknownError' );
 
 for my $suffix ( values %CLASS_OF_KIND, 'LibraryNotFound' ) {
-    my $isa = qualify_to_ref( 'ISA', __PACKAGE__ . q{::} . $suffix );
-    *{$isa} = [__PACKAGE__];
+    *{ qualify_to_ref( 'ISA', __PACKAGE__ . q{::} . $suffix ) } = [__PACKAGE__];
 }
 
 for my $field (@FIELDS) {
-    my $glob = qualify_to_ref( $field, __PACKAGE__ );
-    *{$glob} = sub { my ($self) = @_; return $self->{$field} };
+    *{ qualify_to_ref( $field, __PACKAGE__ ) } = sub { return $_[0]->{$field} };
 }
 
 sub new {
@@ -44,8 +36,7 @@ sub throw {
 
 sub message {
     my ($self) = @_;
-    my @parts = grep { defined $_ && length $_ } @{$self}{qw(kind_name field reason)};
-    return join q{: }, @parts;
+    return join q{: }, grep { defined $_ && length $_ } @{$self}{qw(kind_name field reason)};
 }
 
 # Builds the error of a C status code from its detail record and kind name.
@@ -53,32 +44,15 @@ sub from_detail {
     my ( $class, $code, $detail, $kind_name ) = @_;
     my $kind = $code & 255;
     my %arg  = (
-        status    => $code,
-        kind      => $kind,
-        kind_name => $kind_name,
-        position  => int( $code / 256 ) - 1,
-        field     => _text( $detail->field ),
-        reason    => _text( $detail->reason ),
+        status => $code, kind => $kind, kind_name => $kind_name, position => int( $code / 256 ) - 1,
+        map { $_ => $detail->$_ =~ s/\0.*//msxr } qw(field reason),
     );
-    my %bit = (
-        expected       => 1,
-        found          => 2,
-        index          => 4,
-        expected_value => 8,
-        found_value    => 16,
-    );
-    for my $name ( keys %bit ) {
-        $arg{$name} = $detail->$name if $detail->set & $bit{$name};
+    my $bit = 1;
+    for my $name (qw(expected found index expected_value found_value)) {
+        $arg{$name} = $detail->$name if $detail->set & $bit;
+        $bit <<= 1;
     }
-    my $suffix = $CLASS_OF_KIND{$kind} // 'UnknownError';
-    return ( __PACKAGE__ . q{::} . $suffix )->new(%arg);
-}
-
-sub _text {
-    my ($text) = @_;
-    $text //= q{};
-    $text =~ s/\0.*//msx;
-    return $text;
+    return ( __PACKAGE__ . q{::} . ( $CLASS_OF_KIND{$kind} // 'UnknownError' ) )->new(%arg);
 }
 
 1;
