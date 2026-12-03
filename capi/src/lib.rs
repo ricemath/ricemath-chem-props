@@ -185,6 +185,7 @@ macro_rules! abi {
     (boolean, $ty:ty) => { *mut i32 }; (real, $ty:ty) => { $ty };
     (output, $ty:ty) => { *mut $ty };
     (c4, $ty:ty) => { *const $ty }; (c5, $ty:ty) => { *const $ty };
+    (c2, $ty:ty) => { *const $ty }; (slice, $ty:ty) => { *const $ty };
 }
 macro_rules! null {
     ($p:ident, real) => {
@@ -236,6 +237,17 @@ macro_rules! coefficients {
         let c = unsafe { &*$c.cast::<[_; $n]>() };
         let value = ricemath_chem_props::dippr::$function(c, $($p),*)
             .map_err(|e| fault_of(&e, &[names!($c), $(names!($p),)* names!($out)]))?;
+        // SAFETY: run checked null; the caller guarantees a writable output.
+        unsafe { put($out, value); }
+        Ok(())
+    }};
+}
+macro_rules! fixed {
+    ($module:ident, $function:ident, ($($b:ident),*), $c:ident, $n:literal, ($($a:ident),*), $out:ident) => {{
+        // SAFETY: run checked null; the caller guarantees an aligned, readable fixed array.
+        let c = unsafe { &*$c.cast::<[_; $n]>() };
+        let value = ricemath_chem_props::$module::$function($($b,)* c, $($a),*)
+            .map_err(|e| fault_of(&e, &[$(names!($b),)* names!($c), $(names!($a),)* names!($out)]))?;
         // SAFETY: run checked null; the caller guarantees a writable output.
         unsafe { put($out, value); }
         Ok(())
@@ -304,6 +316,30 @@ export!("Core `dippr_104`; result in caller coefficient units.", rm_chemprops_di
 export!("Core `dippr_105`; result in caller coefficient units.", rm_chemprops_dippr_105, rm_chemprops_dippr_105_f32, (c: c4, t: real, out: output), coefficients!(dippr_105, 4, c, out, (t)));
 export!("Core `dippr_106`; result in caller coefficient units.", rm_chemprops_dippr_106, rm_chemprops_dippr_106_f32, (c: c5, tc: real, t: real, out: output), coefficients!(dippr_106, 5, c, out, (tc, t)));
 export!("Core `dippr_107`; result in caller coefficient units.", rm_chemprops_dippr_107, rm_chemprops_dippr_107_f32, (c: c5, t: real, out: output), coefficients!(dippr_107, 5, c, out, (t)));
+export!("Core `group_sum`; result in caller contribution units.", rm_chemprops_group_sum, rm_chemprops_group_sum_f32,
+(counts: slice, counts_len: len, values: slice, values_len: len, out: output), {
+    // SAFETY: run checked null; the caller guarantees counts_len readable elements.
+    let counts_slice = unsafe { core::slice::from_raw_parts(counts, counts_len) };
+    // SAFETY: run checked null; the caller guarantees values_len readable elements.
+    let values_slice = unsafe { core::slice::from_raw_parts(values, values_len) };
+    let value = ricemath_chem_props::groups::group_sum(counts_slice, values_slice).map_err(|e| {
+        fault_of(&e, &[names!(counts), names!(counts_len), names!(values), names!(values_len), names!(out)])
+    })?;
+    // SAFETY: run checked null; the caller guarantees a writable output.
+    unsafe { put(out, value); }
+    Ok(())
+});
+export!("Core `joback_tb`; result in K.", rm_chemprops_joback_tb, rm_chemprops_joback_tb_f32, (sum: real, out: output), scalar!(joback, joback_tb, out, (sum)));
+export!("Core `joback_tm`; result in K.", rm_chemprops_joback_tm, rm_chemprops_joback_tm_f32, (sum: real, out: output), scalar!(joback, joback_tm, out, (sum)));
+export!("Core `joback_tc`; result in K.", rm_chemprops_joback_tc, rm_chemprops_joback_tc_f32, (tb: real, sum: real, out: output), scalar!(joback, joback_tc, out, (tb, sum)));
+export!("Core `joback_pc`; result in Pa.", rm_chemprops_joback_pc, rm_chemprops_joback_pc_f32, (atoms: real, sum: real, out: output), scalar!(joback, joback_pc, out, (atoms, sum)));
+export!("Core `joback_vc`; result in m^3/mol.", rm_chemprops_joback_vc, rm_chemprops_joback_vc_f32, (sum: real, out: output), scalar!(joback, joback_vc, out, (sum)));
+export!("Core `joback_hf`; result in J/mol.", rm_chemprops_joback_hf, rm_chemprops_joback_hf_f32, (sum: real, out: output), scalar!(joback, joback_hf, out, (sum)));
+export!("Core `joback_gf`; result in J/mol.", rm_chemprops_joback_gf, rm_chemprops_joback_gf_f32, (sum: real, out: output), scalar!(joback, joback_gf, out, (sum)));
+export!("Core `joback_hvap`; result in J/mol.", rm_chemprops_joback_hvap, rm_chemprops_joback_hvap_f32, (sum: real, out: output), scalar!(joback, joback_hvap, out, (sum)));
+export!("Core `joback_hfus`; result in J/mol.", rm_chemprops_joback_hfus, rm_chemprops_joback_hfus_f32, (sum: real, out: output), scalar!(joback, joback_hfus, out, (sum)));
+export!("Core `joback_cp`; result in J/(mol K).", rm_chemprops_joback_cp, rm_chemprops_joback_cp_f32, (sums: c4, t: real, out: output), fixed!(joback, joback_cp, (), sums, 4, (t), out));
+export!("Core `joback_viscosity`; result in Pa s.", rm_chemprops_joback_viscosity, rm_chemprops_joback_viscosity_f32, (mw: real, sums: c2, t: real, out: output), fixed!(joback, joback_viscosity, (mw), sums, 2, (t), out));
 #[cfg(test)]
 mod tests {
     use super::*;
