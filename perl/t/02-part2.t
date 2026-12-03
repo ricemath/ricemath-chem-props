@@ -17,7 +17,13 @@ skip_all('RICEMATH_CHEM_PROPS_RESULTS is not set') if !$results;
 
 # Rust function number => [ name, module ]; the argument shapes come from the
 # table of the module (s number, aN array of N, g counts and values of group_sum).
-my @FUNCTIONS = map { my $m = $_->[0]; map { [ $_, $m ] } split q{ }, $_->[1] } (
+sub expand_module {
+    my ($entry) = @_;
+    my ( $module, $names ) = @{$entry};
+    return map { [ $_, $module ] } split q{ }, $names;
+}
+
+my @FUNCTIONS = map { expand_module($_) } (
     [ compound => 'is_inchikey' ],
     [ constantinou_gani => 'cg_tc cg_pc cg_vc cg_tb cg_tm cg_omega' ],
     [ density => 'rackett_volume rackett_volume_ref costald_volume' ],
@@ -52,9 +58,16 @@ sub build_args {
     return @args;
 }
 
-open my $fh, '<', $results or croak "$results: $!";
+sub read_lines {
+    my ($path) = @_;
+    open my $fh, '<', $path or croak "$path: $!";
+    my @lines = <$fh>;
+    close $fh or croak "close: $!";
+    return @lines;
+}
+
 my @rows;
-while ( my $line = <$fh> ) {
+for my $line ( read_lines($results) ) {
     chomp $line;
     my ( $tag, $type, $number, $case, $args, $out, $status, $field ) = split /\t/msx, $line;
     next if $tag ne 'R' || $number >= @FUNCTIONS;
@@ -68,7 +81,6 @@ while ( my $line = <$fh> ) {
         field  => $field eq q{-} ? q{} : $field,
         };
 }
-close $fh or croak "close: $!";
 
 my %module_checked;
 my %bits_checked;
