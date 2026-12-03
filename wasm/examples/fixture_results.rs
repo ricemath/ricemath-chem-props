@@ -20,7 +20,7 @@ const VALUES_F32: &str = include_str!("../../tests/fixtures/values_f32.tsv");
 
 /// Arguments in signature order: `t`, `x` (the extra values of the row), or a case field
 /// (`name:n` takes the first `n` values, `name` all of them).
-const SPEC: [(&str, &str); 56] = [
+const SPEC: &[(&str, &str)] = &[
     ("cg_tc", "x"),
     ("cg_pc", "x"),
     ("cg_vc", "x"),
@@ -104,7 +104,8 @@ fn data_lines(text: &str, columns: &str) -> Result<Vec<String>, String> {
 fn read_cases() -> Result<HashMap<usize, Fields>, String> {
     let mut cases: HashMap<usize, Fields> = HashMap::new();
     for line in data_lines(CASES, "case\tfield\tvalues")? {
-        let [id, name, values] = line.split('\t').collect::<Vec<_>>()[..] else {
+        let parts: Vec<&str> = line.split('\t').collect();
+        let [id, name, values] = parts.as_slice() else {
             return Err(format!("bad case row {line:?}"));
         };
         let id = id.parse().map_err(|_| format!("bad case {id:?}"))?;
@@ -211,7 +212,6 @@ fn arguments(
         _ => {
             let spec = SPEC
                 .iter()
-                .chain([&SPEC_LAST, &SPEC_WAGNER])
                 .find(|(n, _)| *n == name)
                 .ok_or_else(|| format!("no argument rule for {name}"))?;
             let mut args = Vec::new();
@@ -239,7 +239,7 @@ fn detail_text(field: &[core::ffi::c_char]) -> String {
 
 fn row(ctx: &Context<'_>, line: &str) -> Result<String, String> {
     let fields: Vec<&str> = line.split('\t').collect();
-    let [name, case, t, x, _i, error, ..] = fields[..] else {
+    let [name, case, t, x, _i, error, ..] = *fields.as_slice() else {
         return Err(format!("bad row {line:?}"));
     };
     let case_id: usize = case.parse().map_err(|_| format!("bad case {case:?}"))?;
