@@ -1,6 +1,0 @@
-CHEMPROPS-WASM-5: wasm example, docs sections, gate step, README/CHANGELOG/PLAN lines
-
-The expected-output block of docs/wasm.md is empty: cargo could not be run in
-this session, so the example was not run and no output was copied.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
