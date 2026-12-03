@@ -1,0 +1,173 @@
+/** @typedef {import('./chem-props.js').Functions} Functions */
+/** @typedef {import('./chem-props.js').RecordResult} RecordResult */
+/** @typedef {number | boolean | RecordResult} Result */
+
+/** C error kinds; located statuses also encode the parameter position. */
+export const STATUS = Object.freeze({
+  OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NULL_POINTER: 3,
+  PANIC: 4, UNKNOWN_ERROR: 5, BAD_CALL: 100,
+});
+
+/** A module failure, preserving its encoded C status and detail texts. */
+export class ChemPropsError extends Error {
+  /** @param {number} status @param {string} code @param {string} input @param {string} reason */
+  constructor(status, code, input = '', reason = '') {
+    super(`${code}${input ? `: ${input}` : ''}${reason ? `: ${reason}` : ''}`);
+    this.name = 'ChemPropsError';
+    this.status = status;
+    this.code = code;
+    this.input = input;
+    this.reason = reason;
+  }
+}
+
+// Member, module function name, and arguments in signature order.
+/** @type {readonly (readonly [string, string, string])[]} */
+const MEMBERS = [
+  ['isInchikey', 'is_inchikey', 'key'],
+  ['cgTc', 'cg_tc', 'sum'],
+  ['cgPc', 'cg_pc', 'sum'],
+  ['cgVc', 'cg_vc', 'sum'],
+  ['cgTb', 'cg_tb', 'sum'],
+  ['cgTm', 'cg_tm', 'sum'],
+  ['cgOmega', 'cg_omega', 'sum'],
+  ['rackettVolume', 'rackett_volume', 'tc pc zra t'],
+  ['rackettVolumeRef', 'rackett_volume_ref', 'tc zra t_ref v_ref t'],
+  ['costaldVolume', 'costald_volume', 'tc v_star omega t'],
+  ['dippr100', 'dippr_100', 'c t'],
+  ['dippr101', 'dippr_101', 'c t'],
+  ['dippr102', 'dippr_102', 'c t'],
+  ['dippr104', 'dippr_104', 'c t'],
+  ['dippr105', 'dippr_105', 'c t'],
+  ['dippr106', 'dippr_106', 'c tc t'],
+  ['dippr107', 'dippr_107', 'c t'],
+  ['groupSum', 'group_sum', 'counts values'],
+  ['jobackTb', 'joback_tb', 'sum'],
+  ['jobackTm', 'joback_tm', 'sum'],
+  ['jobackTc', 'joback_tc', 'tb sum'],
+  ['jobackPc', 'joback_pc', 'atoms sum'],
+  ['jobackVc', 'joback_vc', 'sum'],
+  ['jobackHf', 'joback_hf', 'sum'],
+  ['jobackGf', 'joback_gf', 'sum'],
+  ['jobackHvap', 'joback_hvap', 'sum'],
+  ['jobackHfus', 'joback_hfus', 'sum'],
+  ['jobackCp', 'joback_cp', 'sums t'],
+  ['jobackViscosity', 'joback_viscosity', 'mw sums t'],
+  ['lydersenTc', 'lydersen_tc', 'tb sum'],
+  ['lydersenPc', 'lydersen_pc', 'mw sum'],
+  ['lydersenVc', 'lydersen_vc', 'sum'],
+  ['nasa7CpR', 'nasa7_cp_r', 'a t'],
+  ['nasa7HRt', 'nasa7_h_rt', 'a t'],
+  ['nasa7SR', 'nasa7_s_r', 'a t'],
+  ['nasa9CpR', 'nasa9_cp_r', 'a t'],
+  ['nasa9HRt', 'nasa9_h_rt', 'a t'],
+  ['nasa9SR', 'nasa9_s_r', 'a t'],
+  ['shomateCp', 'shomate_cp', 'c t'],
+  ['shomateEnthalpy', 'shomate_enthalpy', 'c t'],
+  ['shomateEntropy', 'shomate_entropy', 'c t'],
+  ['letsouStielViscosity', 'letsou_stiel_viscosity', 'tc pc omega mw t'],
+  ['chapmanEnskogViscosity', 'chapman_enskog_viscosity', 'mw sigma eps_k t'],
+  ['satoRiedelConductivity', 'sato_riedel_conductivity', 'tc tb mw t'],
+  ['euckenConductivity', 'eucken_conductivity', 'mw cv eta'],
+  ['euckenModifiedConductivity', 'eucken_modified_conductivity', 'mw cv eta'],
+  ['antoinePressure', 'antoine_pressure', 'a b c t'],
+  ['antoineTemperature', 'antoine_temperature', 'a b c p'],
+  ['wagnerPressure', 'wagner_pressure', 'coef tc pc t'],
+  ['wagner36Pressure', 'wagner36_pressure', 'coef tc pc t'],
+  ['leeKeslerPressure', 'lee_kesler_pressure', 'tc pc omega t'],
+  ['ambroseWaltonPressure', 'ambrose_walton_pressure', 'tc pc omega t'],
+  ['acentricFactor', 'acentric_factor', 'pc psat'],
+  ['leeKeslerAcentric', 'lee_kesler_acentric', 'tc pc tb'],
+  ['watsonEnthalpy', 'watson_enthalpy', 'tc t_ref h_ref n t'],
+  ['pitzerEnthalpy', 'pitzer_enthalpy', 'tc omega t'],
+  ['riedelEnthalpy', 'riedel_enthalpy', 'tc pc tb'],
+  ['chenEnthalpy', 'chen_enthalpy', 'tc pc tb'],
+  ['parseRecord', 'parse_record', 'line'],
+  ['recordEval', 'record_eval', 'record t'],
+];
+
+/**
+ * Instantiate caller-supplied bytes or a compiled module without fetching.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * @returns {Promise<import('./chem-props.js').ChemPropsModule>}
+ */
+export async function load(source) {
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
+    ArrayBuffer.isView(source)
+      ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength).slice().buffer
+      : source,
+  );
+  const { exports } = await WebAssembly.instantiate(module);
+  const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
+  /** @param {string} name @param {...number} args @returns {number} */
+  const abi = (name, ...args) => {
+    const fn = /** @type {(...values: number[]) => number} */ (exports[`rm_chemprops_wasm_${name}`]);
+    return fn(...args);
+  };
+  /** @param {number} pointer @returns {string} */
+  const text = (pointer) => {
+    const bytes = new Uint8Array(memory.buffer);
+    let end = pointer;
+    while (bytes[end] !== 0 && end < bytes.length) end++;
+    return new TextDecoder().decode(bytes.subarray(pointer, end));
+  };
+  const functionNames = Object.freeze(Array.from(
+    { length: abi('function_count') }, (_, n) => text(abi('function_name', n)),
+  ));
+  const numbers = new Map(functionNames.map((name, n) => [name, n]));
+  /** @param {string} reason @returns {never} */
+  const badCall = (reason) => { throw new ChemPropsError(STATUS.BAD_CALL, 'bad_call', '', reason); };
+  /** @param {boolean} single @returns {Functions} */
+  const precision = (single) => {
+    /** @param {string} name @param {readonly number[]} args @returns {Result} */
+    const call = (name, args) => {
+      const number = numbers.get(name);
+      if (number === undefined) return badCall(`unknown function: ${name}`);
+      if (args.length > 16777216) return badCall('argument limit');
+      const pointer = abi('args', args.length);
+      if (!pointer) return badCall('argument buffer');
+      new Float64Array(memory.buffer, pointer, args.length).set(args);
+      const status = abi(single ? 'call_f32' : 'call', number);
+      if (status !== STATUS.OK) {
+        const detail = abi('error_ptr');
+        throw new ChemPropsError(status, text(abi('status_name', status)),
+          text(detail + 48), text(detail + 80));
+      }
+      const resultPointer = abi('result_ptr');
+      const length = abi('result_len');
+      const result = new Float64Array(memory.buffer, resultPointer, length);
+      if (name === 'is_inchikey') return result[0] !== 0;
+      if (name === 'parse_record') return Object.freeze({
+        present: result[0], form: result[1], count: result[2],
+        tmin: result[3], tmax: result[4],
+        coefficients: Object.freeze(Array.from(result.subarray(5))),
+      });
+      return result[0];
+    };
+    /** @type {Record<string, Function>} */
+    const functions = { call };
+    for (const [member, name, arguments_] of MEMBERS) {
+      /** @param {...(number | string | readonly number[] | RecordResult)} values */
+      functions[member] = (...values) => {
+        if (values.length !== arguments_.split(' ').length) return badCall('argument count');
+        if (name === 'is_inchikey' || name === 'parse_record') {
+          const value = values[0];
+          if (typeof value !== 'string') return badCall('expected string');
+          return call(name, name === 'parse_record' ? Array.from(new TextEncoder().encode(value))
+            : Array.from(value, (c) => c.charCodeAt(0)));
+        }
+        if (name === 'record_eval') {
+          const record = /** @type {RecordResult} */ (values[0]);
+          return call(name, [record.present, record.form, record.count, record.tmin,
+            record.tmax, ...record.coefficients, /** @type {number} */ (values[1])]);
+        }
+        const flat = /** @type {number[]} */ (values.flat());
+        if (name === 'group_sum') flat.unshift(/** @type {readonly number[]} */ (values[0]).length);
+        return call(name, flat);
+      };
+    }
+    return /** @type {Functions} */ (/** @type {unknown} */ (Object.freeze(functions)));
+  };
+  return Object.freeze({ version: text(abi('version')), exports, functionNames,
+    f64: precision(false), f32: precision(true) });
+}
