@@ -1,7 +1,8 @@
 //! Stateless C boundary for chemical property functions.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_chem_props::Error;
+use ricemath_chem_props::loader::{Form, Record};
+use ricemath_chem_props::{Compound, Error};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -188,6 +189,7 @@ macro_rules! abi {
     (c2, $ty:ty) => { *const $ty }; (slice, $ty:ty) => { *const $ty };
     (c7, $ty:ty) => { *const $ty }; (c8, $ty:ty) => { *const $ty };
     (c9, $ty:ty) => { *const $ty };
+    (rec_in, $ty:ty) => { *const RmChempropsRecord }; (rec_out, $ty:ty) => { *mut RmChempropsRecord };
 }
 macro_rules! null {
     ($p:ident, real) => {
@@ -359,6 +361,114 @@ export!("Core `chapman_enskog_viscosity`; result in Pa s.", rm_chemprops_chapman
 export!("Core `sato_riedel_conductivity`; result in W/(m K).", rm_chemprops_sato_riedel_conductivity, rm_chemprops_sato_riedel_conductivity_f32, (tc: real, tb: real, mw: real, t: real, out: output), scalar!(transport, sato_riedel_conductivity, out, (tc, tb, mw, t)));
 export!("Core `eucken_conductivity`; result in W/(m K).", rm_chemprops_eucken_conductivity, rm_chemprops_eucken_conductivity_f32, (mw: real, cv: real, eta: real, out: output), scalar!(transport, eucken_conductivity, out, (mw, cv, eta)));
 export!("Core `eucken_modified_conductivity`; result in W/(m K).", rm_chemprops_eucken_modified_conductivity, rm_chemprops_eucken_modified_conductivity_f32, (mw: real, cv: real, eta: real, out: output), scalar!(transport, eucken_modified_conductivity, out, (mw, cv, eta)));
+export!("Core `antoine_pressure`; result in Pa.", rm_chemprops_antoine_pressure, rm_chemprops_antoine_pressure_f32, (a: real, b: real, c: real, t: real, out: output), scalar!(vapor, antoine_pressure, out, (a, b, c, t)));
+export!("Core `antoine_temperature`; result in K.", rm_chemprops_antoine_temperature, rm_chemprops_antoine_temperature_f32, (a: real, b: real, c: real, p: real, out: output), scalar!(vapor, antoine_temperature, out, (a, b, c, p)));
+export!("Core `wagner_pressure`; result in Pa.", rm_chemprops_wagner_pressure, rm_chemprops_wagner_pressure_f32, (coef: c4, tc: real, pc: real, t: real, out: output), fixed!(vapor, wagner_pressure, (), coef, 4, (tc, pc, t), out));
+export!("Core `wagner36_pressure`; result in Pa.", rm_chemprops_wagner36_pressure, rm_chemprops_wagner36_pressure_f32, (coef: c4, tc: real, pc: real, t: real, out: output), fixed!(vapor, wagner36_pressure, (), coef, 4, (tc, pc, t), out));
+export!("Core `lee_kesler_pressure`; result in Pa.", rm_chemprops_lee_kesler_pressure, rm_chemprops_lee_kesler_pressure_f32, (tc: real, pc: real, omega: real, t: real, out: output), scalar!(vapor_cs, lee_kesler_pressure, out, (tc, pc, omega, t)));
+export!("Core `ambrose_walton_pressure`; result in Pa.", rm_chemprops_ambrose_walton_pressure, rm_chemprops_ambrose_walton_pressure_f32, (tc: real, pc: real, omega: real, t: real, out: output), scalar!(vapor_cs, ambrose_walton_pressure, out, (tc, pc, omega, t)));
+export!("Core `acentric_factor`; result dimensionless.", rm_chemprops_acentric_factor, rm_chemprops_acentric_factor_f32, (pc: real, psat: real, out: output), scalar!(vapor_cs, acentric_factor, out, (pc, psat)));
+export!("Core `lee_kesler_acentric`; result dimensionless.", rm_chemprops_lee_kesler_acentric, rm_chemprops_lee_kesler_acentric_f32, (tc: real, pc: real, tb: real, out: output), scalar!(vapor_cs, lee_kesler_acentric, out, (tc, pc, tb)));
+export!("Core `watson_enthalpy`; result in the unit of `h_ref`.", rm_chemprops_watson_enthalpy, rm_chemprops_watson_enthalpy_f32, (tc: real, t_ref: real, h_ref: real, n: real, t: real, out: output), scalar!(vaporization, watson_enthalpy, out, (tc, t_ref, h_ref, n, t)));
+export!("Core `pitzer_enthalpy`; result in J/mol.", rm_chemprops_pitzer_enthalpy, rm_chemprops_pitzer_enthalpy_f32, (tc: real, omega: real, t: real, out: output), scalar!(vaporization, pitzer_enthalpy, out, (tc, omega, t)));
+export!("Core `riedel_enthalpy`; result in J/mol.", rm_chemprops_riedel_enthalpy, rm_chemprops_riedel_enthalpy_f32, (tc: real, pc: real, tb: real, out: output), scalar!(vaporization, riedel_enthalpy, out, (tc, pc, tb)));
+export!("Core `chen_enthalpy`; result in J/mol.", rm_chemprops_chen_enthalpy, rm_chemprops_chen_enthalpy_f32, (tc: real, pc: real, tb: real, out: output), scalar!(vaporization, chen_enthalpy, out, (tc, pc, tb)));
+/// Numeric part of a parsed loader record; `present` is 0 for a blank or comment line.
+/// Texts of the line are not copied. Form codes follow the core order, 0 `antoine` to 11 `shomate`.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmChempropsRecord {
+    /// 1 when a record was read, else 0.
+    pub present: i32,
+    /// Form code.
+    pub form: i32,
+    /// Number of coefficients used.
+    pub count: u64,
+    /// Lower bound in K.
+    pub tmin: f64,
+    /// Upper bound in K.
+    pub tmax: f64,
+    /// Coefficients in form order.
+    pub coefficients: [f64; 8],
+}
+const FORMS: [Form; 12] = [
+    Form::Antoine,
+    Form::Wagner25,
+    Form::Wagner36,
+    Form::Dippr100,
+    Form::Dippr101,
+    Form::Dippr102,
+    Form::Dippr104,
+    Form::Dippr105,
+    Form::Dippr106,
+    Form::Dippr107,
+    Form::Nasa7,
+    Form::Shomate,
+];
+fn record_to_c(r: &Record<'_>) -> Result<RmChempropsRecord, Fault> {
+    let unknown = || Fault {
+        code: RM_CHEMPROPS_UNKNOWN_ERROR,
+        field: "",
+        reason: "unknown error",
+    };
+    let form = FORMS
+        .iter()
+        .position(|f| *f == r.form)
+        .and_then(|p| i32::try_from(p).ok());
+    Ok(RmChempropsRecord {
+        present: 1,
+        form: form.ok_or_else(unknown)?,
+        count: u64::try_from(r.count).map_err(|_| unknown())?,
+        tmin: r.tmin,
+        tmax: r.tmax,
+        coefficients: r.coefficients,
+    })
+}
+fn record_from_c(r: &RmChempropsRecord, params: &[&[&str]]) -> Result<Record<'static>, Fault> {
+    let bad = |name: &'static str, reason: &'static str| {
+        fault_of(&Error::InvalidInput { name, reason }, params)
+    };
+    if r.present != 1 {
+        return Err(bad("record", "must hold a parsed record"));
+    }
+    let form = usize::try_from(r.form)
+        .ok()
+        .and_then(|p| FORMS.get(p).copied());
+    let compound = Compound::new("record", None, None).map_err(|e| fault_of(&e, params))?;
+    Ok(Record {
+        compound,
+        property: "",
+        form: form.ok_or_else(|| bad("form", "must be a form code"))?,
+        tmin: r.tmin,
+        tmax: r.tmax,
+        coefficients: r.coefficients,
+        count: usize::try_from(r.count).map_err(|_| bad("count", "must fit usize"))?,
+    })
+}
+export!("Core `parse_record`; reads `line_len` UTF-8 bytes, writes the numeric record (K, caller units).", rm_chemprops_parse_record, rm_chemprops_parse_record_f32,
+(line: text, line_len: len, out: rec_out), {
+    // SAFETY: run checked null; the caller guarantees line_len readable bytes.
+    let bytes = unsafe { core::slice::from_raw_parts(line.cast::<u8>(), line_len) };
+    let params: &[&[&str]] = &[names!(line), names!(line_len), names!(out)];
+    let text = core::str::from_utf8(bytes).map_err(|_| fault_of(&Error::InvalidInput {
+        name: "line", reason: "must be UTF-8" }, params))?;
+    let parsed = ricemath_chem_props::loader::parse_record(text).map_err(|e| fault_of(&e, params))?;
+    let value = parsed.as_ref().map_or_else(|| Ok(RmChempropsRecord::default()), record_to_c)?;
+    // SAFETY: run checked null; the caller guarantees a writable output.
+    unsafe { put(out, value); }
+    Ok(())
+});
+export!("Core `record_eval`; result in the unit of the record form.", rm_chemprops_record_eval, rm_chemprops_record_eval_f32,
+(record: rec_in, t: real, out: output), {
+    // SAFETY: run checked null; the caller guarantees an aligned readable record.
+    let source = unsafe { &*record };
+    let params: &[&[&str]] = &[names!(record), names!(t), names!(out)];
+    let parsed = record_from_c(source, params)?;
+    let value = ricemath_chem_props::loader::record_eval(&parsed, t).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: run checked null; the caller guarantees a writable output.
+    unsafe { put(out, value); }
+    Ok(())
+});
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -727,6 +837,183 @@ mod tests {
     both!(sato_f64, sato_f32, transport, sato_riedel_conductivity, rm_chemprops_sato_riedel_conductivity, rm_chemprops_sato_riedel_conductivity_f32, (tc: real = scalar(>("tc")), tb: real = scalar(>("tb")), mw: real = scalar(>("mw")), t: real = scalar(>("t"))));
     both!(eucken_f64, eucken_f32, transport, eucken_conductivity, rm_chemprops_eucken_conductivity, rm_chemprops_eucken_conductivity_f32, (mw: real = scalar(>("mw")), cv: real = pair(>(0)), eta: real = pair(>(1))));
     both!(eucken_mod_f64, eucken_mod_f32, transport, eucken_modified_conductivity, rm_chemprops_eucken_modified_conductivity, rm_chemprops_eucken_modified_conductivity_f32, (mw: real = scalar(>("mw")), cv: real = pair(>(0)), eta: real = pair(>(1))));
+    both!(antoine_p_f64, antoine_p_f32, vapor, antoine_pressure, rm_chemprops_antoine_pressure, rm_chemprops_antoine_pressure_f32, (a: real = scalar(>("a")), b: real = scalar(>("b")), c: real = scalar(>("c")), t: real = scalar(>("t"))));
+    both!(antoine_t_f64, antoine_t_f32, vapor, antoine_temperature, rm_chemprops_antoine_temperature, rm_chemprops_antoine_temperature_f32, (a: real = scalar(>("a")), b: real = scalar(>("b")), c: real = scalar(>("c")), p: real = scalar(>("sum"))));
+    both!(wagner_f64, wagner_f32, vapor, wagner_pressure, rm_chemprops_wagner_pressure, rm_chemprops_wagner_pressure_f32, (coef: coefficients = named_array(, 4>("coef")), tc: real = scalar(>("tc")), pc: real = scalar(>("pc")), t: real = scalar(>("t"))));
+    both!(wagner36_f64, wagner36_f32, vapor, wagner36_pressure, rm_chemprops_wagner36_pressure, rm_chemprops_wagner36_pressure_f32, (coef: coefficients = named_array(, 4>("coef")), tc: real = scalar(>("tc")), pc: real = scalar(>("pc")), t: real = scalar(>("t"))));
+    both!(lee_kesler_p_f64, lee_kesler_p_f32, vapor_cs, lee_kesler_pressure, rm_chemprops_lee_kesler_pressure, rm_chemprops_lee_kesler_pressure_f32, (tc: real = scalar(>("tc")), pc: real = scalar(>("pc")), omega: real = scalar(>("omega")), t: real = scalar(>("t"))));
+    both!(ambrose_f64, ambrose_f32, vapor_cs, ambrose_walton_pressure, rm_chemprops_ambrose_walton_pressure, rm_chemprops_ambrose_walton_pressure_f32, (tc: real = scalar(>("tc")), pc: real = scalar(>("pc")), omega: real = scalar(>("omega")), t: real = scalar(>("t"))));
+    both!(acentric_f64, acentric_f32, vapor_cs, acentric_factor, rm_chemprops_acentric_factor, rm_chemprops_acentric_factor_f32, (pc: real = scalar(>("pc")), psat: real = scalar(>("sum"))));
+    both!(lk_acentric_f64, lk_acentric_f32, vapor_cs, lee_kesler_acentric, rm_chemprops_lee_kesler_acentric, rm_chemprops_lee_kesler_acentric_f32, (tc: real = scalar(>("tc")), pc: real = scalar(>("pc")), tb: real = scalar(>("sum"))));
+    both!(watson_f64, watson_f32, vaporization, watson_enthalpy, rm_chemprops_watson_enthalpy, rm_chemprops_watson_enthalpy_f32, (tc: real = scalar(>("tc")), t_ref: real = scalar(>("t_ref")), h_ref: real = scalar(>("h_ref")), n: real = scalar(>("n")), t: real = scalar(>("t"))));
+    both!(pitzer_f64, pitzer_f32, vaporization, pitzer_enthalpy, rm_chemprops_pitzer_enthalpy, rm_chemprops_pitzer_enthalpy_f32, (tc: real = scalar(>("tc")), omega: real = scalar(>("omega")), t: real = scalar(>("t"))));
+    both!(riedel_f64, riedel_f32, vaporization, riedel_enthalpy, rm_chemprops_riedel_enthalpy, rm_chemprops_riedel_enthalpy_f32, (tc: real = scalar(>("tc")), pc: real = scalar(>("pc")), tb: real = scalar(>("sum"))));
+    both!(chen_f64, chen_f32, vaporization, chen_enthalpy, rm_chemprops_chen_enthalpy, rm_chemprops_chen_enthalpy_f32, (tc: real = scalar(>("tc")), pc: real = scalar(>("pc")), tb: real = scalar(>("sum"))));
+    macro_rules! loader_test {
+        ($test:ident, $ty:ident, $parse:ident, $eval:ident) => {
+            mod $test {
+                use super::*;
+
+                #[test]
+                fn round_trip_and_eval_errors() {
+                    let line = include_str!("../../tests/fixtures/records.tsv")
+                        .lines()
+                        .find(|l| l.starts_with("615\t"))
+                        .unwrap()
+                        .split_once('\t')
+                        .unwrap()
+                        .1;
+                    let expected = ricemath_chem_props::loader::parse_record(line)
+                        .unwrap()
+                        .unwrap();
+                    let mut rec = RmChempropsRecord {
+                        present: -1,
+                        ..RmChempropsRecord::default()
+                    };
+                    let mut detail = RmChempropsErrorDetail::default();
+                    // SAFETY: the line is readable; outputs are writable.
+                    let code = unsafe {
+                        $parse(
+                            line.as_ptr().cast(),
+                            line.len(),
+                            &raw mut rec,
+                            &raw mut detail,
+                        )
+                    };
+                    assert_eq!(code, 0);
+                    assert_eq!(detail, RmChempropsErrorDetail::default());
+                    assert_eq!(
+                        (rec.present, rec.form, rec.count),
+                        (1, 0, u64::try_from(expected.count).unwrap())
+                    );
+                    assert_eq!(rec.tmin.to_bits(), expected.tmin.to_bits());
+                    assert_eq!(rec.tmax.to_bits(), expected.tmax.to_bits());
+                    for (a, b) in rec.coefficients.iter().zip(expected.coefficients.iter()) {
+                        assert_eq!(a.to_bits(), b.to_bits());
+                    }
+                    let t: $ty = 300.0;
+                    let core_value =
+                        ricemath_chem_props::loader::record_eval(&expected, t).unwrap();
+                    let mut out: $ty = -123.0;
+                    // SAFETY: the record and outputs are valid.
+                    let code = unsafe { $eval(&raw const rec, t, &raw mut out, &raw mut detail) };
+                    assert_eq!(code, 0);
+                    assert_eq!(out.to_bits(), core_value.to_bits());
+                    out = -123.0;
+                    // SAFETY: out of range t gives a core error; outputs are valid.
+                    let code = unsafe { $eval(&raw const rec, 1.0, &raw mut out, &raw mut detail) };
+                    assert_eq!(code, 513);
+                    let sentinel: $ty = -123.0;
+                    assert_eq!(out.to_bits(), sentinel.to_bits());
+                    assert_eq!(text(&detail.field), "t");
+                    assert_eq!(
+                        text(&detail.reason),
+                        "must be in the record temperature range"
+                    );
+                    // SAFETY: valid pointers; null detail is permitted.
+                    let code = unsafe { $eval(&raw const rec, 1.0, &raw mut out, ptr::null_mut()) };
+                    assert_eq!(code, 513);
+                    let code =
+                        // SAFETY: null output is rejected before access.
+                        unsafe { $eval(&raw const rec, t, ptr::null_mut(), &raw mut detail) };
+                    assert_eq!(code, 771);
+                    assert_eq!(text(&detail.field), "out");
+                    // SAFETY: null record is rejected before access.
+                    let code = unsafe { $eval(ptr::null(), t, &raw mut out, &raw mut detail) };
+                    assert_eq!(code, 259);
+                    assert_eq!(text(&detail.field), "record");
+                    let code =
+                        // SAFETY: null output and null detail are both handled.
+                        unsafe { $eval(&raw const rec, t, ptr::null_mut(), ptr::null_mut()) };
+                    assert_eq!(code, 771);
+                }
+
+                #[test]
+                fn parse_errors_and_blank() {
+                    let mut rec = RmChempropsRecord {
+                        present: -1,
+                        ..RmChempropsRecord::default()
+                    };
+                    let mut detail = RmChempropsErrorDetail::default();
+                    let bad = "a;b";
+                    let before = rec;
+                    // SAFETY: the line is readable; outputs are writable.
+                    let code = unsafe {
+                        $parse(
+                            bad.as_ptr().cast(),
+                            bad.len(),
+                            &raw mut rec,
+                            &raw mut detail,
+                        )
+                    };
+                    assert_eq!(code, 1);
+                    assert_eq!(text(&detail.field), "fields");
+                    assert!(!text(&detail.reason).is_empty());
+                    assert_eq!(rec, before);
+                    // SAFETY: valid line and output; null detail is permitted.
+                    let code = unsafe {
+                        $parse(
+                            bad.as_ptr().cast(),
+                            bad.len(),
+                            &raw mut rec,
+                            ptr::null_mut(),
+                        )
+                    };
+                    assert_eq!(code, 1);
+                    // SAFETY: null output is rejected before access.
+                    let code = unsafe {
+                        $parse(
+                            bad.as_ptr().cast(),
+                            bad.len(),
+                            ptr::null_mut(),
+                            &raw mut detail,
+                        )
+                    };
+                    assert_eq!(code, 771);
+                    assert_eq!(text(&detail.field), "out");
+                    // SAFETY: null line is rejected before access.
+                    let code = unsafe { $parse(ptr::null(), 0, &raw mut rec, &raw mut detail) };
+                    assert_eq!(code, 259);
+                    assert_eq!(text(&detail.field), "line");
+                    // SAFETY: null output and null detail are both handled.
+                    let code = unsafe {
+                        $parse(
+                            bad.as_ptr().cast(),
+                            bad.len(),
+                            ptr::null_mut(),
+                            ptr::null_mut(),
+                        )
+                    };
+                    assert_eq!(code, 771);
+                    // SAFETY: a blank line is readable and parses to an absent record.
+                    let code = unsafe { $parse(c"".as_ptr(), 0, &raw mut rec, &raw mut detail) };
+                    assert_eq!((code, rec.present), (0, 0));
+                }
+            }
+        };
+    }
+    loader_test!(
+        loader_f64,
+        f64,
+        rm_chemprops_parse_record,
+        rm_chemprops_record_eval
+    );
+    loader_test!(
+        loader_f32,
+        f32,
+        rm_chemprops_parse_record_f32,
+        rm_chemprops_record_eval_f32
+    );
+    #[test]
+    fn record_layout() {
+        assert_eq!(size_of::<RmChempropsRecord>(), 96);
+        assert_eq!(offset_of!(RmChempropsRecord, present), 0);
+        assert_eq!(offset_of!(RmChempropsRecord, form), 4);
+        assert_eq!(offset_of!(RmChempropsRecord, count), 8);
+        assert_eq!(offset_of!(RmChempropsRecord, tmin), 16);
+        assert_eq!(offset_of!(RmChempropsRecord, tmax), 24);
+        assert_eq!(offset_of!(RmChempropsRecord, coefficients), 32);
+    }
     group_test!(group_sum_f64, f64, rm_chemprops_group_sum);
     group_test!(group_sum_f32, f32, rm_chemprops_group_sum_f32);
     fn text(bytes: &[c_char]) -> String {
