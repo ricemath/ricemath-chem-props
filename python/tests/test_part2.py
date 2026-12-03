@@ -11,8 +11,8 @@ import ricemath_chem_props as pkg
 # Invented caller inputs, not property data.
 A7 = [3.0, 0.001, -0.000002, 0.000000003, -0.000000000001, 100.0, 2.0]
 A9 = [100.0, -2.0, *A7[:5], 20.0, 1.0]
-C8 = C8
-COEF = COEF
+C8 = [20.0, 2.0, -1.0, 0.5, 0.01, -3.0, 4.0, 5.0]
+COEF = [-7.0, 1.5, -2.0, -3.0]
 LINE = "invented;;;pressure;antoine;200;600;8 1500 -20"
 
 
@@ -154,95 +154,66 @@ def test_core_bits(name: str, inputs: list, bits: str) -> None:
 LOADER = [
     (
         "invented;;;pressure;antoine;200;600;8 1500 -20",
-        "0100000000000000030000000000000000000000000069400000000000c08240"
-        "0000000000002040000000000070974000000000000034c00000000000000000"
-        "0000000000000000000000000000000000000000000000000000000000000000",
+        (
+            "0100000000000000030000000000000000000000000069400000000000c08240"
+            "0000000000002040000000000070974000000000000034c00000000000000000"
+            "0000000000000000000000000000000000000000000000000000000000000000"
+        ),
         "08d778575a767b40:d3b2db43",
     ),
     (
         "invented;;;capacity;dippr100;200;800;0.1 0.02 0.003 0.0004 0.00005",
-        "0100000003000000050000000000000000000000000069400000000000008940"
-        "9a9999999999b93f7b14ae47e17a943ffa7e6abc7493683f2d431cebe2363a3f"
-        "2d431cebe2360a3f000000000000000000000000000000000000000000000000",
+        (
+            "0100000003000000050000000000000000000000000069400000000000008940"
+            "9a9999999999b93f7b14ae47e17a943ffa7e6abc7493683f2d431cebe2363a3f"
+            "2d431cebe2360a3f000000000000000000000000000000000000000000000000"
+        ),
         "6666666630651941:8329cb48",
     ),
 ]
 
 
 @pytest.mark.parametrize(("line", "snapshot", "bits"), LOADER)
-@pytest.mark.parametrize(("suffix", "fmt", "index"), [("", "<d", 0), ("_f32", "<f", 1)])
-def test_loader_bits(
-    line: str, snapshot: str, bits: str, suffix: str, fmt: str, index: int
-) -> None:
-    """Given two valid lines, when parsed and evaluated, then Rust record and result bits match."""
-    record = getattr(pkg, "parse_record" + suffix)(line=line)
-    _ok(bytes(record).hex() == snapshot)
-    value = getattr(pkg, "record_eval" + suffix)(record=record, t=300.0)
-    _ok(struct.pack(fmt, value).hex() == bits.split(":")[index])
+def test_loader_bits(line: str, snapshot: str, bits: str) -> None:
+    """Given two lines, when parsed and evaluated, then both precisions match Rust bits."""
+    for suffix, fmt, want in zip(("", "_f32"), ("<d", "<f"), bits.split(":"), strict=True):
+        record = getattr(pkg, "parse_record" + suffix)(line=line)
+        _ok(bytes(record).hex() == snapshot)
+        value = getattr(pkg, "record_eval" + suffix)(record=record, t=300.0)
+        _ok(struct.pack(fmt, value).hex() == want)
 
 
+POSITIVE = "must be finite and greater than 0"
 ERRORS = [
-    ("lydersen_tc", (0.0, 0.25), 257, "tb", "must be finite and greater than 0", 0),
-    ("nasa7_cp_r", (A7, 0.0), 513, "t", "must be finite and greater than 0", 1),
-    (
-        "eucken_conductivity",
-        (44.0, 0.0, 0.00001),
-        513,
-        "cv",
-        "must be finite and greater than 0",
-        1,
-    ),
-    (
-        "antoine_temperature",
-        (8.0, 1500.0, -20.0, 0.0),
-        1025,
-        "p",
-        "must be finite and greater than 0",
-        3,
-    ),
-    ("parse_record", ("bad",), 1, "fields", "must have exactly eight fields", None),
+    ("lydersen_tc", (0.0, 0.25), (257, "tb", POSITIVE, 0)),
+    ("nasa7_cp_r", (A7, 0.0), (513, "t", POSITIVE, 1)),
+    ("eucken_conductivity", (44.0, 0.0, 0.00001), (513, "cv", POSITIVE, 1)),
+    ("antoine_temperature", (8.0, 1500.0, -20.0, 0.0), (1025, "p", POSITIVE, 3)),
+    ("parse_record", ("bad",), (1, "fields", "must have exactly eight fields", None)),
     (
         "lee_kesler_pressure",
         (640.0, 3200000.0, 0.2, 700.0),
-        1025,
-        "t",
-        "must not exceed the critical temperature",
-        3,
+        (1025, "t", "must not exceed the critical temperature", 3),
     ),
     (
         "watson_enthalpy",
         (640.0, 640.0, 30000.0, 0.38, 400.0),
-        513,
-        "t_ref",
-        "must be less than the critical temperature",
-        1,
+        (513, "t_ref", "must be less than the critical temperature", 1),
     ),
 ]
 
 
-@pytest.mark.parametrize(("name", "args", "status", "field", "reason", "position"), ERRORS)
+@pytest.mark.parametrize(("name", "args", "want"), ERRORS)
 @pytest.mark.parametrize("suffix", ["", "_f32"])
-def test_error_details(
-    name: str,
-    args: tuple,
-    status: int,
-    field: str,
-    reason: str,
-    position: int | None,
-    suffix: str,
-) -> None:
+def test_error_details(name: str, args: tuple, want: tuple, suffix: str) -> None:
     """Given an invalid input per module, when called, then the exact C detail is raised."""
     with pytest.raises(pkg.InvalidInputError) as info:
         getattr(pkg, name + suffix)(*args)
     err = info.value
-    _ok((err.status, err.name, err.reason, err.position) == (status, field, reason, position))
+    _ok((err.status, err.name, err.reason, err.position) == want)
     _ok((err.kind, err.kind_name) == (1, "invalid_input"))
-    _ok(
-        all(
-            getattr(err, n) is None
-            for n in ("expected", "found", "index", "expected_value", "found_value")
-        )
-    )
+    fields = ("expected", "found", "index", "expected_value", "found_value")
+    _ok(all(getattr(err, n) is None for n in fields))
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -254,7 +225,5 @@ def test_absent_record(line: str, suffix: str) -> None:
     with pytest.raises(pkg.InvalidInputError) as info:
         getattr(pkg, "record_eval" + suffix)(record, 300.0)
     err = info.value
-    _ok(
-        (err.status, err.name, err.reason, err.position)
-        == (257, "record", "must hold a parsed record", 0)
-    )
+    want = (257, "record", "must hold a parsed record", 0)
+    _ok((err.status, err.name, err.reason, err.position) == want)
