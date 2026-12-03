@@ -1,0 +1,5 @@
+CHEMPROPS-PERL-2: cut the Perl files to the line budget
+
+Group the function table, derive test argument shapes from the module table, shorten POD.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
