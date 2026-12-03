@@ -29,10 +29,14 @@ my @GROUPS = (
     [ vaporization => 'watson_enthalpy pitzer_enthalpy riedel_enthalpy chen_enthalpy' ],
     [ loader       => 'parse_record record_eval' ],
 );
-my @FUNCTIONS = map {
-    my ( $m, $names ) = @{$_};
-    map { [ $_, $m ] } split q{ }, $names
-} @GROUPS;
+
+sub module_rows {
+    my ($group) = @_;
+    my ( $module, $names ) = @{$group};
+    return map { [ $_, $module ] } split q{ }, $names;
+}
+
+my @FUNCTIONS = map { module_rows($_) } @GROUPS;
 my ( %bits, %errors, %seen );
 
 sub slurp {
@@ -108,24 +112,25 @@ sub c_detail {
     return $detail;
 }
 
-for my $line ( split /\n/msx, slurp($results) ) {
+sub check_row {
+    my ($line) = @_;
     my ( $tag, $type, $number, $case, $args, $expected, $status, $field ) = split /\t/msx, $line;
-    next if $tag ne 'R' || $number < 29 || $number > 59;
+    return if $tag ne 'R' || $number < 29 || $number > 59;
     my ( $name, $module ) = @{ $FUNCTIONS[ $number - 29 ] };
     my $perl_name = $type eq 'f32' ? "${name}_f32" : $name;
     my $code      = Math::RiceMath::ChemProps->can($perl_name);
     if ( !$seen{$perl_name}++ ) { ok( $code, "$perl_name is available" ) }
-    next if !$code;
+    return if !$code;
     my $label = "$perl_name case $case";
 
     if ( $status == 0 ) {
-        next if $bits{$perl_name} && keys %{ $bits{$perl_name} } >= 2;
-        next if $bits{$perl_name}{$args}++;
+        return if $bits{$perl_name} && keys %{ $bits{$perl_name} } >= 2;
+        return if $bits{$perl_name}{$args}++;
         my @args = arguments( $name, decode_bits($args) );
         is( output_bits( $name, $type, $code->(@args) ), $expected, "$label Rust bits" );
     }
     else {
-        next if $errors{"$type $module"}++;
+        return if $errors{"$type $module"}++;
         my @args  = arguments( $name, decode_bits($args) );
         my $error = dies { $code->(@args) };
         my $kind  = $status & 255;
@@ -143,7 +148,10 @@ for my $line ( split /\n/msx, slurp($results) ) {
             is( $error->$numeric, undef, "$label unset $numeric" );
         }
     }
+    return;
 }
+
+for my $line ( split /\n/msx, slurp($results) ) { check_row($line) }
 
 for my $row (@FUNCTIONS) {
     for my $suffix ( q{}, '_f32' ) {
