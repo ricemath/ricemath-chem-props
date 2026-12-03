@@ -27,7 +27,10 @@ for my $suffix ( values %CLASS_OF_KIND, 'LibraryNotFound' ) {
 }
 
 for my $field (@FIELDS) {
-    *{ qualify_to_ref( $field, __PACKAGE__ ) } = sub { return $_[0]->{$field} };
+    *{ qualify_to_ref( $field, __PACKAGE__ ) } = sub {
+        my ($self) = @_;
+        return $self->{$field};
+    };
 }
 
 sub new {

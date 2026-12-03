@@ -15,7 +15,7 @@ my $results = $ENV{RICEMATH_CHEM_PROPS_RESULTS};
 skip_all('RICEMATH_CHEM_PROPS_RESULTS is not set') if !$results;
 
 # Rust function number => [ name, module ]; shapes: s number, aN array of N, g group_sum.
-my @FUNCTIONS = map { my $m = $_->[0]; map { [ $_, $m ] } split q{ }, $_->[1] } (
+my @GROUPS = (
     [ compound          => 'is_inchikey' ],
     [ constantinou_gani => 'cg_tc cg_pc cg_vc cg_tb cg_tm cg_omega' ],
     [ density           => 'rackett_volume rackett_volume_ref costald_volume' ],
@@ -26,6 +26,14 @@ my @FUNCTIONS = map { my $m = $_->[0]; map { [ $_, $m ] } split q{ }, $_->[1] } 
     ],
 );
 
+sub module_rows {
+    my ($group) = @_;
+    my ( $module, $names ) = @{$group};
+    return map { [ $_, $module ] } split q{ }, $names;
+}
+
+my @FUNCTIONS = map { module_rows($_) } @GROUPS;
+
 sub shape_of {
     my ($name) = @_;
     return 'g' if $name eq 'group_sum';
@@ -33,8 +41,21 @@ sub shape_of {
         map { /:(\d+)\z/msx ? "a$1" : 's' } @{ $Math::RiceMath::ChemProps::SPEC{$name} };
 }
 
-sub to_number { return unpack 'd>',  pack 'H16', $_[0] }
-sub to_hex    { return unpack 'H16', pack 'd>',  $_[0] }
+sub to_number {
+    my ($hex) = @_;
+    return unpack 'd>', pack 'H16', $hex;
+}
+
+sub to_hex {
+    my ($number) = @_;
+    return unpack 'H16', pack 'd>', $number;
+}
+
+sub has_pod {
+    my ( $text, $name ) = @_;
+    $name =~ s/_f32\z//msx;
+    return index( $text, "$name(" ) >= 0;
+}
 
 sub build_args {
     my ( $shape, @flat ) = @_;
@@ -119,9 +140,10 @@ like( "$missing", qr/a[ ]path/msx, 'an error stringifies to its message' );
 my $pm = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, 'lib', 'Math', 'RiceMath',
     'ChemProps.pm' );
 my $pod = slurp($pm);
-my @no_pod = grep { !/\A(\w+?)(?:_f32)?\z/msx || $pod !~ /\b\Q$1\E[(]/msx }
-    @Math::RiceMath::ChemProps::EXPORT_OK;
+my @no_pod = grep { !has_pod( $pod, $_ ) } @Math::RiceMath::ChemProps::EXPORT_OK;
 is( \@no_pod,                                     [], 'every name of @EXPORT_OK has POD' );
 is( scalar @Math::RiceMath::ChemProps::EXPORT_OK, 58, '29 functions and 29 twins' );
 
 done_testing;
+
+1;
