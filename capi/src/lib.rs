@@ -913,8 +913,8 @@ mod tests {
                     // SAFETY: valid pointers; null detail is permitted.
                     let code = unsafe { $eval(&raw const rec, 1.0, &raw mut out, ptr::null_mut()) };
                     assert_eq!(code, 513);
-                    // SAFETY: null output is rejected before access.
                     let code =
+                        // SAFETY: null output is rejected before access.
                         unsafe { $eval(&raw const rec, t, ptr::null_mut(), &raw mut detail) };
                     assert_eq!(code, 771);
                     assert_eq!(text(&detail.field), "out");
@@ -922,8 +922,8 @@ mod tests {
                     let code = unsafe { $eval(ptr::null(), t, &raw mut out, &raw mut detail) };
                     assert_eq!(code, 259);
                     assert_eq!(text(&detail.field), "record");
-                    // SAFETY: null output and null detail are both handled.
                     let code =
+                        // SAFETY: null output and null detail are both handled.
                         unsafe { $eval(&raw const rec, t, ptr::null_mut(), ptr::null_mut()) };
                     assert_eq!(code, 771);
                 }
