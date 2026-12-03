@@ -14,3 +14,4 @@ A compacting edit temporarily referred to an absent helper; restored the exact i
 Core, C API, wasm, documentation, fixture, and no_std checks have passed so far. The gate is continuing through Go checks; no gate or lint configuration changes have been needed.
 Final wasm: 262794 bytes; WebAssembly.Module.imports is []; Node ABI checks pass, including f32/f64 equality with C exports. Gate stopped only because staticcheck tried a read-only home cache; rerunning unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
 The unchanged gate is running again with writable tool caches. Final native checks cover 32 tests in 0.01 seconds; wasm and Node checks remain green.
+The final-source gate has passed Rust formatting, clippy, all workspace and no_std tests, documentation, fixtures, and microcontroller build. Writable-cache Go static analysis is in progress; no source changes remain planned.
