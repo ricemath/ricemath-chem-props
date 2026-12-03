@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use Test2::V0;
 use Carp               qw(croak);
-use Config             ();
+use Config             qw(%Config);
 use ExtUtils::Manifest ();
 use File::Copy         qw(copy);
 use File::Find         ();
