@@ -172,10 +172,24 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmChempropsErrorDetail)
     }
     code
 }
+/// C argument mapping: f64 is double; generic T has double and `_f32` float entries.
+/// Integers retain width: u64/uint64_t, i64/int64_t, usize/size_t, u32/uint32_t.
+/// A bool is int32_t, 0 or 1. A slice is a pointer and size_t length; even an
+/// empty slice requires a nonnull pointer. Fixed arrays are pointers to N elements.
+/// Result structs are repr(C) mirrors with From conversions from core structs.
+/// Option results use a value and int32_t presence flag. Vec results use a caller
+/// buffer, capacity and written count. Callbacks are C function pointers with a
+/// void *ctx; enums without data are int32_t codes. Outputs precede optional detail.
 macro_rules! abi {
-    (text) => { *const c_char }; (len) => { usize }; (boolean) => { *mut i32 };
+    (text, $ty:ty) => { *const c_char }; (len, $ty:ty) => { usize };
+    (boolean, $ty:ty) => { *mut i32 }; (real, $ty:ty) => { $ty };
+    (output, $ty:ty) => { *mut $ty };
+    (c4, $ty:ty) => { *const $ty }; (c5, $ty:ty) => { *const $ty };
 }
 macro_rules! null {
+    ($p:ident, real) => {
+        false
+    };
     ($p:ident, len) => {
         false
     };
@@ -190,26 +204,42 @@ macro_rules! names {
 }
 macro_rules! export {
     ($doc:literal, $name:ident, $f32:ident, ($($p:ident: $kind:ident),*), $body:expr) => {
+        export!(@one $doc, $name, f64, ($($p: $kind),*), $body);
+        export!(@one $doc, $f32, f32, ($($p: $kind),*), $body);
+    };
+    (@one $doc:literal, $name:ident, $ty:ty, ($($p:ident: $kind:ident),*), $body:expr) => {
         #[doc = $doc]
         /// # Safety
-        /// Input buffers must be readable for their lengths; outputs and optional detail
-        /// must be aligned, writable and disjoint from inputs and each other.
+        /// Input buffers must be aligned and readable for their lengths or fixed array sizes;
+        /// outputs and optional detail must be aligned, writable and disjoint from inputs
+        /// and each other. Required pointers must be nonnull, including empty slices.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($p: abi!($kind),)* detail: *mut RmChempropsErrorDetail) -> i32 {
-            let result = run(&[$((null!($p, $kind), stringify!($p))),*], || $body);
-            // SAFETY: detail obeys this function's caller contract.
-            unsafe { finish(result, detail) }
-        }
-        #[doc = $doc]
-        /// # Safety
-        /// Same pointer and buffer requirements as the double-precision entry point.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f32($($p: abi!($kind),)* detail: *mut RmChempropsErrorDetail) -> i32 {
+        pub unsafe extern "C" fn $name($($p: abi!($kind, $ty),)* detail: *mut RmChempropsErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || $body);
             // SAFETY: detail obeys this function's caller contract.
             unsafe { finish(result, detail) }
         }
     };
+}
+macro_rules! scalar {
+    ($module:ident, $function:ident, $out:ident, ($($p:ident),*)) => {{
+        let value = ricemath_chem_props::$module::$function($($p),*)
+            .map_err(|e| fault_of(&e, &[$(names!($p),)* names!($out)]))?;
+        // SAFETY: run checked null; the caller guarantees a writable output.
+        unsafe { put($out, value); }
+        Ok(())
+    }};
+}
+macro_rules! coefficients {
+    ($function:ident, $n:literal, $c:ident, $out:ident, ($($p:ident),*)) => {{
+        // SAFETY: run checked null; the caller guarantees an aligned, readable fixed array.
+        let c = unsafe { &*$c.cast::<[_; $n]>() };
+        let value = ricemath_chem_props::dippr::$function(c, $($p),*)
+            .map_err(|e| fault_of(&e, &[names!($c), $(names!($p),)* names!($out)]))?;
+        // SAFETY: run checked null; the caller guarantees a writable output.
+        unsafe { put($out, value); }
+        Ok(())
+    }};
 }
 /// Returns the low-byte error kind, without units.
 #[unsafe(no_mangle)]
@@ -258,6 +288,22 @@ export!("Checks `InChIKey` syntax; output is dimensionless (0 or 1).", rm_chempr
     unsafe { put(out, value); }
     Ok(())
 });
+export!("Core `cg_tc`; result in K.", rm_chemprops_cg_tc, rm_chemprops_cg_tc_f32, (sum: real, out: output), scalar!(constantinou_gani, cg_tc, out, (sum)));
+export!("Core `cg_pc`; result in Pa.", rm_chemprops_cg_pc, rm_chemprops_cg_pc_f32, (sum: real, out: output), scalar!(constantinou_gani, cg_pc, out, (sum)));
+export!("Core `cg_vc`; result in m^3/mol.", rm_chemprops_cg_vc, rm_chemprops_cg_vc_f32, (sum: real, out: output), scalar!(constantinou_gani, cg_vc, out, (sum)));
+export!("Core `cg_tb`; result in K.", rm_chemprops_cg_tb, rm_chemprops_cg_tb_f32, (sum: real, out: output), scalar!(constantinou_gani, cg_tb, out, (sum)));
+export!("Core `cg_tm`; result in K.", rm_chemprops_cg_tm, rm_chemprops_cg_tm_f32, (sum: real, out: output), scalar!(constantinou_gani, cg_tm, out, (sum)));
+export!("Core `cg_omega`; result in dimensionless.", rm_chemprops_cg_omega, rm_chemprops_cg_omega_f32, (sum: real, out: output), scalar!(constantinou_gani, cg_omega, out, (sum)));
+export!("Core `rackett_volume`; result in m^3/mol.", rm_chemprops_rackett_volume, rm_chemprops_rackett_volume_f32, (tc: real, pc: real, zra: real, t: real, out: output), scalar!(density, rackett_volume, out, (tc, pc, zra, t)));
+export!("Core `rackett_volume_ref`; result in m^3/mol.", rm_chemprops_rackett_volume_ref, rm_chemprops_rackett_volume_ref_f32, (tc: real, zra: real, t_ref: real, v_ref: real, t: real, out: output), scalar!(density, rackett_volume_ref, out, (tc, zra, t_ref, v_ref, t)));
+export!("Core `costald_volume`; result in m^3/mol.", rm_chemprops_costald_volume, rm_chemprops_costald_volume_f32, (tc: real, v_star: real, omega: real, t: real, out: output), scalar!(density, costald_volume, out, (tc, v_star, omega, t)));
+export!("Core `dippr_100`; result in caller coefficient units.", rm_chemprops_dippr_100, rm_chemprops_dippr_100_f32, (c: c5, t: real, out: output), coefficients!(dippr_100, 5, c, out, (t)));
+export!("Core `dippr_101`; result in caller coefficient units.", rm_chemprops_dippr_101, rm_chemprops_dippr_101_f32, (c: c5, t: real, out: output), coefficients!(dippr_101, 5, c, out, (t)));
+export!("Core `dippr_102`; result in caller coefficient units.", rm_chemprops_dippr_102, rm_chemprops_dippr_102_f32, (c: c4, t: real, out: output), coefficients!(dippr_102, 4, c, out, (t)));
+export!("Core `dippr_104`; result in caller coefficient units.", rm_chemprops_dippr_104, rm_chemprops_dippr_104_f32, (c: c5, t: real, out: output), coefficients!(dippr_104, 5, c, out, (t)));
+export!("Core `dippr_105`; result in caller coefficient units.", rm_chemprops_dippr_105, rm_chemprops_dippr_105_f32, (c: c4, t: real, out: output), coefficients!(dippr_105, 4, c, out, (t)));
+export!("Core `dippr_106`; result in caller coefficient units.", rm_chemprops_dippr_106, rm_chemprops_dippr_106_f32, (c: c5, tc: real, t: real, out: output), coefficients!(dippr_106, 5, c, out, (tc, t)));
+export!("Core `dippr_107`; result in caller coefficient units.", rm_chemprops_dippr_107, rm_chemprops_dippr_107_f32, (c: c5, t: real, out: output), coefficients!(dippr_107, 5, c, out, (t)));
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -316,20 +362,31 @@ mod tests {
     }
     impl Fixture<'_> {
         fn field(&self, name: &str) -> &str {
-            if name == "t" { return self.t; }
-            if name == "sum" { return self.x; }
-            include_str!("../../tests/fixtures/cases.tsv").lines().find_map(|line| {
-                let mut cols = line.split('\t');
-                (cols.next() == Some(self.case) && cols.next() == Some(name))
-                    .then(|| cols.next().unwrap())
-            }).unwrap()
+            if name == "t" {
+                return self.t;
+            }
+            if name == "sum" {
+                return self.x;
+            }
+            include_str!("../../tests/fixtures/cases.tsv")
+                .lines()
+                .find_map(|line| {
+                    let mut cols = line.split('\t');
+                    (cols.next() == Some(self.case) && cols.next() == Some(name))
+                        .then(|| cols.next().unwrap())
+                })
+                .unwrap()
         }
         fn scalar<T: core::str::FromStr>(&self, name: &str) -> T
-        where T::Err: core::fmt::Debug {
+        where
+            T::Err: core::fmt::Debug,
+        {
             self.field(name).parse().unwrap()
         }
         fn array<T: core::str::FromStr, const N: usize>(&self) -> [T; N]
-        where T::Err: core::fmt::Debug {
+        where
+            T::Err: core::fmt::Debug,
+        {
             let mut values = self.field("c").split(',');
             let result = core::array::from_fn(|_| values.next().unwrap().parse().unwrap());
             assert!(values.next().is_none());
@@ -337,12 +394,20 @@ mod tests {
         }
     }
     macro_rules! core_arg {
-        ($p:ident, real) => { $p };
-        ($p:ident, coefficients) => { &$p };
+        ($p:ident, real) => {
+            $p
+        };
+        ($p:ident, coefficients) => {
+            &$p
+        };
     }
     macro_rules! c_arg {
-        ($p:ident, real) => { $p };
-        ($p:ident, coefficients) => { $p.as_ptr() };
+        ($p:ident, real) => {
+            $p
+        };
+        ($p:ident, coefficients) => {
+            $p.as_ptr()
+        };
     }
     macro_rules! numeric_test {
         ($test:ident, $ty:ty, $module:ident, $core:ident, $ffi:ident,
