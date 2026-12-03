@@ -67,8 +67,7 @@ def test_document_sections_and_api() -> None:
     expected_sections = ["Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"]
     _require(sections == expected_sections)
     api = document.split("## API\n", 1)[1].split("\n## Threads", 1)[0]
-    api = api.split("
-Every `ChemPropsError`", 1)[0]
+    api = api.split("\nEvery `ChemPropsError`", 1)[0]
     names = set()
     for line in api.splitlines():
         if line.startswith("| `"):
