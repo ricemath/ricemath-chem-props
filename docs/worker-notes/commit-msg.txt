@@ -1,5 +1,0 @@
-CHEMPROPS-MUTANTS-1-ERROR: kill the boundary mutant in error::value
-
-Add a test at the smallest normal magnitude and list the result in docs/mutants/1-error.md.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
