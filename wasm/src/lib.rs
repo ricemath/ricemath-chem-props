@@ -419,6 +419,57 @@ mod tests {
             error(59, &args, 100, "");
         }
     }
+    #[test]
+    fn given_each_loader_form_when_round_tripped_then_core_bits() {
+        let forms = [
+            ("antoine", "8.1 1500.1 -20.1"),
+            ("wagner25", "-7.1 1.1 -2.1 -3.1 640.1 3200000"),
+            ("wagner36", "-7.1 1.1 -2.1 -3.1 640.1 3200000"),
+            ("dippr100", "2.1 0.51 0 0 0"),
+            ("dippr101", "1.1 0.02 0.003 0 1.1"),
+            ("dippr102", "1.1 0.02 0.003 0.004"),
+            ("dippr104", "1.1 0.02 0.003 0.004 0.005"),
+            ("dippr105", "1.1 0.27 600.1 0.004"),
+            ("dippr106", "1.1 0.02 0.003 0.004 0.005 600.1"),
+            ("dippr107", "1.1 0.02 0.003 0.004 0.005"),
+            ("nasa7", "1.1 0.002 0.00003 0 0 0 0"),
+            ("shomate", "1.1 0.002 0.00003 0 0 0 0 0"),
+        ];
+        for ((form, coefficients), number) in forms.into_iter().zip(0_u32..) {
+            let line = format!("exämple;;;property;{form};200.1;400.1;{coefficients}");
+            let r = core_api::parse_record(&line).unwrap().unwrap();
+            let args: Vec<_> = line.bytes().map(f64::from).collect();
+            for is_f32 in [false, true] {
+                let mut record = Vec::new();
+                if is_f32 {
+                    call::<f32>(58, &args, &mut record).unwrap();
+                } else {
+                    call::<f64>(58, &args, &mut record).unwrap();
+                }
+                let mut expected = vec![
+                    1.0,
+                    f64::from(number),
+                    f64::from(u32::try_from(r.count).unwrap()),
+                    r.tmin,
+                    r.tmax,
+                ];
+                expected.extend(r.coefficients);
+                assert_eq!(record, expected);
+                record.push(300.1);
+                let mut out = Vec::new();
+                let expected = if is_f32 {
+                    call::<f32>(59, &record, &mut out).unwrap();
+                    core_api::record_eval(&r, <f32 as Float>::from_f64(300.1))
+                        .unwrap()
+                        .to_f64()
+                } else {
+                    call::<f64>(59, &record, &mut out).unwrap();
+                    core_api::record_eval(&r, 300.1_f64).unwrap()
+                };
+                assert_eq!(out[0].to_bits(), expected.to_bits());
+            }
+        }
+    }
     fn compare<T: Float>(n: u32, args: &[f64], expected: Result<T, core_api::Error>) {
         let mut out = Vec::new();
         call::<T>(n, args, &mut out).unwrap();
