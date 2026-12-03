@@ -1,3 +1,5 @@
+package main;
+
 use strict;
 use warnings;
 use Test2::V0;
@@ -39,7 +41,9 @@ is( \@missing, [], 'every function has a line for f64 and f32' );
 
 # Given the variable unset, when the results are read, then it dies naming it.
 {
-    local $ENV{RICEMATH_CHEM_PROPS_RESULTS};
+    local $ENV{RICEMATH_CHEM_PROPS_RESULTS} = undef;
     like( dies { read_results() }, qr/RICEMATH_CHEM_PROPS_RESULTS/msx, 'unset variable is named' );
 }
 done_testing;
+
+1;
