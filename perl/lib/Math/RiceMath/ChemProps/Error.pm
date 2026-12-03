@@ -81,11 +81,9 @@ is thrown when the C library is not found. The object stringifies to its message
 
 =head1 METHODS
 
-C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, C<position> (-1 when none)
-and C<message> give the code, its low byte, the kind name, the field name, the text,
-the C parameter position and the string form. C<expected>, C<found>, C<index>,
-C<expected_value> and C<found_value> are undef when the C detail does not mark them.
-C<throw> builds an object from pairs and dies with it; C<from_detail> builds the
-object of a status code, its detail record and kind name.
+C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, C<position> (-1 when none),
+C<message>; C<expected>, C<found>, C<index>, C<expected_value> and C<found_value>
+(undef when the C detail does not mark them). C<throw> builds an object from pairs
+and dies with it; C<from_detail> builds one from a status code and detail record.
 
 =cut

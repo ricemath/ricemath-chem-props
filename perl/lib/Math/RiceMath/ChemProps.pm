@@ -69,27 +69,16 @@ Each function has a twin with the suffix C<_f32>. C<$c> has 5 numbers (4 for
 C<dippr_102>, C<dippr_105>); C<$sums> has 4 numbers for C<joback_cp>, 2 for
 C<joback_viscosity>.
 
-    is_inchikey( $key )  is_inchikey_f32( $key )
-    cg_tc( $sum )  cg_tc_f32( $sum )  cg_pc( $sum )  cg_pc_f32( $sum )
-    cg_vc( $sum )  cg_vc_f32( $sum )  cg_tb( $sum )  cg_tb_f32( $sum )
-    cg_tm( $sum )  cg_tm_f32( $sum )  cg_omega( $sum )  cg_omega_f32( $sum )
-    rackett_volume( $tc, $pc, $zra, $t )  rackett_volume_f32( $tc, $pc, $zra, $t )
+    is_inchikey( $key )  cg_tc( $sum )  cg_pc( $sum )  cg_vc( $sum )  cg_tb( $sum )
+    cg_tm( $sum )  cg_omega( $sum )  rackett_volume( $tc, $pc, $zra, $t )
     rackett_volume_ref( $tc, $zra, $t_ref, $v_ref, $t )
-    rackett_volume_ref_f32( $tc, $zra, $t_ref, $v_ref, $t )
-    costald_volume( $tc, $v_star, $omega, $t )  costald_volume_f32( $tc, $v_star, $omega, $t )
-    dippr_100( $c, $t )  dippr_100_f32( $c, $t )  dippr_101( $c, $t )  dippr_101_f32( $c, $t )
-    dippr_102( $c, $t )  dippr_102_f32( $c, $t )  dippr_104( $c, $t )  dippr_104_f32( $c, $t )
-    dippr_105( $c, $t )  dippr_105_f32( $c, $t )  dippr_107( $c, $t )  dippr_107_f32( $c, $t )
-    dippr_106( $c, $tc, $t )  dippr_106_f32( $c, $tc, $t )
-    group_sum( $counts, $values )  group_sum_f32( $counts, $values )
-    joback_tb( $sum )  joback_tb_f32( $sum )  joback_tm( $sum )  joback_tm_f32( $sum )
-    joback_vc( $sum )  joback_vc_f32( $sum )  joback_hf( $sum )  joback_hf_f32( $sum )
-    joback_gf( $sum )  joback_gf_f32( $sum )  joback_hvap( $sum )  joback_hvap_f32( $sum )
-    joback_hfus( $sum )  joback_hfus_f32( $sum )
-    joback_tc( $tb, $sum )  joback_tc_f32( $tb, $sum )
-    joback_pc( $atoms, $sum )  joback_pc_f32( $atoms, $sum )
-    joback_cp( $sums, $t )  joback_cp_f32( $sums, $t )
-    joback_viscosity( $mw, $sums, $t )  joback_viscosity_f32( $mw, $sums, $t )
+    costald_volume( $tc, $v_star, $omega, $t )
+    dippr_100( $c, $t )  dippr_101( $c, $t )  dippr_102( $c, $t )  dippr_104( $c, $t )
+    dippr_105( $c, $t )  dippr_106( $c, $tc, $t )  dippr_107( $c, $t )
+    group_sum( $counts, $values )
+    joback_tb( $sum )  joback_tm( $sum )  joback_vc( $sum )  joback_hf( $sum )
+    joback_gf( $sum )  joback_hvap( $sum )  joback_hfus( $sum )  joback_tc( $tb, $sum )
+    joback_pc( $atoms, $sum )  joback_cp( $sums, $t )  joback_viscosity( $mw, $sums, $t )
 
 =head1 ERRORS
 

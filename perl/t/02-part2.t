@@ -15,15 +15,8 @@ use Math::RiceMath::ChemProps ();
 my $results = $ENV{RICEMATH_CHEM_PROPS_RESULTS};
 skip_all('RICEMATH_CHEM_PROPS_RESULTS is not set') if !$results;
 
-# Rust function number => [ name, module ]; the argument shapes come from the
-# table of the module (s number, aN array of N, g counts and values of group_sum).
-sub expand_module {
-    my ($entry) = @_;
-    my ( $module, $names ) = @{$entry};
-    return map { [ $_, $module ] } split q{ }, $names;
-}
-
-my @FUNCTIONS = map { expand_module($_) } (
+# Rust function number => [ name, module ]; shapes: s number, aN array of N, g group_sum.
+my @FUNCTIONS = map { my $m = $_->[0]; map { [ $_, $m ] } split q{ }, $_->[1] } (
     [ compound          => 'is_inchikey' ],
     [ constantinou_gani => 'cg_tc cg_pc cg_vc cg_tb cg_tm cg_omega' ],
     [ density           => 'rackett_volume rackett_volume_ref costald_volume' ],
@@ -59,17 +52,16 @@ sub build_args {
     return @args;
 }
 
-sub read_lines {
+sub slurp {
     my ($path) = @_;
     open my $fh, '<', $path or croak "$path: $!";
-    my @lines = <$fh>;
+    my $text = do { local $/ = undef; <$fh> };
     close $fh or croak "close: $!";
-    return @lines;
+    return $text;
 }
 
 my @rows;
-for my $line ( read_lines($results) ) {
-    chomp $line;
+for my $line ( split /\n/msx, slurp($results) ) {
     my ( $tag, $type, $number, $case, $args, $out, $status, $field ) = split /\t/msx, $line;
     next if $tag ne 'R' || $number >= @FUNCTIONS;
     push @rows,
@@ -128,13 +120,11 @@ my $missing = dies {
 isa_ok( $missing, ['Math::RiceMath::ChemProps::Error'], 'LibraryNotFound is an Error' );
 like( "$missing", qr/a[ ]path/msx, 'an error stringifies to its message' );
 
-# Every name of @EXPORT_OK has POD.
 my $pm = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, 'lib', 'Math', 'RiceMath',
     'ChemProps.pm' );
-open my $pf, '<', $pm or croak "$pm: $!";
-my $pod = do { local $/ = undef; <$pf> };
-close $pf or croak "close: $!";
-my @no_pod = grep { $pod !~ /\b\Q$_\E[(]/msx } @Math::RiceMath::ChemProps::EXPORT_OK;
+my $pod = slurp($pm);
+my @no_pod = grep { !/\A(\w+?)(?:_f32)?\z/msx || $pod !~ /\b\Q$1\E[(]/msx }
+    @Math::RiceMath::ChemProps::EXPORT_OK;
 is( \@no_pod,                                     [], 'every name of @EXPORT_OK has POD' );
 is( scalar @Math::RiceMath::ChemProps::EXPORT_OK, 58, '29 functions and 29 twins' );
 
