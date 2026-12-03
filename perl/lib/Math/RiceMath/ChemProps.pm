@@ -12,9 +12,7 @@ our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
 our %SPEC;
 
-# One line per group of functions: the names (the C function is rm_chemprops_<name>,
-# and rm_chemprops_<name>_f32 for the twin) and the argument names. "name:N" is an
-# array of N numbers, "name*" a list of numbers, "name$" a text.
+# Names (C function rm_chemprops_<name>[_f32]) and arguments: name:N array of N, name* list, name$ text.
 my @TABLE = (
     [ 'is_inchikey',                             'key$' ],
     [ 'cg_tc cg_pc cg_vc cg_tb cg_tm cg_omega',  'sum' ],

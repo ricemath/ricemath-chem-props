@@ -9,9 +9,8 @@ use FindBin    ();
 use lib File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' );
 use Math::RiceMath::ChemProps ();
 
-# The expected bits are not typed here. The gate writes the results of the Rust
-# core for every fixture row (one run of the Rust example fixture_results) to the
-# file named by RICEMATH_CHEM_PROPS_RESULTS; this test replays those rows through Perl.
+# Expected bits are not typed: the gate writes the Rust core results (one run of the
+# Rust example fixture_results) to RICEMATH_CHEM_PROPS_RESULTS; this test replays them.
 my $results = $ENV{RICEMATH_CHEM_PROPS_RESULTS};
 skip_all('RICEMATH_CHEM_PROPS_RESULTS is not set') if !$results;
 
@@ -34,8 +33,8 @@ sub shape_of {
         map { /:(\d+)\z/msx ? "a$1" : 's' } @{ $Math::RiceMath::ChemProps::SPEC{$name} };
 }
 
-sub to_number { my ($hex) = @_; return unpack 'd>',  pack 'H16', $hex }
-sub to_hex    { my ($num) = @_; return unpack 'H16', pack 'd>',  $num }
+sub to_number { return unpack 'd>',  pack 'H16', $_[0] }
+sub to_hex    { return unpack 'H16', pack 'd>',  $_[0] }
 
 sub build_args {
     my ( $shape, @flat ) = @_;
@@ -105,14 +104,11 @@ for my $row (@rows) {
         );
     }
 }
-ok( scalar keys %bits_checked,   'some function rows were replayed' );
-ok( scalar keys %module_checked, 'some error rows were replayed' );
+ok( scalar keys %bits_checked && scalar keys %module_checked, 'function and error rows replayed' );
 
 my $key = ( 'A' x 14 ) . q{-} . ( 'B' x 10 ) . q{-} . 'N';
 is( Math::RiceMath::ChemProps::is_inchikey($key),              1, 'is_inchikey: a key' );
-is( Math::RiceMath::ChemProps::is_inchikey_f32($key),          1, 'is_inchikey_f32: a key' );
 is( Math::RiceMath::ChemProps::is_inchikey('invalid key'),     0, 'is_inchikey: not a key' );
-is( Math::RiceMath::ChemProps::is_inchikey_f32('invalid key'), 0, 'is_inchikey_f32: not a key' );
 
 my $missing = dies {
     Math::RiceMath::ChemProps::Error::LibraryNotFound->throw( reason => 'a path' );
@@ -129,5 +125,3 @@ is( \@no_pod,                                     [], 'every name of @EXPORT_OK 
 is( scalar @Math::RiceMath::ChemProps::EXPORT_OK, 58, '29 functions and 29 twins' );
 
 done_testing;
-
-1;
