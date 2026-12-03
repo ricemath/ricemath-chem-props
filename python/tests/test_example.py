@@ -20,7 +20,9 @@ def _output_block(document: str, example: str) -> str:
     marker = f"<!-- expected output of {example} -->"
     _require(document.count(marker) == 1)
     match = re.match(r"\s*```text\n(.+?)\n```", document.split(marker, 1)[1], re.DOTALL)
-    _require(match is not None)
+    if match is None:
+        msg = f"Missing nonempty expected-output block for {example}"
+        raise AssertionError(msg)
     _require(match[1].strip())
     return match[1] + "\n"
 
