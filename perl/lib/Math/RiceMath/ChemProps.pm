@@ -28,6 +28,26 @@ my @TABLE = (
     [ 'joback_pc',                                                                 'atoms sum' ],
     [ 'joback_cp',                                                                 'sums:4 t' ],
     [ 'joback_viscosity',                                                          'mw sums:2 t' ],
+    [ 'lydersen_tc',                                                               'tb sum' ],
+    [ 'lydersen_pc',                                                               'mw sum' ],
+    [ 'lydersen_vc',                                                               'sum' ],
+    [ 'nasa7_cp_r nasa7_h_rt nasa7_s_r',                                           'a:7 t' ],
+    [ 'nasa9_cp_r nasa9_h_rt nasa9_s_r',                                           'a:9 t' ],
+    [ 'shomate_cp shomate_enthalpy shomate_entropy',                               'c:8 t' ],
+    [ 'letsou_stiel_viscosity',                            'tc pc omega mw t' ],
+    [ 'chapman_enskog_viscosity',                          'mw sigma eps_k t' ],
+    [ 'sato_riedel_conductivity',                          'tc tb mw t' ],
+    [ 'eucken_conductivity eucken_modified_conductivity',  'mw cv eta' ],
+    [ 'antoine_pressure',                                  'a b c t' ],
+    [ 'antoine_temperature',                               'a b c p' ],
+    [ 'wagner_pressure wagner36_pressure',                 'coef:4 tc pc t' ],
+    [ 'parse_record',                                      'line$' ],
+    [ 'record_eval',                                       'record@ t' ],
+    [ 'lee_kesler_pressure ambrose_walton_pressure',       'tc pc omega t' ],
+    [ 'acentric_factor',                                   'pc psat' ],
+    [ 'lee_kesler_acentric riedel_enthalpy chen_enthalpy', 'tc pc tb' ],
+    [ 'watson_enthalpy',                                   'tc t_ref h_ref n t' ],
+    [ 'pitzer_enthalpy',                                   'tc omega t' ],
 );
 
 for my $row (@TABLE) {
@@ -77,6 +97,40 @@ C<joback_viscosity>.
     joback_tb( $sum )  joback_tm( $sum )  joback_vc( $sum )  joback_hf( $sum )
     joback_gf( $sum )  joback_hvap( $sum )  joback_hfus( $sum )  joback_tc( $tb, $sum )
     joback_pc( $atoms, $sum )  joback_cp( $sums, $t )  joback_viscosity( $mw, $sums, $t )
+
+    lydersen_tc( $tb, $sum )  lydersen_pc( $mw, $sum )  lydersen_vc( $sum )
+    nasa7_cp_r( $a, $t )  nasa7_h_rt( $a, $t )  nasa7_s_r( $a, $t )
+    nasa9_cp_r( $a, $t )  nasa9_h_rt( $a, $t )  nasa9_s_r( $a, $t )
+    shomate_cp( $c, $t )  shomate_enthalpy( $c, $t )  shomate_entropy( $c, $t )
+    letsou_stiel_viscosity( $tc, $pc, $omega, $mw, $t )
+    chapman_enskog_viscosity( $mw, $sigma, $eps_k, $t )
+    sato_riedel_conductivity( $tc, $tb, $mw, $t )
+    eucken_conductivity( $mw, $cv, $eta )  eucken_modified_conductivity( $mw, $cv, $eta )
+    antoine_pressure( $a, $b, $c, $t )  antoine_temperature( $a, $b, $c, $p )
+    wagner_pressure( $coef, $tc, $pc, $t )  wagner36_pressure( $coef, $tc, $pc, $t )
+    parse_record( $line )  record_eval( $record, $t )
+    lee_kesler_pressure( $tc, $pc, $omega, $t )
+    ambrose_walton_pressure( $tc, $pc, $omega, $t )
+    acentric_factor( $pc, $psat )  lee_kesler_acentric( $tc, $pc, $tb )
+    watson_enthalpy( $tc, $t_ref, $h_ref, $n, $t )  pitzer_enthalpy( $tc, $omega, $t )
+    riedel_enthalpy( $tc, $pc, $tb )  chen_enthalpy( $tc, $pc, $tb )
+
+NASA arrays have 7 or 9 elements, Shomate arrays 8, and Wagner arrays 4.
+Temperatures are K, pressures Pa, molar mass g/mol, viscosity Pa s, and
+conductivity W/(m K). NASA outputs are dimensionless; Shomate heat capacity and
+entropy use J/(mol K), enthalpy kJ/mol. Vaporization enthalpy uses J/mol.
+Antoine uses caller coefficient units. Chapman-Enskog takes C<$sigma> in angstrom
+and C<$eps_k> in K. Inputs follow the corresponding Rust function's domain rules.
+
+C<parse_record> returns a numeric record object with accessors C<present>, C<form>,
+C<count>, C<tmin>, C<tmax>, and C<coefficients> (an array reference of 8 doubles).
+It takes a UTF-8 text line in the core loader's semicolon-separated format.
+Blank and comment lines return a zeroed record with C<present> equal to 0;
+C<record_eval> requires a parsed record with C<present> equal to 1. Form codes
+0 through 11 are Antoine, Wagner25, Wagner36, Dippr100, Dippr101, Dippr102,
+Dippr104, Dippr105, Dippr106, Dippr107, Nasa7, and Shomate. Both parser twins
+store coefficients and bounds as doubles; C<record_eval_f32> rounds only the
+input temperature and the result to float. Records own their numeric fields.
 
 =head1 ERRORS
 
