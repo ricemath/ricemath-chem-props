@@ -1,0 +1,12 @@
+CHEMPROPS-C-LIBRARY-6-HEADER-GENERATOR: generate the C99 header from the export lines
+
+tools/gen_capi.py writes capi/include/ricemath_chemprops.h from capi/src/lib.rs;
+--check writes nothing. Four gate steps added directly before GATE GREEN.
+
+Tries (each text put back):
+- changed parameter name in the header: --check exits 1, "not current:".
+- unknown kind `bogus` in one export! line: generator exits 1, names the kind and function.
+- removed declaration (rm_chemprops_version): symbol step diff shows the missing name.
+Gate: GATE GREEN. SKIPPED steps: none on this host (nm, cc, c++ present).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
