@@ -76,15 +76,9 @@ Math::RiceMath::ChemProps::Error - errors of the ChemProps functions
 
 =head1 DESCRIPTION
 
-Base class. A failed call throws a subclass per C kind: C<InvalidInput>, C<NoValue>,
-C<NullPointer>, C<Panic>, C<UnknownError>, or C<LibraryNotFound>, all under
-C<Math::RiceMath::ChemProps::Error::>. The object stringifies to its message.
-
-=head1 METHODS
-
-C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, C<position> (-1 when none),
-C<message>; C<expected>, C<found>, C<index>, C<expected_value> and C<found_value>
-(undef when the C detail does not mark them). C<throw> builds an object from pairs
-and dies with it; C<from_detail> builds one from a status code and detail record.
+Base class. A failed call throws a subclass per C kind (C<InvalidInput>, C<NoValue>,
+C<NullPointer>, C<Panic>, C<UnknownError>, C<LibraryNotFound>). It has the methods
+C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, C<position>, C<message>, and the
+number fields C<expected>, C<found>, C<index>, C<expected_value>, C<found_value>.
 
 =cut
