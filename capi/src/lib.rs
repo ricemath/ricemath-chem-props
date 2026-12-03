@@ -2,6 +2,8 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_chem_props::Error;
+use ricemath_chem_props::compound::Compound;
+use ricemath_chem_props::loader::{Form, Record};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -360,6 +362,105 @@ export!("Core `chapman_enskog_viscosity`; result in Pa s.", rm_chemprops_chapman
 export!("Core `sato_riedel_conductivity`; result in W/(m K).", rm_chemprops_sato_riedel_conductivity, rm_chemprops_sato_riedel_conductivity_f32, (tc: real, tb: real, mw: real, t: real, out: output), scalar!(transport, sato_riedel_conductivity, out, (tc, tb, mw, t)));
 export!("Core `eucken_conductivity`; result in W/(m K).", rm_chemprops_eucken_conductivity, rm_chemprops_eucken_conductivity_f32, (mw: real, cv: real, eta: real, out: output), scalar!(transport, eucken_conductivity, out, (mw, cv, eta)));
 export!("Core `eucken_modified_conductivity`; result in W/(m K).", rm_chemprops_eucken_modified_conductivity, rm_chemprops_eucken_modified_conductivity_f32, (mw: real, cv: real, eta: real, out: output), scalar!(transport, eucken_modified_conductivity, out, (mw, cv, eta)));
+export!("Core `antoine_pressure`; result in Pa.", rm_chemprops_antoine_pressure, rm_chemprops_antoine_pressure_f32, (a: real, b: real, c: real, t: real, out: output), scalar!(vapor, antoine_pressure, out, (a, b, c, t)));
+export!("Core `antoine_temperature`; result in K.", rm_chemprops_antoine_temperature, rm_chemprops_antoine_temperature_f32, (a: real, b: real, c: real, p: real, out: output), scalar!(vapor, antoine_temperature, out, (a, b, c, p)));
+export!("Core `wagner_pressure`; result in Pa.", rm_chemprops_wagner_pressure, rm_chemprops_wagner_pressure_f32, (coef: c4, tc: real, pc: real, t: real, out: output), fixed!(vapor, wagner_pressure, (), coef, 4, (tc, pc, t), out));
+export!("Core `wagner36_pressure`; result in Pa.", rm_chemprops_wagner36_pressure, rm_chemprops_wagner36_pressure_f32, (coef: c4, tc: real, pc: real, t: real, out: output), fixed!(vapor, wagner36_pressure, (), coef, 4, (tc, pc, t), out));
+export!("Core `lee_kesler_pressure`; result in Pa.", rm_chemprops_lee_kesler_pressure, rm_chemprops_lee_kesler_pressure_f32, (tc: real, pc: real, omega: real, t: real, out: output), scalar!(vapor_cs, lee_kesler_pressure, out, (tc, pc, omega, t)));
+export!("Core `ambrose_walton_pressure`; result in Pa.", rm_chemprops_ambrose_walton_pressure, rm_chemprops_ambrose_walton_pressure_f32, (tc: real, pc: real, omega: real, t: real, out: output), scalar!(vapor_cs, ambrose_walton_pressure, out, (tc, pc, omega, t)));
+export!("Core `acentric_factor`; result dimensionless.", rm_chemprops_acentric_factor, rm_chemprops_acentric_factor_f32, (pc: real, psat: real, out: output), scalar!(vapor_cs, acentric_factor, out, (pc, psat)));
+export!("Core `lee_kesler_acentric`; result dimensionless.", rm_chemprops_lee_kesler_acentric, rm_chemprops_lee_kesler_acentric_f32, (tc: real, pc: real, tb: real, out: output), scalar!(vapor_cs, lee_kesler_acentric, out, (tc, pc, tb)));
+export!("Core `watson_enthalpy`; result in the unit of `h_ref`.", rm_chemprops_watson_enthalpy, rm_chemprops_watson_enthalpy_f32, (tc: real, t_ref: real, h_ref: real, n: real, t: real, out: output), scalar!(vaporization, watson_enthalpy, out, (tc, t_ref, h_ref, n, t)));
+export!("Core `pitzer_enthalpy`; result in J/mol.", rm_chemprops_pitzer_enthalpy, rm_chemprops_pitzer_enthalpy_f32, (tc: real, omega: real, t: real, out: output), scalar!(vaporization, pitzer_enthalpy, out, (tc, omega, t)));
+export!("Core `riedel_enthalpy`; result in J/mol.", rm_chemprops_riedel_enthalpy, rm_chemprops_riedel_enthalpy_f32, (tc: real, pc: real, tb: real, out: output), scalar!(vaporization, riedel_enthalpy, out, (tc, pc, tb)));
+export!("Core `chen_enthalpy`; result in J/mol.", rm_chemprops_chen_enthalpy, rm_chemprops_chen_enthalpy_f32, (tc: real, pc: real, tb: real, out: output), scalar!(vaporization, chen_enthalpy, out, (tc, pc, tb)));
+/// Numeric part of a parsed loader record; `present` is 0 for a blank or comment line.
+/// Texts of the line are not copied. Form codes follow the core order, 0 `antoine` to 11 `shomate`.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmChempropsRecord {
+    /// 1 when a record was read, else 0.
+    pub present: i32,
+    /// Form code.
+    pub form: i32,
+    /// Number of coefficients used.
+    pub count: u64,
+    /// Lower bound in K.
+    pub tmin: f64,
+    /// Upper bound in K.
+    pub tmax: f64,
+    /// Coefficients in form order.
+    pub coefficients: [f64; 8],
+}
+const FORMS: [Form; 12] = [
+    Form::Antoine,
+    Form::Wagner25,
+    Form::Wagner36,
+    Form::Dippr100,
+    Form::Dippr101,
+    Form::Dippr102,
+    Form::Dippr104,
+    Form::Dippr105,
+    Form::Dippr106,
+    Form::Dippr107,
+    Form::Nasa7,
+    Form::Shomate,
+];
+fn record_to_c(r: &Record<'_>) -> Result<RmChempropsRecord, Fault> {
+    let unknown = || Fault { code: RM_CHEMPROPS_UNKNOWN_ERROR, field: "", reason: "unknown error" };
+    let form = FORMS.iter().position(|f| *f == r.form).and_then(|p| i32::try_from(p).ok());
+    Ok(RmChempropsRecord {
+        present: 1,
+        form: form.ok_or_else(unknown)?,
+        count: u64::try_from(r.count).map_err(|_| unknown())?,
+        tmin: r.tmin,
+        tmax: r.tmax,
+        coefficients: r.coefficients,
+    })
+}
+fn record_from_c(r: &RmChempropsRecord, params: &[&[&str]]) -> Result<Record<'static>, Fault> {
+    let bad = |name: &'static str, reason: &'static str| {
+        fault_of(&Error::InvalidInput { name, reason }, params)
+    };
+    if r.present != 1 {
+        return Err(bad("record", "must hold a parsed record"));
+    }
+    let form = usize::try_from(r.form).ok().and_then(|p| FORMS.get(p).copied());
+    let compound = Compound::new("record", None, None).map_err(|e| fault_of(&e, params))?;
+    Ok(Record {
+        compound,
+        property: "",
+        form: form.ok_or_else(|| bad("form", "must be a form code"))?,
+        tmin: r.tmin,
+        tmax: r.tmax,
+        coefficients: r.coefficients,
+        count: usize::try_from(r.count).map_err(|_| bad("count", "must fit usize"))?,
+    })
+}
+export!("Core `parse_record`; reads `line_len` UTF-8 bytes, writes the numeric record (K, caller units).", rm_chemprops_parse_record, rm_chemprops_parse_record_f32,
+(line: text, line_len: len, out: rec_out), {
+    // SAFETY: run checked null; the caller guarantees line_len readable bytes.
+    let bytes = unsafe { core::slice::from_raw_parts(line.cast::<u8>(), line_len) };
+    let params: &[&[&str]] = &[names!(line), names!(line_len), names!(out)];
+    let text = core::str::from_utf8(bytes).map_err(|_| fault_of(&Error::InvalidInput {
+        name: "line", reason: "must be UTF-8" }, params))?;
+    let parsed = ricemath_chem_props::loader::parse_record(text).map_err(|e| fault_of(&e, params))?;
+    let value = parsed.as_ref().map_or_else(|| Ok(RmChempropsRecord::default()), record_to_c)?;
+    // SAFETY: run checked null; the caller guarantees a writable output.
+    unsafe { put(out, value); }
+    Ok(())
+});
+export!("Core `record_eval`; result in the unit of the record form.", rm_chemprops_record_eval, rm_chemprops_record_eval_f32,
+(record: rec_in, t: real, out: output), {
+    // SAFETY: run checked null; the caller guarantees an aligned readable record.
+    let source = unsafe { &*record };
+    let params: &[&[&str]] = &[names!(record), names!(t), names!(out)];
+    let parsed = record_from_c(source, params)?;
+    let value = ricemath_chem_props::loader::record_eval(&parsed, t).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: run checked null; the caller guarantees a writable output.
+    unsafe { put(out, value); }
+    Ok(())
+});
 #[cfg(test)]
 mod tests {
     use super::*;
