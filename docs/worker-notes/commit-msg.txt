@@ -1,6 +1,0 @@
-CHEMPROPS-PERL-1: perl/ dist (FFI::Platypus), lint configs and Perl gate steps
-
-Adds perl/ (Makefile.PL, MANIFEST, .perlcriticrc, .perltidyrc, ChemProps.pm, t/00-dist.t),
-the Perl steps of tools/gate.sh and AGENTS.md quality item 8. No named function changed.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
