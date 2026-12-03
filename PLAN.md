@@ -230,6 +230,7 @@ Key prefix `CHEMPROPS-`.
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 | C-LIBRARY-1 to -9 | Unpublished C library (`capi/`), 123 functions, header, replay and thread tests, `docs/c-api.md` and checked C99 example | release rows above |
+| CHEMPROPS-WASM-1 to -5 | Unpublished WebAssembly module (`wasm/`), JavaScript wrapper and types, gate replay of fixtures, `docs/wasm.md` and checked Node example | C library rows |
 
 The eight rows without a dependency edit disjoint files (their own module, test and spec files) and
 run in parallel. Only the seed and the report row edit `src/lib.rs` and `tools/gate.sh`; only the seed
