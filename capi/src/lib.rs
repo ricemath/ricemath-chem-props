@@ -186,6 +186,8 @@ macro_rules! abi {
     (output, $ty:ty) => { *mut $ty };
     (c4, $ty:ty) => { *const $ty }; (c5, $ty:ty) => { *const $ty };
     (c2, $ty:ty) => { *const $ty }; (slice, $ty:ty) => { *const $ty };
+    (c7, $ty:ty) => { *const $ty }; (c8, $ty:ty) => { *const $ty };
+    (c9, $ty:ty) => { *const $ty };
 }
 macro_rules! null {
     ($p:ident, real) => {
