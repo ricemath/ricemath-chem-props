@@ -1,8 +1,8 @@
 //! Numbered WebAssembly calls with caller-owned linear-memory buffers.
+use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_chem_props::{self as core_api, Float};
 use ricemath_chem_props_capi::{self as capi, RmChempropsErrorDetail};
-use std::cell::RefCell;
 /// Invalid call number, shape, or buffer size.
 pub const RM_CHEMPROPS_WASM_BAD_CALL: i32 = 100;
 const LIMIT: usize = 16_777_216;
@@ -95,7 +95,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             let mut key = String::new();
             for &value in args {
                 let byte = (0_u8..=127)
-                    .find(|&b| f64::from(b) == value)
+                    .find(|&b| f64::from(b).to_bits() == value.to_bits())
                     .ok_or(Fault::BadCall("key must contain ASCII bytes"))?;
                 key.push(char::from(byte));
             }
@@ -104,7 +104,9 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         17 => {
             let (&count, tail) = args.split_first().ok_or(Fault::BadCall("counts length"))?;
             let n = (0..=tail.len())
-                .find(|&n| f64::from(u32::try_from(n).unwrap_or(u32::MAX)) == count)
+                .find(|&n| {
+                    f64::from(u32::try_from(n).unwrap_or(u32::MAX)).to_bits() == count.to_bits()
+                })
                 .ok_or(Fault::BadCall("counts length"))?;
             let (counts, values) = tail.split_at(n);
             let counts: Vec<T> = counts.iter().copied().map(T::from_f64).collect();
@@ -233,22 +235,27 @@ mod tests {
     fn given_wrong_call_when_run_then_bad_call_and_no_results() {
         STATE.with(|s| s.borrow_mut().out.push(42.0));
         assert_eq!(run::<f64>(u32::MAX), 100);
-        STATE.with(|s| assert!(s.borrow().out.is_empty()));
+        STATE.with(|s| assert_eq!(s.borrow().out, Vec::<f64>::new()));
         assert_eq!(run::<f32>(1), 100);
         assert_eq!(FUNCTION_NAMES.len(), 60);
     }
 
-    macro_rules! compare {
-        ($ty:ty; $($n:literal => $f:ident($($arg:expr),*) = $flat:expr;)*) => {{
-            let mut out = Vec::new();
-            $(let expected = core_api::$f::<$ty>($($arg),*).unwrap().to_f64();
-            call::<$ty>($n, &$flat, &mut out).unwrap();
-            assert_eq!(out, vec![expected], "{}", stringify!($f));
-            assert_eq!(out[0].to_bits(), expected.to_bits());)*
-        }};
+    fn compare<T: Float>(n: u32, args: &[f64], expected: Result<T, core_api::Error>) {
+        let mut out = Vec::new();
+        call::<T>(n, args, &mut out).unwrap();
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].to_bits(), expected.unwrap().to_f64().to_bits());
     }
-    macro_rules! all_bits {
-        ($ty:ty) => { compare!($ty;
+    macro_rules! cases {
+        ($($n:literal => $f:ident($($arg:expr),*) = $flat:expr;)*) => {$(
+            #[test]
+            fn $f() {
+                compare($n, &$flat, core_api::$f::<f64>($($arg),*));
+                compare($n, &$flat, core_api::$f::<f32>($($arg),*));
+            }
+        )*};
+    }
+    cases! {
             1 => cg_tc(2.123) = [2.123];
             2 => cg_pc(2.123) = [2.123];
             3 => cg_vc(2.123) = [2.123];
@@ -277,12 +284,9 @@ mod tests {
             26 => joback_hfus(2.123) = [2.123];
             27 => joback_cp(&[30.1, 0.21, 0.003, 0.0004], 300.1) = [30.1, 0.21, 0.003, 0.0004, 300.1];
             28 => joback_viscosity(44.1, &[500.1, -10.1], 300.1) = [44.1, 500.1, -10.1, 300.1];
-        ); };
     }
     #[test]
-    fn given_valid_calls_when_dispatched_then_core_bits() {
-        all_bits!(f64);
-        all_bits!(f32);
+    fn given_key_when_dispatched_then_core_boolean() {
         let key = "AAAAAAAAAAAAAA-BBBBBBBBBB-N";
         let args: Vec<_> = key.bytes().map(f64::from).collect();
         let mut out = Vec::new();
@@ -307,7 +311,7 @@ mod tests {
                 assert_eq!(run(function), code);
                 STATE.with(|s| {
                     let s = s.borrow();
-                    assert!(s.out.is_empty());
+                    assert_eq!(s.out, Vec::<f64>::new());
                     assert_eq!(s.detail.code, code);
                     let text: Vec<_> = s
                         .detail
@@ -323,22 +327,19 @@ mod tests {
     }
     #[test]
     fn given_c_exports_when_numbered_then_names_match() {
-        let source = include_str!("../../capi/src/lib.rs");
-        let names: Vec<_> = source
+        let exports = include_str!("../../capi/src/lib.rs")
             .lines()
-            .filter(|line| line.starts_with("export!("))
-            .map(|line| {
-                line.split("rm_chemprops_")
-                    .nth(1)
-                    .unwrap()
-                    .split(',')
-                    .next()
-                    .unwrap()
-            })
-            .collect();
-        assert_eq!(names.len(), FUNCTION_NAMES.len());
-        for (actual, expected) in FUNCTION_NAMES.iter().zip(names) {
-            assert_eq!(actual.to_str().unwrap(), expected);
+            .filter(|s| s.starts_with("export!("));
+        assert_eq!(exports.clone().count(), FUNCTION_NAMES.len());
+        for (name, line) in FUNCTION_NAMES.iter().zip(exports) {
+            let expected = line
+                .split("rm_chemprops_")
+                .nth(1)
+                .unwrap()
+                .split(',')
+                .next()
+                .unwrap();
+            assert_eq!(name.to_str().unwrap(), expected);
         }
     }
 }
