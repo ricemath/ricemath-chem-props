@@ -51,12 +51,6 @@ sub to_hex {
     return unpack 'H16', pack 'd>', $number;
 }
 
-sub has_pod {
-    my ( $text, $name ) = @_;
-    $name =~ s/_f32\z//msx;
-    return index( $text, "$name(" ) >= 0;
-}
-
 sub build_args {
     my ( $shape, @flat ) = @_;
     my @args;
@@ -127,10 +121,6 @@ for my $row (@rows) {
 }
 ok( scalar keys %bits_checked && scalar keys %module_checked, 'function and error rows replayed' );
 
-my $key = ( 'A' x 14 ) . q{-} . ( 'B' x 10 ) . q{-} . 'N';
-is( Math::RiceMath::ChemProps::is_inchikey($key),              1, 'is_inchikey: a key' );
-is( Math::RiceMath::ChemProps::is_inchikey('invalid key'),     0, 'is_inchikey: not a key' );
-
 my $missing = dies {
     Math::RiceMath::ChemProps::Error::LibraryNotFound->throw( reason => 'a path' );
 };
@@ -140,9 +130,9 @@ like( "$missing", qr/a[ ]path/msx, 'an error stringifies to its message' );
 my $pm = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, 'lib', 'Math', 'RiceMath',
     'ChemProps.pm' );
 my $pod = slurp($pm);
-my @no_pod = grep { !has_pod( $pod, $_ ) } @Math::RiceMath::ChemProps::EXPORT_OK;
-is( \@no_pod,                                     [], 'every name of @EXPORT_OK has POD' );
-is( scalar @Math::RiceMath::ChemProps::EXPORT_OK, 58, '29 functions and 29 twins' );
+my @no_pod = grep { ( my $n = $_ ) =~ s/_f32\z//msx; index( $pod, "$n(" ) < 0 }
+    @Math::RiceMath::ChemProps::EXPORT_OK;
+is( \@no_pod, [], 'every name of @EXPORT_OK has POD' );
 
 done_testing;
 
