@@ -41,10 +41,8 @@ pub enum Fault {
 struct Args<'a>(&'a [f64]);
 impl Args<'_> {
     fn array<T: Float, const N: usize>(&mut self) -> Result<[T; N], Fault> {
-        let (head, tail) = self
-            .0
-            .split_first_chunk::<N>()
-            .ok_or(Fault::BadCall("argument count"))?;
+        let chunks = self.0.split_first_chunk::<N>();
+        let (head, tail) = chunks.ok_or(Fault::BadCall("argument count"))?;
         self.0 = tail;
         Ok(head.map(T::from_f64))
     }
@@ -149,18 +147,12 @@ std::thread_local! { static STATE: RefCell<State> = RefCell::new(State::default(
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with(|state| {
         let mut state = state.borrow_mut();
-        let State {
-            args,
-            out,
-            rejected,
-            ..
-        } = &mut *state;
-        let result = if *rejected {
-            out.clear();
-            Err(Fault::BadCall("argument limit"))
-        } else {
-            call::<T>(function, args, out)
-        };
+        if state.rejected {
+            state.out.clear();
+            return RM_CHEMPROPS_WASM_BAD_CALL;
+        }
+        let State { args, out, .. } = &mut *state;
+        let result = call::<T>(function, args, out);
         state.detail = match result {
             Ok(()) => RmChempropsErrorDetail::default(),
             Err(Fault::Core(fault)) => fault.detail(),
@@ -219,10 +211,20 @@ mod tests {
     #[test]
     fn given_wrong_call_when_run_then_bad_call_and_no_results() {
         STATE.with(|s| s.borrow_mut().out.push(42.0));
-        assert_eq!(run::<f64>(u32::MAX), 100);
-        STATE.with(|s| assert_eq!(s.borrow().out, Vec::<f64>::new()));
-        assert_eq!(run::<f32>(1), 100);
-        assert_eq!(FUNCTION_NAMES.len(), 60);
+        error(u32::MAX, &[], 100, "");
+        error(29, &[], 100, "");
+        error(1, &[], 100, "");
+        error(1, &[2.0, 3.0], 100, "");
+        error(17, &[-1.0], 100, "");
+        error(17, &[0.5], 100, "");
+        error(17, &[f64::NAN], 100, "");
+        error(0, &[256.0], 100, "");
+        assert_eq!(rm_chemprops_wasm_args(16_777_217), 0);
+        assert_eq!(rm_chemprops_wasm_call(0), 100);
+        rm_chemprops_wasm_args(0);
+        assert_eq!(rm_chemprops_wasm_call_f32(0), 0);
+        assert_eq!(rm_chemprops_wasm_result_len(), 1);
+        STATE.with(|s| assert_eq!(s.borrow().detail, RmChempropsErrorDetail::default()));
     }
 
     fn compare<T: Float>(n: u32, args: &[f64], expected: Result<T, core_api::Error>) {
