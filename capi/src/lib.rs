@@ -308,6 +308,132 @@ mod tests {
             }
         };
     }
+
+    struct Fixture<'a> {
+        case: &'a str,
+        t: &'a str,
+        x: &'a str,
+    }
+    impl Fixture<'_> {
+        fn field(&self, name: &str) -> &str {
+            if name == "t" { return self.t; }
+            if name == "sum" { return self.x; }
+            include_str!("../../tests/fixtures/cases.tsv").lines().find_map(|line| {
+                let mut cols = line.split('\t');
+                (cols.next() == Some(self.case) && cols.next() == Some(name))
+                    .then(|| cols.next().unwrap())
+            }).unwrap()
+        }
+        fn scalar<T: core::str::FromStr>(&self, name: &str) -> T
+        where T::Err: core::fmt::Debug {
+            self.field(name).parse().unwrap()
+        }
+        fn array<T: core::str::FromStr, const N: usize>(&self) -> [T; N]
+        where T::Err: core::fmt::Debug {
+            let mut values = self.field("c").split(',');
+            let result = core::array::from_fn(|_| values.next().unwrap().parse().unwrap());
+            assert!(values.next().is_none());
+            result
+        }
+    }
+    macro_rules! core_arg {
+        ($p:ident, real) => { $p };
+        ($p:ident, coefficients) => { &$p };
+    }
+    macro_rules! c_arg {
+        ($p:ident, real) => { $p };
+        ($p:ident, coefficients) => { $p.as_ptr() };
+    }
+    macro_rules! numeric_test {
+        ($test:ident, $ty:ty, $module:ident, $core:ident, $ffi:ident,
+         $fixture:ident, ($($p:ident: $kind:ident = $input:expr),*)) => {
+            #[test]
+            fn $test() {
+                let mut count = 0;
+                for line in include_str!("../../tests/fixtures/values.tsv").lines() {
+                    let mut columns = line.split('\t');
+                    if columns.next() != Some(stringify!($core)) { continue; }
+                    let $fixture = Fixture { case: columns.next().unwrap(),
+                        t: columns.next().unwrap(), x: columns.next().unwrap() };
+                    $(let $p = $input;)*
+                    let expected = ricemath_chem_props::$module::$core($(core_arg!($p, $kind)),*);
+                    let mut out: $ty = -123.0;
+                    let mut detail = RmChempropsErrorDetail::default();
+                    // SAFETY: fixture arrays are readable; outputs are writable and disjoint.
+                    let code = unsafe { $ffi($(c_arg!($p, $kind),)* &raw mut out, &raw mut detail) };
+                    let expected_detail = match expected {
+                        Ok(value) => {
+                            assert_eq!(out.to_bits(), value.to_bits());
+                            RmChempropsErrorDetail::default()
+                        }
+                        Err(error) => {
+                            assert_eq!(out.to_bits(), { let sentinel: $ty = -123.0; sentinel.to_bits() });
+                            let (code, field, reason) = match error {
+                                Error::InvalidInput { name, reason } => {
+                                    let position = [$(stringify!($p)),*].iter()
+                                        .position(|&p| p == name).unwrap();
+                                    (256 * (i32::try_from(position).unwrap() + 1) + 1, name, reason)
+                                }
+                                Error::NoValue { reason } => (2, "", reason),
+                                _ => panic!("unexpected core error"),
+                            };
+                            RmChempropsErrorDetail { code, field: copy_text(field),
+                                reason: copy_text(reason), ..RmChempropsErrorDetail::default() }
+                        }
+                    };
+                    assert_eq!(code, expected_detail.code);
+                    assert_eq!(detail, expected_detail);
+                    let mut without_detail: $ty = -123.0;
+                    // SAFETY: fixture inputs and output are valid; null detail is permitted.
+                    let no_detail = unsafe { $ffi($(c_arg!($p, $kind),)* &raw mut without_detail, ptr::null_mut()) };
+                    assert_eq!(no_detail, code);
+                    assert_eq!(without_detail.to_bits(), out.to_bits());
+                    // SAFETY: null output is rejected before any output access.
+                    let null_out = unsafe { $ffi($(c_arg!($p, $kind),)* ptr::null_mut(), &raw mut detail) };
+                    let position = [$(stringify!($p)),*].len() + 1;
+                    assert_eq!(null_out, 256 * i32::try_from(position).unwrap() + 3);
+                    assert_eq!(detail, Fault { code: null_out, field: "out", reason: "the pointer is null" }.detail());
+                    // SAFETY: null output is rejected; null detail is permitted.
+                    let null_both = unsafe { $ffi($(c_arg!($p, $kind),)* ptr::null_mut(), ptr::null_mut()) };
+                    assert_eq!(null_both, null_out);
+                    count += 1;
+                }
+                assert!(count > 0);
+            }
+        };
+    }
+    numeric_test!(cg_tc_f64, f64, constantinou_gani, cg_tc, rm_chemprops_cg_tc, f, (sum: real = f.scalar::<f64>("sum")));
+    numeric_test!(cg_tc_f32, f32, constantinou_gani, cg_tc, rm_chemprops_cg_tc_f32, f, (sum: real = f.scalar::<f32>("sum")));
+    numeric_test!(cg_pc_f64, f64, constantinou_gani, cg_pc, rm_chemprops_cg_pc, f, (sum: real = f.scalar::<f64>("sum")));
+    numeric_test!(cg_pc_f32, f32, constantinou_gani, cg_pc, rm_chemprops_cg_pc_f32, f, (sum: real = f.scalar::<f32>("sum")));
+    numeric_test!(cg_vc_f64, f64, constantinou_gani, cg_vc, rm_chemprops_cg_vc, f, (sum: real = f.scalar::<f64>("sum")));
+    numeric_test!(cg_vc_f32, f32, constantinou_gani, cg_vc, rm_chemprops_cg_vc_f32, f, (sum: real = f.scalar::<f32>("sum")));
+    numeric_test!(cg_tb_f64, f64, constantinou_gani, cg_tb, rm_chemprops_cg_tb, f, (sum: real = f.scalar::<f64>("sum")));
+    numeric_test!(cg_tb_f32, f32, constantinou_gani, cg_tb, rm_chemprops_cg_tb_f32, f, (sum: real = f.scalar::<f32>("sum")));
+    numeric_test!(cg_tm_f64, f64, constantinou_gani, cg_tm, rm_chemprops_cg_tm, f, (sum: real = f.scalar::<f64>("sum")));
+    numeric_test!(cg_tm_f32, f32, constantinou_gani, cg_tm, rm_chemprops_cg_tm_f32, f, (sum: real = f.scalar::<f32>("sum")));
+    numeric_test!(cg_omega_f64, f64, constantinou_gani, cg_omega, rm_chemprops_cg_omega, f, (sum: real = f.scalar::<f64>("sum")));
+    numeric_test!(cg_omega_f32, f32, constantinou_gani, cg_omega, rm_chemprops_cg_omega_f32, f, (sum: real = f.scalar::<f32>("sum")));
+    numeric_test!(rackett_volume_f64, f64, density, rackett_volume, rm_chemprops_rackett_volume, f, (tc: real = f.scalar::<f64>("tc"), pc: real = f.scalar::<f64>("pc"), zra: real = f.scalar::<f64>("zra"), t: real = f.scalar::<f64>("t")));
+    numeric_test!(rackett_volume_f32, f32, density, rackett_volume, rm_chemprops_rackett_volume_f32, f, (tc: real = f.scalar::<f32>("tc"), pc: real = f.scalar::<f32>("pc"), zra: real = f.scalar::<f32>("zra"), t: real = f.scalar::<f32>("t")));
+    numeric_test!(rackett_volume_ref_f64, f64, density, rackett_volume_ref, rm_chemprops_rackett_volume_ref, f, (tc: real = f.scalar::<f64>("tc"), zra: real = f.scalar::<f64>("zra"), t_ref: real = f.scalar::<f64>("t_ref"), v_ref: real = f.scalar::<f64>("v_ref"), t: real = f.scalar::<f64>("t")));
+    numeric_test!(rackett_volume_ref_f32, f32, density, rackett_volume_ref, rm_chemprops_rackett_volume_ref_f32, f, (tc: real = f.scalar::<f32>("tc"), zra: real = f.scalar::<f32>("zra"), t_ref: real = f.scalar::<f32>("t_ref"), v_ref: real = f.scalar::<f32>("v_ref"), t: real = f.scalar::<f32>("t")));
+    numeric_test!(costald_volume_f64, f64, density, costald_volume, rm_chemprops_costald_volume, f, (tc: real = f.scalar::<f64>("tc"), v_star: real = f.scalar::<f64>("v_star"), omega: real = f.scalar::<f64>("omega"), t: real = f.scalar::<f64>("t")));
+    numeric_test!(costald_volume_f32, f32, density, costald_volume, rm_chemprops_costald_volume_f32, f, (tc: real = f.scalar::<f32>("tc"), v_star: real = f.scalar::<f32>("v_star"), omega: real = f.scalar::<f32>("omega"), t: real = f.scalar::<f32>("t")));
+    numeric_test!(dippr_100_f64, f64, dippr, dippr_100, rm_chemprops_dippr_100, f, (c: coefficients = f.array::<f64, 5>(), t: real = f.scalar::<f64>("t")));
+    numeric_test!(dippr_100_f32, f32, dippr, dippr_100, rm_chemprops_dippr_100_f32, f, (c: coefficients = f.array::<f32, 5>(), t: real = f.scalar::<f32>("t")));
+    numeric_test!(dippr_101_f64, f64, dippr, dippr_101, rm_chemprops_dippr_101, f, (c: coefficients = f.array::<f64, 5>(), t: real = f.scalar::<f64>("t")));
+    numeric_test!(dippr_101_f32, f32, dippr, dippr_101, rm_chemprops_dippr_101_f32, f, (c: coefficients = f.array::<f32, 5>(), t: real = f.scalar::<f32>("t")));
+    numeric_test!(dippr_102_f64, f64, dippr, dippr_102, rm_chemprops_dippr_102, f, (c: coefficients = f.array::<f64, 4>(), t: real = f.scalar::<f64>("t")));
+    numeric_test!(dippr_102_f32, f32, dippr, dippr_102, rm_chemprops_dippr_102_f32, f, (c: coefficients = f.array::<f32, 4>(), t: real = f.scalar::<f32>("t")));
+    numeric_test!(dippr_104_f64, f64, dippr, dippr_104, rm_chemprops_dippr_104, f, (c: coefficients = f.array::<f64, 5>(), t: real = f.scalar::<f64>("t")));
+    numeric_test!(dippr_104_f32, f32, dippr, dippr_104, rm_chemprops_dippr_104_f32, f, (c: coefficients = f.array::<f32, 5>(), t: real = f.scalar::<f32>("t")));
+    numeric_test!(dippr_105_f64, f64, dippr, dippr_105, rm_chemprops_dippr_105, f, (c: coefficients = f.array::<f64, 4>(), t: real = f.scalar::<f64>("t")));
+    numeric_test!(dippr_105_f32, f32, dippr, dippr_105, rm_chemprops_dippr_105_f32, f, (c: coefficients = f.array::<f32, 4>(), t: real = f.scalar::<f32>("t")));
+    numeric_test!(dippr_106_f64, f64, dippr, dippr_106, rm_chemprops_dippr_106, f, (c: coefficients = f.array::<f64, 5>(), tc: real = f.scalar::<f64>("tc"), t: real = f.scalar::<f64>("t")));
+    numeric_test!(dippr_106_f32, f32, dippr, dippr_106, rm_chemprops_dippr_106_f32, f, (c: coefficients = f.array::<f32, 5>(), tc: real = f.scalar::<f32>("tc"), t: real = f.scalar::<f32>("t")));
+    numeric_test!(dippr_107_f64, f64, dippr, dippr_107, rm_chemprops_dippr_107, f, (c: coefficients = f.array::<f64, 5>(), t: real = f.scalar::<f64>("t")));
+    numeric_test!(dippr_107_f32, f32, dippr, dippr_107, rm_chemprops_dippr_107_f32, f, (c: coefficients = f.array::<f32, 5>(), t: real = f.scalar::<f32>("t")));
     fn text(bytes: &[c_char]) -> String {
         let bytes = bytes.iter().take_while(|&&b| b != 0);
         String::from_utf8(bytes.map(|b| b.to_ne_bytes()[0]).collect()).unwrap()
