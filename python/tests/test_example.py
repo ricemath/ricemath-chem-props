@@ -76,3 +76,32 @@ def test_document_sections_and_api() -> None:
             names.update(re.findall(r"`([^`]+)`", line.split("|", 2)[1]))
     expected = set(pkg.__all__)
     _require(names == expected, f"API names: missing={expected - names}, extra={names - expected}")
+
+
+def test_project_document_entries() -> None:
+    """Given project documents, when checked, then the Python entries have the required scope."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    _require(readme.count("\n## Python\n") == 1)
+    before, python = readme.split("\n## Python\n", 1)
+    python, after = python.split("\n## ", 1)
+    _require(before.rsplit("\n## ", 1)[1].startswith("JavaScript and WebAssembly\n"))
+    _require(after.startswith("Citations and licence\n"))
+    for text in (
+        "ricemath_chem_props",
+        "ctypes",
+        "unpublished",
+        "[docs/python.md](docs/python.md)",
+    ):
+        _require(text in python, f"Missing Python README text: {text}")
+
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    unreleased = changelog.split("\n## Unreleased\n", 1)[1].split("\n## ", 1)[0]
+    entries = [line for line in unreleased.splitlines() if line.startswith("- `python/`:")]
+    _require(len(entries) == 1)
+    for text in ("ctypes", "thread tests", "example"):
+        _require(text in entries[0])
+
+    plan = (ROOT / "PLAN.md").read_text(encoding="utf-8")
+    rows = plan.split("\n## Rows\n", 1)[1].split("\n## ", 1)[0]
+    entries = [line for line in rows.splitlines() if line.startswith("| PYTHON-1 to -4 |")]
+    _require(len(entries) == 1 and "docs/python.md" in entries[0])

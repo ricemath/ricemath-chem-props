@@ -200,7 +200,9 @@ an invalid-temperature error and prints its detail fields.
 `test_example_output` in `python/tests/test_example.py` runs the script in a
 subprocess and checks its stdout against this nonempty block and the C example
 block. `test_document_sections_and_api` checks the guide sections and every
-`__all__` name in the API tables. The existing gate runs both tests.
+`__all__` name in the API tables. `test_project_document_entries` checks the Python
+README section placement, changelog entry, and plan row. The existing gate runs
+these tests.
 
 <!-- expected output of python/examples/example.py -->
 
