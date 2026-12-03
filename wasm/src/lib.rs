@@ -13,20 +13,13 @@ macro_rules! names {
     };
 }
 names! {
-    c"is_inchikey", c"cg_tc", c"cg_pc", c"cg_vc",
-    c"cg_tb", c"cg_tm", c"cg_omega", c"rackett_volume",
-    c"rackett_volume_ref", c"costald_volume", c"dippr_100", c"dippr_101",
-    c"dippr_102", c"dippr_104", c"dippr_105", c"dippr_106",
-    c"dippr_107", c"group_sum", c"joback_tb", c"joback_tm",
-    c"joback_tc", c"joback_pc", c"joback_vc", c"joback_hf",
-    c"joback_gf", c"joback_hvap", c"joback_hfus", c"joback_cp",
-    c"joback_viscosity", c"lydersen_tc", c"lydersen_pc", c"lydersen_vc",
-    c"nasa7_cp_r", c"nasa7_h_rt", c"nasa7_s_r", c"nasa9_cp_r",
-    c"nasa9_h_rt", c"nasa9_s_r", c"shomate_cp", c"shomate_enthalpy",
-    c"shomate_entropy", c"letsou_stiel_viscosity", c"chapman_enskog_viscosity", c"sato_riedel_conductivity",
-    c"eucken_conductivity", c"eucken_modified_conductivity", c"antoine_pressure", c"antoine_temperature",
-    c"wagner_pressure", c"wagner36_pressure", c"lee_kesler_pressure", c"ambrose_walton_pressure",
-    c"acentric_factor", c"lee_kesler_acentric", c"watson_enthalpy", c"pitzer_enthalpy",
+    c"is_inchikey", c"cg_tc", c"cg_pc", c"cg_vc", c"cg_tb", c"cg_tm", c"cg_omega", c"rackett_volume",
+    c"rackett_volume_ref", c"costald_volume", c"dippr_100", c"dippr_101", c"dippr_102", c"dippr_104", c"dippr_105", c"dippr_106",
+    c"dippr_107", c"group_sum", c"joback_tb", c"joback_tm", c"joback_tc", c"joback_pc", c"joback_vc", c"joback_hf",
+    c"joback_gf", c"joback_hvap", c"joback_hfus", c"joback_cp", c"joback_viscosity", c"lydersen_tc", c"lydersen_pc", c"lydersen_vc",
+    c"nasa7_cp_r", c"nasa7_h_rt", c"nasa7_s_r", c"nasa9_cp_r", c"nasa9_h_rt", c"nasa9_s_r", c"shomate_cp", c"shomate_enthalpy",
+    c"shomate_entropy", c"letsou_stiel_viscosity", c"chapman_enskog_viscosity", c"sato_riedel_conductivity", c"eucken_conductivity", c"eucken_modified_conductivity", c"antoine_pressure", c"antoine_temperature",
+    c"wagner_pressure", c"wagner36_pressure", c"lee_kesler_pressure", c"ambrose_walton_pressure", c"acentric_factor", c"lee_kesler_acentric", c"watson_enthalpy", c"pitzer_enthalpy",
     c"riedel_enthalpy", c"chen_enthalpy", c"parse_record", c"record_eval",
 }
 
@@ -92,9 +85,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         17 => {
             let (&count, tail) = args.split_first().ok_or(Fault::BadCall("counts length"))?;
             let n = (0..=tail.len())
-                .find(|&n| {
-                    f64::from(u32::try_from(n).unwrap_or(u32::MAX)).to_bits() == count.to_bits()
-                })
+                .find(|&n| same_integer(n, count))
                 .ok_or(Fault::BadCall("counts length"))?;
             let (counts, values) = tail.split_at(n);
             let counts: Vec<T> = counts.iter().copied().map(T::from_f64).collect();
