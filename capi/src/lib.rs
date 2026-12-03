@@ -151,7 +151,7 @@ fn run(
     }
     #[cfg(feature = "std")]
     {
-        std::panic::catch_unwind(std::panic::AssertUnwindSafe(call)).unwrap_or(Err(Fault {
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).unwrap_or(Err(Fault {
             code: RM_CHEMPROPS_PANIC,
             field: "",
             reason: "the library had an internal error",
@@ -239,8 +239,15 @@ pub extern "C" fn rm_chemprops_error_kind_name(code: i32) -> *const c_char {
 }
 static VERSION: [u8; ricemath_chem_props::VERSION.len() + 1] = {
     let mut bytes = [0; ricemath_chem_props::VERSION.len() + 1];
-    let (prefix, _) = bytes.split_at_mut(ricemath_chem_props::VERSION.len());
-    prefix.copy_from_slice(ricemath_chem_props::VERSION.as_bytes());
+    let mut source = ricemath_chem_props::VERSION.as_bytes();
+    let mut target: &mut [u8] = &mut bytes;
+    while let (Some((byte, rest)), Some((slot, tail))) =
+        (source.split_first(), target.split_first_mut())
+    {
+        *slot = *byte;
+        source = rest;
+        target = tail;
+    }
     bytes
 };
 /// Returns the static zero-terminated crate version, without units.
@@ -249,7 +256,7 @@ pub extern "C" fn rm_chemprops_version() -> *const c_char {
     VERSION.as_ptr().cast()
 }
 
-export!("Checks InChIKey syntax; output is dimensionless (0 or 1).", rm_chemprops_is_inchikey, rm_chemprops_is_inchikey_f32,
+export!("Checks `InChIKey` syntax; output is dimensionless (0 or 1).", rm_chemprops_is_inchikey, rm_chemprops_is_inchikey_f32,
 (key: text, key_len: len, out: boolean), {
     // SAFETY: run checked null; the caller guarantees key_len readable bytes.
     let bytes = unsafe { core::slice::from_raw_parts(key.cast::<u8>(), key_len) };
@@ -307,20 +314,20 @@ mod tests {
                 assert_eq!(out, -1);
                 assert_eq!(text(&detail.field), "key");
                 assert_eq!(text(&detail.reason), "must be UTF-8");
-                // SAFETY: bad is readable, out writable, and null detail is permitted.
                 assert_eq!(
+                    // SAFETY: bad is readable, out writable, and null detail is permitted.
                     unsafe { $function(bad.as_ptr().cast(), 1, &raw mut out, ptr::null_mut()) },
                     code
                 );
-                // SAFETY: null pointers are rejected before access.
                 assert_eq!(
+                    // SAFETY: null pointers are rejected before access.
                     unsafe { $function(ptr::null(), 0, ptr::null_mut(), &raw mut detail) },
                     259
                 );
                 assert_eq!(text(&detail.field), "key");
                 assert_eq!(text(&detail.reason), "the pointer is null");
-                // SAFETY: key is readable and the null output is rejected before access.
                 assert_eq!(
+                    // SAFETY: key is readable and the null output is rejected before access.
                     unsafe {
                         $function(
                             key.as_ptr().cast(),
