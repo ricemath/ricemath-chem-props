@@ -14,7 +14,6 @@ our $VERSION = '0.1.0';
 my $DETAIL = 'record(Math::RiceMath::ChemProps::FFI::Detail)*';
 my ( $FFI, %FUNCTION );
 
-# The path of the C library: the environment first, then the build directory.
 sub library_path {
     my $env = $ENV{RICEMATH_CHEM_PROPS_LIB};
     my $ext = $^O eq 'darwin' ? 'dylib' : 'so';
@@ -38,7 +37,6 @@ sub _ffi {
     return $FFI;
 }
 
-# The C function of a name; "$" is a text, "*" a list, ":N" an array of N numbers.
 sub _function {
     my ( $name, $real, $specs ) = @_;
     my @types = map {
@@ -52,7 +50,6 @@ sub _function {
     return $FUNCTION{$name};
 }
 
-# The flat C arguments of the Perl arguments.
 sub _flatten {
     my ( $name, $specs, $args ) = @_;
     croak "$name: expected " . scalar @{$specs} . ' arguments' if @{$specs} != @{$args};
@@ -70,7 +67,6 @@ sub _flatten {
     return @flat;
 }
 
-# Calls the C function; returns the output, or throws the error of the code.
 sub call {
     my ( $name, $real, $specs, @args ) = @_;
     my $function = _function( $name, $real, $specs );
@@ -89,7 +85,6 @@ package Math::RiceMath::ChemProps::FFI::Detail;
 
 my $ready;
 
-# Defines the record on first use, so that the module loads without FFI::Platypus.
 sub init {
     return 1 if $ready++;
     require FFI::Platypus::Record;

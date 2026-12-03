@@ -45,7 +45,6 @@ sub message {
     return join q{: }, grep { defined $_ && length $_ } @{$self}{qw(kind_name field reason)};
 }
 
-# Builds the error of a C status code from its detail record and kind name.
 sub from_detail {
     my ( $class, $code, $detail, $kind_name ) = @_;
     my $kind = $code & 255;
@@ -74,10 +73,9 @@ Math::RiceMath::ChemProps::Error - errors of the ChemProps functions
 
 =head1 DESCRIPTION
 
-Base class of the errors. A failed call throws one object of a subclass, one per
-kind of the C library: C<InvalidInput>, C<NoValue>, C<NullPointer>, C<Panic> and
-C<UnknownError>, all under C<Math::RiceMath::ChemProps::Error::>. C<LibraryNotFound>
-is thrown when the C library is not found. The object stringifies to its message.
+Base class. A failed call throws a subclass per C kind: C<InvalidInput>, C<NoValue>,
+C<NullPointer>, C<Panic>, C<UnknownError>, or C<LibraryNotFound>, all under
+C<Math::RiceMath::ChemProps::Error::>. The object stringifies to its message.
 
 =head1 METHODS
 
