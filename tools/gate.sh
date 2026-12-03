@@ -160,4 +160,15 @@ if have cc; then
   diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 fi
 
+step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
+have_wasm_target() { [ -d "$(rustc --print sysroot)/lib/rustlib/wasm32-unknown-unknown" ] || { echo "SKIPPED: target wasm32-unknown-unknown is not installed"; return 1; }; }
+if have node && have_wasm_target; then
+  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-chem-props-wasm
+  mkdir -p target/wasm
+  cp target/wasm32-unknown-unknown/release/ricemath_chem_props_wasm.wasm target/wasm/chem-props.wasm
+  node wasm/tests/check-types.mjs target/wasm/chem-props.wasm
+  cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/wasm/fixture_results.tsv
+  node wasm/tests/replay.mjs target/wasm/chem-props.wasm target/wasm/fixture_results.tsv
+fi
+
 printf '\nGATE GREEN\n'
