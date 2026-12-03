@@ -44,7 +44,7 @@ static void detail_check(const RmChempropsErrorDetail *detail, int32_t code,
     out = -123; \
     memset(&detail, 0xff, sizeof detail); \
     check((call) == 0, #call " code"); \
-    check(out == (expected), #call " value"); \
+    check((double)out == (double)(expected), #call " value"); \
     detail_check(&detail, 0, "", "", #call " detail"); \
 } while (0)
 
@@ -202,3 +202,113 @@ static void values##S(void) \
     /* values.tsv: pitzer_enthalpy, case 469, t=560.0, x=-. */ \
     VALUE(rm_chemprops_pitzer_enthalpy##S(560.0, 0.25, 560.0, &out, &detail), 0.0); \
 } \
+static void errors##S(void) \
+{ \
+    RmChempropsErrorDetail detail; \
+    const T bad[9] = {NAN}; \
+    T out = -123; \
+    ERROR(rm_chemprops_cg_tc##S(0, &out, &detail), 257, "sum", "must be finite and greater than 0"); \
+    CHECK(out == -123); \
+    ERROR(rm_chemprops_rackett_volume##S(0, 1, 1, 1, &out, &detail), 257, "tc", "must be finite and greater than 0"); \
+    CHECK(out == -123); \
+    ERROR(rm_chemprops_dippr_100##S(bad, 1, &out, &detail), 257, "c", "must be finite"); \
+    CHECK(out == -123); \
+    ERROR(rm_chemprops_group_sum##S(bad, 1, bad, 1, &out, &detail), 257, "counts", "must be finite and at least 0"); \
+    CHECK(out == -123); \
+    ERROR(rm_chemprops_joback_cp##S(bad, 1, &out, &detail), 257, "sums", "must be finite"); \
+    CHECK(out == -123); \
+    ERROR(rm_chemprops_lydersen_tc##S(0, 1, &out, &detail), 257, "tb", "must be finite and greater than 0"); \
+    CHECK(out == -123); \
+    ERROR(rm_chemprops_nasa7_cp_r##S(bad, 1, &out, &detail), 257, "a", "must be finite"); \
+    CHECK(out == -123); \
+    ERROR(rm_chemprops_eucken_conductivity##S(0, 1, 1, &out, &detail), 257, "mw", "must be finite and greater than 0"); \
+    CHECK(out == -123); \
+    ERROR(rm_chemprops_antoine_pressure##S(NAN, 1, 1, 1, &out, &detail), 257, "a", "must be finite"); \
+    CHECK(out == -123); \
+    ERROR(rm_chemprops_lee_kesler_pressure##S(0, 1, 1, 1, &out, &detail), 257, "tc", "must be finite and greater than 0"); \
+    CHECK(out == -123); \
+    ERROR(rm_chemprops_watson_enthalpy##S(0, 1, 1, 1, 1, &out, &detail), 257, "tc", "must be finite and greater than 0"); \
+    CHECK(out == -123); \
+    ERROR(rm_chemprops_dippr_100##S(NULL, 1, &out, &detail), 259, "c", "the pointer is null"); \
+    CHECK(out == -123); \
+    CHECK(rm_chemprops_cg_tc##S(0, &out, NULL) == 257); \
+    CHECK(out == -123); \
+    CHECK(rm_chemprops_joback_tb##S(0, &out, NULL) == 0); \
+    CHECK(out == 198); \
+    CHECK(rm_chemprops_cg_tc##S(0, NULL, NULL) == 515); \
+    /* Empty slices use valid pointers but read no elements (fixture case 72). */ \
+    VALUE(rm_chemprops_group_sum##S(bad, 0, bad, 0, &out, &detail), 0); \
+} \
+static void loader##S(void) \
+{ \
+    RmChempropsErrorDetail detail; \
+    RmChempropsRecord record = {0}; \
+    RmChempropsRecord before; \
+    T out = -123; \
+    int32_t valid = -1; \
+    const char key[] = "AAAAAAAAAAAAAA-BBBBBBBBBB-N"; \
+    const char bad[] = {(char)-1, '\0'}; \
+    /* records.tsv case 615; every numeric field is exactly representable. */ \
+    const char line[] = "test-liquid-a;;;psat Pa;antoine;200.0;600.0;4.5 1500.0 -60.0"; \
+    CHECK(rm_chemprops_is_inchikey##S(key, sizeof key - 1, &valid, &detail) == 0); \
+    CHECK(valid == 1); \
+    detail_check(&detail, 0, "", "", "inchikey success detail"); \
+    ERROR(rm_chemprops_is_inchikey##S(bad, 1, &valid, &detail), 257, "key", "must be UTF-8"); \
+    CHECK(valid == 1); \
+    CHECK(rm_chemprops_parse_record##S(line, sizeof line - 1, &record, &detail) == 0); \
+    detail_check(&detail, 0, "", "", "parse success detail"); \
+    CHECK(record.present == 1); \
+    CHECK(record.form == 0); \
+    CHECK(record.count == 3); \
+    CHECK(record.tmin == 200); \
+    CHECK(record.tmax == 600); \
+    CHECK(record.coefficients[0] == 4.5); \
+    CHECK(record.coefficients[1] == 1500); \
+    CHECK(record.coefficients[2] == -60); \
+    CHECK(record.coefficients[3] == 0 && record.coefficients[4] == 0); \
+    CHECK(record.coefficients[5] == 0 && record.coefficients[6] == 0 && record.coefficients[7] == 0); \
+    before = record; \
+    ERROR(rm_chemprops_parse_record##S("a;b", 3, &record, &detail), 1, "fields", "must have exactly eight fields"); \
+    CHECK(memcmp(&record, &before, sizeof record) == 0); \
+    ERROR(rm_chemprops_record_eval##S(&record, 1, &out, &detail), 513, "t", "must be in the record temperature range"); \
+    CHECK(out == -123); \
+    CHECK(rm_chemprops_record_eval##S(&record, 300, &out, NULL) == 0); \
+    CHECK(isfinite(out) && out > 0); \
+    CHECK(rm_chemprops_parse_record##S("", 0, &record, &detail) == 0); \
+    CHECK(record.present == 0); \
+    CHECK(record.form == 0 && record.count == 0 && record.tmin == 0 && record.tmax == 0); \
+    detail_check(&detail, 0, "", "", "blank record detail"); \
+}
+
+DEFINE_TESTS(, double)
+DEFINE_TESTS(_f32, float)
+
+static void fixed_functions(void)
+{
+    static const char *const names[] = {
+        "ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"
+    };
+    int32_t kind;
+    for (kind = 0; kind < 6; ++kind) {
+        CHECK(rm_chemprops_error_kind(kind + 768) == kind);
+        CHECK(strcmp(rm_chemprops_error_kind_name(kind + 768), names[kind]) == 0);
+    }
+    CHECK(strcmp(rm_chemprops_error_kind_name(255), "unknown") == 0);
+    CHECK(strcmp(rm_chemprops_version(), "0.1.0") == 0);
+}
+
+int main(void)
+{
+    layouts();
+    nulls();
+    nulls_f32();
+    values();
+    values_f32();
+    errors();
+    errors_f32();
+    loader();
+    loader_f32();
+    fixed_functions();
+    printf("%u checks\n", checks);
+    return failed;
+}
