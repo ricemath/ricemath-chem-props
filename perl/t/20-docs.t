@@ -17,14 +17,14 @@ sub slurp {
     return $text;
 }
 
-my $dist = File::Spec->rel2abs( File::Spec->catdir( $FindBin::Bin, File::Spec->updir ) );
-my $doc = slurp( File::Spec->catfile( $dist, File::Spec->updir, 'docs', 'perl.md' ) );
+my $dist   = File::Spec->rel2abs( File::Spec->catdir( $FindBin::Bin, File::Spec->updir ) );
+my $doc    = slurp( File::Spec->catfile( $dist, File::Spec->updir, 'docs', 'perl.md' ) );
 my $script = File::Spec->catfile( $dist, 'examples', 'example.pl' );
 
 # Given the user document, when extracting its Perl block, then it is the runnable script.
 my @scripts = $doc =~ /^```perl\n(.*?)^```[ ]*$/gmsx;
-is( scalar @scripts, 1, 'one complete Perl example block' );
-is( $scripts[0], slurp($script), 'documented Perl block equals examples/example.pl' );
+is( scalar @scripts, 1,              'one complete Perl example block' );
+is( $scripts[0],     slurp($script), 'documented Perl block equals examples/example.pl' );
 
 # Given the module exports, when reading the API table, then every exact name is listed.
 for my $name (@Math::RiceMath::ChemProps::EXPORT_OK) {
@@ -32,7 +32,7 @@ for my $name (@Math::RiceMath::ChemProps::EXPORT_OK) {
 }
 
 # Given the example, when executed, then every output line equals the marked document block.
-my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my $marker  = '<!-- expected output of perl/examples/example.pl -->';
 my @outputs = $doc =~ /\Q$marker\E\n\n```text\n(.*?)^```[ ]*$/gmsx;
 is( scalar @outputs, 1, 'one marked expected output block' );
 open my $child, '-|', $^X, '-I' . File::Spec->catdir( $dist, 'lib' ), $script
@@ -44,6 +44,7 @@ ok( $closed, 'example pipe closes successfully' );
 my @expected = split /(?<=\n)/msx, $outputs[0] // q{};
 is( scalar @actual, scalar @expected, 'example output line count' );
 my $count = @actual > @expected ? scalar @actual : scalar @expected;
+
 for my $index ( 0 .. $count - 1 ) {
     is( $actual[$index], $expected[$index], 'example output line ' . ( $index + 1 ) );
 }
