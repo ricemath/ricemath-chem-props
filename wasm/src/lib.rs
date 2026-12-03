@@ -48,22 +48,12 @@ impl Args<'_> {
         self.0 = tail;
         Ok(head.map(T::from_f64))
     }
-    fn scalar<T: Float>(&mut self) -> Result<T, Fault> {
-        let [value] = self.array()?;
-        Ok(value)
-    }
-    fn end(&self) -> Result<(), Fault> {
-        if self.0.is_empty() {
-            Ok(())
-        } else {
-            Err(Fault::BadCall("argument count"))
-        }
-    }
 }
 macro_rules! take {
-    ($args:ident, scalar) => {
-        $args.scalar::<T>()?
-    };
+    ($args:ident, scalar) => {{
+        let [value] = $args.array::<T, 1>()?;
+        value
+    }};
     ($args:ident, $size:literal) => {
         &$args.array::<T, $size>()?
     };
@@ -74,7 +64,7 @@ macro_rules! dispatch {
             $($n => {
                 let mut a = Args($args);
                 $(let $p = take!(a, $kind);)*
-                a.end()?;
+                if !a.0.is_empty() { return Err(Fault::BadCall("argument count")); }
                 core_api::$f($($p),*).map(Float::to_f64)
                     .map_err(|e| Fault::Core(capi::fault_of(&e, &[$(&[stringify!($p)]),*])))
             },)*
@@ -158,33 +148,28 @@ struct State {
 std::thread_local! { static STATE: RefCell<State> = RefCell::new(State::default()); }
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with(|state| {
+        let mut state = state.borrow_mut();
         let State {
             args,
             out,
-            detail,
             rejected,
-        } = &mut *state.borrow_mut();
+            ..
+        } = &mut *state;
         let result = if *rejected {
             out.clear();
             Err(Fault::BadCall("argument limit"))
         } else {
             call::<T>(function, args, out)
         };
-        *detail = match result {
+        state.detail = match result {
             Ok(()) => RmChempropsErrorDetail::default(),
             Err(Fault::Core(fault)) => fault.detail(),
-            Err(Fault::BadCall(reason)) => {
-                let mut d = RmChempropsErrorDetail {
-                    code: RM_CHEMPROPS_WASM_BAD_CALL,
-                    ..RmChempropsErrorDetail::default()
-                };
-                for (slot, byte) in d.reason.iter_mut().zip(reason.bytes()) {
-                    *slot = core::ffi::c_char::from_ne_bytes([byte]);
-                }
-                d
-            }
+            Err(Fault::BadCall(_)) => RmChempropsErrorDetail {
+                code: RM_CHEMPROPS_WASM_BAD_CALL,
+                ..RmChempropsErrorDetail::default()
+            },
         };
-        detail.code
+        state.detail.code
     })
 }
 fn address<T>(p: *const T) -> u32 {
@@ -295,35 +280,28 @@ mod tests {
         call::<f32>(0, &args, &mut out).unwrap();
         assert_eq!(out, vec![1.0]);
     }
+    fn error(function: u32, args: &[f64], code: i32, field: &str) {
+        for run in [run::<f64>, run::<f32>] {
+            STATE.with(|s| s.borrow_mut().args = args.to_vec());
+            assert_eq!(run(function), code);
+            STATE.with(|s| {
+                let s = s.borrow();
+                assert_eq!(s.out, Vec::<f64>::new());
+                assert_eq!(s.detail.code, code);
+                for (actual, expected) in s.detail.field.iter().zip(field.bytes().chain([0])) {
+                    assert_eq!(actual.to_ne_bytes()[0], expected);
+                }
+            });
+        }
+    }
     #[test]
     fn given_module_errors_when_run_then_c_code_and_field() {
-        for (function, args, code, field) in [
-            (1, vec![0.0], 257, "sum"),
-            (7, vec![0.0; 4], 257, "tc"),
-            (10, vec![0.0; 6], 513, "t"),
-            (17, vec![1.0, -1.0, 2.0], 257, "counts"),
-            (18, vec![f64::NAN], 257, "sum"),
-        ] {
-            for run in [run::<f64>, run::<f32>] {
-                STATE.with(|s| {
-                    s.borrow_mut().args = args.clone();
-                });
-                assert_eq!(run(function), code);
-                STATE.with(|s| {
-                    let s = s.borrow();
-                    assert_eq!(s.out, Vec::<f64>::new());
-                    assert_eq!(s.detail.code, code);
-                    let text: Vec<_> = s
-                        .detail
-                        .field
-                        .iter()
-                        .take_while(|&&b| b != 0)
-                        .map(|b| b.to_ne_bytes()[0])
-                        .collect();
-                    assert_eq!(text, field.as_bytes());
-                });
-            }
-        }
+        error(1, &[0.0], 257, "sum");
+        error(7, &[0.0; 4], 257, "tc");
+        error(10, &[0.0; 6], 513, "t");
+        error(17, &[1.0, -1.0, 2.0], 257, "counts");
+        error(17, &[1.0, 1.0], 769, "values");
+        error(18, &[f64::NAN], 257, "sum");
     }
     #[test]
     fn given_c_exports_when_numbered_then_names_match() {
@@ -332,14 +310,8 @@ mod tests {
             .filter(|s| s.starts_with("export!("));
         assert_eq!(exports.clone().count(), FUNCTION_NAMES.len());
         for (name, line) in FUNCTION_NAMES.iter().zip(exports) {
-            let expected = line
-                .split("rm_chemprops_")
-                .nth(1)
-                .unwrap()
-                .split(',')
-                .next()
-                .unwrap();
-            assert_eq!(name.to_str().unwrap(), expected);
+            let expected = line.split(", rm_chemprops_").nth(1).unwrap();
+            assert_eq!(name.to_str().unwrap(), expected.split(',').next().unwrap());
         }
     }
 }
