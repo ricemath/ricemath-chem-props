@@ -12,68 +12,24 @@ macro_rules! names {
         pub const FUNCTION_NAMES: [&CStr; 60] = [$($name),*];
     };
 }
-names!(
-    c"is_inchikey",
-    c"cg_tc",
-    c"cg_pc",
-    c"cg_vc",
-    c"cg_tb",
-    c"cg_tm",
-    c"cg_omega",
-    c"rackett_volume",
-    c"rackett_volume_ref",
-    c"costald_volume",
-    c"dippr_100",
-    c"dippr_101",
-    c"dippr_102",
-    c"dippr_104",
-    c"dippr_105",
-    c"dippr_106",
-    c"dippr_107",
-    c"group_sum",
-    c"joback_tb",
-    c"joback_tm",
-    c"joback_tc",
-    c"joback_pc",
-    c"joback_vc",
-    c"joback_hf",
-    c"joback_gf",
-    c"joback_hvap",
-    c"joback_hfus",
-    c"joback_cp",
-    c"joback_viscosity",
-    c"lydersen_tc",
-    c"lydersen_pc",
-    c"lydersen_vc",
-    c"nasa7_cp_r",
-    c"nasa7_h_rt",
-    c"nasa7_s_r",
-    c"nasa9_cp_r",
-    c"nasa9_h_rt",
-    c"nasa9_s_r",
-    c"shomate_cp",
-    c"shomate_enthalpy",
-    c"shomate_entropy",
-    c"letsou_stiel_viscosity",
-    c"chapman_enskog_viscosity",
-    c"sato_riedel_conductivity",
-    c"eucken_conductivity",
-    c"eucken_modified_conductivity",
-    c"antoine_pressure",
-    c"antoine_temperature",
-    c"wagner_pressure",
-    c"wagner36_pressure",
-    c"lee_kesler_pressure",
-    c"ambrose_walton_pressure",
-    c"acentric_factor",
-    c"lee_kesler_acentric",
-    c"watson_enthalpy",
-    c"pitzer_enthalpy",
-    c"riedel_enthalpy",
-    c"chen_enthalpy",
-    c"parse_record",
-    c"record_eval",
-);
+names! {
+    c"is_inchikey", c"cg_tc", c"cg_pc", c"cg_vc",
+    c"cg_tb", c"cg_tm", c"cg_omega", c"rackett_volume",
+    c"rackett_volume_ref", c"costald_volume", c"dippr_100", c"dippr_101",
+    c"dippr_102", c"dippr_104", c"dippr_105", c"dippr_106",
+    c"dippr_107", c"group_sum", c"joback_tb", c"joback_tm",
+    c"joback_tc", c"joback_pc", c"joback_vc", c"joback_hf",
+    c"joback_gf", c"joback_hvap", c"joback_hfus", c"joback_cp",
+    c"joback_viscosity", c"lydersen_tc", c"lydersen_pc", c"lydersen_vc",
+    c"nasa7_cp_r", c"nasa7_h_rt", c"nasa7_s_r", c"nasa9_cp_r",
+    c"nasa9_h_rt", c"nasa9_s_r", c"shomate_cp", c"shomate_enthalpy",
+    c"shomate_entropy", c"letsou_stiel_viscosity", c"chapman_enskog_viscosity", c"sato_riedel_conductivity",
+    c"eucken_conductivity", c"eucken_modified_conductivity", c"antoine_pressure", c"antoine_temperature",
+    c"wagner_pressure", c"wagner36_pressure", c"lee_kesler_pressure", c"ambrose_walton_pressure",
+    c"acentric_factor", c"lee_kesler_acentric", c"watson_enthalpy", c"pitzer_enthalpy",
+    c"riedel_enthalpy", c"chen_enthalpy", c"parse_record", c"record_eval",
+}
+
 /// A malformed call or an encoded core failure.
 #[derive(Debug)]
 pub enum Fault {
@@ -195,12 +151,24 @@ struct State {
     args: Vec<f64>,
     out: Vec<f64>,
     detail: RmChempropsErrorDetail,
+    rejected: bool,
 }
 std::thread_local! { static STATE: RefCell<State> = RefCell::new(State::default()); }
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with(|state| {
-        let State { args, out, detail } = &mut *state.borrow_mut();
-        *detail = match call::<T>(function, args, out) {
+        let State {
+            args,
+            out,
+            detail,
+            rejected,
+        } = &mut *state.borrow_mut();
+        let result = if *rejected {
+            out.clear();
+            Err(Fault::BadCall("argument limit"))
+        } else {
+            call::<T>(function, args, out)
+        };
+        *detail = match result {
             Ok(()) => RmChempropsErrorDetail::default(),
             Err(Fault::Core(fault)) => fault.detail(),
             Err(Fault::BadCall(reason)) => {
@@ -218,7 +186,9 @@ fn run<T: Float>(function: u32) -> i32 {
     })
 }
 fn address<T>(p: *const T) -> u32 {
-    u32::try_from(p as usize).unwrap_or(0)
+    let bytes = (p as usize).to_le_bytes();
+    let [a, b, c, d, ..] = bytes;
+    u32::from_le_bytes([a, b, c, d])
 }
 /// Resizes the f64 argument buffer and returns its linear-memory address, or zero if too large.
 #[unsafe(no_mangle)]
@@ -229,7 +199,8 @@ pub extern "C" fn rm_chemprops_wasm_args(count: u32) -> u32 {
         s.out.clear();
         s.detail = RmChempropsErrorDetail::default();
         let n = usize::try_from(count).unwrap_or(usize::MAX);
-        if n > LIMIT {
+        s.rejected = n > LIMIT;
+        if s.rejected {
             s.detail.code = RM_CHEMPROPS_WASM_BAD_CALL;
             return 0;
         }
@@ -265,5 +236,109 @@ mod tests {
         STATE.with(|s| assert!(s.borrow().out.is_empty()));
         assert_eq!(run::<f32>(1), 100);
         assert_eq!(FUNCTION_NAMES.len(), 60);
+    }
+
+    macro_rules! compare {
+        ($ty:ty; $($n:literal => $f:ident($($arg:expr),*) = $flat:expr;)*) => {{
+            let mut out = Vec::new();
+            $(let expected = core_api::$f::<$ty>($($arg),*).unwrap().to_f64();
+            call::<$ty>($n, &$flat, &mut out).unwrap();
+            assert_eq!(out, vec![expected], "{}", stringify!($f));
+            assert_eq!(out[0].to_bits(), expected.to_bits());)*
+        }};
+    }
+    macro_rules! all_bits {
+        ($ty:ty) => { compare!($ty;
+            1 => cg_tc(2.123) = [2.123];
+            2 => cg_pc(2.123) = [2.123];
+            3 => cg_vc(2.123) = [2.123];
+            4 => cg_tb(2.123) = [2.123];
+            5 => cg_tm(2.123) = [2.123];
+            6 => cg_omega(2.123) = [2.123];
+            7 => rackett_volume(640.1, 3.2e6, 0.27, 320.1) = [640.1, 3.2e6, 0.27, 320.1];
+            8 => rackett_volume_ref(640.1, 0.27, 310.1, 0.0001, 320.1) = [640.1, 0.27, 310.1, 0.0001, 320.1];
+            9 => costald_volume(640.1, 0.0001, 0.23, 320.1) = [640.1, 0.0001, 0.23, 320.1];
+            10 => dippr_100(&[1.1, 0.02, 0.003, 0.0, 0.0], 300.1) = [1.1, 0.02, 0.003, 0.0, 0.0, 300.1];
+            11 => dippr_101(&[1.1, 0.02, 0.003, 0.0, 1.1], 300.1) = [1.1, 0.02, 0.003, 0.0, 1.1, 300.1];
+            12 => dippr_102(&[1.1, 0.02, 0.003, 0.004], 300.1) = [1.1, 0.02, 0.003, 0.004, 300.1];
+            13 => dippr_104(&[1.1, 0.02, 0.003, 0.004, 0.005], 300.1) = [1.1, 0.02, 0.003, 0.004, 0.005, 300.1];
+            14 => dippr_105(&[1.1, 0.27, 600.1, 0.004], 300.1) = [1.1, 0.27, 600.1, 0.004, 300.1];
+            15 => dippr_106(&[1.1, 0.02, 0.003, 0.004, 0.005], 600.1, 300.1) = [1.1, 0.02, 0.003, 0.004, 0.005, 600.1, 300.1];
+            16 => dippr_107(&[1.1, 0.02, 0.003, 0.004, 0.005], 300.1) = [1.1, 0.02, 0.003, 0.004, 0.005, 300.1];
+            17 => group_sum(&[2.1, 3.1], &[0.23, 0.31]) = [2.0, 2.1, 3.1, 0.23, 0.31];
+            18 => joback_tb(2.123) = [2.123];
+            19 => joback_tm(2.123) = [2.123];
+            20 => joback_tc(300.1, 0.123) = [300.1, 0.123];
+            21 => joback_pc(12.1, 0.01) = [12.1, 0.01];
+            22 => joback_vc(2.123) = [2.123];
+            23 => joback_hf(2.123) = [2.123];
+            24 => joback_gf(2.123) = [2.123];
+            25 => joback_hvap(2.123) = [2.123];
+            26 => joback_hfus(2.123) = [2.123];
+            27 => joback_cp(&[30.1, 0.21, 0.003, 0.0004], 300.1) = [30.1, 0.21, 0.003, 0.0004, 300.1];
+            28 => joback_viscosity(44.1, &[500.1, -10.1], 300.1) = [44.1, 500.1, -10.1, 300.1];
+        ); };
+    }
+    #[test]
+    fn given_valid_calls_when_dispatched_then_core_bits() {
+        all_bits!(f64);
+        all_bits!(f32);
+        let key = "AAAAAAAAAAAAAA-BBBBBBBBBB-N";
+        let args: Vec<_> = key.bytes().map(f64::from).collect();
+        let mut out = Vec::new();
+        call::<f64>(0, &args, &mut out).unwrap();
+        assert_eq!(out, vec![f64::from(core_api::is_inchikey(key))]);
+        call::<f32>(0, &args, &mut out).unwrap();
+        assert_eq!(out, vec![1.0]);
+    }
+    #[test]
+    fn given_module_errors_when_run_then_c_code_and_field() {
+        for (function, args, code, field) in [
+            (1, vec![0.0], 257, "sum"),
+            (7, vec![0.0; 4], 257, "tc"),
+            (10, vec![0.0; 6], 513, "t"),
+            (17, vec![1.0, -1.0, 2.0], 257, "counts"),
+            (18, vec![f64::NAN], 257, "sum"),
+        ] {
+            for run in [run::<f64>, run::<f32>] {
+                STATE.with(|s| {
+                    s.borrow_mut().args = args.clone();
+                });
+                assert_eq!(run(function), code);
+                STATE.with(|s| {
+                    let s = s.borrow();
+                    assert!(s.out.is_empty());
+                    assert_eq!(s.detail.code, code);
+                    let text: Vec<_> = s
+                        .detail
+                        .field
+                        .iter()
+                        .take_while(|&&b| b != 0)
+                        .map(|b| b.to_ne_bytes()[0])
+                        .collect();
+                    assert_eq!(text, field.as_bytes());
+                });
+            }
+        }
+    }
+    #[test]
+    fn given_c_exports_when_numbered_then_names_match() {
+        let source = include_str!("../../capi/src/lib.rs");
+        let names: Vec<_> = source
+            .lines()
+            .filter(|line| line.starts_with("export!("))
+            .map(|line| {
+                line.split("rm_chemprops_")
+                    .nth(1)
+                    .unwrap()
+                    .split(',')
+                    .next()
+                    .unwrap()
+            })
+            .collect();
+        assert_eq!(names.len(), FUNCTION_NAMES.len());
+        for (actual, expected) in FUNCTION_NAMES.iter().zip(names) {
+            assert_eq!(actual.to_str().unwrap(), expected);
+        }
     }
 }
