@@ -10,3 +10,4 @@ Full Python suite passed: 95 tests in 0.79 s, including exact replay of all 2228
 Scope check against supplied dependency head: only the 247-line replay test and required worker notes differ; whitespace check passed. Waiting for full gate compilation.
 Gate passed workspace Rust tests and validation-report comparison; now compiling no_std tests. No further source changes needed.
 Gate passed no_std host tests, rustdoc, and microcontroller build. Go checks are running; Python replay remains unchanged and green.
+Gate stopped at staticcheck: its default cache is read-only in this sandbox. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no source or gate changes.
