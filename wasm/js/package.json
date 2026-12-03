@@ -1,0 +1,11 @@
+{
+  "name": "@ricemath/chem-props",
+  "private": true,
+  "type": "module",
+  "main": "./chem-props.js",
+  "types": "./chem-props.d.ts",
+  "exports": {
+    ".": { "types": "./chem-props.d.ts", "import": "./chem-props.js" }
+  },
+  "license": "MIT OR Apache-2.0"
+}
