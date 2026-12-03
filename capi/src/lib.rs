@@ -295,23 +295,17 @@ mod tests {
                 assert_eq!(out, -1);
                 assert_eq!(text(&detail.field), "key");
                 assert_eq!(text(&detail.reason), "must be UTF-8");
-                assert_eq!(
-                    // SAFETY: bad is readable, out writable, and null detail is permitted.
-                    unsafe { $function(b, 1, &raw mut out, ptr::null_mut()) },
-                    code
-                );
-                assert_eq!(
-                    // SAFETY: null pointers are rejected before access.
-                    unsafe { $function(ptr::null(), 0, ptr::null_mut(), &raw mut detail) },
-                    259
-                );
+                // SAFETY: bad is readable, out writable, and null detail is permitted.
+                let without_detail = unsafe { $function(b, 1, &raw mut out, ptr::null_mut()) };
+                assert_eq!(without_detail, code);
+                // SAFETY: null pointers are rejected before access.
+                let code = unsafe { $function(ptr::null(), 0, ptr::null_mut(), &raw mut detail) };
+                assert_eq!(code, 259);
                 assert_eq!(text(&detail.field), "key");
                 assert_eq!(text(&detail.reason), "the pointer is null");
-                assert_eq!(
-                    // SAFETY: key is readable and the null output is rejected before access.
-                    unsafe { $function(k, n, ptr::null_mut(), &raw mut detail,) },
-                    771
-                );
+                // SAFETY: key is readable and the null output is rejected before access.
+                let code = unsafe { $function(k, n, ptr::null_mut(), &raw mut detail) };
+                assert_eq!(code, 771);
                 assert_eq!(text(&detail.field), "out");
                 // SAFETY: null output is rejected and null detail is permitted.
                 let code = unsafe { $function(k, n, ptr::null_mut(), ptr::null_mut()) };
