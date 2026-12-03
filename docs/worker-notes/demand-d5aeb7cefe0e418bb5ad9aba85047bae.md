@@ -18,3 +18,4 @@ Full gate passed Rust workspace tests, fixture report comparison, no_std tests, 
 Gate stopped in Go staticcheck because its default cache is outside the writable checkout. Rerunning unchanged gate with XDG_CACHE_HOME directed to target/cache; this is an environment workaround, not a repository change.
 - 2026-12-03T10:34:23Z launcher: no commit for 61 s; 584 s elapsed. Files changed so far: capi/tests/smoke.c, docs/worker-notes/demand-d5aeb7cefe0e418bb5ad9aba85047bae.md, tools/gate.sh.
 With XDG_CACHE_HOME inside target/, staticcheck and golangci-lint pass (0 issues); the rerun has reached Go race tests and benchmarks. All earlier gate steps passed again.
+Go race tests and benchmark invocation passed; the gate is performing its cross-platform and big-endian Go builds before the final C checks.
