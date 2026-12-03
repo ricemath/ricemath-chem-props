@@ -8,3 +8,4 @@ Added direct-core tests for all 29 calls in both precisions, C error-code/detail
 All core comparison tests passed. Clippy found exact-float comparison style and a large macro-expanded test; changed integer encoding checks to bit comparisons and split the generated tests by function, without lint exceptions.
 Clippy passes and the release wasm target builds. Inspected the binary with WebAssembly.Module; next verify its import list and exercise the exported ABI in Node while finishing documentation.
 Documented every numbered function, memory lifetime, C detail offsets, precision conversion, and reserved calls. The full gate is running; final ABI checks will cover malformed shapes and allocation-limit recovery.
+Expanded native bad-call tests to cover missing/extra values, reserved/unknown numbers, malformed slice lengths and bytes, and allocation-limit recovery with cleared error details. No C exports or protected core files needed changes.
