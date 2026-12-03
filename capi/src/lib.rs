@@ -228,6 +228,7 @@ pub extern "C" fn rm_chemprops_error_kind_name(code: i32) -> *const c_char {
         RM_CHEMPROPS_NO_VALUE => c"no_value".as_ptr(),
         RM_CHEMPROPS_NULL_POINTER => c"null_pointer".as_ptr(),
         RM_CHEMPROPS_PANIC => c"panic".as_ptr(),
+        RM_CHEMPROPS_UNKNOWN_ERROR => c"unknown_error".as_ptr(),
         _ => c"unknown".as_ptr(),
     }
 }
@@ -353,7 +354,6 @@ mod tests {
         };
         assert_eq!(error_code(&e, &[]), RM_CHEMPROPS_NO_VALUE);
         assert_eq!(text(&fault_of(&e, &[]).detail().reason), "no result");
-        // Given long UTF-8, then truncation preserves whole characters and zero termination.
         assert_eq!(text(&copy_text::<4>("éé")), "é");
         assert_eq!(rm_chemprops_error_kind(771), 3);
         // SAFETY: the fixed functions return static zero-terminated strings.
