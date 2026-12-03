@@ -9,18 +9,16 @@ fn lines(text: &str) -> impl Iterator<Item = &str> {
     text.lines().filter(|l| !l.starts_with('#')).skip(1)
 }
 fn number(s: &str) -> f64 {
-    if s == "-" {
+    s.parse().unwrap_or_else(|_| {
+        assert_eq!(s, "-");
         f64::NAN
-    } else {
-        s.parse().unwrap()
-    }
+    })
 }
 fn list<T: Float>(s: &str) -> Vec<T> {
-    if s == "-" {
-        Vec::new()
-    } else {
-        s.split(',').map(|v| T::from_f64(number(v))).collect()
-    }
+    s.split(',')
+        .filter(|v| *v != "-")
+        .map(|v| T::from_f64(number(v)))
+        .collect()
 }
 struct Fixtures {
     cases: HashMap<(&'static str, &'static str), &'static str>,
@@ -40,9 +38,7 @@ impl Fixtures {
         Self { cases, records }
     }
     fn values<T: Float>(&self, id: &str, field: &str) -> Vec<T> {
-        self.cases
-            .get(&(id, field))
-            .map_or_else(Vec::new, |s| list(s))
+        list(self.cases.get(&(id, field)).copied().unwrap_or("-"))
     }
     fn one<T: Float>(&self, id: &str, field: &str) -> T {
         self.values::<T>(id, field)[0]
@@ -108,10 +104,7 @@ fn compare<T: Float>(
     }
 }
 macro_rules! argument {
-    (core, real, $v:expr) => {
-        $v
-    };
-    (c, real, $v:expr) => {
+    ($side:ident, real, $v:expr) => {
         $v
     };
     (core, array, $v:expr) => {
