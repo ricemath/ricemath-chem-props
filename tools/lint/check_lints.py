@@ -1,11 +1,11 @@
 """Enforce lint standard v1 and its explicit exception baselines."""
 
 import argparse
+import asyncio
 import json
 import os
 import re
 import shutil
-import subprocess
 import tempfile
 import tomllib
 from collections.abc import Iterator
@@ -158,32 +158,35 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]]:
         for path in files(root)
         if path.suffix == ".py" and path.relative_to(root).parts[0] in {"tools", "tests"}
     ]
-    executable = shutil.which("ruff")
-    if executable is None:
+    if shutil.which("ruff") is None:
         return set()
-    # Execute the resolved Ruff binary with source paths as arguments, without a shell.
-    result = subprocess.run(
-        [
-            executable,
-            "check",
-            "--config",
-            "tools/lint/ruff.toml",
-            "--output-format",
-            "json",
-            *paths,
-        ],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode not in {0, 1}:
-        message = f"ruff failed: {result.stderr.strip()}"
+    # Run Ruff by its fixed name with source paths as arguments, without a shell.
+    arguments = ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json"]
+    arguments.extend(paths)
+    returncode, stdout, stderr = asyncio.run(run_captured(arguments, root))
+    if returncode not in {0, 1}:
+        message = f"ruff failed: {stderr.strip()}"
         raise ValueError(message)
     return {
         (Path(item["filename"]).relative_to(root).as_posix(), item["code"])
-        for item in json.loads(result.stdout)
+        for item in json.loads(stdout)
     }
+
+
+async def run_captured(arguments: list[str], cwd: Path) -> tuple[int, str, str]:
+    """Run a program without a shell and return its exit code, stdout and stderr."""
+    process = await asyncio.create_subprocess_exec(
+        *arguments,
+        cwd=cwd,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    out, err = await process.communicate()
+    return (
+        process.returncode if process.returncode is not None else -1,
+        out.decode(),
+        err.decode(),
+    )
 
 
 def check_cargo(root: Path) -> list[str]:
