@@ -13,3 +13,6 @@ Gate passed no_std host tests, rustdoc, and microcontroller build. Go checks are
 Gate stopped at staticcheck: its default cache is read-only in this sandbox. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no source or gate changes.
 Cache relocation fixed staticcheck; Go static analysis reports zero issues. Gate is running race tests and cross builds.
 Go race tests passed in 10.497 s; gate is completing cross builds before C, WebAssembly, and final Python replay.
+Go cross builds and C checks passed, including 2253 C smoke checks. Gate now builds WebAssembly, then runs final Python checks.
+COMPLETE: full gate exited 0 with final line GATE GREEN using writable target/ caches. Final pytest: 95 passed in 0.60 s; 2228 fixture rows replayed with equal status, bits, and detail fields.
+Commit-message evidence for launcher: Replay 2228 Python fixture rows with equal bits; pytest 95 passed in 0.60 s; full gate GATE GREEN.
