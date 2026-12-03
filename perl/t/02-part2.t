@@ -123,7 +123,7 @@ like( "$missing", qr/a[ ]path/msx, 'an error stringifies to its message' );
 
 my $pm = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, 'lib', 'Math', 'RiceMath',
     'ChemProps.pm' );
-my $pod = slurp($pm);
+my $pod    = slurp($pm);
 my @no_pod = grep { ( my $n = $_ ) =~ s/_f32\z//msx; index( $pod, "$n(" ) < 0 }
     @Math::RiceMath::ChemProps::EXPORT_OK;
 is( \@no_pod, [], 'every name of @EXPORT_OK has POD' );
