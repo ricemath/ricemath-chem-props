@@ -231,6 +231,7 @@ Key prefix `CHEMPROPS-`.
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 | C-LIBRARY-1 to -9 | Unpublished C library (`capi/`), 123 functions, header, replay and thread tests, `docs/c-api.md` and checked C99 example | release rows above |
 | CHEMPROPS-WASM-1 to -5 | Unpublished WebAssembly module (`wasm/`), JavaScript wrapper and types, gate replay of fixtures, `docs/wasm.md` and checked Node example | C library rows |
+| PYTHON-1 to -4 | Unpublished ctypes package (`python/`), equal-bit fixture replay and thread tests, `docs/python.md` and checked Python example | C library and WebAssembly replay rows |
 
 The eight rows without a dependency edit disjoint files (their own module, test and spec files) and
 run in parallel. Only the seed and the report row edit `src/lib.rs` and `tools/gate.sh`; only the seed
