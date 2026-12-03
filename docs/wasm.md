@@ -5,7 +5,7 @@
 | Part | Status |
 |---|---|
 | 1: crate, ABI, compound and first 28 numeric functions | Implemented |
-| 2: remaining numbered calls | Pending |
+| 2: remaining numbered calls | Implemented |
 | 3: JavaScript wrapper | Pending |
 | 4: gate, types and fixture replay | Pending |
 | 5: wrapper documentation and example | Pending |
@@ -29,7 +29,7 @@ Call `args(count)`, obtain a fresh view of `memory.buffer`, write `count` f64 va
 Status 0 is success. Core failures use the [C API codes and fields](c-api.md#codes-and-details), including C parameter positions (which count C length arguments). Status `RM_CHEMPROPS_WASM_BAD_CALL = 100` has name `bad_call`: unknown/reserved number, wrong argument count, malformed byte/length, or too many values. Every failed call leaves an empty result list. Each call resets details; numeric presence fields are zero. `is_inchikey` is a predicate and has no core error.
 The detail record is the C `RmChempropsErrorDetail`, little-endian: `code: i32` at 0, `set: u32` at 4, `expected`, `found`, `index` as u64 at 8/16/24; `expected_value`, `found_value` as f64 at 32/40; zero-terminated `field: char[32]` at 48 and `reason: char[128]` at 80. Total size 208 bytes, alignment 8. No property result in this part is a struct; each success returns one f64. Future result structs will flatten fields in declaration order. C symbols linked from the dependency are not part of this numbered ABI.
 
-Function numbers follow the 60 C export declarations. Array notation gives the exact element count. All results below are one scalar; units and domains are those of the [core API](../src/lib.rs). Numbers 29–59 are reserved for part 2 and currently return 100.
+Function numbers follow the 60 C export declarations. Array notation gives the exact element count. Numeric results below are one scalar; units and domains are those of the [core API](../src/lib.rs).
 
 | Number: function | Flattened arguments | Result |
 |---|---|---|
@@ -47,9 +47,28 @@ Function numbers follow the 60 C export declarations. Array notation gives the e
 | 21: `joback_pc` | atoms, sum | pressure |
 | 27: `joback_cp` | sums[4], t | heat capacity |
 | 28: `joback_viscosity` | mw, sums[2], t | viscosity |
-| 29: `lydersen_tc`; 30: `lydersen_pc`; 31: `lydersen_vc` | reserved (part 2) | none |
-| 32: `nasa7_cp_r`; 33: `nasa7_h_rt`; 34: `nasa7_s_r`; 35: `nasa9_cp_r`; 36: `nasa9_h_rt`; 37: `nasa9_s_r` | reserved (part 2) | none |
-| 38: `shomate_cp`; 39: `shomate_enthalpy`; 40: `shomate_entropy`; 41: `letsou_stiel_viscosity`; 42: `chapman_enskog_viscosity`; 43: `sato_riedel_conductivity` | reserved (part 2) | none |
-| 44: `eucken_conductivity`; 45: `eucken_modified_conductivity`; 46: `antoine_pressure`; 47: `antoine_temperature`; 48: `wagner_pressure`; 49: `wagner36_pressure` | reserved (part 2) | none |
-| 50: `lee_kesler_pressure`; 51: `ambrose_walton_pressure`; 52: `acentric_factor`; 53: `lee_kesler_acentric`; 54: `watson_enthalpy`; 55: `pitzer_enthalpy` | reserved (part 2) | none |
-| 56: `riedel_enthalpy`; 57: `chen_enthalpy`; 58: `parse_record`; 59: `record_eval` | reserved (part 2) | none |
+| 29: `lydersen_tc` | tb, sum | temperature |
+| 30: `lydersen_pc` | mw, sum | pressure |
+| 31: `lydersen_vc` | sum | volume |
+| 32: `nasa7_cp_r`; 33: `nasa7_h_rt`; 34: `nasa7_s_r` | a[7], t | dimensionless |
+| 35: `nasa9_cp_r`; 36: `nasa9_h_rt`; 37: `nasa9_s_r` | a[9], t | dimensionless |
+| 38: `shomate_cp`; 39: `shomate_enthalpy`; 40: `shomate_entropy` | c[8], t | caller units (see core) |
+| 41: `letsou_stiel_viscosity` | tc, pc, omega, mw, t | viscosity |
+| 42: `chapman_enskog_viscosity` | mw, sigma, eps_k, t | viscosity |
+| 43: `sato_riedel_conductivity` | tc, tb, mw, t | conductivity |
+| 44: `eucken_conductivity`; 45: `eucken_modified_conductivity` | mw, cv, eta | conductivity |
+| 46: `antoine_pressure` | a, b, c, t | pressure |
+| 47: `antoine_temperature` | a, b, c, p | temperature |
+| 48: `wagner_pressure`; 49: `wagner36_pressure` | coef[4], tc, pc, t | pressure |
+| 50: `lee_kesler_pressure`; 51: `ambrose_walton_pressure` | tc, pc, omega, t | pressure |
+| 52: `acentric_factor` | pc, psat | acentric factor |
+| 53: `lee_kesler_acentric` | tc, pc, tb | acentric factor |
+| 54: `watson_enthalpy` | tc, t_ref, h_ref, n, t | enthalpy |
+| 55: `pitzer_enthalpy` | tc, omega, t | enthalpy |
+| 56: `riedel_enthalpy`; 57: `chen_enthalpy` | tc, pc, tb | enthalpy |
+| 58: `parse_record` | line UTF-8 bytes, no terminator | record[13] |
+| 59: `record_eval` | record[13], t | scalar |
+
+The numeric record is `[present, form, count, tmin, tmax, c0, …, c7]`, matching the fields of the C record. Form numbers 0–11 are `antoine`, `wagner25`, `wagner36`, `dippr100`, `dippr101`, `dippr102`, `dippr104`, `dippr105`, `dippr106`, `dippr107`, `nasa7`, `shomate`. Parsing a blank or comment line succeeds with thirteen zeros. Text fields are validated by the core and are not retained in the numeric record.
+
+`record_eval` requires `present = 1`, an integer form code 0–11, and an integer coefficient count 0–8. Invalid form/count encodings return 100; an absent record returns the C invalid-input code for `record`. As with the C record, `count` is metadata; the form selects the coefficients used. The record's bounds and coefficients stay f64 in both entry points, as in the core loader; only `t` and the evaluation result use f32 in `call_f32`. Parsing also preserves f64 bits in both entry points. Line bytes must be exact integers 0–255 (otherwise 100); invalid UTF-8 returns the C invalid-input code for `line`.

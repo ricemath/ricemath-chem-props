@@ -342,9 +342,11 @@ mod tests {
 
     #[test]
     fn given_new_functions_when_wrong_count_then_bad_call_and_no_results() {
-        for n in 29..=59 {
+        for n in (29..=59).filter(|&n| n != 58) {
             error(n, &[1.0; 20], 100, "");
+            error(n, &[], 100, "");
         }
+        error(58, &[256.0], 100, "");
     }
     #[test]
     fn given_loader_line_when_parsed_and_evaluated_then_core_bits() {
