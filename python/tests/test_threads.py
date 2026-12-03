@@ -10,7 +10,6 @@ import ricemath_chem_props as pkg
 
 from .test_replay import FUNCTIONS, ReplayRow, _call_arguments, _require, _result_bits, read_rows
 
-
 MAX_SECONDS = 20
 
 
@@ -31,7 +30,7 @@ def test_threads_equal_serial_bits() -> None:
     for precision in ("f64", "f32"):
         _require(
             {row.name for row in rows if row.precision == precision}
-            == set(FUNCTIONS) - {"is_inchikey"}
+            == set(FUNCTIONS) - {"is_inchikey"},
         )
     serial = [_outcome(row) for row in rows]
     _require(any(outcome[0] == "value" for outcome in serial))
