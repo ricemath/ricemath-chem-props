@@ -47,10 +47,7 @@ PROTOTYPES: dict[str, tuple[tuple[str, ...], str]] = {
     "dippr_106": (("a5", "real", "real"), "real"),
     "dippr_107": (("a5", "real"), "real"),
     "group_sum": (("slice", "slice"), "real"),
-    **{
-        f"joback_{n}": (("real",), "real")
-        for n in ("tb", "tm", "vc", "hf", "gf", "hvap", "hfus")
-    },
+    **{f"joback_{n}": (("real",), "real") for n in ("tb", "tm", "vc", "hf", "gf", "hvap", "hfus")},
     "joback_tc": (("real", "real"), "real"),
     "joback_pc": (("real", "real"), "real"),
     "joback_cp": (("a4", "real"), "real"),

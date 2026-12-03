@@ -106,7 +106,9 @@ def _make(name: str, params: tuple[str, ...], *, f32: bool) -> Callable[..., obj
         return returns(out.value)
 
     function.__name__ = function.__qualname__ = public
-    function.__doc__ = f"Call `rm_chemprops_{public}`; raise a `ChemPropsError` on a nonzero status."
+    function.__doc__ = (
+        f"Call `rm_chemprops_{public}`; raise a `ChemPropsError` on a nonzero status."
+    )
     function.__signature__ = signature  # type: ignore[attr-defined]
     return function
 
