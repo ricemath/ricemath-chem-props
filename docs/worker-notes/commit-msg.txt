@@ -1,6 +1,0 @@
-CHEMPROPS-C-LIBRARY-3-GROUPS-JOBACK: C functions for groups and joback
-
-Add group_sum and the 11 joback functions in f64 and f32 to the C library,
-with unit tests against the fixtures. Gate green.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
