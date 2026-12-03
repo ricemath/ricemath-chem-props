@@ -11,3 +11,4 @@ Scope check against supplied dependency head: only the 247-line replay test and 
 Gate passed workspace Rust tests and validation-report comparison; now compiling no_std tests. No further source changes needed.
 Gate passed no_std host tests, rustdoc, and microcontroller build. Go checks are running; Python replay remains unchanged and green.
 Gate stopped at staticcheck: its default cache is read-only in this sandbox. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no source or gate changes.
+Cache relocation fixed staticcheck; Go static analysis reports zero issues. Gate is running race tests and cross builds.
