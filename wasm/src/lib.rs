@@ -85,7 +85,9 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         17 => {
             let (&count, tail) = args.split_first().ok_or(Fault::BadCall("counts length"))?;
             let n = (0..=tail.len())
-                .find(|&n| same_integer(n, count))
+                .find(|&n| {
+                    f64::from(u32::try_from(n).unwrap_or(u32::MAX)).to_bits() == count.to_bits()
+                })
                 .ok_or(Fault::BadCall("counts length"))?;
             let (counts, values) = tail.split_at(n);
             let counts: Vec<T> = counts.iter().copied().map(T::from_f64).collect();
@@ -290,6 +292,7 @@ mod tests {
     #[test]
     fn given_module_errors_when_run_then_c_code_and_field() {
         error(1, &[0.0], 257, "sum");
+        error(1, &[0.5], 2, "");
         error(7, &[0.0; 4], 257, "tc");
         error(10, &[0.0; 6], 513, "t");
         error(17, &[1.0, -1.0, 2.0], 257, "counts");
