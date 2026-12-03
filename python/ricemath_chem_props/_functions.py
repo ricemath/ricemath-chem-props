@@ -122,5 +122,3 @@ FUNCTIONS: dict[str, Callable[..., object]] = {
     for name, params in PARAMETERS.items()
     for suffix in ("", "_f32")
 }
-
-__all__ = list(FUNCTIONS)
