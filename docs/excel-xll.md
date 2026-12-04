@@ -124,5 +124,8 @@ The harness prints these lines from the exported UDFs (12 significant digits) an
 
 <!-- expected output of the XLL harness example -->
 ```text
-PLACEHOLDER
+CHEMPROPS.CG_TC(1.5) = 7.34410841014e+01
+CHEMPROPS.RACKETT_VOLUME(500, 4000000, 0.27, 300) = 1.02434777446e-04
+CHEMPROPS.ANTOINE_PRESSURE(10, 1500, 230, 350) = 2.59294379740e+07
+CHEMPROPS.CG_TC(NAN) = #NUM!
 ```
