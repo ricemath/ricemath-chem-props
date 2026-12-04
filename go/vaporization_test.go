@@ -47,8 +47,8 @@ func vaporizationProperties[T Float](t *testing.T) {
 	require(t, e == nil && h == 0, h, e)
 	last := math.Inf(1)
 	for _, at := range []T{200, 300, 400, 500, 559} {
-		h, e := PitzerEnthalpy(T(560), T(0.3), at)
-		require(t, e == nil && float64(h) < last, h, e)
+		h, e2 := PitzerEnthalpy(T(560), T(0.3), at)
+		require(t, e2 == nil && float64(h) < last, h, e2)
 		last = float64(h)
 	}
 	r, e := RiedelEnthalpy(T(500), T(4.5e6), T(300))

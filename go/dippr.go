@@ -18,7 +18,7 @@ func Dippr104[T Float](c [5]T, t T) (T, error) { return dipprEval(c[:], T(0), t,
 func Dippr105[T Float](c [4]T, t T) (T, error) { return dipprEval(c[:], T(0), t, 105) }
 
 // Dippr106 evaluates A*((tc-t)/tc)^(B+C*tr+D*tr^2+E*tr^3), tr=t/tc, in caller coefficient units, temperatures in K. InvalidInputError checks finite c, positive finite tc, then positive finite t<=tc; NoValueError rejects nonfinite or nonzero subnormal results.
-func Dippr106[T Float](c [5]T, tc T, t T) (T, error) { return dipprEval(c[:], tc, t, 106) }
+func Dippr106[T Float](c [5]T, tc, t T) (T, error) { return dipprEval(c[:], tc, t, 106) }
 
 // Dippr107 evaluates A+B*(u/sinh(u))^2+D*(v/cosh(v))^2, u=C/t, v=E/t, in caller coefficient units, t in K; overflowing hyperbolic terms use zero ratios. InvalidInputError checks finite c, positive C and E, then positive finite t; NoValueError rejects nonfinite or nonzero subnormal results.
 func Dippr107[T Float](c [5]T, t T) (T, error) { return dipprEval(c[:], T(0), t, 107) }

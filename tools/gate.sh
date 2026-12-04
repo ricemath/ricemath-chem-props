@@ -94,8 +94,11 @@ fi
 
 step "Go: staticcheck and golangci-lint"
 if have_go "staticcheck and golangci-lint"; then
-  if have staticcheck; then (cd go && staticcheck ./...); fi
-  if have golangci-lint; then (cd go && golangci-lint run ./...); fi
+  # ~/.cache/staticcheck is not writable in every sandbox. target/ is gitignored.
+  lint_cache="$PWD/target/lint-cache"
+  mkdir -p "$lint_cache"
+  if have staticcheck; then (cd go && XDG_CACHE_HOME="$lint_cache" staticcheck ./...); fi
+  if have golangci-lint; then (cd go && XDG_CACHE_HOME="$lint_cache" golangci-lint run ./...); fi
 fi
 
 step "Go: tests with the race detector, benchmarks once"
@@ -237,8 +240,9 @@ step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
-for t in mh_style mh_lint; do if have "$t"; then "$t" matlab; fi; done
-if have mh_metric; then mh_metric --ci matlab; fi
+# --single avoids a POSIX semaphore. Some sandboxes deny multiprocessing.SemLock.
+for t in mh_style mh_lint; do if have "$t"; then "$t" --single matlab; fi; done
+if have mh_metric; then mh_metric --single --ci matlab; fi
 if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style -- .+'; then
   echo "an mh:ignore_style line lacks a reason"; exit 1
 fi
@@ -252,7 +256,13 @@ if have mkoctfile; then
   M_INC="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $OCT_INC"
   gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -c matlab/src/mex_core.c -o /dev/null
   if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC; fi
+<<<<<<< HEAD
   if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet --max-configs=1 --suppress="*:$OCT_INC/*" -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c; fi
+=======
+  # Octave headers are C++. cppcheck --std=c99 stops on syntaxError and
+  # internalAstError in that system tree. gcc and clang-tidy still use M_INC.
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c; fi
+>>>>>>> origin/dev-001
 fi
 
 step "MATLAB: mkoctfile --mex build and Octave tests"
