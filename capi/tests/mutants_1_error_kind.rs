@@ -6,7 +6,7 @@ fn name(code: i32) -> String {
     let p: *const c_char = capi::rm_chemprops_error_kind_name(code);
     assert!(!p.is_null());
     // SAFETY: the exported function returns a static zero-terminated string.
-    unsafe { CStr::from_ptr(p) }.to_str().unwrap().to_owned()
+    unsafe { CStr::from_ptr(p) }.to_string_lossy().into_owned()
 }
 
 #[test]
