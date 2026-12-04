@@ -4,3 +4,4 @@ Preserve the gateway conventions and regenerate tracked wrappers; run focused ch
 Only the named task files and this required worker note will change.
 Base already has 20 named wrappers; group_sum alone needs a dynamic slice binding.
 Shell execution is currently blocked before commands start: sandbox mount creation reports no space left on device. Tests and implementation have not run.
+Wrote tests first; initial build hit full temporary storage. Redirected compiler temporary files into target/matlab/tmp and disabled the locked compiler cache for validation. Implemented dynamic vectors with per-parameter pointers, preserved fixed arrays and broadcasting, and regenerated wrappers.
