@@ -386,6 +386,6 @@ step "XLL: UDF harness under wine"
 mkdir -p target/xll/run
 cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/xll/fixture_results.tsv
 # /run/user is not writable in every sandbox. wineserver needs a private runtime directory.
-XDG_RUNTIME_DIR="$PWD/target/xll/run" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_chemprops.xll target/xll/fixture_results.tsv tests/fixtures
+XDG_RUNTIME_DIR="$PWD/target/xll/run" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe 'target\xll\ricemath_chemprops.xll' target/xll/fixture_results.tsv tests/fixtures
 
 printf '\nGATE GREEN\n'
