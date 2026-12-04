@@ -44,6 +44,18 @@ static double element(const mxArray *a, size_t i)
     return data[i];
 }
 
+static void check_vector(const mxArray *arg, int length)
+{
+    const size_t n = mxGetNumberOfElements(arg);
+    if (mxGetNumberOfDimensions(arg) != 2 ||
+        (n != 0 && mxGetM(arg) != 1 && mxGetN(arg) != 1)) {
+        fail("bad_argument", "a coefficient input must be a vector");
+    }
+    if (length > 0 && n != (size_t)length) {
+        fail("bad_argument", "a coefficient array has the wrong length");
+    }
+}
+
 /* Checks the inputs; returns the input that sets the result shape, or null for all scalars. */
 static const mxArray *shape_of(const MexEntry *e, const mxArray *const *args, size_t *count,
                                int *single)
@@ -51,15 +63,14 @@ static const mxArray *shape_of(const MexEntry *e, const mxArray *const *args, si
     const mxArray *ref = NULL;
     *count = 1;
     for (int k = 0; k < e->nparam; k++) {
-        if ((!mxIsDouble(args[k]) && !mxIsSingle(args[k])) || mxIsComplex(args[k])) {
+        if ((!mxIsDouble(args[k]) && !mxIsSingle(args[k])) || mxIsComplex(args[k]) ||
+            mxIsSparse(args[k])) {
             fail("bad_argument", "every input must be a real double or single array");
         }
         *single = *single || mxIsSingle(args[k]);
         const size_t n = mxGetNumberOfElements(args[k]);
-        if (e->lens[k] > 0) {
-            if (n != (size_t)e->lens[k]) {
-                fail("bad_argument", "a coefficient array has the wrong length");
-            }
+        if (e->lens[k] != 0) {
+            check_vector(args[k], e->lens[k]);
         } else if (n != 1) {
             if (ref != NULL && n != *count) {
                 fail("bad_argument", "input sizes do not match");
@@ -71,32 +82,46 @@ static const mxArray *shape_of(const MexEntry *e, const mxArray *const *args, si
     return ref;
 }
 
-static void flat_args(const MexEntry *e, const mxArray *const *args, size_t i, double *flat)
+/* Convert once per call. Reserve one element even for an empty slice: C requires nonnull. */
+static void prepare(const MexEntry *e, const mxArray *const *args, int single,
+                    void **buffers, size_t *lengths)
 {
-    size_t pos = 0;
     for (int k = 0; k < e->nparam; k++) {
-        if (e->lens[k] > 0) {
-            for (size_t j = 0; j < (size_t)e->lens[k]; j++) {
-                flat[pos++] = element(args[k], j);
+        const size_t n = mxGetNumberOfElements(args[k]);
+        lengths[k] = n;
+        buffers[k] = mxCalloc(n == 0 ? 1 : n, single ? sizeof(float) : sizeof(double));
+        for (size_t j = 0; j < n; j++) {
+            if (single) {
+                float *p = buffers[k];
+                p[j] = (float)element(args[k], j);
+            } else {
+                double *p = buffers[k];
+                p[j] = element(args[k], j);
             }
-        } else {
-            flat[pos++] = element(args[k], mxGetNumberOfElements(args[k]) == 1 ? 0 : i);
         }
     }
 }
 
-static int32_t call_one(const MexEntry *e, const double *flat, int single, double *value,
-                        RmChempropsErrorDetail *detail)
+static int32_t call_one(const MexEntry *e, void *const *buffers, const size_t *lengths,
+                        size_t i, int single, double *value, RmChempropsErrorDetail *detail)
 {
+    const double *in64[MEX_MAX_PARAMS] = {NULL};
+    const float *in32[MEX_MAX_PARAMS] = {NULL};
+    for (int k = 0; k < e->nparam; k++) {
+        const size_t offset = e->lens[k] == 0 && lengths[k] != 1 ? i : 0;
+        if (single) {
+            const float *p = buffers[k];
+            in32[k] = p + offset;
+        } else {
+            const double *p = buffers[k];
+            in64[k] = p + offset;
+        }
+    }
     if (!single) {
-        return e->f64(flat, value, detail);
+        return e->f64(in64, lengths, value, detail);
     }
-    float in[MEX_MAX_FLAT] = {0.0F};
     float result = 0.0F;
-    for (size_t k = 0; k < (size_t)MEX_MAX_FLAT; k++) {
-        in[k] = (float)flat[k];
-    }
-    const int32_t code = e->f32(in, &result, detail);
+    const int32_t code = e->f32(in32, lengths, &result, detail);
     *value = (double)result;
     return code;
 }
@@ -122,19 +147,23 @@ static mxArray *compute(const MexEntry *e, const mxArray *const *args)
                                            ref != NULL ? mxGetDimensions(ref) : scalar_dims,
                                            single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *data = mxGetData(result);
+    void *buffers[MEX_MAX_PARAMS] = {NULL};
+    size_t lengths[MEX_MAX_PARAMS] = {0};
+    prepare(e, args, single, buffers, lengths);
     RmChempropsErrorDetail detail;
     (void)memset(&detail, 0, sizeof detail);
     for (size_t i = 0; i < count; i++) {
-        double flat[MEX_MAX_FLAT] = {0.0};
         double value = 0.0;
-        flat_args(e, args, i, flat);
-        const int32_t code = call_one(e, flat, single, &value, &detail);
+        const int32_t code = call_one(e, buffers, lengths, i, single, &value, &detail);
         if (code != RM_CHEMPROPS_OK) {
             char text[sizeof detail.field + sizeof detail.reason + 4];
             (void)snprintf(text, sizeof text, "%s: %s", detail.field, detail.reason);
             fail(rm_chemprops_error_kind_name(code), text);
         }
         store(data, single, i, value);
+    }
+    for (int k = 0; k < e->nparam; k++) {
+        mxFree(buffers[k]);
     }
     return result;
 }
