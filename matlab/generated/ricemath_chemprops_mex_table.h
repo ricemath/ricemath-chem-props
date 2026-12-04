@@ -4,235 +4,241 @@
 #include "ricemath_chemprops.h"
 #define MEX_MAX_PARAMS 5
 #define MEX_MAX_FLAT 16
-typedef int32_t (*MexFn64)(const double *a, double *out, RmChempropsErrorDetail *detail);
-typedef int32_t (*MexFn32)(const float *a, float *out, RmChempropsErrorDetail *detail);
+typedef int32_t (*MexFn64)(const double *const *a, const size_t *lengths,
+                           double *out, RmChempropsErrorDetail *detail);
+typedef int32_t (*MexFn32)(const float *const *a, const size_t *lengths,
+                           float *out, RmChempropsErrorDetail *detail);
 typedef struct MexEntry {
   const char *name; int nparam; int lens[MEX_MAX_PARAMS]; MexFn64 f64; MexFn32 f32;
 } MexEntry;
-static int32_t thunk_cg_tc(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_cg_tc(a[0], out, detail); }
-static int32_t thunk_cg_tc_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_cg_tc_f32(a[0], out, detail); }
-static int32_t thunk_cg_pc(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_cg_pc(a[0], out, detail); }
-static int32_t thunk_cg_pc_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_cg_pc_f32(a[0], out, detail); }
-static int32_t thunk_cg_vc(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_cg_vc(a[0], out, detail); }
-static int32_t thunk_cg_vc_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_cg_vc_f32(a[0], out, detail); }
-static int32_t thunk_cg_tb(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_cg_tb(a[0], out, detail); }
-static int32_t thunk_cg_tb_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_cg_tb_f32(a[0], out, detail); }
-static int32_t thunk_cg_tm(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_cg_tm(a[0], out, detail); }
-static int32_t thunk_cg_tm_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_cg_tm_f32(a[0], out, detail); }
-static int32_t thunk_cg_omega(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_cg_omega(a[0], out, detail); }
-static int32_t thunk_cg_omega_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_cg_omega_f32(a[0], out, detail); }
-static int32_t thunk_rackett_volume(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_rackett_volume(a[0], a[1], a[2], a[3], out, detail); }
-static int32_t thunk_rackett_volume_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_rackett_volume_f32(a[0], a[1], a[2], a[3], out, detail); }
-static int32_t thunk_rackett_volume_ref(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_rackett_volume_ref(a[0], a[1], a[2], a[3], a[4], out, detail); }
-static int32_t thunk_rackett_volume_ref_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_rackett_volume_ref_f32(a[0], a[1], a[2], a[3], a[4], out, detail); }
-static int32_t thunk_costald_volume(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_costald_volume(a[0], a[1], a[2], a[3], out, detail); }
-static int32_t thunk_costald_volume_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_costald_volume_f32(a[0], a[1], a[2], a[3], out, detail); }
-static int32_t thunk_dippr_100(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_dippr_100(&a[0], a[5], out, detail); }
-static int32_t thunk_dippr_100_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_dippr_100_f32(&a[0], a[5], out, detail); }
-static int32_t thunk_dippr_101(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_dippr_101(&a[0], a[5], out, detail); }
-static int32_t thunk_dippr_101_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_dippr_101_f32(&a[0], a[5], out, detail); }
-static int32_t thunk_dippr_102(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_dippr_102(&a[0], a[4], out, detail); }
-static int32_t thunk_dippr_102_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_dippr_102_f32(&a[0], a[4], out, detail); }
-static int32_t thunk_dippr_104(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_dippr_104(&a[0], a[5], out, detail); }
-static int32_t thunk_dippr_104_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_dippr_104_f32(&a[0], a[5], out, detail); }
-static int32_t thunk_dippr_105(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_dippr_105(&a[0], a[4], out, detail); }
-static int32_t thunk_dippr_105_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_dippr_105_f32(&a[0], a[4], out, detail); }
-static int32_t thunk_dippr_106(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_dippr_106(&a[0], a[5], a[6], out, detail); }
-static int32_t thunk_dippr_106_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_dippr_106_f32(&a[0], a[5], a[6], out, detail); }
-static int32_t thunk_dippr_107(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_dippr_107(&a[0], a[5], out, detail); }
-static int32_t thunk_dippr_107_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_dippr_107_f32(&a[0], a[5], out, detail); }
-static int32_t thunk_joback_tb(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_tb(a[0], out, detail); }
-static int32_t thunk_joback_tb_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_tb_f32(a[0], out, detail); }
-static int32_t thunk_joback_tm(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_tm(a[0], out, detail); }
-static int32_t thunk_joback_tm_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_tm_f32(a[0], out, detail); }
-static int32_t thunk_joback_tc(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_tc(a[0], a[1], out, detail); }
-static int32_t thunk_joback_tc_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_tc_f32(a[0], a[1], out, detail); }
-static int32_t thunk_joback_pc(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_pc(a[0], a[1], out, detail); }
-static int32_t thunk_joback_pc_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_pc_f32(a[0], a[1], out, detail); }
-static int32_t thunk_joback_vc(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_vc(a[0], out, detail); }
-static int32_t thunk_joback_vc_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_vc_f32(a[0], out, detail); }
-static int32_t thunk_joback_hf(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_hf(a[0], out, detail); }
-static int32_t thunk_joback_hf_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_hf_f32(a[0], out, detail); }
-static int32_t thunk_joback_gf(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_gf(a[0], out, detail); }
-static int32_t thunk_joback_gf_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_gf_f32(a[0], out, detail); }
-static int32_t thunk_joback_hvap(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_hvap(a[0], out, detail); }
-static int32_t thunk_joback_hvap_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_hvap_f32(a[0], out, detail); }
-static int32_t thunk_joback_hfus(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_hfus(a[0], out, detail); }
-static int32_t thunk_joback_hfus_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_hfus_f32(a[0], out, detail); }
-static int32_t thunk_joback_cp(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_cp(&a[0], a[4], out, detail); }
-static int32_t thunk_joback_cp_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_cp_f32(&a[0], a[4], out, detail); }
-static int32_t thunk_joback_viscosity(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_viscosity(a[0], &a[1], a[3], out, detail); }
-static int32_t thunk_joback_viscosity_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_joback_viscosity_f32(a[0], &a[1], a[3], out, detail); }
-static int32_t thunk_lydersen_tc(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_lydersen_tc(a[0], a[1], out, detail); }
-static int32_t thunk_lydersen_tc_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_lydersen_tc_f32(a[0], a[1], out, detail); }
-static int32_t thunk_lydersen_pc(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_lydersen_pc(a[0], a[1], out, detail); }
-static int32_t thunk_lydersen_pc_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_lydersen_pc_f32(a[0], a[1], out, detail); }
-static int32_t thunk_lydersen_vc(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_lydersen_vc(a[0], out, detail); }
-static int32_t thunk_lydersen_vc_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_lydersen_vc_f32(a[0], out, detail); }
-static int32_t thunk_nasa7_cp_r(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_nasa7_cp_r(&a[0], a[7], out, detail); }
-static int32_t thunk_nasa7_cp_r_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_nasa7_cp_r_f32(&a[0], a[7], out, detail); }
-static int32_t thunk_nasa7_h_rt(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_nasa7_h_rt(&a[0], a[7], out, detail); }
-static int32_t thunk_nasa7_h_rt_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_nasa7_h_rt_f32(&a[0], a[7], out, detail); }
-static int32_t thunk_nasa7_s_r(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_nasa7_s_r(&a[0], a[7], out, detail); }
-static int32_t thunk_nasa7_s_r_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_nasa7_s_r_f32(&a[0], a[7], out, detail); }
-static int32_t thunk_nasa9_cp_r(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_nasa9_cp_r(&a[0], a[9], out, detail); }
-static int32_t thunk_nasa9_cp_r_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_nasa9_cp_r_f32(&a[0], a[9], out, detail); }
-static int32_t thunk_nasa9_h_rt(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_nasa9_h_rt(&a[0], a[9], out, detail); }
-static int32_t thunk_nasa9_h_rt_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_nasa9_h_rt_f32(&a[0], a[9], out, detail); }
-static int32_t thunk_nasa9_s_r(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_nasa9_s_r(&a[0], a[9], out, detail); }
-static int32_t thunk_nasa9_s_r_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_nasa9_s_r_f32(&a[0], a[9], out, detail); }
-static int32_t thunk_shomate_cp(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_shomate_cp(&a[0], a[8], out, detail); }
-static int32_t thunk_shomate_cp_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_shomate_cp_f32(&a[0], a[8], out, detail); }
-static int32_t thunk_shomate_enthalpy(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_shomate_enthalpy(&a[0], a[8], out, detail); }
-static int32_t thunk_shomate_enthalpy_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_shomate_enthalpy_f32(&a[0], a[8], out, detail); }
-static int32_t thunk_shomate_entropy(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_shomate_entropy(&a[0], a[8], out, detail); }
-static int32_t thunk_shomate_entropy_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_shomate_entropy_f32(&a[0], a[8], out, detail); }
-static int32_t thunk_letsou_stiel_viscosity(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_letsou_stiel_viscosity(a[0], a[1], a[2], a[3], a[4], out, detail); }
-static int32_t thunk_letsou_stiel_viscosity_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_letsou_stiel_viscosity_f32(a[0], a[1], a[2], a[3], a[4], out, detail); }
-static int32_t thunk_chapman_enskog_viscosity(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_chapman_enskog_viscosity(a[0], a[1], a[2], a[3], out, detail); }
-static int32_t thunk_chapman_enskog_viscosity_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_chapman_enskog_viscosity_f32(a[0], a[1], a[2], a[3], out, detail); }
-static int32_t thunk_sato_riedel_conductivity(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_sato_riedel_conductivity(a[0], a[1], a[2], a[3], out, detail); }
-static int32_t thunk_sato_riedel_conductivity_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_sato_riedel_conductivity_f32(a[0], a[1], a[2], a[3], out, detail); }
-static int32_t thunk_eucken_conductivity(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_eucken_conductivity(a[0], a[1], a[2], out, detail); }
-static int32_t thunk_eucken_conductivity_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_eucken_conductivity_f32(a[0], a[1], a[2], out, detail); }
-static int32_t thunk_eucken_modified_conductivity(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_eucken_modified_conductivity(a[0], a[1], a[2], out, detail); }
-static int32_t thunk_eucken_modified_conductivity_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_eucken_modified_conductivity_f32(a[0], a[1], a[2], out, detail); }
-static int32_t thunk_antoine_pressure(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_antoine_pressure(a[0], a[1], a[2], a[3], out, detail); }
-static int32_t thunk_antoine_pressure_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_antoine_pressure_f32(a[0], a[1], a[2], a[3], out, detail); }
-static int32_t thunk_antoine_temperature(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_antoine_temperature(a[0], a[1], a[2], a[3], out, detail); }
-static int32_t thunk_antoine_temperature_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_antoine_temperature_f32(a[0], a[1], a[2], a[3], out, detail); }
-static int32_t thunk_wagner_pressure(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_wagner_pressure(&a[0], a[4], a[5], a[6], out, detail); }
-static int32_t thunk_wagner_pressure_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_wagner_pressure_f32(&a[0], a[4], a[5], a[6], out, detail); }
-static int32_t thunk_wagner36_pressure(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_wagner36_pressure(&a[0], a[4], a[5], a[6], out, detail); }
-static int32_t thunk_wagner36_pressure_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_wagner36_pressure_f32(&a[0], a[4], a[5], a[6], out, detail); }
-static int32_t thunk_lee_kesler_pressure(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_lee_kesler_pressure(a[0], a[1], a[2], a[3], out, detail); }
-static int32_t thunk_lee_kesler_pressure_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_lee_kesler_pressure_f32(a[0], a[1], a[2], a[3], out, detail); }
-static int32_t thunk_ambrose_walton_pressure(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_ambrose_walton_pressure(a[0], a[1], a[2], a[3], out, detail); }
-static int32_t thunk_ambrose_walton_pressure_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_ambrose_walton_pressure_f32(a[0], a[1], a[2], a[3], out, detail); }
-static int32_t thunk_acentric_factor(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_acentric_factor(a[0], a[1], out, detail); }
-static int32_t thunk_acentric_factor_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_acentric_factor_f32(a[0], a[1], out, detail); }
-static int32_t thunk_lee_kesler_acentric(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_lee_kesler_acentric(a[0], a[1], a[2], out, detail); }
-static int32_t thunk_lee_kesler_acentric_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_lee_kesler_acentric_f32(a[0], a[1], a[2], out, detail); }
-static int32_t thunk_watson_enthalpy(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_watson_enthalpy(a[0], a[1], a[2], a[3], a[4], out, detail); }
-static int32_t thunk_watson_enthalpy_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_watson_enthalpy_f32(a[0], a[1], a[2], a[3], a[4], out, detail); }
-static int32_t thunk_pitzer_enthalpy(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_pitzer_enthalpy(a[0], a[1], a[2], out, detail); }
-static int32_t thunk_pitzer_enthalpy_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_pitzer_enthalpy_f32(a[0], a[1], a[2], out, detail); }
-static int32_t thunk_riedel_enthalpy(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_riedel_enthalpy(a[0], a[1], a[2], out, detail); }
-static int32_t thunk_riedel_enthalpy_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_riedel_enthalpy_f32(a[0], a[1], a[2], out, detail); }
-static int32_t thunk_chen_enthalpy(const double *a, double *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_chen_enthalpy(a[0], a[1], a[2], out, detail); }
-static int32_t thunk_chen_enthalpy_f32(const float *a, float *out, RmChempropsErrorDetail *detail)
-{ return rm_chemprops_chen_enthalpy_f32(a[0], a[1], a[2], out, detail); }
+static int32_t thunk_cg_tc(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_cg_tc(a[0][0], out, detail); }
+static int32_t thunk_cg_tc_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_cg_tc_f32(a[0][0], out, detail); }
+static int32_t thunk_cg_pc(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_cg_pc(a[0][0], out, detail); }
+static int32_t thunk_cg_pc_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_cg_pc_f32(a[0][0], out, detail); }
+static int32_t thunk_cg_vc(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_cg_vc(a[0][0], out, detail); }
+static int32_t thunk_cg_vc_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_cg_vc_f32(a[0][0], out, detail); }
+static int32_t thunk_cg_tb(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_cg_tb(a[0][0], out, detail); }
+static int32_t thunk_cg_tb_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_cg_tb_f32(a[0][0], out, detail); }
+static int32_t thunk_cg_tm(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_cg_tm(a[0][0], out, detail); }
+static int32_t thunk_cg_tm_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_cg_tm_f32(a[0][0], out, detail); }
+static int32_t thunk_cg_omega(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_cg_omega(a[0][0], out, detail); }
+static int32_t thunk_cg_omega_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_cg_omega_f32(a[0][0], out, detail); }
+static int32_t thunk_rackett_volume(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_rackett_volume(a[0][0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_rackett_volume_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_rackett_volume_f32(a[0][0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_rackett_volume_ref(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_rackett_volume_ref(a[0][0], a[1][0], a[2][0], a[3][0], a[4][0], out, detail); }
+static int32_t thunk_rackett_volume_ref_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_rackett_volume_ref_f32(a[0][0], a[1][0], a[2][0], a[3][0], a[4][0], out, detail); }
+static int32_t thunk_costald_volume(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_costald_volume(a[0][0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_costald_volume_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_costald_volume_f32(a[0][0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_dippr_100(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_100(a[0], a[1][0], out, detail); }
+static int32_t thunk_dippr_100_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_100_f32(a[0], a[1][0], out, detail); }
+static int32_t thunk_dippr_101(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_101(a[0], a[1][0], out, detail); }
+static int32_t thunk_dippr_101_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_101_f32(a[0], a[1][0], out, detail); }
+static int32_t thunk_dippr_102(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_102(a[0], a[1][0], out, detail); }
+static int32_t thunk_dippr_102_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_102_f32(a[0], a[1][0], out, detail); }
+static int32_t thunk_dippr_104(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_104(a[0], a[1][0], out, detail); }
+static int32_t thunk_dippr_104_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_104_f32(a[0], a[1][0], out, detail); }
+static int32_t thunk_dippr_105(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_105(a[0], a[1][0], out, detail); }
+static int32_t thunk_dippr_105_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_105_f32(a[0], a[1][0], out, detail); }
+static int32_t thunk_dippr_106(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_106(a[0], a[1][0], a[2][0], out, detail); }
+static int32_t thunk_dippr_106_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_106_f32(a[0], a[1][0], a[2][0], out, detail); }
+static int32_t thunk_dippr_107(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_107(a[0], a[1][0], out, detail); }
+static int32_t thunk_dippr_107_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_107_f32(a[0], a[1][0], out, detail); }
+static int32_t thunk_group_sum(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ return rm_chemprops_group_sum(a[0], lengths[0], a[1], lengths[1], out, detail); }
+static int32_t thunk_group_sum_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ return rm_chemprops_group_sum_f32(a[0], lengths[0], a[1], lengths[1], out, detail); }
+static int32_t thunk_joback_tb(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_tb(a[0][0], out, detail); }
+static int32_t thunk_joback_tb_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_tb_f32(a[0][0], out, detail); }
+static int32_t thunk_joback_tm(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_tm(a[0][0], out, detail); }
+static int32_t thunk_joback_tm_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_tm_f32(a[0][0], out, detail); }
+static int32_t thunk_joback_tc(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_tc(a[0][0], a[1][0], out, detail); }
+static int32_t thunk_joback_tc_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_tc_f32(a[0][0], a[1][0], out, detail); }
+static int32_t thunk_joback_pc(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_pc(a[0][0], a[1][0], out, detail); }
+static int32_t thunk_joback_pc_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_pc_f32(a[0][0], a[1][0], out, detail); }
+static int32_t thunk_joback_vc(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_vc(a[0][0], out, detail); }
+static int32_t thunk_joback_vc_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_vc_f32(a[0][0], out, detail); }
+static int32_t thunk_joback_hf(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_hf(a[0][0], out, detail); }
+static int32_t thunk_joback_hf_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_hf_f32(a[0][0], out, detail); }
+static int32_t thunk_joback_gf(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_gf(a[0][0], out, detail); }
+static int32_t thunk_joback_gf_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_gf_f32(a[0][0], out, detail); }
+static int32_t thunk_joback_hvap(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_hvap(a[0][0], out, detail); }
+static int32_t thunk_joback_hvap_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_hvap_f32(a[0][0], out, detail); }
+static int32_t thunk_joback_hfus(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_hfus(a[0][0], out, detail); }
+static int32_t thunk_joback_hfus_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_hfus_f32(a[0][0], out, detail); }
+static int32_t thunk_joback_cp(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_cp(a[0], a[1][0], out, detail); }
+static int32_t thunk_joback_cp_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_cp_f32(a[0], a[1][0], out, detail); }
+static int32_t thunk_joback_viscosity(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_viscosity(a[0][0], a[1], a[2][0], out, detail); }
+static int32_t thunk_joback_viscosity_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_joback_viscosity_f32(a[0][0], a[1], a[2][0], out, detail); }
+static int32_t thunk_lydersen_tc(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_lydersen_tc(a[0][0], a[1][0], out, detail); }
+static int32_t thunk_lydersen_tc_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_lydersen_tc_f32(a[0][0], a[1][0], out, detail); }
+static int32_t thunk_lydersen_pc(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_lydersen_pc(a[0][0], a[1][0], out, detail); }
+static int32_t thunk_lydersen_pc_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_lydersen_pc_f32(a[0][0], a[1][0], out, detail); }
+static int32_t thunk_lydersen_vc(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_lydersen_vc(a[0][0], out, detail); }
+static int32_t thunk_lydersen_vc_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_lydersen_vc_f32(a[0][0], out, detail); }
+static int32_t thunk_nasa7_cp_r(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_nasa7_cp_r(a[0], a[1][0], out, detail); }
+static int32_t thunk_nasa7_cp_r_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_nasa7_cp_r_f32(a[0], a[1][0], out, detail); }
+static int32_t thunk_nasa7_h_rt(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_nasa7_h_rt(a[0], a[1][0], out, detail); }
+static int32_t thunk_nasa7_h_rt_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_nasa7_h_rt_f32(a[0], a[1][0], out, detail); }
+static int32_t thunk_nasa7_s_r(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_nasa7_s_r(a[0], a[1][0], out, detail); }
+static int32_t thunk_nasa7_s_r_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_nasa7_s_r_f32(a[0], a[1][0], out, detail); }
+static int32_t thunk_nasa9_cp_r(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_nasa9_cp_r(a[0], a[1][0], out, detail); }
+static int32_t thunk_nasa9_cp_r_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_nasa9_cp_r_f32(a[0], a[1][0], out, detail); }
+static int32_t thunk_nasa9_h_rt(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_nasa9_h_rt(a[0], a[1][0], out, detail); }
+static int32_t thunk_nasa9_h_rt_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_nasa9_h_rt_f32(a[0], a[1][0], out, detail); }
+static int32_t thunk_nasa9_s_r(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_nasa9_s_r(a[0], a[1][0], out, detail); }
+static int32_t thunk_nasa9_s_r_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_nasa9_s_r_f32(a[0], a[1][0], out, detail); }
+static int32_t thunk_shomate_cp(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_shomate_cp(a[0], a[1][0], out, detail); }
+static int32_t thunk_shomate_cp_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_shomate_cp_f32(a[0], a[1][0], out, detail); }
+static int32_t thunk_shomate_enthalpy(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_shomate_enthalpy(a[0], a[1][0], out, detail); }
+static int32_t thunk_shomate_enthalpy_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_shomate_enthalpy_f32(a[0], a[1][0], out, detail); }
+static int32_t thunk_shomate_entropy(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_shomate_entropy(a[0], a[1][0], out, detail); }
+static int32_t thunk_shomate_entropy_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_shomate_entropy_f32(a[0], a[1][0], out, detail); }
+static int32_t thunk_letsou_stiel_viscosity(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_letsou_stiel_viscosity(a[0][0], a[1][0], a[2][0], a[3][0], a[4][0], out, detail); }
+static int32_t thunk_letsou_stiel_viscosity_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_letsou_stiel_viscosity_f32(a[0][0], a[1][0], a[2][0], a[3][0], a[4][0], out, detail); }
+static int32_t thunk_chapman_enskog_viscosity(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_chapman_enskog_viscosity(a[0][0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_chapman_enskog_viscosity_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_chapman_enskog_viscosity_f32(a[0][0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_sato_riedel_conductivity(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_sato_riedel_conductivity(a[0][0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_sato_riedel_conductivity_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_sato_riedel_conductivity_f32(a[0][0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_eucken_conductivity(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_eucken_conductivity(a[0][0], a[1][0], a[2][0], out, detail); }
+static int32_t thunk_eucken_conductivity_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_eucken_conductivity_f32(a[0][0], a[1][0], a[2][0], out, detail); }
+static int32_t thunk_eucken_modified_conductivity(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_eucken_modified_conductivity(a[0][0], a[1][0], a[2][0], out, detail); }
+static int32_t thunk_eucken_modified_conductivity_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_eucken_modified_conductivity_f32(a[0][0], a[1][0], a[2][0], out, detail); }
+static int32_t thunk_antoine_pressure(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_antoine_pressure(a[0][0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_antoine_pressure_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_antoine_pressure_f32(a[0][0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_antoine_temperature(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_antoine_temperature(a[0][0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_antoine_temperature_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_antoine_temperature_f32(a[0][0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_wagner_pressure(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_wagner_pressure(a[0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_wagner_pressure_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_wagner_pressure_f32(a[0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_wagner36_pressure(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_wagner36_pressure(a[0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_wagner36_pressure_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_wagner36_pressure_f32(a[0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_lee_kesler_pressure(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_lee_kesler_pressure(a[0][0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_lee_kesler_pressure_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_lee_kesler_pressure_f32(a[0][0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_ambrose_walton_pressure(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_ambrose_walton_pressure(a[0][0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_ambrose_walton_pressure_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_ambrose_walton_pressure_f32(a[0][0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_acentric_factor(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_acentric_factor(a[0][0], a[1][0], out, detail); }
+static int32_t thunk_acentric_factor_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_acentric_factor_f32(a[0][0], a[1][0], out, detail); }
+static int32_t thunk_lee_kesler_acentric(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_lee_kesler_acentric(a[0][0], a[1][0], a[2][0], out, detail); }
+static int32_t thunk_lee_kesler_acentric_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_lee_kesler_acentric_f32(a[0][0], a[1][0], a[2][0], out, detail); }
+static int32_t thunk_watson_enthalpy(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_watson_enthalpy(a[0][0], a[1][0], a[2][0], a[3][0], a[4][0], out, detail); }
+static int32_t thunk_watson_enthalpy_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_watson_enthalpy_f32(a[0][0], a[1][0], a[2][0], a[3][0], a[4][0], out, detail); }
+static int32_t thunk_pitzer_enthalpy(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_pitzer_enthalpy(a[0][0], a[1][0], a[2][0], out, detail); }
+static int32_t thunk_pitzer_enthalpy_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_pitzer_enthalpy_f32(a[0][0], a[1][0], a[2][0], out, detail); }
+static int32_t thunk_riedel_enthalpy(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_riedel_enthalpy(a[0][0], a[1][0], a[2][0], out, detail); }
+static int32_t thunk_riedel_enthalpy_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_riedel_enthalpy_f32(a[0][0], a[1][0], a[2][0], out, detail); }
+static int32_t thunk_chen_enthalpy(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_chen_enthalpy(a[0][0], a[1][0], a[2][0], out, detail); }
+static int32_t thunk_chen_enthalpy_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_chen_enthalpy_f32(a[0][0], a[1][0], a[2][0], out, detail); }
 static const MexEntry MEX_TABLE[] = {
   {"cg_tc", 1, {0, 0, 0, 0, 0}, thunk_cg_tc, thunk_cg_tc_f32},
   {"cg_pc", 1, {0, 0, 0, 0, 0}, thunk_cg_pc, thunk_cg_pc_f32},
@@ -250,6 +256,7 @@ static const MexEntry MEX_TABLE[] = {
   {"dippr_105", 2, {4, 0, 0, 0, 0}, thunk_dippr_105, thunk_dippr_105_f32},
   {"dippr_106", 3, {5, 0, 0, 0, 0}, thunk_dippr_106, thunk_dippr_106_f32},
   {"dippr_107", 2, {5, 0, 0, 0, 0}, thunk_dippr_107, thunk_dippr_107_f32},
+  {"group_sum", 2, {-1, -1, 0, 0, 0}, thunk_group_sum, thunk_group_sum_f32},
   {"joback_tb", 1, {0, 0, 0, 0, 0}, thunk_joback_tb, thunk_joback_tb_f32},
   {"joback_tm", 1, {0, 0, 0, 0, 0}, thunk_joback_tm, thunk_joback_tm_f32},
   {"joback_tc", 2, {0, 0, 0, 0, 0}, thunk_joback_tc, thunk_joback_tc_f32},
@@ -291,5 +298,5 @@ static const MexEntry MEX_TABLE[] = {
   {"riedel_enthalpy", 3, {0, 0, 0, 0, 0}, thunk_riedel_enthalpy, thunk_riedel_enthalpy_f32},
   {"chen_enthalpy", 3, {0, 0, 0, 0, 0}, thunk_chen_enthalpy, thunk_chen_enthalpy_f32},
 };
-#define MEX_TABLE_LEN 56
+#define MEX_TABLE_LEN 57
 #endif
