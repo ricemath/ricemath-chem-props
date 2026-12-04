@@ -3,3 +3,4 @@ Read repository contracts and existing ABI first; start with the replay/harness 
 Use the existing generated fixtures and C API as the reference; do not change shared code or fixtures.
 Run the focused XLL checks and the declared gate, and record outcomes here.
 Replay and independent header coverage checks written first; next compile/run against the four-UDF baseline to demonstrate failure.
+- 2026-12-04T17:53:45Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-91bdbf6d0ad74d21b5e4f6cb01a90d50.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c.
