@@ -5,7 +5,7 @@ function test_part1()
 %   (the example fixture_results); each row holds the function number, the argument bits and the
 %   result bits of the Rust core, and the tests replay them through the wrappers.
 %
-%   Copyright (c) 2026 Kevin J. Rice
+    %   Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function v = hex_double (hex)
