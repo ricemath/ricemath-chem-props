@@ -115,3 +115,18 @@ end
 %! [status, text] = system ('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert (status, 0);
 %! assert (text, '');
+
+%!test
+%! % Given slice inputs, when a matrix is passed, then both precisions reject its shape.
+%! for convert = {@double, @single}
+%!   for args = {{ones(2, 2), ones(1, 4)}, {ones(1, 4), ones(2, 2)}}
+%!     values = cellfun (convert{1}, args{1}, 'UniformOutput', false);
+%!     id = '';
+%!     try
+%!       ricemath.chemprops.group_sum (values{:});
+%!     catch err
+%!       id = err.identifier;
+%!     end
+%!     assert (id, 'ricemath:chemprops:bad_argument');
+%!   end
+%! end
