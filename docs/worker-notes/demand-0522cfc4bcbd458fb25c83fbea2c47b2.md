@@ -1,3 +1,0 @@
-- Gate timed out in the MEX cppcheck step: cppcheck analysed the Octave system headers (/usr/include/octave-*), thousands of findings.
-- Change: tools/gate.sh now passes --config-exclude and a suppression for the Octave include dir. Only third-party headers are skipped; mex_core.c is still checked.
-- Not run: the cppcheck and gate commands needed approval, which was refused. The change is untested here.
