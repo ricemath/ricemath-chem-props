@@ -89,3 +89,23 @@ await test("Given native results, when bound functions replay, then bits and Exc
     `Replayed ${replayed} f64 R lines; unbound ${JSON.stringify(Object.fromEntries(unbound))}`,
   );
 });
+
+await test("Given worksheet ranges, when flattened, then row order and shape checks hold", (): void => {
+  assert.equal(
+    functions.group_sum([[1, 2], [3]], [[4], [5, 6]]),
+    functions.group_sum([[1, 2, 3]], [[4, 5, 6]]),
+  );
+  assert.equal(functions.group_sum([], []), 0);
+  assert.equal(
+    functions.joback_cp(
+      [
+        [1, 2],
+        [3, 4],
+      ],
+      300,
+    ),
+    functions.joback_cp([[1, 2, 3, 4]], 300),
+  );
+  assert.throws(() => functions.group_sum([[1]], []), /#NUM!.*values/);
+  assert.throws(() => functions.dippr_100([[1]], 300), /#VALUE!/);
+});
