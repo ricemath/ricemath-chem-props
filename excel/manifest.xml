@@ -20,15 +20,11 @@
         <Page><SourceLocation resid="Page.Url" /></Page>
         <Metadata><SourceLocation resid="Metadata.Url" /></Metadata>
         <Namespace resid="Functions.Namespace" />
-      </ExtensionPoint></AllFormFactors>
-    </Host></Hosts>
-    <Resources>
-      <bt:Urls>
+      </ExtensionPoint></AllFormFactors></Host></Hosts>
+    <Resources><bt:Urls>
         <bt:Url id="Page.Url" DefaultValue="https://localhost:3000/excel/src/functions.html" />
         <bt:Url id="Script.Url" DefaultValue="https://localhost:3000/excel/src/register.js" />
         <bt:Url id="Metadata.Url" DefaultValue="https://localhost:3000/excel/generated/functions.json" />
-      </bt:Urls>
-      <bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="CHEMPROPS" /></bt:ShortStrings>
+    </bt:Urls><bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="CHEMPROPS" /></bt:ShortStrings>
     </Resources>
-  </VersionOverrides>
-</OfficeApp>
+  </VersionOverrides></OfficeApp>
