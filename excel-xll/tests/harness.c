@@ -38,10 +38,12 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
     }
     check(0); return 1;
 }
-static FARPROC symbol(HMODULE module, const char *name) { FARPROC p = GetProcAddress(module, name); check(p != NULL); return p; }
+static void symbol(HMODULE module, const char *name, void *output) {
+    FARPROC p = GetProcAddress(module, name); check(p != NULL); memcpy(output, &p, sizeof p);
+}
 static void numeric(HMODULE module, const char *name, int32_t (*core)(double, double *, RmChempropsErrorDetail *)) {
     typedef XLOPER12 * (WINAPI *Udf)(double);
-    Udf udf = (Udf)symbol(module, name);
+    Udf udf; symbol(module, name, &udf);
     if (udf == NULL) { return; }
     double expected = 0; check(core(2.0, &expected, NULL) == 0);
     XLOPER12 *value = udf(2.0); check(value != NULL && value->xltype == xltypeNum && memcmp(&value->val.num, &expected, sizeof expected) == 0);
@@ -50,7 +52,7 @@ static void numeric(HMODULE module, const char *name, int32_t (*core)(double, do
 }
 static void text_udf(HMODULE module) {
     typedef XLOPER12 * (WINAPI *Udf)(XLOPER12 *);
-    Udf udf = (Udf)symbol(module, "xll_is_inchikey");
+    Udf udf; symbol(module, "xll_is_inchikey", &udf);
     if (udf == NULL) { return; }
     const char *key = "AAAAAAAAAAAAAA-BBBBBBBBBB-C";
     XCHAR wide[28] = {27};
@@ -70,8 +72,8 @@ int main(int argc, char **argv) {
     if (module == NULL) { printf("LoadLibraryW failed: %lu\n", GetLastError()); return 1; }
     typedef int (WINAPI *Auto)(void);
     typedef XLOPER12 * (WINAPI *Info)(XLOPER12 *);
-    Auto open = (Auto)symbol(module, "xlAutoOpen"), close = (Auto)symbol(module, "xlAutoClose");
-    Info info = (Info)symbol(module, "xlAddInManagerInfo12");
+    Auto open, close; symbol(module, "xlAutoOpen", &open); symbol(module, "xlAutoClose", &close);
+    Info info; symbol(module, "xlAddInManagerInfo12", &info);
     if (open != NULL) { check(open() == 1); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1); }
     check(frees == 1);
@@ -81,6 +83,6 @@ int main(int argc, char **argv) {
     if (info != NULL) { check(equals(info(&action), "ricemath chemprops")); action.val.num = 0; check(info(&action)->xltype == xltypeErr); }
     reject_registration = 1; if (open != NULL) { check(open() == 0); } check(frees == 2);
     if (close != NULL) { check(close() == 1); }
-    check(FreeLibrary(module) != 0); printf("XLL: %zu registrations, 4 UDFs, %u failures\n", sizeof rows / sizeof rows[0], failures);
+    check(FreeLibrary(module) != 0); printf("XLL: %u registrations, 4 UDFs, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }
