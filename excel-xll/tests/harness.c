@@ -87,7 +87,9 @@ static void array_edges(HMODULE module) {
     XLOPER12 error = {.val.err = xlerrValue, .xltype = xltypeErr}; left.val.array.lparray = &error; left.val.array.rows = 1; left.val.array.columns = 1; got = group(&left, &right); check(got->xltype == xltypeErr && got->val.err == xlerrValue);
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only the harness translation unit.
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only the harness translation unit.
+// NOLINTBEGIN(bugprone-suspicious-include): The fixed gate compiles only the harness translation unit.
+#include "docs.c"
+// NOLINTEND(bugprone-suspicious-include)
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[32768];
