@@ -63,11 +63,11 @@ static int32_t vector(const XLOPER12 *input, Vector *out, size_t required) {
 #define ARG_bbbb double a0, double a1, double a2, double a3
 #define PASS_bbbb a0, a1, a2, a3
 typedef int32_t (*Core_bbbb)(double, double, double, double, double *, RmChempropsErrorDetail *);
-static XLOPER12 *bbbb(Core_bbbb core, ARG_bbbb) { double value = 0; int32_t code = 0; (void)0; if (code == 0) { code = core(a0, a1, a2, a3, &value, NULL); } (void)0; return finish(code, value); }
+static XLOPER12 *bbbb(Core_bbbb core, ARG_bbbb) { double value = 0; int32_t code = core(a0, a1, a2, a3, &value, NULL); return finish(code, value); }
 #define ARG_bbbbb double a0, double a1, double a2, double a3, double a4
 #define PASS_bbbbb a0, a1, a2, a3, a4
 typedef int32_t (*Core_bbbbb)(double, double, double, double, double, double *, RmChempropsErrorDetail *);
-static XLOPER12 *bbbbb(Core_bbbbb core, ARG_bbbbb) { double value = 0; int32_t code = 0; (void)0; if (code == 0) { code = core(a0, a1, a2, a3, a4, &value, NULL); } (void)0; return finish(code, value); }
+static XLOPER12 *bbbbb(Core_bbbbb core, ARG_bbbbb) { double value = 0; int32_t code = core(a0, a1, a2, a3, a4, &value, NULL); return finish(code, value); }
 #define ARG_qb5 const XLOPER12 *a0, double a1
 #define PASS_qb5 a0, a1
 typedef int32_t (*Core_qb5)(const double *, double, double *, RmChempropsErrorDetail *);
@@ -83,7 +83,7 @@ static XLOPER12 *qbb5(Core_qbb5 core, ARG_qbb5) { double value = 0; int32_t code
 #define ARG_bb double a0, double a1
 #define PASS_bb a0, a1
 typedef int32_t (*Core_bb)(double, double, double *, RmChempropsErrorDetail *);
-static XLOPER12 *bb(Core_bb core, ARG_bb) { double value = 0; int32_t code = 0; (void)0; if (code == 0) { code = core(a0, a1, &value, NULL); } (void)0; return finish(code, value); }
+static XLOPER12 *bb(Core_bb core, ARG_bb) { double value = 0; int32_t code = core(a0, a1, &value, NULL); return finish(code, value); }
 #define ARG_bqb2 double a0, const XLOPER12 *a1, double a2
 #define PASS_bqb2 a0, a1, a2
 typedef int32_t (*Core_bqb2)(double, const double *, double, double *, RmChempropsErrorDetail *);
@@ -103,7 +103,7 @@ static XLOPER12 *qb8(Core_qb8 core, ARG_qb8) { double value = 0; int32_t code = 
 #define ARG_bbb double a0, double a1, double a2
 #define PASS_bbb a0, a1, a2
 typedef int32_t (*Core_bbb)(double, double, double, double *, RmChempropsErrorDetail *);
-static XLOPER12 *bbb(Core_bbb core, ARG_bbb) { double value = 0; int32_t code = 0; (void)0; if (code == 0) { code = core(a0, a1, a2, &value, NULL); } (void)0; return finish(code, value); }
+static XLOPER12 *bbb(Core_bbb core, ARG_bbb) { double value = 0; int32_t code = core(a0, a1, a2, &value, NULL); return finish(code, value); }
 #define ARG_qbbb4 const XLOPER12 *a0, double a1, double a2, double a3
 #define PASS_qbbb4 a0, a1, a2, a3
 typedef int32_t (*Core_qbbb4)(const double *, double, double, double, double *, RmChempropsErrorDetail *);
