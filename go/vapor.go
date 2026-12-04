@@ -4,7 +4,7 @@ import "math"
 
 // AntoinePressure evaluates p=10^(a-b/(t+c)) in caller coefficient units; negative b is allowed.
 // InvalidInputError checks finite a,b,c,t then t+c>0 (named t); NoValueError rejects unrepresentable results (zero allowed).
-func AntoinePressure[T Float](a T, b T, c T, t T) (T, error) {
+func AntoinePressure[T Float](a, b, c, t T) (T, error) {
 	if err := antoineInputs(a, b, c, t, "t", false); err != nil {
 		return 0, err
 	}
@@ -17,7 +17,7 @@ func AntoinePressure[T Float](a T, b T, c T, t T) (T, error) {
 
 // AntoineTemperature evaluates t=b/(a-log10(p))-c in caller coefficient units.
 // InvalidInputError checks finite a,b,c then positive finite p; NoValueError rejects q=b/(a-log10(p))<=0, NaN or unrepresentable results.
-func AntoineTemperature[T Float](a T, b T, c T, p T) (T, error) {
+func AntoineTemperature[T Float](a, b, c, p T) (T, error) {
 	if err := antoineInputs(a, b, c, p, "p", true); err != nil {
 		return 0, err
 	}
@@ -39,13 +39,13 @@ func antoineInputs[T Float](a, b, c, last T, name string, positive bool) error {
 
 // WagnerPressure evaluates p=pc*exp((tc/t)*(A*tau+B*tau^1.5+C*tau^2.5+D*tau^5)),
 // tau=(tc-t)/tc; temperatures K, output in pc units. InvalidInputError checks finite coef, then positive finite tc,pc,t and t<=tc; NoValueError rejects unrepresentable results.
-func WagnerPressure[T Float](coef [4]T, tc T, pc T, t T) (T, error) {
+func WagnerPressure[T Float](coef [4]T, tc, pc, t T) (T, error) {
 	return wagnerPressure(coef, tc, pc, t, 2.5, 5)
 }
 
 // Wagner36Pressure evaluates p=pc*exp((tc/t)*(A*tau+B*tau^1.5+C*tau^3+D*tau^6)),
 // tau=(tc-t)/tc; temperatures K, output in pc units. InvalidInputError checks finite coef, then positive finite tc,pc,t and t<=tc; NoValueError rejects unrepresentable results.
-func Wagner36Pressure[T Float](coef [4]T, tc T, pc T, t T) (T, error) {
+func Wagner36Pressure[T Float](coef [4]T, tc, pc, t T) (T, error) {
 	return wagnerPressure(coef, tc, pc, t, 3, 6)
 }
 
