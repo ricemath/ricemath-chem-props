@@ -44,6 +44,18 @@ static double element(const mxArray *a, size_t i)
     return data[i];
 }
 
+static void check_vector(const mxArray *arg, int length)
+{
+    const size_t n = mxGetNumberOfElements(arg);
+    if (mxGetNumberOfDimensions(arg) != 2 ||
+        (n != 0 && mxGetM(arg) != 1 && mxGetN(arg) != 1)) {
+        fail("bad_argument", "a coefficient input must be a vector");
+    }
+    if (length > 0 && n != (size_t)length) {
+        fail("bad_argument", "a coefficient array has the wrong length");
+    }
+}
+
 /* Checks the inputs; returns the input that sets the result shape, or null for all scalars. */
 static const mxArray *shape_of(const MexEntry *e, const mxArray *const *args, size_t *count,
                                int *single)
@@ -58,13 +70,7 @@ static const mxArray *shape_of(const MexEntry *e, const mxArray *const *args, si
         *single = *single || mxIsSingle(args[k]);
         const size_t n = mxGetNumberOfElements(args[k]);
         if (e->lens[k] != 0) {
-            if (mxGetNumberOfDimensions(args[k]) != 2 ||
-                (n != 0 && mxGetM(args[k]) != 1 && mxGetN(args[k]) != 1)) {
-                fail("bad_argument", "a coefficient input must be a vector");
-            }
-            if (e->lens[k] > 0 && n != (size_t)e->lens[k]) {
-                fail("bad_argument", "a coefficient array has the wrong length");
-            }
+            check_vector(args[k], e->lens[k]);
         } else if (n != 1) {
             if (ref != NULL && n != *count) {
                 fail("bad_argument", "input sizes do not match");
