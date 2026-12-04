@@ -119,7 +119,7 @@ static XLOPER12 *parse(int32_t (*core)(const char *, size_t, RmChempropsRecord *
 }
 static XLOPER12 *record(int32_t (*core)(const RmChempropsRecord *, double, double *, RmChempropsErrorDetail *), const XLOPER12 *input, double t) {
     Vector v = {0}; double value = 0; int32_t code = vector(input, &v, 13);
-    if (code == 0 && (v.data[0] != 1 || !isfinite(v.data[1]) || v.data[1] < 0 || v.data[1] > 11 || trunc(v.data[1]) != v.data[1] || !isfinite(v.data[2]) || v.data[2] < 0 || v.data[2] > 8 || trunc(v.data[2]) != v.data[2])) { code = RM_CHEMPROPS_INVALID_INPUT; }
+    if (code == 0 && (v.data[0] != 1 || !(v.data[1] >= 0 && v.data[1] <= 11) || trunc(v.data[1]) != v.data[1] || !(v.data[2] >= 0 && v.data[2] <= 8) || trunc(v.data[2]) != v.data[2])) { code = RM_CHEMPROPS_INVALID_INPUT; }
     if (code == 0) { RmChempropsRecord r = {.present = 1, .form = (int32_t)v.data[1], .count = (uint64_t)v.data[2], .tmin = v.data[3], .tmax = v.data[4]}; memcpy(r.coefficients, v.data + 5, sizeof r.coefficients); code = core(&r, t, &value, NULL); }
     free(v.data); return finish(code, value);
 }
