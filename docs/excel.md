@@ -101,13 +101,11 @@ appropriate temperature interval; the add-in does not select one.
 | Wrapper bad call, including a wrong coefficient count | `#VALUE!` |
 | Other translated wrapper failures | `#VALUE!` |
 
-The runtime passes the wrapper message to `CustomFunctions.Error`. Hover over
-an error cell to see the message, including the input field and reason when
-available. For example, `CG_TC(0)` reports
-`invalid_input: sum: must be finite and greater than 0`.
-A wrong array length reports `bad_call` without an input field.
-The runtime supports the `#N/A` error factory code, but no current wrapper
-failure maps to it. Errors outside `ChemPropsError` propagate unchanged.
+The runtime passes the wrapper message to `CustomFunctions.Error`. Hover over an error
+cell for the input field and reason, when available. For example, `CG_TC(0)` reports
+`invalid_input: sum: must be finite and greater than 0`. A wrong array length reports
+`bad_call` without a field. No current wrapper failure maps to the supported `#N/A`
+factory code. Errors outside `ChemPropsError` propagate unchanged.
 
 ## How it works
 
@@ -158,10 +156,9 @@ HTTPS server and certificate. No server or certificate is installed by the gate.
    `target/excel/dist/manifest.xml`. Availability and wording depend on the host
    and the owner's add-in policy. Try `=CHEMPROPS.JOBACK_TB(100)`.
 
-The offline gate's manifest check is local and structural. Online validation
-with `office-addin-manifest validate target/excel/dist/manifest.xml` is an
-additional owner check, using an owner-installed validator; the gate does not
-install it or run it. Sideloading and host behavior require owner verification.
+The gate checks the manifest locally. Online validation with
+`office-addin-manifest validate target/excel/dist/manifest.xml` is an owner check
+using an owner-installed validator. The owner also verifies sideloading and host behavior.
 
 ## Lint and tests
 
@@ -190,12 +187,10 @@ stripping. The gate builds wasm and native fixture results, sets
 node --experimental-strip-types --test excel/tests/*.test.ts
 ```
 
-The tests cover function registration, generated metadata, manifest errors,
-build resources, error mapping, worksheet shapes, and fixture replay against
-native results. `excel/tests/docs.test.ts` checks every function id is documented,
-compares example output line by line, detects a changed line with its number,
-and checks that the source block below equals the example file. To run only
-that test after building the wasm module:
+Tests cover registration, metadata, manifest errors, build resources, error mapping,
+worksheet shapes, and fixture replay against native results. `excel/tests/docs.test.ts`
+checks every function id, example output with numbered line failures, and the source
+block against the example file. Run it after building wasm:
 
 ```sh
 RICEMATH_CHEM_PROPS_WASM="$PWD/target/wasm/ricemath_chem_props_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
@@ -203,10 +198,9 @@ RICEMATH_CHEM_PROPS_WASM="$PWD/target/wasm/ricemath_chem_props_wasm.wasm" node -
 
 ## Example
 
-All inputs below are invented examples, not measured property data. The program
-prints five formulas from different modules, with numeric values at 12 significant
-digits, followed by two error cells and their hover messages. It uses the same
-functions as Excel without loading Office.js.
+These invented inputs describe no measured property data. The program calls Excel's
+functions without Office.js: five formulas from different modules at 12 significant
+digits, followed by two error cells with hover messages.
 
 ```sh
 node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_chem_props_wasm.wasm
