@@ -9,3 +9,4 @@ All 13 focused Octave tests pass, including bit matches for all 21 wrappers in f
 Measured all MATLAB tests at 16.870 seconds, below one minute. Generator --check remains clean and --list-skipped is empty; only the shape test and required notes differ from the launcher-provided merge.
 The Go lint stage reports zero issues; the full gate is now running Go race tests and benchmarks. No source changes have been needed beyond the merged implementation.
 Go lint and race tests passed; the gate is cross-building Go targets before the remaining language checks. Focused MATLAB verification remains green.
+The full gate is still in the Go cross-build stage; no new failure has been reported. I am waiting for the declared gate rather than replacing it with partial checks.
