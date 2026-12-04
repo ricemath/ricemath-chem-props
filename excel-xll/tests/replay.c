@@ -133,5 +133,5 @@ static void replay(HMODULE module, const char *path) {
     }
     check(ended != 0); check(state.differences == 0); check(state.replayed != 0); check(fclose(file) == 0);
     for (unsigned i = 1; i < 60; ++i) { if (state.samples[i] == 0) { printf("No valid replay: %s\n", functions[i]); check(0); } }
-    printf("XLL replay: %u f64 rows, %u unregistered, %u state.differences (%u total rows)\n", state.replayed, state.skipped, state.differences, total);
+    printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total rows)\n", state.replayed, state.skipped, state.differences, total);
 }
