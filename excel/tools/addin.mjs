@@ -54,10 +54,10 @@ function functionsJson(check) {
     const line = expected.findIndex((text, i) => text !== actual[i]);
     if (line !== -1 || actual.length !== expected.length) {
       const at = line === -1 ? expected.length : line;
-      const id = generated
-        .slice(0, expected.slice(0, at + 1).join("\n").length)
-        .match(/"id": "([^"]+)"/g)
-        ?.at(-1);
+      const id = expected
+        .slice(0, at + 1)
+        .reverse()
+        .find((text) => text.includes('"id":'));
       fail(`${id ?? "metadata"}: ${metadataFile} differs at line ${at + 1}`);
     }
   } else {
@@ -67,6 +67,7 @@ function functionsJson(check) {
 }
 // Parse the manifest's XML subset without a dependency; reject unsupported declarations.
 function xml(source) {
+  const badEntity = /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/;
   const stack = [],
     nodes = [];
   let cursor = 0,
@@ -75,11 +76,7 @@ function xml(source) {
     /<!--[\s\S]*?-->|<\?xml\s[^?]*\?>|<\/?[\w:]+(?:\s+[\w:.-]+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*\s*\/?>/g,
   )) {
     const between = source.slice(cursor, match.index);
-    if (
-      between.includes("<") ||
-      /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/.test(between) ||
-      (!stack.length && between.trim())
-    )
+    if (between.includes("<") || badEntity.test(between) || (!stack.length && between.trim()))
       fail("Malformed XML text");
     if (stack.length) stack.at(-1).text += between;
     cursor = match.index + match[0].length;
@@ -92,7 +89,7 @@ function xml(source) {
       if (!stack.length) roots++;
       const attrs = {};
       for (const attr of tag.matchAll(/([\w:.-]+)\s*=\s*(["'])(.*?)\2/g)) {
-        if (Object.hasOwn(attrs, attr[1])) fail("Duplicate XML attribute");
+        if (Object.hasOwn(attrs, attr[1]) || badEntity.test(attr[3])) fail("Invalid XML attribute");
         attrs[attr[1]] = attr[3];
       }
       const node = { name, attrs, text: "" };
