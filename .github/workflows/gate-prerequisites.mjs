@@ -30,8 +30,8 @@ if (process.argv.includes('--check-actions')) {
   }
 } else {
   const { test } = await import('node:test');
-  const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc'.split(' ');
-  const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+  const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+  const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
   function runGate({ missingTool, missingTarget, rustupFails, module, component } = {}) {
     const folder = mkdtempSync(join(tmpdir(), 'chemprops-gate-'));
@@ -173,6 +173,38 @@ if (process.argv.includes('--check-actions')) {
     checkActions(join(root, '.github/workflows'));
     const syntax = spawnSync('/bin/bash', ['-n', join(root, '.github/workflows/gate-setup.sh')]);
     assert.equal(syntax.status, 0, String(syntax.stderr));
+  });
+
+  test('Given tools/gate.sh, when searched for a call of have, then none is found and have() is not defined', () => {
+    const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+    assert.doesNotMatch(gate, /(?:^|[^A-Za-z0-9_])have(?:[^A-Za-z0-9_]|$)/);
+    assert.doesNotMatch(gate, /have\(\)/);
+  });
+
+  test('Given XLL link flags, when a TLS DLL is built, then no external libgcc DLL is needed', () => {
+    const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+    const flags = gate.match(/^XLL_FLAGS="([^"]+)"/m);
+    assert.ok(flags, 'gate must declare the XLL flags');
+    const folder = mkdtempSync(join(tmpdir(), 'chemprops-xll-'));
+    try {
+      const source = join(folder, 'tls.c');
+      const dll = join(folder, 'tls.dll');
+      writeFileSync(source, [
+        'static _Thread_local volatile double value;',
+        '__declspec(dllexport) double sample(double input);',
+        'double sample(double input) { value = input; return value; }',
+        '',
+      ].join('\n'));
+      const result = spawnSync('x86_64-w64-mingw32-gcc', [
+        ...flags[1].split(' '), '-shared', source, '-o', dll,
+      ], { cwd: root, encoding: 'utf8', timeout: 10000 });
+      assert.equal(result.error, undefined);
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(readFileSync(dll).includes(Buffer.from('libgcc_s_seh-1.dll\0')), false,
+        'XLL thread-local storage must not require an unstaged libgcc runtime DLL');
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 
   for (const tool of tools) {
