@@ -18,14 +18,11 @@ await test("Given wasm, when this row loads, then all 28 new custom functions ex
 });
 
 await test("Given fixture tables, when read, then every row is retained", (): void => {
-  for (const [name, count] of [
-    ["cases", 1324],
-    ["records", 28],
-    ["values", 1114],
-    ["values_f32", 1114],
-  ] as const) {
-    assert.equal(fixture(name).length, count, name);
-  }
+  const tables = ["cases", "records", "values", "values_f32"];
+  assert.deepEqual(
+    tables.map((name): number => fixture(name).length),
+    [1324, 28, 1114, 1114],
+  );
   assert.equal(rows.length, fixture("values").length);
   assert.deepEqual(numbers("-"), []);
 });
@@ -90,7 +87,13 @@ await test("Given native results, when bound functions replay, then bits and Exc
   );
 });
 
-await test("Given worksheet ranges, when flattened, then empty and invalid shapes are handled", (): void => {
+await test("Given worksheet ranges, when flattened, then row order and shape checks hold", (): void => {
+  const counts = [[1, 2], [3]],
+    values = [[4], [5, 6]];
+  assert.equal(
+    functions.group_sum(counts, values),
+    functions.group_sum([counts.flat()], [values.flat()]),
+  );
   assert.equal(functions.group_sum([], []), 0);
   assert.throws(() => functions.group_sum([[1]], []), /#NUM!.*values/);
   assert.throws(() => functions.dippr_100([[1]], 300), /#VALUE!/);
