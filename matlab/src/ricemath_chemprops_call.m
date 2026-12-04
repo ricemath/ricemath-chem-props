@@ -1,0 +1,12 @@
+function out = ricemath_chemprops_call(name, varargin)
+%RICEMATH_CHEMPROPS_CALL Call one function of the C library through the MEX gateway.
+%   out = ricemath_chemprops_call(name, in1, in2, ...)
+%
+%   name: char, a function name of the gateway table, or the command 'version'.
+%   in1, in2, ...: real arrays, as the wrapper of that function documents.
+%   out: the result; errors have the identifier ricemath:chemprops:<kind name>.
+%   A plain function on the path: Octave does not find private functions of a namespace.
+%
+%   Copyright (c) 2026 Kevin J. Rice
+  out = ricemath_chemprops_mex(name, varargin{:});
+end
