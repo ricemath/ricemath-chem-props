@@ -76,7 +76,8 @@ static void text_udf(HMODULE module) {
     XCHAR lower[] = {1, 'a'}; input.val.str = lower; value = udf(&input); check(value != NULL && value->xltype == xltypeNum && value->val.num == 0);
     input.xltype = xltypeNum; value = udf(&input); check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrValue);
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds the harness as one translation unit.
+#define XLL_REPLAY_IMPLEMENTATION "replay.c"
+#include XLL_REPLAY_IMPLEMENTATION
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[32768];
