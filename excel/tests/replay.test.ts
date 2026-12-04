@@ -13,11 +13,17 @@ const module = await load(readFileSync(wasm));
 setEngine(module);
 
 await test("Given wasm, when this row loads, then all 28 new custom functions exist", (): void => {
-  for (const name of module.functionNames.slice(4, 32)) assert.ok(Object.hasOwn(functions, name), name);
+  for (const name of module.functionNames.slice(4, 32))
+    assert.ok(Object.hasOwn(functions, name), name);
 });
 
 await test("Given fixture tables, when read, then every row is retained", (): void => {
-  for (const [name, count] of [["cases", 1324], ["records", 28], ["values", 1114], ["values_f32", 1114]] as const) {
+  for (const [name, count] of [
+    ["cases", 1324],
+    ["records", 28],
+    ["values", 1114],
+    ["values_f32", 1114],
+  ] as const) {
     assert.equal(fixture(name).length, count, name);
   }
   assert.equal(rows.length, fixture("values").length);
@@ -67,10 +73,19 @@ await test("Given native results, when bound functions replay, then bits and Exc
     } else {
       const kind = Number(status) & 255;
       const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
-      assert.throws(invoke, (error: unknown): boolean => error instanceof Error && error.message.startsWith(code) && (detail === "-" || error.message.includes(detail)), label);
+      assert.throws(
+        invoke,
+        (error: unknown): boolean =>
+          error instanceof Error &&
+          error.message.startsWith(code) &&
+          (detail === "-" || error.message.includes(detail)),
+        label,
+      );
     }
     replayed++;
   }
   assert.ok(replayed > 0);
-  context.diagnostic(`Replayed ${replayed} f64 R lines; unbound ${JSON.stringify(Object.fromEntries(unbound))}`);
+  context.diagnostic(
+    `Replayed ${replayed} f64 R lines; unbound ${JSON.stringify(Object.fromEntries(unbound))}`,
+  );
 });
