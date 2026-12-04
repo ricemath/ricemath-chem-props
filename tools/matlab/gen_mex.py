@@ -3,7 +3,7 @@
 Run from anywhere: python3 -I tools/matlab/gen_mex.py [--check | --list | --list-skipped]
 Default: write matlab/generated/. --check: regenerate in memory, fail with a diff.
 Bound: functions whose inputs are reals or arrays of a length that docs/c-api.md names, with a
-real output and an f32 twin. Left out (part 2 adds them): slice, string, record arguments.
+real output and an f32 twin. Text and record APIs are outside this numerical wrapper set.
 """
 
 import difflib
@@ -30,6 +30,8 @@ def parse_header() -> dict[str, tuple[str, list[tuple[str, str]], str]]:
         m = LINE.match(line)
         if not m or not m.group(2).endswith("RmChempropsErrorDetail *detail"):
             continue
+        if "char" in m.group(2) or "RmChempropsRecord" in m.group(2):
+            continue
         params = m.group(2).split(", ")
         inputs, why = [], ""
         for p in params[:-2]:
@@ -37,6 +39,8 @@ def parse_header() -> dict[str, tuple[str, list[tuple[str, str]], str]]:
                 inputs.append(("S", p.split()[1]))
             elif re.fullmatch(r"const (double|float) \*\w+", p):
                 inputs.append(("A", p.split("*")[1]))
+            elif p.startswith("size_t ") and inputs and p[7:] == inputs[-1][1] + "_len":
+                inputs[-1] = ("V", inputs[-1][1])
             else:
                 why = "argument " + p
         if not re.fullmatch(r"(double|float) \*out", params[-2]):
@@ -64,7 +68,7 @@ def classify() -> tuple[Bound, dict[str, str]]:
         elif (arrays and (name not in lens or len(arrays) > 1)) or len(inputs) > MAX_PARAMS:
             left[name] = "array length not documented"
         else:
-            sizes = [lens[name] if kind == "A" else 0 for kind, _ in inputs]
+            sizes = [lens[name] if kind == "A" else -1 if kind == "V" else 0 for kind, _ in inputs]
             if sum(n or 1 for n in sizes) > MAX_FLAT:
                 left[name] = "too many values"
                 continue
@@ -88,6 +92,9 @@ def wrapper(name: str, params: list[str], lens: list[int], unit: str) -> str:
     ]
     for p, n in zip(params, lens, strict=True):
         text.append(
+            f"%   {p}: Real vector of caller values; empty vectors are allowed."
+            if n < 0
+            else
             f"%   {p}: Real vector of {n} caller coefficients, the same for every element."
             if n
             else f"%   {p}: Real array in caller units; broadcast against the other inputs."
@@ -107,14 +114,17 @@ def wrapper(name: str, params: list[str], lens: list[int], unit: str) -> str:
 def thunk(name: str, suffix: str, lens: list[int]) -> str:
     """Return the C thunk that spreads the flat argument list over one export."""
     ctype = "float" if suffix else "double"
-    args, pos = [], 0
-    for n in lens:
-        args.append(f"&a[{pos}]" if n else f"a[{pos}]")
-        pos += n or 1
+    args = []
+    for k, n in enumerate(lens):
+        args.append(f"a[{k}]" if n else f"a[{k}][0]")
+        if n < 0:
+            args.append(f"lengths[{k}]")
+    unused = "" if -1 in lens else "(void)lengths; "
     return (
-        f"static int32_t thunk_{name}{suffix}(const {ctype} *a, {ctype} *out,"
+        f"static int32_t thunk_{name}{suffix}(const {ctype} *const *a,"
+        f" const size_t *lengths, {ctype} *out,"
         f" RmChempropsErrorDetail *detail)\n"
-        f"{{ return {PREFIX}{name}{suffix}({', '.join(args)}, out, detail); }}"
+        f"{{ {unused}return {PREFIX}{name}{suffix}({', '.join(args)}, out, detail); }}"
     )
 
 
@@ -127,8 +137,10 @@ def table(bound: Bound) -> str:
         '#include "ricemath_chemprops.h"',
         f"#define MEX_MAX_PARAMS {MAX_PARAMS}",
         f"#define MEX_MAX_FLAT {MAX_FLAT}",
-        "typedef int32_t (*MexFn64)(const double *a, double *out, RmChempropsErrorDetail *detail);",
-        "typedef int32_t (*MexFn32)(const float *a, float *out, RmChempropsErrorDetail *detail);",
+        "typedef int32_t (*MexFn64)(const double *const *a, const size_t *lengths,",
+        "                           double *out, RmChempropsErrorDetail *detail);",
+        "typedef int32_t (*MexFn32)(const float *const *a, const size_t *lengths,",
+        "                           float *out, RmChempropsErrorDetail *detail);",
         "typedef struct MexEntry {",
         "  const char *name; int nparam; int lens[MEX_MAX_PARAMS]; MexFn64 f64; MexFn32 f32;",
         "} MexEntry;",
@@ -190,7 +202,8 @@ def main(argv: list[str]) -> int:
     if "--list" in argv:
         print("\n".join(bound))
     elif "--list-skipped" in argv:
-        print("\n".join(f"{name}: {why}" for name, why in left.items()))
+        for name, why in left.items():
+            print(f"{name}: {why}")
     elif "--check" in argv:
         return check()
     else:
