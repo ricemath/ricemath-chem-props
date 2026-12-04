@@ -94,8 +94,7 @@ def wrapper(name: str, params: list[str], lens: list[int], unit: str) -> str:
         text.append(
             f"%   {p}: Real vector of caller values; empty vectors are allowed."
             if n < 0
-            else
-            f"%   {p}: Real vector of {n} caller coefficients, the same for every element."
+            else f"%   {p}: Real vector of {n} caller coefficients, the same for every element."
             if n
             else f"%   {p}: Real array in caller units; broadcast against the other inputs."
         )
@@ -113,7 +112,7 @@ def wrapper(name: str, params: list[str], lens: list[int], unit: str) -> str:
 
 
 def thunk(name: str, suffix: str, lens: list[int]) -> str:
-    """Return the C thunk that spreads the flat argument list over one export."""
+    """Return the C thunk that passes input pointers and slice lengths to one export."""
     ctype = "float" if suffix else "double"
     args = []
     for k, n in enumerate(lens):
