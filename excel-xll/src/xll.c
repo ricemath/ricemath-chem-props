@@ -7,6 +7,8 @@
 #include <stringapiset.h>
 #include <libloaderapi.h>
 #include <string.h>
+#include <stdlib.h>
+#include <math.h>
 
 static XllCallback callback;
 static _Thread_local XLOPER12 result;
@@ -33,16 +35,104 @@ static XLOPER12 *text(Text core, const XLOPER12 *input) {
     if (length != 0 && bytes == 0) { return finish(RM_CHEMPROPS_INVALID_INPUT, 0); }
     int32_t value = 0; int32_t code = core(utf8, (size_t)bytes, &value, NULL); return finish(code, (double)value);
 }
-#define ARG_scalar double
-#define ARG_text const XLOPER12 *
-#define UDF(name, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(ARG_##shape input); \
-    __declspec(dllexport) XLOPER12 *WINAPI xll_##name(ARG_##shape input) { return shape(rm_chemprops_##name, input); }
+typedef struct { double *data; size_t count; } Vector;
+static int32_t vector(const XLOPER12 *input, Vector *out, size_t required) {
+    if (input == NULL || callback == NULL) { return RM_CHEMPROPS_UNKNOWN_ERROR; }
+    XLOPER12 coerced = {0}, target = {.val.w = (int32_t)xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 *args[] = {(XLOPER12 *)(uintptr_t)input, &target};
+    if (callback(xlCoerce, 2, args, &coerced) != xlretSuccess) { return RM_CHEMPROPS_UNKNOWN_ERROR; }
+    int32_t code = RM_CHEMPROPS_INVALID_INPUT;
+    if ((coerced.xltype & ~(xlbitXLFree | xlbitDLLFree)) == xltypeMulti && coerced.val.array.rows >= 0 && coerced.val.array.columns >= 0) {
+        size_t n = (size_t)coerced.val.array.rows * (size_t)coerced.val.array.columns;
+        if ((required == 0 || n == required) && n <= SIZE_MAX / sizeof(double) && (n == 0 || coerced.val.array.lparray != NULL)) {
+            out->data = calloc(n == 0 ? 1 : n, sizeof(double)); out->count = n;
+            code = out->data == NULL ? RM_CHEMPROPS_UNKNOWN_ERROR : RM_CHEMPROPS_OK;
+            for (size_t i = 0; code == 0 && i < n; ++i) {
+                const XLOPER12 *cell = &coerced.val.array.lparray[i];
+                if (cell->xltype == xltypeNum) { out->data[i] = cell->val.num; }
+                else if (cell->xltype == xltypeInt) { out->data[i] = (double)cell->val.w; }
+                else { code = RM_CHEMPROPS_UNKNOWN_ERROR; }
+            }
+        }
+    } else { code = RM_CHEMPROPS_UNKNOWN_ERROR; }
+    XLOPER12 *release[] = {&coerced}; (void)callback(xlFree, 1, release, NULL); return code;
+}
+
+#define SHAPE(shape, signature, core_signature, arguments, setup, cleanup) \
+    typedef int32_t (*Core_##shape) core_signature; \
+    static XLOPER12 *shape(Core_##shape core, signature) { double value = 0; int32_t code = 0; setup; if (code == 0) { code = core arguments; } cleanup; return finish(code, value); }
+#define ARG_bbbb double a0, double a1, double a2, double a3
+#define PASS_bbbb a0, a1, a2, a3
+SHAPE(bbbb, ARG_bbbb, (double, double, double, double, double *, RmChempropsErrorDetail *), (a0, a1, a2, a3, &value, NULL), (void)0, (void)0)
+#define ARG_bbbbb double a0, double a1, double a2, double a3, double a4
+#define PASS_bbbbb a0, a1, a2, a3, a4
+SHAPE(bbbbb, ARG_bbbbb, (double, double, double, double, double, double *, RmChempropsErrorDetail *), (a0, a1, a2, a3, a4, &value, NULL), (void)0, (void)0)
+#define ARG_qb5 const XLOPER12 *a0, double a1
+#define PASS_qb5 a0, a1
+SHAPE(qb5, ARG_qb5, (const double *, double, double *, RmChempropsErrorDetail *), (v.data, a1, &value, NULL), Vector v = {0}; code = vector(a0, &v, 5), free(v.data))
+#define ARG_qb4 const XLOPER12 *a0, double a1
+#define PASS_qb4 a0, a1
+SHAPE(qb4, ARG_qb4, (const double *, double, double *, RmChempropsErrorDetail *), (v.data, a1, &value, NULL), Vector v = {0}; code = vector(a0, &v, 4), free(v.data))
+#define ARG_qbb5 const XLOPER12 *a0, double a1, double a2
+#define PASS_qbb5 a0, a1, a2
+SHAPE(qbb5, ARG_qbb5, (const double *, double, double, double *, RmChempropsErrorDetail *), (v.data, a1, a2, &value, NULL), Vector v = {0}; code = vector(a0, &v, 5), free(v.data))
+#define ARG_bb double a0, double a1
+#define PASS_bb a0, a1
+SHAPE(bb, ARG_bb, (double, double, double *, RmChempropsErrorDetail *), (a0, a1, &value, NULL), (void)0, (void)0)
+#define ARG_bqb2 double a0, const XLOPER12 *a1, double a2
+#define PASS_bqb2 a0, a1, a2
+SHAPE(bqb2, ARG_bqb2, (double, const double *, double, double *, RmChempropsErrorDetail *), (a0, v.data, a2, &value, NULL), Vector v = {0}; code = vector(a1, &v, 2), free(v.data))
+#define ARG_qb7 const XLOPER12 *a0, double a1
+#define PASS_qb7 a0, a1
+SHAPE(qb7, ARG_qb7, (const double *, double, double *, RmChempropsErrorDetail *), (v.data, a1, &value, NULL), Vector v = {0}; code = vector(a0, &v, 7), free(v.data))
+#define ARG_qb9 const XLOPER12 *a0, double a1
+#define PASS_qb9 a0, a1
+SHAPE(qb9, ARG_qb9, (const double *, double, double *, RmChempropsErrorDetail *), (v.data, a1, &value, NULL), Vector v = {0}; code = vector(a0, &v, 9), free(v.data))
+#define ARG_qb8 const XLOPER12 *a0, double a1
+#define PASS_qb8 a0, a1
+SHAPE(qb8, ARG_qb8, (const double *, double, double *, RmChempropsErrorDetail *), (v.data, a1, &value, NULL), Vector v = {0}; code = vector(a0, &v, 8), free(v.data))
+#define ARG_bbb double a0, double a1, double a2
+#define PASS_bbb a0, a1, a2
+SHAPE(bbb, ARG_bbb, (double, double, double, double *, RmChempropsErrorDetail *), (a0, a1, a2, &value, NULL), (void)0, (void)0)
+#define ARG_qbbb4 const XLOPER12 *a0, double a1, double a2, double a3
+#define PASS_qbbb4 a0, a1, a2, a3
+SHAPE(qbbb4, ARG_qbbb4, (const double *, double, double, double, double *, RmChempropsErrorDetail *), (v.data, a1, a2, a3, &value, NULL), Vector v = {0}; code = vector(a0, &v, 4), free(v.data))
+#define ARG_scalar double input
+#define PASS_scalar input
+#define ARG_text const XLOPER12 *input
+#define PASS_text input
+static XLOPER12 *group(int32_t (*core)(const double *, size_t, const double *, size_t, double *, RmChempropsErrorDetail *), const XLOPER12 *counts, const XLOPER12 *values) {
+    Vector a = {0}, b = {0}; double value = 0; int32_t code = vector(counts, &a, 0);
+    if (code == 0) { code = vector(values, &b, 0); } if (code == 0) { code = core(a.data, a.count, b.data, b.count, &value, NULL); }
+    free(a.data); free(b.data); return finish(code, value);
+}
+static XLOPER12 *parse(int32_t (*core)(const char *, size_t, RmChempropsRecord *, RmChempropsErrorDetail *), const XLOPER12 *input) {
+    static _Thread_local XLOPER12 cells[13]; static _Thread_local char utf8[32767 * 3];
+    if (input == NULL || input->xltype != xltypeStr || input->val.str == NULL) { return finish(RM_CHEMPROPS_UNKNOWN_ERROR, 0); }
+    int length = input->val.str[0]; if (length > 32767) { return finish(RM_CHEMPROPS_INVALID_INPUT, 0); }
+    int bytes = length == 0 ? 0 : WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, input->val.str + 1, length, utf8, (int)sizeof utf8, NULL, NULL);
+    if (length != 0 && bytes == 0) { return finish(RM_CHEMPROPS_INVALID_INPUT, 0); }
+    RmChempropsRecord r = {0}; int32_t code = core(utf8, (size_t)bytes, &r, NULL); if (code != 0) { return finish(code, 0); }
+    double numbers[13] = {(double)r.present, (double)r.form, (double)r.count, r.tmin, r.tmax}; memcpy(numbers + 5, r.coefficients, sizeof r.coefficients);
+    for (size_t i = 0; i < 13; ++i) { cells[i] = (XLOPER12){.val.num = numbers[i], .xltype = xltypeNum}; }
+    result = (XLOPER12){.val.array = {cells, 1, 13}, .xltype = xltypeMulti}; return &result;
+}
+static XLOPER12 *record(int32_t (*core)(const RmChempropsRecord *, double, double *, RmChempropsErrorDetail *), const XLOPER12 *input, double t) {
+    Vector v = {0}; double value = 0; int32_t code = vector(input, &v, 13);
+    if (code == 0 && (v.data[0] != 1 || !isfinite(v.data[1]) || v.data[1] < 0 || v.data[1] > 11 || trunc(v.data[1]) != v.data[1] || !isfinite(v.data[2]) || v.data[2] < 0 || v.data[2] > 8 || trunc(v.data[2]) != v.data[2])) { code = RM_CHEMPROPS_INVALID_INPUT; }
+    if (code == 0) { RmChempropsRecord r = {.present = 1, .form = (int32_t)v.data[1], .count = (uint64_t)v.data[2], .tmin = v.data[3], .tmax = v.data[4]}; memcpy(r.coefficients, v.data + 5, sizeof r.coefficients); code = core(&r, t, &value, NULL); }
+    free(v.data); return finish(code, value);
+}
+#define ARG_group const XLOPER12 *a, const XLOPER12 *b
+#define PASS_group a, b
+#define ARG_parse const XLOPER12 *input
+#define PASS_parse input
+#define ARG_record const XLOPER12 *input, double t
+#define PASS_record input, t
+#define UDF(name, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(ARG_##shape); \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name(ARG_##shape) { return shape(rm_chemprops_##name, PASS_##shape); }
 #include "udf_list.h"
 #undef UDF
-#define TYPE_scalar "QB$"
-#define TYPE_text "QQ$"
-#define NAME_scalar "sum"
-#define NAME_text "key"
 #define UDF(name, id, shape, help) {"xll_" #name, TYPE_##shape, "CHEMPROPS." #id, NAME_##shape, help},
 static const struct { const char *symbol, *type, *name, *argument, *help; } rows[] = {
 #include "udf_list.h"
