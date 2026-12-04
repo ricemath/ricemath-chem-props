@@ -1,0 +1,5 @@
+gate: bound the MEX cppcheck step so the gate ends inside its time limit
+
+cppcheck no longer reads the Octave include tree and checks one configuration.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
