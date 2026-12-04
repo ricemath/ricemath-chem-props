@@ -41,15 +41,13 @@ if (process.argv.includes('--check-actions')) {
       mkdirSync(join(folder, 'tools'));
       copyFileSync(join(root, 'tools/gate.sh'), join(folder, 'tools/gate.sh'));
       for (const utility of ['dirname', 'grep']) {
-        const found = spawnSync('/bin/sh', ['-c', `command -v ${utility}`], { encoding: 'utf8' });
-        assert.equal(found.status, 0);
-        symlinkSync(found.stdout.trim(), join(bin, utility));
+        symlinkSync(`/usr/bin/${utility}`, join(bin, utility));
       }
       for (const tool of tools) {
         if (tool === missingTool) continue;
         let body = 'exit 0';
         if (tool === 'rustup') {
-          body = rustupFails ? 'exit 9' : `printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`;
+          body = rustupFails ? 'exit 9' : `printf '%s\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`;
         } else if (tool === 'cargo') {
           body = `if [[ "$2" == --version ]]; then\n  [[ "$1" != '${component ?? ''}' ]]\n  exit $?\nfi\necho 'unexpected cargo invocation' >&2\nexit 73`;
         } else if (tool === 'perl' || tool === 'python3') {
