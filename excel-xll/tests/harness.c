@@ -76,6 +76,16 @@ static void text_udf(HMODULE module) {
     XCHAR lower[] = {1, 'a'}; input.val.str = lower; value = udf(&input); check(value != NULL && value->xltype == xltypeNum && value->val.num == 0);
     input.xltype = xltypeNum; value = udf(&input); check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrValue);
 }
+static void array_edges(HMODULE module) {
+    typedef XLOPER12 *(WINAPI *Pair)(const XLOPER12 *, const XLOPER12 *); typedef XLOPER12 *(WINAPI *Array)(const XLOPER12 *, double);
+    Pair group; Array dippr; symbol(module, "xll_group_sum", (void *)&group); symbol(module, "xll_dippr_100", (void *)&dippr); if (group == NULL || dippr == NULL) { return; }
+    XLOPER12 counts[4] = {{.val.num = 1, .xltype = xltypeNum}, {.val.w = 2, .xltype = xltypeInt}, {.val.num = 3, .xltype = xltypeNum}, {.val.num = 4, .xltype = xltypeNum}};
+    XLOPER12 values[4] = {{.val.num = 4, .xltype = xltypeNum}, {.val.num = 3, .xltype = xltypeNum}, {.val.num = 2, .xltype = xltypeNum}, {.val.num = 1, .xltype = xltypeNum}};
+    XLOPER12 left = {.val.array = {counts, 2, 2}, .xltype = xltypeMulti}; XLOPER12 right = {.val.array = {values, 2, 2}, .xltype = xltypeMulti};
+    const XLOPER12 *got = group(&left, &right); double expected = 0; const double a[] = {1, 2, 3, 4}; const double b[] = {4, 3, 2, 1}; check(rm_chemprops_group_sum(a, 4, b, 4, &expected, NULL) == 0); check(got->xltype == xltypeNum && bits(got->val.num) == bits(expected));
+    got = dippr(&left, 300); check(got->xltype == xltypeErr && got->val.err == xlerrNum);
+    counts[0].xltype = xltypeErr; got = group(&left, &right); check(got->xltype == xltypeErr && got->val.err == xlerrValue);
+}
 #define XLL_REPLAY_IMPLEMENTATION "replay.c"
 #include XLL_REPLAY_IMPLEMENTATION
 int main(int argc, char **argv) {
@@ -90,7 +100,7 @@ int main(int argc, char **argv) {
     Info info; symbol(module, "xlAddInManagerInfo12", (void *)&info);
     if (open != NULL) { check(open() == 1); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1); }
-    check(frees == 1); coverage(); replay(module, argv[2]);
+    check(frees == 1); array_edges(module); coverage(); replay(module, argv[2]);
     numeric(module, "xll_cg_tc", rm_chemprops_cg_tc); numeric(module, "xll_cg_pc", rm_chemprops_cg_pc); numeric(module, "xll_cg_vc", rm_chemprops_cg_vc);
     text_udf(module);
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
