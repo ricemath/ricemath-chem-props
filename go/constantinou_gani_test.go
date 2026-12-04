@@ -39,9 +39,12 @@ func cgReplay[T Float](t *testing.T) {
 
 func TestCgTcBoundaries(t *testing.T) {
 	for _, s := range []float64{1.25, 2, 10, 100} {
-		tc, _ := CgTc(s)
-		tb, _ := CgTb(s)
-		tm, _ := CgTm(s)
+		tc, err := CgTc(s)
+		require(t, err == nil, err)
+		tb, err := CgTb(s)
+		require(t, err == nil, err)
+		tm, err := CgTm(s)
+		require(t, err == nil, err)
 		require(t, !(math.Abs(tc/tb-181.128/204.359) > 4*float64(epsilon[float64]())*181.128/204.359 || math.Abs(tm/tb-102.425/204.359) > 4*float64(epsilon[float64]())*102.425/204.359), s)
 	}
 	for _, s := range []float32{1, 1.25, 2.1, 10, 100} {

@@ -2,7 +2,7 @@ package chemprops
 
 // LydersenTc returns tb/((0.567+sum)-sum*sum) in K.
 // InvalidInputError names nonpositive/nonfinite tb, then nonfinite sum; NoValueError rejects negative or unrepresentable results.
-func LydersenTc[T Float](tb T, sum T) (T, error) {
+func LydersenTc[T Float](tb, sum T) (T, error) {
 	if e := checkArgument("tb", float64(tb), true); e != nil {
 		return 0, e
 	}
@@ -15,7 +15,7 @@ func LydersenTc[T Float](tb T, sum T) (T, error) {
 
 // LydersenPc returns (101325*mw)/(0.34+sum)^2 in Pa.
 // InvalidInputError names nonpositive/nonfinite mw (g/mol), then nonfinite sum; NoValueError rejects negative or unrepresentable results.
-func LydersenPc[T Float](mw T, sum T) (T, error) {
+func LydersenPc[T Float](mw, sum T) (T, error) {
 	if e := checkArgument("mw", float64(mw), true); e != nil {
 		return 0, e
 	}
