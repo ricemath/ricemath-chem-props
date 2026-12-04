@@ -1,0 +1,3 @@
+gate: keep cppcheck out of the Octave system headers in the MEX lint step
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
