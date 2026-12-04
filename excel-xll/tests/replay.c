@@ -39,9 +39,61 @@ static XLOPER12 multi(double *numbers, size_t n, XLOPER12 *cells) {
     for (size_t i = 0; i < n; ++i) { cells[i] = (XLOPER12){.val.num = numbers[i], .xltype = xltypeNum}; }
     return (XLOPER12){.val.array = {cells, 1, (int32_t)n}, .xltype = xltypeMulti};
 }
-/* Shape dispatch is added with the wrappers; this baseline must fail coverage. */
+static const XLOPER12 *call_text(FARPROC address, double *a, size_t n) { (void)address; (void)a; (void)n; return NULL; }
+static const XLOPER12 *call_scalar(FARPROC address, double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 1) { return NULL; }  return udf(a[0]);
+}
+static const XLOPER12 *call_bbbb(FARPROC address, double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(double, double, double, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 4) { return NULL; }  return udf(a[0], a[1], a[2], a[3]);
+}
+static const XLOPER12 *call_bbbbb(FARPROC address, double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(double, double, double, double, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 5) { return NULL; }  return udf(a[0], a[1], a[2], a[3], a[4]);
+}
+static const XLOPER12 *call_qb5(FARPROC address, double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 6) { return NULL; } XLOPER12 cells[5]; XLOPER12 input = multi(a + 0, 5, cells);  return udf(&input, a[5]);
+}
+static const XLOPER12 *call_qb4(FARPROC address, double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 5) { return NULL; } XLOPER12 cells[4]; XLOPER12 input = multi(a + 0, 4, cells);  return udf(&input, a[4]);
+}
+static const XLOPER12 *call_qbb5(FARPROC address, double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 7) { return NULL; } XLOPER12 cells[5]; XLOPER12 input = multi(a + 0, 5, cells);  return udf(&input, a[5], a[6]);
+}
+static const XLOPER12 *call_group(FARPROC address, double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, const XLOPER12 *); Udf udf; memcpy(&udf, &address, sizeof udf); if (n < 1 || a[0] < 0 || a[0] > (double)(n - 1)) { return NULL; } size_t count = (size_t)a[0]; XLOPER12 cells[4096]; XLOPER12 left = multi(a + 1, count, cells), right = multi(a + 1 + count, n - 1 - count, cells + count); return udf(&left, &right);
+}
+static const XLOPER12 *call_bb(FARPROC address, double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(double, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 2) { return NULL; }  return udf(a[0], a[1]);
+}
+static const XLOPER12 *call_bqb2(FARPROC address, double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(double, const XLOPER12 *, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 4) { return NULL; } XLOPER12 cells[2]; XLOPER12 input = multi(a + 1, 2, cells);  return udf(a[0], &input, a[3]);
+}
+static const XLOPER12 *call_qb7(FARPROC address, double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 8) { return NULL; } XLOPER12 cells[7]; XLOPER12 input = multi(a + 0, 7, cells);  return udf(&input, a[7]);
+}
+static const XLOPER12 *call_qb9(FARPROC address, double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 10) { return NULL; } XLOPER12 cells[9]; XLOPER12 input = multi(a + 0, 9, cells);  return udf(&input, a[9]);
+}
+static const XLOPER12 *call_qb8(FARPROC address, double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 9) { return NULL; } XLOPER12 cells[8]; XLOPER12 input = multi(a + 0, 8, cells);  return udf(&input, a[8]);
+}
+static const XLOPER12 *call_bbb(FARPROC address, double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(double, double, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 3) { return NULL; }  return udf(a[0], a[1], a[2]);
+}
+static const XLOPER12 *call_qbbb4(FARPROC address, double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 7) { return NULL; } XLOPER12 cells[4]; XLOPER12 input = multi(a + 0, 4, cells);  return udf(&input, a[4], a[5], a[6]);
+}
+static const XLOPER12 *call_parse(FARPROC address, double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *); Udf udf; memcpy(&udf, &address, sizeof udf); XCHAR wide[4097]; if (n > 4096) { return NULL; } wide[0] = (XCHAR)n; for (size_t i = 0; i < n; ++i) { if (a[i] < 0 || a[i] > 255) { return NULL; } wide[i + 1] = (XCHAR)a[i]; } XLOPER12 input = {.val.str = wide, .xltype = xltypeStr}; return udf(&input);
+}
+static const XLOPER12 *call_record(FARPROC address, double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 14) { return NULL; } XLOPER12 cells[13]; XLOPER12 input = multi(a, 13, cells); return udf(&input, a[13]);
+}
 static const XLOPER12 *invoke(HMODULE module, unsigned number, double *a, size_t n) {
-    (void)module; (void)number; (void)a; (void)n; return NULL;
+    const char *name = functions[number];
+#define UDF(entry, id, shape, help) if (strcmp(name, #entry) == 0) { return call_##shape(GetProcAddress(module, "xll_" #entry), a, n); }
+#include "udf_list.h"
+#undef UDF
+    return NULL;
 }
 static int same(const XLOPER12 *got, double *expected, size_t n, int status) {
     if (got == NULL) { return 0; }
