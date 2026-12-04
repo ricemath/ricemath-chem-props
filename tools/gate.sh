@@ -252,12 +252,13 @@ fi
 
 step "MATLAB: MEX gateway C lint"
 if have mkoctfile; then
-  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $(mkoctfile -p OCTINCLUDEDIR)"
+  OCT_INC="$(mkoctfile -p OCTINCLUDEDIR)"
+  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $OCT_INC"
   gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -c matlab/src/mex_core.c -o /dev/null
   if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC; fi
   # Octave headers are C++. cppcheck --std=c99 stops on syntaxError and
   # internalAstError in that system tree. gcc and clang-tidy still use M_INC.
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet --max-configs=1 --suppress="*:$OCT_INC/*" -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c; fi
 fi
 
 step "MATLAB: mkoctfile --mex build and Octave tests"
@@ -268,6 +269,75 @@ else
   CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_chem_props_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_chemprops_mex.mex
   cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/matlab/fixture_results.tsv
   RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then
+  if have node; then node excel/tools/addin.mjs functions-json --check; fi
+else
+  echo "SKIPPED: excel/tools/addin.mjs is not present"
+fi
+
+step "Excel: tsc --strict --noEmit"
+if have tsc; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly \
+      --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+      --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+  else
+    echo "SKIPPED: @types/node is not installed; Excel test types"
+  fi
+fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  if have eslint; then eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests; fi
+else
+  echo "SKIPPED: typescript-eslint is not installed; eslint"
+fi
+if have prettier; then prettier --config excel/package.json --check excel; fi
+python3 -I - <<'EXCEL_LINT'
+from pathlib import Path
+import re
+
+rule = r"(?:@[a-z0-9_-]+/)?(?:[a-z0-9_-]+/)?[a-z][a-z0-9_-]*"
+valid = re.compile(rf"// eslint-disable-next-line {rule}(?:, ?{rule})* -- \S.*")
+failed = False
+for path in sorted(Path("excel").rglob("*")):
+    if path.suffix not in {".ts", ".js", ".mjs"}:
+        continue
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        if "eslint-disable" in line and not valid.fullmatch(line.strip()):
+            print(f"{path}:{number}: eslint-disable requires a named rule and -- reason")
+            failed = True
+if failed:
+    raise SystemExit(1)
+EXCEL_LINT
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ] && [ -f excel/tools/addin.mjs ]; then
+  if have node; then node excel/tools/addin.mjs check-manifest; fi
+else
+  echo "SKIPPED: excel/manifest.xml or excel/tools/addin.mjs is not present"
+fi
+
+step "Excel: custom functions under Node over the wasm module"
+if have node && have_wasm_target; then
+  cp target/wasm/chem-props.wasm target/wasm/ricemath_chem_props_wasm.wasm
+  RICEMATH_CHEM_PROPS_WASM="$PWD/target/wasm/ricemath_chem_props_wasm.wasm" \
+    RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+    node --experimental-strip-types --test excel/tests/*.test.ts
+fi
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  if have node && have tsc; then node excel/tools/addin.mjs build target/excel/dist; fi
+else
+  echo "SKIPPED: excel/tools/addin.mjs is not present"
 fi
 
 printf '\nGATE GREEN\n'
