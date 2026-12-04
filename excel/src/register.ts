@@ -76,9 +76,16 @@ Office.onReady(async (): Promise<void> => {
   if (!response.ok) throw new Error(`Wasm request failed: ${response.status}`);
   setEngine(await load(await response.arrayBuffer()));
   const codes = CustomFunctions.ErrorCode;
-  setErrorFactory((code, message): Error => new CustomFunctions.Error(
-    code === "#NUM!" ? codes.invalidNumber : code === "#N/A" ? codes.notAvailable : codes.invalidValue,
-    message,
-  ));
+  setErrorFactory(
+    (code, message): Error =>
+      new CustomFunctions.Error(
+        code === "#NUM!"
+          ? codes.invalidNumber
+          : code === "#N/A"
+            ? codes.notAvailable
+            : codes.invalidValue,
+        message,
+      ),
+  );
   for (const [id, fn] of Object.entries(registrations)) CustomFunctions.associate(id, fn);
 });
