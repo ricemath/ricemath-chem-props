@@ -61,7 +61,7 @@ func TestDensityCheckOrderAndRounding(t *testing.T) {
 	require(t, e == nil, e)
 	for _, at := range []float32{160, 320, 608} {
 		x := []float32{640, 3.2e6, 0.27, 320, 0.00008, 0.00021, 0.18}
-		d := conv[float64]([]float64{float64(x[0]), float64(x[1]), float64(x[2]), float64(x[3]), float64(x[4]), float64(x[5]), float64(x[6])})
+		d := []float64{float64(x[0]), float64(x[1]), float64(x[2]), float64(x[3]), float64(x[4]), float64(x[5]), float64(x[6])}
 		a, e := RackettVolume(x[0], x[1], x[2], at)
 		b, f := RackettVolume(d[0], d[1], d[2], float64(at))
 		rounded(t, a, e, b, f)
