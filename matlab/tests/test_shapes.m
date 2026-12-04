@@ -37,12 +37,16 @@ end
 %!   vals = cellfun (@from_hex, strsplit (f{5}, ','));
 %!   sizes = layout(row, 2:layout(row, 1) + 1);
 %!   if strcmp (name, 'group_sum')
-%!     sizes = [numel(vals) / 2, numel(vals) / 2];
+%!     sizes = [vals(1), numel(vals) - vals(1) - 1];
+%!     vals = vals(2:end);
 %!   end
 %!   args = cell (1, numel (sizes));
 %!   pos = 1;
 %!   for j = 1:numel (sizes)
-%!     n = max (sizes(j), 1);
+%!     n = sizes(j);
+%!     if ! strcmp (name, 'group_sum')
+%!       n = max (n, 1);
+%!     end
 %!     args{j} = vals(pos:pos + n - 1);
 %!     pos = pos + n;
 %!   end
