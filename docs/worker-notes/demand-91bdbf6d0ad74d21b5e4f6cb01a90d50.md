@@ -10,3 +10,4 @@ Cross compilation exposed no ABI errors after the enum check fix. Refactoring sh
 All new wrappers compile with the gate warning flags. Static-analysis refactors are in place; checking the second analyzer pass and the full gate progress.
 The first full gate stopped because the required replay include suppression was counted as a new exception. Removed the suppression and made inclusion explicit through a macro; no lint baseline change is needed.
 Clang-tidy and cppcheck are clean after refactoring without exceptions. Registration help now carries each function actual argument names, avoiding shared-shape name mismatches. Wine remains blocked by its fixed /run/user server path.
+Added direct C-reference calls for successful replay rows, so every new UDF is checked against both generated native bits and its C export. Fixed-array lengths and record fields follow the declared ABI.
