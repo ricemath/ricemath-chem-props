@@ -7,7 +7,7 @@ const vaporizationGasConstant = 8.31446261815324
 // WatsonEnthalpy returns hRef*((tc-t)/(tc-tRef))^n in hRef units (J/mol); temperatures are K.
 // InvalidInputError checks positive finite tc,t_ref then t_ref<tc, positive finite h_ref,n,t then t<=tc.
 // NoValueError rejects negative or unrepresentable results; zero is allowed.
-func WatsonEnthalpy[T Float](tc T, tRef T, hRef T, n T, t T) (T, error) {
+func WatsonEnthalpy[T Float](tc, tRef, hRef, n, t T) (T, error) {
 	if _, err := transportInputs([]T{tc, tRef}, []string{"tc", "t_ref"}); err != nil {
 		return 0, err
 	}
@@ -27,7 +27,7 @@ func WatsonEnthalpy[T Float](tc T, tRef T, hRef T, n T, t T) (T, error) {
 // w=(tc-t)/tc; temperatures are K and R is vaporizationGasConstant.
 // InvalidInputError checks positive finite tc, finite omega, then positive finite t<=tc.
 // NoValueError rejects negative or unrepresentable results; zero is allowed.
-func PitzerEnthalpy[T Float](tc T, omega T, t T) (T, error) {
+func PitzerEnthalpy[T Float](tc, omega, t T) (T, error) {
 	if _, err := transportInputs([]T{tc, omega}, []string{"tc", "omega"}); err != nil {
 		return 0, err
 	}
@@ -43,7 +43,7 @@ func PitzerEnthalpy[T Float](tc T, omega T, t T) (T, error) {
 // in J/mol, tbr=tb/tc, R=vaporizationGasConstant; temperatures are K and pc is Pa.
 // InvalidInputError checks positive finite tc,pc,tb then tb<tc.
 // NoValueError rejects negative or unrepresentable results; zero is allowed.
-func RiedelEnthalpy[T Float](tc T, pc T, tb T) (T, error) {
+func RiedelEnthalpy[T Float](tc, pc, tb T) (T, error) {
 	if err := boilingInputs(tc, pc, tb); err != nil {
 		return 0, err
 	}
@@ -56,7 +56,7 @@ func RiedelEnthalpy[T Float](tc T, pc T, tb T) (T, error) {
 // in J/mol, tbr=tb/tc, R=vaporizationGasConstant; temperatures are K and pc is Pa.
 // InvalidInputError checks positive finite tc,pc,tb then tb<tc.
 // NoValueError rejects negative or unrepresentable results; zero is allowed.
-func ChenEnthalpy[T Float](tc T, pc T, tb T) (T, error) {
+func ChenEnthalpy[T Float](tc, pc, tb T) (T, error) {
 	if err := boilingInputs(tc, pc, tb); err != nil {
 		return 0, err
 	}

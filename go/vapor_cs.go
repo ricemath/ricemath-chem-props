@@ -21,7 +21,7 @@ func pressureInputs[T Float](tc, pc, omega, t T) error {
 // f1=15.2518-15.6875/tr-13.4721*ln(tr)+0.43577*tr^6. Temperatures are K.
 // InvalidInputError checks positive finite tc,pc, finite omega, then positive finite t<=tc.
 // NoValueError rejects negative or unrepresentable results; zero is allowed.
-func LeeKeslerPressure[T Float](tc T, pc T, omega T, t T) (T, error) {
+func LeeKeslerPressure[T Float](tc, pc, omega, t T) (T, error) {
 	if err := pressureInputs(tc, pc, omega, t); err != nil {
 		return 0, err
 	}
@@ -35,7 +35,7 @@ func LeeKeslerPressure[T Float](tc T, pc T, omega T, t T) (T, error) {
 // (-5.03365,1.11505,-5.41217,-7.46628), and (-0.64771,2.41539,-4.26979,3.25259).
 // InvalidInputError checks positive finite tc,pc, finite omega, then positive finite t<=tc.
 // NoValueError rejects negative or unrepresentable results; zero is allowed.
-func AmbroseWaltonPressure[T Float](tc T, pc T, omega T, t T) (T, error) {
+func AmbroseWaltonPressure[T Float](tc, pc, omega, t T) (T, error) {
 	if err := pressureInputs(tc, pc, omega, t); err != nil {
 		return 0, err
 	}
@@ -54,7 +54,7 @@ func AmbroseWaltonPressure[T Float](tc T, pc T, omega T, t T) (T, error) {
 
 // AcentricFactor returns dimensionless -log10(psat/pc)-1; psat at t=0.7*tc and pc use Pa.
 // InvalidInputError checks positive finite pc then psat. NoValueError rejects unrepresentable results.
-func AcentricFactor[T Float](pc T, psat T) (T, error) {
+func AcentricFactor[T Float](pc, psat T) (T, error) {
 	if _, err := transportInputs([]T{pc, psat}, []string{"pc", "psat"}); err != nil {
 		return 0, err
 	}
@@ -64,7 +64,7 @@ func AcentricFactor[T Float](pc T, psat T) (T, error) {
 // LeeKeslerAcentric returns dimensionless (ln(101325/pc)-f0(tb/tc))/f1(tb/tc),
 // using the functions documented by LeeKeslerPressure; temperatures are K and pc is Pa.
 // InvalidInputError checks positive finite tc,pc,tb then tb<tc. NoValueError rejects unrepresentable results.
-func LeeKeslerAcentric[T Float](tc T, pc T, tb T) (T, error) {
+func LeeKeslerAcentric[T Float](tc, pc, tb T) (T, error) {
 	if _, err := transportInputs([]T{tc, pc, tb}, []string{"tc", "pc", "tb"}); err != nil {
 		return 0, err
 	}
