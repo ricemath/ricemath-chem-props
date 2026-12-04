@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <minwindef.h>
 #include <winnls.h>
+#include <stringapiset.h>
 #include <libloaderapi.h>
 #include <winnt.h>
 #include <errhandlingapi.h>
