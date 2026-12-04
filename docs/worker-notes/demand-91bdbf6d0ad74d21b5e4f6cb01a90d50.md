@@ -7,3 +7,4 @@ Replay and independent header coverage checks written first; next compile/run ag
 Baseline build required the native libraries reported by cargo; corrected link command. Wine requires XDG_RUNTIME_DIR=/tmp in this sandbox. Added all 60 registration rows and shape marshalling; implementing replay dispatch now.
 Focused -Werror found mingw isfinite conversion warnings; replaced enum range checks with NaN-safe bounded comparisons. Baseline Wine still cannot create its server socket in the sandbox; investigating a test-only runtime directory.
 Cross compilation exposed no ABI errors after the enum check fix. Refactoring shape dispatch and vector copying to meet cognitive-complexity checks; making replay input storage persistent for cppcheck.
+All new wrappers compile with the gate warning flags. Static-analysis refactors are in place; checking the second analyzer pass and the full gate progress.
