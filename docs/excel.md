@@ -8,16 +8,14 @@ The manifest URLs are placeholders for local sideloading, not a hosted service.
 
 ## Functions
 
-Every Excel name uses the namespace `CHEMPROPS`, for example
-`=CHEMPROPS.JOBACK_TB(100)`. Only double precision is exposed: the functions call
-the wasm wrapper's `f64` members. There is no Excel f32 variant.
+Every name uses namespace `CHEMPROPS`, as in `=CHEMPROPS.JOBACK_TB(100)`.
+Functions expose double precision through the wasm wrapper's `f64` members.
 
-The table lists arguments in call order, their units and accepted ranges, the
-result, and the Rust function. All coefficients and contribution sums come from
-the caller; no property database is included. Finite means neither NaN nor infinity.
-Matrix arguments accept worksheet ranges and are flattened in row order; the
-stated number of entries must match exactly. Commas in the examples assume an
-English Excel formula locale; other locales may use different separators.
+Arguments appear in call order with units, ranges, results and Rust functions.
+Coefficients and contribution sums are caller inputs; no property database is included.
+Finite excludes NaN and infinity. Worksheet ranges flatten in row order and must
+match the stated entry count. Formula commas assume an English Excel locale;
+other locales may use different separators.
 
 | Excel name (id after the dot) | Arguments: units and ranges | Result | Rust function |
 |---|---|---|---|
@@ -109,18 +107,16 @@ factory code. Errors outside `ChemPropsError` propagate unchanged.
 
 ## How it works
 
-The manifest selects `excel/src/functions.html` as the shared runtime page.
-That page loads Office.js and the compiled `register.js`. On `Office.onReady`,
-the runtime fetches the wasm file beside `register.js`, initializes the engine,
-installs the Office error factory, and associates every id with its function.
+The manifest's shared runtime page, `excel/src/functions.html`, loads Office.js and
+compiled `register.js`. On `Office.onReady`, the runtime fetches wasm beside
+`register.js`, initializes the engine, installs the Office error factory, and
+associates every id with its function.
 
-`excel/tools/addin.mjs` generates `excel/generated/functions.json` from the
-JSDoc in `excel/src/functions.ts`. The metadata supplies Excel's names, parameter
-descriptions and shapes; the registration map supplies the implementations.
-The TypeScript functions adapt worksheet ranges to the JavaScript wrapper.
-The wrapper calls the Rust wasm crate, which uses the C boundary and the core
-Rust correlations. See [the wasm document](wasm.md) for the ABI and engine rules.
-Do not overlap calls on one wasm instance.
+`excel/tools/addin.mjs` generates `excel/generated/functions.json` from JSDoc in
+`excel/src/functions.ts`: names, parameter descriptions and shapes. The registration
+map supplies implementations. TypeScript adapts worksheet ranges to the JavaScript
+wrapper, which calls Rust wasm through the C boundary to the core correlations.
+See [the wasm document](wasm.md) for ABI and engine rules. Do not overlap calls on one instance.
 
 ## Build and sideload
 
