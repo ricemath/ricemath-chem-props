@@ -1,3 +1,4 @@
+import { ChemPropsError, STATUS } from "../../wasm/js/chem-props.js";
 import { call, engine } from "./engine.ts";
 
 /**
@@ -568,16 +569,15 @@ export function record_eval(record: number[][], t: number): number {
   return call(() => {
     const [present = NaN, form = NaN, count = NaN, tmin = NaN, tmax = NaN, ...coefficients] =
       record.flat();
-    return engine().f64.recordEval(
-      {
-        present,
-        form,
-        count,
-        tmin,
-        tmax,
-        coefficients,
-      },
-      t,
-    );
+    if (
+      !Number.isInteger(form) ||
+      form < 0 ||
+      form > 11 ||
+      !Number.isInteger(count) ||
+      count < 0 ||
+      count > 8
+    )
+      throw new ChemPropsError(STATUS.BAD_CALL, "bad_call", "record", "invalid form or count");
+    return engine().f64.recordEval({ present, form, count, tmin, tmax, coefficients }, t);
   });
 }
