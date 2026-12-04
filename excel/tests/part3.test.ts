@@ -57,6 +57,7 @@ await test("Given invalid input in each module, when called, then Excel errors r
     ["eucken_conductivity", [0, 1, 1], /#NUM!.*mw/],
     ["antoine_pressure", [8, 1500, -40, 0], /#NUM!.*t/],
     ["parse_record", ["invalid"], /#NUM!.*fields/],
+    ["record_eval", [[[1, 0.5, 3, 200, 600, 8, 1500, -40, 0, 0, 0, 0, 0]], 300], /#VALUE!.*record/],
     ["lee_kesler_pressure", [640, 3.2e6, 0.2, 641], /#NUM!.*t/],
     ["watson_enthalpy", [640, 640, 30000, 0.38, 300], /#NUM!.*t_ref/],
   ] as const) {
