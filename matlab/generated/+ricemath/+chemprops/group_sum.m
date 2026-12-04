@@ -4,7 +4,7 @@ function out = group_sum(counts, values)
 %
 %   counts: Real vector of caller values; empty vectors are allowed.
 %   values: Real vector of caller values; empty vectors are allowed.
-%   out: result in caller contribution units; shape of the inputs, single if an input is single.
+%   out: result in caller contribution units; scalar, single if an input is single.
 %   Errors: ricemath:chemprops:<kind name> with the C error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice

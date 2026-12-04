@@ -99,8 +99,9 @@ def wrapper(name: str, params: list[str], lens: list[int], unit: str) -> str:
             if n
             else f"%   {p}: Real array in caller units; broadcast against the other inputs."
         )
+    shape = "scalar" if -1 in lens else "shape of the inputs"
     text += [
-        f"%   out: {unit}; shape of the inputs, single if an input is single.",
+        f"%   out: {unit}; {shape}, single if an input is single.",
         "%   Errors: ricemath:chemprops:<kind name> with the C error detail text.",
         "%",
         f"%   {licence()}",
