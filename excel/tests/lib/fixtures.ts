@@ -27,6 +27,6 @@ export function results(): string[][] {
   assert.ok(path, "RICEMATH_CHEM_PROPS_RESULTS must name the native results file");
   const lines = readFileSync(path, "utf8").trimEnd().split(/\r?\n/);
   const rows = lines.filter((line): boolean => line.startsWith("R\t"));
-  assert.equal(lines.at(-1), `END ${rows.length}`);
+  assert.equal(lines.at(-1), `END ${String(rows.length)}`);
   return rows.map((line): string[] => line.split("\t")).filter((row): boolean => row[1] === "f64");
 }
