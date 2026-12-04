@@ -1,5 +1,16 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmdirSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { ChemPropsError, load, STATUS } from "../../wasm/js/chem-props.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
@@ -61,4 +72,74 @@ await test("Given wrapper failures, when called, then Excel kinds and details su
   setErrorFactory((code, message): Error => new TypeError(`${code}: ${message}`));
   assert.throws(() => cg_tc(0), TypeError);
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
+});
+
+const gate = readFileSync("tools/gate.sh", "utf8");
+const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+
+function excelSnapshot(): string[] {
+  return readdirSync("excel", { recursive: true, withFileTypes: true })
+    .filter((entry): boolean => entry.isFile())
+    .map(
+      (entry): string =>
+        `${entry.name}:${readFileSync(join(entry.parentPath, entry.name), "utf8")}`,
+    )
+    .sort();
+}
+
+await test("Given missing tools, when Excel gate runs, then skips are explicit and files stay unchanged", (): void => {
+  const before = excelSnapshot();
+  const result = spawnSync("bash", ["-eu"], {
+    input: `set -o pipefail
+step() { :; }
+have() { echo "SKIPPED: $1 is not installed"; return 1; }
+have_wasm_target() { return 1; }
+${excelGate}`,
+    encoding: "utf8",
+    timeout: 10000,
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  for (const tool of ["tsc", "eslint", "prettier", "node"]) {
+    assert.match(result.stdout, new RegExp(`SKIPPED: .*${tool}`));
+  }
+  assert.ok(result.stdout.endsWith("GATE GREEN\n"));
+  assert.deepEqual(excelSnapshot(), before);
+});
+
+await test("Given malformed lint exceptions, when checked, then the gate names file and line", (): void => {
+  const scanner = excelGate.split("<<'EXCEL_LINT'\n")[1]?.split("\nEXCEL_LINT")[0];
+  assert.ok(scanner);
+  const folder = mkdtempSync(join(tmpdir(), "chemprops-excel-"));
+  const scanRoot = join(folder, "excel");
+  mkdirSync(scanRoot);
+  const file = join(scanRoot, "invalid.ts");
+  const disable = ["// eslint", "disable-next-line"].join("-");
+  try {
+    for (const comment of [
+      disable,
+      `${disable} no-console`,
+      `${disable} -- reason`,
+      `${disable} no-console -- `,
+      `${disable} no-console -- intentional test case`,
+    ]) {
+      writeFileSync(file, comment);
+      const result: import("node:child_process").SpawnSyncReturns<string> = spawnSync(
+        "python3",
+        ["-I", "-c", scanner],
+        {
+          cwd: folder,
+          encoding: "utf8",
+          input: "",
+          timeout: 10000,
+        },
+      );
+      const valid = comment.endsWith("intentional test case");
+      assert.equal(result.status, valid ? 0 : 1, result.stderr);
+      if (!valid) assert.match(result.stdout, /excel\/invalid.ts:1:/);
+    }
+  } finally {
+    unlinkSync(file);
+    rmdirSync(scanRoot);
+    rmdirSync(folder);
+  }
 });
