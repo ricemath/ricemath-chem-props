@@ -171,10 +171,8 @@ def check() -> int:
         old = path.read_text() if path.exists() else ""
         if old != text:
             status = 1
-            diff = difflib.unified_diff(
-                old.splitlines(keepends=True), text.splitlines(keepends=True), str(path), "generated"
-            )
-            sys.stdout.writelines(diff)
+            before, after = old.splitlines(keepends=True), text.splitlines(keepends=True)
+            sys.stdout.writelines(difflib.unified_diff(before, after, str(path), "generated"))
     for path in sorted(PKG.glob("*.m")):
         if path not in files:
             status = 1
