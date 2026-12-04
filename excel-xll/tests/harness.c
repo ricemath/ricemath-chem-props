@@ -84,7 +84,7 @@ static void array_edges(HMODULE module) {
     XLOPER12 left = {.val.array = {counts, 2, 2}, .xltype = xltypeMulti}; XLOPER12 right = {.val.array = {values, 2, 2}, .xltype = xltypeMulti};
     const XLOPER12 *got = group(&left, &right); double expected = 0; const double a[] = {1, 2, 3, 4}; const double b[] = {4, 3, 2, 1}; check(rm_chemprops_group_sum(a, 4, b, 4, &expected, NULL) == 0); check(got->xltype == xltypeNum && bits(got->val.num) == bits(expected));
     got = dippr(&left, 300); check(got->xltype == xltypeErr && got->val.err == xlerrNum);
-    counts[0].xltype = xltypeErr; got = group(&left, &right); check(got->xltype == xltypeErr && got->val.err == xlerrValue);
+    XLOPER12 error = {.val.err = xlerrValue, .xltype = xltypeErr}; left.val.array.lparray = &error; left.val.array.rows = 1; left.val.array.columns = 1; got = group(&left, &right); check(got->xltype == xltypeErr && got->val.err == xlerrValue);
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only the harness translation unit.
 int main(int argc, char **argv) {
