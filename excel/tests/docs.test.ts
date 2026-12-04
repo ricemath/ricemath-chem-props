@@ -13,7 +13,9 @@ const marker = "<!-- expected output of excel/examples/example.ts -->";
 function block(document: string, language: string, after = ""): string {
   const start = document.indexOf(after);
   assert.notEqual(start, -1, `Missing marker: ${after}`);
-  const match = (((new RegExp("```" + ).exec(((+ "\\n([\\s\\S]*?)`).exec((((document.slice(sta)t.ok(match?.[1], `Missing ${language} block`);
+  const pattern = new RegExp("```" + language + "\\n([\\s\\S]*?)```");
+  const match = pattern.exec(document.slice(start));
+  assert.ok(match?.[1], `Missing ${language} block`);
   return match[1];
 }
 
@@ -43,7 +45,9 @@ await test("Given a changed output line, when compared, then the failure names t
   const expected = block(readFileSync(documentPath, "utf8"), "text", marker);
   const changed = expected.split("\n");
   changed[1] = "changed output";
-  assert.throws((): void => { equalLines(expected, changed.join("\n")); }, /Example output line 2/);
+  assert.throws((): void => {
+    equalLines(expected, changed.join("\n"));
+  }, /Example output line 2/);
 });
 
 await test("Given the document, when checked, then its source, sections and all function ids exist", (): void => {
