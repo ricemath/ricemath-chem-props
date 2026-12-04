@@ -12,3 +12,4 @@ The first full gate stopped because the required replay include suppression was 
 Clang-tidy and cppcheck are clean after refactoring without exceptions. Registration help now carries each function actual argument names, avoiding shared-shape name mismatches. Wine remains blocked by its fixed /run/user server path.
 Added direct C-reference calls for successful replay rows, so every new UDF is checked against both generated native bits and its C export. Fixed-array lengths and record fields follow the declared ABI.
 Generated results contain 1,114 f64 fixture rows. Full gate has passed the Rust and C sections and is progressing through language bindings. Direct C replay checks are written; runtime replay remains unverified due to Wine sandbox permissions.
+Added array edge checks for row-major multidimensional input, integer cells, wrong fixed length, and error cells. These compare successful group_sum bits directly with C.
