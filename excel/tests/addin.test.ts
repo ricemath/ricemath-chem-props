@@ -9,6 +9,7 @@ const root = path.resolve(import.meta.dirname, "../..");
 function sandbox(): string {
   const dir = mkdtempSync(path.join(tmpdir(), "chemprops-addin-"));
   cpSync(path.join(root, "excel"), path.join(dir, "excel"), { recursive: true });
+  cpSync(path.join(root, "wasm/js"), path.join(dir, "wasm/js"), { recursive: true });
   return dir;
 }
 function run(dir: string, ...args: string[]): ReturnType<typeof spawnSync> {
@@ -66,4 +67,24 @@ await test("Given a manifest, when checked, then namespace, resources, version a
     writeFileSync(file, original.replace(from, to));
     assert.notEqual(run(dir, "check-manifest").status, 0, to);
   }
+});
+await test("Given build inputs, when built, then compiled sources and manifest resources exist", (): void => {
+  const dir = sandbox();
+  const out = path.join(dir, "dist");
+  const result = run(dir, "build", out);
+  assert.equal(result.status, 0, String(result.stdout) + String(result.stderr));
+  for (const file of [
+    "excel/src/register.js",
+    "excel/src/engine.js",
+    "excel/src/functions.js",
+    "wasm/js/chem-props.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "manifest.xml",
+  ])
+    assert.ok(readFileSync(path.join(out, file)).length, file);
+  assert.match(String(result.stdout), /SKIPPED: wasm module/);
+  const manifest = path.join(dir, "excel/manifest.xml");
+  writeFileSync(manifest, readFileSync(manifest, "utf8").replace("functions.html", "missing.html"));
+  assert.notEqual(run(dir, "build", out).status, 0);
 });

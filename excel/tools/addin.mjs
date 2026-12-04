@@ -1,17 +1,10 @@
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from "node:fs";
+import * as fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const read = (file) => readFileSync(path.join(root, file), "utf8");
+const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const fail = (message) => {
   throw new Error(message);
 };
@@ -23,7 +16,8 @@ function shape(type) {
 }
 function metadata() {
   const functions = [];
-  for (const file of readdirSync(path.join(root, "excel/src"))
+  for (const file of fs
+    .readdirSync(path.join(root, "excel/src"))
     .filter((f) => f.endsWith(".ts"))
     .sort()) {
     const source = read(`excel/src/${file}`);
@@ -34,23 +28,15 @@ function metadata() {
       const lines = comment.split("\n").map((line) => line.replace(/^\s*\*?\s?/, "").trim());
       const id = lines.find((line) => line.startsWith("@customfunction "))?.split(/\s+/)[1];
       if (!id) continue;
-      const description = lines
-        .slice(
-          0,
-          lines.findIndex((line) => line.startsWith("@")),
-        )
-        .join(" ")
-        .trim();
+      const description = lines.join("\n").split("@")[0].trim().replace(/\s+/g, " ");
       if (!description) fail(`${id}: missing description`);
       const parameters = signature
         .split(",")
         .filter((p) => p.trim())
         .map((p) => {
           const [name, type] = p.trim().split(/:\s*/);
-          const text = lines
-            .find((line) => line.startsWith(`@param ${name} `))
-            ?.slice(name.length + 8)
-            .trim();
+          const entry = lines.find((line) => line.startsWith(`@param ${name} `));
+          const text = entry?.slice(name.length + 8).trim();
           if (!text) fail(`${id}: missing @param text for ${name}`);
           return { name, description: text, ...shape(type) };
         });
@@ -76,8 +62,8 @@ function functionsJson(check) {
       fail(`${id ?? "metadata"}: ${metadataFile} differs at line ${at + 1}`);
     }
   } else {
-    mkdirSync(path.join(root, "excel/generated"), { recursive: true });
-    writeFileSync(path.join(root, metadataFile), generated);
+    fs.mkdirSync(path.join(root, "excel/generated"), { recursive: true });
+    fs.writeFileSync(path.join(root, metadataFile), generated);
   }
 }
 // Parse the manifest's XML subset without a dependency; reject unsupported declarations.
@@ -124,7 +110,7 @@ function resources() {
     ["excel/generated/functions.json", metadataFile],
     ["wasm/js/chem-props.js", "wasm/js/chem-props.js"],
   ]);
-  for (const file of readdirSync(path.join(root, "excel/src")).filter((f) => f.endsWith(".ts")))
+  for (const file of fs.readdirSync(path.join(root, "excel/src")).filter((f) => f.endsWith(".ts")))
     files.set(`excel/src/${file.replace(/\.ts$/, ".js")}`, `excel/src/${file}`);
   return files;
 }
@@ -153,11 +139,9 @@ function checkManifest() {
     const url = new URL(node.attrs.DefaultValue);
     const file = files.get(url.pathname.slice(1));
     if (
-      url.origin !== "https://localhost:3000" ||
-      url.search ||
-      url.hash ||
+      url.origin + url.search + url.hash !== "https://localhost:3000" ||
       !file ||
-      !existsSync(path.join(root, file))
+      !fs.existsSync(path.join(root, file))
     )
       fail(`Missing build resource: ${url.href}`);
   }
@@ -178,14 +162,14 @@ function build(out) {
   if (result.error || result.status !== 0) fail("tsc build failed");
   const copy = (source, destination) => {
     const target = path.join(output, destination);
-    mkdirSync(path.dirname(target), { recursive: true });
-    copyFileSync(path.join(root, source), target);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(path.join(root, source), target);
   };
   for (const [destination, source] of resources())
     if (!source.endsWith(".ts")) copy(source, destination);
   copy("excel/manifest.xml", "manifest.xml");
   const wasm = "target/wasm/ricemath_chem_props_wasm.wasm";
-  if (existsSync(path.join(root, wasm))) copy(wasm, "excel/src/ricemath_chem_props_wasm.wasm");
+  if (fs.existsSync(path.join(root, wasm))) copy(wasm, "excel/src/ricemath_chem_props_wasm.wasm");
   else console.log("SKIPPED: wasm module is not built");
 }
 try {
