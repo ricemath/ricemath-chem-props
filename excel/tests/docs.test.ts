@@ -42,11 +42,13 @@ await test("Given the document, when the example runs, then every output line ma
 });
 
 await test("Given a changed output line, when compared, then the failure names that line", (): void => {
-  const expected = block(readFileSync(documentPath, "utf8"), "text", marker);
-  const changed = expected.split("\n");
-  changed[1] = "changed output";
+  const document = readFileSync(documentPath, "utf8");
+  const expected = block(document, "text", marker);
+  const originalLine = expected.split("\n")[1];
+  assert.ok(originalLine);
+  const changedDocument = document.replace(originalLine, "changed output");
   assert.throws((): void => {
-    equalLines(expected, changed.join("\n"));
+    equalLines(expected, block(changedDocument, "text", marker));
   }, /Example output line 2/);
 });
 
