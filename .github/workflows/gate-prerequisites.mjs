@@ -181,6 +181,29 @@ if (process.argv.includes('--check-actions')) {
     assert.doesNotMatch(gate, /have\(\)/);
   });
 
+  test('Given the XLL Wine step, when launched, then the DLL argument uses a Windows path', () => {
+    const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+    const invocation = gate.split('\n').find((line) => line.startsWith('XDG_RUNTIME_DIR='));
+    assert.ok(invocation, 'gate must run the Wine harness');
+    const folder = mkdtempSync(join(tmpdir(), 'chemprops-wine-'));
+    try {
+      const wine = join(folder, 'wine');
+      writeFileSync(wine, '#!/bin/bash\nprintf "%s\\n" "$@"\n');
+      chmodSync(wine, 0o755);
+      const result = spawnSync('/bin/bash', ['-c', invocation], {
+        cwd: root, env: { PATH: folder }, encoding: 'utf8', timeout: 1000,
+      });
+      assert.equal(result.status, 0, result.stderr);
+      const args = result.stdout.trim().split('\n');
+      assert.deepEqual(args, [
+        'target/xll/harness.exe', 'target\\xll\\ricemath_chemprops.xll',
+        'target/xll/fixture_results.tsv', 'tests/fixtures',
+      ]);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
   for (const tool of tools) {
     test(`Given missing ${tool}, when gate runs, then it fails before cargo`, () => {
       expectFailure({ missingTool: tool }, `required tool ${tool} is not installed`);
