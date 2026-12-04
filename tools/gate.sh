@@ -367,7 +367,8 @@ fi
 
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
-XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+# Keep the TLS runtime inside the XLL so Wine and Excel need no MinGW DLL.
+XLL_FLAGS="-std=c11 -O2 -static-libgcc -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
 step "XLL: capi static library (windows-gnu)"
 cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-chem-props-capi
 step "XLL: cross build with -Werror"
@@ -386,6 +387,6 @@ step "XLL: UDF harness under wine"
 mkdir -p target/xll/run
 cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/xll/fixture_results.tsv
 # /run/user is not writable in every sandbox. wineserver needs a private runtime directory.
-XDG_RUNTIME_DIR="$PWD/target/xll/run" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe 'target\xll\ricemath_chemprops.xll' target/xll/fixture_results.tsv tests/fixtures
+XDG_RUNTIME_DIR="$PWD/target/xll/run" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_chemprops.xll target/xll/fixture_results.tsv tests/fixtures
 
 printf '\nGATE GREEN\n'

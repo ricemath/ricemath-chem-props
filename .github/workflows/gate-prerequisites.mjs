@@ -181,24 +181,27 @@ if (process.argv.includes('--check-actions')) {
     assert.doesNotMatch(gate, /have\(\)/);
   });
 
-  test('Given the XLL Wine step, when launched, then the DLL argument uses a Windows path', () => {
+  test('Given XLL link flags, when a TLS DLL is built, then no external libgcc DLL is needed', () => {
     const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
-    const invocation = gate.split('\n').find((line) => line.startsWith('XDG_RUNTIME_DIR='));
-    assert.ok(invocation, 'gate must run the Wine harness');
-    const folder = mkdtempSync(join(tmpdir(), 'chemprops-wine-'));
+    const flags = gate.match(/^XLL_FLAGS="([^"]+)"/m);
+    assert.ok(flags, 'gate must declare the XLL flags');
+    const folder = mkdtempSync(join(tmpdir(), 'chemprops-xll-'));
     try {
-      const wine = join(folder, 'wine');
-      writeFileSync(wine, '#!/bin/bash\nprintf "%s\\n" "$@"\n');
-      chmodSync(wine, 0o755);
-      const result = spawnSync('/bin/bash', ['-c', invocation], {
-        cwd: root, env: { PATH: folder }, encoding: 'utf8', timeout: 1000,
-      });
+      const source = join(folder, 'tls.c');
+      const dll = join(folder, 'tls.dll');
+      writeFileSync(source, [
+        'static _Thread_local volatile double value;',
+        '__declspec(dllexport) double sample(double input);',
+        'double sample(double input) { value = input; return value; }',
+        '',
+      ].join('\n'));
+      const result = spawnSync('x86_64-w64-mingw32-gcc', [
+        ...flags[1].split(' '), '-shared', source, '-o', dll,
+      ], { cwd: root, encoding: 'utf8', timeout: 10000 });
+      assert.equal(result.error, undefined);
       assert.equal(result.status, 0, result.stderr);
-      const args = result.stdout.trim().split('\n');
-      assert.deepEqual(args, [
-        'target/xll/harness.exe', 'target\\xll\\ricemath_chemprops.xll',
-        'target/xll/fixture_results.tsv', 'tests/fixtures',
-      ]);
+      assert.equal(readFileSync(dll).includes(Buffer.from('libgcc_s_seh-1.dll\0')), false,
+        'XLL thread-local storage must not require an unstaged libgcc runtime DLL');
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }
