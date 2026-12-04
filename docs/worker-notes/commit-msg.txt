@@ -1,0 +1,8 @@
+CHEMPROPS-MATLAB-1: fix miss_hit style faults in the MATLAB files
+
+Reindent run_tests.m, test_part1.m and ricemath_chemprops_call.m to 4 spaces
+and separate the help comment from the % sign. The MATLAB gate steps now pass
+(miss_hit style, lint and metric report nothing; Octave steps are SKIPPED on
+this host because octave and mkoctfile are not installed).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
