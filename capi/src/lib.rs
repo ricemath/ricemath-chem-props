@@ -474,6 +474,16 @@ mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
     use core::ptr;
+    #[test]
+    fn copy_text_truncates_at_char_boundary_with_final_nul() {
+        // Each "é" has 2 bytes; a cut at byte 3 is inside a character and must step back to 2.
+        let out: [c_char; 4] = copy_text("ééé");
+        assert_eq!(out.map(|c| c.to_ne_bytes()[0]), [0xC3, 0xA9, 0, 0]);
+        let exact: [c_char; 4] = copy_text("abcd");
+        assert_eq!(exact.map(|c| c.to_ne_bytes()[0]), [b'a', b'b', b'c', 0]);
+        let short: [c_char; 4] = copy_text("ab");
+        assert_eq!(short.map(|c| c.to_ne_bytes()[0]), [b'a', b'b', 0, 0]);
+    }
     macro_rules! predicate_test {
         ($test:ident, $function:ident) => {
             #[test]
