@@ -78,8 +78,9 @@ static void text_udf(HMODULE module) {
     XCHAR lower[] = {1, 'a'}; input.val.str = lower; value = udf(&input); check(value != NULL && value->xltype == xltypeNum && value->val.num == 0);
     input.xltype = xltypeNum; value = udf(&input); check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrValue);
 }
+#include "replay.c"
 int main(int argc, char **argv) {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     WCHAR path[32768];
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 32768) == 0) { return 1; }
     HMODULE module = LoadLibraryW(path);
@@ -90,7 +91,7 @@ int main(int argc, char **argv) {
     Info info; symbol(module, "xlAddInManagerInfo12", (void *)&info);
     if (open != NULL) { check(open() == 1); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1); }
-    check(frees == 1);
+    check(frees == 1); coverage(); replay(module, argv[2]);
     numeric(module, "xll_cg_tc", rm_chemprops_cg_tc); numeric(module, "xll_cg_pc", rm_chemprops_cg_pc); numeric(module, "xll_cg_vc", rm_chemprops_cg_vc);
     text_udf(module);
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
