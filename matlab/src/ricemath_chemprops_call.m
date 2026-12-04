@@ -7,6 +7,6 @@ function out = ricemath_chemprops_call(name, varargin)
 %   out: the result; errors have the identifier ricemath:chemprops:<kind name>.
 %   A plain function on the path: Octave does not find private functions of a namespace.
 %
-%   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_chemprops_mex(name, varargin{:});
+    %   Copyright (c) 2026 Kevin J. Rice
+    out = ricemath_chemprops_mex(name, varargin{:});
 end
