@@ -119,6 +119,7 @@ await test("Given malformed lint exceptions, when checked, then the gate names f
       disable,
       `${disable} no-console`,
       `${disable} -- reason`,
+      `${disable} -- -- reason`,
       `${disable} no-console -- `,
       `${disable} no-console -- intentional test case`,
     ]) {
