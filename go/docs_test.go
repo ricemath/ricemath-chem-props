@@ -19,7 +19,7 @@ func docsRead(t *testing.T, path string) string {
 }
 
 func docsExampleMismatch(document, source string) error {
-	pattern := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n(.*?)^\}`)
+	pattern := regexp.MustCompile(`(?m)(?:^)func (Example\w*)\(\) \{\n((?s:.*?))(?:^)\}`)
 	outputs := make([]string, 0, 2)
 	marked := 0
 	for _, example := range pattern.FindAllStringSubmatch(source, -1) {
