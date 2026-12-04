@@ -1,0 +1,1510 @@
+{
+  "functions": [
+    {
+      "id": "IS_INCHIKEY",
+      "name": "IS_INCHIKEY",
+      "description": "Check the syntax of an InChIKey without checking its check digit.",
+      "parameters": [
+        {
+          "name": "key",
+          "description": "Unitless text: 14 uppercase letters, a hyphen, 10 uppercase letters, a hyphen, one uppercase letter.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CG_TC",
+      "name": "CG_TC",
+      "description": "Estimate the Constantinou-Gani critical temperature from a caller contribution sum.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Unitless contribution sum, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CG_PC",
+      "name": "CG_PC",
+      "description": "Estimate the Constantinou-Gani critical pressure from a caller contribution sum.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Unitless contribution sum, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CG_VC",
+      "name": "CG_VC",
+      "description": "Estimate the Constantinou-Gani critical volume from a caller contribution sum.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CG_TB",
+      "name": "CG_TB",
+      "description": "Estimate the Constantinou-Gani boiling temperature.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Unitless contribution sum, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CG_TM",
+      "name": "CG_TM",
+      "description": "Estimate the Constantinou-Gani melting temperature.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Unitless contribution sum, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CG_OMEGA",
+      "name": "CG_OMEGA",
+      "description": "Estimate the Constantinou-Gani acentric factor.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Unitless contribution sum, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RACKETT_VOLUME",
+      "name": "RACKETT_VOLUME",
+      "description": "Estimate saturated liquid volume with Rackett.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zra",
+          "description": "Unitless Rackett factor, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite, positive and at most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RACKETT_VOLUME_REF",
+      "name": "RACKETT_VOLUME_REF",
+      "description": "Estimate Rackett volume from a reference point.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zra",
+          "description": "Unitless Rackett factor, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_ref",
+          "description": "Reference temperature in K, finite, positive and at most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_ref",
+          "description": "Reference volume in m^3/mol, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite, positive and at most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COSTALD_VOLUME",
+      "name": "COSTALD_VOLUME",
+      "description": "Estimate saturated liquid volume with COSTALD.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_star",
+          "description": "Characteristic volume in m^3/mol, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega",
+          "description": "Unitless acentric factor, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive; 0.25 <= t/tc <= 0.95.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIPPR_100",
+      "name": "DIPPR_100",
+      "description": "Evaluate DIPPR form 100 with caller coefficients.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Caller coefficients in caller units, 5 finite entries in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIPPR_101",
+      "name": "DIPPR_101",
+      "description": "Evaluate DIPPR form 101 with caller coefficients.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Caller coefficients in caller units, 5 finite entries in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIPPR_102",
+      "name": "DIPPR_102",
+      "description": "Evaluate DIPPR form 102 with caller coefficients.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Caller coefficients in caller units, 4 finite entries in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIPPR_104",
+      "name": "DIPPR_104",
+      "description": "Evaluate DIPPR form 104 with caller coefficients.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Caller coefficients in caller units, 5 finite entries in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIPPR_105",
+      "name": "DIPPR_105",
+      "description": "Evaluate DIPPR form 105 with caller coefficients.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Caller coefficients in caller units, 4 finite entries in row order. B and C must be positive.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive; at most C.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIPPR_106",
+      "name": "DIPPR_106",
+      "description": "Evaluate DIPPR form 106 with caller coefficients.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Caller coefficients in caller units, 5 finite entries in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive; at most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIPPR_107",
+      "name": "DIPPR_107",
+      "description": "Evaluate DIPPR form 107 with caller coefficients.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Caller coefficients in caller units, 5 finite entries in row order. C and E must be positive.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GROUP_SUM",
+      "name": "GROUP_SUM",
+      "description": "Sum caller group contributions in row order.",
+      "parameters": [
+        {
+          "name": "counts",
+          "description": "Unitless finite nonnegative counts; fractions and empty ranges allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "values",
+          "description": "Finite contributions in method units, same flattened length as counts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JOBACK_TB",
+      "name": "JOBACK_TB",
+      "description": "Estimate Joback boiling temperature from caller contributions.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JOBACK_TM",
+      "name": "JOBACK_TM",
+      "description": "Estimate Joback melting temperature from caller contributions.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JOBACK_TC",
+      "name": "JOBACK_TC",
+      "description": "Estimate Joback critical temperature from caller contributions.",
+      "parameters": [
+        {
+          "name": "tb",
+          "description": "Boiling temperature in K, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JOBACK_PC",
+      "name": "JOBACK_PC",
+      "description": "Estimate Joback critical pressure from caller contributions.",
+      "parameters": [
+        {
+          "name": "atoms",
+          "description": "Unitless atom count, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JOBACK_VC",
+      "name": "JOBACK_VC",
+      "description": "Estimate Joback critical volume from caller contributions.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JOBACK_HF",
+      "name": "JOBACK_HF",
+      "description": "Estimate Joback formation enthalpy from caller contributions.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JOBACK_GF",
+      "name": "JOBACK_GF",
+      "description": "Estimate Joback formation Gibbs energy from caller contributions.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JOBACK_HVAP",
+      "name": "JOBACK_HVAP",
+      "description": "Estimate Joback vaporization enthalpy from caller contributions.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JOBACK_HFUS",
+      "name": "JOBACK_HFUS",
+      "description": "Estimate Joback fusion enthalpy from caller contributions.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JOBACK_CP",
+      "name": "JOBACK_CP",
+      "description": "Estimate Joback heat capacity from caller contributions.",
+      "parameters": [
+        {
+          "name": "sums",
+          "description": "Four finite contribution sums in the method's units, in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JOBACK_VISCOSITY",
+      "name": "JOBACK_VISCOSITY",
+      "description": "Estimate Joback viscosity from caller contributions.",
+      "parameters": [
+        {
+          "name": "mw",
+          "description": "Molar mass in g/mol, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sums",
+          "description": "Two finite contribution sums in the method's units, in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LYDERSEN_TC",
+      "name": "LYDERSEN_TC",
+      "description": "Estimate Lydersen critical temperature from caller contributions.",
+      "parameters": [
+        {
+          "name": "tb",
+          "description": "Boiling temperature in K, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LYDERSEN_PC",
+      "name": "LYDERSEN_PC",
+      "description": "Estimate Lydersen critical pressure from caller contributions.",
+      "parameters": [
+        {
+          "name": "mw",
+          "description": "Molar mass in g/mol, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LYDERSEN_VC",
+      "name": "LYDERSEN_VC",
+      "description": "Estimate Lydersen critical volume from caller contributions.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NASA7_CP_R",
+      "name": "NASA7_CP_R",
+      "description": "Evaluate NASA7 heat capacity cp/R.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "7 finite caller coefficients in row order; caller selects temperature range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NASA7_H_RT",
+      "name": "NASA7_H_RT",
+      "description": "Evaluate NASA7 enthalpy h/(R t).",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "7 finite caller coefficients in row order; caller selects temperature range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NASA7_S_R",
+      "name": "NASA7_S_R",
+      "description": "Evaluate NASA7 entropy s/R.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "7 finite caller coefficients in row order; caller selects temperature range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NASA9_CP_R",
+      "name": "NASA9_CP_R",
+      "description": "Evaluate NASA9 heat capacity cp/R.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "9 finite caller coefficients in row order; caller selects temperature range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NASA9_H_RT",
+      "name": "NASA9_H_RT",
+      "description": "Evaluate NASA9 enthalpy h/(R t).",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "9 finite caller coefficients in row order; caller selects temperature range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NASA9_S_R",
+      "name": "NASA9_S_R",
+      "description": "Evaluate NASA9 entropy s/R.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "9 finite caller coefficients in row order; caller selects temperature range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHOMATE_CP",
+      "name": "SHOMATE_CP",
+      "description": "Evaluate Shomate heat capacity.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "8 finite caller coefficients A, B, C, D, E, F, G, H in form units, row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHOMATE_ENTHALPY",
+      "name": "SHOMATE_ENTHALPY",
+      "description": "Evaluate Shomate enthalpy relative to 298.15 K.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "8 finite caller coefficients A, B, C, D, E, F, G, H in form units, row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHOMATE_ENTROPY",
+      "name": "SHOMATE_ENTROPY",
+      "description": "Evaluate Shomate entropy.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "8 finite caller coefficients A, B, C, D, E, F, G, H in form units, row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LETSOU_STIEL_VISCOSITY",
+      "name": "LETSOU_STIEL_VISCOSITY",
+      "description": "Estimate Letsou-Stiel liquid viscosity.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega",
+          "description": "Unitless acentric factor, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mw",
+          "description": "Molar mass in g/mol, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHAPMAN_ENSKOG_VISCOSITY",
+      "name": "CHAPMAN_ENSKOG_VISCOSITY",
+      "description": "Estimate Chapman-Enskog gas viscosity.",
+      "parameters": [
+        {
+          "name": "mw",
+          "description": "Molar mass in g/mol, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Collision diameter in angstrom, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eps_k",
+          "description": "Collision energy divided by k in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SATO_RIEDEL_CONDUCTIVITY",
+      "name": "SATO_RIEDEL_CONDUCTIVITY",
+      "description": "Estimate Sato-Riedel liquid conductivity.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tb",
+          "description": "Boiling temperature in K, finite, positive and less than tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mw",
+          "description": "Molar mass in g/mol, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive. At most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EUCKEN_CONDUCTIVITY",
+      "name": "EUCKEN_CONDUCTIVITY",
+      "description": "Estimate Eucken conductivity.",
+      "parameters": [
+        {
+          "name": "mw",
+          "description": "Molar mass in g/mol, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cv",
+          "description": "Heat capacity in J/(mol K), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eta",
+          "description": "Viscosity in Pa s, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EUCKEN_MODIFIED_CONDUCTIVITY",
+      "name": "EUCKEN_MODIFIED_CONDUCTIVITY",
+      "description": "Estimate modified Eucken conductivity.",
+      "parameters": [
+        {
+          "name": "mw",
+          "description": "Molar mass in g/mol, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cv",
+          "description": "Heat capacity in J/(mol K), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eta",
+          "description": "Viscosity in Pa s, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANTOINE_PRESSURE",
+      "name": "ANTOINE_PRESSURE",
+      "description": "Evaluate Antoine pressure with caller base-10 coefficients.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Base-10 fit coefficient, finite and unitless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Base-10 fit coefficient in fit temperature units, finite; negative allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Temperature offset in fit units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in fit units, finite; t + c > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANTOINE_TEMPERATURE",
+      "name": "ANTOINE_TEMPERATURE",
+      "description": "Evaluate Antoine temperature with caller base-10 coefficients.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Base-10 fit coefficient, finite and unitless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Base-10 fit coefficient in fit temperature units, finite; negative allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Temperature offset in fit units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in fit units, finite and positive; b/(a-log10(p)) > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WAGNER_PRESSURE",
+      "name": "WAGNER_PRESSURE",
+      "description": "Evaluate Wagner 2.5-5 vapor pressure.",
+      "parameters": [
+        {
+          "name": "coef",
+          "description": "4 finite unitless caller coefficients A, B, C, D in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive. At most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WAGNER36_PRESSURE",
+      "name": "WAGNER36_PRESSURE",
+      "description": "Evaluate Wagner 3-6 vapor pressure.",
+      "parameters": [
+        {
+          "name": "coef",
+          "description": "4 finite unitless caller coefficients A, B, C, D in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive. At most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LEE_KESLER_PRESSURE",
+      "name": "LEE_KESLER_PRESSURE",
+      "description": "Estimate Lee-Kesler vapor pressure.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega",
+          "description": "Unitless acentric factor, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive. At most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AMBROSE_WALTON_PRESSURE",
+      "name": "AMBROSE_WALTON_PRESSURE",
+      "description": "Estimate Ambrose-Walton vapor pressure.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega",
+          "description": "Unitless acentric factor, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive. At most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ACENTRIC_FACTOR",
+      "name": "ACENTRIC_FACTOR",
+      "description": "Calculate the acentric factor from saturation pressure.",
+      "parameters": [
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "psat",
+          "description": "Saturation pressure at 0.7 tc in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LEE_KESLER_ACENTRIC",
+      "name": "LEE_KESLER_ACENTRIC",
+      "description": "Estimate the Lee-Kesler acentric factor.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tb",
+          "description": "Boiling temperature at 101325 Pa in K, finite, positive and less than tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WATSON_ENTHALPY",
+      "name": "WATSON_ENTHALPY",
+      "description": "Scale vaporization enthalpy with Watson.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_ref",
+          "description": "Reference temperature in K, finite, positive and less than tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_ref",
+          "description": "Reference enthalpy in caller units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Unitless exponent, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive. At most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PITZER_ENTHALPY",
+      "name": "PITZER_ENTHALPY",
+      "description": "Estimate Pitzer vaporization enthalpy.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega",
+          "description": "Unitless acentric factor, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive. At most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RIEDEL_ENTHALPY",
+      "name": "RIEDEL_ENTHALPY",
+      "description": "Estimate Riedel boiling-point vaporization enthalpy.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tb",
+          "description": "Boiling temperature in K, finite, positive and less than tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHEN_ENTHALPY",
+      "name": "CHEN_ENTHALPY",
+      "description": "Estimate Chen boiling-point vaporization enthalpy.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tb",
+          "description": "Boiling temperature in K, finite, positive and less than tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARSE_RECORD",
+      "name": "PARSE_RECORD",
+      "description": "Parse one caller coefficient line; blank and comment lines produce an absent record.",
+      "parameters": [
+        {
+          "name": "line",
+          "description": "Text name;inchikey;cid;property;form;tmin;tmax;coefficients; positive K bounds with tmax > tmin, finite form coefficients.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RECORD_EVAL",
+      "name": "RECORD_EVAL",
+      "description": "Evaluate a caller coefficient record at a temperature within its bounds.",
+      "parameters": [
+        {
+          "name": "record",
+          "description": "Numeric 13-cell row from PARSE_RECORD; present = 1, form integer 0-11, count integer 0-8, positive K bounds, finite coefficients in form units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite, positive and within inclusive record bounds.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
