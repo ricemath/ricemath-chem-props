@@ -89,30 +89,30 @@ static const XLOPER12 *call_record(FARPROC address, const double *a, size_t n) {
     typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); if (n != 14) { return NULL; } static XLOPER12 cells[13]; static XLOPER12 input; input = multi(a, 13, cells); return udf(&input, a[13]);
 }
 static int32_t reference_parse(const double *a, size_t n, double *out) {
-    char bytes[4096]; for (size_t i = 0; i < n; ++i) { bytes[i] = (char)(unsigned char)a[i]; }
+    char bytes[4096] = {0}; for (size_t i = 0; i < n; ++i) { bytes[i] = (char)(unsigned char)a[i]; }
     RmChempropsRecord r = {0}; int32_t code = rm_chemprops_parse_record(bytes, n, &r, NULL);
     if (code == 0) { out[0] = (double)r.present; out[1] = (double)r.form; out[2] = (double)r.count; out[3] = r.tmin; out[4] = r.tmax; memcpy(out + 5, r.coefficients, sizeof r.coefficients); } return code;
 }
 static int32_t reference_record(const double *a, double *out) {
     RmChempropsRecord r = {.present = (int32_t)a[0], .form = (int32_t)a[1], .count = (uint64_t)a[2], .tmin = a[3], .tmax = a[4]}; memcpy(r.coefficients, a + 5, sizeof r.coefficients); return rm_chemprops_record_eval(&r, a[13], out, NULL);
 }
-#define REF_text(core, a, n, out) RM_CHEMPROPS_OK
-#define REF_parse(core, a, n, out) reference_parse(a, n, out)
-#define REF_record(core, a, n, out) reference_record(a, out)
-#define REF_group(core, a, n, out) core(a + 1, (size_t)a[0], a + 1 + (size_t)a[0], n - 1 - (size_t)a[0], out, NULL)
-#define REF_scalar(core, a, n, out) core(a[0], out, NULL)
-#define REF_bbbb(core, a, n, out) core(a[0], a[1], a[2], a[3], out, NULL)
-#define REF_bbbbb(core, a, n, out) core(a[0], a[1], a[2], a[3], a[4], out, NULL)
-#define REF_qb5(core, a, n, out) core(a + 0, a[5], out, NULL)
-#define REF_qb4(core, a, n, out) core(a + 0, a[4], out, NULL)
-#define REF_qbb5(core, a, n, out) core(a + 0, a[5], a[6], out, NULL)
-#define REF_bb(core, a, n, out) core(a[0], a[1], out, NULL)
-#define REF_bqb2(core, a, n, out) core(a[0], a + 1, a[3], out, NULL)
-#define REF_qb7(core, a, n, out) core(a + 0, a[7], out, NULL)
-#define REF_qb9(core, a, n, out) core(a + 0, a[9], out, NULL)
-#define REF_qb8(core, a, n, out) core(a + 0, a[8], out, NULL)
-#define REF_bbb(core, a, n, out) core(a[0], a[1], a[2], out, NULL)
-#define REF_qbbb4(core, a, n, out) core(a + 0, a[4], a[5], a[6], out, NULL)
+#define REF_text(core, a, n, out) ((out)[0] = 0, RM_CHEMPROPS_OK)
+#define REF_parse(core, a, n, out) reference_parse((a), (n), (out))
+#define REF_record(core, a, n, out) reference_record((a), (out))
+#define REF_group(core, a, n, out) core((a) + 1, (size_t)(a)[0], (a) + 1 + (size_t)(a)[0], (n) - 1 - (size_t)(a)[0], (out), NULL)
+#define REF_scalar(core, a, n, out) core((a)[0], (out), NULL)
+#define REF_bbbb(core, a, n, out) core((a)[0], (a)[1], (a)[2], (a)[3], (out), NULL)
+#define REF_bbbbb(core, a, n, out) core((a)[0], (a)[1], (a)[2], (a)[3], (a)[4], (out), NULL)
+#define REF_qb5(core, a, n, out) core((a) + 0, (a)[5], (out), NULL)
+#define REF_qb4(core, a, n, out) core((a) + 0, (a)[4], (out), NULL)
+#define REF_qbb5(core, a, n, out) core((a) + 0, (a)[5], (a)[6], (out), NULL)
+#define REF_bb(core, a, n, out) core((a)[0], (a)[1], (out), NULL)
+#define REF_bqb2(core, a, n, out) core((a)[0], (a) + 1, (a)[3], (out), NULL)
+#define REF_qb7(core, a, n, out) core((a) + 0, (a)[7], (out), NULL)
+#define REF_qb9(core, a, n, out) core((a) + 0, (a)[9], (out), NULL)
+#define REF_qb8(core, a, n, out) core((a) + 0, (a)[8], (out), NULL)
+#define REF_bbb(core, a, n, out) core((a)[0], (a)[1], (a)[2], (out), NULL)
+#define REF_qbbb4(core, a, n, out) core((a) + 0, (a)[4], (a)[5], (a)[6], (out), NULL)
 #define UDF(name, id, shape, help) static int32_t ref_##name(const double *a, size_t n, double *out) { (void)a; (void)n; (void)out; return REF_##shape(rm_chemprops_##name, a, n, out); }
 #include "udf_list.h"
 #undef UDF
