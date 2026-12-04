@@ -8,9 +8,6 @@
  * array has a fixed length (layout column 2 on). A single input calls the _f32 export.
  * A C status throws ricemath:chemprops:<kind name> with the error detail text.
  */
-#ifdef __cplusplus
-#error This gateway must be compiled as C99.
-#endif
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
