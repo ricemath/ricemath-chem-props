@@ -32,7 +32,7 @@ func jobackAffine[T Float](sum T, offset, scale float64, positive bool) (T, erro
 
 // JobackTc returns tb/((0.584+0.965*sum)-sum*sum) in K.
 // InvalidInputError names nonpositive/nonfinite tb, then nonfinite sum; NoValueError rejects negative or unrepresentable results.
-func JobackTc[T Float](tb T, sum T) (T, error) {
+func JobackTc[T Float](tb, sum T) (T, error) {
 	if e := checkArgument("tb", float64(tb), true); e != nil {
 		return 0, e
 	}
@@ -45,7 +45,7 @@ func JobackTc[T Float](tb T, sum T) (T, error) {
 
 // JobackPc returns 1e5/d^2 in Pa, d=(0.113+0.0032*atoms)-sum.
 // InvalidInputError names nonpositive/nonfinite atoms, then nonfinite sum; NoValueError rejects negative or unrepresentable results.
-func JobackPc[T Float](atoms T, sum T) (T, error) {
+func JobackPc[T Float](atoms, sum T) (T, error) {
 	if e := checkArgument("atoms", float64(atoms), true); e != nil {
 		return 0, e
 	}

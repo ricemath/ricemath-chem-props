@@ -59,8 +59,8 @@ end
 %!    if nargin > 1 && ! strcmp (name, only)
 %!      continue
 %!    end
-%!    rows(end + 1) = struct ('name', name, 'args', {split_args (f{5}, layout(at, :))}, ...
-%!                            'bits', f{6});
+%!    row_args = split_args (f{5}, layout(at, :));
+%!    rows(end + 1) = struct ('name', name, 'args', {row_args}, 'bits', f{6});
 %!  end
 %!endfunction
 

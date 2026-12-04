@@ -3,17 +3,17 @@ package chemprops
 import "math"
 
 // RackettVolume returns (R*tc/pc)*zra^(1+((tc-t)/tc)^(2/7)) in m^3/mol; temperatures are K and pc is Pa. InvalidInputError names the first nonpositive or nonfinite input, or t above tc. NoValueError rejects negative or unrepresentable results.
-func RackettVolume[T Float](tc T, pc T, zra T, t T) (T, error) {
+func RackettVolume[T Float](tc, pc, zra, t T) (T, error) {
 	return densityEval([]T{tc, pc, zra, t}, []string{"tc", "pc", "zra", "t"}, 0)
 }
 
 // RackettVolumeRef returns vRef*zra^(w^(2/7)-wr^(2/7)), w=(tc-t)/tc and wr=(tc-tRef)/tc, in m^3/mol; temperatures are K. InvalidInputError names the first nonpositive or nonfinite input, checking tRef<=tc before vRef, then t<=tc. NoValueError rejects negative or unrepresentable results.
-func RackettVolumeRef[T Float](tc T, zra T, tRef T, vRef T, t T) (T, error) {
+func RackettVolumeRef[T Float](tc, zra, tRef, vRef, t T) (T, error) {
 	return densityEval([]T{tc, zra, tRef, vRef, t}, []string{"tc", "zra", "t_ref", "v_ref", "t"}, 1)
 }
 
 // CostaldVolume returns (vStar*v0)*(1-omega*vd) in m^3/mol, with v0 and vd the COSTALD reduced-volume polynomials; temperatures are K. InvalidInputError names the first invalid input: all positive and finite except finite omega, then t<=tc and t/tc in [0.25,0.95]. NoValueError rejects negative or unrepresentable results.
-func CostaldVolume[T Float](tc T, vStar T, omega T, t T) (T, error) {
+func CostaldVolume[T Float](tc, vStar, omega, t T) (T, error) {
 	return densityEval([]T{tc, vStar, omega, t}, []string{"tc", "v_star", "omega", "t"}, 2)
 }
 
