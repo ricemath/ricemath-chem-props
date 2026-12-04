@@ -48,10 +48,15 @@ static void numeric(HMODULE module, const char *name, int32_t (*core)(double, do
     typedef XLOPER12 * (WINAPI *Udf)(double);
     Udf udf; symbol(module, name, (void *)&udf);
     if (udf == NULL) { return; }
-    double expected = 0; check(core(2.0, &expected, NULL) == 0);
-    const XLOPER12 *value = udf(2.0); check(value != NULL && value->xltype == xltypeNum && bits(value->val.num) == bits(expected));
-    value = udf(NAN); check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum);
-    value = udf(-INFINITY); check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum);
+    const double inputs[] = {2.0, NAN, INFINITY, -INFINITY, 0.0, -1.0, 0.5, 1.0};
+    for (size_t i = 0; i < sizeof inputs / sizeof inputs[0]; ++i) {
+        double expected = 0; int32_t kind = rm_chemprops_error_kind(core(inputs[i], &expected, NULL));
+        const XLOPER12 *value = udf(inputs[i]);
+        check(value != NULL);
+        if (value == NULL) { continue; }
+        if (kind == RM_CHEMPROPS_OK) { check(value->xltype == xltypeNum && bits(value->val.num) == bits(expected)); }
+        else { check(value->xltype == xltypeErr && value->val.err == xlerrNum); }
+    }
 }
 static void text_udf(HMODULE module) {
     typedef XLOPER12 * (WINAPI *Udf)(XLOPER12 *);
