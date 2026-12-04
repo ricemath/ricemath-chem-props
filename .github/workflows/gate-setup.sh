@@ -6,9 +6,10 @@ export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/go/bin:$PATH"
 export GOMAXPROCS=2 GOFLAGS='-p=2' CARGO_BUILD_JOBS=2
 sudo apt-get update
 sudo apt-get install -y binutils build-essential clang-tidy cppcheck \
+  gcc-mingw-w64-x86-64 \
   libffi-platypus-perl liboctave-dev libperl-critic-perl libtest2-suite-perl \
-  octave perltidy
-rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown
+  octave perltidy wine
+rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
 python3 -m pip install --user --break-system-packages \
   ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44
