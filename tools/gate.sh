@@ -94,8 +94,11 @@ fi
 
 step "Go: staticcheck and golangci-lint"
 if have_go "staticcheck and golangci-lint"; then
-  if have staticcheck; then (cd go && staticcheck ./...); fi
-  if have golangci-lint; then (cd go && golangci-lint run ./...); fi
+  # ~/.cache/staticcheck is not writable in every sandbox. target/ is gitignored.
+  lint_cache="$PWD/target/lint-cache"
+  mkdir -p "$lint_cache"
+  if have staticcheck; then (cd go && XDG_CACHE_HOME="$lint_cache" staticcheck ./...); fi
+  if have golangci-lint; then (cd go && XDG_CACHE_HOME="$lint_cache" golangci-lint run ./...); fi
 fi
 
 step "Go: tests with the race detector, benchmarks once"
