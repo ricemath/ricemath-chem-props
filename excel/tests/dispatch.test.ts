@@ -92,7 +92,7 @@ await test("Given missing tools, when Excel gate runs, then it fails and files s
   const result = spawnSync("bash", ["-eu"], {
     input: `set -o pipefail
 ${excelGate
-  .slice(0, excelGate.indexOf('step "gate prerequisite regression tests"'))
+  .slice(0, excelGate.indexOf("XLL_CC="))
   .replace('require_tool "$tool"', 'fail "required tool $tool is not installed"')}`,
     encoding: "utf8",
     timeout: 10000,
