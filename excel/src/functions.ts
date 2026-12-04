@@ -300,8 +300,7 @@ export function lydersen_vc(sum: number): number {
  * @customfunction NASA7_CP_R
  * @param a 7 finite caller coefficients in row order; caller selects temperature range.
  * @param t Temperature in K, finite and positive.
- * @returns Unitless.
- */
+ * @returns Unitless. */
 export function nasa7_cp_r(a: number[][], t: number): number {
   return call(() => engine().f64.nasa7CpR(a.flat(), t));
 }
@@ -309,8 +308,7 @@ export function nasa7_cp_r(a: number[][], t: number): number {
  * @customfunction NASA7_H_RT
  * @param a 7 finite caller coefficients in row order; caller selects temperature range.
  * @param t Temperature in K, finite and positive.
- * @returns Unitless.
- */
+ * @returns Unitless. */
 export function nasa7_h_rt(a: number[][], t: number): number {
   return call(() => engine().f64.nasa7HRt(a.flat(), t));
 }
@@ -318,8 +316,7 @@ export function nasa7_h_rt(a: number[][], t: number): number {
  * @customfunction NASA7_S_R
  * @param a 7 finite caller coefficients in row order; caller selects temperature range.
  * @param t Temperature in K, finite and positive.
- * @returns Unitless.
- */
+ * @returns Unitless. */
 export function nasa7_s_r(a: number[][], t: number): number {
   return call(() => engine().f64.nasa7SR(a.flat(), t));
 }
@@ -327,8 +324,7 @@ export function nasa7_s_r(a: number[][], t: number): number {
  * @customfunction NASA9_CP_R
  * @param a 9 finite caller coefficients in row order; caller selects temperature range.
  * @param t Temperature in K, finite and positive.
- * @returns Unitless.
- */
+ * @returns Unitless. */
 export function nasa9_cp_r(a: number[][], t: number): number {
   return call(() => engine().f64.nasa9CpR(a.flat(), t));
 }
@@ -336,8 +332,7 @@ export function nasa9_cp_r(a: number[][], t: number): number {
  * @customfunction NASA9_H_RT
  * @param a 9 finite caller coefficients in row order; caller selects temperature range.
  * @param t Temperature in K, finite and positive.
- * @returns Unitless.
- */
+ * @returns Unitless. */
 export function nasa9_h_rt(a: number[][], t: number): number {
   return call(() => engine().f64.nasa9HRt(a.flat(), t));
 }
@@ -345,8 +340,7 @@ export function nasa9_h_rt(a: number[][], t: number): number {
  * @customfunction NASA9_S_R
  * @param a 9 finite caller coefficients in row order; caller selects temperature range.
  * @param t Temperature in K, finite and positive.
- * @returns Unitless.
- */
+ * @returns Unitless. */
 export function nasa9_s_r(a: number[][], t: number): number {
   return call(() => engine().f64.nasa9SR(a.flat(), t));
 }
@@ -354,8 +348,7 @@ export function nasa9_s_r(a: number[][], t: number): number {
  * @customfunction SHOMATE_CP
  * @param c 8 finite caller coefficients A, B, C, D, E, F, G, H in form units, row order.
  * @param t Temperature in K, finite and positive.
- * @returns J/(mol K).
- */
+ * @returns J/(mol K). */
 export function shomate_cp(c: number[][], t: number): number {
   return call(() => engine().f64.shomateCp(c.flat(), t));
 }
@@ -363,8 +356,7 @@ export function shomate_cp(c: number[][], t: number): number {
  * @customfunction SHOMATE_ENTHALPY
  * @param c 8 finite caller coefficients A, B, C, D, E, F, G, H in form units, row order.
  * @param t Temperature in K, finite and positive.
- * @returns kJ/mol.
- */
+ * @returns kJ/mol. */
 export function shomate_enthalpy(c: number[][], t: number): number {
   return call(() => engine().f64.shomateEnthalpy(c.flat(), t));
 }
@@ -372,8 +364,7 @@ export function shomate_enthalpy(c: number[][], t: number): number {
  * @customfunction SHOMATE_ENTROPY
  * @param c 8 finite caller coefficients A, B, C, D, E, F, G, H in form units, row order.
  * @param t Temperature in K, finite and positive.
- * @returns J/(mol K).
- */
+ * @returns J/(mol K). */
 export function shomate_entropy(c: number[][], t: number): number {
   return call(() => engine().f64.shomateEntropy(c.flat(), t));
 }
@@ -384,8 +375,7 @@ export function shomate_entropy(c: number[][], t: number): number {
  * @param omega Unitless acentric factor, finite.
  * @param mw Molar mass in g/mol, finite and positive.
  * @param t Temperature in K, finite and positive.
- * @returns Pa s.
- */
+ * @returns Pa s. */
 export function letsou_stiel_viscosity(
   tc: number,
   pc: number,
@@ -401,8 +391,7 @@ export function letsou_stiel_viscosity(
  * @param sigma Collision diameter in angstrom, finite and positive.
  * @param eps_k Collision energy divided by k in K, finite and positive.
  * @param t Temperature in K, finite and positive.
- * @returns Pa s.
- */
+ * @returns Pa s. */
 export function chapman_enskog_viscosity(
   mw: number,
   sigma: number,
@@ -417,8 +406,7 @@ export function chapman_enskog_viscosity(
  * @param tb Boiling temperature in K, finite, positive and less than tc.
  * @param mw Molar mass in g/mol, finite and positive.
  * @param t Temperature in K, finite and positive. At most tc.
- * @returns W/(m K).
- */
+ * @returns W/(m K). */
 export function sato_riedel_conductivity(tc: number, tb: number, mw: number, t: number): number {
   return call(() => engine().f64.satoRiedelConductivity(tc, tb, mw, t));
 }
@@ -427,8 +415,7 @@ export function sato_riedel_conductivity(tc: number, tb: number, mw: number, t: 
  * @param mw Molar mass in g/mol, finite and positive.
  * @param cv Heat capacity in J/(mol K), finite and positive.
  * @param eta Viscosity in Pa s, finite and positive.
- * @returns W/(m K).
- */
+ * @returns W/(m K). */
 export function eucken_conductivity(mw: number, cv: number, eta: number): number {
   return call(() => engine().f64.euckenConductivity(mw, cv, eta));
 }
@@ -437,8 +424,7 @@ export function eucken_conductivity(mw: number, cv: number, eta: number): number
  * @param mw Molar mass in g/mol, finite and positive.
  * @param cv Heat capacity in J/(mol K), finite and positive.
  * @param eta Viscosity in Pa s, finite and positive.
- * @returns W/(m K).
- */
+ * @returns W/(m K). */
 export function eucken_modified_conductivity(mw: number, cv: number, eta: number): number {
   return call(() => engine().f64.euckenModifiedConductivity(mw, cv, eta));
 }
@@ -448,8 +434,7 @@ export function eucken_modified_conductivity(mw: number, cv: number, eta: number
  * @param b Base-10 fit coefficient in fit temperature units, finite; negative allowed.
  * @param c Temperature offset in fit units, finite.
  * @param t Temperature in fit units, finite; t + c > 0.
- * @returns Pressure in fit units.
- */
+ * @returns Pressure in fit units. */
 export function antoine_pressure(a: number, b: number, c: number, t: number): number {
   return call(() => engine().f64.antoinePressure(a, b, c, t));
 }
@@ -459,8 +444,7 @@ export function antoine_pressure(a: number, b: number, c: number, t: number): nu
  * @param b Base-10 fit coefficient in fit temperature units, finite; negative allowed.
  * @param c Temperature offset in fit units, finite.
  * @param p Pressure in fit units, finite and positive; b/(a-log10(p)) > 0.
- * @returns Temperature in fit units.
- */
+ * @returns Temperature in fit units. */
 export function antoine_temperature(a: number, b: number, c: number, p: number): number {
   return call(() => engine().f64.antoineTemperature(a, b, c, p));
 }
@@ -470,8 +454,7 @@ export function antoine_temperature(a: number, b: number, c: number, p: number):
  * @param tc Critical temperature in K, finite and positive.
  * @param pc Critical pressure in Pa, finite and positive.
  * @param t Temperature in K, finite and positive. At most tc.
- * @returns Pa.
- */
+ * @returns Pa. */
 export function wagner_pressure(coef: number[][], tc: number, pc: number, t: number): number {
   return call(() => engine().f64.wagnerPressure(coef.flat(), tc, pc, t));
 }
@@ -481,8 +464,7 @@ export function wagner_pressure(coef: number[][], tc: number, pc: number, t: num
  * @param tc Critical temperature in K, finite and positive.
  * @param pc Critical pressure in Pa, finite and positive.
  * @param t Temperature in K, finite and positive. At most tc.
- * @returns Pa.
- */
+ * @returns Pa. */
 export function wagner36_pressure(coef: number[][], tc: number, pc: number, t: number): number {
   return call(() => engine().f64.wagner36Pressure(coef.flat(), tc, pc, t));
 }
@@ -492,8 +474,7 @@ export function wagner36_pressure(coef: number[][], tc: number, pc: number, t: n
  * @param pc Critical pressure in Pa, finite and positive.
  * @param omega Unitless acentric factor, finite.
  * @param t Temperature in K, finite and positive. At most tc.
- * @returns Pa.
- */
+ * @returns Pa. */
 export function lee_kesler_pressure(tc: number, pc: number, omega: number, t: number): number {
   return call(() => engine().f64.leeKeslerPressure(tc, pc, omega, t));
 }
@@ -503,8 +484,7 @@ export function lee_kesler_pressure(tc: number, pc: number, omega: number, t: nu
  * @param pc Critical pressure in Pa, finite and positive.
  * @param omega Unitless acentric factor, finite.
  * @param t Temperature in K, finite and positive. At most tc.
- * @returns Pa.
- */
+ * @returns Pa. */
 export function ambrose_walton_pressure(tc: number, pc: number, omega: number, t: number): number {
   return call(() => engine().f64.ambroseWaltonPressure(tc, pc, omega, t));
 }
@@ -512,8 +492,7 @@ export function ambrose_walton_pressure(tc: number, pc: number, omega: number, t
  * @customfunction ACENTRIC_FACTOR
  * @param pc Critical pressure in Pa, finite and positive.
  * @param psat Saturation pressure at 0.7 tc in Pa, finite and positive.
- * @returns Unitless.
- */
+ * @returns Unitless. */
 export function acentric_factor(pc: number, psat: number): number {
   return call(() => engine().f64.acentricFactor(pc, psat));
 }
@@ -522,8 +501,7 @@ export function acentric_factor(pc: number, psat: number): number {
  * @param tc Critical temperature in K, finite and positive.
  * @param pc Critical pressure in Pa, finite and positive.
  * @param tb Boiling temperature at 101325 Pa in K, finite, positive and less than tc.
- * @returns Unitless.
- */
+ * @returns Unitless. */
 export function lee_kesler_acentric(tc: number, pc: number, tb: number): number {
   return call(() => engine().f64.leeKeslerAcentric(tc, pc, tb));
 }
@@ -534,8 +512,7 @@ export function lee_kesler_acentric(tc: number, pc: number, tb: number): number 
  * @param h_ref Reference enthalpy in caller units, finite and positive.
  * @param n Unitless exponent, finite and positive.
  * @param t Temperature in K, finite and positive. At most tc.
- * @returns Enthalpy in h_ref units.
- */
+ * @returns Enthalpy in h_ref units. */
 export function watson_enthalpy(
   tc: number,
   t_ref: number,
@@ -550,8 +527,7 @@ export function watson_enthalpy(
  * @param tc Critical temperature in K, finite and positive.
  * @param omega Unitless acentric factor, finite.
  * @param t Temperature in K, finite and positive. At most tc.
- * @returns J/mol.
- */
+ * @returns J/mol. */
 export function pitzer_enthalpy(tc: number, omega: number, t: number): number {
   return call(() => engine().f64.pitzerEnthalpy(tc, omega, t));
 }
@@ -560,8 +536,7 @@ export function pitzer_enthalpy(tc: number, omega: number, t: number): number {
  * @param tc Critical temperature in K, finite and positive.
  * @param pc Critical pressure in Pa, finite and positive.
  * @param tb Boiling temperature in K, finite, positive and less than tc.
- * @returns J/mol.
- */
+ * @returns J/mol. */
 export function riedel_enthalpy(tc: number, pc: number, tb: number): number {
   return call(() => engine().f64.riedelEnthalpy(tc, pc, tb));
 }
@@ -570,16 +545,14 @@ export function riedel_enthalpy(tc: number, pc: number, tb: number): number {
  * @param tc Critical temperature in K, finite and positive.
  * @param pc Critical pressure in Pa, finite and positive.
  * @param tb Boiling temperature in K, finite, positive and less than tc.
- * @returns J/mol.
- */
+ * @returns J/mol. */
 export function chen_enthalpy(tc: number, pc: number, tb: number): number {
   return call(() => engine().f64.chenEnthalpy(tc, pc, tb));
 }
 /** Parse one caller coefficient line; blank and comment lines produce an absent record.
  * @customfunction PARSE_RECORD
  * @param line Text name;inchikey;cid;property;form;tmin;tmax;coefficients; positive K bounds with tmax > tmin, finite form coefficients.
- * @returns One row: present, form (0 Antoine, 1 Wagner25, 2 Wagner36, 3-9 DIPPR100/101/102/104/105/106/107, 10 NASA7, 11 Shomate), count, tmin, tmax (K), c0..c7 (form units).
- */
+ * @returns One row: present, form (0 Antoine, 1 Wagner25, 2 Wagner36, 3-9 DIPPR100/101/102/104/105/106/107, 10 NASA7, 11 Shomate), count, tmin, tmax (K), c0..c7 (form units). */
 export function parse_record(line: string): number[][] {
   return call(() => {
     const r = engine().f64.parseRecord(line);
@@ -590,18 +563,18 @@ export function parse_record(line: string): number[][] {
  * @customfunction RECORD_EVAL
  * @param record Numeric 13-cell row from PARSE_RECORD; present = 1, form integer 0-11, count integer 0-8, positive K bounds, finite coefficients in form units.
  * @param t Temperature in K, finite, positive and within inclusive record bounds.
- * @returns Property in the record form's units.
- */
+ * @returns Property in the record form's units. */
 export function record_eval(record: number[][], t: number): number {
   return call(() => {
-    const [present, form, count, tmin, tmax, ...coefficients] = record.flat();
+    const [present = NaN, form = NaN, count = NaN, tmin = NaN, tmax = NaN, ...coefficients] =
+      record.flat();
     return engine().f64.recordEval(
       {
-        present: present ?? NaN,
-        form: form ?? NaN,
-        count: count ?? NaN,
-        tmin: tmin ?? NaN,
-        tmax: tmax ?? NaN,
+        present,
+        form,
+        count,
+        tmin,
+        tmax,
         coefficients,
       },
       t,

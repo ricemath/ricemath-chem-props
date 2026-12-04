@@ -28,16 +28,7 @@ await test("Given two valid inputs per member, when Excel calls part 3, then wra
       if (name === "sato_riedel_conductivity") args = [640, 280, 44, t];
       if (name.startsWith("eucken")) args = [44, t, 1e-5];
       if (name.startsWith("antoine")) args = [8, 1500, -40, t];
-      if (name.startsWith("wagner"))
-        args = [
-          [
-            [-7, 1],
-            [-2, -3],
-          ],
-          640,
-          3.2e6,
-          t,
-        ];
+      if (name.startsWith("wagner")) args = [[[-7, 1, -2, -3]], 640, 3.2e6, t];
       if (name === "acentric_factor") args = [3.2e6, t];
       if (name === "lee_kesler_acentric" || name === "riedel_enthalpy" || name === "chen_enthalpy")
         args = [640, 3.2e6, t];
