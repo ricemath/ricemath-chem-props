@@ -11,6 +11,7 @@ rules are in `PLAN.md` (section "Data rules"; plan file 32 of the owner's plan r
 | CoolProp fluid files | any | MIT | yes, when installed in the oracle environment | constants and own fits: a later row; not used in the seed (not in the oracle environment) |
 | `chemicals` (Python, MIT) code | any | MIT | no (this seed) | not read, not run, not installed in the oracle environment |
 | `chemicals` data files; CRC Handbook; Yaws; Poling, Prausnitz and O'Connell appendix A; Perry's tables; DIPPR 801; VDI Heat Atlas (PPDS); NIST WebBook and JANAF (NIST SRD); ChemSep database | any | not compatible with MIT OR Apache-2.0 (file 32) | no | never embedded, also not in tests; a caller loads such values through the loader |
+| Microsoft Excel C API reference (public documentation on Microsoft Learn) | public reference | interoperability facts only; owner-approved 2026-12-04 | no source text read; recalled interface facts | No documentation text, SDK header (`xlcall.h`) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. |
 | CAS Registry Numbers | - | CAS licence needed for a public list | no | not used; compounds are keyed by name, InChIKey and PubChem CID |
 | Wikipedia and Wikidata tables of group contributions or constants | any | CC BY-SA / CC0 copies of book tables | no | not used |
 | mpmath | 1.4.1 | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py` |
