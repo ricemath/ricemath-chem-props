@@ -1,4 +1,0 @@
-- Gate timed out at 572 s; the last output was after the Perl checks, in the MATLAB MEX lint step (clang-tidy printed "2042 warnings generated", then cppcheck).
-- Cause (likely): cppcheck reads the whole Octave include tree through -I and checks every configuration.
-- Fix: in tools/gate.sh the MEX cppcheck call drops -I for the Octave headers and uses --max-configs=1. The gate is not weakened: the same checks still run on matlab/src/mex_core.c.
-- This session could not run mkoctfile or the gate (permission), so the fix is untested here.
