@@ -10,9 +10,28 @@ const wasm = process.env.RICEMATH_CHEM_PROPS_WASM;
 assert.ok(wasm, "RICEMATH_CHEM_PROPS_WASM must name the wasm module");
 const module = await load(readFileSync(wasm));
 setEngine(module);
-await test("Given wasm, when this row loads, then all 28 new custom functions exist", (): void => {
-  for (const name of module.functionNames.slice(4, 32))
-    assert.ok(Object.hasOwn(functions, name), name);
+const source = readFileSync("excel/src/functions.ts", "utf8");
+function coverage(names: string[]): void {
+  for (const member of Object.keys(module.f64).filter((key): boolean => key !== "call")) {
+    const name = names.find(
+      (key): boolean => key.replaceAll("_", "").toLowerCase() === member.toLowerCase(),
+    );
+    assert.ok(name, `Missing custom function for ${member}`);
+    assert.equal(
+      [...source.matchAll(new RegExp(`@customfunction ${name.toUpperCase()}\\b`, "g"))].length,
+      1,
+      member,
+    );
+  }
+}
+await test("Given wrapper members, when coverage is checked, then each has one custom function", (): void => {
+  coverage(Object.keys(functions));
+  for (const name of module.functionNames) {
+    assert.throws(
+      () => coverage(Object.keys(functions).filter((key): boolean => key !== name)),
+      new RegExp(name.replaceAll("_", ""), "i"),
+    );
+  }
 });
 await test("Given fixture tables, when read, then every row is retained", (): void => {
   const tables = ["cases", "records", "values", "values_f32"];
@@ -24,7 +43,19 @@ await test("Given fixture tables, when read, then every row is retained", (): vo
   assert.deepEqual(numbers("-"), []);
 });
 /** Restore worksheet range arguments from the native flat ABI. */
-function argumentsFor(name: string, args: number[]): (number | number[][])[] {
+function argumentsFor(name: string, args: number[]): (number | string | number[][])[] {
+  if (name === "parse_record") return [new TextDecoder().decode(Uint8Array.from(args))];
+  if (name === "record_eval") return [[args.slice(0, 13)], ...args.slice(13)];
+  const count = name.startsWith("nasa7")
+    ? 7
+    : name.startsWith("nasa9")
+      ? 9
+      : name.startsWith("shomate")
+        ? 8
+        : name.startsWith("wagner")
+          ? 4
+          : 0;
+  if (count) return [[args.slice(0, count)], ...args.slice(count)];
   if (name === "group_sum") {
     const [count] = args;
     assert.ok(count !== undefined);
@@ -43,25 +74,31 @@ function argumentsFor(name: string, args: number[]): (number | number[][])[] {
 }
 await test("Given native results, when bound functions replay, then bits and Excel errors match", (context): void => {
   let replayed = 0;
-  const unbound = new Map<string, number>();
+
   for (const row of rows) {
     const [, , id, caseId, input, output, status, detail] = row;
     assert.ok(id && caseId && input && output && status && detail);
     const name = module.functionNames[Number(id)];
     assert.ok(name);
     const fn = Object.entries(functions).find(([key]): boolean => key === name)?.[1];
-    if (!fn) {
-      unbound.set(name, (unbound.get(name) ?? 0) + 1);
-      continue;
-    }
+    assert.ok(fn, `Missing custom function for ${name}`);
     const invoke = (): unknown => Reflect.apply(fn, undefined, argumentsFor(name, numbers(input)));
     const label = `${name} case ${caseId}`;
     if (Number(status) === 0) {
       const actual = invoke();
-      assert.equal(typeof actual, "number", label);
+      const values =
+        typeof actual === "boolean"
+          ? [Number(actual)]
+          : typeof actual === "number"
+            ? [actual]
+            : (actual as number[][]).flat();
+      const expected = output.split(",");
+      assert.equal(values.length, expected.length, label);
       const view = new DataView(new ArrayBuffer(8));
-      view.setFloat64(0, Number(actual));
-      assert.equal(view.getBigUint64(0).toString(16).padStart(16, "0"), output, label);
+      for (const [i, value] of values.entries()) {
+        view.setFloat64(0, value);
+        assert.equal(view.getBigUint64(0).toString(16).padStart(16, "0"), expected[i], label);
+      }
     } else {
       const kind = Number(status) & 255;
       const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
@@ -76,10 +113,8 @@ await test("Given native results, when bound functions replay, then bits and Exc
     }
     replayed++;
   }
-  assert.ok(replayed > 0);
-  context.diagnostic(
-    `Replayed ${String(replayed)} f64 R lines; unbound ${JSON.stringify(Object.fromEntries(unbound))}`,
-  );
+  assert.equal(replayed, rows.length);
+  context.diagnostic(`Replayed ${String(replayed)} f64 R lines`);
 });
 await test("Given worksheet ranges, when flattened, then row order and shape checks hold", (): void => {
   const counts = [[1, 2], [3]],
