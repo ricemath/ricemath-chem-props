@@ -28,7 +28,9 @@ await test("Given wrapper members, when coverage is checked, then each has one c
   coverage(Object.keys(functions));
   for (const name of module.functionNames) {
     assert.throws(
-      () => coverage(Object.keys(functions).filter((key): boolean => key !== name)),
+      () => {
+        coverage(Object.keys(functions).filter((key): boolean => key !== name));
+      },
       new RegExp(name.replaceAll("_", ""), "i"),
     );
   }
@@ -46,15 +48,8 @@ await test("Given fixture tables, when read, then every row is retained", (): vo
 function argumentsFor(name: string, args: number[]): (number | string | number[][])[] {
   if (name === "parse_record") return [new TextDecoder().decode(Uint8Array.from(args))];
   if (name === "record_eval") return [[args.slice(0, 13)], ...args.slice(13)];
-  const count = name.startsWith("nasa7")
-    ? 7
-    : name.startsWith("nasa9")
-      ? 9
-      : name.startsWith("shomate")
-        ? 8
-        : name.startsWith("wagner")
-          ? 4
-          : 0;
+  const counts: Record<string, number> = { nasa7: 7, nasa9: 9, shomate: 8, wagner: 4, wagner36: 4 };
+  const count = counts[name.split("_")[0] ?? ""] ?? 0;
   if (count) return [[args.slice(0, count)], ...args.slice(count)];
   if (name === "group_sum") {
     const [count] = args;
@@ -85,13 +80,8 @@ await test("Given native results, when bound functions replay, then bits and Exc
     const invoke = (): unknown => Reflect.apply(fn, undefined, argumentsFor(name, numbers(input)));
     const label = `${name} case ${caseId}`;
     if (Number(status) === 0) {
-      const actual = invoke();
-      const values =
-        typeof actual === "boolean"
-          ? [Number(actual)]
-          : typeof actual === "number"
-            ? [actual]
-            : (actual as number[][]).flat();
+      const actual = invoke() as number | boolean | number[][];
+      const values = [actual].flat(2).map(Number);
       const expected = output.split(",");
       assert.equal(values.length, expected.length, label);
       const view = new DataView(new ArrayBuffer(8));
