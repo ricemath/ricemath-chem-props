@@ -1,4 +1,4 @@
-import { call, engine } from './engine.ts';
+import { call, engine } from "./engine.ts";
 
 /**
  * Check the syntax of an InChIKey without checking its check digit.
