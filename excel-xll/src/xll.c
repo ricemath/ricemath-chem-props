@@ -2,6 +2,9 @@
 #include "ricemath_chemprops.h"
 #include <stddef.h>
 #include <stdint.h>
+#include <minwindef.h>
+#include <winnls.h>
+#include <libloaderapi.h>
 #include <string.h>
 
 static XllCallback callback;

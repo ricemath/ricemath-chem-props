@@ -2,6 +2,11 @@
 #include "ricemath_chemprops.h"
 #include <stddef.h>
 #include <stdint.h>
+#include <minwindef.h>
+#include <winnls.h>
+#include <libloaderapi.h>
+#include <winnt.h>
+#include <errhandlingapi.h>
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
