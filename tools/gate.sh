@@ -297,7 +297,8 @@ python3 -I - <<'EXCEL_LINT'
 from pathlib import Path
 import re
 
-valid = re.compile(r"// eslint-disable-next-line [@\w/-]+(?:, ?[@\w/-]+)* -- \S.*")
+rule = r"(?:@[a-z0-9_-]+/)?(?:[a-z0-9_-]+/)?[a-z][a-z0-9_-]*"
+valid = re.compile(rf"// eslint-disable-next-line {rule}(?:, ?{rule})* -- \S.*")
 failed = False
 for path in sorted(Path("excel").rglob("*")):
     if path.suffix not in {".ts", ".js", ".mjs"}:
