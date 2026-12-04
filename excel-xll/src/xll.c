@@ -1,5 +1,8 @@
 #include "xll_abi.h"
 #include "ricemath_chemprops.h"
+#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <string.h>
 
 static XllCallback callback;
@@ -28,7 +31,7 @@ static XLOPER12 *text(Text core, const XLOPER12 *input) {
     int32_t value = 0; int32_t code = core(utf8, (size_t)bytes, &value, NULL); return finish(code, (double)value);
 }
 #define ARG_scalar double
-#define ARG_text XLOPER12 *
+#define ARG_text const XLOPER12 *
 #define UDF(name, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(ARG_##shape input); \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(ARG_##shape input) { return shape(rm_chemprops_##name, input); }
 #include "udf_list.h"
@@ -49,18 +52,18 @@ static XLOPER12 string(const char *ascii, XCHAR *buffer, size_t capacity) {
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoClose(void);
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 __declspec(dllexport) int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     _Static_assert(sizeof address == sizeof callback, "Windows procedure pointer size");
-    memcpy(&callback, &address, sizeof callback);
+    memcpy((void *)&callback, (const void *)&address, sizeof callback);
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int ok = 1;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
         const char *strings[] = {rows[i].symbol, rows[i].type, rows[i].name, rows[i].argument, "ricemath chemprops", "", "", rows[i].help, "Caller input; see function help for units."};
-        XCHAR buffers[9][256]; XLOPER12 values[9], macro = {.val.num = 1, .xltype = xltypeNum}, registered = {0};
+        XCHAR buffers[9][256]; XLOPER12 values[9]; XLOPER12 macro = {.val.num = 1, .xltype = xltypeNum}; XLOPER12 registered = {0};
         for (size_t j = 0; j < 9; ++j) { values[j] = string(strings[j], buffers[j], 256); }
         XLOPER12 *args[] = {&module, &values[0], &values[1], &values[2], &values[3], &macro, &values[4], &values[5], &values[6], &values[7], &values[8]};
         if (callback(xlfRegister, 11, args, &registered) != xlretSuccess || registered.xltype != xltypeNum) { ok = 0; break; }
@@ -70,7 +73,7 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void) {
     return ok;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR name[64];
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return finish(RM_CHEMPROPS_UNKNOWN_ERROR, 0); }
     result = string("ricemath chemprops", name, 64); return &result;
