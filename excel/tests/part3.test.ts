@@ -23,20 +23,37 @@ await test("Given two valid inputs per member, when Excel calls part 3, then wra
       if (name === "sato_riedel_conductivity") args = [640, 280, 44, t];
       if (name.startsWith("eucken")) args = [44, t, 1e-5];
       if (name.startsWith("antoine")) args = [8, 1500, -40, t];
-      if (name.startsWith("wagner")) args = [[[-7, 1], [-2, -3]], 640, 3.2e6, t];
+      if (name.startsWith("wagner"))
+        args = [
+          [
+            [-7, 1],
+            [-2, -3],
+          ],
+          640,
+          3.2e6,
+          t,
+        ];
       if (name === "acentric_factor") args = [3.2e6, t];
-      if (name === "lee_kesler_acentric" || name === "riedel_enthalpy" || name === "chen_enthalpy") args = [640, 3.2e6, t];
+      if (name === "lee_kesler_acentric" || name === "riedel_enthalpy" || name === "chen_enthalpy")
+        args = [640, 3.2e6, t];
       if (name === "watson_enthalpy") args = [640, 280, 30000, 0.38, t];
       if (name === "pitzer_enthalpy") args = [640, 0.2, t];
       if (name === "parse_record") args = [t === 300 ? record : " # absent"];
-      if (name === "record_eval") args = [[Object.values(module.f64.parseRecord(record)).flat()], t];
-      const nativeArgs = args.map((arg): unknown => Array.isArray(arg) ? arg.flat() : arg);
+      if (name === "record_eval")
+        args = [[Object.values(module.f64.parseRecord(record)).flat()], t];
+      const nativeArgs = args.map((arg): unknown => (Array.isArray(arg) ? arg.flat() : arg));
       if (name === "record_eval") nativeArgs[0] = module.f64.parseRecord(record);
       const member = name.replace(/_([a-z0-9])/g, (_, c: string): string => c.toUpperCase());
-      const native = Object.entries(module.f64).find(([key]): boolean => key.toLowerCase() === member.toLowerCase())?.[1];
+      const native = Object.entries(module.f64).find(
+        ([key]): boolean => key.toLowerCase() === member.toLowerCase(),
+      )?.[1];
       assert.ok(native, name);
       const expected: unknown = Reflect.apply(native, undefined, nativeArgs);
-      assert.deepEqual(Reflect.apply(fn, undefined, args), name === "parse_record" ? [Object.values(expected as object).flat()] : expected, name);
+      assert.deepEqual(
+        Reflect.apply(fn, undefined, args),
+        name === "parse_record" ? [Object.values(expected as object).flat()] : expected,
+        name,
+      );
     }
   }
 });
