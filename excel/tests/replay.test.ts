@@ -5,18 +5,15 @@ import { load } from "../../wasm/js/chem-props.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { fixture, numbers, results } from "./lib/fixtures.ts";
-
 const rows = results();
 const wasm = process.env.RICEMATH_CHEM_PROPS_WASM;
 assert.ok(wasm, "RICEMATH_CHEM_PROPS_WASM must name the wasm module");
 const module = await load(readFileSync(wasm));
 setEngine(module);
-
 await test("Given wasm, when this row loads, then all 28 new custom functions exist", (): void => {
   for (const name of module.functionNames.slice(4, 32))
     assert.ok(Object.hasOwn(functions, name), name);
 });
-
 await test("Given fixture tables, when read, then every row is retained", (): void => {
   const tables = ["cases", "records", "values", "values_f32"];
   assert.deepEqual(
@@ -26,7 +23,6 @@ await test("Given fixture tables, when read, then every row is retained", (): vo
   assert.equal(rows.length, fixture("values").length);
   assert.deepEqual(numbers("-"), []);
 });
-
 /** Restore worksheet range arguments from the native flat ABI. */
 function argumentsFor(name: string, args: number[]): (number | number[][])[] {
   if (name === "group_sum") {
@@ -45,7 +41,6 @@ function argumentsFor(name: string, args: number[]): (number | number[][])[] {
   }
   return args;
 }
-
 await test("Given native results, when bound functions replay, then bits and Excel errors match", (context): void => {
   let replayed = 0;
   const unbound = new Map<string, number>();
@@ -86,7 +81,6 @@ await test("Given native results, when bound functions replay, then bits and Exc
     `Replayed ${String(replayed)} f64 R lines; unbound ${JSON.stringify(Object.fromEntries(unbound))}`,
   );
 });
-
 await test("Given worksheet ranges, when flattened, then row order and shape checks hold", (): void => {
   const counts = [[1, 2], [3]],
     values = [[4], [5, 6]];
