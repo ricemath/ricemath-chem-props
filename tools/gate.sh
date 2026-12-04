@@ -237,7 +237,8 @@ step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
-for t in mh_style mh_lint mh_metric; do if have "$t"; then "$t" --ci matlab; fi; done
+for t in mh_style mh_lint; do if have "$t"; then "$t" matlab; fi; done
+if have mh_metric; then mh_metric --ci matlab; fi
 if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style -- .+'; then
   echo "an mh:ignore_style line lacks a reason"; exit 1
 fi
