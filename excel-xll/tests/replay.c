@@ -137,6 +137,9 @@ static int same(const XLOPER12 *got, const double *expected, size_t n, int statu
     return 1;
 }
 typedef struct { unsigned replayed, skipped, differences, samples[60]; } Replay;
+static void reference_bits(unsigned number, const double *args, size_t na, const double *expected, size_t ne) {
+    for (size_t i = 0; i < sizeof calls / sizeof calls[0]; ++i) { if (strcmp(functions[number], calls[i].name) != 0) { continue; } double native[16] = {0}; check(calls[i].reference(args, na, native) == 0); for (size_t j = 0; j < ne; ++j) { check(bits(native[j]) == bits(expected[j])); } }
+}
 static void replay_row(HMODULE module, char **fields, Replay *state) {
         if (strcmp(fields[1], "f64") != 0) { return; }
         unsigned number = (unsigned)strtoul(fields[2], NULL, 10);
@@ -149,7 +152,7 @@ static void replay_row(HMODULE module, char **fields, Replay *state) {
         if (!same(got, expected, ne, status)) { if (state->differences < 10) { printf("Replay differs: %s case %s status %d\n", functions[number], fields[3], status); } ++state->differences; }
         else if (status == 0) {
             ++state->samples[number];
-            for (size_t i = 0; i < sizeof calls / sizeof calls[0]; ++i) { if (strcmp(functions[number], calls[i].name) != 0) { continue; } double native[16] = {0}; check(calls[i].reference(args, na, native) == 0); for (size_t j = 0; j < ne; ++j) { check(bits(native[j]) == bits(expected[j])); } }
+            reference_bits(number, args, na, expected, ne);
         }
 }
 static void replay(HMODULE module, const char *path) {
