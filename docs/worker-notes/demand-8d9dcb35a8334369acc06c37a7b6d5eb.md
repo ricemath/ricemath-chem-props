@@ -2,3 +2,5 @@ Implement the remaining MATLAB slice wrappers using the existing C header and ge
 Write shape and Rust-bit parity tests before implementation, then verify their initial failure.
 Preserve the gateway conventions and regenerate tracked wrappers; run focused checks and the project gate.
 Only the named task files and this required worker note will change.
+Base already has 20 named wrappers; group_sum alone needs a dynamic slice binding.
+Shell execution is currently blocked before commands start: sandbox mount creation reports no space left on device. Tests and implementation have not run.
