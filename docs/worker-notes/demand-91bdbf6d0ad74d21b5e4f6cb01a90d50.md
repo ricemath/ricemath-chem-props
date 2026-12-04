@@ -9,3 +9,4 @@ Focused -Werror found mingw isfinite conversion warnings; replaced enum range ch
 Cross compilation exposed no ABI errors after the enum check fix. Refactoring shape dispatch and vector copying to meet cognitive-complexity checks; making replay input storage persistent for cppcheck.
 All new wrappers compile with the gate warning flags. Static-analysis refactors are in place; checking the second analyzer pass and the full gate progress.
 The first full gate stopped because the required replay include suppression was counted as a new exception. Removed the suppression and made inclusion explicit through a macro; no lint baseline change is needed.
+Clang-tidy and cppcheck are clean after refactoring without exceptions. Registration help now carries each function actual argument names, avoiding shared-shape name mismatches. Wine remains blocked by its fixed /run/user server path.

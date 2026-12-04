@@ -144,7 +144,7 @@ static XLOPER12 *record(int32_t (*core)(const RmChempropsRecord *, double, doubl
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(ARG_##shape) { return shape(rm_chemprops_##name, PASS_##shape); }
 #include "udf_list.h"
 #undef UDF
-#define UDF(name, id, shape, help) {"xll_" #name, TYPE_##shape, "CHEMPROPS." #id, NAME_##shape, help},
+#define UDF(name, id, shape, help) {"xll_" #name, TYPE_##shape, "CHEMPROPS." #id, help, help},
 static const struct { const char *symbol, *type, *name, *argument, *help; } rows[] = {
 #include "udf_list.h"
 };
@@ -168,7 +168,9 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void) {
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int ok = 1;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
-        const char *strings[] = {rows[i].symbol, rows[i].type, rows[i].name, rows[i].argument, "ricemath chemprops", "", "", rows[i].help, "Caller input; see function help for units."};
+        char arguments[128]; size_t length = strcspn(rows[i].argument, ";");
+        if (length >= sizeof arguments) { ok = 0; break; } memcpy(arguments, rows[i].argument, length); arguments[length] = '\0';
+        const char *strings[] = {rows[i].symbol, rows[i].type, rows[i].name, arguments, "ricemath chemprops", "", "", rows[i].help, "Caller input; see function help for units."};
         XCHAR buffers[9][256]; XLOPER12 values[9]; XLOPER12 macro = {.val.num = 1, .xltype = xltypeNum}; XLOPER12 registered = {0};
         for (size_t j = 0; j < 9; ++j) { values[j] = string(strings[j], buffers[j], 256); }
         XLOPER12 *args[] = {&module, &values[0], &values[1], &values[2], &values[3], &macro, &values[4], &values[5], &values[6], &values[7], &values[8]};
