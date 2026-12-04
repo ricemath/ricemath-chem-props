@@ -87,22 +87,19 @@ function excelSnapshot(): string[] {
     .sort();
 }
 
-await test("Given missing tools, when Excel gate runs, then skips are explicit and files stay unchanged", (): void => {
+await test("Given missing tools, when Excel gate runs, then it fails and files stay unchanged", (): void => {
   const before = excelSnapshot();
   const result = spawnSync("bash", ["-eu"], {
     input: `set -o pipefail
-step() { :; }
-have() { echo "SKIPPED: $1 is not installed"; return 1; }
-have_wasm_target() { return 1; }
-${excelGate}`,
+${excelGate
+  .slice(0, excelGate.indexOf('step "gate prerequisite regression tests"'))
+  .replace('require_tool "$tool"', 'fail "required tool $tool is not installed"')}`,
     encoding: "utf8",
     timeout: 10000,
   });
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-  for (const tool of ["tsc", "eslint", "prettier", "node"]) {
-    assert.match(result.stdout, new RegExp(`SKIPPED: .*${tool}`));
-  }
-  assert.ok(result.stdout.endsWith("GATE GREEN\n"));
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /required tool c\+\+ is not installed/);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
   assert.deepEqual(excelSnapshot(), before);
 });
 
