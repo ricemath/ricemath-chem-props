@@ -13,8 +13,6 @@
 #include <math.h>
 
 #define UDF(name, id, shape, help) {"xll_" #name, "CHEMPROPS." #id, TYPE_##shape, help},
-#define TYPE_scalar "QB$"
-#define TYPE_text "QQ$"
 static const struct { const char *symbol, *name, *type, *help; } rows[] = {
 #include "udf_list.h"
 };
@@ -78,8 +76,19 @@ static void text_udf(HMODULE module) {
     XCHAR lower[] = {1, 'a'}; input.val.str = lower; value = udf(&input); check(value != NULL && value->xltype == xltypeNum && value->val.num == 0);
     input.xltype = xltypeNum; value = udf(&input); check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrValue);
 }
+static void array_edges(HMODULE module) {
+    typedef XLOPER12 *(WINAPI *Pair)(const XLOPER12 *, const XLOPER12 *); typedef XLOPER12 *(WINAPI *Array)(const XLOPER12 *, double);
+    Pair group; Array dippr; symbol(module, "xll_group_sum", (void *)&group); symbol(module, "xll_dippr_100", (void *)&dippr); if (group == NULL || dippr == NULL) { return; }
+    XLOPER12 counts[4] = {{.val.num = 1, .xltype = xltypeNum}, {.val.w = 2, .xltype = xltypeInt}, {.val.num = 3, .xltype = xltypeNum}, {.val.num = 4, .xltype = xltypeNum}};
+    XLOPER12 values[4] = {{.val.num = 4, .xltype = xltypeNum}, {.val.num = 3, .xltype = xltypeNum}, {.val.num = 2, .xltype = xltypeNum}, {.val.num = 1, .xltype = xltypeNum}};
+    XLOPER12 left = {.val.array = {counts, 2, 2}, .xltype = xltypeMulti}; XLOPER12 right = {.val.array = {values, 2, 2}, .xltype = xltypeMulti};
+    const XLOPER12 *got = group(&left, &right); double expected = 0; const double a[] = {1, 2, 3, 4}; const double b[] = {4, 3, 2, 1}; check(rm_chemprops_group_sum(a, 4, b, 4, &expected, NULL) == 0); check(got->xltype == xltypeNum && bits(got->val.num) == bits(expected));
+    got = dippr(&left, 300); check(got->xltype == xltypeErr && got->val.err == xlerrNum);
+    XLOPER12 error = {.val.err = xlerrValue, .xltype = xltypeErr}; left.val.array.lparray = &error; left.val.array.rows = 1; left.val.array.columns = 1; got = group(&left, &right); check(got->xltype == xltypeErr && got->val.err == xlerrValue);
+}
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only the harness translation unit.
 int main(int argc, char **argv) {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     WCHAR path[32768];
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 32768) == 0) { return 1; }
     HMODULE module = LoadLibraryW(path);
@@ -90,13 +99,13 @@ int main(int argc, char **argv) {
     Info info; symbol(module, "xlAddInManagerInfo12", (void *)&info);
     if (open != NULL) { check(open() == 1); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1); }
-    check(frees == 1);
+    check(frees == 1); array_edges(module); coverage(); replay(module, argv[2]);
     numeric(module, "xll_cg_tc", rm_chemprops_cg_tc); numeric(module, "xll_cg_pc", rm_chemprops_cg_pc); numeric(module, "xll_cg_vc", rm_chemprops_cg_vc);
     text_udf(module);
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     if (info != NULL) { check(equals(info(&action), "ricemath chemprops")); action.val.num = 0; check(info(&action)->xltype == xltypeErr); }
-    reject_registration = 1; if (open != NULL) { check(open() == 0); } check(frees == 2);
+    unsigned before = frees; reject_registration = 1; if (open != NULL) { check(open() == 0); } check(frees == before + 1);
     if (close != NULL) { check(close() == 1); }
-    check(FreeLibrary(module) != 0); printf("XLL: %u registrations, 4 UDFs, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
+    check(FreeLibrary(module) != 0); printf("XLL: %u registrations, 60 UDFs, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }
