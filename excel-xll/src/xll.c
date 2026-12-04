@@ -40,7 +40,9 @@ static XLOPER12 *text(Text core, const XLOPER12 *input) {
 #undef UDF
 #define TYPE_scalar "QB$"
 #define TYPE_text "QQ$"
-#define UDF(name, id, shape, help) {"xll_" #name, TYPE_##shape, "CHEMPROPS." #id, #shape, help},
+#define NAME_scalar "sum"
+#define NAME_text "key"
+#define UDF(name, id, shape, help) {"xll_" #name, TYPE_##shape, "CHEMPROPS." #id, NAME_##shape, help},
 static const struct { const char *symbol, *type, *name, *argument, *help; } rows[] = {
 #include "udf_list.h"
 };
