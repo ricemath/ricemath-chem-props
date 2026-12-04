@@ -1,10 +1,10 @@
 function test_part1()
-%TEST_PART1 Tests of the MEX gateway and the generated wrappers, part 1.
-%   Run through run_tests.m from the repository root; the checks are the %! blocks below.
-%   Expected bits are not typed: RICEMATH_CHEM_PROPS_RESULTS names the results of one Rust run
-%   (the example fixture_results); each row holds the function number, the argument bits and the
-%   result bits of the Rust core, and the tests replay them through the wrappers.
-%
+    % TEST_PART1 Tests of the MEX gateway and the generated wrappers, part 1.
+    %   Run through run_tests.m from the repository root; the checks are the %! blocks below.
+    %   Expected bits are not typed: RICEMATH_CHEM_PROPS_RESULTS names the results of one Rust run
+    %   (the example fixture_results); each row holds the function number, the argument bits and
+    %   the result bits of the Rust core, and the tests replay them through the wrappers.
+    %
     %   Copyright (c) 2026 Kevin J. Rice
 end
 
