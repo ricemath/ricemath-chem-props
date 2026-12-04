@@ -3,7 +3,7 @@ package chemprops
 // GroupSum returns sum(counts[k]*values[k]) in index order, in contribution units.
 // InvalidInputError names invalid counts first (nonfinite or negative), then values
 // (wrong length or nonfinite). NoValueError rejects unrepresentable nonzero results.
-func GroupSum[T Float](counts []T, values []T) (T, error) {
+func GroupSum[T Float](counts, values []T) (T, error) {
 	for _, n := range counts {
 		if !isFinite(n) || n < 0 {
 			return 0, &InvalidInputError{Name: "counts", Reason: "must be finite and at least 0"}
