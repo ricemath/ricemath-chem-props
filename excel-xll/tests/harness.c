@@ -13,8 +13,6 @@
 #include <math.h>
 
 #define UDF(name, id, shape, help) {"xll_" #name, "CHEMPROPS." #id, TYPE_##shape, help},
-#define TYPE_scalar "QB$"
-#define TYPE_text "QQ$"
 static const struct { const char *symbol, *name, *type, *help; } rows[] = {
 #include "udf_list.h"
 };
@@ -96,8 +94,8 @@ int main(int argc, char **argv) {
     text_udf(module);
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     if (info != NULL) { check(equals(info(&action), "ricemath chemprops")); action.val.num = 0; check(info(&action)->xltype == xltypeErr); }
-    reject_registration = 1; if (open != NULL) { check(open() == 0); } check(frees == 2);
+    unsigned before = frees; reject_registration = 1; if (open != NULL) { check(open() == 0); } check(frees == before + 1);
     if (close != NULL) { check(close() == 1); }
-    check(FreeLibrary(module) != 0); printf("XLL: %u registrations, 4 UDFs, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
+    check(FreeLibrary(module) != 0); printf("XLL: %u registrations, 60 UDFs, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }
