@@ -1,5 +1,8 @@
 #include "xll_abi.h"
 #include "ricemath_chemprops.h"
+#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -39,29 +42,30 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
     check(0); return 1;
 }
 static void symbol(HMODULE module, const char *name, void *output) {
-    FARPROC p = GetProcAddress(module, name); check(p != NULL); memcpy(output, &p, sizeof p);
+    FARPROC p = GetProcAddress(module, name); check(p != NULL); memcpy(output, (const void *)&p, sizeof p);
 }
+static uint64_t bits(double value) { uint64_t raw; memcpy(&raw, &value, sizeof raw); return raw; }
 static void numeric(HMODULE module, const char *name, int32_t (*core)(double, double *, RmChempropsErrorDetail *)) {
     typedef XLOPER12 * (WINAPI *Udf)(double);
-    Udf udf; symbol(module, name, &udf);
+    Udf udf; symbol(module, name, (void *)&udf);
     if (udf == NULL) { return; }
     double expected = 0; check(core(2.0, &expected, NULL) == 0);
-    XLOPER12 *value = udf(2.0); check(value != NULL && value->xltype == xltypeNum && memcmp(&value->val.num, &expected, sizeof expected) == 0);
+    const XLOPER12 *value = udf(2.0); check(value != NULL && value->xltype == xltypeNum && bits(value->val.num) == bits(expected));
     value = udf(NAN); check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum);
     value = udf(-INFINITY); check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum);
 }
 static void text_udf(HMODULE module) {
     typedef XLOPER12 * (WINAPI *Udf)(XLOPER12 *);
-    Udf udf; symbol(module, "xll_is_inchikey", &udf);
+    Udf udf; symbol(module, "xll_is_inchikey", (void *)&udf);
     if (udf == NULL) { return; }
     const char *key = "AAAAAAAAAAAAAA-BBBBBBBBBB-C";
     XCHAR wide[28] = {27};
     for (size_t i = 0; i < 27; ++i) { wide[i + 1] = (XCHAR)(unsigned char)key[i]; }
     XLOPER12 input = {.val.str = wide, .xltype = xltypeStr};
     int32_t expected = 0; check(rm_chemprops_is_inchikey(key, strlen(key), &expected, NULL) == 0);
-    XLOPER12 *value = udf(&input); check(value != NULL && value->xltype == xltypeNum && value->val.num == (double)expected);
-    wide[1] = 0xd800; value = udf(&input); check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum);
-    wide[1] = 'a'; value = udf(&input); check(value != NULL && value->xltype == xltypeNum && value->val.num == 0);
+    const XLOPER12 *value = udf(&input); check(value != NULL && value->xltype == xltypeNum && value->val.num == (double)expected);
+    XCHAR bad[] = {1, 0xd800}; input.val.str = bad; value = udf(&input); check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum);
+    XCHAR lower[] = {1, 'a'}; input.val.str = lower; value = udf(&input); check(value != NULL && value->xltype == xltypeNum && value->val.num == 0);
     input.xltype = xltypeNum; value = udf(&input); check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrValue);
 }
 int main(int argc, char **argv) {
@@ -72,8 +76,8 @@ int main(int argc, char **argv) {
     if (module == NULL) { printf("LoadLibraryW failed: %lu\n", GetLastError()); return 1; }
     typedef int (WINAPI *Auto)(void);
     typedef XLOPER12 * (WINAPI *Info)(XLOPER12 *);
-    Auto open, close; symbol(module, "xlAutoOpen", &open); symbol(module, "xlAutoClose", &close);
-    Info info; symbol(module, "xlAddInManagerInfo12", &info);
+    Auto open; Auto close; symbol(module, "xlAutoOpen", (void *)&open); symbol(module, "xlAutoClose", (void *)&close);
+    Info info; symbol(module, "xlAddInManagerInfo12", (void *)&info);
     if (open != NULL) { check(open() == 1); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1); }
     check(frees == 1);
