@@ -10,3 +10,4 @@ Measured all MATLAB tests at 16.870 seconds, below one minute. Generator --check
 The Go lint stage reports zero issues; the full gate is now running Go race tests and benchmarks. No source changes have been needed beyond the merged implementation.
 Go lint and race tests passed; the gate is cross-building Go targets before the remaining language checks. Focused MATLAB verification remains green.
 The full gate is still in the Go cross-build stage; no new failure has been reported. I am waiting for the declared gate rather than replacing it with partial checks.
+The C smoke test passed 2253 checks; WebAssembly replay matched 2228 rows, and 99 Python binding tests passed. The gate has reached Perl and then the MATLAB checks.
