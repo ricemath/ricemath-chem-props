@@ -36,73 +36,84 @@ static XLOPER12 *text(Text core, const XLOPER12 *input) {
     int32_t value = 0; int32_t code = core(utf8, (size_t)bytes, &value, NULL); return finish(code, (double)value);
 }
 typedef struct { double *data; size_t count; } Vector;
+static int32_t copy_vector(const XLOPER12 *input, Vector *out, size_t required) {
+    if ((input->xltype & ~(xlbitXLFree | xlbitDLLFree)) != xltypeMulti) { return RM_CHEMPROPS_UNKNOWN_ERROR; }
+    if (input->val.array.rows < 0 || input->val.array.columns < 0) { return RM_CHEMPROPS_INVALID_INPUT; }
+    size_t n = (size_t)input->val.array.rows * (size_t)input->val.array.columns;
+    if ((required != 0 && n != required) || n > SIZE_MAX / sizeof(double)) { return RM_CHEMPROPS_INVALID_INPUT; }
+    if (n != 0 && input->val.array.lparray == NULL) { return RM_CHEMPROPS_UNKNOWN_ERROR; }
+    out->data = calloc(n == 0 ? 1 : n, sizeof(double)); out->count = n;
+    if (out->data == NULL) { return RM_CHEMPROPS_UNKNOWN_ERROR; }
+    for (size_t i = 0; i < n; ++i) {
+        const XLOPER12 *cell = &input->val.array.lparray[i];
+        if (cell->xltype == xltypeNum) { out->data[i] = cell->val.num; }
+        else if (cell->xltype == xltypeInt) { out->data[i] = (double)cell->val.w; }
+        else { return RM_CHEMPROPS_UNKNOWN_ERROR; }
+    }
+    return RM_CHEMPROPS_OK;
+}
 static int32_t vector(const XLOPER12 *input, Vector *out, size_t required) {
     if (input == NULL || callback == NULL) { return RM_CHEMPROPS_UNKNOWN_ERROR; }
-    XLOPER12 coerced = {0}, target = {.val.w = (int32_t)xltypeMulti, .xltype = xltypeInt};
-    XLOPER12 *args[] = {(XLOPER12 *)(uintptr_t)input, &target};
+    XLOPER12 source = *input; XLOPER12 coerced = {0}; XLOPER12 target = {.val.w = (int32_t)xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 *args[] = {&source, &target};
     if (callback(xlCoerce, 2, args, &coerced) != xlretSuccess) { return RM_CHEMPROPS_UNKNOWN_ERROR; }
-    int32_t code = RM_CHEMPROPS_INVALID_INPUT;
-    if ((coerced.xltype & ~(xlbitXLFree | xlbitDLLFree)) == xltypeMulti && coerced.val.array.rows >= 0 && coerced.val.array.columns >= 0) {
-        size_t n = (size_t)coerced.val.array.rows * (size_t)coerced.val.array.columns;
-        if ((required == 0 || n == required) && n <= SIZE_MAX / sizeof(double) && (n == 0 || coerced.val.array.lparray != NULL)) {
-            out->data = calloc(n == 0 ? 1 : n, sizeof(double)); out->count = n;
-            code = out->data == NULL ? RM_CHEMPROPS_UNKNOWN_ERROR : RM_CHEMPROPS_OK;
-            for (size_t i = 0; code == 0 && i < n; ++i) {
-                const XLOPER12 *cell = &coerced.val.array.lparray[i];
-                if (cell->xltype == xltypeNum) { out->data[i] = cell->val.num; }
-                else if (cell->xltype == xltypeInt) { out->data[i] = (double)cell->val.w; }
-                else { code = RM_CHEMPROPS_UNKNOWN_ERROR; }
-            }
-        }
-    } else { code = RM_CHEMPROPS_UNKNOWN_ERROR; }
+    int32_t code = copy_vector(&coerced, out, required);
     XLOPER12 *release[] = {&coerced}; (void)callback(xlFree, 1, release, NULL); return code;
 }
-
-#define SHAPE(shape, signature, core_signature, arguments, setup, cleanup) \
-    typedef int32_t (*Core_##shape) core_signature; \
-    static XLOPER12 *shape(Core_##shape core, signature) { double value = 0; int32_t code = 0; setup; if (code == 0) { code = core arguments; } cleanup; return finish(code, value); }
 #define ARG_bbbb double a0, double a1, double a2, double a3
 #define PASS_bbbb a0, a1, a2, a3
-SHAPE(bbbb, ARG_bbbb, (double, double, double, double, double *, RmChempropsErrorDetail *), (a0, a1, a2, a3, &value, NULL), (void)0, (void)0)
+typedef int32_t (*Core_bbbb)(double, double, double, double, double *, RmChempropsErrorDetail *);
+static XLOPER12 *bbbb(Core_bbbb core, ARG_bbbb) { double value = 0; int32_t code = 0; (void)0; if (code == 0) { code = core(a0, a1, a2, a3, &value, NULL); } (void)0; return finish(code, value); }
 #define ARG_bbbbb double a0, double a1, double a2, double a3, double a4
 #define PASS_bbbbb a0, a1, a2, a3, a4
-SHAPE(bbbbb, ARG_bbbbb, (double, double, double, double, double, double *, RmChempropsErrorDetail *), (a0, a1, a2, a3, a4, &value, NULL), (void)0, (void)0)
+typedef int32_t (*Core_bbbbb)(double, double, double, double, double, double *, RmChempropsErrorDetail *);
+static XLOPER12 *bbbbb(Core_bbbbb core, ARG_bbbbb) { double value = 0; int32_t code = 0; (void)0; if (code == 0) { code = core(a0, a1, a2, a3, a4, &value, NULL); } (void)0; return finish(code, value); }
 #define ARG_qb5 const XLOPER12 *a0, double a1
 #define PASS_qb5 a0, a1
-SHAPE(qb5, ARG_qb5, (const double *, double, double *, RmChempropsErrorDetail *), (v.data, a1, &value, NULL), Vector v = {0}; code = vector(a0, &v, 5), free(v.data))
+typedef int32_t (*Core_qb5)(const double *, double, double *, RmChempropsErrorDetail *);
+static XLOPER12 *qb5(Core_qb5 core, ARG_qb5) { double value = 0; int32_t code = 0; Vector v = {0}; code = vector(a0, &v, 5); if (code == 0) { code = core(v.data, a1, &value, NULL); } free(v.data); return finish(code, value); }
 #define ARG_qb4 const XLOPER12 *a0, double a1
 #define PASS_qb4 a0, a1
-SHAPE(qb4, ARG_qb4, (const double *, double, double *, RmChempropsErrorDetail *), (v.data, a1, &value, NULL), Vector v = {0}; code = vector(a0, &v, 4), free(v.data))
+typedef int32_t (*Core_qb4)(const double *, double, double *, RmChempropsErrorDetail *);
+static XLOPER12 *qb4(Core_qb4 core, ARG_qb4) { double value = 0; int32_t code = 0; Vector v = {0}; code = vector(a0, &v, 4); if (code == 0) { code = core(v.data, a1, &value, NULL); } free(v.data); return finish(code, value); }
 #define ARG_qbb5 const XLOPER12 *a0, double a1, double a2
 #define PASS_qbb5 a0, a1, a2
-SHAPE(qbb5, ARG_qbb5, (const double *, double, double, double *, RmChempropsErrorDetail *), (v.data, a1, a2, &value, NULL), Vector v = {0}; code = vector(a0, &v, 5), free(v.data))
+typedef int32_t (*Core_qbb5)(const double *, double, double, double *, RmChempropsErrorDetail *);
+static XLOPER12 *qbb5(Core_qbb5 core, ARG_qbb5) { double value = 0; int32_t code = 0; Vector v = {0}; code = vector(a0, &v, 5); if (code == 0) { code = core(v.data, a1, a2, &value, NULL); } free(v.data); return finish(code, value); }
 #define ARG_bb double a0, double a1
 #define PASS_bb a0, a1
-SHAPE(bb, ARG_bb, (double, double, double *, RmChempropsErrorDetail *), (a0, a1, &value, NULL), (void)0, (void)0)
+typedef int32_t (*Core_bb)(double, double, double *, RmChempropsErrorDetail *);
+static XLOPER12 *bb(Core_bb core, ARG_bb) { double value = 0; int32_t code = 0; (void)0; if (code == 0) { code = core(a0, a1, &value, NULL); } (void)0; return finish(code, value); }
 #define ARG_bqb2 double a0, const XLOPER12 *a1, double a2
 #define PASS_bqb2 a0, a1, a2
-SHAPE(bqb2, ARG_bqb2, (double, const double *, double, double *, RmChempropsErrorDetail *), (a0, v.data, a2, &value, NULL), Vector v = {0}; code = vector(a1, &v, 2), free(v.data))
+typedef int32_t (*Core_bqb2)(double, const double *, double, double *, RmChempropsErrorDetail *);
+static XLOPER12 *bqb2(Core_bqb2 core, ARG_bqb2) { double value = 0; int32_t code = 0; Vector v = {0}; code = vector(a1, &v, 2); if (code == 0) { code = core(a0, v.data, a2, &value, NULL); } free(v.data); return finish(code, value); }
 #define ARG_qb7 const XLOPER12 *a0, double a1
 #define PASS_qb7 a0, a1
-SHAPE(qb7, ARG_qb7, (const double *, double, double *, RmChempropsErrorDetail *), (v.data, a1, &value, NULL), Vector v = {0}; code = vector(a0, &v, 7), free(v.data))
+typedef int32_t (*Core_qb7)(const double *, double, double *, RmChempropsErrorDetail *);
+static XLOPER12 *qb7(Core_qb7 core, ARG_qb7) { double value = 0; int32_t code = 0; Vector v = {0}; code = vector(a0, &v, 7); if (code == 0) { code = core(v.data, a1, &value, NULL); } free(v.data); return finish(code, value); }
 #define ARG_qb9 const XLOPER12 *a0, double a1
 #define PASS_qb9 a0, a1
-SHAPE(qb9, ARG_qb9, (const double *, double, double *, RmChempropsErrorDetail *), (v.data, a1, &value, NULL), Vector v = {0}; code = vector(a0, &v, 9), free(v.data))
+typedef int32_t (*Core_qb9)(const double *, double, double *, RmChempropsErrorDetail *);
+static XLOPER12 *qb9(Core_qb9 core, ARG_qb9) { double value = 0; int32_t code = 0; Vector v = {0}; code = vector(a0, &v, 9); if (code == 0) { code = core(v.data, a1, &value, NULL); } free(v.data); return finish(code, value); }
 #define ARG_qb8 const XLOPER12 *a0, double a1
 #define PASS_qb8 a0, a1
-SHAPE(qb8, ARG_qb8, (const double *, double, double *, RmChempropsErrorDetail *), (v.data, a1, &value, NULL), Vector v = {0}; code = vector(a0, &v, 8), free(v.data))
+typedef int32_t (*Core_qb8)(const double *, double, double *, RmChempropsErrorDetail *);
+static XLOPER12 *qb8(Core_qb8 core, ARG_qb8) { double value = 0; int32_t code = 0; Vector v = {0}; code = vector(a0, &v, 8); if (code == 0) { code = core(v.data, a1, &value, NULL); } free(v.data); return finish(code, value); }
 #define ARG_bbb double a0, double a1, double a2
 #define PASS_bbb a0, a1, a2
-SHAPE(bbb, ARG_bbb, (double, double, double, double *, RmChempropsErrorDetail *), (a0, a1, a2, &value, NULL), (void)0, (void)0)
+typedef int32_t (*Core_bbb)(double, double, double, double *, RmChempropsErrorDetail *);
+static XLOPER12 *bbb(Core_bbb core, ARG_bbb) { double value = 0; int32_t code = 0; (void)0; if (code == 0) { code = core(a0, a1, a2, &value, NULL); } (void)0; return finish(code, value); }
 #define ARG_qbbb4 const XLOPER12 *a0, double a1, double a2, double a3
 #define PASS_qbbb4 a0, a1, a2, a3
-SHAPE(qbbb4, ARG_qbbb4, (const double *, double, double, double, double *, RmChempropsErrorDetail *), (v.data, a1, a2, a3, &value, NULL), Vector v = {0}; code = vector(a0, &v, 4), free(v.data))
+typedef int32_t (*Core_qbbb4)(const double *, double, double, double, double *, RmChempropsErrorDetail *);
+static XLOPER12 *qbbb4(Core_qbbb4 core, ARG_qbbb4) { double value = 0; int32_t code = 0; Vector v = {0}; code = vector(a0, &v, 4); if (code == 0) { code = core(v.data, a1, a2, a3, &value, NULL); } free(v.data); return finish(code, value); }
 #define ARG_scalar double input
 #define PASS_scalar input
 #define ARG_text const XLOPER12 *input
 #define PASS_text input
 static XLOPER12 *group(int32_t (*core)(const double *, size_t, const double *, size_t, double *, RmChempropsErrorDetail *), const XLOPER12 *counts, const XLOPER12 *values) {
-    Vector a = {0}, b = {0}; double value = 0; int32_t code = vector(counts, &a, 0);
+    Vector a = {0}; Vector b = {0}; double value = 0; int32_t code = vector(counts, &a, 0);
     if (code == 0) { code = vector(values, &b, 0); } if (code == 0) { code = core(a.data, a.count, b.data, b.count, &value, NULL); }
     free(a.data); free(b.data); return finish(code, value);
 }

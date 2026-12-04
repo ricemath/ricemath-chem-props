@@ -41,58 +41,63 @@ static XLOPER12 multi(const double *numbers, size_t n, XLOPER12 *cells) {
 }
 static const XLOPER12 *call_text(FARPROC address, const double *a, size_t n) { (void)address; (void)a; (void)n; return NULL; }
 static const XLOPER12 *call_scalar(FARPROC address, const double *a, size_t n) {
-    typedef XLOPER12 *(WINAPI *Udf)(double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 1) { return NULL; }  return udf(a[0]);
+    typedef XLOPER12 *(WINAPI *Udf)(double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); if (n != 1) { return NULL; }  return udf(a[0]);
 }
 static const XLOPER12 *call_bbbb(FARPROC address, const double *a, size_t n) {
-    typedef XLOPER12 *(WINAPI *Udf)(double, double, double, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 4) { return NULL; }  return udf(a[0], a[1], a[2], a[3]);
+    typedef XLOPER12 *(WINAPI *Udf)(double, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); if (n != 4) { return NULL; }  return udf(a[0], a[1], a[2], a[3]);
 }
 static const XLOPER12 *call_bbbbb(FARPROC address, const double *a, size_t n) {
-    typedef XLOPER12 *(WINAPI *Udf)(double, double, double, double, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 5) { return NULL; }  return udf(a[0], a[1], a[2], a[3], a[4]);
+    typedef XLOPER12 *(WINAPI *Udf)(double, double, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); if (n != 5) { return NULL; }  return udf(a[0], a[1], a[2], a[3], a[4]);
 }
 static const XLOPER12 *call_qb5(FARPROC address, const double *a, size_t n) {
-    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 6) { return NULL; } static XLOPER12 cells[5]; static XLOPER12 input; input = multi(a + 0, 5, cells);  return udf(&input, a[5]);
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); if (n != 6) { return NULL; } static XLOPER12 cells[5]; static XLOPER12 input; input = multi(a + 0, 5, cells);  return udf(&input, a[5]);
 }
 static const XLOPER12 *call_qb4(FARPROC address, const double *a, size_t n) {
-    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 5) { return NULL; } static XLOPER12 cells[4]; static XLOPER12 input; input = multi(a + 0, 4, cells);  return udf(&input, a[4]);
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); if (n != 5) { return NULL; } static XLOPER12 cells[4]; static XLOPER12 input; input = multi(a + 0, 4, cells);  return udf(&input, a[4]);
 }
 static const XLOPER12 *call_qbb5(FARPROC address, const double *a, size_t n) {
-    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 7) { return NULL; } static XLOPER12 cells[5]; static XLOPER12 input; input = multi(a + 0, 5, cells);  return udf(&input, a[5], a[6]);
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); if (n != 7) { return NULL; } static XLOPER12 cells[5]; static XLOPER12 input; input = multi(a + 0, 5, cells);  return udf(&input, a[5], a[6]);
 }
 static const XLOPER12 *call_group(FARPROC address, const double *a, size_t n) {
-    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, const XLOPER12 *); Udf udf; memcpy(&udf, &address, sizeof udf); if (n < 1 || a[0] < 0 || a[0] > (double)(n - 1)) { return NULL; } size_t count = (size_t)a[0]; static XLOPER12 cells[4096]; static XLOPER12 left, right; left = multi(a + 1, count, cells); right = multi(a + 1 + count, n - 1 - count, cells + count); return udf(&left, &right);
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, const XLOPER12 *); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); if (n < 1 || a[0] < 0 || a[0] > (double)(n - 1)) { return NULL; } size_t count = (size_t)a[0]; static XLOPER12 cells[4096]; static XLOPER12 left; static XLOPER12 right; left = multi(a + 1, count, cells); right = multi(a + 1 + count, n - 1 - count, cells + count); return udf(&left, &right);
 }
 static const XLOPER12 *call_bb(FARPROC address, const double *a, size_t n) {
-    typedef XLOPER12 *(WINAPI *Udf)(double, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 2) { return NULL; }  return udf(a[0], a[1]);
+    typedef XLOPER12 *(WINAPI *Udf)(double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); if (n != 2) { return NULL; }  return udf(a[0], a[1]);
 }
 static const XLOPER12 *call_bqb2(FARPROC address, const double *a, size_t n) {
-    typedef XLOPER12 *(WINAPI *Udf)(double, const XLOPER12 *, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 4) { return NULL; } static XLOPER12 cells[2]; static XLOPER12 input; input = multi(a + 1, 2, cells);  return udf(a[0], &input, a[3]);
+    typedef XLOPER12 *(WINAPI *Udf)(double, const XLOPER12 *, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); if (n != 4) { return NULL; } static XLOPER12 cells[2]; static XLOPER12 input; input = multi(a + 1, 2, cells);  return udf(a[0], &input, a[3]);
 }
 static const XLOPER12 *call_qb7(FARPROC address, const double *a, size_t n) {
-    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 8) { return NULL; } static XLOPER12 cells[7]; static XLOPER12 input; input = multi(a + 0, 7, cells);  return udf(&input, a[7]);
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); if (n != 8) { return NULL; } static XLOPER12 cells[7]; static XLOPER12 input; input = multi(a + 0, 7, cells);  return udf(&input, a[7]);
 }
 static const XLOPER12 *call_qb9(FARPROC address, const double *a, size_t n) {
-    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 10) { return NULL; } static XLOPER12 cells[9]; static XLOPER12 input; input = multi(a + 0, 9, cells);  return udf(&input, a[9]);
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); if (n != 10) { return NULL; } static XLOPER12 cells[9]; static XLOPER12 input; input = multi(a + 0, 9, cells);  return udf(&input, a[9]);
 }
 static const XLOPER12 *call_qb8(FARPROC address, const double *a, size_t n) {
-    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 9) { return NULL; } static XLOPER12 cells[8]; static XLOPER12 input; input = multi(a + 0, 8, cells);  return udf(&input, a[8]);
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); if (n != 9) { return NULL; } static XLOPER12 cells[8]; static XLOPER12 input; input = multi(a + 0, 8, cells);  return udf(&input, a[8]);
 }
 static const XLOPER12 *call_bbb(FARPROC address, const double *a, size_t n) {
-    typedef XLOPER12 *(WINAPI *Udf)(double, double, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 3) { return NULL; }  return udf(a[0], a[1], a[2]);
+    typedef XLOPER12 *(WINAPI *Udf)(double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); if (n != 3) { return NULL; }  return udf(a[0], a[1], a[2]);
 }
 static const XLOPER12 *call_qbbb4(FARPROC address, const double *a, size_t n) {
-    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 7) { return NULL; } static XLOPER12 cells[4]; static XLOPER12 input; input = multi(a + 0, 4, cells);  return udf(&input, a[4], a[5], a[6]);
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); if (n != 7) { return NULL; } static XLOPER12 cells[4]; static XLOPER12 input; input = multi(a + 0, 4, cells);  return udf(&input, a[4], a[5], a[6]);
 }
 static const XLOPER12 *call_parse(FARPROC address, const double *a, size_t n) {
-    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *); Udf udf; memcpy(&udf, &address, sizeof udf); static XCHAR wide[4097]; if (n > 4096) { return NULL; } wide[0] = (XCHAR)n; for (size_t i = 0; i < n; ++i) { if (a[i] < 0 || a[i] > 255) { return NULL; } wide[i + 1] = (XCHAR)a[i]; } static XLOPER12 input; input = (XLOPER12){.val.str = wide, .xltype = xltypeStr}; return udf(&input);
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); static XCHAR wide[4097]; if (n > 4096) { return NULL; } wide[0] = (XCHAR)n; for (size_t i = 0; i < n; ++i) { if (a[i] < 0 || a[i] > 255) { return NULL; } wide[i + 1] = (XCHAR)a[i]; } static XLOPER12 input; input = (XLOPER12){.val.str = wide, .xltype = xltypeStr}; return udf(&input);
 }
 static const XLOPER12 *call_record(FARPROC address, const double *a, size_t n) {
-    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy(&udf, &address, sizeof udf); if (n != 14) { return NULL; } static XLOPER12 cells[13]; static XLOPER12 input; input = multi(a, 13, cells); return udf(&input, a[13]);
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); if (n != 14) { return NULL; } static XLOPER12 cells[13]; static XLOPER12 input; input = multi(a, 13, cells); return udf(&input, a[13]);
 }
-static const XLOPER12 *invoke(HMODULE module, unsigned number, const double *a, size_t n) {
-    const char *name = functions[number];
-#define UDF(entry, id, shape, help) if (strcmp(name, #entry) == 0) { return call_##shape(GetProcAddress(module, "xll_" #entry), a, n); }
+typedef const XLOPER12 *(*ReplayCall)(FARPROC, const double *, size_t);
+#define UDF(entry, id, shape, help) {#entry, call_##shape},
+static const struct { const char *name; ReplayCall call; } calls[] = {
 #include "udf_list.h"
+};
 #undef UDF
+static const XLOPER12 *invoke(HMODULE module, unsigned number, const double *a, size_t n) {
+    for (size_t i = 0; i < sizeof calls / sizeof calls[0]; ++i) {
+        if (strcmp(functions[number], calls[i].name) == 0) { char name[128]; (void)snprintf(name, sizeof name, "xll_%s", calls[i].name); return calls[i].call(GetProcAddress(module, name), a, n); }
+    }
     return NULL;
 }
 static int same(const XLOPER12 *got, const double *expected, size_t n, int status) {
@@ -103,27 +108,30 @@ static int same(const XLOPER12 *got, const double *expected, size_t n, int statu
     for (size_t i = 0; i < n; ++i) { const XLOPER12 *cell = &got->val.array.lparray[i]; if (cell->xltype != xltypeNum || bits(cell->val.num) != bits(expected[i])) { return 0; } }
     return 1;
 }
+typedef struct { unsigned replayed, skipped, differences, samples[60]; } Replay;
+static void replay_row(HMODULE module, char **fields, Replay *state) {
+        if (strcmp(fields[1], "f64") != 0) { return; }
+        unsigned number = (unsigned)strtoul(fields[2], NULL, 10);
+        if (number >= 60) { check(0); return; }
+        char exported[128]; (void)snprintf(exported, sizeof exported, "xll_%s", functions[number]);
+        if (GetProcAddress(module, exported) == NULL) { ++state->skipped; return; }
+        double args[4096]; double expected[16]; size_t na = unhex(fields[4], args, 4096); size_t ne = unhex(fields[5], expected, 16);
+        if (na > 4096 || ne > 16) { check(0); return; }
+        int status = (int)strtol(fields[6], NULL, 10); const XLOPER12 *got = invoke(module, number, args, na); ++state->replayed;
+        if (!same(got, expected, ne, status)) { if (state->differences < 10) { printf("Replay differs: %s case %s status %d\n", functions[number], fields[3], status); } ++state->differences; }
+        else if (status == 0) { ++state->samples[number]; }
+}
 static void replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r"); check(file != NULL); if (file == NULL) { return; }
-    char line[65536]; unsigned total = 0, replayed = 0, skipped = 0, differences = 0, ended = 0; unsigned samples[60] = {0};
+    char line[65536]; unsigned total = 0; Replay state = {0}; unsigned ended = 0;
     while (fgets(line, sizeof line, file) != NULL) {
-        unsigned end = 0;
-        if (sscanf(line, "END %u", &end) == 1) { check(end == total); ended = 1; break; }
+        if (strncmp(line, "END ", 4) == 0) { check(strtoul(line + 4, NULL, 10) == total); ended = 1; break; }
         char *fields[8]; size_t nf = 0; char *token = strtok(line, "\t\r\n");
         while (token != NULL && nf < 8) { fields[nf++] = token; token = strtok(NULL, "\t\r\n"); }
         if (nf != 8 || strcmp(fields[0], "R") != 0) { check(0); continue; } ++total;
-        if (strcmp(fields[1], "f64") != 0) { continue; }
-        unsigned number = (unsigned)strtoul(fields[2], NULL, 10);
-        if (number >= 60) { check(0); continue; }
-        char exported[128]; (void)snprintf(exported, sizeof exported, "xll_%s", functions[number]);
-        if (GetProcAddress(module, exported) == NULL) { ++skipped; continue; }
-        double args[4096], expected[16]; size_t na = unhex(fields[4], args, 4096), ne = unhex(fields[5], expected, 16);
-        if (na > 4096 || ne > 16) { check(0); continue; }
-        int status = (int)strtol(fields[6], NULL, 10); const XLOPER12 *got = invoke(module, number, args, na); ++replayed;
-        if (!same(got, expected, ne, status)) { if (differences < 10) { printf("Replay differs: %s case %s status %d\n", functions[number], fields[3], status); } ++differences; }
-        else if (status == 0) { ++samples[number]; }
+        replay_row(module, fields, &state);
     }
-    check(ended != 0); check(differences == 0); check(replayed != 0); check(fclose(file) == 0);
-    for (unsigned i = 1; i < 60; ++i) { if (samples[i] == 0) { printf("No valid replay: %s\n", functions[i]); check(0); } }
-    printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total rows)\n", replayed, skipped, differences, total);
+    check(ended != 0); check(state.differences == 0); check(state.replayed != 0); check(fclose(file) == 0);
+    for (unsigned i = 1; i < 60; ++i) { if (state.samples[i] == 0) { printf("No valid replay: %s\n", functions[i]); check(0); } }
+    printf("XLL replay: %u f64 rows, %u unregistered, %u state.differences (%u total rows)\n", state.replayed, state.skipped, state.differences, total);
 }

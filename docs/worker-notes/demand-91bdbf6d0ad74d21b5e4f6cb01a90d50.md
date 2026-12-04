@@ -6,3 +6,4 @@ Replay and independent header coverage checks written first; next compile/run ag
 - 2026-12-04T17:53:45Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-91bdbf6d0ad74d21b5e4f6cb01a90d50.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c.
 Baseline build required the native libraries reported by cargo; corrected link command. Wine requires XDG_RUNTIME_DIR=/tmp in this sandbox. Added all 60 registration rows and shape marshalling; implementing replay dispatch now.
 Focused -Werror found mingw isfinite conversion warnings; replaced enum range checks with NaN-safe bounded comparisons. Baseline Wine still cannot create its server socket in the sandbox; investigating a test-only runtime directory.
+Cross compilation exposed no ABI errors after the enum check fix. Refactoring shape dispatch and vector copying to meet cognitive-complexity checks; making replay input storage persistent for cppcheck.
