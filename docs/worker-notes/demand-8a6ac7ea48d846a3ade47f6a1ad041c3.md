@@ -5,3 +5,4 @@ Goal: remove every remaining `have X` call from tools/gate.sh. Required tools mo
 Why: CI removed the have() helper (gate tools are required) while later steps still call it, so the base gate dies with `have: command not found`.
 
 Next: read AGENTS.md, PLAN.md, tools/gate.sh, and the workflow prerequisite test.
+- 2026-12-04T21:34:12Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-8a6ac7ea48d846a3ade47f6a1ad041c3.md.
