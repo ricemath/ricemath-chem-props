@@ -9,6 +9,7 @@ Found remaining calls: `have clang-tidy`, `have cppcheck`, `have wine`, plus `ha
 Next: syntax-check the gate and run the prerequisite tests.
 bash -n passed. node --test .github/workflows/gate-prerequisites.mjs: 60 passed, including no have() call and missing mkoctfile, wine, and mingw gcc.
 Next: run nice -n 10 tools/gate.sh and confirm the last line is GATE GREEN.
+First full gate was killed at the 25 minute tool limit during MATLAB mkoctfile/octave, after every earlier step passed. Builds are cached. Running the gate again.
 - 2026-12-04T21:34:12Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-8a6ac7ea48d846a3ade47f6a1ad041c3.md.
 - 2026-12-04T21:35:13Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-8a6ac7ea48d846a3ade47f6a1ad041c3.md.
 - 2026-12-04T21:36:14Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-8a6ac7ea48d846a3ade47f6a1ad041c3.md.
