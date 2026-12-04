@@ -4,7 +4,6 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-
 const root = path.resolve(import.meta.dirname, "../..");
 function sandbox(): string {
   const dir = mkdtempSync(path.join(tmpdir(), "chemprops-addin-"));
