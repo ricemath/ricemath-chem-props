@@ -87,6 +87,7 @@ static void array_edges(HMODULE module) {
     XLOPER12 error = {.val.err = xlerrValue, .xltype = xltypeErr}; left.val.array.lparray = &error; left.val.array.rows = 1; left.val.array.columns = 1; got = group(&left, &right); check(got->xltype == xltypeErr && got->val.err == xlerrValue);
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only the harness translation unit.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only the harness translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[32768];
@@ -106,6 +107,7 @@ int main(int argc, char **argv) {
     if (info != NULL) { check(equals(info(&action), "ricemath chemprops")); action.val.num = 0; check(info(&action)->xltype == xltypeErr); }
     unsigned before = frees; reject_registration = 1; if (open != NULL) { check(open() == 0); } check(frees == before + 1);
     if (close != NULL) { check(close() == 1); }
+    docs_check(module);
     check(FreeLibrary(module) != 0); printf("XLL: %u registrations, 60 UDFs, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }

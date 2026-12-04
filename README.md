@@ -195,6 +195,7 @@ The unpublished `wasm/` crate builds a WebAssembly module with the same 60 funct
 See [docs/wasm.md](docs/wasm.md) for the build, use from Node, and a checked example.
 
 - [Excel add-in](docs/excel.md)
+- [Excel XLL](docs/excel-xll.md)
 
 ## Python
 
