@@ -74,6 +74,107 @@ if (process.argv.includes('--check-actions')) {
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
   }
 
+  function checkReleaseFiles(mutate = () => {}) {
+    const folder = mkdtempSync(join(tmpdir(), 'chemprops-release-'));
+    try {
+      for (const name of ['CITATION.cff', '.zenodo.json']) {
+        copyFileSync(join(root, name), join(folder, name));
+      }
+      mutate(folder);
+      const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+      const block = gate.match(/python3 -I - <<'RELEASE_FILES'\n([\s\S]*?)\nRELEASE_FILES/);
+      assert.ok(block, 'gate must contain the release files check');
+      return spawnSync('python3', ['-I', '-'], {
+        input: block[1], cwd: folder, encoding: 'utf8', timeout: 5000,
+      });
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  }
+
+  test('Given real release files, when the release step runs, then blank owner fields pass', () => {
+    const result = checkReleaseFiles();
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 0, result.stderr);
+  });
+  for (const file of ['CITATION.cff', '.zenodo.json']) {
+    test(`Given a filled doi in ${file}, when the release step runs, then it fails`, () => {
+      const result = checkReleaseFiles((folder) => {
+        const path = join(folder, file);
+        const text = readFileSync(path, 'utf8');
+        writeFileSync(path, file.endsWith('.json')
+          ? JSON.stringify({ ...JSON.parse(text), doi: 'invented-doi' })
+          : `${text}\ndoi: "invented-doi"\n`);
+      });
+      assert.equal(result.error, undefined);
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      assert.match(result.stderr, /doi/);
+    });
+  }
+
+  for (const [field, value] of [
+    ['title', 'different-title'], ['license', 'other-license'],
+    ['doi', null], ['publication_date', 'invented-date'],
+    ['creators', [{ name: 'Test', orcid: 'invented-orcid' }]],
+    ['creators', []], ['creators', [{ name: 'Test' }]],
+  ]) {
+    test(`Given invalid Zenodo ${field} ${JSON.stringify(value)}, when the release step runs, then it fails`, () => {
+      const result = checkReleaseFiles((folder) => {
+        const path = join(folder, '.zenodo.json');
+        const data = JSON.parse(readFileSync(path, 'utf8'));
+        data[field] = value;
+        writeFileSync(path, JSON.stringify(data));
+      });
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+    });
+  }
+  for (const [field, value] of [
+    ['cff-version', '1.0.0'], ['license', '"other-license"'], ['title', '""'],
+    ['orcid', '"invented-orcid"'], ['date-released', '"invented-date"'],
+  ]) {
+    test(`Given invalid citation ${field}, when the release step runs, then it fails`, () => {
+      const result = checkReleaseFiles((folder) => {
+        const path = join(folder, 'CITATION.cff');
+        const text = readFileSync(path, 'utf8').replace(new RegExp(`^${field}:.*\\n`, 'm'), '');
+        writeFileSync(path, `${text}\n${field}: ${value}\n`);
+      });
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      assert.match(result.stderr, new RegExp(field));
+    });
+  }
+  test('Given explicit empty citation owner fields, when the release step runs, then it passes', () => {
+    const result = checkReleaseFiles((folder) => {
+      const path = join(folder, 'CITATION.cff');
+      writeFileSync(path, `${readFileSync(path, 'utf8')}\norcid: ""\ndoi: ""\ndate-released: ""\n`);
+    });
+    assert.equal(result.status, 0, result.stderr);
+  });
+  test('Given malformed Zenodo JSON, when the release step runs, then it fails', () => {
+    const result = checkReleaseFiles((folder) => writeFileSync(join(folder, '.zenodo.json'), '{'));
+    assert.equal(result.status, 1, result.stderr);
+  });
+  test('Given CI workflow, when inspected, then events, permissions, setup and gate are configured', () => {
+    const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+    assert.match(workflow, /^name: gate$/m);
+    assert.match(workflow, /^on: \[push, pull_request\]$/m);
+    assert.match(workflow, /^permissions:\n  contents: read$/m);
+    assert.match(workflow, /^jobs:\n  gate:\n    runs-on: ubuntu-24\.04$/m);
+    assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n +rustup default 1\.100\.1/);
+    assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+    assert.match(workflow, /node-version: 22/);
+    assert.match(workflow, /go-version: '1\.26\.11'\n +cache: false/);
+    const commands = ['bash .github/workflows/gate-setup.sh', 'node --test .github/workflows/gate-prerequisites.mjs', 'nice -n 10 tools/gate.sh'];
+    let previous = -1;
+    for (const command of commands) {
+      const index = workflow.indexOf(`- run: ${command}`);
+      assert.ok(index > previous, `missing or misordered CI command: ${command}`);
+      previous = index;
+    }
+    checkActions(join(root, '.github/workflows'));
+    const syntax = spawnSync('/bin/bash', ['-n', join(root, '.github/workflows/gate-setup.sh')]);
+    assert.equal(syntax.status, 0, String(syntax.stderr));
+  });
+
   for (const tool of tools) {
     test(`Given missing ${tool}, when gate runs, then it fails before cargo`, () => {
       expectFailure({ missingTool: tool }, `required tool ${tool} is not installed`);
