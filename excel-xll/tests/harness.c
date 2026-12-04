@@ -86,8 +86,7 @@ static void array_edges(HMODULE module) {
     got = dippr(&left, 300); check(got->xltype == xltypeErr && got->val.err == xlerrNum);
     counts[0].xltype = xltypeErr; got = group(&left, &right); check(got->xltype == xltypeErr && got->val.err == xlerrValue);
 }
-#define XLL_REPLAY_IMPLEMENTATION "replay.c"
-#include XLL_REPLAY_IMPLEMENTATION
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only the harness translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[32768];
