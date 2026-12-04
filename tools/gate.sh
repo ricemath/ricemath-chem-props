@@ -147,82 +147,60 @@ cargo build --offline --locked $J --release -p ricemath-chem-props-capi
 mkdir -p target/capi
 
 step "C library: header names equal the exported symbols"
-if have nm; then
-  nm -D --defined-only target/release/libricemath_chem_props_capi.so | awk '{print $3}' | grep '^rm_chemprops_' | sort > target/capi/exported.txt
-  grep -oE 'rm_chemprops_[a-z0-9_]+\(' capi/include/ricemath_chemprops.h | tr -d '(' | sort > target/capi/declared.txt
-  diff -u target/capi/declared.txt target/capi/exported.txt
-fi
+nm -D --defined-only target/release/libricemath_chem_props_capi.so | awk '{print $3}' | grep '^rm_chemprops_' | sort > target/capi/exported.txt
+grep -oE 'rm_chemprops_[a-z0-9_]+\(' capi/include/ricemath_chemprops.h | tr -d '(' | sort > target/capi/declared.txt
+diff -u target/capi/declared.txt target/capi/exported.txt
 
 step "C library: header is valid C99 and C++11"
-if have cc; then
-  echo '#include "capi/include/ricemath_chemprops.h"' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I . -x c -
-fi
-if have c++; then
-  echo '#include "capi/include/ricemath_chemprops.h"' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I . -x c++ -
-fi
+echo '#include "capi/include/ricemath_chemprops.h"' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I . -x c -
+echo '#include "capi/include/ricemath_chemprops.h"' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I . -x c++ -
 
 step "C library: C99 smoke test"
-if have cc; then
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_chem_props_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
-fi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_chem_props_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
-if have cc; then
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_chem_props_capi.a -ldl -lpthread -lm -o target/capi/example-static
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_chem_props_capi -Wl,-rpath,'$ORIGIN/../release' -o target/capi/example-shared
-  awk '
-    $0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
-    marker && $0 == "```text" { block = 1; next }
-    block && $0 == "```" { exit }
-    block { print }
-  ' docs/c-api.md > target/capi/example-expected.txt
-  test -s target/capi/example-expected.txt
-  target/capi/example-static > target/capi/example-static.txt
-  target/capi/example-shared > target/capi/example-shared.txt
-  diff -u target/capi/example-expected.txt target/capi/example-static.txt
-  diff -u target/capi/example-expected.txt target/capi/example-shared.txt
-fi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_chem_props_capi.a -ldl -lpthread -lm -o target/capi/example-static
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_chem_props_capi -Wl,-rpath,'$ORIGIN/../release' -o target/capi/example-shared
+awk '
+  $0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' docs/c-api.md > target/capi/example-expected.txt
+test -s target/capi/example-expected.txt
+target/capi/example-static > target/capi/example-static.txt
+target/capi/example-shared > target/capi/example-shared.txt
+diff -u target/capi/example-expected.txt target/capi/example-static.txt
+diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
-have_wasm_target() { [ -d "$(rustc --print sysroot)/lib/rustlib/wasm32-unknown-unknown" ] || { echo "SKIPPED: target wasm32-unknown-unknown is not installed"; return 1; }; }
-if have node && have_wasm_target; then
-  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-chem-props-wasm
-  mkdir -p target/wasm
-  cp target/wasm32-unknown-unknown/release/ricemath_chem_props_wasm.wasm target/wasm/chem-props.wasm
-  node wasm/tests/check-types.mjs target/wasm/chem-props.wasm
-  cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/wasm/fixture_results.tsv
-  node wasm/tests/replay.mjs target/wasm/chem-props.wasm target/wasm/fixture_results.tsv
-fi
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-chem-props-wasm
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_chem_props_wasm.wasm target/wasm/chem-props.wasm
+node wasm/tests/check-types.mjs target/wasm/chem-props.wasm
+cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/chem-props.wasm target/wasm/fixture_results.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
-if have node && have_wasm_target; then
-  awk '
-    $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
-    marker && $0 == "```text" { block = 1; next }
-    block && $0 == "```" { exit }
-    block { print }
-  ' docs/wasm.md > target/wasm/example-expected.txt
-  test -s target/wasm/example-expected.txt
-  node wasm/js/example.mjs target/wasm/chem-props.wasm > target/wasm/example-actual.txt
-  diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
-fi
+awk '
+  $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' docs/wasm.md > target/wasm/example-expected.txt
+test -s target/wasm/example-expected.txt
+node wasm/js/example.mjs target/wasm/chem-props.wasm > target/wasm/example-actual.txt
+diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
 
 step "Python: ruff check and ruff format --check (python/)"
-if have ruff; then
-  ruff check --config tools/lint/ruff.toml --select ALL python
-  ruff format --config tools/lint/ruff.toml --check python
-fi
+ruff check --config tools/lint/ruff.toml --select ALL python
+ruff format --config tools/lint/ruff.toml --check python
 
 step "Python: package tests under pytest (ctypes over the C library)"
-if python3 -c 'import pytest' 2>/dev/null; then
-  mkdir -p target/python
-  cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/python/fixture_results.tsv
-  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-else
-  echo "SKIPPED: pytest is not installed"
-fi
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
-PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 PERL_PMS=$(find perl -name '*.pm' | sort)
 
@@ -234,35 +212,28 @@ for f in $PERL_PMS; do
 done
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-if have perlcritic; then
-  for f in $PERL_FILES; do perlcritic --profile perl/.perlcriticrc "$f"; done
-fi
+for f in $PERL_FILES; do perlcritic --profile perl/.perlcriticrc "$f"; done
 if grep -nE '##[[:space:]]*no critic' -r perl --include='*.pm' --include='*.t' --include='*.pl' --include='Makefile.PL' | grep -vE '## no critic \([A-Za-z:]+\) -- .+'; then
   echo "a no critic line lacks a named policy and a reason"; exit 1
 fi
 
 step "Perl: perltidy -st shows no change"
-if have perltidy; then
-  for f in $PERL_FILES; do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
-fi
+for f in $PERL_FILES; do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
 
 step "Perl: tests under prove"
-if ! perl -MFFI::Platypus=2.00 -e1 2>/dev/null; then echo "SKIPPED: FFI::Platypus 2.00 is not installed"
-elif ! perl -MTest2::V0 -e1 2>/dev/null; then echo "SKIPPED: Test2::V0 is not installed"
-else
-  cargo build --offline --locked $J --release -p ricemath-chem-props-capi
-  mkdir -p target/perl
-  cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/perl/fixture_results.tsv
-  RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
-fi
+cargo build --offline --locked $J --release -p ricemath-chem-props-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/perl/fixture_results.tsv
+RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 # --single avoids a POSIX semaphore. Some sandboxes deny multiprocessing.SemLock.
-for t in mh_style mh_lint; do if have "$t"; then "$t" --single matlab; fi; done
-if have mh_metric; then mh_metric --single --ci matlab; fi
+mh_style --single matlab
+mh_lint --single matlab
+mh_metric --single --ci matlab
 if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style -- .+'; then
   echo "an mh:ignore_style line lacks a reason"; exit 1
 fi
@@ -271,55 +242,45 @@ if grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\
 fi
 
 step "MATLAB: MEX gateway C lint"
-if have mkoctfile; then
-  OCT_INC="$(mkoctfile -p OCTINCLUDEDIR)"
-  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $OCT_INC"
-  gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -c matlab/src/mex_core.c -o /dev/null
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC; fi
-  # Octave headers are C++. cppcheck --std=c99 stops on syntaxError and
-  # internalAstError in that system tree. gcc and clang-tidy still use M_INC.
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet --max-configs=1 --suppress="*:$OCT_INC/*" -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c; fi
-fi
+OCT_INC="$(mkoctfile -p OCTINCLUDEDIR)"
+M_INC="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $OCT_INC"
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC
+# Octave headers are C++. cppcheck --std=c99 stops on syntaxError and
+# internalAstError in that system tree. gcc and clang-tidy still use M_INC.
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet --max-configs=1 --suppress="*:$OCT_INC/*" -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c
 
 step "MATLAB: mkoctfile --mex build and Octave tests"
-if ! have octave || ! have mkoctfile; then :
-else
-  cargo build --offline --locked $J --release -p ricemath-chem-props-capi
-  mkdir -p target/matlab
-  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_chem_props_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_chemprops_mex.mex
-  cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/matlab/fixture_results.tsv
-  RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-fi
-
-JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+cargo build --offline --locked $J --release -p ricemath-chem-props-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_chem_props_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_chemprops_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
-  if have node; then node excel/tools/addin.mjs functions-json --check; fi
+  node excel/tools/addin.mjs functions-json --check
 else
   echo "SKIPPED: excel/tools/addin.mjs is not present"
 fi
 
 step "Excel: tsc --strict --noEmit"
-if have tsc; then
-  tsc -p excel/tsconfig.json --noEmit
-  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
-    tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly \
-      --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
-      --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
-  else
-    echo "SKIPPED: @types/node is not installed; Excel test types"
-  fi
+tsc -p excel/tsconfig.json --noEmit
+if [ ! -d "$JS_TOOLS/node_modules/@types/node" ]; then
+  fail "required Node package @types/node is missing"
 fi
+tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly \
+  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
-if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
-  if have eslint; then eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests; fi
-else
-  echo "SKIPPED: typescript-eslint is not installed; eslint"
+if [ ! -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  fail "required Node package typescript-eslint is missing"
 fi
-if have prettier; then prettier --config excel/package.json --check excel; fi
+require_tool eslint
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+require_tool prettier
+prettier --config excel/package.json --check excel
 python3 -I - <<'EXCEL_LINT'
 from pathlib import Path
 import re
@@ -340,22 +301,20 @@ EXCEL_LINT
 
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ] && [ -f excel/tools/addin.mjs ]; then
-  if have node; then node excel/tools/addin.mjs check-manifest; fi
+  node excel/tools/addin.mjs check-manifest
 else
   echo "SKIPPED: excel/manifest.xml or excel/tools/addin.mjs is not present"
 fi
 
 step "Excel: custom functions under Node over the wasm module"
-if have node && have_wasm_target; then
-  cp target/wasm/chem-props.wasm target/wasm/ricemath_chem_props_wasm.wasm
-  RICEMATH_CHEM_PROPS_WASM="$PWD/target/wasm/ricemath_chem_props_wasm.wasm" \
-    RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
-    node --experimental-strip-types --test excel/tests/*.test.ts
-fi
+cp target/wasm/chem-props.wasm target/wasm/ricemath_chem_props_wasm.wasm
+RICEMATH_CHEM_PROPS_WASM="$PWD/target/wasm/ricemath_chem_props_wasm.wasm" \
+  RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+  node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
-  if have node && have tsc; then node excel/tools/addin.mjs build target/excel/dist; fi
+  node excel/tools/addin.mjs build target/excel/dist
 else
   echo "SKIPPED: excel/tools/addin.mjs is not present"
 fi
