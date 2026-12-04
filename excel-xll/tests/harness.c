@@ -1,6 +1,5 @@
 #include "xll_abi.h"
 #include "ricemath_chemprops.h"
-#include <windows.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
