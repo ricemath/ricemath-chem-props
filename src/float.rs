@@ -37,12 +37,42 @@ impl Float for f32 {
     const MIN_POSITIVE_F64: f64 = 1.175_494_350_822_287_5e-38;
 
     #[inline]
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "the narrowing to f32 is the purpose of this function"
-    )]
     fn from_f64(v: f64) -> Self {
-        v as f32
+        let bits = v.to_bits();
+        let exponent = (bits >> 52) & 0x7ff;
+        let fraction = bits & 0x000f_ffff_ffff_ffff;
+        let sign = (bits >> 32) & 0x8000_0000;
+        let magnitude = if exponent == 0x7ff {
+            if fraction == 0 {
+                0x7f80_0000
+            } else {
+                // Preserve the high payload bits and quiet a signaling NaN.
+                0x7fc0_0000 | (fraction >> 29)
+            }
+        } else if exponent > 1150 {
+            0x7f80_0000
+        } else if exponent < 873 {
+            0
+        } else {
+            // Normal results discard 29 bits. Subnormals discard additional bits
+            // so that their integer significand is measured in units of 2^-149.
+            let shift = if exponent < 897 { 926 - exponent } else { 29 };
+            let significand = fraction | (1_u64 << 52);
+            let retained = significand >> shift;
+            let remainder = significand & ((1_u64 << shift) - 1);
+            let halfway = 1_u64 << (shift - 1);
+            let round_up = remainder > halfway || (remainder == halfway && retained & 1 != 0);
+            let rounded = retained + u64::from(round_up);
+            if exponent < 897 {
+                rounded
+            } else {
+                // The implicit leading bit supplies one exponent unit; a carry
+                // from rounding also handles overflow to infinity.
+                ((exponent - 897) << 23) + rounded
+            }
+        };
+        let [a, b, c, d, ..] = (sign | magnitude).to_le_bytes();
+        Self::from_bits(u32::from_le_bytes([a, b, c, d]))
     }
     #[inline]
     fn to_f64(self) -> f64 {
@@ -68,6 +98,81 @@ impl Float for f64 {
 #[cfg(test)]
 mod tests {
     use super::Float;
+
+    #[test]
+    fn narrowing_has_no_lint_exception() {
+        // Given the float module, when inspected, then narrowing needs no lint exception.
+        assert!(
+            !include_str!("float.rs").contains(concat!("clippy::cast_", "possible_truncation"))
+        );
+    }
+
+    #[test]
+    fn narrowing_rounds_at_binary32_boundaries() {
+        // Given adjacent finite f32 values, when narrowing around their midpoint,
+        // then rounding chooses the nearest value and breaks ties toward even.
+        for exponent in 0..255_u32 {
+            for fraction in [0, 1, 0x003f_ffff, 0x0040_0000, 0x007f_fffe, 0x007f_ffff] {
+                let lower_bits = (exponent << 23) | fraction;
+                let lower = f64::from(f32::from_bits(lower_bits));
+                for sign in [0, 1_u32 << 31] {
+                    let signed = f64::from(f32::from_bits(lower_bits | sign));
+                    assert_eq!(
+                        <f32 as Float>::from_f64(signed).to_bits(),
+                        lower_bits | sign
+                    );
+                }
+                if lower_bits == f32::MAX.to_bits() {
+                    continue;
+                }
+                let upper = f64::from(f32::from_bits(lower_bits + 1));
+                let midpoint = lower + (upper - lower) * 0.5;
+                for (input, expected) in [
+                    (f64::from_bits(midpoint.to_bits() - 1), lower_bits),
+                    (midpoint, lower_bits + (lower_bits & 1)),
+                    (f64::from_bits(midpoint.to_bits() + 1), lower_bits + 1),
+                ] {
+                    assert_eq!(<f32 as Float>::from_f64(input).to_bits(), expected);
+                    assert_eq!(
+                        <f32 as Float>::from_f64(-input).to_bits(),
+                        expected | (1 << 31)
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn narrowing_handles_extremes_and_special_values() {
+        // Given extreme and nonfinite inputs, when narrowed, then signs, overflow,
+        // underflow, infinity and NaN classification are preserved.
+        let overflow = f64::from(f32::MAX) + libm::scalbn(1.0, 103);
+        for (input, expected) in [
+            (0.0, 0),
+            (f64::MIN_POSITIVE, 0),
+            (f64::from_bits(1), 0),
+            (libm::scalbn(1.0, -150), 0),
+            (f64::from_bits(overflow.to_bits() - 1), f32::MAX.to_bits()),
+            (overflow, f32::INFINITY.to_bits()),
+            (f64::MAX, f32::INFINITY.to_bits()),
+            (f64::INFINITY, f32::INFINITY.to_bits()),
+        ] {
+            assert_eq!(<f32 as Float>::from_f64(input).to_bits(), expected);
+            assert_eq!(
+                <f32 as Float>::from_f64(-input).to_bits(),
+                expected | (1 << 31)
+            );
+        }
+        for bits in [
+            0x7ff0_0000_0000_0001,
+            0x7ff8_0000_0000_0000,
+            0x7fff_ffff_ffff_ffff,
+        ] {
+            for sign in [0, 1_u64 << 63] {
+                assert!(<f32 as Float>::from_f64(f64::from_bits(bits | sign)).is_nan());
+            }
+        }
+    }
 
     #[test]
     fn conversions_and_constants() {
