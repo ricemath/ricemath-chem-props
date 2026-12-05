@@ -70,6 +70,12 @@ mod tests {
     use super::Float;
 
     #[test]
+    fn narrowing_has_no_lint_exception() {
+        // Given the float module, when inspected, then narrowing needs no lint exception.
+        assert!(!include_str!("float.rs").contains(concat!("clippy::cast_", "possible_truncation")));
+    }
+
+    #[test]
     fn conversions_and_constants() {
         assert_eq!(<f32 as Float>::from_f64(0.1).to_bits(), 0.1_f32.to_bits());
         assert_eq!(<f64 as Float>::from_f64(0.1).to_bits(), 0.1_f64.to_bits());
