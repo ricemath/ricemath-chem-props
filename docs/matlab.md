@@ -2,14 +2,13 @@
 
 ## Status
 
-The `ricemath.chemprops` functions are not published, including on File Exchange.
-They call the Rust core through the C library and one MEX gateway. No property data
-is embedded: coefficients and group contributions are caller inputs. The example
-uses invented inputs, not fluid data. The package version matches `Cargo.toml`.
+`ricemath.chemprops` is not published (including on File Exchange). It calls the Rust core through the C library and one MEX
+gateway. All coefficients and group contributions are caller inputs; no property data is embedded. The example uses invented
+inputs. Version matches `Cargo.toml`.
 
 ## Build with Octave
 
-From the repository root, use the same Linux build commands as the gate:
+From the repository root, use the gate's Linux build commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-chem-props-capi
@@ -27,17 +26,12 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-chemprops');
 ```
 
-`build_pkg(out_dir, mex_file)` stages files under `out_dir`, writes
-`ricemath-chemprops-<version>.tar.gz`, removes its staging folder, and returns the
-archive path. Supply an output directory outside the checkout. It packages the
-helper, generated namespace, prebuilt gateway, gateway source, DESCRIPTION,
-an INDEX made from `tools/matlab/gen_mex.py --list`, and both licence files.
-Python 3 is needed to generate that index. This is a binary package for the
-Octave ABI and platform used to build the MEX; rebuild for a different target.
-Octave 8.0.0 or newer is required. No install step downloads dependencies.
-Use either the checkout paths or the installed package for normal work; in a new
-Octave session `pkg load ricemath-chemprops` suffices. Remove the local package with
-`pkg uninstall -local ricemath-chemprops`.
+`build_pkg(out_dir, mex_file)` requires an output directory outside the checkout. It stages the helper, generated namespace,
+prebuilt gateway, gateway source, DESCRIPTION, both licences and an INDEX from `tools/matlab/gen_mex.py --list`. It returns
+`ricemath-chemprops-<version>.tar.gz` and removes staging files. Python 3 and Octave >= 8.0.0 are required; installation downloads
+nothing. This binary package targets the build host's Octave ABI and platform; rebuild for other targets. Use checkout paths or
+the installed package. In a fresh session, `pkg load ricemath-chemprops` suffices; remove it with `pkg uninstall -local
+ricemath-chemprops`.
 
 ## Build with MATLAB
 
@@ -52,32 +46,22 @@ addpath(fullfile(pwd, 'matlab', 'src'), fullfile(pwd, 'matlab', 'generated'), ..
         fullfile(pwd, 'target', 'matlab'));
 ```
 
-Use MATLAB's supported compiler and rebuild the Rust static library for the same
-platform. The Octave tarball builder is for Octave; MATLAB uses the paths above.
-The gate does not run MATLAB: no MATLAB licence is available. Under D54, the owner
-runs `checkcode` on the handwritten and generated `.m` files and runs the example
-in licensed MATLAB before claiming MATLAB validation.
+Use MATLAB's supported compiler and a Rust static library built for the same platform. MATLAB uses these paths rather than the
+Octave tarball. The gate has no MATLAB licence and does not run MATLAB. Under D54, the owner runs `checkcode` on handwritten and
+generated `.m` files and runs the example in licensed MATLAB before claiming MATLAB validation.
 
 ## API
 
-Call `ricemath.chemprops.name(arguments)`; `help ricemath.chemprops.name` describes
-individual inputs. Numerical inputs must be real `double` or `single` arrays.
-A `single` input selects the C `_f32` export, converts other numeric inputs to
-single, and produces a `single` result; otherwise the result is `double`.
-Scalar arguments broadcast against non-scalar inputs of identical shape, with
-no implicit expansion of differently shaped arrays. Coefficient inputs are fixed
-vectors shared by all elements; `group_sum` consumes two equal-length vectors
-(empty is allowed), returning a scalar. Text inputs are char row vectors, not
-MATLAB string objects. `record_eval` takes a scalar temperature; a single
-temperature selects its `_f32` entry. Text parsing and key checking use the double
-C entry because their inputs carry no floating-point precision selection.
+Call `ricemath.chemprops.name(arguments)`; `help ricemath.chemprops.name` describes inputs. Numeric inputs are real `double` or
+`single` arrays. Any `single` input selects the C `_f32` export, converts other numeric inputs to single, and produces a `single`
+result; otherwise double. Scalars broadcast against arrays of identical shape; differently shaped arrays do not expand.
+Coefficients are fixed vectors shared by all elements. `group_sum` takes equal-length vectors (empty allowed) and returns a
+scalar. Text inputs are char row vectors, not MATLAB strings. `record_eval` takes a scalar temperature that selects precision.
+Parsing and key checking use C's double entry because their inputs carry no precision selection.
 
-The table names both C precision exports for numerical calls. Status, output
-pointers and C error
-detail arguments are handled by the gateway. Units and domains follow the
-[C API](c-api.md) and [Rust specifications](../spec/): K, Pa, m³/mol, g/mol,
-J/mol, J/(mol K), Pa s, W/(m K). Antoine and DIPPR units follow the supplied
-coefficients. NASA ratios are dimensionless; Shomate enthalpy is kJ/mol.
+The table names both precision exports. The gateway handles C status, output pointers and error details. Units and domains follow
+the [C API](c-api.md) and [Rust specifications](../spec/): K, Pa, m³/mol, g/mol, J/mol, J/(mol K), Pa s, W/(m K). Antoine and
+DIPPR use coefficient units; NASA ratios are dimensionless; Shomate enthalpy is kJ/mol.
 
 | C export | MATLAB/Octave call | Arguments | Result / fields |
 |---|---|---|---|
@@ -143,12 +127,9 @@ coefficients. NASA ratios are dimensionless; Shomate enthalpy is kJ/mol.
 | `rm_chemprops_wagner_pressure`, `rm_chemprops_wagner_pressure_f32` | `ricemath.chemprops.wagner_pressure(coef, tc, pc, t)` | coef[4], tc, pc, t | numeric array (broadcast shape) |
 | `rm_chemprops_watson_enthalpy`, `rm_chemprops_watson_enthalpy_f32` | `ricemath.chemprops.watson_enthalpy(tc, t_ref, h_ref, n, t)` | tc, t_ref, h_ref, n, t | numeric array (broadcast shape) |
 
-`parse_record` returns a numeric struct, without name, InChIKey or CID text.
-`present = 0` represents a blank/comment record; evaluating it fails.
-`form` is the C form identifier, `count` the active coefficient count,
-`tmin` and `tmax` are the inclusive evaluation bounds, and `coefficients` is a
-eight-element double row vector padded with zeros. Parsing always stores doubles;
-`record_eval` selects precision from its temperature argument.
+`parse_record` returns a numeric struct without name, InChIKey or CID text. Blank/comment records have `present = 0` and cannot be
+evaluated. `form` is the C identifier, `count` the active coefficient count, `tmin`/`tmax` the inclusive bounds, and
+`coefficients` an eight-element double row vector padded with zeros. `record_eval` selects precision from its temperature.
 
 Every wrapper supports these two forms:
 
@@ -157,43 +138,29 @@ out = ricemath.chemprops.dippr_100([2 0.5 0 0 0], 300);
 [out, err] = ricemath.chemprops.dippr_100([2 0.5 0 0 0], 300);
 ```
 
-On success `err` is `[]`. A C failure throws in the one-output form. Its identifier
-is `ricemath:chemprops:<kind_name>`: `invalid_input`, `no_value`, `null_pointer`,
-`panic`, `unknown_error` or `unknown`, as decoded by the C kind-name helper.
-With two outputs a C failure returns `out = []` and an error struct; broadcasting
-never returns partial results. The error fields are `status`, `kind_name`,
-`message`, `code`, `set`, `field`, and `reason`. Presence bits in `set` add the
-fields `expected`, `found`, `index` (uint64), `expected_value` and `found_value`
-(double) only when present; see the [C error details](c-api.md#codes-and-details).
-The `message` preserves the Rust error text. Each call owns its detail.
-The gateway uses `rm_chemprops_error_kind_name` internally; C helpers
-`rm_chemprops_error_kind` and `rm_chemprops_error_kind_name` have no public wrapper.
+On success `err` is `[]`. A C failure throws in the one-output form, using identifier `ricemath:chemprops:<kind_name>`:
+`invalid_input`, `no_value`, `null_pointer`, `panic`, `unknown_error` or `unknown`. With two outputs it returns `out = []` and an
+error struct; broadcasting returns no partial results. Fields are `status`, `kind_name`, `message`, `code`, `set`, `field`, and
+`reason`. Presence bits in `set` add `expected`, `found`, `index` (uint64), `expected_value` and `found_value` (double); see [C
+error details](c-api.md#codes-and-details). `message` preserves the Rust error text; each call owns its detail. The gateway uses
+`rm_chemprops_error_kind_name`; it and `rm_chemprops_error_kind` have no public wrapper.
 
-Malformed gateway arguments throw even with two outputs: identifiers use the
-same prefix with `bad_argument`, `bad_argument_count`, `bad_call` or
-`unknown_function`. These include wrong coefficient lengths, incompatible array
-shapes, and unsupported input types. `version` returns a char string and empty
-error; `is_inchikey` returns a logical scalar.
+Malformed arguments throw with either output form: the same identifier prefix with `bad_argument`, `bad_argument_count`,
+`bad_call` or `unknown_function`. Examples include wrong coefficient lengths, incompatible shapes and unsupported types. `version`
+returns a char string and empty error; `is_inchikey` returns a logical scalar.
 
 ## Bits
 
-There is no MATLAB implementation of a correlation. The MEX calls the C boundary
-and returns the core's result bits. Both precisions compute in f64 through `libm`;
-single inputs are rounded before the call and the result rounds once to f32.
-The replay checks both precisions, result bits, status codes and detail fields
-against native Rust results for all generated fixture rows. These tests measure
-equation evaluation with invented inputs, not physical accuracy.
+The MEX returns the Rust core's result bits. Both precisions compute in f64 through `libm`; single inputs round before the call
+and the result rounds once to f32. Replay checks both precisions, bits, status codes and detail fields for every generated fixture
+row against native Rust results. Invented inputs measure equation evaluation, not physical accuracy.
 
 ## Lint and tests
 
-Run `nice -n 10 tools/gate.sh` from the checkout; success ends with `GATE GREEN`.
-The gate checks generated files with `python3 -I tools/matlab/gen_mex.py --check`,
-runs `mh_style --single matlab`, `mh_lint --single matlab` and
-`mh_metric --single --ci matlab`, then checks the gateway C with GCC warnings and
-analyzer, clang-tidy and cppcheck. Do not edit `matlab/generated/` by hand.
-MATLAB lint exceptions use only
-`%| pragma Justify(mh_metric, "<metric>", "<reason>");` or
-`% mh:ignore_style -- <reason>`.
+Run `nice -n 10 tools/gate.sh` from the checkout; success ends with `GATE GREEN`. The gate checks generated files with `python3 -I
+tools/matlab/gen_mex.py --check`, runs `mh_style --single matlab`, `mh_lint --single matlab` and `mh_metric --single --ci matlab`,
+then checks the gateway C with GCC warnings and analyzer, clang-tidy and cppcheck. Do not edit `matlab/generated/` by hand. MATLAB
+lint exceptions use only `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
 
 To run the Octave tests after building the gateway:
 
@@ -202,20 +169,15 @@ nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-chem-props-wasm
 RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 ```
 
-`matlab/tests/run_tests.m` discovers every `test_*.m` and runs its `%!test` blocks.
-`test_docs.m` compares this script and its output, reports the differing output
-line, tests an edited output line, and checks every `--list` name appears above.
-`test_pkg.m` builds and installs a tarball in a child Octave process with a
-temporary prefix and package list, removes checkout paths, loads the package,
-checks installed function locations and a calculation, then uninstalls and
-removes temporary folders with `onCleanup`. It does not change the user's package
-list. The Octave tests must finish in under one minute.
+`matlab/tests/run_tests.m` runs every `test_*.m` file's `%!test` blocks in under one minute. `test_docs.m` checks the script,
+output and every `--list` name; its mutation test checks that an edited output line fails with the line number. `test_pkg.m`
+builds and installs in a child Octave process with a temporary prefix and package list, removes checkout paths, checks installed
+locations and a calculation, then uninstalls and removes temporary folders with `onCleanup`. The user's package list is unchanged.
 
 ## Example
 
-Run `matlab/examples/example.m` with the binding on your path. Its four successful
-calls cover vapor, DIPPR, Joback (single precision) and transport; the last call
-uses the two-output error form. Output uses `%.12g` formatting.
+Run `matlab/examples/example.m` with the binding on your path. Four calls cover vapor, DIPPR, Joback (single) and transport; the
+last uses the two-output error form. Output uses `%.12g`.
 
 ```matlab
 % Invented coefficients and contributions, not property data.
