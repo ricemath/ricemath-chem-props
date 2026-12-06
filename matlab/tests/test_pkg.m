@@ -1,16 +1,27 @@
-function test_pkg()
+function test_pkg(isolated)
     % TEST_PKG Build and load the package with an isolated prefix and package database.
     %   Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    if nargin == 0
+        folders = {fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
+                   fileparts(which('ricemath_chemprops_mex')), fileparts(mfilename('fullpath'))};
+        code = '';
+        for k = 1:numel(folders)
+            code = [code 'addpath( strrep(folders{k}, '', ) );'];
+        end
+        code = [code 'test_pkg(true);'];
+        quoted = ['' strrep(code, '', ['' char(34) '' char(34) '']) ''];
+        status = system(['octave --no-gui --no-window-system --norc --quiet --eval ' quoted]);
+        assert(status == 0, 'isolated package test failed');
+        return
+    end
+    assert(isolated);
     original_path = path;
     restore_path = onCleanup(@() path(original_path));
     addpath(fullfile(root, 'matlab', 'pkg'));
     work = tempname();
     mkdir(work);
     remove_work = onCleanup(@() rmdir(work, 's'));
-    [prefix, archprefix] = pkg('prefix');
-    list = pkg('local_list');
-    restore_pkg = onCleanup(@() restore_settings(prefix, archprefix, list));
     pkg('prefix', fullfile(work, 'prefix'), fullfile(work, 'arch'));
     pkg('local_list', fullfile(work, 'packages'));
     mex_file = which('ricemath_chemprops_mex');
@@ -28,12 +39,6 @@ function test_pkg()
     assert(strncmp(wrapper, work, numel(work)), 'wrapper did not load from temporary package');
     assert(ricemath.chemprops.dippr_100([2 0.5 0 0 0], 300), 152);
     assert(ricemath.chemprops.version(), '0.1.0');
-end
-
-function restore_settings(prefix, archprefix, list)
-    % RESTORE_SETTINGS Restore the caller's Octave package settings after any failure.
-    pkg('prefix', prefix, archprefix);
-    pkg('local_list', list);
 end
 
 %!test
