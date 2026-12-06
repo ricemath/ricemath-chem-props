@@ -17,19 +17,16 @@ function test_pkg(isolated)
         return
     end
     assert(isolated);
-    original_path = path;
-    restore_path = onCleanup(@() path(original_path));
     addpath(fullfile(root, 'matlab', 'pkg'));
     work = tempname();
     mkdir(work);
-    remove_work = onCleanup(@() rmdir(work, 's'));
+    cleanup = onCleanup(@() clean_package(work));
     pkg('prefix', fullfile(work, 'prefix'), fullfile(work, 'arch'));
     pkg('local_list', fullfile(work, 'packages'));
     mex_file = which('ricemath_chemprops_mex');
     archive = build_pkg(fullfile(work, 'build'), mex_file);
     assert(isfile(archive), 'package archive missing');
     pkg('install', '-local', archive);
-    uninstall = onCleanup(@() pkg('uninstall', '-local', 'ricemath-chemprops'));
     rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
            fileparts(mex_file));
     clear ricemath_chemprops_mex;
@@ -39,7 +36,18 @@ function test_pkg(isolated)
     assert(strncmp(gateway, work, numel(work)), 'gateway did not load from temporary package');
     assert(strncmp(wrapper, work, numel(work)), 'wrapper did not load from temporary package');
     assert(ricemath.chemprops.dippr_100([2 0.5 0 0 0], 300), 152);
-    assert(ricemath.chemprops.version(), '0.1.0');
+    cargo = fileread(fullfile(root, 'Cargo.toml'));
+    version = regexp(cargo, '^version = "([^"]+)"', 'tokens', 'once', 'lineanchors');
+    assert(ricemath.chemprops.version(), version{1});
+end
+
+function clean_package(work)
+    % CLEAN_PACKAGE Uninstall before removing the temporary package database and files.
+    installed = pkg('list', 'ricemath-chemprops');
+    if ~isempty(installed)
+        pkg('uninstall', '-local', 'ricemath-chemprops');
+    end
+    rmdir(work, 's');
 end
 
 %!test
