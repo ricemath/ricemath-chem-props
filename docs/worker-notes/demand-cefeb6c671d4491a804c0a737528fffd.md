@@ -33,3 +33,4 @@ Final cargo-mutants results: 65 tested, 61 caught, exactly four documented equiv
 The final gate is running with writable temporary and runtime directories; mutation verification is complete with only the four proved equivalents surviving.
 The final gate is running with writable temporary and runtime directories; mutation verification is complete with only the four proved equivalents surviving.
 The final gate is running with writable temporary and runtime directories; mutation verification is complete with only the four proved equivalents surviving.
+The final gate again passed Rust, no_std, documentation and Go race checks; waiting for the remaining binding and Wine checks with the writable runtime directory.
