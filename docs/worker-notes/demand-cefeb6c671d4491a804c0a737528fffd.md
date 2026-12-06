@@ -22,3 +22,4 @@ The final mutation sweep has no build failures or timeouts so far; Go static ana
 The final sweep confirmed the documented shift-selection boundary mutant survives as equivalent; Go race tests and benchmarks passed and the gate reached cross builds.
 Mutation and gate validation continue; all reported survivors are being checked against the documented equivalent cases.
 Mutation and gate validation continue; all reported survivors are being checked against the documented equivalent cases.
+Mutation and gate validation continue; all reported survivors are being checked against the documented equivalent cases.
