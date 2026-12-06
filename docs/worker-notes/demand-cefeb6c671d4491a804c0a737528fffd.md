@@ -9,3 +9,4 @@ Workspace clippy and lint-standard checks passed; waiting for the mutation sweep
 The gate stopped in C compilation because the temporary filesystem reported No space left on device; production code and fixtures remain unchanged, and I am checking whether remaining validation can run without cleanup outside scope.
 The checkout has ample disk space while /tmp is full; reran the unchanged gate with TMPDIR under target/ and started the full workspace Rust tests.
 The first sweep reported the documented sign-assembly XOR mutant as MISSED; started the final sweep from the finished tests with temporary builds on the checkout filesystem.
+Validation is still running; temporary output is isolated under target/ and the documented equivalent-mutant proofs remain unchanged.
