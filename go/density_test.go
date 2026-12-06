@@ -29,9 +29,9 @@ func densityReplay[T Float](t *testing.T) {
 	require(t, e == nil, e)
 	last, ref := T(0), T(0)
 	for _, at := range []T{80, 160, 320, 480, 639, 640} {
-		a, e := RackettVolume(tc, pc, z, at)
+		a, ea := RackettVolume(tc, pc, z, at)
 		b, d := RackettVolumeRef(tc, z, tr, vr, at)
-		require(t, !(e != nil || d != nil || a <= last || b <= ref || math.Abs(float64(a)-float64(b)) > 16*float64(epsilon[T]())*float64(a)), a, b, e, d)
+		require(t, !(ea != nil || d != nil || a <= last || b <= ref || math.Abs(float64(a)-float64(b)) > 16*float64(epsilon[T]())*float64(a)), a, b, ea, d)
 		last, ref = a, b
 	}
 	a, e := RackettVolumeRef(tc, z, tr, vr, tr)

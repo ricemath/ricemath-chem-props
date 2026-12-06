@@ -2,10 +2,10 @@ package chemprops
 
 import "math"
 
-func leeKeslerTerms(tr float64) (float64, float64) {
+func leeKeslerTerms(tr float64) (f0, f1 float64) {
 	ln, tr6 := math.Log(tr), math.Pow(tr, 6)
-	f0 := ((5.92714 - 6.09648/tr) - float64(1.28862*ln)) + float64(0.169347*tr6)
-	f1 := ((15.2518 - 15.6875/tr) - float64(13.4721*ln)) + float64(0.43577*tr6)
+	f0 = ((5.92714 - 6.09648/tr) - float64(1.28862*ln)) + float64(0.169347*tr6)
+	f1 = ((15.2518 - 15.6875/tr) - float64(13.4721*ln)) + float64(0.43577*tr6)
 	return f0, f1
 }
 
