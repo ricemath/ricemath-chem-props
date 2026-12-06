@@ -27,3 +27,4 @@ Go cross builds and C library checks passed, including 2253 C smoke checks; the 
 The final mutation sweep and remaining language-binding gate checks continue; no production changes are needed.
 The final mutation sweep and remaining language-binding gate checks continue; no production changes are needed.
 The final mutation sweep and remaining language-binding gate checks continue; no production changes are needed.
+The NaN payload shift mutant is confirmed caught; the reported boundary and disjoint-bit survivors match the equivalence proofs, and the gate passed Perl, MATLAB/Octave and Excel checks before reaching XLL.
