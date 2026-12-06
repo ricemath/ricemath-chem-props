@@ -7,10 +7,11 @@ function test_pkg(isolated)
                    fileparts(which('ricemath_chemprops_mex')), fileparts(mfilename('fullpath'))};
         code = '';
         for k = 1:numel(folders)
-            code = [code 'addpath( strrep(folders{k}, '', ) );'];
+            quote = char(39);
+            code = [code 'addpath(' quote strrep(folders{k}, quote, [quote quote]) quote ');'];
         end
         code = [code 'test_pkg(true);'];
-        quoted = ['' strrep(code, '', ['' char(34) '' char(34) '']) ''];
+        quoted = [quote strrep(code, quote, [quote char(34) quote char(34) quote]) quote];
         status = system(['octave --no-gui --no-window-system --norc --quiet --eval ' quoted]);
         assert(status == 0, 'isolated package test failed');
         return
