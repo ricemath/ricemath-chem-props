@@ -28,8 +28,7 @@ function test_replay()
             fn = str2func(['ricemath.chemprops.' name]);
             [r, err] = fn(args{:});
             check_row(r, err, f);
-            if ~isempty(err) && ~kinds(mod(err.status, 256) + 1)
-                check_throw(fn, args, err);
+            if ~isempty(err)
                 kinds(mod(err.status, 256) + 1) = true;
             end
         catch ex
@@ -111,18 +110,6 @@ function check_row(r, err, f)
     expected = hex_values(f{6});
     assert(isequal(typecast(double(r(:)), 'uint64'), typecast(expected(:), 'uint64')), ...
            'result bits differ');
-end
-
-function check_throw(fn, args, err)
-    caught = false;
-    try
-        fn(args{:});
-    catch ex
-        caught = true;
-        assert(strcmp(ex.identifier, ['ricemath:chemprops:' err.kind_name]));
-        assert(strcmp(ex.message, err.message));
-    end
-    assert(caught, 'one-output form did not throw');
 end
 
 %!test

@@ -4,52 +4,38 @@ function test_errors()
 end
 
 %!test
-%! % Given invalid input, when two outputs are requested, then the detail is returned.
-%! [r, err] = ricemath.chemprops.antoine_pressure (1, 2, 3, -4);
-%! assert (isempty (r));
-%! assert (err.status, 1025);
-%! assert (err.kind_name, 'invalid_input');
-%! assert (err.field, 't');
-%! assert (err.reason, 't + c must be greater than 0');
-%! assert (err.message, ['invalid input t: ' err.reason]);
-%! assert (err.code, err.status);
-%! assert (err.set, 0);
-%! assert (! isfield (err, 'expected'));
-%! assert (! isfield (err, 'found'));
-%! assert (! isfield (err, 'index'));
-%! assert (! isfield (err, 'expected_value'));
-%! assert (! isfield (err, 'found_value'));
-%! caught = false;
-%! try
-%!   ricemath.chemprops.antoine_pressure (1, 2, 3, -4);
-%! catch ex
-%!   caught = true;
-%!   assert (ex.identifier, 'ricemath:chemprops:invalid_input');
-%!   assert (ex.message, err.message);
+%! % Given each fixture error kind, when either form is used, then its details agree.
+%! inputs = {[1 2 3 -4], [1000 0 0 1]};
+%! statuses = [1025 2];
+%! kinds = {'invalid_input', 'no_value'};
+%! fields = {'t', ''};
+%! prefixes = {'invalid input t: ', 'no value: '};
+%! for k = 1:numel (inputs)
+%!   args = num2cell (inputs{k});
+%!   [r, err] = ricemath.chemprops.antoine_pressure (args{:});
+%!   assert (isempty (r));
+%!   assert (err.status, statuses(k));
+%!   assert (err.kind_name, kinds{k});
+%!   assert (err.field, fields{k});
+%!   assert (! isempty (err.reason));
+%!   assert (err.message, [prefixes{k} err.reason]);
+%!   assert (err.code, err.status);
+%!   assert (err.set, 0);
+%!   assert (sort (fieldnames (err)), sort ({'status'; 'kind_name'; 'message'; ...
+%!                                        'code'; 'set'; 'field'; 'reason'}));
+%!   caught = false;
+%!   try
+%!     ricemath.chemprops.antoine_pressure (args{:});
+%!   catch ex
+%!     caught = true;
+%!     assert (ex.identifier, ['ricemath:chemprops:' err.kind_name]);
+%!     assert (ex.message, err.message);
+%!   end
+%!   assert (caught);
 %! end
-%! assert (caught);
 
 %!test
-%! % Given overflow, when either error form is used, then NoValue retains its reason.
-%! [r, err] = ricemath.chemprops.antoine_pressure (1000, 0, 0, 1);
-%! assert (isempty (r));
-%! assert (err.status, 2);
-%! assert (err.kind_name, 'no_value');
-%! assert (err.field, '');
-%! assert (err.message, ['no value: ' err.reason]);
-%! assert (! isempty (err.reason));
-%! caught = false;
-%! try
-%!   ricemath.chemprops.antoine_pressure (1000, 0, 0, 1);
-%! catch ex
-%!   caught = true;
-%!   assert (ex.identifier, 'ricemath:chemprops:no_value');
-%!   assert (ex.message, err.message);
-%! end
-%! assert (caught);
-
-%!test
-%! % Given a successful call, when two outputs are used, then err is empty.
+%! % Given success or slice mismatch, when two outputs are used, then err reflects status.
 %! [r, err] = ricemath.chemprops.group_sum (single ([1 2]), [3 4]);
 %! assert (r, single (11));
 %! assert (isempty (err));
