@@ -14,15 +14,11 @@ end
 %!   args = num2cell (inputs{k});
 %!   [r, err] = ricemath.chemprops.antoine_pressure (args{:});
 %!   assert (isempty (r));
-%!   assert (err.status, statuses(k));
-%!   assert (err.kind_name, kinds{k});
-%!   assert (err.field, fields{k});
+%!   expected = struct ('status', statuses(k), 'kind_name', kinds{k}, ...
+%!                      'message', [prefixes{k} err.reason], 'code', statuses(k), ...
+%!                      'set', 0, 'field', fields{k}, 'reason', err.reason);
+%!   assert (err, expected);
 %!   assert (! isempty (err.reason));
-%!   assert (err.message, [prefixes{k} err.reason]);
-%!   assert (err.code, err.status);
-%!   assert (err.set, 0);
-%!   assert (sort (fieldnames (err)), sort ({'status'; 'kind_name'; 'message'; ...
-%!                                        'code'; 'set'; 'field'; 'reason'}));
 %!   caught = false;
 %!   try
 %!     ricemath.chemprops.antoine_pressure (args{:});
