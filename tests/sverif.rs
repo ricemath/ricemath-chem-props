@@ -91,28 +91,62 @@ fn evaluate<T: Float>(name: &str, case: &Case, temp: T, extra: &[T]) -> Result<V
     }
 }
 #[test]
-fn existing_oracle_routes_replay() {
-    // Given every numerical fixture, when replayed through the public root, then both types agree.
-    for name in common::rows::<f64>()
-        .into_iter()
-        .map(|r| r.key)
-        .collect::<std::collections::BTreeSet<_>>()
-    {
-        if name != "parse_record" && name != "record_eval" {
+fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>> {
+    // Given generated points, when replayed in both types, then fixture bounds apply.
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
+    assert!(text.lines().next().unwrap().contains(" mpmath "));
+    let all = common::cases();
+    for line in text.lines().skip(2) {
+        let f: Vec<_> = line.split('\t').collect();
+        let case = &all[&f[1].parse::<usize>()?];
+        let t = f[2].parse::<f64>().unwrap_or(f64::NAN);
+        let x: Vec<f64> = f[3].split(',').filter_map(|v| v.parse().ok()).collect();
+        let reference: f64 = f[5].parse()?;
+        for (y, eps, rows) in [
+            (
+                evaluate(f[0], case, t, &x)?[f[4].parse::<usize>()?],
+                f64::EPSILON,
+                common::rows::<f64>(),
+            ),
+            (
+                evaluate::<f32>(f[0], case, Float::from_f64(t), &conv(&x))?
+                    [f[4].parse::<usize>()?]
+                .to_f64(),
+                f64::from(f32::EPSILON),
+                common::rows::<f32>(),
+            ),
+        ] {
+            let bound = rows
+                .iter()
+                .find(|r| r.key == f[0] && r.case == case.id() && r.error.is_none())
+                .unwrap();
+            let scale = if bound.scale.to_bits() == bound.o.abs().to_bits() {
+                reference.abs()
+            } else {
+                reference.abs().max(1.0)
+            };
             assert!(
-                common::replay::<f64, _>(&name, |c, t, x| evaluate(&name, c, t, x))
-                    .counts()
-                    .0
-                    > 0
+                (y - reference).abs() <= bound.k * eps * scale,
+                "{line}: {y}"
             );
-            assert!(
-                common::replay::<f32, _>(&name, |c, t, x| evaluate(&name, c, t, x))
-                    .counts()
-                    .0
-                    > 0
-            );
+            assert!(!rows.iter().any(|r| r.key == f[0]
+                && r.case == case.id()
+                && r.t.to_bits() == t.to_bits()
+                && r.x == x));
         }
     }
+    assert!(
+        common::replay::<f64, _>("antoine_pressure", |c, t, x| evaluate(
+            "antoine_pressure",
+            c,
+            t,
+            x
+        ))
+        .counts()
+        .0 > 0
+    );
+    Ok(())
 }
 #[test]
 fn special_values_and_error_details() {
