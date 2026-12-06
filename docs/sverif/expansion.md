@@ -86,6 +86,18 @@ Keep f64 intermediates through the whole convenience operation, with one final c
 Do not let an intermediate property's representability in T reject a representable final value.
 D1.15 upstream inventory and D2.13 constant checks remain unresolved, not inferred from fixtures.
 
+## Validation of this document row
+
+The Node structural check passed: 14 candidates, four proposed YAML files with the same
+top-level field set as `spec/vapor.yaml`, proposed status, O/S/P routes and ranked links.
+The five documents contain 258 lines. The diff adds only these documents and the separately
+mandated worker note. No implementation, spec/ contract or fixture changed.
+The full gate was attempted twice with local temporary/cache directories. Both runs reached
+the final XLL Wine harness after all earlier stages passed, then Wine failed to create its
+server directory on a read-only runtime filesystem. A local runtime override and private
+runtime-directory permissions did not resolve it. Gate exit status was 1; GATE GREEN was
+not reached. The XLL harness needs rerunning in an environment with writable Wine runtime.
+
 ## Ranked list and decisions before implementation
 
 1. **C2 nasa7_cp** — draft `proposed/nasa7_cp.yaml`; approve dimensional name, signed outputs and binding scope.
