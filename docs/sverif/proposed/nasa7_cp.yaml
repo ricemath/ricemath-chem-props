@@ -1,0 +1,34 @@
+# Draft only; not an implemented spec and not checked by tools/check_specs.py.
+name: nasa7_cp
+module: nasa
+status: proposed
+row: EXPANSION-NASA7-CP
+functions: [nasa7_cp]
+signatures: |
+  pub fn nasa7_cp<T: Float>(a: &[T; 7], t: T) -> Result<T, Error>
+summary: "Dimensional ideal-gas heat capacity in J/(mol K) from caller NASA7 coefficients."
+fixture: "proposed: generator-owned values.tsv nasa7_cp and values_f32.tsv twin; no values added here"
+formula: |
+  Derive from src/nasa.rs module doc: q = (((a4*t+a3)*t+a2)*t+a1)*t+a0;
+  result = GAS_CONSTANT*q. Widen all inputs to f64, use the documented Horner order,
+  multiply before the only conversion to T; do not round q to T first.
+range_note: |
+  Check all a entries finite first (error name a), then finite t>0 in K (name t).
+  Caller selects the coefficient temperature range. Signed finite normal results and exact
+  zero are allowed, matching nasa7_cp_r. Nonfinite or nonzero subnormal final results in T
+  give NoValue under G1. Preserve G2, no_std, no allocation and libm-only dependencies.
+citations:
+  - source: "McBride, Zehe and Gordon (2002), NASA/TP-2002-211556; metadata from spec/nasa.yaml; report not read; US government work per PROVENANCE.md; no coefficients copied"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Proposed independent 60-digit power-sum oracle times R; generated invented coefficients, signed/zero outputs and final range failures; measure k eps max(abs(o),1) via mirror before implementation. Given those fixtures, when nasa7_cp runs, then it meets that bound."
+    test: "tests/nasa.rs::nasa7_cp_oracle (planned)"
+  - route: S
+    what: "Proposed 120-digit derivative of dimensional enthalpy; agree with O within 1e-40 scale before fixture generation. Given agreed fixtures, when replayed, then both types meet the measured bound."
+    test: "tests/nasa.rs::nasa7_cp_oracle (planned)"
+  - route: P
+    what: "Given caller coefficients, when evaluated, then dimensional cp agrees with R times cp_r within measured bounds; f32 bits equal one rounding of widened-input f64. Include nonfinite a, t<=0, multiple bad arguments, constant/zero polynomials and unrepresentable final outputs; intermediate q must not be narrowed."
+    test: "tests/nasa.rs::nasa7_cp_properties (planned; each test under one minute)"
+types: [f32, f64]
