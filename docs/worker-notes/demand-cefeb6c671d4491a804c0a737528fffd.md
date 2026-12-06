@@ -14,3 +14,4 @@ Validation is still running; temporary output is isolated under target/ and the 
 Validation is still running; temporary output is isolated under target/ and the documented equivalent-mutant proofs remain unchanged.
 Validation is still running; temporary output is isolated under target/ and the documented equivalent-mutant proofs remain unchanged.
 The unchanged gate passed workspace and no_std tests, rustdoc and the microcontroller build, and has reached Go checks; the replacement mutation sweep continues after its clean baseline.
+Go formatting checks passed and static analysis is running; checking structured mutation results without reading logfiles, while keeping all production files unchanged.
