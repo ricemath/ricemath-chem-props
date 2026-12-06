@@ -10,13 +10,18 @@ function archive = build_pkg(out_dir, mex_file)
     assert(~strcmp(out_dir, root) && ...
            ~strncmp(out_dir, [root filesep], numel(root) + 1), ...
            'package output must be outside the checkout');
-    if ~isfolder(out_dir)
-        mkdir(out_dir);
+    ancestor = out_dir;
+    while ~isfolder(ancestor)
+        ancestor = fileparts(ancestor);
     end
-    resolved = canonicalize_file_name(out_dir);
+    resolved = canonicalize_file_name(ancestor);
     assert(~strcmp(resolved, root) && ...
            ~strncmp(resolved, [root filesep], numel(root) + 1), ...
            'package output must be outside the checkout');
+    if ~isfolder(out_dir)
+        mkdir(out_dir);
+    end
+    out_dir = canonicalize_file_name(out_dir);
     description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
     version = regexp(description, '^Version: ([^\n]+)', 'tokens', 'once', 'lineanchors');
     name = ['ricemath-chemprops-' version{1}];

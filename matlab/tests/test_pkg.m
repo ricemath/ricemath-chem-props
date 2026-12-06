@@ -24,8 +24,33 @@ function test_pkg(isolated)
     pkg('prefix', fullfile(work, 'prefix'), fullfile(work, 'arch'));
     pkg('local_list', fullfile(work, 'packages'));
     mex_file = which('ricemath_chemprops_mex');
+    fail('build_pkg(root, mex_file)', 'outside the checkout');
+    fail('build_pkg(work, fullfile(work, ''missing.mex''))', 'MEX file does not exist');
+    alias = fullfile(work, 'checkout');
+    assert(symlink(root, alias) == 0, 'could not create output-path test symlink');
+    target = fullfile(alias, 'package-output-must-not-exist');
+    fail('build_pkg(target, mex_file)', 'outside the checkout');
+    assert(~isfolder(target), 'builder created a directory through the checkout symlink');
     archive = build_pkg(fullfile(work, 'build'), mex_file);
     assert(isfile(archive), 'package archive missing');
+    unpack = fullfile(work, 'unpack');
+    mkdir(unpack);
+    untar(archive, unpack);
+    folders = dir(fullfile(unpack, 'ricemath-chemprops-*'));
+    package = fullfile(unpack, folders(1).name);
+    for name = {'LICENSE-MIT', 'LICENSE-APACHE'}
+        assert(fileread(fullfile(package, name{1})), fileread(fullfile(root, name{1})));
+    end
+    description = fileread(fullfile(package, 'DESCRIPTION'));
+    copyright = regexp(fileread(fullfile(root, 'LICENSE-MIT')), 'Copyright[^\n]*', 'match', 'once');
+    assert(~isempty(strfind(description, ['Author: ' copyright])));
+    assert(~isempty(strfind(description, ['Maintainer: ' copyright])));
+    index = fileread(fullfile(package, 'INDEX'));
+    names = ricemath_chemprops_mex('functions');
+    for k = 1:numel(names)
+        assert(~isempty(strfind(index, ['ricemath.chemprops.' names{k}])));
+    end
+    assert(isfile(fullfile(package, 'gateway', 'mex_core.c')));
     pkg('install', '-local', archive);
     rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
            fileparts(mex_file));
