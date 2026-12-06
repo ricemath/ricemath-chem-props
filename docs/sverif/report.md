@@ -29,7 +29,7 @@ Grade C: F1 is a reproducible D45 arithmetic conflict; no main-range correlation
 | D5.6 | yes | go/*_test.go replay every numerical module in both types; loader replay is in go/vapor_test.go. |
 | D5.7 | yes | go/compound_test.go, chemprops_test.go and loader_test.go check shared types and errors. |
 | D5.8 | yes | python/tests/test_replay.py FUNCTIONS includes all 59 names plus key syntax; test_part1.py/test_part2.py API checks. |
-| D5.9 | yes | python/tests/test_part1.py/test_part2.py error-category tests and library-loading tests. |
+| D5.9 | SKIPPED | F3: core InvalidInput/NoValue statuses replay and missing-library tests exist; the public-call replay does not force native NullPointer/Panic/Unknown into their Python exception classes. Full category/attribute verification remains incomplete. |
 | D5.10 | yes | Gate C/wasm/Go/Python replay steps; C compares core bits (binding evidence), core O/S fixtures provide equation evidence. |
 | D5.11 | yes | Base inventories contain all 59 scoped names: perl/t/lib/Replay.pm; matlab/generated/+ricemath/+chemprops/; excel/src/functions.ts; excel-xll/tests/replay.c. Their replay runners cover Perl/MATLAB both precisions, Excel/XLL f64. No missing-function finding; replay execution follows gate results below. |
 | D6.1 | no | F2: src/groups.rs group_sum docs omit citation status and explicit caller-type D45 rule; is_inchikey lacks explicit units-inapplicable text. |
