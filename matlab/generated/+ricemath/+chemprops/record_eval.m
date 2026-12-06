@@ -2,9 +2,9 @@ function [out, err] = record_eval(record, t)
 %RECORD_EVAL Core function record_eval of the C library; numeric record struct and scalar temperature; real result.
 %   out = ricemath.chemprops.record_eval(record, t)
 %
-%   record: Real array in caller units; broadcast against the other inputs.
-%   t: Real array in caller units; broadcast against the other inputs.
-%   out: numeric record struct and scalar temperature; real result; shape of the inputs, single if an input is single.
+%   record: scalar numeric record struct returned by parse_record.
+%   t: real scalar temperature in K; single selects the f32 export.
+%   out: numeric record struct and scalar temperature; real result.
 %   [out, err] returns C failures as a detail struct; err is empty on success.
 %   One output throws ricemath:chemprops:<kind name> with the Rust error text.
 %

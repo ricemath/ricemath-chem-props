@@ -2,8 +2,8 @@ function [out, err] = is_inchikey(key)
 %IS_INCHIKEY Core function is_inchikey of the C library; char input; logical syntax result.
 %   out = ricemath.chemprops.is_inchikey(key)
 %
-%   key: Real array in caller units; broadcast against the other inputs.
-%   out: char input; logical syntax result; shape of the inputs, single if an input is single.
+%   key: char row vector to check.
+%   out: char input; logical syntax result.
 %   [out, err] returns C failures as a detail struct; err is empty on success.
 %   One output throws ricemath:chemprops:<kind name> with the Rust error text.
 %
