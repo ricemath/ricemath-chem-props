@@ -10,9 +10,13 @@ function [out, err] = ricemath_chemprops_call(name, varargin)
     %   A plain function on the path: Octave does not find private functions of a namespace.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    if nargout > 1
-        [out, err] = ricemath_chemprops_mex(name, varargin{:});
-    else
+    if strcmp(name, 'version')
         out = ricemath_chemprops_mex(name, varargin{:});
+        err = [];
+        return
+    end
+    [out, err] = ricemath_chemprops_mex(name, varargin{:});
+    if nargout < 2 && ~isempty(err)
+        error(['ricemath:chemprops:' err.kind_name], '%s', err.message);
     end
 end
