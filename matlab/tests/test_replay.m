@@ -55,16 +55,8 @@ function values = hex_values(text)
         return
     end
     words = strsplit(text, ',');
-    values = zeros(1, numel(words));
-    for k = 1:numel(words)
-        assert(numel(words{k}) == 16, 'a value must have 16 hex digits');
-        bytes = uint8(hex2dec(reshape(words{k}, 2, []).'));
-        [~, ~, endian] = computer;
-        if endian == 'L'
-            bytes = flipud(bytes);
-        end
-        values(k) = typecast(bytes(:).', 'double');
-    end
+    assert(all(cellfun(@numel, words) == 16), 'a value must have 16 hex digits');
+    values = hex2num(char(words)).';
 end
 
 function args = replay_args(name, values, layout, precision)
