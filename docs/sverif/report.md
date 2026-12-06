@@ -19,19 +19,8 @@ Grade C: F1 is a reproducible D45 arithmetic conflict; no main-range correlation
 | D1.15 | SKIPPED | F3: upstream inventory unavailable; property-library code forbidden by AGENTS.md and PROVENANCE.md. |
 | D1.16 | yes | PLAN.md scope/exclusions compared with src/lib.rs exports; no excluded numerical API exported. |
 | D1.17 | yes | Cargo.toml: libm only; src/lib.rs forbids unsafe; no_std host and embedded-target gate steps. |
-| D2.1 | SKIPPED | F3: fresh route O unavailable (mpmath missing). Existing `tests/vapor.rs` replays O/S fixtures; not new-point evidence. |
-| D2.2 | SKIPPED | F3: fresh route O unavailable (mpmath missing). Existing `tests/groups.rs` replays O/S fixtures; not new-point evidence. |
-| D2.3 | SKIPPED | F3: fresh route O unavailable (mpmath missing). Existing `tests/vapor_cs.rs` replays O/S fixtures; not new-point evidence. |
-| D2.4 | SKIPPED | F3: fresh route O unavailable (mpmath missing). Existing `tests/dippr.rs` replays O/S fixtures; not new-point evidence. |
-| D2.5 | SKIPPED | F3: fresh route O unavailable (mpmath missing). Existing `tests/nasa.rs` replays O/S fixtures; not new-point evidence. |
-| D2.6 | SKIPPED | F3: fresh route O unavailable (mpmath missing). Existing `tests/density.rs` replays O/S fixtures; not new-point evidence. |
-| D2.7 | SKIPPED | F3: fresh route O unavailable (mpmath missing). Existing `tests/transport.rs` replays O/S fixtures; not new-point evidence. |
-| D2.8 | SKIPPED | F3: fresh route O unavailable (mpmath missing). Existing `tests/vaporization.rs` replays O/S fixtures; not new-point evidence. |
-| D2.9 | SKIPPED | F3: fresh route O unavailable (mpmath missing). Existing `tests/joback.rs` replays O/S fixtures; not new-point evidence. |
-| D2.10 | SKIPPED | F3: fresh route O unavailable (mpmath missing). Existing `tests/lydersen.rs` replays O/S fixtures; not new-point evidence. |
-| D2.11 | SKIPPED | F3: fresh route O unavailable (mpmath missing). Existing `tests/constantinou_gani.rs` replays O/S fixtures; not new-point evidence. |
-| D2.12 | SKIPPED | F3: fresh route O unavailable (mpmath missing). Existing `tests/loader.rs` replays O/S fixtures; not new-point evidence. |
 | D2.13 | SKIPPED | F3: no original source text available/read; every spec citation remains read:none with locator:missing. |
+| D2.1, D2.2, D2.3, D2.4, D2.5, D2.6, D2.7, D2.8, D2.9, D2.10, D2.11, D2.12 | SKIPPED | F3: mpmath unavailable; no fresh route O/S execution. Existing module replays cover stored fixtures only. |
 | D2.14 | SKIPPED | F3: route X forbidden/unavailable under current provenance; no download attempted (network forbidden). |
 | D3.1 | SKIPPED | F3: fixtures test NaN/+infinity, but gen_fixtures.bad_args tests only first/last array entries; exhaustive independent -infinity coverage is absent. |
 | D3.2 | SKIPPED | F3: no complete per-argument signed-zero, subnormal and largest-finite matrix; existing fixtures are not exhaustive. |
@@ -49,18 +38,18 @@ Grade C: F1 is a reproducible D45 arithmetic conflict; no main-range correlation
 | D3.14 | yes | tests/constantinou_gani.rs::logarithmic_boundary_and_proportions and replay_*. |
 | D3.15 | yes | tests/loader.rs::ordered_errors_and_temperature_bounds; replay_parse_record and replay_record_eval. |
 | D3.16 | yes | src/compound.rs unit tests cover name/key/CID checks; no CAS lookup API in src/lib.rs. |
-| D4.1 | yes | `tests/vapor.rs` route P tests, executed by the gate; properties are restricted to their test coefficient domain. |
-| D4.2 | yes | `tests/groups.rs` route P tests, executed by the gate; properties are restricted to their test coefficient domain. |
-| D4.3 | yes | `tests/vapor_cs.rs` route P tests, executed by the gate; properties are restricted to their test coefficient domain. |
-| D4.4 | yes | `tests/dippr.rs` route P tests, executed by the gate; properties are restricted to their test coefficient domain. |
-| D4.5 | yes | `tests/nasa.rs` route P tests, executed by the gate; properties are restricted to their test coefficient domain. |
-| D4.6 | yes | `tests/density.rs` route P tests, executed by the gate; properties are restricted to their test coefficient domain. |
-| D4.7 | yes | `tests/transport.rs` route P tests, executed by the gate; properties are restricted to their test coefficient domain. |
-| D4.8 | yes | `tests/vaporization.rs` route P tests, executed by the gate; properties are restricted to their test coefficient domain. |
-| D4.9 | yes | `tests/joback.rs` route P tests, executed by the gate; properties are restricted to their test coefficient domain. |
-| D4.10 | yes | `tests/lydersen.rs` route P tests, executed by the gate; properties are restricted to their test coefficient domain. |
-| D4.11 | yes | `tests/constantinou_gani.rs` route P tests, executed by the gate; properties are restricted to their test coefficient domain. |
-| D4.12 | yes | `tests/loader.rs` route P tests, executed by the gate; properties are restricted to their test coefficient domain. |
+| D4.1 | yes | `tests/vapor.rs` route P tests executed in gate; D4.11 also `tests/constantinou_gani.rs`. |
+| D4.2 | yes | `tests/vapor.rs` route P tests executed in gate; D4.11 also `tests/constantinou_gani.rs`. |
+| D4.3 | yes | `tests/vapor_cs.rs` route P tests executed in gate; D4.11 also `tests/constantinou_gani.rs`. |
+| D4.4 | yes | `tests/density.rs` route P tests executed in gate; D4.11 also `tests/constantinou_gani.rs`. |
+| D4.5 | yes | `tests/dippr.rs` route P tests executed in gate; D4.11 also `tests/constantinou_gani.rs`. |
+| D4.6 | yes | `tests/nasa.rs` route P tests executed in gate; D4.11 also `tests/constantinou_gani.rs`. |
+| D4.7 | yes | `tests/transport.rs` route P tests executed in gate; D4.11 also `tests/constantinou_gani.rs`. |
+| D4.8 | yes | `tests/vaporization.rs` route P tests executed in gate; D4.11 also `tests/constantinou_gani.rs`. |
+| D4.9 | yes | `tests/groups.rs` route P tests executed in gate; D4.11 also `tests/constantinou_gani.rs`. |
+| D4.10 | yes | `tests/joback.rs` route P tests executed in gate; D4.11 also `tests/constantinou_gani.rs`. |
+| D4.11 | yes | `tests/lydersen.rs` route P tests executed in gate; D4.11 also `tests/constantinou_gani.rs`. |
+| D4.12 | yes | `tests/loader.rs` route P tests executed in gate; D4.11 also `tests/constantinou_gani.rs`. |
 | D5.1 | yes | capi/include/ricemath_chemprops.h, capi/tests/replay.rs function table and C export-symbol gate comparison. |
 | D5.2 | yes | capi/tests/mutants_1_error_kind.rs: exact kinds, low byte and every kind name; replay checks encoded positions. |
 | D5.3 | yes | capi/src/lib.rs boundary unit tests and capi/tests/replay.rs: caller detail, unchanged outputs and concurrent snapshots. |
