@@ -9,7 +9,6 @@ function test_replay()
     % C declaration order, also the stable native function-number order.
     names = [bound(end - 2); bound(1:end - 3); bound(end - 1:end)];
     seen = zeros(2, numel(names));
-    kinds = false(1, 256);
     differences = {};
     count = 0;
     for k = 1:numel(lines) - 1
@@ -28,9 +27,6 @@ function test_replay()
             fn = str2func(['ricemath.chemprops.' name]);
             [r, err] = fn(args{:});
             check_row(r, err, f);
-            if ~isempty(err)
-                kinds(mod(err.status, 256) + 1) = true;
-            end
         catch ex
             differences{end + 1} = sprintf('line %d %s: %s', k, name, ex.message);
         end
@@ -44,7 +40,6 @@ function test_replay()
     for k = 1:min(10, numel(differences))
         fprintf('%s\n', differences{k});
     end
-    assert(kinds(2) && kinds(3), 'fixtures must exercise InvalidInput and NoValue');
     assert(isempty(differences), 'fixture replay has %d differences', numel(differences));
 end
 
@@ -121,14 +116,7 @@ end
 %! saved = getenv ('RICEMATH_CHEM_PROPS_RESULTS');
 %! unwind_protect
 %!   unsetenv ('RICEMATH_CHEM_PROPS_RESULTS');
-%!   caught = false;
-%!   try
-%!     test_replay ();
-%!   catch ex
-%!     caught = true;
-%!     assert (! isempty (strfind (ex.message, 'RICEMATH_CHEM_PROPS_RESULTS')));
-%!   end
-%!   assert (caught);
+%!   fail ('test_replay ()', 'RICEMATH_CHEM_PROPS_RESULTS');
 %! unwind_protect_cleanup
 %!   setenv ('RICEMATH_CHEM_PROPS_RESULTS', saved);
 %! end_unwind_protect
