@@ -40,12 +40,12 @@ function test_replay()
     assert(~isempty(ending) && str2double(ending{1}) == count, 'END count mismatch');
     % is_inchikey has no fixture row; the explicit syntax tests below cover that binding.
     assert(all(all(seen(:, 2:end) > 0)), 'a bound function or precision has no fixture row');
-    assert(kinds(2) && kinds(3), 'fixtures must exercise InvalidInput and NoValue');
     fprintf('MATLAB replay: %d rows (%d f64, %d f32), %d differences\n', ...
             count, sum(seen(1, :)), sum(seen(2, :)), numel(differences));
     for k = 1:min(10, numel(differences))
         fprintf('%s\n', differences{k});
     end
+    assert(kinds(2) && kinds(3), 'fixtures must exercise InvalidInput and NoValue');
     assert(isempty(differences), 'fixture replay has %d differences', numel(differences));
 end
 
