@@ -1,4 +1,4 @@
-function out = antoine_temperature(a, b, c, p)
+function [out, err] = antoine_temperature(a, b, c, p)
 %ANTOINE_TEMPERATURE Core function antoine_temperature of the C library; result in K.
 %   out = ricemath.chemprops.antoine_temperature(a, b, c, p)
 %
@@ -7,8 +7,13 @@ function out = antoine_temperature(a, b, c, p)
 %   c: Real array in caller units; broadcast against the other inputs.
 %   p: Real array in caller units; broadcast against the other inputs.
 %   out: result in K; shape of the inputs, single if an input is single.
-%   Errors: ricemath:chemprops:<kind name> with the C error detail text.
+%   [out, err] returns C failures as a detail struct; err is empty on success.
+%   One output throws ricemath:chemprops:<kind name> with the Rust error text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_chemprops_call('antoine_temperature', a, b, c, p);
+  if nargout > 1
+    [out, err] = ricemath_chemprops_call('antoine_temperature', a, b, c, p);
+  else
+    out = ricemath_chemprops_call('antoine_temperature', a, b, c, p);
+  end
 end

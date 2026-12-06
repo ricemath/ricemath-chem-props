@@ -1,4 +1,4 @@
-function out = rackett_volume(tc, pc, zra, t)
+function [out, err] = rackett_volume(tc, pc, zra, t)
 %RACKETT_VOLUME Core function rackett_volume of the C library; result in m^3/mol.
 %   out = ricemath.chemprops.rackett_volume(tc, pc, zra, t)
 %
@@ -7,8 +7,13 @@ function out = rackett_volume(tc, pc, zra, t)
 %   zra: Real array in caller units; broadcast against the other inputs.
 %   t: Real array in caller units; broadcast against the other inputs.
 %   out: result in m^3/mol; shape of the inputs, single if an input is single.
-%   Errors: ricemath:chemprops:<kind name> with the C error detail text.
+%   [out, err] returns C failures as a detail struct; err is empty on success.
+%   One output throws ricemath:chemprops:<kind name> with the Rust error text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_chemprops_call('rackett_volume', tc, pc, zra, t);
+  if nargout > 1
+    [out, err] = ricemath_chemprops_call('rackett_volume', tc, pc, zra, t);
+  else
+    out = ricemath_chemprops_call('rackett_volume', tc, pc, zra, t);
+  end
 end
