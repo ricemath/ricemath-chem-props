@@ -21,3 +21,10 @@ Validation with cargo-mutants 27.1.0 tested 65 mutants: 61 caught, four missed
 payload shift mutation was confirmed caught. The sweep used two jobs to respect
 the repository CPU limit, with temporary files on the checkout filesystem.
 The initial sweep could not complete because `/tmp` ran out of space.
+
+Both new tests pass in default and no-default-features builds in 0.00 seconds;
+workspace tests, formatting and clippy also pass. The full gate passed every
+step before the XLL Wine harness, which could not start because Wine tried to
+create its server directory under read-only `/run/user/1000/wine`. Setting a
+writable `XDG_RUNTIME_DIR` and retrying the harness directly did not resolve
+that environment restriction, so the gate did not reach `GATE GREEN`.
