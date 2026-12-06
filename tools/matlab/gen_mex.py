@@ -190,14 +190,14 @@ def build() -> dict[Path, str]:
         files[PKG / f"{name}.m"] = wrapper(name, params, [0] * len(params), unit)
     files[PKG / "version.m"] = "\n".join(
         [
-            "function out = version()",
+            "function [out, err] = version()",
             "%VERSION Version of the Rust crate behind the C library.",
             "%   out = ricemath.chemprops.version()",
             "%",
-            "%   out: char row vector.",
+            "%   out: char row vector; err is empty (the version helper cannot return a C status).",
             "%",
             f"%   {licence()}",
-            "  out = ricemath_chemprops_call('version');",
+            "  [out, err] = ricemath_chemprops_call('version');",
             "end",
             "",
         ]
