@@ -7,13 +7,14 @@ import datetime as dt
 import importlib
 import sys
 from pathlib import Path
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "tests/sverif/generated/fresh_points.tsv"
 sys.path.insert(0, str(ROOT / "tools/oracle"))
 
 
-def generate(gf: object) -> list[str]:
+def generate(gf: ModuleType) -> list[str]:
     """Perturb temperatures or extra inputs of existing invented cases."""
     # Dynamic imports retain the oracle's exact representation and second route.
     rows = []
@@ -38,6 +39,7 @@ def generate(gf: object) -> list[str]:
             t = None if old_t is None else gf.f32(old_t * (1 - (number + 1) / 4096))
             x = [gf.f32(v * (1 + (number + 1) / 4096)) for v in old_x]
             if fn == "costald_volume":
+                assert t is not None, "COSTALD requires a temperature"
                 t = gf.f32(max(t, gf.CASES[cid]["tc"][0] * 0.2501))
             record = "-"
             if fn == "group_sum":
