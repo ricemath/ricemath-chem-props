@@ -1,0 +1,310 @@
+//! Fresh oracle replay and focused checks of the release contract.
+mod common;
+use common::{Case, conv};
+use ricemath_chem_props::{
+    Error, Float, acentric_factor, ambrose_walton_pressure, antoine_pressure, antoine_temperature,
+    cg_omega, cg_pc, cg_tb, cg_tc, cg_tm, cg_vc, chapman_enskog_viscosity, chen_enthalpy,
+    costald_volume, dippr_100, dippr_101, dippr_102, dippr_104, dippr_105, dippr_106, dippr_107,
+    eucken_conductivity, eucken_modified_conductivity, group_sum, joback_cp, joback_gf, joback_hf,
+    joback_hfus, joback_hvap, joback_pc, joback_tb, joback_tc, joback_tm, joback_vc,
+    joback_viscosity, lee_kesler_acentric, lee_kesler_pressure, letsou_stiel_viscosity,
+    lydersen_pc, lydersen_tc, lydersen_vc, nasa7_cp_r, nasa7_h_rt, nasa7_s_r, nasa9_cp_r,
+    nasa9_h_rt, nasa9_s_r, pitzer_enthalpy, rackett_volume, rackett_volume_ref, riedel_enthalpy,
+    sato_riedel_conductivity, shomate_cp, shomate_enthalpy, shomate_entropy, wagner_pressure,
+    wagner36_pressure, watson_enthalpy,
+};
+fn field<T: Float, const N: usize>(c: &Case, name: &str) -> [T; N] {
+    let v = c.get::<f64>(name);
+    core::array::from_fn(|i| T::from_f64(v.get(i).copied().unwrap_or(f64::NAN)))
+}
+fn one<T: Float>(c: &Case, name: &str) -> T {
+    let [value] = field(c, name);
+    value
+}
+macro_rules! dispatch {
+    ($name:expr, $case:expr, $temp:expr, $extra:expr; $( $key:ident, $c:ident, $t:ident, $x:ident; $value:expr; )*) => {
+        match $name {
+            $(stringify!($key) => { let ($c, $t, $x) = ($case, $temp, $extra); Ok(vec![$value?]) },)*
+            _ => Err(Error::InvalidInput { name: "function", reason: "unknown verification key" }),
+        }
+    };
+}
+fn evaluate<T: Float>(name: &str, case: &Case, temp: T, extra: &[T]) -> Result<Vec<T>, Error> {
+    if name == "group_sum" {
+        return Ok(vec![group_sum(&conv(&case.get("counts")), extra)?]);
+    }
+    if name == "record_eval" {
+        let id = case.get::<usize>("record")[0].to_string();
+        let line = include_str!("fixtures/records.tsv")
+            .lines()
+            .find_map(|l| l.split_once('\t').filter(|(n, _)| *n == id).map(|(_, v)| v))
+            .unwrap();
+        return Ok(vec![ricemath_chem_props::record_eval(
+            &ricemath_chem_props::parse_record(line)?.unwrap(),
+            temp,
+        )?]);
+    }
+    dispatch! {name, case, temp, extra;
+        cg_tc, _c, _t, x; cg_tc(x[0]);
+        cg_pc, _c, _t, x; cg_pc(x[0]);
+        cg_vc, _c, _t, x; cg_vc(x[0]);
+        cg_tb, _c, _t, x; cg_tb(x[0]);
+        cg_tm, _c, _t, x; cg_tm(x[0]);
+        cg_omega, _c, _t, x; cg_omega(x[0]);
+        rackett_volume, c, t, _x; rackett_volume(one(c, "tc"), one(c, "pc"), one(c, "zra"), t);
+        rackett_volume_ref, c, t, _x; rackett_volume_ref(one(c, "tc"), one(c, "zra"), one(c, "t_ref"), one(c, "v_ref"), t);
+        costald_volume, c, t, _x; costald_volume(one(c, "tc"), one(c, "v_star"), one(c, "omega"), t);
+        dippr_100, c, t, _x; dippr_100(&field(c, "c"), t);
+        dippr_101, c, t, _x; dippr_101(&field(c, "c"), t);
+        dippr_102, c, t, _x; dippr_102(&field(c, "c"), t);
+        dippr_104, c, t, _x; dippr_104(&field(c, "c"), t);
+        dippr_105, c, t, _x; dippr_105(&field(c, "c"), t);
+        dippr_106, c, t, _x; dippr_106(&field(c, "c"), one(c, "tc"), t);
+        dippr_107, c, t, _x; dippr_107(&field(c, "c"), t);
+        joback_tb, _c, _t, x; joback_tb(x[0]);
+        joback_tm, _c, _t, x; joback_tm(x[0]);
+        joback_tc, _c, _t, x; joback_tc( x[0], x[1]);
+        joback_pc, _c, _t, x; joback_pc( x[0], x[1]);
+        joback_vc, _c, _t, x; joback_vc(x[0]);
+        joback_hf, _c, _t, x; joback_hf(x[0]);
+        joback_gf, _c, _t, x; joback_gf(x[0]);
+        joback_hvap, _c, _t, x; joback_hvap(x[0]);
+        joback_hfus, _c, _t, x; joback_hfus(x[0]);
+        joback_cp, c, t, _x; joback_cp(&field(c, "sums"), t);
+        joback_viscosity, c, t, _x; joback_viscosity(one(c, "mw"), &field(c, "sums"), t);
+        lydersen_tc, _c, _t, x; lydersen_tc( x[0], x[1]);
+        lydersen_pc, _c, _t, x; lydersen_pc( x[0], x[1]);
+        lydersen_vc, _c, _t, x; lydersen_vc(x[0]);
+        nasa7_cp_r, c, t, _x; nasa7_cp_r(&field(c, "a"), t);
+        nasa7_h_rt, c, t, _x; nasa7_h_rt(&field(c, "a"), t);
+        nasa7_s_r, c, t, _x; nasa7_s_r(&field(c, "a"), t);
+        nasa9_cp_r, c, t, _x; nasa9_cp_r(&field(c, "a"), t);
+        nasa9_h_rt, c, t, _x; nasa9_h_rt(&field(c, "a"), t);
+        nasa9_s_r, c, t, _x; nasa9_s_r(&field(c, "a"), t);
+        shomate_cp, c, t, _x; shomate_cp(&field(c, "c"), t);
+        shomate_enthalpy, c, t, _x; shomate_enthalpy(&field(c, "c"), t);
+        shomate_entropy, c, t, _x; shomate_entropy(&field(c, "c"), t);
+        letsou_stiel_viscosity, c, t, _x; letsou_stiel_viscosity(one(c, "tc"), one(c, "pc"), one(c, "omega"), one(c, "mw"), t);
+        chapman_enskog_viscosity, c, t, _x; chapman_enskog_viscosity(one(c, "mw"), one(c, "sigma"), one(c, "eps_k"), t);
+        sato_riedel_conductivity, c, t, _x; sato_riedel_conductivity(one(c, "tc"), one(c, "tb"), one(c, "mw"), t);
+        eucken_conductivity, c, _t, x; eucken_conductivity(one(c, "mw"), x[0], x[1]);
+        eucken_modified_conductivity, c, _t, x; eucken_modified_conductivity(one(c, "mw"), x[0], x[1]);
+        antoine_pressure, c, t, _x; antoine_pressure(one(c, "a"), one(c, "b"), one(c, "c"), t);
+        antoine_temperature, c, _t, x; antoine_temperature(one(c, "a"), one(c, "b"), one(c, "c"), x[0]);
+        wagner_pressure, c, t, _x; wagner_pressure(&field(c, "coef"), one(c, "tc"), one(c, "pc"), t);
+        wagner36_pressure, c, t, _x; wagner36_pressure(&field(c, "coef"), one(c, "tc"), one(c, "pc"), t);
+        lee_kesler_pressure, c, t, _x; lee_kesler_pressure(one(c, "tc"), one(c, "pc"), one(c, "omega"), t);
+        ambrose_walton_pressure, c, t, _x; ambrose_walton_pressure(one(c, "tc"), one(c, "pc"), one(c, "omega"), t);
+        acentric_factor, c, _t, x; acentric_factor(one(c, "pc"), x[0]);
+        lee_kesler_acentric, c, _t, x; lee_kesler_acentric(one(c, "tc"), one(c, "pc"), x[0]);
+        watson_enthalpy, c, t, _x; watson_enthalpy(one(c, "tc"), one(c, "t_ref"), one(c, "h_ref"), one(c, "n"), t);
+        pitzer_enthalpy, c, t, _x; pitzer_enthalpy(one(c, "tc"), one(c, "omega"), t);
+        riedel_enthalpy, c, _t, x; riedel_enthalpy(one(c, "tc"), one(c, "pc"), x[0]);
+        chen_enthalpy, c, _t, x; chen_enthalpy(one(c, "tc"), one(c, "pc"), x[0]);
+    }
+}
+fn scale_of(key: &str, reference: f64) -> f64 {
+    let mixed = key.starts_with("nasa")
+        || key.starts_with("shomate")
+        || matches!(
+            key,
+            "dippr_100"
+                | "dippr_104"
+                | "dippr_107"
+                | "group_sum"
+                | "acentric_factor"
+                | "lee_kesler_acentric"
+                | "joback_hf"
+                | "joback_gf"
+                | "joback_hfus"
+                | "joback_cp"
+        );
+    if mixed {
+        reference.abs().max(1.0)
+    } else {
+        reference.abs()
+    }
+}
+fn fresh_lines(text: &str) -> Vec<&str> {
+    assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
+    assert!(text.lines().next().unwrap().contains(" mpmath "));
+    let unavailable = text.lines().next().unwrap().contains("mpmath unavailable");
+    let lines: Vec<_> = text
+        .lines()
+        .skip(2)
+        .filter(|l| !l.starts_with('#'))
+        .collect();
+    if unavailable {
+        assert_eq!(lines, Vec::<&str>::new());
+        assert!(text.contains("# SKIPPED: fresh O/S unavailable"));
+        eprintln!("SKIPPED: fresh O/S unavailable; artifact status checked only");
+    } else {
+        assert!(!lines.is_empty(), "available oracle must generate points");
+        let mut points = std::collections::HashMap::<_, std::collections::HashSet<_>>::new();
+        for line in &lines {
+            let f: Vec<_> = line.split('\t').collect();
+            assert_eq!(f.len(), 8);
+            points
+                .entry(f[0])
+                .or_default()
+                .insert((f[1], f[2], f[3], f[7]));
+        }
+        for key in common::rows::<f64>()
+            .iter()
+            .map(|r| &r.key)
+            .collect::<std::collections::HashSet<_>>()
+        {
+            assert!((3..=6).contains(&points[key.as_str()].len()), "{key}");
+        }
+    }
+    lines
+}
+#[test]
+fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>> {
+    // Given generated points, when replayed in both types, then fixture bounds apply.
+    let lines = fresh_lines(include_str!("sverif/generated/fresh_points.tsv"));
+    let all = common::cases();
+    for line in lines {
+        let f: Vec<_> = line.split('\t').collect();
+        let case = &all[&f[1].parse::<usize>()?];
+        let t = f[2].parse::<f64>().unwrap_or(f64::NAN);
+        let x: Vec<f64> = f[3].split(',').filter_map(|v| v.parse().ok()).collect();
+        let reference: f64 = f[5].parse()?;
+        assert!(t.is_nan() || <f32 as Float>::from_f64(t).to_f64().to_bits() == t.to_bits());
+        assert!(
+            x.iter()
+                .all(|v| <f32 as Float>::from_f64(*v).to_f64().to_bits() == v.to_bits())
+        );
+        if f[0] == "parse_record" {
+            assert!(
+                !include_str!("fixtures/records.tsv")
+                    .lines()
+                    .any(|l| l.split_once('\t').is_some_and(|(_, r)| r == f[7]))
+            );
+            let r = ricemath_chem_props::parse_record(f[7])?.unwrap();
+            let mut outputs = vec![r.tmin, r.tmax];
+            outputs.extend(r.coefficients.iter().take(r.count));
+            assert_eq!(
+                outputs[f[4].parse::<usize>()?].to_bits(),
+                reference.to_bits()
+            );
+            continue;
+        }
+        for (y, eps, rows) in [
+            (
+                evaluate(f[0], case, t, &x)?[f[4].parse::<usize>()?],
+                f64::EPSILON,
+                common::rows::<f64>(),
+            ),
+            (
+                evaluate::<f32>(f[0], case, Float::from_f64(t), &conv(&x))?
+                    [f[4].parse::<usize>()?]
+                .to_f64(),
+                f64::from(f32::EPSILON),
+                common::rows::<f32>(),
+            ),
+        ] {
+            let bound = rows
+                .iter()
+                .find(|r| r.key == f[0] && r.case == case.id() && r.error.is_none())
+                .unwrap();
+            let scale = scale_of(f[0], reference);
+            assert!(
+                (y - reference).abs() <= bound.k * eps * scale,
+                "{line}: {y}"
+            );
+            assert!(!rows.iter().any(|r| r.key == f[0]
+                && r.case == case.id()
+                && (r.t.to_bits() == t.to_bits() || (r.t.is_nan() && t.is_nan()))
+                && r.x == x));
+        }
+    }
+    assert!(
+        common::replay::<f64, _>("antoine_pressure", |c, t, x| evaluate(
+            "antoine_pressure",
+            c,
+            t,
+            x
+        ))
+        .counts()
+        .0 > 0
+    );
+    Ok(())
+}
+#[test]
+fn special_values_and_error_details() {
+    // Given special inputs, when evaluated, then errors retain their argument and reason.
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        for i in 0..5 {
+            let mut c = [1.0; 5];
+            c[i] = bad;
+            assert!(
+                matches!(dippr_100(&c, 300.0), Err(Error::InvalidInput { name: "c", reason }) if !reason.is_empty())
+            );
+        }
+    }
+    assert!(
+        matches!(antoine_pressure(400.0_f32, 1.0, 0.0, 300.0), Err(Error::NoValue { reason }) if !reason.is_empty())
+    );
+    assert_eq!(antoine_pressure(-400.0_f64, 1.0, 0.0, 300.0), Ok(0.0));
+    assert!(matches!(
+        dippr_100(&[f64::from_bits(1), 0.0, 0.0, 0.0, 0.0], 1.0),
+        Err(Error::NoValue { .. })
+    ));
+}
+#[test]
+fn costald_adjacent_boundaries() {
+    // Given range endpoints, when moved one representable value outside, then temperature is rejected.
+    for t in [160.0_f64, 608.0] {
+        assert!(costald_volume(640.0, 0.00021, 0.18, t).is_ok());
+        let outside = f64::from_bits(if t < 200.0 {
+            t.to_bits() - 1
+        } else {
+            t.to_bits() + 1
+        });
+        assert!(matches!(
+            costald_volume(640.0, 0.00021, 0.18, outside),
+            Err(Error::InvalidInput { name: "t", .. })
+        ));
+    }
+}
+
+#[test]
+#[ignore = "SVERIF F1: group_sum uses f64 instead of the caller number type under D45"]
+fn group_sum_uses_caller_arithmetic() {
+    // Given f32 cancellation, when summed in index order, then each step uses caller precision.
+    let values = [16_777_216.0_f32, 1.0, -16_777_216.0];
+    let expected = values.into_iter().fold(0.0_f32, |sum, value| sum + value);
+    assert_eq!(
+        group_sum(&[1.0_f32; 3], &values).unwrap().to_bits(),
+        expected.to_bits()
+    );
+}
+
+#[test]
+fn report_covers_release_statements() {
+    // Given release criteria, when the report is parsed, then each ID has one evidenced result.
+    let report = include_str!("../docs/sverif/report.md");
+    let mut results = std::collections::BTreeMap::new();
+    for line in report.lines().filter(|l| l.starts_with("| D")) {
+        let cells: Vec<_> = line.split('|').map(str::trim).collect();
+        assert!(matches!(cells[2], "yes" | "no" | "SKIPPED"));
+        assert_ne!(cells[3], "");
+        for id in cells[1].split(", ") {
+            assert!(results.insert(id, cells[2]).is_none(), "duplicate {id}");
+        }
+    }
+    let dod = include_str!("../docs/sverif/dod.md");
+    let ids: Vec<_> = dod
+        .lines()
+        .filter(|l| l.starts_with("| D"))
+        .map(|l| l.split('|').nth(1).unwrap().trim())
+        .collect();
+    assert_eq!(results.len(), ids.len());
+    assert!(ids.iter().all(|id| results.contains_key(id)));
+    let footer: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
+    assert_eq!(footer.len(), 4);
+    assert_eq!(footer[0], "SVERIF:");
+    assert!(matches!(footer[1], "A" | "B" | "C" | "D" | "F"));
+    assert_eq!(footer[3].len(), 40);
+}
