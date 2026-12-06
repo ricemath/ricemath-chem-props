@@ -6,7 +6,7 @@
  *
  * Scalar inputs broadcast; the result keeps the shape of the non-scalar input. A coefficient
  * array has a fixed length (layout column 2 on). A single input calls the _f32 export.
- * A C status throws ricemath:chemprops:<kind name> with the error detail text.
+ * One output throws on a C status; two outputs return an empty result and error detail.
  */
 #include <stddef.h>
 #include <stdint.h>
@@ -22,6 +22,65 @@ static void fail(const char *kind, const char *text)
     char id[96];
     (void)snprintf(id, sizeof id, "ricemath:chemprops:%s", kind);
     mexErrMsgIdAndTxt(id, "%s", text);
+}
+
+/* Keep integer detail values exact, including values beyond the double integer range. */
+static mxArray *integer_detail(uint64_t value)
+{
+    mxArray *out = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+    uint64_t *data = mxGetData(out);
+    *data = value;
+    return out;
+}
+
+static mxArray *error_detail(int32_t code, const RmChempropsErrorDetail *d, const char *text)
+{
+    const char *fields[] = {"status", "kind_name", "message", "code", "set", "field", "reason"};
+    mxArray *out = mxCreateStructMatrix(1, 1, 7, fields);
+    mxSetField(out, 0, "status", mxCreateDoubleScalar((double)code));
+    mxSetField(out, 0, "kind_name", mxCreateString(rm_chemprops_error_kind_name(code)));
+    mxSetField(out, 0, "message", mxCreateString(text));
+    mxSetField(out, 0, "code", mxCreateDoubleScalar((double)d->code));
+    mxSetField(out, 0, "set", mxCreateDoubleScalar((double)d->set));
+    mxSetField(out, 0, "field", mxCreateString(d->field));
+    mxSetField(out, 0, "reason", mxCreateString(d->reason));
+    const char *names[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t integers[] = {d->expected, d->found, d->index};
+    for (unsigned int k = 0; k < 5; k++) {
+        if ((d->set & (1u << k)) != 0) {
+            (void)mxAddField(out, names[k]);
+            mxArray *value = k < 3 ? integer_detail(integers[k]) :
+                mxCreateDoubleScalar(k == 3 ? d->expected_value : d->found_value);
+            mxSetField(out, 0, names[k], value);
+        }
+    }
+    return out;
+}
+
+static mxArray *finish(int32_t code, const RmChempropsErrorDetail *d, mxArray *result,
+                        mxArray **err)
+{
+    if (code == RM_CHEMPROPS_OK) {
+        if (err != NULL) {
+            *err = mxCreateDoubleMatrix(0, 0, mxREAL);
+        }
+        return result;
+    }
+    mxDestroyArray(result);
+    char text[sizeof d->field + sizeof d->reason + 32];
+    if (rm_chemprops_error_kind(code) == RM_CHEMPROPS_INVALID_INPUT) {
+        (void)snprintf(text, sizeof text, "invalid input %s: %s", d->field, d->reason);
+    } else if (rm_chemprops_error_kind(code) == RM_CHEMPROPS_NO_VALUE) {
+        (void)snprintf(text, sizeof text, "no value: %s", d->reason);
+    } else {
+        (void)snprintf(text, sizeof text, "%s: %s", d->field, d->reason);
+    }
+    if (err == NULL) {
+        fail(rm_chemprops_error_kind_name(code), text);
+    } else {
+        *err = error_detail(code, d, text);
+    }
+    return mxCreateDoubleMatrix(0, 0, mxREAL);
 }
 
 static const MexEntry *find_entry(const char *name)
@@ -137,7 +196,7 @@ static void store(void *data, int single, size_t i, double value)
     }
 }
 
-static mxArray *compute(const MexEntry *e, const mxArray *const *args)
+static mxArray *compute(const MexEntry *e, const mxArray *const *args, mxArray **err)
 {
     size_t count = 0;
     int single = 0;
@@ -152,34 +211,38 @@ static mxArray *compute(const MexEntry *e, const mxArray *const *args)
     prepare(e, args, single, buffers, lengths);
     RmChempropsErrorDetail detail;
     (void)memset(&detail, 0, sizeof detail);
+    int32_t code = RM_CHEMPROPS_OK;
     for (size_t i = 0; i < count; i++) {
         double value = 0.0;
-        const int32_t code = call_one(e, buffers, lengths, i, single, &value, &detail);
+        code = call_one(e, buffers, lengths, i, single, &value, &detail);
         if (code != RM_CHEMPROPS_OK) {
-            char text[sizeof detail.field + sizeof detail.reason + 4];
-            (void)snprintf(text, sizeof text, "%s: %s", detail.field, detail.reason);
-            fail(rm_chemprops_error_kind_name(code), text);
+            break;
         }
         store(data, single, i, value);
     }
     for (int k = 0; k < e->nparam; k++) {
         mxFree(buffers[k]);
     }
-    return result;
+    return finish(code, &detail, result, err);
 }
 
 static void list_functions(int nlhs, mxArray *plhs[])
 {
-    const size_t n = MEX_TABLE_LEN;
+    const char *special[] = {"is_inchikey", "parse_record", "record_eval"};
+    const size_t n = MEX_TABLE_LEN + 3;
     mxArray *names = mxCreateCellMatrix((mwSize)n, 1);
     for (size_t i = 0; i < n; i++) {
-        mxSetCell(names, (mwIndex)i, mxCreateString(MEX_TABLE[i].name));
+        mxSetCell(names, (mwIndex)i, mxCreateString(i < MEX_TABLE_LEN ? MEX_TABLE[i].name : special[i - MEX_TABLE_LEN]));
     }
     plhs[0] = names;
     if (nlhs > 1) {
         mxArray *layout = mxCreateDoubleMatrix((mwSize)n, (mwSize)(MEX_MAX_PARAMS + 1), mxREAL);
         double *p = mxGetPr(layout);
         for (size_t i = 0; i < n; i++) {
+            if (i >= MEX_TABLE_LEN) {
+                p[i] = i == n - 1 ? 2.0 : 1.0;
+                continue;
+            }
             p[i] = (double)MEX_TABLE[i].nparam;
             for (size_t k = 0; k < (size_t)MEX_MAX_PARAMS; k++) {
                 p[i + (k + 1) * n] = (double)MEX_TABLE[i].lens[k];
@@ -207,7 +270,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         } else if (nrhs - 1 != e->nparam) {
             fail("bad_argument_count", "the number of input arguments is wrong");
         } else {
-            plhs[0] = compute(e, prhs + 1);
+            plhs[0] = compute(e, prhs + 1, nlhs > 1 ? &plhs[1] : NULL);
         }
     }
 }
