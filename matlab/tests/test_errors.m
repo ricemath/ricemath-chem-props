@@ -10,15 +10,15 @@ end
 %! kinds = {'invalid_input', 'no_value'};
 %! fields = {'t', ''};
 %! prefixes = {'invalid input t: ', 'no value: '};
+%! reasons = {'t + c must be greater than 0', 'the result is not a finite value of the type'};
 %! for k = 1:numel (inputs)
 %!   args = num2cell (inputs{k});
 %!   [r, err] = ricemath.chemprops.antoine_pressure (args{:});
 %!   assert (isempty (r));
 %!   expected = struct ('status', statuses(k), 'kind_name', kinds{k}, ...
-%!                      'message', [prefixes{k} err.reason], 'code', statuses(k), ...
-%!                      'set', 0, 'field', fields{k}, 'reason', err.reason);
+%!                      'message', [prefixes{k} reasons{k}], 'code', statuses(k), ...
+%!                      'set', 0, 'field', fields{k}, 'reason', reasons{k});
 %!   assert (err, expected);
-%!   assert (! isempty (err.reason));
 %!   caught = false;
 %!   try
 %!     ricemath.chemprops.antoine_pressure (args{:});
