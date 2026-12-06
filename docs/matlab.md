@@ -149,15 +149,12 @@ Run `nice -n 10 tools/gate.sh` from the checkout; success ends with `GATE GREEN`
 cppcheck. Do not edit `matlab/generated/` by hand. MATLAB lint exceptions use only `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style --
 <reason>`.
 
-`matlab/tests/run_tests.m` runs every `test_*.m` file's `%!test` blocks in under one minute. `test_docs.m` checks the script, output and every `--list` name; its mutation
-test checks that an edited output line fails with the line number. `test_pkg.m` builds and installs in a child Octave process with a temporary prefix and package list,
-removes checkout paths, checks installed locations and a calculation, then uninstalls and removes temporary folders with `onCleanup`. The user's package list is
-unchanged.
+`matlab/tests/run_tests.m` runs every `test_*.m` file's `%!test` blocks in under one minute. `test_docs.m` checks the script, output, API index and output-line mutation.
+`test_pkg.m` builds, installs, loads and checks the package in an isolated child with temporary paths and package list, then uninstalls and cleans with `onCleanup`.
 
 ## Example
 
-Run `matlab/examples/example.m` with the binding on your path. Four calls cover vapor, DIPPR, Joback (single) and transport; the last uses the two-output error form.
-Output uses `%.12g`.
+Run `matlab/examples/example.m` with the binding on your path: vapor, DIPPR, Joback (single), transport, then a two-output error; output uses `%.12g`.
 
 ```matlab
 % Invented coefficients and contributions, not property data.
