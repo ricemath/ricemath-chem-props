@@ -1,5 +1,6 @@
 //! Replay the invented fixtures and write deterministic route O measurements as JSON.
 use core::any::type_name;
+use core::str::FromStr;
 use ricemath_chem_props::{
     Error, Float, Record, acentric_factor, ambrose_walton_pressure, antoine_pressure,
     antoine_temperature, cg_omega, cg_pc, cg_tb, cg_tc, cg_tm, cg_vc, chapman_enskog_viscosity,
@@ -14,10 +15,171 @@ use ricemath_chem_props::{
 };
 use std::collections::HashMap;
 use std::io::{self, Write};
-use core::str::FromStr;
+// This executable reports malformed fixtures through its normal error return.
+// The shared test helper remains unchanged and continues to validate test replays.
+type Failure = Box<dyn core::error::Error>;
+
+struct Case {
+    fields: HashMap<String, String>,
+}
+
+impl Case {
+    fn get<V: FromStr>(&self, name: &str) -> Result<Vec<V>, Error> {
+        self.fields.get(name).map_or_else(
+            || Ok(Vec::new()),
+            |text| {
+                list(text).map_err(|_| Error::InvalidInput {
+                    name: "fixture",
+                    reason: "bad case field",
+                })
+            },
+        )
+    }
+}
+
+fn list<V: FromStr>(text: &str) -> Result<Vec<V>, &'static str> {
+    if text == "-" {
+        Ok(Vec::new())
+    } else {
+        text.split(',')
+            .map(|field| field.parse().map_err(|_| "bad fixture value"))
+            .collect()
+    }
+}
+
+fn conv<T: Float>(values: &[f64]) -> Vec<T> {
+    values.iter().map(|&x| T::from_f64(x)).collect()
+}
+
+fn fixture(name: &str, columns: &str) -> Result<String, Failure> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures")
+        .join(name);
+    let text = std::fs::read_to_string(path)?;
+    if text.lines().find(|line| !line.starts_with('#')) != Some(columns) {
+        return Err(format!("{name}: bad column line").into());
+    }
+    Ok(text)
+}
+
+fn cases() -> Result<HashMap<usize, Case>, Failure> {
+    let text = fixture("cases.tsv", "case\tfield\tvalues")?;
+    let mut cases: HashMap<usize, Case> = HashMap::new();
+    for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
+        let fields: Vec<_> = line.split('\t').collect();
+        let [id, name, values] = fields.as_slice() else {
+            return Err("cases.tsv: bad row".into());
+        };
+        cases
+            .entry(id.parse()?)
+            .or_insert_with(|| Case {
+                fields: HashMap::new(),
+            })
+            .fields
+            .insert((*name).to_owned(), (*values).to_owned());
+    }
+    Ok(cases)
+}
+
+struct Row {
+    key: String,
+    case: usize,
+    t: f64,
+    x: Vec<f64>,
+    i: Option<usize>,
+    error: Option<String>,
+    o: f64,
+    scale: f64,
+    k: f64,
+}
+
+fn row(line: &str) -> Result<Row, Failure> {
+    let fields: Vec<_> = line.split('\t').collect();
+    let [key, case, t, x, i, error, o, scale, k] = fields.as_slice() else {
+        return Err("values fixture: bad row".into());
+    };
+    let value = *error == "-";
+    let number = |text: &str| -> Result<f64, Failure> {
+        if value {
+            Ok(text.parse()?)
+        } else {
+            Ok(f64::NAN)
+        }
+    };
+    Ok(Row {
+        key: (*key).to_owned(),
+        case: case.parse()?,
+        t: if *t == "-" { f64::NAN } else { t.parse()? },
+        x: list(x)?,
+        i: if *i == "-" { None } else { Some(i.parse()?) },
+        error: (!value).then(|| (*error).to_owned()),
+        o: number(o)?,
+        scale: number(scale)?,
+        k: number(k)?,
+    })
+}
+
+fn rows<T: Float>() -> Result<Vec<Row>, Failure> {
+    let name = if T::MANTISSA_DIGITS == 53 {
+        "values.tsv"
+    } else {
+        "values_f32.tsv"
+    };
+    let text = fixture(name, "function\tcase\tt\tx\ti\terror\to\tscale\tk")?;
+    text.lines()
+        .filter(|line| !line.starts_with('#'))
+        .skip(1)
+        .map(row)
+        .collect()
+}
+
+fn replay<T: Float>(
+    cases: &HashMap<usize, Case>,
+    rows: &[Row],
+    name: &str,
+    f: &impl Fn(&Case, T, &[T]) -> Result<Vec<T>, Error>,
+) -> Result<(usize, usize), Failure> {
+    let mut count = 0;
+    let mut error_rows = 0;
+    for row in rows.iter().filter(|row| row.key == name) {
+        count += 1;
+        let case = cases.get(&row.case).ok_or("missing fixture case")?;
+        let got = f(case, T::from_f64(row.t), &conv(&row.x));
+        if let Some(want) = &row.error {
+            error_rows += 1;
+            let matches = if let Some(name) = want.strip_prefix("InvalidInput:") {
+                matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == name)
+            } else {
+                matches!(got, Err(Error::NoValue { .. }))
+            };
+            if !matches {
+                return Err(
+                    format!("{name} case {}: expected {want}, got {got:?}", row.case).into(),
+                );
+            }
+        } else {
+            let values = got?;
+            let y = row
+                .i
+                .and_then(|i| values.get(i))
+                .map_or(f64::NAN, |y| y.to_f64());
+            let bound = row.k * T::EPSILON.to_f64() * row.scale;
+            if !((y - row.o).abs() <= bound) {
+                return Err(format!("{name} case {}: failed route O", row.case).into());
+            }
+        }
+    }
+    if count == 0 {
+        return Err(format!("no rows of {name}").into());
+    }
+    Ok((count, error_rows))
+}
+
 fn field<T: Float, const N: usize>(c: &Case, name: &str) -> Result<[T; N], Error> {
     let v = c.get::<f64>(name)?;
-    Ok(core::array::from_fn(|i| T::from_f64(v.get(i).copied().unwrap_or(f64::NAN))))
+    Ok(core::array::from_fn(|i| {
+        T::from_f64(v.get(i).copied().unwrap_or(f64::NAN))
+    }))
 }
 fn one<T: Float>(c: &Case, name: &str) -> Result<T, Error> {
     let [value] = field(c, name)?;
