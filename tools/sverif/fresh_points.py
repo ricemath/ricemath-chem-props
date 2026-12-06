@@ -39,10 +39,18 @@ def generate(gf: object) -> list[str]:
             x = [gf.f32(v * (1 + (number + 1) / 4096)) for v in old_x]
             if fn == "costald_volume":
                 t = gf.f32(max(t, gf.CASES[cid]["tc"][0] * 0.2501))
-            if fn in {"group_sum", "parse_record"}:
-                continue  # These require new case/text inputs, recorded as SKIPPED.
+            record = "-"
+            if fn == "group_sum":
+                x = [gf.f32(v + (number + 1) / 4096) for v in gf.CASES[cid]["values"]]
+                gf.CASES[cid]["values"] = x
+            if fn == "parse_record":
+                fields = gf.RECORDS[cid].split(";")
+                fields[0] = "fresh" + str(number)
+                fields[5] = str(float(fields[5]) + 0.125)
+                record = ";".join(fields)
+                gf.RECORDS[cid] = record
             fresh = (key, cid, t, x, None)
-            assert fresh not in gf.SPECS, fresh
+            assert fn in {"group_sum", "parse_record"} or fresh not in gf.SPECS, fresh
             for i, value in enumerate(gf.one_spec(fresh)["o"]):
                 rows.append(
                     "\t".join(
@@ -53,7 +61,7 @@ def generate(gf: object) -> list[str]:
                             ",".join(map(gf.fmt, x)) or "-",
                             str(i),
                             format(value, ".17g"),
-                            "-",
+                            "-", record,
                         )
                     )
                 )
@@ -77,7 +85,7 @@ def main() -> None:
     else:
         version, rows = mp.__version__, generate(gf)
     header = f"# generator: tools/sverif/fresh_points.py {date} mpmath {version} upstream none"
-    DEST.write_text("\n".join([header, "function\tcase\tt\tx\ti\toracle\tupstream", *rows]) + "\n")
+    DEST.write_text("\n".join([header, "function\tcase\tt\tx\ti\toracle\tupstream\trecord", *rows]) + "\n")
 
 
 if __name__ == "__main__":
