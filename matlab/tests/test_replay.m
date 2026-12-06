@@ -54,6 +54,7 @@ function values = hex_values(text)
 end
 
 function args = replay_args(name, values, layout, precision)
+    classes = {'double', 'single'};
     if strcmp(name, 'parse_record') || strcmp(name, 'is_inchikey')
         args = {char(values)};
         return
@@ -62,11 +63,7 @@ function args = replay_args(name, values, layout, precision)
         assert(numel(values) == 14);
         r = struct('present', values(1), 'form', values(2), 'count', values(3), ...
                    'tmin', values(4), 'tmax', values(5), 'coefficients', values(6:13));
-        t = values(14);
-        if precision == 2
-            t = single(t);
-        end
-        args = {r, t};
+        args = {r, cast(values(14), classes{precision})};
         return
     end
     sizes = max(layout(2:layout(1) + 1), 1);
@@ -77,10 +74,7 @@ function args = replay_args(name, values, layout, precision)
     args = cell(1, numel(sizes));
     pos = 1;
     for k = 1:numel(sizes)
-        args{k} = values(pos:pos + sizes(k) - 1);
-        if precision == 2
-            args{k} = single(args{k});
-        end
+        args{k} = cast(values(pos:pos + sizes(k) - 1), classes{precision});
         pos = pos + sizes(k);
     end
     assert(pos == numel(values) + 1, 'argument count differs from layout');
