@@ -13,9 +13,9 @@ TITLE: Close the skipped verification routes and edge matrices
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve F3 in tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv and docs/sverif/report.md. Limits: tests only. No ignored C/D/F test belongs to this row. Generate fresh points for all functions after supplying local mpmath; cover range ends and regimes in both types, verify no rounded duplicate, and complete edge, binding-inventory and published-source checks only from permitted provenance. Keep unavailable sources explicitly SKIPPED; do not install or read forbidden property-library code. Retain every passing test.
+Resolve F3 in tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, matlab/tests/test_pkg.m and docs/sverif/report.md. Reconcile the MATLAB package test external-output rule with the required checkout-local TMPDIR without weakening path checks. Limits: tests only. No ignored C/D/F test belongs to this row. Generate fresh points for all functions after supplying local mpmath; cover range ends and regimes in both types, verify no rounded duplicate, and complete edge, binding-inventory and published-source checks only from permitted provenance. Keep unavailable sources explicitly SKIPPED; do not install or read forbidden property-library code. Retain every passing test.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given local oracle packages, when the generator and tests/sverif.rs::generated_status_and_fresh_replay run, then every scoped function has 3–6 distinct fresh input points and both types meet existing route bounds.
 2. Given each float argument, when signed zeros, subnormals, extremes and both infinities run through tests/sverif.rs, then the documented value or named error is checked independently.
-3. Given each present binding and available original source, when its inventory/constants are audited, then docs/sverif/report.md records exact evidence and retains justified SKIPPED entries.
+3. Given each present binding and available original source, when its inventory/constants are audited, then docs/sverif/report.md records exact evidence and retains justified SKIPPED entries; given checkout-local TMPDIR, when the gate runs, then MATLAB packaging passes without weakening external-output checks.
