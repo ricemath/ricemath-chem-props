@@ -164,7 +164,8 @@ fn replay<T: Float>(
                 .and_then(|i| values.get(i))
                 .map_or(f64::NAN, |y| y.to_f64());
             let bound = row.k * T::EPSILON.to_f64() * row.scale;
-            if !((y - row.o).abs() <= bound) {
+            let within = (y - row.o).abs() <= bound;
+            if !within {
                 return Err(format!("{name} case {}: failed route O", row.case).into());
             }
         }
@@ -173,6 +174,40 @@ fn replay<T: Float>(
         return Err(format!("no rows of {name}").into());
     }
     Ok((count, error_rows))
+}
+
+#[test]
+fn checked_fixture_inputs_reject_malformed_values() {
+    // Given malformed fixture text, when parsed, then it returns an error.
+    for text in ["", "missing\tcolumns", "-\t-\t-\t-\t-\t-\t-\t-\t-"] {
+        assert!(row(text).is_err());
+    }
+    let case = Case {
+        fields: HashMap::from([("bad".to_owned(), "invalid".to_owned())]),
+    };
+    assert!(case.get::<f64>("bad").is_err());
+    assert!(case.get::<f64>("missing").unwrap().is_empty());
+    assert!(list::<f64>("-").unwrap().is_empty());
+}
+
+#[test]
+fn checked_replay_rejects_bad_results() -> Result<(), Failure> {
+    // Given real fixture rows, when results or case references are wrong, then replay fails.
+    let cases = cases()?;
+    let mut rows = rows::<f64>()?;
+    let value = rows
+        .iter_mut()
+        .find(|row| row.error.is_none())
+        .ok_or("no value row")?;
+    let name = value.key.clone();
+    value.i = None;
+    assert!(replay::<f64>(&cases, &rows, &name, &|_, _, _| Ok(Vec::new())).is_err());
+    assert!(replay::<f64>(&HashMap::new(), &rows, &name, &|_, _, _| Ok(Vec::new())).is_err());
+    assert!(replay::<f64>(&cases, &rows, "missing", &|_, _, _| Ok(Vec::new())).is_err());
+    let errors: Vec<_> = rows.into_iter().filter(|row| row.error.is_some()).collect();
+    let name = errors.first().ok_or("no error row")?.key.clone();
+    assert!(replay::<f64>(&cases, &errors, &name, &|_, _, _| Ok(Vec::new())).is_err());
+    Ok(())
 }
 
 fn field<T: Float, const N: usize>(c: &Case, name: &str) -> Result<[T; N], Error> {
