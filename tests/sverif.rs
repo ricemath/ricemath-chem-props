@@ -103,10 +103,29 @@ fn evaluate<T: Float>(name: &str, case: &Case, temp: T, extra: &[T]) -> Result<V
         chen_enthalpy, c, _t, x; chen_enthalpy(one(c, "tc"), one(c, "pc"), x[0]);
     }
 }
-#[test]
-fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>> {
-    // Given generated points, when replayed in both types, then fixture bounds apply.
-    let text = include_str!("sverif/generated/fresh_points.tsv");
+fn scale_of(key: &str, reference: f64) -> f64 {
+    let mixed = key.starts_with("nasa")
+        || key.starts_with("shomate")
+        || matches!(
+            key,
+            "dippr_100"
+                | "dippr_104"
+                | "dippr_107"
+                | "group_sum"
+                | "acentric_factor"
+                | "lee_kesler_acentric"
+                | "joback_hf"
+                | "joback_gf"
+                | "joback_hfus"
+                | "joback_cp"
+        );
+    if mixed {
+        reference.abs().max(1.0)
+    } else {
+        reference.abs()
+    }
+}
+fn fresh_lines(text: &str) -> Vec<&str> {
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     assert!(text.lines().next().unwrap().contains(" mpmath "));
     let unavailable = text.lines().next().unwrap().contains("mpmath unavailable");
@@ -116,7 +135,7 @@ fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>
         .filter(|l| !l.starts_with('#'))
         .collect();
     if unavailable {
-        assert!(lines.is_empty());
+        assert_eq!(lines, Vec::<&str>::new());
         assert!(text.contains("# SKIPPED: fresh O/S unavailable"));
         eprintln!("SKIPPED: fresh O/S unavailable; artifact status checked only");
     } else {
@@ -138,6 +157,12 @@ fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>
             assert!((3..=6).contains(&points[key.as_str()].len()), "{key}");
         }
     }
+    lines
+}
+#[test]
+fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>> {
+    // Given generated points, when replayed in both types, then fixture bounds apply.
+    let lines = fresh_lines(include_str!("sverif/generated/fresh_points.tsv"));
     let all = common::cases();
     for line in lines {
         let f: Vec<_> = line.split('\t').collect();
@@ -183,26 +208,7 @@ fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>
                 .iter()
                 .find(|r| r.key == f[0] && r.case == case.id() && r.error.is_none())
                 .unwrap();
-            let mixed = f[0].starts_with("nasa")
-                || f[0].starts_with("shomate")
-                || matches!(
-                    f[0],
-                    "dippr_100"
-                        | "dippr_104"
-                        | "dippr_107"
-                        | "group_sum"
-                        | "acentric_factor"
-                        | "lee_kesler_acentric"
-                        | "joback_hf"
-                        | "joback_gf"
-                        | "joback_hfus"
-                        | "joback_cp"
-                );
-            let scale = if mixed {
-                reference.abs().max(1.0)
-            } else {
-                reference.abs()
-            };
+            let scale = scale_of(f[0], reference);
             assert!(
                 (y - reference).abs() <= bound.k * eps * scale,
                 "{line}: {y}"
@@ -273,4 +279,32 @@ fn group_sum_uses_caller_arithmetic() {
         group_sum(&[1.0_f32; 3], &values).unwrap().to_bits(),
         expected.to_bits()
     );
+}
+
+#[test]
+fn report_covers_release_statements() {
+    // Given release criteria, when the report is parsed, then each ID has one evidenced result.
+    let report = include_str!("../docs/sverif/report.md");
+    let mut results = std::collections::BTreeMap::new();
+    for line in report.lines().filter(|l| l.starts_with("| D")) {
+        let cells: Vec<_> = line.split('|').map(str::trim).collect();
+        assert!(matches!(cells[2], "yes" | "no" | "SKIPPED"));
+        assert!(!cells[3].is_empty());
+        for id in cells[1].split(", ") {
+            assert!(results.insert(id, cells[2]).is_none(), "duplicate {id}");
+        }
+    }
+    let dod = include_str!("../docs/sverif/dod.md");
+    let ids: Vec<_> = dod
+        .lines()
+        .filter(|l| l.starts_with("| D"))
+        .map(|l| l.split('|').nth(1).unwrap().trim())
+        .collect();
+    assert_eq!(results.len(), ids.len());
+    assert!(ids.iter().all(|id| results.contains_key(id)));
+    let footer: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
+    assert_eq!(footer.len(), 4);
+    assert_eq!(footer[0], "SVERIF:");
+    assert!(matches!(footer[1], "A" | "B" | "C" | "D" | "F"));
+    assert_eq!(footer[3].len(), 40);
 }
