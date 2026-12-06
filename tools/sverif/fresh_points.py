@@ -75,12 +75,13 @@ def main() -> None:
         mp = importlib.import_module("mpmath")
         gf = importlib.import_module("gen_fixtures")
     except ModuleNotFoundError as error:
-        version, rows = "unavailable", []
+        version, rows = "unavailable", ["# SKIPPED: fresh O/S unavailable; missing local oracle package"]
         print(f"SKIPPED: {error}; no network permitted; no fresh oracle values generated")
     else:
         version, rows = mp.__version__, generate(gf)
     header = f"# generator: tools/sverif/fresh_points.py {date} mpmath {version} upstream none"
     columns = "function\tcase\tt\tx\ti\toracle\tupstream\trecord"
+    DEST.parent.mkdir(parents=True, exist_ok=True)
     DEST.write_text("\n".join([header, columns, *rows]) + "\n")
 
 
