@@ -96,6 +96,15 @@ def wrapper(name: str, params: list[str], lens: list[int], unit: str) -> str:
         "%",
     ]
     for p, n in zip(params, lens, strict=True):
+        if name in SPECIAL:
+            description = {
+                "key": "char row vector to check.",
+                "line": "UTF-8 char row vector to parse.",
+                "record": "scalar numeric record struct returned by parse_record.",
+                "t": "real scalar temperature in K; single selects the f32 export.",
+            }
+            text.append(f"%   {p}: {description[p]}")
+            continue
         text.append(
             f"%   {p}: Real vector of caller values; empty vectors are allowed."
             if n < 0
@@ -104,8 +113,13 @@ def wrapper(name: str, params: list[str], lens: list[int], unit: str) -> str:
             else f"%   {p}: Real array in caller units; broadcast against the other inputs."
         )
     shape = "scalar" if -1 in lens else "shape of the inputs"
+    output = (
+        f"%   out: {unit}."
+        if name in SPECIAL
+        else f"%   out: {unit}; {shape}, single if an input is single."
+    )
     text += [
-        f"%   out: {unit}; {shape}, single if an input is single.",
+        output,
         "%   [out, err] returns C failures as a detail struct; err is empty on success.",
         "%   One output throws ricemath:chemprops:<kind name> with the Rust error text.",
         "%",
