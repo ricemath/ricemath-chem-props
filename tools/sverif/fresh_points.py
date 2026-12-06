@@ -7,7 +7,10 @@ import datetime as dt
 import importlib
 import sys
 from pathlib import Path
-from types import ModuleType
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "tests/sverif/generated/fresh_points.tsv"
