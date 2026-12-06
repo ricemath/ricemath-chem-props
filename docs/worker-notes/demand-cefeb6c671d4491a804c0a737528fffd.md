@@ -12,3 +12,4 @@ The first sweep reported the documented sign-assembly XOR mutant as MISSED; star
 Validation is still running; temporary output is isolated under target/ and the documented equivalent-mutant proofs remain unchanged.
 Validation is still running; temporary output is isolated under target/ and the documented equivalent-mutant proofs remain unchanged.
 Validation is still running; temporary output is isolated under target/ and the documented equivalent-mutant proofs remain unchanged.
+Validation is still running; temporary output is isolated under target/ and the documented equivalent-mutant proofs remain unchanged.
