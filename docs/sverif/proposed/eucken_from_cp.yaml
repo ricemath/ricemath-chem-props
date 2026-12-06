@@ -1,0 +1,35 @@
+# Draft only; source confirmation of the ideal-gas identity is a prerequisite.
+name: eucken_from_cp
+module: transport
+status: proposed
+row: EXPANSION-EUCKEN-FROM-CP
+functions: [eucken_from_cp]
+signatures: |
+  pub fn eucken_from_cp<T: Float>(mw: T, cp: T, eta: T) -> Result<T, Error>
+summary: "Eucken conductivity in W/(m K) from ideal-gas molar cp rather than cv."
+fixture: "proposed: generator-owned values.tsv eucken_from_cp and values_f32.tsv twin; no values added here"
+formula: |
+  Proposed adapter: cv=cp-GAS_CONSTANT for an ideal gas; confirm this identity from a
+  permitted source before implementation. Apply the Eucken equation in src/transport.rs
+  module doc with that f64 cv, preserving its order, and convert to T only at the end.
+  Do not call eucken_conductivity<T> after narrowing cv to T.
+range_note: |
+  Check finite positive mw in g/mol, finite cp>GAS_CONSTANT in J/(mol K), finite
+  positive eta in Pa s, in signature order; cp<=R is InvalidInput named cp.
+  Compare cp after exact widening, including for f32. Result follows G1 positive-result
+  rules. This is ideal gas only; no dense-fluid cp-to-cv claim. Preserve G2 and G3.
+citations:
+  - source: "Eucken relation metadata from spec/transport.yaml, recalled textbook attribution; text not read; publisher copyright; no property data. Ideal-gas cp-cv adapter is a proposal requiring source review."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Proposed independent 60-digit equation with exact widened inputs, including cp near R; generated fixtures and error cases, measured k eps abs(o), exact-zero rule. Given fixtures, when evaluated, then output meets that bound."
+    test: "tests/transport.rs::eucken_from_cp_oracle (planned)"
+  - route: S
+    what: "Proposed 120-digit independently expanded Eucken expression substituting cp-R; agree with O within 1e-40 scale. Given agreed fixtures, when replayed, then both types meet measured bounds."
+    test: "tests/transport.rs::eucken_from_cp_oracle (planned)"
+  - route: P
+    what: "Given ideal-gas cp>R, when evaluated, then the adapter agrees with the cv API on exactly representable cp-R within measured bounds and scales with eta. Test cp at and adjacent to R, nonfinite/invalid inputs in order, final range failures, and f32 single-rounding bits against widened-input f64."
+    test: "tests/transport.rs::eucken_from_cp_properties (planned; each test under one minute)"
+types: [f32, f64]
