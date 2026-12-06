@@ -36,3 +36,4 @@ The final gate is running with writable temporary and runtime directories; mutat
 The final gate again passed Rust, no_std, documentation and Go race checks; waiting for the remaining binding and Wine checks with the writable runtime directory.
 The final gate again passed Rust, no_std, documentation and Go race checks; waiting for the remaining binding and Wine checks with the writable runtime directory.
 The final gate again passed Rust, no_std, documentation and Go race checks; waiting for the remaining binding and Wine checks with the writable runtime directory.
+The final gate passed Excel and XLL static checks and reached the Wine harness with a writable runtime directory; mutation results remain 61 caught and four proved equivalents.
