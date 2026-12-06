@@ -82,6 +82,14 @@ const OTHER: &str = "#[allow(dead_code)]";"##,
 }
 
 #[test]
+fn validation_report_has_no_lint_exceptions() {
+    // Given the report example, when checked, then no lint exception remains.
+    let (count, faults) = exceptions(include_str!("../examples/validation_report.rs"));
+    assert_eq!(count, 0);
+    assert!(faults.is_empty(), "{faults}");
+}
+
+#[test]
 fn standard_and_mutation_self_test_pass() {
     // Given the repository, when checked, then configurations and exact baselines pass.
     let result = checker(&[]);
