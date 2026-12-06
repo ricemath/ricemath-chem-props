@@ -53,6 +53,9 @@ end
 %! [r, err] = ricemath.chemprops.group_sum (single ([1 2]), [3 4]);
 %! assert (r, single (11));
 %! assert (isempty (err));
+%! [version, err] = ricemath.chemprops.version ();
+%! assert (ischar (version) && ! isempty (version));
+%! assert (isempty (err));
 %! [r, err] = ricemath.chemprops.group_sum ([1 2], 3);
 %! assert (isempty (r));
 %! assert (err.field, 'values');
