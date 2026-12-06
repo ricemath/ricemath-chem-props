@@ -252,6 +252,110 @@ static void list_functions(int nlhs, mxArray *plhs[])
     }
 }
 
+static mxArray *record_output(const RmChempropsRecord *r)
+{
+    const char *fields[] = {"present", "form", "count", "tmin", "tmax", "coefficients"};
+    mxArray *out = mxCreateStructMatrix(1, 1, 6, fields);
+    mxSetField(out, 0, "present", mxCreateDoubleScalar((double)r->present));
+    mxSetField(out, 0, "form", mxCreateDoubleScalar((double)r->form));
+    mxSetField(out, 0, "count", integer_detail(r->count));
+    mxSetField(out, 0, "tmin", mxCreateDoubleScalar(r->tmin));
+    mxSetField(out, 0, "tmax", mxCreateDoubleScalar(r->tmax));
+    mxArray *coef = mxCreateDoubleMatrix(1, 8, mxREAL);
+    (void)memcpy(mxGetData(coef), r->coefficients, sizeof r->coefficients);
+    mxSetField(out, 0, "coefficients", coef);
+    return out;
+}
+
+static double record_scalar(const mxArray *r, const char *name)
+{
+    const mxArray *field = mxGetField(r, 0, name);
+    if (field == NULL || !mxIsNumeric(field) || mxIsComplex(field) ||
+        mxIsSparse(field) || mxGetNumberOfElements(field) != 1) {
+        fail("bad_argument", "record fields must be real numeric scalars");
+    }
+    return mxGetScalar(field);
+}
+
+static RmChempropsRecord record_input(const mxArray *arg)
+{
+    if (!mxIsStruct(arg) || mxGetNumberOfElements(arg) != 1) {
+        fail("bad_argument", "record must be a scalar struct");
+    }
+    RmChempropsRecord r = {0};
+    const double present = record_scalar(arg, "present");
+    const double form = record_scalar(arg, "form");
+    const double count = record_scalar(arg, "count");
+    /* Bound conversions before the integer casts; the C API validates the record itself. */
+    if (!(present >= 0 && present <= 1 && form >= 0 && form <= 11 &&
+          count >= 0 && count <= 8) || present != (double)(int32_t)present ||
+        form != (double)(int32_t)form || count != (double)(uint64_t)count) {
+        fail("bad_argument", "record codes or count are outside their integer ranges");
+    }
+    r.present = (int32_t)present;
+    r.form = (int32_t)form;
+    r.count = (uint64_t)count;
+    r.tmin = record_scalar(arg, "tmin");
+    r.tmax = record_scalar(arg, "tmax");
+    const mxArray *coef = mxGetField(arg, 0, "coefficients");
+    if (coef == NULL || (!mxIsDouble(coef) && !mxIsSingle(coef)) ||
+        mxIsComplex(coef) || mxIsSparse(coef)) {
+        fail("bad_argument", "record coefficients must be a real vector");
+    }
+    check_vector(coef, 8);
+    for (size_t k = 0; k < 8; k++) {
+        r.coefficients[k] = element(coef, k);
+    }
+    return r;
+}
+
+static mxArray *eval_record(const mxArray *const *args, mxArray **err)
+{
+    const RmChempropsRecord r = record_input(args[0]);
+    const mxArray *t = args[1];
+    if ((!mxIsDouble(t) && !mxIsSingle(t)) || mxIsComplex(t) || mxIsSparse(t) ||
+        mxGetNumberOfElements(t) != 1) {
+        fail("bad_argument", "record temperature must be a real scalar");
+    }
+    RmChempropsErrorDetail detail = {0};
+    int32_t code = 0;
+    mxArray *out = mxCreateNumericMatrix(1, 1, mxIsSingle(t) ? mxSINGLE_CLASS : mxDOUBLE_CLASS,
+                                        mxREAL);
+    if (mxIsSingle(t)) {
+        float *value = mxGetData(out);
+        code = rm_chemprops_record_eval_f32(&r, (float)element(t, 0), value, &detail);
+    } else {
+        double *value = mxGetData(out);
+        code = rm_chemprops_record_eval(&r, element(t, 0), value, &detail);
+    }
+    return finish(code, &detail, out, err);
+}
+
+static mxArray *text_call(const char *name, const mxArray *arg, mxArray **err)
+{
+    if (!mxIsChar(arg) || (mxGetNumberOfElements(arg) != 0 && mxGetM(arg) != 1)) {
+        fail("bad_argument", "text input must be a char row vector");
+    }
+    char *text = mxArrayToString(arg);
+    if (text == NULL) {
+        fail("bad_argument", "text input could not be converted to UTF-8");
+    }
+    RmChempropsErrorDetail detail = {0};
+    int32_t code = 0;
+    mxArray *out = NULL;
+    if (strcmp(name, "is_inchikey") == 0) {
+        int32_t value = 0;
+        code = rm_chemprops_is_inchikey(text, strlen(text), &value, &detail);
+        out = mxCreateLogicalScalar(value != 0);
+    } else {
+        RmChempropsRecord r = {0};
+        code = rm_chemprops_parse_record(text, strlen(text), &r, &detail);
+        out = record_output(&r);
+    }
+    mxFree(text);
+    return finish(code, &detail, out, err);
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[64];
@@ -263,6 +367,16 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         plhs[0] = mxCreateString(rm_chemprops_version());
     } else if (strcmp(name, "functions") == 0) {
         list_functions(nlhs, plhs);
+    } else if (strcmp(name, "record_eval") == 0) {
+        if (nrhs != 3) {
+            fail("bad_argument_count", "record_eval takes a record and temperature");
+        }
+        plhs[0] = eval_record(prhs + 1, nlhs > 1 ? &plhs[1] : NULL);
+    } else if (strcmp(name, "parse_record") == 0 || strcmp(name, "is_inchikey") == 0) {
+        if (nrhs != 2) {
+            fail("bad_argument_count", "text functions take one char input");
+        }
+        plhs[0] = text_call(name, prhs[1], nlhs > 1 ? &plhs[1] : NULL);
     } else {
         const MexEntry *e = find_entry(name);
         if (e == NULL) {
