@@ -5,12 +5,12 @@ end
 
 %!test
 %! % Given invalid input, when two outputs are requested, then the detail is returned.
-%! [r, err] = ricemath.chemprops.antoine_pressure (1, 2, 3, -1);
+%! [r, err] = ricemath.chemprops.antoine_pressure (1, 2, 3, -4);
 %! assert (isempty (r));
 %! assert (err.status, 1025);
 %! assert (err.kind_name, 'invalid_input');
 %! assert (err.field, 't');
-%! assert (err.reason, 'must be finite and greater than 0');
+%! assert (err.reason, 't + c must be greater than 0');
 %! assert (err.message, ['invalid input t: ' err.reason]);
 %! assert (err.code, err.status);
 %! assert (err.set, 0);
@@ -21,7 +21,7 @@ end
 %! assert (! isfield (err, 'found_value'));
 %! caught = false;
 %! try
-%!   ricemath.chemprops.antoine_pressure (1, 2, 3, -1);
+%!   ricemath.chemprops.antoine_pressure (1, 2, 3, -4);
 %! catch ex
 %!   caught = true;
 %!   assert (ex.identifier, 'ricemath:chemprops:invalid_input');
@@ -60,7 +60,7 @@ end
 
 %!test
 %! % Given a broadcast failure, when two outputs are used, then no partial result escapes.
-%! [r, err] = ricemath.chemprops.antoine_pressure (1, 2, 3, single ([1 -1 2]));
+%! [r, err] = ricemath.chemprops.antoine_pressure (1, 2, 3, single ([1 -4 2]));
 %! assert (isempty (r));
 %! assert (err.status, 1025);
 %! assert (err.field, 't');

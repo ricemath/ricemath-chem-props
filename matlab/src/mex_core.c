@@ -339,6 +339,7 @@ static mxArray *text_call(const char *name, const mxArray *arg, mxArray **err)
     char *text = mxArrayToString(arg);
     if (text == NULL) {
         fail("bad_argument", "text input could not be converted to UTF-8");
+        return NULL;
     }
     RmChempropsErrorDetail detail = {0};
     int32_t code = 0;
@@ -363,6 +364,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         mxGetString(prhs[0], name, (mwSize)sizeof name) != 0) {
         fail("bad_call", "the first argument must be a function name or a command");
     }
+    mxArray **err = nlhs > 1 ? &plhs[1] : NULL;
     if (strcmp(name, "version") == 0) {
         plhs[0] = mxCreateString(rm_chemprops_version());
     } else if (strcmp(name, "functions") == 0) {
@@ -371,12 +373,12 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         if (nrhs != 3) {
             fail("bad_argument_count", "record_eval takes a record and temperature");
         }
-        plhs[0] = eval_record(prhs + 1, nlhs > 1 ? &plhs[1] : NULL);
+        plhs[0] = eval_record(prhs + 1, err);
     } else if (strcmp(name, "parse_record") == 0 || strcmp(name, "is_inchikey") == 0) {
         if (nrhs != 2) {
             fail("bad_argument_count", "text functions take one char input");
         }
-        plhs[0] = text_call(name, prhs[1], nlhs > 1 ? &plhs[1] : NULL);
+        plhs[0] = text_call(name, prhs[1], err);
     } else {
         const MexEntry *e = find_entry(name);
         if (e == NULL) {
@@ -384,7 +386,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         } else if (nrhs - 1 != e->nparam) {
             fail("bad_argument_count", "the number of input arguments is wrong");
         } else {
-            plhs[0] = compute(e, prhs + 1, nlhs > 1 ? &plhs[1] : NULL);
+            plhs[0] = compute(e, prhs + 1, err);
         }
     }
 }
