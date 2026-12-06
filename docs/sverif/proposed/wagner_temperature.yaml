@@ -1,0 +1,38 @@
+# Draft only; solver/monotonicity and tolerance review are prerequisites.
+name: wagner_temperature
+module: vapor
+status: proposed
+row: EXPANSION-WAGNER-TEMPERATURE
+functions: [wagner_temperature]
+signatures: |
+  pub fn wagner_temperature<T: Float>(coef: &[T; 4], tc: T, pc: T, p: T, t_lo: T) -> Result<T, Error>
+summary: "Bracketed inverse of Wagner 2.5-5, returning saturation temperature in K."
+fixture: "proposed: generator-owned values.tsv wagner_temperature and values_f32.tsv twin; no values added here"
+formula: |
+  Solve the 2.5-5 equation of src/vapor.rs / spec/vapor.yaml on [t_lo,tc],
+  using log pressure ratios to avoid forward-pressure underflow. Proposed sufficient
+  uniqueness restriction: every coefficient<=0 and at least one<0; prove strict increase
+  on this bracket before work. Use safeguarded bisection in f64, at most 2048 iterations,
+  stopping at adjacent f64 endpoints; return the midpoint rounded once to T.
+  Exact p=pc returns tc. Nonfinite intermediates or exhausted bound give NoValue.
+range_note: |
+  Check coef finite and sign restriction (name coef), finite positive tc, pc, p (Pa),
+  then finite 0<t_lo<tc (K), in signature order. After those local checks reject p outside
+  the log-pressure endpoint interval as InvalidInput named p; do not extrapolate.
+  Final T result follows G1. This excludes mixed-sign fits, Wagner36 and generic inverses.
+  Preserve no_std, no allocation, libm-only math and f64 intermediates for both types.
+citations:
+  - source: "Wagner (1973); metadata from spec/vapor.yaml; publisher copyright per PROVENANCE.md; paper not read; solver is a proposed repository design, no property data"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Proposed independent 60-digit root solve from equation, not the Rust solver; invented admissible coefficients and pressure brackets. Measure temperature k eps abs(o) on conditioned cases and specify residual conditioning before implementation; do not borrow forward-pressure k. Given fixtures, when inverted, then the measured temperature bound holds."
+    test: "tests/vapor.rs::wagner_temperature_oracle (planned)"
+  - route: S
+    what: "Proposed 120-digit parametric forward generation from independent temperatures; verify roots against O within 1e-40 scale before rounding. Given agreed fixtures, when replayed, then both types meet measured bounds."
+    test: "tests/vapor.rs::wagner_temperature_oracle (planned)"
+  - route: P
+    what: "Given sign-restricted coefficients and pressures in range, when inverted, then temperatures stay in bracket and increase with pressure; p=pc gives exact tc. Test t_lo endpoint, critical neighbors, no root, mixed/all-zero coefficients, invalid inputs in order, deep low-pressure brackets, bounded termination and f32 single-rounding bits; round trips use conditioning-aware bounds."
+    test: "tests/vapor.rs::wagner_temperature_properties (planned; each test under one minute)"
+types: [f32, f64]
