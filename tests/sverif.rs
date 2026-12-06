@@ -61,7 +61,6 @@ fn evaluate<T: Float>(name: &str, case: &Case, temp: T, extra: &[T]) -> Result<V
         dippr_105, c, t, _x; dippr_105(&field(c, "c"), t);
         dippr_106, c, t, _x; dippr_106(&field(c, "c"), one(c, "tc"), t);
         dippr_107, c, t, _x; dippr_107(&field(c, "c"), t);
-        group_sum, c, _t, _x; group_sum( &conv(&c.get("counts")), &conv(&c.get("values")));
         joback_tb, _c, _t, x; joback_tb(x[0]);
         joback_tm, _c, _t, x; joback_tm(x[0]);
         joback_tc, _c, _t, x; joback_tc( x[0], x[1]);
@@ -110,14 +109,33 @@ fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>
     let text = include_str!("sverif/generated/fresh_points.tsv");
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     assert!(text.lines().next().unwrap().contains(" mpmath "));
+    let unavailable = text.lines().next().unwrap().contains("mpmath unavailable");
+    let lines: Vec<_> = text.lines().skip(2).filter(|l| !l.starts_with('#')).collect();
+    if unavailable {
+        assert!(lines.is_empty());
+        assert!(text.contains("# SKIPPED: fresh O/S unavailable"));
+        eprintln!("SKIPPED: fresh O/S unavailable; artifact status checked only");
+    } else {
+        assert!(!lines.is_empty(), "available oracle must generate points");
+        let mut points = std::collections::HashMap::<_, std::collections::HashSet<_>>::new();
+        for line in &lines {
+            let f: Vec<_> = line.split('\t').collect();
+            assert_eq!(f.len(), 8);
+            points.entry(f[0]).or_default().insert((f[1], f[2], f[3], f[7]));
+        }
+        for key in common::rows::<f64>().iter().map(|r| &r.key).collect::<std::collections::HashSet<_>>() {
+            assert!((3..=6).contains(&points[key.as_str()].len()), "{key}");
+        }
+    }
     let all = common::cases();
-    for line in text.lines().skip(2) {
+    for line in lines {
         let f: Vec<_> = line.split('\t').collect();
         let case = &all[&f[1].parse::<usize>()?];
         let t = f[2].parse::<f64>().unwrap_or(f64::NAN);
         let x: Vec<f64> = f[3].split(',').filter_map(|v| v.parse().ok()).collect();
         let reference: f64 = f[5].parse()?;
         if f[0] == "parse_record" {
+            assert!(!include_str!("fixtures/records.tsv").lines().any(|l| l.split_once('\t').is_some_and(|(_, r)| r == f[7])));
             let r = ricemath_chem_props::parse_record(f[7])?.unwrap();
             let mut outputs = vec![r.tmin, r.tmax];
             outputs.extend(r.coefficients.iter().take(r.count));
@@ -156,7 +174,7 @@ fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>
             );
             assert!(!rows.iter().any(|r| r.key == f[0]
                 && r.case == case.id()
-                && r.t.to_bits() == t.to_bits()
+                && (r.t.to_bits() == t.to_bits() || (r.t.is_nan() && t.is_nan()))
                 && r.x == x));
         }
     }
