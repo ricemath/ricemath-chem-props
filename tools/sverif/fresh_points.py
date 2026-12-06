@@ -61,7 +61,8 @@ def generate(gf: object) -> list[str]:
                             ",".join(map(gf.fmt, x)) or "-",
                             str(i),
                             format(value, ".17g"),
-                            "-", record,
+                            "-",
+                            record,
                         )
                     )
                 )
@@ -85,7 +86,8 @@ def main() -> None:
     else:
         version, rows = mp.__version__, generate(gf)
     header = f"# generator: tools/sverif/fresh_points.py {date} mpmath {version} upstream none"
-    DEST.write_text("\n".join([header, "function\tcase\tt\tx\ti\toracle\tupstream\trecord", *rows]) + "\n")
+    columns = "function\tcase\tt\tx\ti\toracle\tupstream\trecord"
+    DEST.write_text("\n".join([header, columns, *rows]) + "\n")
 
 
 if __name__ == "__main__":
