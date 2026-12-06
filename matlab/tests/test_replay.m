@@ -1,0 +1,168 @@
+function test_replay()
+    % TEST_REPLAY Replay every native R row through the public MATLAB wrappers.
+    %   RICEMATH_CHEM_PROPS_RESULTS names the Rust fixture_results output.
+    %   Copyright (c) 2026 Kevin J. Rice
+    path = getenv('RICEMATH_CHEM_PROPS_RESULTS');
+    assert(~isempty(path), 'RICEMATH_CHEM_PROPS_RESULTS must name the native fixture results');
+    lines = strsplit(strtrim(fileread(path)), char(10));
+    [bound, layout] = ricemath_chemprops_mex('functions');
+    % C declaration order, also the stable native function-number order.
+    names = [bound(end - 2); bound(1:end - 3); bound(end - 1:end)];
+    seen = zeros(2, numel(names));
+    kinds = false(1, 256);
+    differences = {};
+    count = 0;
+    for k = 1:numel(lines) - 1
+        f = strsplit(lines{k}, char(9));
+        assert(numel(f) == 8 && strcmp(f{1}, 'R'), 'bad R line %d', k);
+        n = str2double(f{3}) + 1;
+        assert(n >= 1 && n <= numel(names) && n == fix(n), 'bad function on line %d', k);
+        name = names{n};
+        row = find(strcmp(bound, name));
+        precision = 1 + strcmp(f{2}, 'f32');
+        assert(any(strcmp(f{2}, {'f32', 'f64'})), 'bad type on line %d', k);
+        seen(precision, n) = seen(precision, n) + 1;
+        count = count + 1;
+        try
+            args = replay_args(name, hex_values(f{5}), layout(row, :), precision);
+            fn = str2func(['ricemath.chemprops.' name]);
+            [r, err] = fn(args{:});
+            check_row(r, err, f);
+            if ~isempty(err) && ~kinds(mod(err.status, 256) + 1)
+                check_throw(fn, args, err);
+                kinds(mod(err.status, 256) + 1) = true;
+            end
+        catch ex
+            differences{end + 1} = sprintf('line %d %s: %s', k, name, ex.message);
+        end
+    end
+    ending = regexp(lines{end}, '^END ([0-9]+)$', 'tokens', 'once');
+    assert(~isempty(ending) && str2double(ending{1}) == count, 'END count mismatch');
+    % is_inchikey has no fixture row; the explicit syntax tests below cover that binding.
+    assert(all(all(seen(:, 2:end) > 0)), 'a bound function or precision has no fixture row');
+    assert(kinds(2) && kinds(3), 'fixtures must exercise InvalidInput and NoValue');
+    fprintf('MATLAB replay: %d rows (%d f64, %d f32), %d differences\n', ...
+            count, sum(seen(1, :)), sum(seen(2, :)), numel(differences));
+    for k = 1:min(10, numel(differences))
+        fprintf('%s\n', differences{k});
+    end
+    assert(isempty(differences), 'fixture replay has %d differences', numel(differences));
+end
+
+function values = hex_values(text)
+    if strcmp(text, '-')
+        values = [];
+        return
+    end
+    words = strsplit(text, ',');
+    values = zeros(1, numel(words));
+    for k = 1:numel(words)
+        assert(numel(words{k}) == 16, 'a value must have 16 hex digits');
+        bytes = uint8(hex2dec(reshape(words{k}, 2, []).'));
+        [~, ~, endian] = computer;
+        if endian == 'L'
+            bytes = flipud(bytes);
+        end
+        values(k) = typecast(bytes(:).', 'double');
+    end
+end
+
+function args = replay_args(name, values, layout, precision)
+    if strcmp(name, 'parse_record') || strcmp(name, 'is_inchikey')
+        args = {char(values)};
+        return
+    end
+    if strcmp(name, 'record_eval')
+        assert(numel(values) == 14);
+        r = struct('present', values(1), 'form', values(2), 'count', values(3), ...
+                   'tmin', values(4), 'tmax', values(5), 'coefficients', values(6:13));
+        t = values(14);
+        if precision == 2
+            t = single(t);
+        end
+        args = {r, t};
+        return
+    end
+    sizes = max(layout(2:layout(1) + 1), 1);
+    if strcmp(name, 'group_sum')
+        sizes = [values(1), numel(values) - values(1) - 1];
+        values = values(2:end);
+    end
+    args = cell(1, numel(sizes));
+    pos = 1;
+    for k = 1:numel(sizes)
+        args{k} = values(pos:pos + sizes(k) - 1);
+        if precision == 2
+            args{k} = single(args{k});
+        end
+        pos = pos + sizes(k);
+    end
+    assert(pos == numel(values) + 1, 'argument count differs from layout');
+end
+
+function check_row(r, err, f)
+    status = 0;
+    field = '-';
+    if ~isempty(err)
+        status = err.status;
+        assert(isempty(r), 'a failure returned a result');
+        assert(err.code == status && err.set == 0, 'unexpected C detail code or presence bits');
+        if ~isempty(err.field)
+            field = err.field;
+        end
+        r = [];
+    elseif isstruct(r)
+        r = [r.present, r.form, double(r.count), r.tmin, r.tmax, r.coefficients];
+    end
+    assert(status == str2double(f{7}), 'status differs: got %d, want %s', status, f{7});
+    assert(strcmp(field, f{8}), 'detail field differs: got %s, want %s', field, f{8});
+    expected = hex_values(f{6});
+    assert(isequal(typecast(double(r(:)), 'uint64'), typecast(expected(:), 'uint64')), ...
+           'result bits differ');
+end
+
+function check_throw(fn, args, err)
+    caught = false;
+    try
+        fn(args{:});
+    catch ex
+        caught = true;
+        assert(strcmp(ex.identifier, ['ricemath:chemprops:' err.kind_name]));
+        assert(strcmp(ex.message, err.message));
+    end
+    assert(caught, 'one-output form did not throw');
+end
+
+%!test
+%! % Given the native results, when every R line is replayed, then bits and details match.
+%! test_replay ();
+
+%!test
+%! % Given no results variable, when replay starts, then the failure names the variable.
+%! saved = getenv ('RICEMATH_CHEM_PROPS_RESULTS');
+%! unwind_protect
+%!   unsetenv ('RICEMATH_CHEM_PROPS_RESULTS');
+%!   caught = false;
+%!   try
+%!     test_replay ();
+%!   catch ex
+%!     caught = true;
+%!     assert (! isempty (strfind (ex.message, 'RICEMATH_CHEM_PROPS_RESULTS')));
+%!   end
+%!   assert (caught);
+%! unwind_protect_cleanup
+%!   setenv ('RICEMATH_CHEM_PROPS_RESULTS', saved);
+%! end_unwind_protect
+
+%!test
+%! % Given syntax checks without fixture rows, when called, then both output forms work.
+%! [r, err] = ricemath.chemprops.is_inchikey ('AAAAAAAAAAAAAA-BBBBBBBBBB-N');
+%! assert (r);
+%! assert (isempty (err));
+%! assert (! ricemath.chemprops.is_inchikey ('invalid'));
+%! [r, err] = ricemath.chemprops.parse_record ('');
+%! assert (r.present, 0);
+%! assert (isempty (err));
+%! [r, err] = ricemath.chemprops.record_eval (r, 300);
+%! assert (isempty (r));
+%! assert (err.field, 'record');
