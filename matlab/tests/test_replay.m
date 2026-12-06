@@ -10,8 +10,8 @@ function test_replay()
     names = [bound(end - 2); bound(1:end - 3); bound(end - 1:end)];
     seen = zeros(2, numel(names));
     differences = {};
-    count = 0;
-    for k = 1:numel(lines) - 1
+    count = numel(lines) - 1;
+    for k = 1:count
         f = strsplit(lines{k}, char(9));
         assert(numel(f) == 8 && strcmp(f{1}, 'R'), 'bad R line %d', k);
         n = str2double(f{3}) + 1;
@@ -21,7 +21,6 @@ function test_replay()
         precision = 1 + strcmp(f{2}, 'f32');
         assert(any(strcmp(f{2}, {'f32', 'f64'})), 'bad type on line %d', k);
         seen(precision, n) = seen(precision, n) + 1;
-        count = count + 1;
         try
             args = replay_args(name, hex_values(f{5}), layout(row, :), precision);
             fn = str2func(['ricemath.chemprops.' name]);
@@ -90,7 +89,6 @@ function check_row(r, err, f)
         if ~isempty(err.field)
             field = err.field;
         end
-        r = [];
     elseif isstruct(r)
         r = [r.present, r.form, double(r.count), r.tmin, r.tmax, r.coefficients];
     end
