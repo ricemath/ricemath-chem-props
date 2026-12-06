@@ -29,3 +29,5 @@ The final mutation sweep and remaining language-binding gate checks continue; no
 The final mutation sweep and remaining language-binding gate checks continue; no production changes are needed.
 The NaN payload shift mutant is confirmed caught; the reported boundary and disjoint-bit survivors match the equivalence proofs, and the gate passed Perl, MATLAB/Octave and Excel checks before reaching XLL.
 The gate reached the Wine harness but its default runtime directory is read-only; a writable runtime directory under target/ is ready for the final gate run after mutation verification.
+Final cargo-mutants results: 65 tested, 61 caught, exactly four documented equivalents missed, no timeouts and no unviable builds; starting the final gate with writable temporary and Wine runtime directories.
+The final gate is running with writable temporary and runtime directories; mutation verification is complete with only the four proved equivalents surviving.
