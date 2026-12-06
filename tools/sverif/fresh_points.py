@@ -52,20 +52,9 @@ def generate(gf: object) -> list[str]:
             fresh = (key, cid, t, x, None)
             assert fn in {"group_sum", "parse_record"} or fresh not in gf.SPECS, fresh
             for i, value in enumerate(gf.one_spec(fresh)["o"]):
-                rows.append(
-                    "\t".join(
-                        (
-                            key,
-                            str(cid),
-                            gf.fmt(t),
-                            ",".join(map(gf.fmt, x)) or "-",
-                            str(i),
-                            format(value, ".17g"),
-                            "-",
-                            record,
-                        )
-                    )
-                )
+                inputs = [key, str(cid), gf.fmt(t), ",".join(map(gf.fmt, x)) or "-"]
+                outputs = [str(i), format(value, ".17g"), "-", record]
+                rows.append("\t".join([*inputs, *outputs]))
     return rows
 
 

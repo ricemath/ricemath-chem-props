@@ -30,6 +30,20 @@ macro_rules! dispatch {
     };
 }
 fn evaluate<T: Float>(name: &str, case: &Case, temp: T, extra: &[T]) -> Result<Vec<T>, Error> {
+    if name == "group_sum" {
+        return Ok(vec![group_sum(&conv(&case.get("counts")), extra)?]);
+    }
+    if name == "record_eval" {
+        let id = case.get::<usize>("record")[0].to_string();
+        let line = include_str!("fixtures/records.tsv")
+            .lines()
+            .find_map(|l| l.split_once('\t').filter(|(n, _)| *n == id).map(|(_, v)| v))
+            .unwrap();
+        return Ok(vec![ricemath_chem_props::record_eval(
+            &ricemath_chem_props::parse_record(line)?.unwrap(),
+            temp,
+        )?]);
+    }
     dispatch! {name, case, temp, extra;
         cg_tc, _c, _t, x; cg_tc(x[0]);
         cg_pc, _c, _t, x; cg_pc(x[0]);
@@ -103,6 +117,16 @@ fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>
         let t = f[2].parse::<f64>().unwrap_or(f64::NAN);
         let x: Vec<f64> = f[3].split(',').filter_map(|v| v.parse().ok()).collect();
         let reference: f64 = f[5].parse()?;
+        if f[0] == "parse_record" {
+            let r = ricemath_chem_props::parse_record(f[7])?.unwrap();
+            let mut outputs = vec![r.tmin, r.tmax];
+            outputs.extend(r.coefficients.iter().take(r.count));
+            assert_eq!(
+                outputs[f[4].parse::<usize>()?].to_bits(),
+                reference.to_bits()
+            );
+            continue;
+        }
         for (y, eps, rows) in [
             (
                 evaluate(f[0], case, t, &x)?[f[4].parse::<usize>()?],
