@@ -15,3 +15,9 @@ The tests use binary floating-point encodings and exact widening of binary32
 NaNs, rather than property data or a duplicate narrowing implementation.
 `narrowing_quiets_nan_with_only_discarded_payload` additionally checks that a
 signaling NaN remains a signed quiet NaN when its entire payload is discarded.
+
+Validation with cargo-mutants 27.1.0 tested 65 mutants: 61 caught, four missed
+(the four equivalents above), zero timeouts and zero unviable builds. The NaN
+payload shift mutation was confirmed caught. The sweep used two jobs to respect
+the repository CPU limit, with temporary files on the checkout filesystem.
+The initial sweep could not complete because `/tmp` ran out of space.
