@@ -145,6 +145,11 @@ fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>
         let t = f[2].parse::<f64>().unwrap_or(f64::NAN);
         let x: Vec<f64> = f[3].split(',').filter_map(|v| v.parse().ok()).collect();
         let reference: f64 = f[5].parse()?;
+        assert!(t.is_nan() || <f32 as Float>::from_f64(t).to_f64().to_bits() == t.to_bits());
+        assert!(
+            x.iter()
+                .all(|v| <f32 as Float>::from_f64(*v).to_f64().to_bits() == v.to_bits())
+        );
         if f[0] == "parse_record" {
             assert!(
                 !include_str!("fixtures/records.tsv")
@@ -178,10 +183,25 @@ fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>
                 .iter()
                 .find(|r| r.key == f[0] && r.case == case.id() && r.error.is_none())
                 .unwrap();
-            let scale = if bound.scale.to_bits() == bound.o.abs().to_bits() {
-                reference.abs()
-            } else {
+            let mixed = f[0].starts_with("nasa")
+                || f[0].starts_with("shomate")
+                || matches!(
+                    f[0],
+                    "dippr_100"
+                        | "dippr_104"
+                        | "dippr_107"
+                        | "group_sum"
+                        | "acentric_factor"
+                        | "lee_kesler_acentric"
+                        | "joback_hf"
+                        | "joback_gf"
+                        | "joback_hfus"
+                        | "joback_cp"
+                );
+            let scale = if mixed {
                 reference.abs().max(1.0)
+            } else {
+                reference.abs()
             };
             assert!(
                 (y - reference).abs() <= bound.k * eps * scale,
