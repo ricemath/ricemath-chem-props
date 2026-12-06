@@ -1,0 +1,35 @@
+# Draft only; not an implemented spec and not checked by tools/check_specs.py.
+name: rackett_density
+module: density
+status: proposed
+row: EXPANSION-RACKETT-DENSITY
+functions: [rackett_density]
+signatures: |
+  pub fn rackett_density<T: Float>(tc: T, pc: T, zra: T, mw: T, t: T) -> Result<T, Error>
+summary: "Saturated liquid mass density in kg/m^3, caller mw in g/mol and Rackett parameters."
+fixture: "proposed: generator-owned values.tsv rackett_density and values_f32.tsv twin; no values added here"
+formula: |
+  Use the Rackett volume equation and order of src/density.rs module doc in f64;
+  rho = (mw*1e-3)/v. Convert to T only after division. Do not call rackett_volume<T>
+  and reciprocate a rounded T. A zero or nonfinite intermediate v gives NoValue;
+  permit normal f64 v outside T range when final rho is representable.
+range_note: |
+  In signature order require finite positive tc (K), pc (Pa), zra (dimensionless),
+  mw (g/mol), t (K); immediately after t check require t<=tc. First invalid argument
+  gives InvalidInput with its name; final result follows G1 positive-result rules.
+  Preserve G2, no_std, no allocation and libm-only dependencies.
+citations:
+  - source: "Rackett (1970), Spencer and Danner (1972); metadata from spec/density.yaml; publisher copyright per PROVENANCE.md; papers not read; no property data"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Proposed independent 60-digit equation and mass/volume quotient; invented inputs and both types, generated error rows; measure k eps abs(o) with exact oracle zeros before work. Given agreed fixtures, when evaluated, then rho meets that bound."
+    test: "tests/density.rs::rackett_density_oracle (planned)"
+  - route: S
+    what: "Proposed 120-digit exp-log Rackett evaluation and independent reciprocal expression; O/S agreement within 1e-40 scale. Given agreed values, when replayed, then both types meet the measured bound."
+    test: "tests/density.rs::rackett_density_oracle (planned)"
+  - route: P
+    what: "Given well-conditioned admissible parameters, when density and volume are evaluated, then rho*v=mw*1e-3 within measured bounds and density scales with mw. Test t=tc, neighboring temperatures, all invalid/nonfinite arguments, first-error order, f32 final-range failures and one-rounding bits; include intermediate v outside f32 range with representable rho."
+    test: "tests/density.rs::rackett_density_properties (planned; each test under one minute)"
+types: [f32, f64]
