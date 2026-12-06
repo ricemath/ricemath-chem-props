@@ -13,15 +13,13 @@ use ricemath_chem_props::{
     sato_riedel_conductivity, shomate_cp, shomate_enthalpy, shomate_entropy, wagner_pressure,
     wagner36_pressure, watson_enthalpy,
 };
-fn field<T: Float, const N: usize>(c: &Case, name: &str) -> Result<[T; N], Error> {
+fn field<T: Float, const N: usize>(c: &Case, name: &str) -> [T; N] {
     let v = c.get::<f64>(name);
-    Ok(core::array::from_fn(|i| {
-        T::from_f64(v.get(i).copied().unwrap_or(f64::NAN))
-    }))
+    core::array::from_fn(|i| T::from_f64(v.get(i).copied().unwrap_or(f64::NAN)))
 }
-fn one<T: Float>(c: &Case, name: &str) -> Result<T, Error> {
-    let [value] = field(c, name)?;
-    Ok(value)
+fn one<T: Float>(c: &Case, name: &str) -> T {
+    let [value] = field(c, name);
+    value
 }
 macro_rules! dispatch {
     ($name:expr, $case:ident, $temp:ident, $extra:ident) => {
@@ -33,35 +31,35 @@ macro_rules! dispatch {
             "cg_tm" => Ok(vec![cg_tm($extra[0])?]),
             "cg_omega" => Ok(vec![cg_omega($extra[0])?]),
             "rackett_volume" => Ok(vec![rackett_volume(
-                one($case, "tc")?,
-                one($case, "pc")?,
-                one($case, "zra")?,
+                one($case, "tc"),
+                one($case, "pc"),
+                one($case, "zra"),
                 $temp,
             )?]),
             "rackett_volume_ref" => Ok(vec![rackett_volume_ref(
-                one($case, "tc")?,
-                one($case, "zra")?,
-                one($case, "t_ref")?,
-                one($case, "v_ref")?,
+                one($case, "tc"),
+                one($case, "zra"),
+                one($case, "t_ref"),
+                one($case, "v_ref"),
                 $temp,
             )?]),
             "costald_volume" => Ok(vec![costald_volume(
-                one($case, "tc")?,
-                one($case, "v_star")?,
-                one($case, "omega")?,
+                one($case, "tc"),
+                one($case, "v_star"),
+                one($case, "omega"),
                 $temp,
             )?]),
-            "dippr_100" => Ok(vec![dippr_100(&field($case, "c")?, $temp)?]),
-            "dippr_101" => Ok(vec![dippr_101(&field($case, "c")?, $temp)?]),
-            "dippr_102" => Ok(vec![dippr_102(&field($case, "c")?, $temp)?]),
-            "dippr_104" => Ok(vec![dippr_104(&field($case, "c")?, $temp)?]),
-            "dippr_105" => Ok(vec![dippr_105(&field($case, "c")?, $temp)?]),
+            "dippr_100" => Ok(vec![dippr_100(&field($case, "c"), $temp)?]),
+            "dippr_101" => Ok(vec![dippr_101(&field($case, "c"), $temp)?]),
+            "dippr_102" => Ok(vec![dippr_102(&field($case, "c"), $temp)?]),
+            "dippr_104" => Ok(vec![dippr_104(&field($case, "c"), $temp)?]),
+            "dippr_105" => Ok(vec![dippr_105(&field($case, "c"), $temp)?]),
             "dippr_106" => Ok(vec![dippr_106(
-                &field($case, "c")?,
-                one($case, "tc")?,
+                &field($case, "c"),
+                one($case, "tc"),
                 $temp,
             )?]),
-            "dippr_107" => Ok(vec![dippr_107(&field($case, "c")?, $temp)?]),
+            "dippr_107" => Ok(vec![dippr_107(&field($case, "c"), $temp)?]),
             "group_sum" => Ok(vec![group_sum(
                 &conv(&$case.get("counts")),
                 &conv(&$case.get("values")),
@@ -75,115 +73,115 @@ macro_rules! dispatch {
             "joback_gf" => Ok(vec![joback_gf($extra[0])?]),
             "joback_hvap" => Ok(vec![joback_hvap($extra[0])?]),
             "joback_hfus" => Ok(vec![joback_hfus($extra[0])?]),
-            "joback_cp" => Ok(vec![joback_cp(&field($case, "sums")?, $temp)?]),
+            "joback_cp" => Ok(vec![joback_cp(&field($case, "sums"), $temp)?]),
             "joback_viscosity" => Ok(vec![joback_viscosity(
-                one($case, "mw")?,
-                &field($case, "sums")?,
+                one($case, "mw"),
+                &field($case, "sums"),
                 $temp,
             )?]),
             "lydersen_tc" => Ok(vec![lydersen_tc($extra[0], $extra[1])?]),
             "lydersen_pc" => Ok(vec![lydersen_pc($extra[0], $extra[1])?]),
             "lydersen_vc" => Ok(vec![lydersen_vc($extra[0])?]),
-            "nasa7_cp_r" => Ok(vec![nasa7_cp_r(&field($case, "a")?, $temp)?]),
-            "nasa7_h_rt" => Ok(vec![nasa7_h_rt(&field($case, "a")?, $temp)?]),
-            "nasa7_s_r" => Ok(vec![nasa7_s_r(&field($case, "a")?, $temp)?]),
-            "nasa9_cp_r" => Ok(vec![nasa9_cp_r(&field($case, "a")?, $temp)?]),
-            "nasa9_h_rt" => Ok(vec![nasa9_h_rt(&field($case, "a")?, $temp)?]),
-            "nasa9_s_r" => Ok(vec![nasa9_s_r(&field($case, "a")?, $temp)?]),
-            "shomate_cp" => Ok(vec![shomate_cp(&field($case, "c")?, $temp)?]),
-            "shomate_enthalpy" => Ok(vec![shomate_enthalpy(&field($case, "c")?, $temp)?]),
-            "shomate_entropy" => Ok(vec![shomate_entropy(&field($case, "c")?, $temp)?]),
+            "nasa7_cp_r" => Ok(vec![nasa7_cp_r(&field($case, "a"), $temp)?]),
+            "nasa7_h_rt" => Ok(vec![nasa7_h_rt(&field($case, "a"), $temp)?]),
+            "nasa7_s_r" => Ok(vec![nasa7_s_r(&field($case, "a"), $temp)?]),
+            "nasa9_cp_r" => Ok(vec![nasa9_cp_r(&field($case, "a"), $temp)?]),
+            "nasa9_h_rt" => Ok(vec![nasa9_h_rt(&field($case, "a"), $temp)?]),
+            "nasa9_s_r" => Ok(vec![nasa9_s_r(&field($case, "a"), $temp)?]),
+            "shomate_cp" => Ok(vec![shomate_cp(&field($case, "c"), $temp)?]),
+            "shomate_enthalpy" => Ok(vec![shomate_enthalpy(&field($case, "c"), $temp)?]),
+            "shomate_entropy" => Ok(vec![shomate_entropy(&field($case, "c"), $temp)?]),
             "letsou_stiel_viscosity" => Ok(vec![letsou_stiel_viscosity(
-                one($case, "tc")?,
-                one($case, "pc")?,
-                one($case, "omega")?,
-                one($case, "mw")?,
+                one($case, "tc"),
+                one($case, "pc"),
+                one($case, "omega"),
+                one($case, "mw"),
                 $temp,
             )?]),
             "chapman_enskog_viscosity" => Ok(vec![chapman_enskog_viscosity(
-                one($case, "mw")?,
-                one($case, "sigma")?,
-                one($case, "eps_k")?,
+                one($case, "mw"),
+                one($case, "sigma"),
+                one($case, "eps_k"),
                 $temp,
             )?]),
             "sato_riedel_conductivity" => Ok(vec![sato_riedel_conductivity(
-                one($case, "tc")?,
-                one($case, "tb")?,
-                one($case, "mw")?,
+                one($case, "tc"),
+                one($case, "tb"),
+                one($case, "mw"),
                 $temp,
             )?]),
             "eucken_conductivity" => Ok(vec![eucken_conductivity(
-                one($case, "mw")?,
+                one($case, "mw"),
                 $extra[0],
                 $extra[1],
             )?]),
             "eucken_modified_conductivity" => Ok(vec![eucken_modified_conductivity(
-                one($case, "mw")?,
+                one($case, "mw"),
                 $extra[0],
                 $extra[1],
             )?]),
             "antoine_pressure" => Ok(vec![antoine_pressure(
-                one($case, "a")?,
-                one($case, "b")?,
-                one($case, "c")?,
+                one($case, "a"),
+                one($case, "b"),
+                one($case, "c"),
                 $temp,
             )?]),
             "antoine_temperature" => Ok(vec![antoine_temperature(
-                one($case, "a")?,
-                one($case, "b")?,
-                one($case, "c")?,
+                one($case, "a"),
+                one($case, "b"),
+                one($case, "c"),
                 $extra[0],
             )?]),
             "wagner_pressure" => Ok(vec![wagner_pressure(
-                &field($case, "coef")?,
-                one($case, "tc")?,
-                one($case, "pc")?,
+                &field($case, "coef"),
+                one($case, "tc"),
+                one($case, "pc"),
                 $temp,
             )?]),
             "wagner36_pressure" => Ok(vec![wagner36_pressure(
-                &field($case, "coef")?,
-                one($case, "tc")?,
-                one($case, "pc")?,
+                &field($case, "coef"),
+                one($case, "tc"),
+                one($case, "pc"),
                 $temp,
             )?]),
             "lee_kesler_pressure" => Ok(vec![lee_kesler_pressure(
-                one($case, "tc")?,
-                one($case, "pc")?,
-                one($case, "omega")?,
+                one($case, "tc"),
+                one($case, "pc"),
+                one($case, "omega"),
                 $temp,
             )?]),
             "ambrose_walton_pressure" => Ok(vec![ambrose_walton_pressure(
-                one($case, "tc")?,
-                one($case, "pc")?,
-                one($case, "omega")?,
+                one($case, "tc"),
+                one($case, "pc"),
+                one($case, "omega"),
                 $temp,
             )?]),
-            "acentric_factor" => Ok(vec![acentric_factor(one($case, "pc")?, $extra[0])?]),
+            "acentric_factor" => Ok(vec![acentric_factor(one($case, "pc"), $extra[0])?]),
             "lee_kesler_acentric" => Ok(vec![lee_kesler_acentric(
-                one($case, "tc")?,
-                one($case, "pc")?,
+                one($case, "tc"),
+                one($case, "pc"),
                 $extra[0],
             )?]),
             "watson_enthalpy" => Ok(vec![watson_enthalpy(
-                one($case, "tc")?,
-                one($case, "t_ref")?,
-                one($case, "h_ref")?,
-                one($case, "n")?,
+                one($case, "tc"),
+                one($case, "t_ref"),
+                one($case, "h_ref"),
+                one($case, "n"),
                 $temp,
             )?]),
             "pitzer_enthalpy" => Ok(vec![pitzer_enthalpy(
-                one($case, "tc")?,
-                one($case, "omega")?,
+                one($case, "tc"),
+                one($case, "omega"),
                 $temp,
             )?]),
             "riedel_enthalpy" => Ok(vec![riedel_enthalpy(
-                one($case, "tc")?,
-                one($case, "pc")?,
+                one($case, "tc"),
+                one($case, "pc"),
                 $extra[0],
             )?]),
             "chen_enthalpy" => Ok(vec![chen_enthalpy(
-                one($case, "tc")?,
-                one($case, "pc")?,
+                one($case, "tc"),
+                one($case, "pc"),
                 $extra[0],
             )?]),
             _ => Err(Error::InvalidInput {
@@ -262,7 +260,7 @@ fn costald_adjacent_boundaries() {
 #[ignore = "SVERIF F1: group_sum uses f64 instead of the caller number type under D45"]
 fn group_sum_uses_caller_arithmetic() {
     // Given f32 cancellation, when summed in index order, then each step uses caller precision.
-    let values = [16777216.0_f32, 1.0, -16777216.0];
+    let values = [16_777_216.0_f32, 1.0, -16_777_216.0];
     let expected = values.into_iter().fold(0.0_f32, |sum, value| sum + value);
     assert_eq!(
         group_sum(&[1.0_f32; 3], &values).unwrap().to_bits(),
