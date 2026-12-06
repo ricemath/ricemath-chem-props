@@ -37,3 +37,5 @@ The final gate again passed Rust, no_std, documentation and Go race checks; wait
 The final gate again passed Rust, no_std, documentation and Go race checks; waiting for the remaining binding and Wine checks with the writable runtime directory.
 The final gate again passed Rust, no_std, documentation and Go race checks; waiting for the remaining binding and Wine checks with the writable runtime directory.
 The final gate passed Excel and XLL static checks and reached the Wine harness with a writable runtime directory; mutation results remain 61 caught and four proved equivalents.
+Wine ignored writable runtime settings and still failed to create its server directory under read-only /run/user/1000/wine; a direct harness retry also failed, so the final gate could not reach GATE GREEN.
+Finished: tests and equivalence documentation are complete, all 65 mutations were checked (61 caught, four equivalent), Rust/default/no_std checks pass, and only the environment-blocked XLL Wine harness remains unrun.
