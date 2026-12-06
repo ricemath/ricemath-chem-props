@@ -6,3 +6,5 @@ Both new tests pass in 0.00 seconds; documented one targeted payload mutation an
 Default and no_std focused tests and clippy pass; the first gate stopped at formatting in the new test, now corrected before rerunning the gate.
 The rerun passed formatting and reached workspace clippy; cargo-mutants is still checking the 65 generated mutations after its clean baseline.
 Workspace clippy and lint-standard checks passed; waiting for the mutation sweep and the remaining gate checks before recording final evidence.
+The gate stopped in C compilation because the temporary filesystem reported No space left on device; production code and fixtures remain unchanged, and I am checking whether remaining validation can run without cleanup outside scope.
+The checkout has ample disk space while /tmp is full; reran the unchanged gate with TMPDIR under target/ and started the full workspace Rust tests.
