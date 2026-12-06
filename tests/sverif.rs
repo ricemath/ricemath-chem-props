@@ -289,7 +289,7 @@ fn report_covers_release_statements() {
     for line in report.lines().filter(|l| l.starts_with("| D")) {
         let cells: Vec<_> = line.split('|').map(str::trim).collect();
         assert!(matches!(cells[2], "yes" | "no" | "SKIPPED"));
-        assert!(!cells[3].is_empty());
+        assert_ne!(cells[3], "");
         for id in cells[1].split(", ") {
             assert!(results.insert(id, cells[2]).is_none(), "duplicate {id}");
         }
