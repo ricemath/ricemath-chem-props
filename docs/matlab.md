@@ -7,15 +7,13 @@ contributions are caller inputs; no property data is embedded. The example uses 
 
 ## Build with Octave
 
-From the repository root, use the gate's Linux build commands:
+Run these gate commands from the repository root, then the Octave commands from the same directory:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-chem-props-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_chem_props_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_chemprops_mex.mex
 ```
-
-In Octave, with this checkout as the current directory:
 
 ```matlab
 addpath(fullfile(pwd, 'matlab', 'src'), fullfile(pwd, 'matlab', 'generated'), ...
@@ -150,13 +148,6 @@ Run `nice -n 10 tools/gate.sh` from the checkout; success ends with `GATE GREEN`
 `mh_style --single matlab`, `mh_lint --single matlab` and `mh_metric --single --ci matlab`, then checks the gateway C with GCC warnings and analyzer, clang-tidy and
 cppcheck. Do not edit `matlab/generated/` by hand. MATLAB lint exceptions use only `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style --
 <reason>`.
-
-To run the Octave tests after building the gateway:
-
-```sh
-nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-chem-props-wasm --example fixture_results > target/matlab/fixture_results.tsv
-RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-```
 
 `matlab/tests/run_tests.m` runs every `test_*.m` file's `%!test` blocks in under one minute. `test_docs.m` checks the script, output and every `--list` name; its mutation
 test checks that an edited output line fails with the line number. `test_pkg.m` builds and installs in a child Octave process with a temporary prefix and package list,
