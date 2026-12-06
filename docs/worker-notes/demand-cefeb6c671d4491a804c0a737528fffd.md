@@ -23,3 +23,5 @@ The final sweep confirmed the documented shift-selection boundary mutant survive
 Mutation and gate validation continue; all reported survivors are being checked against the documented equivalent cases.
 Mutation and gate validation continue; all reported survivors are being checked against the documented equivalent cases.
 Mutation and gate validation continue; all reported survivors are being checked against the documented equivalent cases.
+Go cross builds and C library checks passed, including 2253 C smoke checks; the gate has reached the WebAssembly build and replay checks.
+The final mutation sweep and remaining language-binding gate checks continue; no production changes are needed.
