@@ -110,7 +110,11 @@ fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     assert!(text.lines().next().unwrap().contains(" mpmath "));
     let unavailable = text.lines().next().unwrap().contains("mpmath unavailable");
-    let lines: Vec<_> = text.lines().skip(2).filter(|l| !l.starts_with('#')).collect();
+    let lines: Vec<_> = text
+        .lines()
+        .skip(2)
+        .filter(|l| !l.starts_with('#'))
+        .collect();
     if unavailable {
         assert!(lines.is_empty());
         assert!(text.contains("# SKIPPED: fresh O/S unavailable"));
@@ -121,9 +125,16 @@ fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>
         for line in &lines {
             let f: Vec<_> = line.split('\t').collect();
             assert_eq!(f.len(), 8);
-            points.entry(f[0]).or_default().insert((f[1], f[2], f[3], f[7]));
+            points
+                .entry(f[0])
+                .or_default()
+                .insert((f[1], f[2], f[3], f[7]));
         }
-        for key in common::rows::<f64>().iter().map(|r| &r.key).collect::<std::collections::HashSet<_>>() {
+        for key in common::rows::<f64>()
+            .iter()
+            .map(|r| &r.key)
+            .collect::<std::collections::HashSet<_>>()
+        {
             assert!((3..=6).contains(&points[key.as_str()].len()), "{key}");
         }
     }
@@ -135,7 +146,11 @@ fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>
         let x: Vec<f64> = f[3].split(',').filter_map(|v| v.parse().ok()).collect();
         let reference: f64 = f[5].parse()?;
         if f[0] == "parse_record" {
-            assert!(!include_str!("fixtures/records.tsv").lines().any(|l| l.split_once('\t').is_some_and(|(_, r)| r == f[7])));
+            assert!(
+                !include_str!("fixtures/records.tsv")
+                    .lines()
+                    .any(|l| l.split_once('\t').is_some_and(|(_, r)| r == f[7]))
+            );
             let r = ricemath_chem_props::parse_record(f[7])?.unwrap();
             let mut outputs = vec![r.tmin, r.tmax];
             outputs.extend(r.coefficients.iter().take(r.count));
