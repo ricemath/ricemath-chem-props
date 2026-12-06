@@ -13,7 +13,10 @@ fn narrowing_preserves_nan_payload_bits_and_sign() {
             // Widening a signaling NaN can quiet it, so remove the quiet bit
             // explicitly to exercise both signaling and already quiet inputs.
             let wide = f64::from(positive) * sign;
-            for input in [wide, f64::from_bits(wide.to_bits() & !0x0008_0000_0000_0000)] {
+            for input in [
+                wide,
+                f64::from_bits(wide.to_bits() & !0x0008_0000_0000_0000),
+            ] {
                 let result = <f32 as Float>::from_f64(input);
                 let expected = positive.to_bits() | 0x0040_0000;
                 let expected = if input.is_sign_negative() {

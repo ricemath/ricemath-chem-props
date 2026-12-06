@@ -3,3 +3,4 @@ I will keep production code and fixtures unchanged and verify the listed mutatio
 I will run focused Rust tests and the declared project gate, recording any remaining limits.
 The current conversion already has finite-boundary tests; added public bit-exact NaN payload regressions and started cargo-mutants with the repository CPU limit of two jobs.
 Both new tests pass in 0.00 seconds; documented one targeted payload mutation and four equivalent mutations with bit-disjointness and boundary proofs.
+Default and no_std focused tests and clippy pass; the first gate stopped at formatting in the new test, now corrected before rerunning the gate.
