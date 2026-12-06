@@ -32,3 +32,4 @@ The gate reached the Wine harness but its default runtime directory is read-only
 Final cargo-mutants results: 65 tested, 61 caught, exactly four documented equivalents missed, no timeouts and no unviable builds; starting the final gate with writable temporary and Wine runtime directories.
 The final gate is running with writable temporary and runtime directories; mutation verification is complete with only the four proved equivalents surviving.
 The final gate is running with writable temporary and runtime directories; mutation verification is complete with only the four proved equivalents surviving.
+The final gate is running with writable temporary and runtime directories; mutation verification is complete with only the four proved equivalents surviving.
