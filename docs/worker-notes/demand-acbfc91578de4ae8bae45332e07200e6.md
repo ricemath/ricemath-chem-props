@@ -12,3 +12,4 @@ no_std tests, warning-free workspace rustdoc, and the microcontroller build pass
 Go lint and race tests passed; the gate is performing cross builds before C, WebAssembly, and the remaining binding checks.
 Go cross builds and C checks passed, including 2253 smoke checks and static/shared examples. The gate is building WebAssembly for fixture replay next.
 - 2026-12-07T02:56:54Z launcher: no commit for 60 s; 424 s elapsed. Files changed so far: docs/worker-notes/demand-acbfc91578de4ae8bae45332e07200e6.md, src/compound.rs, src/lib.rs, tests/doc_examples.rs.
+WebAssembly replay matched 2228 rows; Python passed 99 tests and Perl passed 737 checks. MATLAB lint and fixture replay passed; waiting for the remaining gate steps.
