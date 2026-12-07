@@ -9,10 +9,14 @@ fn narrowing_preserves_nan_payload_bits_and_sign() {
     for payload_bit in 0..22 {
         let payload = 1_u32 << payload_bit;
         let positive = f32::from_bits(0x7f80_0000 | payload);
-        for sign in [1.0_f64, -1.0] {
-            // Widening a signaling NaN can quiet it, so remove the quiet bit
-            // explicitly to exercise both signaling and already quiet inputs.
-            let wide = f64::from(positive) * sign;
+        for sign in [0_u64, 0x8000_0000_0000_0000] {
+            // Build the widened NaN from bits: a hardware widening or a multiply
+            // may return the canonical NaN on some targets and drop the payload.
+            // The wide value is quiet, so remove the quiet bit explicitly to
+            // exercise both signaling and already quiet inputs.
+            let wide = f64::from_bits(
+                sign | 0x7ff8_0000_0000_0000 | (u64::from(positive.to_bits() & 0x007f_ffff) << 29),
+            );
             for input in [
                 wide,
                 f64::from_bits(wide.to_bits() & !0x0008_0000_0000_0000),
