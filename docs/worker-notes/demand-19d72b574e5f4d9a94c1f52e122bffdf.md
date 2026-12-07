@@ -4,3 +4,4 @@ root workspace exclude, module pyrmchemprops._native_pyo3 with exception classes
 Rust Error -> status -> class mapping, plain pytest tests in python/pyo3/tests (owner: no pytest-bdd, no Rust needed),
 Rust test in tests/ for manifest/workspace criteria, gate step that builds with cargo offline and runs the tests.
 - built pyo3 module, ruff clean, running pytest
+- 29 pytest pass; added gate step; running gate
