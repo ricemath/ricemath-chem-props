@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import struct
 
-import pytest
 import pyrmchemprops as pkg
+import pytest
 
 # Invented caller inputs, not property data.
 A7 = [3.0, 0.001, -0.000002, 0.000000003, -0.000000000001, 100.0, 2.0]
