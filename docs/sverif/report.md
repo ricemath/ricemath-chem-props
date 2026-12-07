@@ -41,7 +41,7 @@ Recheck 1, 2026-12-06, base ff742c931bae8d51d287fe08206f05c5aadd881a. Grade B: F
 | D7.2 | SKIPPED | F3: generator implements O=60/S=120 agreement threshold; no fresh O/S execution without mpmath. |
 | D7.3 | SKIPPED | F3: existing replay helper uses k*epsilon*scale without floor; complete fresh-point/property-bound audit unavailable. |
 | D7.4 | yes | Focused suite: 4 passed, 1 ignored, 0.05 s. F1 ignored test run separately: 0 passed, 1 failed, 0.00 s. Generated table explicitly marks zero oracle rows SKIPPED; status-only success is not numerical verification. |
-| D7.5 | PASS | Recheck: with run-local TMPDIR and XDG_CACHE_HOME (folders outside the work tree), `tools/gate.sh` exited 0 and its last line was GATE GREEN. |
+| D7.5 | yes | Recheck: with run-local TMPDIR and XDG_CACHE_HOME (folders outside the work tree), `tools/gate.sh` exited 0 and its last line was GATE GREEN. |
 | D7.6 | yes | dod.md has 81 unique statement IDs, source/check columns and dated base header. |
 
 F1 (C), CLOSED: D6.2. Evidence: `cargo test --offline --test sverif` gave 7 passed, 0 failed, 0 ignored; group_sum_uses_caller_arithmetic passes without `#[ignore]`.
