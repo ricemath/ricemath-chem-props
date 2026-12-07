@@ -8,12 +8,12 @@ import os
 import sys
 from pathlib import Path
 
+from ._missing import LibraryNotFoundError
+
+__all__ = ["LIB", "PROTOTYPES", "Detail", "LibraryNotFoundError", "library_name", "load"]
+
 ENV_NAME = "RICEMATH_CHEM_PROPS_LIB"
 _SUFFIXES = {"darwin": "dylib", "win32": "dll"}
-
-
-class LibraryNotFoundError(OSError):
-    """The C library is in none of the three places that `load` searches."""
 
 
 class Detail(ctypes.Structure):

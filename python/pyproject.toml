@@ -42,4 +42,4 @@ packages = ["pyrmchemprops"]
 include-package-data = false
 
 [tool.setuptools.package-data]
-pyrmchemprops = ["_lib/*", "py.typed", "__init__.pyi"]
+pyrmchemprops = ["_lib/*", "py.typed", "__init__.pyi", "_native_pyo3.pyi"]

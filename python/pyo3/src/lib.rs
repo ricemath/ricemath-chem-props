@@ -8,6 +8,8 @@
 
 use core::panic::AssertUnwindSafe;
 
+mod functions;
+
 use pyo3::prelude::*;
 use ricemath_chem_props::Error;
 
@@ -138,8 +140,8 @@ fn raise_core_error(py: Python<'_>, which: &str) -> PyResult<()> {
     guard(py, || Err(error))
 }
 
-/// The module `pyrmchemprops._native_pyo3`: every public name of the exception module, and the
-/// test hooks.
+/// The module `pyrmchemprops._native_pyo3`: every public name of the exception module, every
+/// public function of the ctypes package, and the test hooks.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
@@ -151,5 +153,6 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     }
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_core_error, module)?)?;
+    functions::add(module)?;
     Ok(())
 }

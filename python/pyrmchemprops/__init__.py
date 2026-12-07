@@ -1,21 +1,52 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""ctypes bindings over the ricemath-chem-props C library."""
+"""Bindings over ricemath-chem-props: the pyo3 module when it is present, else ctypes."""
 
 from __future__ import annotations
 
-from . import _functions
-from ._errors import (
-    ChemPropsError,
-    InvalidInputError,
-    NoValueError,
-    NullPointerError,
-    PanicError,
-    UnknownError,
-)
-from ._functions import Record
-from ._native import LIB, LibraryNotFoundError
+import inspect
 
-__version__ = LIB.rm_chemprops_version().decode()
+from ._missing import LibraryNotFoundError
+
+try:
+    from . import _native_pyo3 as _backend
+except ImportError:
+    _backend = None
+
+if _backend is not None:
+    from ._native_pyo3 import (
+        ChemPropsError,
+        InvalidInputError,
+        NoValueError,
+        NullPointerError,
+        PanicError,
+        Record,
+        UnknownError,
+        __version__,
+    )
+
+    # The pyo3 test hooks are not public names of the package.
+    _HOOKS = frozenset({"raise_status", "raise_core_error"})
+    _FUNCTIONS = {
+        name: value
+        for name, value in vars(_backend).items()
+        if inspect.isbuiltin(value) and not name.startswith("_") and name not in _HOOKS
+    }
+else:
+    from . import _functions
+    from ._errors import (
+        ChemPropsError,
+        InvalidInputError,
+        NoValueError,
+        NullPointerError,
+        PanicError,
+        UnknownError,
+    )
+    from ._functions import Record
+    from ._native import LIB
+
+    __version__ = LIB.rm_chemprops_version().decode()
+    _FUNCTIONS = _functions.FUNCTIONS
+
 __all__ = [
     "ChemPropsError",
     "InvalidInputError",
@@ -29,4 +60,4 @@ __all__ = [
 ]
 # The functions come from one table, so they join `__all__` at import time;
 # `__init__.pyi` declares each name for type checkers.
-globals().update(_functions.FUNCTIONS, __all__=[*__all__, *_functions.FUNCTIONS])
+globals().update(_FUNCTIONS, __all__=[*__all__, *_FUNCTIONS])
