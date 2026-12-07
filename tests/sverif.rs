@@ -512,7 +512,7 @@ fn layout(key: &str) -> (&'static [&'static str], bool) {
 }
 fn same_outcome<T: Float>(x: &Result<T, Error>, y: &Result<T, Error>) -> bool {
     match (x, y) {
-        (Ok(p), Ok(q)) => p.to_f64() == q.to_f64(),
+        (Ok(p), Ok(q)) => p.to_f64().to_bits() == q.to_f64().to_bits(),
         (Err(p), Err(q)) => p == q,
         _ => false,
     }
@@ -570,7 +570,7 @@ fn edge_matrix<T: Float>(smallest: f64, largest: f64) -> usize {
                     Err(Error::InvalidInput { name, reason }) => {
                         assert!(!name.is_empty() && !reason.is_empty());
                     }
-                    Err(Error::NoValue { reason }) => assert!(!reason.is_empty()),
+                    Err(Error::NoValue { reason }) => assert_ne!(reason, ""),
                     Err(_) => {}
                 }
             }
@@ -597,7 +597,7 @@ fn probe<T: Float>(a: f64, b: f64, c: f64) {
             T::from_f64(p),
         ) {
             Ok(t) => assert!(t.to_f64().is_finite() && t.to_f64() > -c),
-            Err(Error::NoValue { reason }) => assert!(!reason.is_empty()),
+            Err(Error::NoValue { reason }) => assert_ne!(reason, ""),
             Err(Error::InvalidInput { .. }) => {}
             Err(e) => panic!("{e:?}"),
         }
