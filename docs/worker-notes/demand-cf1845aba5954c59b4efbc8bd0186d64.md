@@ -1,3 +1,4 @@
 Plan: read AGENTS.md, groups.rs, sverif test; make group_sum use caller arithmetic; enable test.
 implemented caller arithmetic, un-ignored test; running gate
 - 2026-12-07T00:49:51Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/worker-notes/demand-cf1845aba5954c59b4efbc8bd0186d64.md, src/float.rs, src/groups.rs, tests/sverif.rs.
+- 2026-12-07T00:51:52Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: docs/validation-report.json, docs/worker-notes/demand-cf1845aba5954c59b4efbc8bd0186d64.md, src/float.rs, src/groups.rs, tests/sverif.rs.
