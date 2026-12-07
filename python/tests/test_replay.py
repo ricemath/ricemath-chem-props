@@ -264,7 +264,5 @@ def test_package_uses_the_pyo3_module() -> None:
     _require(suffix in {".so", ".pyd"}, f"pyrmchemprops._native_pyo3 is not compiled: {native}")
     for name in FUNCTIONS:
         for twin in (name, name + "_f32"):
-            _require(
-                getattr(pkg, twin) is getattr(native, twin), f"{twin} is not the pyo3 function"
-            )
+            _require(getattr(pkg, twin) is getattr(native, twin), f"{twin} is not pyo3")
     _require(pkg.ChemPropsError is native.ChemPropsError, "error classes are not the pyo3 ones")

@@ -34,7 +34,7 @@ require_target() {
 
 for tool in \
   c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
+  maturin mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
 do
   require_tool "$tool"
@@ -318,31 +318,28 @@ mkdir -p target/pyo3/pkg
 cp target/pyo3/release/lib_native_pyo3.so target/pyo3/pkg/_native_pyo3.abi3.so
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" RICEMATH_CHEM_PROPS_PYO3_DIR="$PWD/target/pyo3/pkg" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 
-step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
-  python3 -I -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
-  python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  WHEELS=$(find target/wheels -name 'pyrmchemprops-0.1.0-py3-none-*.whl')
-  [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmchemprops wheel: $WHEELS"
-  case "$WHEELS" in *-any.whl) fail "the wheel is not platform specific: $WHEELS" ;; esac
-  # List to a file first: `grep -q` stops reading at the first match, which gives the
-  # lister a broken pipe, and `set -o pipefail` then fails the check.
-  python3 -m zipfile -l "$WHEELS" > target/wheels/listing.txt
-  grep -q 'pyrmchemprops/_lib/libricemath_chem_props_capi' target/wheels/listing.txt \
-    || fail "the wheel holds no pyrmchemprops/_lib/ C library: $WHEELS"
-  python3 -m venv --system-site-packages target/wheel-venv
-  target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
-  mkdir -p target/wheel-run
-  REPO=$PWD
-  (cd target/wheel-run && env -u RICEMATH_CHEM_PROPS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
-    RICEMATH_CHEM_PROPS_RESULTS="$REPO/target/python/fixture_results.tsv" \
-    "$REPO/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir . \
-    "$REPO/python/tests/test_replay.py")
-  (cd target/wheel-run && env -u RICEMATH_CHEM_PROPS_LIB -u PYTHONPATH \
-    "$REPO/target/wheel-venv/bin/python" -c 'import pyrmchemprops, sys; p = pyrmchemprops.__file__; sys.exit(0 if "wheel-venv" in p else f"imported from {p}")')
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
+step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
+python3 -I -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
+REPO=$PWD
+(cd python && CARGO_TARGET_DIR="$REPO/target/pyo3" maturin build --release --offline --locked -q -o "$REPO/target/wheels")
+WHEELS=$(find target/wheels -name 'pyrmchemprops-0.1.0-cp311-abi3-*.whl')
+[ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmchemprops abi3 wheel: $WHEELS"
+# List to a file first: `grep -q` stops reading at the first match, which gives the
+# lister a broken pipe, and `set -o pipefail` then fails the check.
+python3 -m zipfile -l "$WHEELS" > target/wheels/listing.txt
+for member in pyrmchemprops/_native_pyo3.abi3.so pyrmchemprops/_native.py pyrmchemprops/_functions.py \
+  pyrmchemprops/__init__.py pyrmchemprops/py.typed; do
+  grep -q "^$member " target/wheels/listing.txt || fail "the wheel holds no $member: $WHEELS"
+done
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
+mkdir -p target/wheel-run
+(cd target/wheel-run && env -u RICEMATH_CHEM_PROPS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+  RICEMATH_CHEM_PROPS_RESULTS="$REPO/target/python/fixture_results.tsv" RICEMATH_CHEM_PROPS_EXPECT_PYO3=1 \
+  "$REPO/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir . \
+  "$REPO/python/tests/test_replay.py")
+(cd target/wheel-run && env -u RICEMATH_CHEM_PROPS_LIB -u PYTHONPATH \
+  "$REPO/target/wheel-venv/bin/python" -c 'import pyrmchemprops, sys; n = sys.modules["pyrmchemprops._native_pyo3"].__file__; p = pyrmchemprops.__file__; sys.exit(0 if "wheel-venv" in p and "wheel-venv" in n else f"imported from {p} and {n}")')
 
 PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 PERL_PMS=$(find perl -name '*.pm' | sort)
