@@ -2,3 +2,4 @@
 Task PYRMCHEMPROPS-3: switch python/pyproject.toml to maturin+pyo3 abi3, wheels.yml to maturin-action, gate wheel step builds+installs wheel and runs replay via _native_pyo3, docs/python.md note.
 Plan: read python/, tools/gate.sh wheel step, wheels.yml; edit; run gate.
 - pyproject switched to maturin; setup.py removed; first maturin build: cargo not found on PATH, checking
+- maturin wheel builds (cp311-abi3, 45 s): has _native_pyo3.abi3.so + ctypes layer. Next: replay backend test, gate step
