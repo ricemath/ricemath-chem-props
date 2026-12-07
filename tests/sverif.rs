@@ -404,3 +404,15 @@ fn source_audit_status() {
     assert!(d213.contains("read:none") && d213.contains("locator:missing"));
     assert!(d213.contains("SKIPPED"));
 }
+#[test]
+fn d59_wrapper_mapping_source() {
+    // Given the wrapper source, when its status table is read, then kinds 3 and 4 map to the documented classes and other kinds fall back to UnknownError.
+    let src = include_str!("../python/ricemath_chem_props/_errors.py");
+    assert!(src.contains("3: NullPointerError,"));
+    assert!(src.contains("4: PanicError,"));
+    assert!(src.contains("_CLASSES.get(kind, UnknownError)"));
+    // Given the report, when read, then D5.9 states why no test-only native check exists.
+    let report = include_str!("../docs/sverif/report.md");
+    let d59 = report.lines().find(|l| l.starts_with("| D5.9")).unwrap();
+    assert!(d59.contains("Reason no test-only way exists"));
+}
