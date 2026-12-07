@@ -128,47 +128,80 @@ fn scale_of(key: &str, reference: f64) -> f64 {
 fn fresh_lines(text: &str) -> Vec<&str> {
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     assert!(text.lines().next().unwrap().contains(" mpmath "));
-    let unavailable = text.lines().next().unwrap().contains("mpmath unavailable");
-    let lines: Vec<_> = text
-        .lines()
-        .skip(2)
-        .filter(|l| !l.starts_with('#'))
-        .collect();
-    if unavailable {
-        assert_eq!(lines, Vec::<&str>::new());
-        assert!(text.contains("# SKIPPED: fresh O/S unavailable"));
-        eprintln!("SKIPPED: fresh O/S unavailable; artifact status checked only");
-    } else {
-        assert!(!lines.is_empty(), "available oracle must generate points");
-        let mut points = std::collections::HashMap::<_, std::collections::HashSet<_>>::new();
-        for line in &lines {
-            let f: Vec<_> = line.split('\t').collect();
-            assert_eq!(f.len(), 8);
-            points
-                .entry(f[0])
-                .or_default()
-                .insert((f[1], f[2], f[3], f[7]));
-        }
-        for key in common::rows::<f64>()
-            .iter()
-            .map(|r| &r.key)
-            .collect::<std::collections::HashSet<_>>()
-        {
-            assert!((3..=6).contains(&points[key.as_str()].len()), "{key}");
-        }
+    assert!(
+        !text.contains("mpmath unavailable"),
+        "fresh oracle is required"
+    );
+    assert!(
+        !text.contains("# SKIPPED"),
+        "fresh points cannot be skipped"
+    );
+    let lines: Vec<_> = text.lines().skip(2).collect();
+    assert!(!lines.is_empty(), "available oracle must generate points");
+    let mut points = std::collections::HashMap::<_, std::collections::HashSet<_>>::new();
+    for line in &lines {
+        let f: Vec<_> = line.split('\t').collect();
+        assert_eq!(f.len(), 8);
+        points
+            .entry(f[0])
+            .or_default()
+            .insert((f[1], f[2], f[3], f[7]));
+    }
+    let keys: std::collections::HashSet<_> =
+        common::rows::<f64>().into_iter().map(|r| r.key).collect();
+    assert_eq!(
+        points.len(),
+        keys.len(),
+        "fresh keys must match fixture keys"
+    );
+    for key in keys {
+        assert!((3..=6).contains(&points[key.as_str()].len()), "{key}");
     }
     lines
+}
+#[test]
+fn fresh_table_requires_complete_distinct_points() {
+    // Given incomplete or repeated points, when coverage is checked, then replay rejects the table.
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let first = text.lines().nth(2).unwrap();
+    let key = first.split('\t').next().unwrap();
+    let incomplete = text
+        .lines()
+        .filter(|line| *line != first)
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(std::panic::catch_unwind(|| fresh_lines(&incomplete)).is_err());
+    let repeated = text
+        .lines()
+        .map(|line| {
+            if line.starts_with(&format!("{key}\t")) {
+                first
+            } else {
+                line
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(std::panic::catch_unwind(|| fresh_lines(&repeated)).is_err());
+    let empty = text.lines().take(2).collect::<Vec<_>>().join("\n");
+    assert!(std::panic::catch_unwind(|| fresh_lines(&empty)).is_err());
 }
 #[test]
 fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>> {
     // Given generated points, when replayed in both types, then fixture bounds apply.
     let lines = fresh_lines(include_str!("sverif/generated/fresh_points.tsv"));
     let all = common::cases();
+    let rows64 = common::rows::<f64>();
+    let rows32 = common::rows::<f32>();
     for line in lines {
         let f: Vec<_> = line.split('\t').collect();
         let case = &all[&f[1].parse::<usize>()?];
         let t = f[2].parse::<f64>().unwrap_or(f64::NAN);
-        let x: Vec<f64> = f[3].split(',').filter_map(|v| v.parse().ok()).collect();
+        let x: Vec<f64> = if f[3] == "-" {
+            Vec::new()
+        } else {
+            f[3].split(',').map(str::parse).collect::<Result<_, _>>()?
+        };
         let reference: f64 = f[5].parse()?;
         assert!(t.is_nan() || <f32 as Float>::from_f64(t).to_f64().to_bits() == t.to_bits());
         assert!(
@@ -194,14 +227,14 @@ fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>
             (
                 evaluate(f[0], case, t, &x)?[f[4].parse::<usize>()?],
                 f64::EPSILON,
-                common::rows::<f64>(),
+                &rows64,
             ),
             (
                 evaluate::<f32>(f[0], case, Float::from_f64(t), &conv(&x))?
                     [f[4].parse::<usize>()?]
                 .to_f64(),
                 f64::from(f32::EPSILON),
-                common::rows::<f32>(),
+                &rows32,
             ),
         ] {
             let bound = rows
