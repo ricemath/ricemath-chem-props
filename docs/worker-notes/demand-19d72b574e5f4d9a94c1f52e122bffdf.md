@@ -6,3 +6,4 @@ Rust test in tests/ for manifest/workspace criteria, gate step that builds with 
 - built pyo3 module, ruff clean, running pytest
 - 29 pytest pass; added gate step; running gate
 - 2026-12-07T20:08:22Z launcher: no commit for 60 s; 372 s elapsed. Files changed so far: CHANGELOG.md, Cargo.toml, docs/worker-notes/demand-19d72b574e5f4d9a94c1f52e122bffdf.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/lib.rs, python/pyo3/tests/__init__.py, python/pyo3/tests/test_pyo3_errors.py, tools/gate.sh.
+- 2026-12-07T20:09:29Z launcher: no commit for 60 s; 438 s elapsed. Files changed so far: CHANGELOG.md, Cargo.toml, docs/worker-notes/demand-19d72b574e5f4d9a94c1f52e122bffdf.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/lib.rs, python/pyo3/tests/__init__.py, python/pyo3/tests/test_pyo3_errors.py, tools/gate.sh.
