@@ -356,7 +356,6 @@ fn antoine_edges() {
     }
 }
 #[test]
-#[test]
 fn argument_edges() {
     // Given float arguments at edges, when evaluated, then results equal independent values or are named errors.
     zero_and_extreme_edges();
