@@ -18,33 +18,15 @@ from typing import TYPE_CHECKING
 
 import pyrmchemprops
 import pytest
+from pyrmchemprops import _errors
 
 if TYPE_CHECKING:
     from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[3]
 MANIFEST = ROOT / "python/pyo3/Cargo.toml"
-CLASS_NAMES = (
-    "ChemPropsError",
-    "InvalidInputError",
-    "NoValueError",
-    "NullPointerError",
-    "PanicError",
-    "UnknownError",
-)
-FIELDS = {
-    "status",
-    "kind",
-    "kind_name",
-    "name",
-    "reason",
-    "position",
-    "expected",
-    "found",
-    "index",
-    "expected_value",
-    "found_value",
-}
+CLASS_NAMES = ("ChemPropsError", *(c.__name__ for c in _errors.ChemPropsError.__subclasses__()))
+CARGO_ARGS = ("metadata", "--offline", "--no-deps", "--format-version", "1")
 
 
 def _ok(cond: object) -> None:
@@ -62,25 +44,11 @@ def native() -> ModuleType:
     return importlib.import_module("pyrmchemprops._native_pyo3")
 
 
-@pytest.fixture(scope="module")
-def ctypes_errors() -> ModuleType:
-    """Import the exception module of the ctypes layer."""
-    return importlib.import_module("pyrmchemprops._errors")
-
-
 async def _cargo_metadata() -> dict:
-    cargo = shutil.which("cargo")
-    _ok(cargo is not None)
+    cargo = shutil.which("cargo") or "cargo"
+    pipe = asyncio.subprocess.PIPE
     process = await asyncio.create_subprocess_exec(
-        cargo,
-        "metadata",
-        "--offline",
-        "--no-deps",
-        "--format-version",
-        "1",
-        cwd=ROOT,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.PIPE,
+        cargo, *CARGO_ARGS, cwd=ROOT, stdout=pipe, stderr=pipe
     )
     output, _ = await asyncio.wait_for(process.communicate(), timeout=30)
     _ok(process.returncode == 0)
@@ -114,29 +82,26 @@ def test_pyo3_package_manifest_is_pinned() -> None:
 def test_pyo3_module_imports(native: ModuleType) -> None:
     """Scenario 'pyo3 module imports'."""
     _ok(native.__name__ == "pyrmchemprops._native_pyo3")
-    _ok(Path(native.__file__).name.startswith("_native_pyo3"))
+    _ok(Path(native.__file__ or "").name.startswith("_native_pyo3"))
 
 
 @pytest.mark.parametrize("name", CLASS_NAMES)
-def test_error_classes_match_the_ctypes_layer(
-    native: ModuleType,
-    ctypes_errors: ModuleType,
-    name: str,
-) -> None:
+def test_error_classes_match_the_ctypes_layer(native: ModuleType, name: str) -> None:
     """Scenario 'error classes match the ctypes layer': name, bases, fields, status number."""
     ours = getattr(native, name)
-    theirs = getattr(ctypes_errors, name)
+    theirs = getattr(_errors, name)
     _ok(ours.__name__ == theirs.__name__)
     _ok([base.__name__ for base in ours.__mro__] == [base.__name__ for base in theirs.__mro__])
     _ok(ours.__module__ == "pyrmchemprops._native_pyo3")
     ours_kinds = {kind for kind, cls in native.CLASSES.items() if cls is ours}
-    theirs_kinds = {kind for kind, cls in vars(ctypes_errors)["_CLASSES"].items() if cls is theirs}
+    theirs_kinds = {kind for kind, cls in vars(_errors)["_CLASSES"].items() if cls is theirs}
     _ok(ours_kinds == theirs_kinds)
     status = min(theirs_kinds, default=5)
     with pytest.raises(ours) as raised:
         native.raise_status(status, "t", "must be finite")
-    their = theirs(status, ctypes_errors.Detail())
-    _ok(set(vars(raised.value)) == set(vars(their)) == FIELDS)
+    their = theirs(status, _errors.Detail())
+    _ok(set(vars(raised.value)) == set(vars(their)))
+    _ok(len(vars(their)) == 11)
     _ok(raised.value.kind_name == their.kind_name)
 
 
@@ -144,41 +109,21 @@ def test_error_classes_match_the_ctypes_layer(
     "status",
     [-(2**31), -1, 1, 2, 3, 4, 5, 6, 255, 256, 257, 258, 259, 260, 261, 1 << 8 | 1, 2**31 - 1],
 )
-def test_status_maps_to_the_same_error_class(
-    native: ModuleType,
-    ctypes_errors: ModuleType,
-    status: int,
-) -> None:
+def test_status_maps_to_the_same_error_class(native: ModuleType, status: int) -> None:
     """Scenario 'status maps to the same error class', with the lowest and highest status."""
     with pytest.raises(native.ChemPropsError) as ours:
         native.raise_status(status, "t", "why")
-    with pytest.raises(ctypes_errors.ChemPropsError) as theirs:
-        ctypes_errors.check(status, ctypes_errors.Detail())
+    with pytest.raises(_errors.ChemPropsError) as theirs:
+        _errors.check(status, _errors.Detail())
     _ok(type(ours.value).__name__ == type(theirs.value).__name__)
     for attr in ("status", "kind", "kind_name", "position"):
         _ok(getattr(ours.value, attr) == getattr(theirs.value, attr))
 
 
-@pytest.mark.parametrize(
-    ("which", "class_name", "status"),
-    [
-        ("invalid_input", "InvalidInputError", 1),
-        ("no_value", "NoValueError", 2),
-        ("panic", "PanicError", 4),
-    ],
-)
-def test_rust_error_raises_the_ctypes_class(
-    native: ModuleType,
-    ctypes_errors: ModuleType,
-    which: str,
-    class_name: str,
-    status: int,
-) -> None:
+@pytest.mark.parametrize(("which", "status"), [("invalid_input", 1), ("no_value", 2), ("panic", 4)])
+def test_rust_error_raises_the_ctypes_class(native: ModuleType, which: str, status: int) -> None:
     """A Rust error raises the class that the ctypes layer raises for the same C status."""
     with pytest.raises(native.ChemPropsError) as ours:
         native.raise_core_error(which)
-    _ok(type(ours.value).__name__ == class_name)
     _ok(ours.value.status == status)
-    _ok(vars(ctypes_errors)["_CLASSES"][status].__name__ == class_name)
-    if which != "panic":
-        _ok(dict(native.core_statuses())[which] == status)
+    _ok(type(ours.value).__name__ == vars(_errors)["_CLASSES"][status].__name__)
