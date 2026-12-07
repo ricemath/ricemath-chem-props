@@ -72,6 +72,11 @@ def generate(gf: ModuleType) -> list[str]:
             if fn == "costald_volume":
                 assert t is not None, "COSTALD requires a temperature"
                 t = gf.f32(max(t, gf.CASES[cid]["tc"][0] * 0.2501))
+            if fn == "record_eval":
+                assert t is not None, "record evaluation requires a temperature"
+                fields = gf.RECORDS[cid].split(";")
+                lo, hi = float(fields[5]), float(fields[6])
+                t = gf.f32(max(t, lo + delta * (hi - lo)))
             record = "-"
             if fn == "group_sum":
                 x = [gf.f32(v + delta) for v in gf.CASES[cid]["values"]]
