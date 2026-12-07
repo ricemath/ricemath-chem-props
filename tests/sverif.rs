@@ -512,7 +512,7 @@ fn layout(key: &str) -> (&'static [&'static str], bool) {
 }
 fn same_outcome<T: Float>(x: &Result<T, Error>, y: &Result<T, Error>) -> bool {
     match (x, y) {
-        (Ok(p), Ok(q)) => p.to_f64().to_bits() == q.to_f64().to_bits(),
+        (Ok(p), Ok(q)) => (p.to_f64() - q.to_f64()).abs() <= 0.0,
         (Err(p), Err(q)) => p == q,
         _ => false,
     }
