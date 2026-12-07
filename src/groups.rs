@@ -8,7 +8,10 @@
 //! [`group_sum`] from the group counts of the molecule and the contributions of the method,
 //! typed from the original paper.
 //!
-//! The sum starts at 0 and adds `n_k * v_k` in index order, in `f64`.
+//! The sum starts at 0 and adds `n_k * v_k` in index order, in the caller
+//! number type `T` (design point D45): each product and each addition rounds to `T`.
+
+use core::ops::{Add, Mul};
 
 use crate::error::{Error, finite, invalid, non_negative, value};
 use crate::float::Float;
@@ -22,15 +25,15 @@ use crate::float::Float;
 /// fractional counts are allowed. Values must be finite and have the same length.
 /// Values and the result use the chosen method's contribution units.
 /// Empty slices give 0. Do not mix contributions for different properties or methods.
-/// Prefer `f64` when the sum may exceed the normal `f32` range.
+/// Arithmetic is in the caller type `T`. Prefer `f64` when the sum may exceed the normal `f32` range.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order: `counts` (an entry not finite or less than 0),
 /// `values` (a length other than the length of `counts`, or an entry not finite).
 /// [`Error::NoValue`] when the sum is not finite in the result type, or its
-/// rounded magnitude is below the type's smallest normal value and the `f64` sum
-/// is nonzero. A sum of 0, including `f64` underflow to 0, is accepted.
+/// magnitude is nonzero and below the type's smallest normal value. A sum of 0 is accepted.
+/// Each step rounds in `T`, so `f32` cancellation can give 0.
 ///
 /// # Examples
 ///
@@ -46,16 +49,17 @@ use crate::float::Float;
 /// - [`crate::joback_tb`]: estimate boiling temperature from a contribution sum.
 /// - [`crate::lydersen_tc`]: estimate critical temperature using a method-specific sum.
 /// - [`crate::cg_tc`]: estimate critical temperature from Constantinou-Gani sums.
-pub fn group_sum<T: Float>(counts: &[T], values: &[T]) -> Result<T, Error> {
+pub fn group_sum<T: Float + Add<Output = T> + Mul<Output = T>>(counts: &[T], values: &[T]) -> Result<T, Error> {
     for &n in counts {
         non_negative("counts", n)?;
     }
     if values.len() != counts.len() {
         return Err(invalid("values", "must have the length of counts"));
     }
-    let mut acc = 0.0;
+    let mut acc = T::from_f64(0.0);
     for (&n, &v) in counts.iter().zip(values.iter()) {
-        acc += n.to_f64() * finite("values", v)?;
+        finite("values", v)?;
+        acc = acc + n * v;
     }
-    value(acc)
+    value(acc.to_f64())
 }

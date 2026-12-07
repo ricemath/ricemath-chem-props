@@ -270,7 +270,6 @@ fn costald_adjacent_boundaries() {
 }
 
 #[test]
-#[ignore = "SVERIF F1: group_sum uses f64 instead of the caller number type under D45"]
 fn group_sum_uses_caller_arithmetic() {
     // Given f32 cancellation, when summed in index order, then each step uses caller precision.
     let values = [16_777_216.0_f32, 1.0, -16_777_216.0];
