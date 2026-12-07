@@ -44,6 +44,32 @@ def fresh_result(gf: ModuleType, fresh: Spec, record: str) -> dict[str, list[flo
             gf.RECORDS[cid] = old_record
 
 
+def perturb(gf: ModuleType, spec: Spec, number: int) -> tuple[Spec, str]:
+    """Perturb exactly representable inputs while respecting temperature domains."""
+    key, cid, old_t, old_x, _ = spec
+    delta = number / 4096
+    t = None if old_t is None else gf.f32(old_t * (1 - delta))
+    x = [gf.f32(v * (1 + delta) if v else delta) for v in old_x]
+    if fn == "costald_volume":
+        assert t is not None, "COSTALD requires a temperature"
+        t = gf.f32(max(t, gf.CASES[cid]["tc"][0] * 0.2501))
+    if fn == "record_eval":
+        assert t is not None, "record evaluation requires a temperature"
+        fields = gf.RECORDS[cid].split(";")
+        lo, hi = float(fields[5]), float(fields[6])
+        t = gf.f32(max(t, lo + delta * (hi - lo)))
+    record = "-"
+    if fn == "group_sum":
+        x = [gf.f32(v + delta) for v in gf.CASES[cid]["values"]]
+    if fn == "parse_record":
+        fields = gf.RECORDS[cid].split(";")
+        fields[0] = "fresh" + str(number)
+        fields[5] = str(float(fields[5]) + 0.125 * number)
+        record = ";".join(fields)
+    fresh = (key, cid, t, x, None)
+    return fresh, record
+
+
 def generate(gf: ModuleType) -> list[str]:
     """Generate three distinct admissible perturbations per key with O/S agreement."""
     # Dynamic imports retain the oracle's exact representation and second route.
@@ -65,28 +91,8 @@ def generate(gf: ModuleType) -> list[str]:
     for fn in sorted({s[0] for s in gf.SPECS}):
         points = set()
         for spec in (s for s in gf.SPECS if s[0] == fn and s[4] is None for _ in range(3)):
-            key, cid, old_t, old_x, _ = spec
-            number = len(points) + 1
-            delta = number / 4096
-            t = None if old_t is None else gf.f32(old_t * (1 - delta))
-            x = [gf.f32(v * (1 + delta) if v else delta) for v in old_x]
-            if fn == "costald_volume":
-                assert t is not None, "COSTALD requires a temperature"
-                t = gf.f32(max(t, gf.CASES[cid]["tc"][0] * 0.2501))
-            if fn == "record_eval":
-                assert t is not None, "record evaluation requires a temperature"
-                fields = gf.RECORDS[cid].split(";")
-                lo, hi = float(fields[5]), float(fields[6])
-                t = gf.f32(max(t, lo + delta * (hi - lo)))
-            record = "-"
-            if fn == "group_sum":
-                x = [gf.f32(v + delta) for v in gf.CASES[cid]["values"]]
-            if fn == "parse_record":
-                fields = gf.RECORDS[cid].split(";")
-                fields[0] = "fresh" + str(number)
-                fields[5] = str(float(fields[5]) + 0.125 * number)
-                record = ";".join(fields)
-            fresh = (key, cid, t, x, None)
+            fresh, record = perturb(gf, spec, len(points) + 1)
+            key, cid, t, x, _ = fresh
             point = (cid, t, tuple(x), record)
             assert fn in {"group_sum", "parse_record"} or fresh not in gf.SPECS, fresh
             result = fresh_result(gf, fresh, record)
