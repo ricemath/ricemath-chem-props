@@ -7,16 +7,15 @@ function archive = build_pkg(out_dir, mex_file)
     out_dir = make_absolute_filename(out_dir);
     mex_file = canonicalize_file_name(mex_file);
     assert(~isempty(mex_file) && isfile(mex_file), 'MEX file does not exist');
-    assert(~strcmp(out_dir, root) && ...
-           ~strncmp(out_dir, [root filesep], numel(root) + 1), ...
+    scratch = canonicalize_file_name(tempdir());
+    assert(allowed_output(out_dir, root, scratch), ...
            'package output must be outside the checkout');
     ancestor = out_dir;
     while ~isfolder(ancestor)
         ancestor = fileparts(ancestor);
     end
     resolved = canonicalize_file_name(ancestor);
-    assert(~strcmp(resolved, root) && ...
-           ~strncmp(resolved, [root filesep], numel(root) + 1), ...
+    assert(allowed_output(resolved, root, scratch), ...
            'package output must be outside the checkout');
     if ~isfolder(out_dir)
         mkdir(out_dir);
@@ -56,4 +55,16 @@ function archive = build_pkg(out_dir, mex_file)
     clear close_index;
     archive = fullfile(out_dir, [name '.tar.gz']);
     tar(archive, {name}, stage);
+end
+
+function ok = allowed_output(path, root, scratch)
+    % ALLOWED_OUTPUT Accept paths outside the checkout or inside a run-local temporary folder.
+    inside = @(p, base) strcmp(p, base) || strncmp(p, [base filesep], numel(base) + 1);
+    ok = ~inside(path, root);
+    if ~ok && ~isempty(scratch) && ~strcmp(scratch, root) && inside(scratch, root)
+        sources = {'matlab', 'src', 'capi', 'tools', 'tests'};
+        relative = scratch(numel(root) + 2:end);
+        first = strtok(relative, filesep);
+        ok = inside(path, scratch) && ~any(strcmp(first, sources));
+    end
 end
