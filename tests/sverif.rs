@@ -128,19 +128,32 @@ fn scale_of(key: &str, reference: f64) -> f64 {
 fn fresh_lines(text: &str) -> Vec<&str> {
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     assert!(text.lines().next().unwrap().contains(" mpmath "));
-    assert!(!text.contains("mpmath unavailable"), "fresh oracle is required");
-    assert!(!text.contains("# SKIPPED"), "fresh points cannot be skipped");
+    assert!(
+        !text.contains("mpmath unavailable"),
+        "fresh oracle is required"
+    );
+    assert!(
+        !text.contains("# SKIPPED"),
+        "fresh points cannot be skipped"
+    );
     let lines: Vec<_> = text.lines().skip(2).collect();
     assert!(!lines.is_empty(), "available oracle must generate points");
     let mut points = std::collections::HashMap::<_, std::collections::HashSet<_>>::new();
     for line in &lines {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 8);
-        points.entry(f[0]).or_default().insert((f[1], f[2], f[3], f[7]));
+        points
+            .entry(f[0])
+            .or_default()
+            .insert((f[1], f[2], f[3], f[7]));
     }
-    let keys: std::collections::HashSet<_> = common::rows::<f64>()
-        .into_iter().map(|r| r.key).collect();
-    assert_eq!(points.len(), keys.len(), "fresh keys must match fixture keys");
+    let keys: std::collections::HashSet<_> =
+        common::rows::<f64>().into_iter().map(|r| r.key).collect();
+    assert_eq!(
+        points.len(),
+        keys.len(),
+        "fresh keys must match fixture keys"
+    );
     for key in keys {
         assert!((3..=6).contains(&points[key.as_str()].len()), "{key}");
     }

@@ -37,7 +37,7 @@ def generate(gf: ModuleType) -> list[str]:
         getattr(gf, name + "_cases")()
     for fn in sorted({s[0] for s in gf.SPECS}):
         points = set()
-        for spec in (s for s in gf.SPECS if s[0] == fn and s[4] is None):
+        for spec in (s for s in gf.SPECS if s[0] == fn and s[4] is None for _ in range(3)):
             key, cid, old_t, old_x, _ = spec
             number = len(points) + 1
             delta = number / 4096
