@@ -81,6 +81,7 @@ _CLASSES = {
     3: NullPointerError,
     4: PanicError,
 }
+CLASSES = _CLASSES
 ERROR_CLASSES = (
     ChemPropsError,
     InvalidInputError,
@@ -154,7 +155,7 @@ fn guard<T>(py: Python<'_>, call: impl FnOnce() -> Result<T, Error>) -> PyResult
 
 /// Raises the exception class of `status` with `name` and `reason` (a test hook).
 #[pyfunction]
-#[pyo3(name = "_raise_status", signature = (status, name = "", reason = ""))]
+#[pyo3(name = "raise_status", signature = (status, name = "", reason = ""))]
 fn raise_status(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyErr {
     status_error(py, status, name, reason)
 }
@@ -162,7 +163,7 @@ fn raise_status(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyErr 
 /// Raises the exception of a core error: `"invalid_input"`, `"no_value"`, else a panic (a test
 /// hook for the Rust error mapping).
 #[pyfunction]
-#[pyo3(name = "_raise_core_error")]
+#[pyo3(name = "raise_core_error")]
 fn raise_core_error(py: Python<'_>, which: &str) -> PyResult<()> {
     let error = match which {
         "invalid_input" => Error::InvalidInput {
@@ -179,7 +180,7 @@ fn raise_core_error(py: Python<'_>, which: &str) -> PyResult<()> {
 
 /// Returns the C status number of each core error variant, by name (a test hook).
 #[pyfunction]
-#[pyo3(name = "_core_statuses")]
+#[pyo3(name = "core_statuses")]
 fn core_statuses() -> Vec<(&'static str, i32)> {
     vec![
         (
@@ -207,7 +208,7 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
         "UnknownError",
         "ERROR_CLASSES",
         "error_class",
-        "_CLASSES",
+        "CLASSES",
     ] {
         module.add(name, errors.getattr(name)?)?;
     }
