@@ -34,6 +34,18 @@ Python extension to compile and no separate implementation of the correlations.
 The Rust core, through the C boundary, computes every numerical result. Python
 annotations are provided by `python/pyrmchemprops/__init__.pyi`.
 
+## pyo3 module
+
+`pyrmchemprops._native_pyo3` (Cargo package `python/pyo3`) holds every public function of the
+ctypes layer, with the same names, parameter names and `_f32` forms, the class `Record` and the
+exception classes. When the module is importable, `import pyrmchemprops` takes the functions,
+`Record`, the exception classes and `__version__` from it and loads no C library; else it uses
+the ctypes layer. Slice arguments are read through the buffer protocol when the item type is the
+type of the form (f64 or f32), else item by item, as the ctypes layer reads them. The math runs
+with the GIL released. The module has no `unsafe` block and no numpy dependency. The stubs are
+`pyrmchemprops/_native_pyo3.pyi`. `python/pyo3/tests/test_pyo3_parity.py` checks names,
+signatures, results bit for bit, error classes, buffer inputs, the backend choice and the stubs.
+
 ## Setup
 
 From the repository root, build the C shared library, then run the example:
