@@ -17,3 +17,4 @@ All checks through Excel passed. Wine could not create its runtime server direct
 The gate already supplies a local Wine runtime directory; it had permissive mode 775. Set that generated directory to private mode 700 while the cached gate rerun proceeds.
 - 2026-12-07T02:59:56Z launcher: no commit for 60 s; 606 s elapsed. Files changed so far: docs/worker-notes/demand-acbfc91578de4ae8bae45332e07200e6.md, src/compound.rs, src/lib.rs, tests/doc_examples.rs.
 The cached rerun again passed Rust, Go, C, WebAssembly, and Python checks. Waiting for MATLAB/Excel and the Wine harness after the runtime-directory permission adjustment.
+The rerun passed Perl and MATLAB, including zero differences across all 2228 replay rows. Excel checks are running before the final Wine retry.
