@@ -156,8 +156,8 @@ fn guard<T>(py: Python<'_>, call: impl FnOnce() -> Result<T, Error>) -> PyResult
 /// Raises the exception class of `status` with `name` and `reason` (a test hook).
 #[pyfunction]
 #[pyo3(name = "raise_status", signature = (status, name = "", reason = ""))]
-fn raise_status(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyErr {
-    status_error(py, status, name, reason)
+fn raise_status(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyResult<()> {
+    Err(status_error(py, status, name, reason))
 }
 
 /// Raises the exception of a core error: `"invalid_input"`, `"no_value"`, else a panic (a test
