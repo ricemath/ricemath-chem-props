@@ -95,9 +95,20 @@ pub use vaporization::{chen_enthalpy, pitzer_enthalpy, riedel_enthalpy, watson_e
 
 /// The molar gas constant `R` in J/(mol K): the product of the exact SI values of the
 /// Avogadro and Boltzmann constants.
+///
+/// Source-read status: derived from exact SI definitions; no data table was read. It is an
+/// `f64` only; for `f32` results the functions round after computing in `f64`.
+///
+/// ```
+/// assert!((ricemath_chem_props::GAS_CONSTANT - 8.314_462_618).abs() < 1e-9);
+/// ```
 pub const GAS_CONSTANT: f64 = 8.314_462_618_153_24;
 
-/// The crate version, from `Cargo.toml`.
+/// The crate version, from `Cargo.toml`. Unitless text; no source was read.
+///
+/// ```
+/// assert!(!ricemath_chem_props::VERSION.is_empty());
+/// ```
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]
