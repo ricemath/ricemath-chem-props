@@ -14,3 +14,4 @@ No change to src/ or other Limits folders.
 - 2026-12-07T05:57:57Z launcher: no commit for 60 s; 484 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-2d544f0a0a5c40b3aec29e10546bc4dc.md.
 - 2026-12-07T05:58:57Z launcher: no commit for 60 s; 544 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-2d544f0a0a5c40b3aec29e10546bc4dc.md.
 - 2026-12-07T05:59:58Z launcher: no commit for 60 s; 605 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-2d544f0a0a5c40b3aec29e10546bc4dc.md.
+- gate (plain bash tools/gate.sh; env-var form needed approval) exit 0, GATE GREEN; sverif 11 passed 0 ignored; done
