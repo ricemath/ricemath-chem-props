@@ -11,8 +11,6 @@
 //! The sum starts at 0 and adds `n_k * v_k` in index order, in the caller
 //! number type `T` (design point D45): each product and each addition rounds to `T`.
 
-use core::ops::{Add, Mul};
-
 use crate::error::{Error, finite, invalid, non_negative, value};
 use crate::float::Float;
 
@@ -49,7 +47,7 @@ use crate::float::Float;
 /// - [`crate::joback_tb`]: estimate boiling temperature from a contribution sum.
 /// - [`crate::lydersen_tc`]: estimate critical temperature using a method-specific sum.
 /// - [`crate::cg_tc`]: estimate critical temperature from Constantinou-Gani sums.
-pub fn group_sum<T: Float + Add<Output = T> + Mul<Output = T>>(counts: &[T], values: &[T]) -> Result<T, Error> {
+pub fn group_sum<T: Float>(counts: &[T], values: &[T]) -> Result<T, Error> {
     for &n in counts {
         non_negative("counts", n)?;
     }

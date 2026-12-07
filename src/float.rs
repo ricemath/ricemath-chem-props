@@ -14,8 +14,17 @@ mod private {
 
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
-/// The trait is sealed: other crates cannot implement it.
-pub trait Float: Copy + Debug + Display + PartialOrd + private::Sealed {
+/// The trait is sealed: other crates cannot implement it. It has `+` and `*` in the type, so
+/// a function can compute in the caller type (design point D45).
+pub trait Float:
+    Copy
+    + Debug
+    + Display
+    + PartialOrd
+    + core::ops::Add<Output = Self>
+    + core::ops::Mul<Output = Self>
+    + private::Sealed
+{
     /// The machine epsilon (the distance from 1 to the next larger value).
     const EPSILON: Self;
     /// The number of significand bits, the hidden bit included (24 or 53).
