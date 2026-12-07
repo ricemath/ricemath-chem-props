@@ -387,7 +387,7 @@ fn load_and_evaluate_caller_coefficients_block_1() -> Result<(), Box<dyn core::e
     Ok::<(), Box<dyn core::error::Error>>(())
 }
 
-/// Given INCHIKEY_LEN, when its example runs, then it checks the standard length of 27.
+/// Given `INCHIKEY_LEN`, when its example runs, then it checks the standard length of 27.
 #[test]
 fn inchikey_len_has_compiling_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_chem_props::INCHIKEY_LEN;
