@@ -263,7 +263,14 @@ impl Record {
     /// A record with the given fields; a field that is not given is zero.
     #[new]
     #[pyo3(signature = (present = 0, form = 0, count = 0, tmin = 0.0, tmax = 0.0, coefficients = [0.0; 8]))]
-    fn new(present: i32, form: i32, count: u64, tmin: f64, tmax: f64, coefficients: [f64; 8]) -> Self {
+    fn new(
+        present: i32,
+        form: i32,
+        count: u64,
+        tmin: f64,
+        tmax: f64,
+        coefficients: [f64; 8],
+    ) -> Self {
         Self {
             present,
             form,
