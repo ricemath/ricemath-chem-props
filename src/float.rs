@@ -16,6 +16,18 @@ mod private {
 ///
 /// The trait is sealed: other crates cannot implement it. It has `+` and `*` in the type, so
 /// a function can compute in the caller type (design point D45).
+///
+/// Units: none (dimensionless type parameter). Source-read status: no external source; the
+/// trait is the crate's own design (G2). Rule: an `f32` result is the `f64` result rounded to
+/// `f32`, so predictive accuracy is limited to about 1.2e-7 relative for `f32` and about
+/// 2.2e-16 for `f64`; the model error of each method is far larger. Group sums instead round
+/// each product and addition in the caller type (D45).
+///
+/// ```
+/// use ricemath_chem_props::Float;
+/// assert_eq!(<f32 as Float>::MANTISSA_DIGITS, 24);
+/// assert_eq!(<f64 as Float>::from_f64(1.5).to_f64(), 1.5);
+/// ```
 pub trait Float:
     Copy
     + Debug

@@ -62,6 +62,24 @@ fn readme_indexes_all_root_functions() {
     }
 }
 
+/// Given public Float and constants, when their docs are read, then source status and f32 rule are stated.
+#[test]
+fn public_items_document_contract_and_example() {
+    let float = include_str!("../src/float.rs");
+    assert!(float.contains("Source-read status") && float.contains("predictive accuracy"));
+    assert!(float.contains("/// ```"));
+    let root = include_str!("../src/lib.rs");
+    assert!(root.contains("Source-read status: derived from exact SI"));
+    assert!(root.contains("/// assert!(!ricemath_chem_props::VERSION.is_empty());"));
+}
+
+/// Given `t_ref` equal to `tc`, when the plan and spec are read, then both allow it.
+#[test]
+fn plan_and_spec_allow_density_t_ref_at_tc() {
+    assert!(include_str!("../spec/density.yaml").contains("t_ref <= tc"));
+    assert!(include_str!("../PLAN.md").contains("`t_ref = tc` is accepted"));
+}
+
 /// Given the requested README sections, when rendered, then they appear in task order.
 #[test]
 fn readme_sections_follow_task_order() {
