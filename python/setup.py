@@ -8,14 +8,18 @@ import os
 import shutil
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from setuptools import Distribution, setup
+from setuptools import setup
 from setuptools.command.build_py import build_py
 
-try:
+if TYPE_CHECKING:
     from setuptools.command.bdist_wheel import bdist_wheel
-except ImportError:  # setuptools before 70.1 keeps bdist_wheel in the wheel package
-    from wheel.bdist_wheel import bdist_wheel
+else:
+    try:
+        from setuptools.command.bdist_wheel import bdist_wheel
+    except ImportError:  # setuptools before 70.1 keeps bdist_wheel in the wheel package
+        from wheel.bdist_wheel import bdist_wheel
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -61,16 +65,13 @@ class BuildPyWithLibrary(build_py):
         shutil.copy2(source, destination / library_name())
 
 
-class BinaryDistribution(Distribution):
-    """Mark the distribution as platform specific, so the wheel is never `-any`."""
-
-    def has_ext_modules(self) -> bool:
-        """Return True: the wheel holds a native library."""
-        return True
-
-
 class PlatformWheel(bdist_wheel):
     """Tag the wheel `py3-none-<platform>`: ctypes needs no CPython ABI."""
+
+    def finalize_options(self) -> None:
+        """Mark the wheel as platform specific, so it is never `-any`."""
+        super().finalize_options()
+        self.root_is_pure = False
 
     def get_tag(self) -> tuple[str, str, str]:
         """Keep the platform tag; replace the Python and ABI tags."""
