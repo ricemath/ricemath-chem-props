@@ -31,7 +31,7 @@ Read the `.wasm` file, pass the bytes to `load` from `wasm/js/chem-props.js`, th
 - `f32` members round every numeric property argument to f32 and widen the result to f64.
 - A call takes at most 16777216 values; a larger request fails with status 100.
 - A panic in the module is a `WebAssembly.RuntimeError`, not a `ChemPropsError`.
-- The package `wasm/js/package.json` is private. It is not published to npm.
+- The package `wasm/js/package.json` is the npm package `@ricemath/chem-props`. `wasm/build-npm.sh` builds the module into it, and `.github/workflows/npm.yml` publishes it on a tag `npm-v*`. With no argument, `load()` loads the packaged `chem-props.wasm`.
 
 ## Example
 

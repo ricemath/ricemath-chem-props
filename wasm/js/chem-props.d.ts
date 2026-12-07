@@ -89,4 +89,5 @@ export interface ChemPropsModule {
   readonly f64: Functions;
   readonly f32: Functions;
 }
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<ChemPropsModule>;
+/** With no argument, loads the chem-props.wasm file packaged next to chem-props.js. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<ChemPropsModule>;
