@@ -325,7 +325,10 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   WHEELS=$(find target/wheels -name 'pyrmchemprops-0.1.0-py3-none-*.whl')
   [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmchemprops wheel: $WHEELS"
   case "$WHEELS" in *-any.whl) fail "the wheel is not platform specific: $WHEELS" ;; esac
-  python3 -m zipfile -l "$WHEELS" | grep -q 'pyrmchemprops/_lib/libricemath_chem_props_capi' \
+  # List to a file first: `grep -q` stops reading at the first match, which gives the
+  # lister a broken pipe, and `set -o pipefail` then fails the check.
+  python3 -m zipfile -l "$WHEELS" > target/wheels/listing.txt
+  grep -q 'pyrmchemprops/_lib/libricemath_chem_props_capi' target/wheels/listing.txt \
     || fail "the wheel holds no pyrmchemprops/_lib/ C library: $WHEELS"
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
