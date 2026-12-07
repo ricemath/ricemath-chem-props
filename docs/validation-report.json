@@ -31,7 +31,7 @@
 {"name":"dippr_107","type":"f64","rows":17,"error_rows":8,"worst":6.957e-1},
 {"name":"dippr_107","type":"f32","rows":17,"error_rows":8,"worst":4.601e-1},
 {"name":"group_sum","type":"f64","rows":15,"error_rows":7,"worst":0.000e0},
-{"name":"group_sum","type":"f32","rows":15,"error_rows":8,"worst":3.217e-1},
+{"name":"group_sum","type":"f32","rows":15,"error_rows":8,"worst":5.277e-1},
 {"name":"joback_tb","type":"f64","rows":9,"error_rows":3,"worst":0.000e0},
 {"name":"joback_tb","type":"f32","rows":9,"error_rows":3,"worst":4.066e-1},
 {"name":"joback_tm","type":"f64","rows":9,"error_rows":3,"worst":0.000e0},
