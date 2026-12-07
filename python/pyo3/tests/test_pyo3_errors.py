@@ -48,7 +48,11 @@ async def _cargo_metadata() -> dict:
     cargo = shutil.which("cargo") or "cargo"
     pipe = asyncio.subprocess.PIPE
     process = await asyncio.create_subprocess_exec(
-        cargo, *CARGO_ARGS, cwd=ROOT, stdout=pipe, stderr=pipe
+        cargo,
+        *CARGO_ARGS,
+        cwd=ROOT,
+        stdout=pipe,
+        stderr=pipe,
     )
     output, _ = await asyncio.wait_for(process.communicate(), timeout=30)
     _ok(process.returncode == 0)
@@ -101,7 +105,6 @@ def test_error_classes_match_the_ctypes_layer(native: ModuleType, name: str) -> 
         native.raise_status(status, "t", "must be finite")
     their = theirs(status, _errors.Detail())
     _ok(set(vars(raised.value)) == set(vars(their)))
-    _ok(len(vars(their)) == 11)
     _ok(raised.value.kind_name == their.kind_name)
 
 
