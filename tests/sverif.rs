@@ -164,6 +164,8 @@ fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>
     // Given generated points, when replayed in both types, then fixture bounds apply.
     let lines = fresh_lines(include_str!("sverif/generated/fresh_points.tsv"));
     let all = common::cases();
+    let rows64 = common::rows::<f64>();
+    let rows32 = common::rows::<f32>();
     for line in lines {
         let f: Vec<_> = line.split('\t').collect();
         let case = &all[&f[1].parse::<usize>()?];
@@ -194,14 +196,14 @@ fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>
             (
                 evaluate(f[0], case, t, &x)?[f[4].parse::<usize>()?],
                 f64::EPSILON,
-                common::rows::<f64>(),
+                &rows64,
             ),
             (
                 evaluate::<f32>(f[0], case, Float::from_f64(t), &conv(&x))?
                     [f[4].parse::<usize>()?]
                 .to_f64(),
                 f64::from(f32::EPSILON),
-                common::rows::<f32>(),
+                &rows32,
             ),
         ] {
             let bound = rows
