@@ -9,6 +9,19 @@ readme = "README.md"
 keywords = ["thermodynamics", "vapor-pressure", "joback", "chemical-engineering", "no-std"]
 categories = ["science", "no-std"]
 repository = "https://github.com/ricemath/ricemath-chem-props-rust"
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    # Files outside these paths that a test or example reads (docs/release-checklist-0.1.md).
+    "/PLAN.md", "/spec/**", "/docs/metadata.toml", "/docs/guide/**",
+    "/docs/validation-report.json", "/docs/c-api.md", "/docs/excel-xll.md", "/docs/excel.md",
+    "/docs/go.md", "/docs/matlab.md", "/docs/perl.md", "/docs/python.md", "/docs/wasm.md", "/docs/sverif/report.md", "/docs/sverif/dod.md",
+    "/python/ricemath_chem_props/_errors.py",
+    # Repository-only tests: they check tools/gate.sh and the workspace lint tables, which a
+    # packed Cargo.toml no longer holds.
+    "!/tests/lint_standard.rs", "!/tests/fn_docs.rs",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
