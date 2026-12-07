@@ -84,6 +84,5 @@ BUILD = ROOT / "target" / "python-build"
 BUILD.mkdir(parents=True, exist_ok=True)
 setup(
     cmdclass={"build_py": BuildPyWithLibrary, "bdist_wheel": PlatformWheel},
-    distclass=BinaryDistribution,
     options={"build": {"build_base": str(BUILD)}, "egg_info": {"egg_base": str(BUILD)}},
 )
