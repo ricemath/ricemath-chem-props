@@ -111,8 +111,8 @@ def test_functions_raise_the_same_error_classes(native: ModuleType, name: str) -
         theirs = _outcome(lambda args=args: _functions.FUNCTIONS[name](*args))
         ours = _outcome(lambda args=args: getattr(native, name)(*args))
         _ok(ours == theirs)
-    short = _outcome(lambda: getattr(native, name)())
-    _ok(short == _outcome(lambda: _functions.FUNCTIONS[name]()))
+    short = _outcome(getattr(native, name))
+    _ok(short == _outcome(_functions.FUNCTIONS[name]))
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
