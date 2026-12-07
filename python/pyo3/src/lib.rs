@@ -112,7 +112,10 @@ fn detail_of(error: &Error) -> (&'static str, &'static str) {
     match error {
         Error::InvalidInput { name, reason } => (name, reason),
         Error::NoValue { reason } => ("", reason),
-        _ => ("", "the core returned an error that this module does not know"),
+        _ => (
+            "",
+            "the core returned an error that this module does not know",
+        ),
     }
 }
 
@@ -140,24 +143,35 @@ fn guard<T>(py: Python<'_>, call: impl FnOnce() -> Result<T, Error>) -> PyResult
     match std::panic::catch_unwind(AssertUnwindSafe(call)) {
         Ok(Ok(value)) => Ok(value),
         Ok(Err(error)) => Err(core_error(py, &error)),
-        Err(_) => Err(status_error(py, PANIC, "", "the library had an internal error")),
+        Err(_) => Err(status_error(
+            py,
+            PANIC,
+            "",
+            "the library had an internal error",
+        )),
     }
 }
 
 /// Raises the exception class of `status` with `name` and `reason` (a test hook).
 #[pyfunction]
-#[pyo3(signature = (status, name = "", reason = ""))]
-fn _raise_status(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyErr {
+#[pyo3(name = "_raise_status", signature = (status, name = "", reason = ""))]
+fn raise_status(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyErr {
     status_error(py, status, name, reason)
 }
 
 /// Raises the exception of a core error: `"invalid_input"`, `"no_value"`, else a panic (a test
 /// hook for the Rust error mapping).
 #[pyfunction]
-fn _raise_core_error(py: Python<'_>, which: &str) -> PyResult<()> {
+#[pyo3(name = "_raise_core_error")]
+fn raise_core_error(py: Python<'_>, which: &str) -> PyResult<()> {
     let error = match which {
-        "invalid_input" => Error::InvalidInput { name: "t", reason: "must be finite" },
-        "no_value" => Error::NoValue { reason: "the result is not finite" },
+        "invalid_input" => Error::InvalidInput {
+            name: "t",
+            reason: "must be finite",
+        },
+        "no_value" => Error::NoValue {
+            reason: "the result is not finite",
+        },
         _ => return guard(py, || std::panic::resume_unwind(Box::new(()))),
     };
     guard(py, || Err(error))
@@ -165,16 +179,23 @@ fn _raise_core_error(py: Python<'_>, which: &str) -> PyResult<()> {
 
 /// Returns the C status number of each core error variant, by name (a test hook).
 #[pyfunction]
-fn _core_statuses() -> Vec<(&'static str, i32)> {
+#[pyo3(name = "_core_statuses")]
+fn core_statuses() -> Vec<(&'static str, i32)> {
     vec![
-        ("invalid_input", status_of(&Error::InvalidInput { name: "t", reason: "" })),
+        (
+            "invalid_input",
+            status_of(&Error::InvalidInput {
+                name: "t",
+                reason: "",
+            }),
+        ),
         ("no_value", status_of(&Error::NoValue { reason: "" })),
     ]
 }
 
 /// The module `pyrmchemprops._native_pyo3`.
-#[pymodule]
-fn _native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let errors = PyModule::from_code(py, ERRORS_SOURCE, c"_pyo3_errors.py", ERRORS_MODULE)?;
     for name in [
@@ -190,8 +211,8 @@ fn _native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     ] {
         module.add(name, errors.getattr(name)?)?;
     }
-    module.add_function(wrap_pyfunction!(_raise_status, module)?)?;
-    module.add_function(wrap_pyfunction!(_raise_core_error, module)?)?;
-    module.add_function(wrap_pyfunction!(_core_statuses, module)?)?;
+    module.add_function(wrap_pyfunction!(raise_status, module)?)?;
+    module.add_function(wrap_pyfunction!(raise_core_error, module)?)?;
+    module.add_function(wrap_pyfunction!(core_statuses, module)?)?;
     Ok(())
 }
