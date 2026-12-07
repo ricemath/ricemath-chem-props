@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import importlib
 import os
 import struct
 from dataclasses import dataclass
@@ -10,6 +11,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pyrmchemprops as pkg
+import pytest
+
+# Set by the gate wheel step: the installed wheel must use the compiled pyo3 module.
+EXPECT_PYO3 = "RICEMATH_CHEM_PROPS_EXPECT_PYO3"
 
 # In wasm/src/lib.rs function-number order. Each entry names the public package
 # function, its flat argument layout, and the integer positions in that layout.
@@ -249,3 +254,17 @@ def test_missing_results_fails() -> None:
             else:
                 msg = "Missing results did not fail"
                 raise AssertionError(msg)
+
+
+@pytest.mark.skipif(not os.environ.get(EXPECT_PYO3), reason=f"{EXPECT_PYO3} is not set")
+def test_package_uses_the_pyo3_module() -> None:
+    """Given the installed wheel, when the package is imported, then pyo3 serves every call."""
+    native = importlib.import_module("pyrmchemprops._native_pyo3")
+    suffix = Path(str(native.__file__)).suffix
+    _require(suffix in {".so", ".pyd"}, f"pyrmchemprops._native_pyo3 is not compiled: {native}")
+    for name in FUNCTIONS:
+        for twin in (name, name + "_f32"):
+            _require(
+                getattr(pkg, twin) is getattr(native, twin), f"{twin} is not the pyo3 function"
+            )
+    _require(pkg.ChemPropsError is native.ChemPropsError, "error classes are not the pyo3 ones")
