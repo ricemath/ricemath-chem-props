@@ -24,7 +24,7 @@ const UNKNOWN_ERROR: i32 = 5;
 const ERRORS_MODULE: &core::ffi::CStr = c"pyrmchemprops._pyo3_errors";
 
 /// The Python source of the exception classes (a mirror of `_errors.py` without ctypes).
-const ERRORS_SOURCE: &core::ffi::CStr = c#"
+const ERRORS_SOURCE: &core::ffi::CStr = cr#"
 """Exception classes of pyrmchemprops._native_pyo3: mirrors of pyrmchemprops._errors."""
 
 _POSITION_MIN = 256
