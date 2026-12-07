@@ -1,4 +1,4 @@
-# generator: tools/sverif/fresh_points.py 2026-12-07 mpmath 1.4.1 upstream none
+# generator: tools/sverif/fresh_points.py v1.1 2026-12-07 Python 3.14.4 mpmath 1.4.1 numpy 2.3.5 O=60 S=120 agreement=1e-40*scale inputs=f32 invented upstream none
 function	case	t	x	i	oracle	upstream	record
 acentric_factor	124	-	450109.875	0	-0.00010602729235945975	-	-
 acentric_factor	124	-	450219.71875	0	-0.00021199856124679586	-	-

@@ -160,6 +160,33 @@ fn fresh_lines(text: &str) -> Vec<&str> {
     lines
 }
 #[test]
+fn fresh_table_requires_complete_distinct_points() {
+    // Given incomplete or repeated points, when coverage is checked, then replay rejects the table.
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let first = text.lines().nth(2).unwrap();
+    let key = first.split('\t').next().unwrap();
+    let incomplete = text
+        .lines()
+        .filter(|line| *line != first)
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(std::panic::catch_unwind(|| fresh_lines(&incomplete)).is_err());
+    let repeated = text
+        .lines()
+        .map(|line| {
+            if line.starts_with(&format!("{key}\t")) {
+                first
+            } else {
+                line
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(std::panic::catch_unwind(|| fresh_lines(&repeated)).is_err());
+    let empty = text.lines().take(2).collect::<Vec<_>>().join("\n");
+    assert!(std::panic::catch_unwind(|| fresh_lines(&empty)).is_err());
+}
+#[test]
 fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>> {
     // Given generated points, when replayed in both types, then fixture bounds apply.
     let lines = fresh_lines(include_str!("sverif/generated/fresh_points.tsv"));
@@ -170,7 +197,11 @@ fn generated_status_and_fresh_replay() -> Result<(), Box<dyn core::error::Error>
         let f: Vec<_> = line.split('\t').collect();
         let case = &all[&f[1].parse::<usize>()?];
         let t = f[2].parse::<f64>().unwrap_or(f64::NAN);
-        let x: Vec<f64> = f[3].split(',').filter_map(|v| v.parse().ok()).collect();
+        let x: Vec<f64> = if f[3] == "-" {
+            Vec::new()
+        } else {
+            f[3].split(',').map(str::parse).collect::<Result<_, _>>()?
+        };
         let reference: f64 = f[5].parse()?;
         assert!(t.is_nan() || <f32 as Float>::from_f64(t).to_f64().to_bits() == t.to_bits());
         assert!(
