@@ -313,9 +313,12 @@ fn argument_edges() {
     // Given float arguments at edges, when evaluated, then results equal independent values or are named errors.
     // dippr_100 is a plain polynomial: c0 + c1 t + c2 t^2 + c3 t^3 + c4 t^4.
     for z in [0.0_f64, -0.0] {
-        for t in [0.0_f64, -0.0, 2.0] {
-            let y = dippr_100(&[1.0, z, z, z, z], t).unwrap();
-            assert_eq!(y, 1.0);
+        assert_eq!(dippr_100(&[1.0, z, z, z, z], 2.0), Ok(1.0));
+        for t in [0.0_f64, -0.0] {
+            assert!(matches!(
+                dippr_100(&[1.0, z, z, z, z], t),
+                Err(Error::InvalidInput { name: "t", .. })
+            ));
         }
     }
     assert_eq!(dippr_100(&[0.0; 5], 300.0), Ok(0.0));
@@ -324,10 +327,10 @@ fn argument_edges() {
         dippr_100(&[f64::MAX, 0.0, 0.0, 0.0, 0.0], 1.0),
         Ok(f64::MAX)
     );
-    assert_eq!(
+    assert!(matches!(
         dippr_100(&[f64::MIN_POSITIVE / 2.0, 0.0, 0.0, 0.0, 0.0], 1.0),
-        Ok(f64::MIN_POSITIVE / 2.0)
-    );
+        Err(Error::NoValue { .. })
+    ));
     // Both infinities and NaN in any coefficient slot name the argument.
     for bad in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
         for i in 0..5 {
@@ -341,7 +344,8 @@ fn argument_edges() {
         assert!(dippr_100(&[1.0; 5], bad).is_err());
     }
     // Same edges in single precision.
-    assert_eq!(dippr_100(&[1.0_f32, -0.0, 0.0, 0.0, 0.0], -0.0), Ok(1.0));
+    assert_eq!(dippr_100(&[1.0_f32, -0.0, 0.0, 0.0, 0.0], 2.0), Ok(1.0));
+    assert!(dippr_100(&[1.0_f32, 0.0, 0.0, 0.0, 0.0], -0.0).is_err());
     assert!(dippr_100(&[f32::INFINITY, 0.0, 0.0, 0.0, 0.0], 1.0).is_err());
     // Antoine pressure: zero inputs and infinite temperature are rejected, never silently returned.
     for bad in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
