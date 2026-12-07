@@ -386,3 +386,48 @@ fn load_and_evaluate_caller_coefficients_block_1() -> Result<(), Box<dyn core::e
     assert!(parse_record("# caller comment")?.is_none());
     Ok::<(), Box<dyn core::error::Error>>(())
 }
+
+/// Given INCHIKEY_LEN, when its example runs, then it checks the standard length of 27.
+#[test]
+fn inchikey_len_has_compiling_example() {
+    use ricemath_chem_props::INCHIKEY_LEN;
+
+    assert_eq!(INCHIKEY_LEN, 27);
+    let compound = include_str!("../src/compound.rs");
+    let docs = compound.split("pub const INCHIKEY_LEN").next().unwrap();
+    assert!(docs.contains("/// ```\n/// use ricemath_chem_props::INCHIKEY_LEN;"));
+    assert!(docs.contains("/// assert_eq!(INCHIKEY_LEN, 27);\n/// ```"));
+}
+
+/// Given public correlations, when reading root rustdoc, then numerical and predictive limits differ.
+#[test]
+fn every_correlation_documents_accuracy_limits() -> Result<(), Box<dyn core::error::Error>> {
+    let root = include_str!("../src/lib.rs");
+    for export in root.split("pub use ").skip(1) {
+        let statement = export.split(';').next().unwrap();
+        let (module, names) = statement.split_once("::").unwrap();
+        if matches!(module, "compound" | "error" | "float" | "loader") {
+            continue;
+        }
+        let declaration = format!("pub use {statement};");
+        let preceding = root.split_once(&declaration).unwrap().0;
+        let docs = preceding.rsplit_once("\n\n").unwrap().1;
+        assert!(docs.contains("#[doc(inline)]"), "not inlined: {module}");
+        assert!(docs.contains("Numerical accuracy:"), "missing numerical limits: {module}");
+        assert!(docs.contains("invented inputs"), "missing validation scope: {module}");
+        assert!(docs.contains("Predictive accuracy:"), "missing physical limits: {module}");
+        assert!(docs.contains("not guaranteed"), "missing predictive limit: {module}");
+        let source = std::fs::read_to_string(format!(
+            "{}/src/{module}.rs",
+            env!("CARGO_MANIFEST_DIR")
+        ))?;
+        for function in source.split("pub fn ").skip(1) {
+            let name = function.split(['<', '(']).next().unwrap();
+            assert!(
+                names.trim_matches(['{', '}']).split(',').any(|item| item.trim() == name),
+                "undocumented correlation: {module}::{name}"
+            );
+        }
+    }
+    Ok(())
+}
