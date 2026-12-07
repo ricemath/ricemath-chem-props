@@ -1,30 +1,21 @@
-KEY_TAIL: SVERIF-FIX-R2-1-PUBLIC-DOCS
-TITLE: Add INCHIKEY_LEN example and accuracy notes
+KEY_TAIL: SVERIF-FIX-R3-1-EDGE-MATRICES
+TITLE: Add per-argument edge matrix tests
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve F2 (D6.3, D6.4). No ignored test turns on. Files it may change: src/compound.rs, src/lib.rs, rustdoc of the correlation modules under src/, tests/doc_examples.rs. Add a compiling example for INCHIKEY_LEN and, for each public correlation, one line that separates numerical equation accuracy from physical predictive accuracy.
+Resolve F3 (D3.1, D3.2, D3.5). No ignored test turns on. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Add tests that give every argument of every function -infinity, signed zero, a subnormal and the largest finite value, and probe the inverse singular values next to t+c=0.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given the public item INCHIKEY_LEN, when the doctests run, then a compiling example checks its value 27.
-2. Given each public correlation, when its rustdoc is read, then it states numerical accuracy and predictive-accuracy limits apart.
-KEY_TAIL: SVERIF-FIX-R2-2-FRESH-ORACLE
-TITLE: Generate fresh oracle points with mpmath
+1. Given each argument of each function, when it is -infinity, then the call returns the documented error.
+2. Given each argument, when it is signed zero, subnormal or the largest finite value, then the result or error matches the documented rule.
+3. Given the inverse vapor forms, when the input is next to a singular value, then the result is an error or a finite checked value.
+KEY_TAIL: SVERIF-FIX-R3-2-CTYPES-ERRORS
+TITLE: Check native error statuses in ctypes
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve F3 (D1.15, D2.1 to D2.12, D3.1, D3.2, D3.5, D4.6, D7.2, D7.3). No ignored test turns on. Files it may change: tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md. Run the generator where mpmath imports, then replay the points in both types.
+Resolve F3 (D5.9). No ignored test turns on. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Find a test-only way to make the native library return NullPointer, Panic and Unknown, or record why none exists.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given mpmath imports, when the generator runs, then every key has 3 to 6 distinct fresh points.
-2. Given the generated table, when tests/sverif.rs::generated_status_and_fresh_replay runs, then f32 and f64 results meet the fixture bounds.
-KEY_TAIL: SVERIF-FIX-R2-3-BINDING-ERRORS
-TITLE: Record the ctypes native error gap
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-Resolve F3 (D5.9, D7.5). No ignored test turns on. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Check that the gate passes with the run-local temporary folders, and record the result for D7.5 and the ctypes gap for D5.9.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given run-local TMPDIR and XDG_CACHE_HOME, when the gate runs, then the last line is GATE GREEN.
-2. Given the report, when read, then D5.9 states what the public-call replay forces and what it does not.
+1. Given a native status NullPointer, Panic or Unknown, when the Python wrapper maps it, then the exception class is the documented one.
+2. Given no test-only way exists, when the report is read, then D5.9 states the reason.
