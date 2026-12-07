@@ -50,18 +50,18 @@ def perturb(gf: ModuleType, spec: Spec, number: int) -> tuple[Spec, str]:
     delta = number / 4096
     t = None if old_t is None else gf.f32(old_t * (1 - delta))
     x = [gf.f32(v * (1 + delta) if v else delta) for v in old_x]
-    if fn == "costald_volume":
+    if key == "costald_volume":
         assert t is not None, "COSTALD requires a temperature"
         t = gf.f32(max(t, gf.CASES[cid]["tc"][0] * 0.2501))
-    if fn == "record_eval":
+    if key == "record_eval":
         assert t is not None, "record evaluation requires a temperature"
         fields = gf.RECORDS[cid].split(";")
         lo, hi = float(fields[5]), float(fields[6])
         t = gf.f32(max(t, lo + delta * (hi - lo)))
     record = "-"
-    if fn == "group_sum":
+    if key == "group_sum":
         x = [gf.f32(v + delta) for v in gf.CASES[cid]["values"]]
-    if fn == "parse_record":
+    if key == "parse_record":
         fields = gf.RECORDS[cid].split(";")
         fields[0] = "fresh" + str(number)
         fields[5] = str(float(fields[5]) + 0.125 * number)
