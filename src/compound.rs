@@ -8,6 +8,11 @@
 use crate::error::{Error, invalid};
 
 /// The number of characters of a standard `InChIKey`.
+///
+/// ```
+/// use ricemath_chem_props::INCHIKEY_LEN;
+/// assert_eq!(INCHIKEY_LEN, 27);
+/// ```
 pub const INCHIKEY_LEN: usize = 27;
 
 /// A checked compound key. The fields borrow the caller's text; nothing is copied.
