@@ -87,8 +87,8 @@ Shared API (seed, complete): `Float`, `Error`, `Compound` (with `is_inchikey`, `
   the rounded `f64` result (a test checks the bits).
 - G3. `no_std` without the default feature `std`, no allocation, `#![forbid(unsafe_code)]`, only
   `libm`. Coefficient sets are fixed-size arrays (`&[T; N]`): no length error, no indexing.
-- G4. Range rules: a function of `tc - t` takes `t <= tc` (`at_most`); a reference or boiling
-  temperature must be less than `tc`; COSTALD takes `0.25 <= t / tc <= 0.95`. Each method doc names
+- G4. Range rules: a function of `tc - t` takes `t <= tc` (`at_most`); a boiling temperature must be less than `tc`; a density reference
+  temperature `t_ref` may equal `tc` (`t_ref <= tc`, as in `spec/density.yaml`); COSTALD takes `0.25 <= t / tc <= 0.95`. Each method doc names
   its rules; outside them the function gives `InvalidInput` and computes nothing.
 - G5. Stable forms: `tau = (tc - t) / tc` in place of `1 - t / tc`; polynomials in Horner form;
   each module doc gives the operation order, and the fixture tolerance factors are measured for it.
@@ -123,7 +123,7 @@ Shared API (seed, complete): `Float`, `Error`, `Compound` (with `is_inchikey`, `
 ## Hard cases in the fixtures
 
 The critical point `t = tc` (Wagner gives `pc`; DIPPR 106, Pitzer and Watson give exact 0) and
-`t` just below `tc`; `t` above `tc` and reference temperatures at `tc` (`InvalidInput`); Antoine
+`t` just below `tc`; `t` above `tc` (`InvalidInput`), and a density `t_ref` above `tc` (`InvalidInput`; `t_ref = tc` is accepted); Antoine
 with `t + c` near 0 (underflow to a subnormal: `NoValue`; to 0 in `f64`: the value 0) and a result
 above the `f32` range (`NoValue` in the f32 file); Wagner at 40 K (below the `f32` range); a
 negative Antoine `b`; Lee-Kesler and Ambrose-Walton for `omega` from -0.2 to 1.5; COSTALD at both

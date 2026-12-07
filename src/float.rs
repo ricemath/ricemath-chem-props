@@ -15,6 +15,17 @@ mod private {
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
+///
+/// Units: none (dimensionless type parameter). Source-read status: no external source; the
+/// trait is the crate's own design (G2). Rule: an `f32` result is the `f64` result rounded to
+/// `f32`, so predictive accuracy is limited to about 1.2e-7 relative for `f32` and about
+/// 2.2e-16 for `f64`; the model error of each method is far larger.
+///
+/// ```
+/// use ricemath_chem_props::Float;
+/// assert_eq!(<f32 as Float>::MANTISSA_DIGITS, 24);
+/// assert_eq!(<f64 as Float>::from_f64(1.5).to_f64(), 1.5);
+/// ```
 pub trait Float: Copy + Debug + Display + PartialOrd + private::Sealed {
     /// The machine epsilon (the distance from 1 to the next larger value).
     const EPSILON: Self;
