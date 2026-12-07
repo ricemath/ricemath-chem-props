@@ -74,13 +74,41 @@ fn fixed<T: Real, const N: usize>(value: &Bound<'_, PyAny>, name: &str) -> PyRes
     })
 }
 
+/// Python parameters of a function, each with the number of C parameters it stands for: two
+/// (pointer and length) for a slice, one for any other kind.
+type Params = [(&'static str, usize)];
+
+/// Returns the C status of `error` for a function with parameters `params`: an invalid input
+/// carries the C position `p` of its parameter as `256 * (p + 1) + kind`, as in the C library.
+fn located_status(error: &Error, params: &Params) -> (i32, &'static str, &'static str) {
+    let (status, name, reason) = status_of(error);
+    if status != 1 {
+        return (status, name, reason);
+    }
+    let mut first = 0_usize;
+    for &(param, width) in params {
+        if param == name {
+            let located = i32::try_from(first)
+                .ok()
+                .and_then(|p| p.checked_add(1)?.checked_mul(256)?.checked_add(status));
+            return (located.unwrap_or(status), name, reason);
+        }
+        first = first.saturating_add(width);
+    }
+    (status, name, reason)
+}
+
 /// Runs the pure math `call` with the GIL released; a core error becomes its exception class
-/// and a panic becomes `PanicError`.
-fn run<T: Send>(py: Python<'_>, call: impl FnOnce() -> Result<T, Error> + Send) -> PyResult<T> {
+/// with the C status for `params`, and a panic becomes `PanicError`.
+fn run<T: Send>(
+    py: Python<'_>,
+    params: &Params,
+    call: impl FnOnce() -> Result<T, Error> + Send,
+) -> PyResult<T> {
     match py.detach(|| std::panic::catch_unwind(AssertUnwindSafe(call))) {
         Ok(Ok(value)) => Ok(value),
         Ok(Err(error)) => {
-            let (status, name, reason) = status_of(&error);
+            let (status, name, reason) = located_status(&error, params);
             Err(status_error(py, status, name, reason))
         }
         Err(_) => Err(status_error(py, PANIC, "", PANIC_REASON)),
@@ -97,6 +125,16 @@ macro_rules! convert {
     };
     ($n:literal, $t:ty, $p:ident) => {
         fixed::<$t, $n>($p, stringify!($p))?
+    };
+}
+
+/// The number of C parameters of an argument of kind `$k`: two for a slice, else one.
+macro_rules! width {
+    (s) => {
+        2
+    };
+    ($k:tt) => {
+        1
     };
 }
 
@@ -119,7 +157,7 @@ macro_rules! functions {
             #[pyo3(signature = ($($p),+))]
             fn $name(py: Python<'_>, $($p: &Bound<'_, PyAny>),+) -> PyResult<f64> {
                 $(let $p = convert!($k, f64, $p);)+
-                run(py, move || ricemath_chem_props::$name($(pass!($k, $p)),+))
+                run(py, &[$((stringify!($p), width!($k))),+], move || ricemath_chem_props::$name($(pass!($k, $p)),+))
             }
 
             #[doc = concat!("Core `", stringify!($name), "` in f32; raises the class of a core error.")]
@@ -127,7 +165,7 @@ macro_rules! functions {
             #[pyo3(signature = ($($p),+))]
             fn $name32(py: Python<'_>, $($p: &Bound<'_, PyAny>),+) -> PyResult<f32> {
                 $(let $p = convert!($k, f32, $p);)+
-                run(py, move || ricemath_chem_props::$name($(pass!($k, $p)),+))
+                run(py, &[$((stringify!($p), width!($k))),+], move || ricemath_chem_props::$name($(pass!($k, $p)),+))
             }
         )*
 
@@ -223,7 +261,9 @@ fn text(value: &Bound<'_, PyAny>) -> PyResult<String> {
 #[pyo3(signature = (key))]
 fn is_inchikey(py: Python<'_>, key: &Bound<'_, PyAny>) -> PyResult<bool> {
     let key = text(key)?;
-    run(py, move || Ok(ricemath_chem_props::is_inchikey(&key)))
+    run(py, &[("key", 1)], move || {
+        Ok(ricemath_chem_props::is_inchikey(&key))
+    })
 }
 
 /// Checks the syntax of an `InChIKey`; the same as `is_inchikey` (the f32 entry of the C API).
@@ -332,7 +372,7 @@ fn core_record(r: &Record) -> Result<CoreRecord<'static>, Error> {
 #[pyo3(signature = (line))]
 fn parse_record(py: Python<'_>, line: &Bound<'_, PyAny>) -> PyResult<Record> {
     let line = text(line)?;
-    run(py, move || {
+    run(py, &[("line", 2)], move || {
         record_of(ricemath_chem_props::loader::parse_record(&line)?.as_ref())
     })
 }
@@ -358,7 +398,7 @@ fn record_arg(record: &Bound<'_, PyAny>) -> PyResult<Record> {
 fn record_eval(py: Python<'_>, record: &Bound<'_, PyAny>, t: &Bound<'_, PyAny>) -> PyResult<f64> {
     let record = record_arg(record)?;
     let t = f64::one(t)?;
-    run(py, move || {
+    run(py, &[("record", 1), ("t", 1)], move || {
         ricemath_chem_props::loader::record_eval(&core_record(&record)?, t)
     })
 }
@@ -373,7 +413,7 @@ fn record_eval_f32(
 ) -> PyResult<f32> {
     let record = record_arg(record)?;
     let t = f32::one(t)?;
-    run(py, move || {
+    run(py, &[("record", 1), ("t", 1)], move || {
         ricemath_chem_props::loader::record_eval(&core_record(&record)?, t)
     })
 }

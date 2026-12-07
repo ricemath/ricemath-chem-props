@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""The maturin build of the wheel, the wheels workflow and the Python guide."""
+
+from __future__ import annotations
+
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _require(condition: object, message: str) -> None:
+    """Fail with `message` when `condition` is false."""
+    if not condition:
+        raise AssertionError(message)
+
+
+def test_pyproject_builds_the_pyo3_module_with_maturin() -> None:
+    """Given pyproject.toml, when read, then maturin builds the pyo3 module as abi3."""
+    data = tomllib.loads((ROOT / "python" / "pyproject.toml").read_text(encoding="utf-8"))
+    _require(data["build-system"]["build-backend"] == "maturin", "backend is not maturin")
+    maturin = data["tool"]["maturin"]
+    _require(maturin["bindings"] == "pyo3", "bindings is not pyo3")
+    _require(maturin["module-name"] == "pyrmchemprops._native_pyo3", "wrong module-name")
+    _require(any("abi3" in feature for feature in maturin["features"]), "no abi3 feature")
+    _require(maturin["python-packages"] == ["pyrmchemprops"], "the ctypes layer is not packed")
+    _require(not (ROOT / "python" / "setup.py").exists(), "setup.py is still present")
+
+
+def test_wheels_workflow_uses_maturin_and_does_not_publish() -> None:
+    """Given wheels.yml, when read, then maturin-action builds every platform, no publish."""
+    text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
+    _require("uses: PyO3/maturin-action@" in text, "maturin-action is not used")
+    _require("cibuildwheel" not in text, "cibuildwheel is still used")
+    for runner in ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-13", "macos-14", "windows-2022"):
+        _require(f"os: {runner}\n" in text, f"platform {runner} is missing")
+    lowered = text.lower()
+    for word in ("secrets.", "publish:", "pypi", "twine", "maturin publish", "upload "):
+        _require(word not in lowered.replace("no publish", ""), f"workflow mentions {word!r}")
+
+
+def test_docs_describe_the_pyo3_wheel() -> None:
+    """Given docs/python.md, when read, then it names the pyo3 wheel and the overhead note."""
+    text = (ROOT / "docs" / "python.md").read_text(encoding="utf-8")
+    _require("uses the compiled pyo3 module `pyrmchemprops._native_pyo3`" in text, "no pyo3 wheel")
+    _require("Call overhead, ctypes vs pyo3" in text, "no call-overhead note")
