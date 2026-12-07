@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import importlib
+import platform
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -103,7 +104,7 @@ def generate(gf: ModuleType) -> list[str]:
 
 
 def main() -> None:
-    """Write generated values or an explicit unavailable header without invented references."""
+    """Write fresh O/S values; preserve the existing table if dependencies are missing."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--upstream-src", type=Path)
     args = ap.parse_args()
@@ -114,11 +115,15 @@ def main() -> None:
         mp = importlib.import_module("mpmath")
         gf = importlib.import_module("gen_fixtures")
     except ModuleNotFoundError as error:
-        version, rows = "unavailable", ["# SKIPPED: fresh O/S unavailable; missing package"]
-        print(f"SKIPPED: {error}; no network permitted; no fresh oracle values generated")
-    else:
-        version, rows = mp.__version__, generate(gf)
-    header = f"# generator: tools/sverif/fresh_points.py {date} mpmath {version} upstream none"
+        msg = f"fresh oracle requires mpmath and numpy: {error}; existing table preserved"
+        raise SystemExit(msg) from error
+    rows = generate(gf)
+    header = (
+        f"# generator: tools/sverif/fresh_points.py v1.1 {date} "
+        f"Python {platform.python_version()} mpmath {mp.__version__} "
+        f"numpy {gf.np.__version__} O=60 S=120 agreement=1e-40*scale "
+        "inputs=f32 invented upstream none"
+    )
     columns = "function\tcase\tt\tx\ti\toracle\tupstream\trecord"
     DEST.parent.mkdir(parents=True, exist_ok=True)
     DEST.write_text("\n".join([header, columns, *rows]) + "\n")
