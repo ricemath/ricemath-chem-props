@@ -9,3 +9,4 @@ Plan: read python/, tools/gate.sh wheel step, wheels.yml; edit; run gate.
 - 2026-12-07T22:29:49Z launcher: no commit for 60 s; 399 s elapsed. Files changed so far: docs/worker-notes/demand-9743b07be6644bfcbbfcb4b4e5667d97.md, python/pyo3/src/functions.rs, python/pyproject.toml, python/setup.py, python/tests/test_replay.py, tools/gate.sh.
 - 2026-12-07T22:30:55Z launcher: no commit for 60 s; 465 s elapsed. Files changed so far: docs/worker-notes/demand-9743b07be6644bfcbbfcb4b4e5667d97.md, python/pyo3/src/functions.rs, python/pyproject.toml, python/setup.py, python/tests/test_replay.py, tools/gate.sh.
 - replay passes via pyo3 wheel and via ctypes. next: wheels.yml, packaging test, docs, overhead
+- wheels.yml (maturin-action), test_packaging.py, docs done; next full gate
