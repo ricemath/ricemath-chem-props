@@ -14,8 +14,9 @@ include = [
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     # Files outside these paths that a test or example reads (docs/release-checklist-0.1.md).
-    "/PLAN.md", "/spec/density.yaml", "/docs/metadata.toml", "/docs/guide/**",
-    "/docs/validation-report.json", "/docs/sverif/report.md", "/docs/sverif/dod.md",
+    "/PLAN.md", "/spec/**", "/docs/metadata.toml", "/docs/guide/**",
+    "/docs/validation-report.json", "/docs/c-api.md", "/docs/excel-xll.md", "/docs/excel.md",
+    "/docs/go.md", "/docs/matlab.md", "/docs/perl.md", "/docs/python.md", "/docs/wasm.md", "/docs/sverif/report.md", "/docs/sverif/dod.md",
     "/python/ricemath_chem_props/_errors.py", "/tools/gate.sh", "/tools/lint/**",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
