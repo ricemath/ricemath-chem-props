@@ -308,9 +308,7 @@ fn report_covers_release_statements() {
     assert!(matches!(footer[1], "A" | "B" | "C" | "D" | "F"));
     assert_eq!(footer[3].len(), 40);
 }
-#[test]
-fn argument_edges() {
-    // Given float arguments at edges, when evaluated, then results equal independent values or are named errors.
+fn zero_and_extreme_edges() {
     // dippr_100 is a plain polynomial: c0 + c1 t + c2 t^2 + c3 t^3 + c4 t^4.
     for z in [0.0_f64, -0.0] {
         assert_eq!(dippr_100(&[1.0, z, z, z, z], 2.0), Ok(1.0));
@@ -331,7 +329,8 @@ fn argument_edges() {
         dippr_100(&[f64::MIN_POSITIVE / 2.0, 0.0, 0.0, 0.0, 0.0], 1.0),
         Err(Error::NoValue { .. })
     ));
-    // Both infinities and NaN in any coefficient slot name the argument.
+}
+fn nonfinite_edges() {
     for bad in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
         for i in 0..5 {
             let mut c = [0.0_f64; 5];
@@ -347,12 +346,22 @@ fn argument_edges() {
     assert_eq!(dippr_100(&[1.0_f32, -0.0, 0.0, 0.0, 0.0], 2.0), Ok(1.0));
     assert!(dippr_100(&[1.0_f32, 0.0, 0.0, 0.0, 0.0], -0.0).is_err());
     assert!(dippr_100(&[f32::INFINITY, 0.0, 0.0, 0.0, 0.0], 1.0).is_err());
+}
+fn antoine_edges() {
     // Antoine pressure: zero inputs and infinite temperature are rejected, never silently returned.
     for bad in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
         assert!(antoine_pressure(bad, 1.0, 0.0, 300.0).is_err());
         assert!(antoine_pressure(1.0, bad, 0.0, 300.0).is_err());
         assert!(antoine_pressure(1.0, 1.0, 0.0, bad).is_err());
     }
+}
+#[test]
+#[test]
+fn argument_edges() {
+    // Given float arguments at edges, when evaluated, then results equal independent values or are named errors.
+    zero_and_extreme_edges();
+    nonfinite_edges();
+    antoine_edges();
 }
 #[test]
 fn source_audit_status() {
