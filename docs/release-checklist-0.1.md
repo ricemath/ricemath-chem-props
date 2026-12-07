@@ -144,3 +144,51 @@ Fixture files total 174,643 bytes (uncompressed):
 The owner decides whether the package should hold these fixtures and tools.
 The list includes Cargo-generated metadata and this run's required worker notes;
 repeat the listing for the final owner-approved tree before publishing.
+
+## crates.io package
+
+Output line of the gate step `crates.io package: file list and size`:
+
+    crates.io package: 88 files, archive 187667 bytes
+
+Extra paths of the `include` list (outside `src/`, `tests/`, `examples/` and the release
+files), and the test or build that reads each:
+
+| Extra path | Read by |
+|---|---|
+| `PLAN.md` | `tests/doc_examples.rs` (`include_str!`; link target of `README.md`) |
+| `spec/**` | `tests/doc_examples.rs` (`include_str!` of `spec/density.yaml`; links of `README.md` to `spec/` and each spec file) |
+| `docs/metadata.toml` | `tests/doc_examples.rs`, `search_metadata_meets_limits` |
+| `docs/guide/**` | `tests/doc_examples.rs` (guide checks, `readme_and_guide_links_resolve`) |
+| `docs/validation-report.json` | `examples/validation_report.rs` (`include_str!`, build) |
+| `docs/c-api.md`, `docs/excel-xll.md`, `docs/excel.md`, `docs/go.md`, `docs/matlab.md`, `docs/perl.md`, `docs/python.md`, `docs/wasm.md` | `tests/doc_examples.rs`, `readme_and_guide_links_resolve` (link targets) |
+| `docs/sverif/report.md`, `docs/sverif/dod.md` | `tests/sverif.rs` (`include_str!`) |
+| `python/ricemath_chem_props/_errors.py` | `tests/sverif.rs` (`include_str!`) |
+
+The `include` list leaves out two tests, `!/tests/lint_standard.rs` and `!/tests/fn_docs.rs`.
+These tests check the repository and not the crate: they read `tools/gate.sh` and run
+`tools/lint/`. `tests/lint_standard.rs` also needs the workspace lint tables and
+`.cargo/config.toml`, but cargo removes the workspace lint tables when it packs `Cargo.toml`.
+Inside a packed copy these two tests cannot pass. They still run in the gate. Because of this,
+the package holds no file under `tools/`.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-chem-props`, Settings, Trusted Publishing: add GitHub repository
+   `ricemath/ricemath-chem-props-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository Settings, Environments: create the environment `crates-io` with required
+   reviewers.
+3. Release: set `version` in `Cargo.toml`, merge, then push the tag `v<version>`.
+   `.github/workflows/release.yml` checks, then publishes only when crates.io does not have the
+   version yet.
+
+Proof, run once (2026-12-07). The last line of each command:
+
+- `cargo package --allow-dirty --offline`:
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s``
+- `cargo test --offline` in a copy of `package/ricemath-chem-props-0.1.0/` in a new temporary
+  folder outside the repository (all test results `ok`, 0 failed):
+  `all doctests ran in 0.86s; merged doctests compilation took 0.74s`
+
+The temporary folders are under the temporary folder of the worker session. The worker had no
+permission to delete them.
