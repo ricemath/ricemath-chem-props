@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "tools/oracle"))
 
 
 def generate(gf: ModuleType) -> list[str]:
-    """Perturb temperatures or extra inputs of existing invented cases."""
+    """Generate three distinct admissible perturbations per key with O/S agreement."""
     # Dynamic imports retain the oracle's exact representation and second route.
     rows = []
     for name in (
@@ -36,30 +36,52 @@ def generate(gf: ModuleType) -> list[str]:
     ):
         getattr(gf, name + "_cases")()
     for fn in sorted({s[0] for s in gf.SPECS}):
-        specs = [s for s in gf.SPECS if s[0] == fn and s[4] is None]
-        for number, spec in enumerate([specs[0], specs[len(specs) // 2], specs[-1]]):
+        points = set()
+        for spec in (s for s in gf.SPECS if s[0] == fn and s[4] is None):
             key, cid, old_t, old_x, _ = spec
-            t = None if old_t is None else gf.f32(old_t * (1 - (number + 1) / 4096))
-            x = [gf.f32(v * (1 + (number + 1) / 4096)) for v in old_x]
+            number = len(points) + 1
+            delta = number / 4096
+            t = None if old_t is None else gf.f32(old_t * (1 - delta))
+            x = [gf.f32(v * (1 + delta) if v else delta) for v in old_x]
             if fn == "costald_volume":
                 assert t is not None, "COSTALD requires a temperature"
                 t = gf.f32(max(t, gf.CASES[cid]["tc"][0] * 0.2501))
             record = "-"
+            old_values = gf.CASES[cid].get("values")
+            old_record = gf.RECORDS.get(cid)
             if fn == "group_sum":
-                x = [gf.f32(v + (number + 1) / 4096) for v in gf.CASES[cid]["values"]]
+                x = [gf.f32(v + delta) for v in old_values]
                 gf.CASES[cid]["values"] = x
             if fn == "parse_record":
-                fields = gf.RECORDS[cid].split(";")
+                fields = old_record.split(";")
                 fields[0] = "fresh" + str(number)
-                fields[5] = str(float(fields[5]) + 0.125)
+                fields[5] = str(float(fields[5]) + 0.125 * number)
                 record = ";".join(fields)
                 gf.RECORDS[cid] = record
             fresh = (key, cid, t, x, None)
-            assert fn in {"group_sum", "parse_record"} or fresh not in gf.SPECS, fresh
-            for i, value in enumerate(gf.one_spec(fresh)["o"]):
+            point = (cid, t, tuple(x), record)
+            try:
+                assert fn in {"group_sum", "parse_record"} or fresh not in gf.SPECS, fresh
+                result = gf.one_spec(fresh)
+                inner = gf.inner_key(fn, gf.CASES[cid])
+                # Success points must be representable in both replay types.
+                if any(gf.check_mirror(fresh, result, ty, inner) for ty in ("64", "32")):
+                    continue
+            finally:
+                if old_values is not None:
+                    gf.CASES[cid]["values"] = old_values
+                if old_record is not None:
+                    gf.RECORDS[cid] = old_record
+            if point in points:
+                continue
+            points.add(point)
+            for i, value in enumerate(result["o"]):
                 inputs = [key, str(cid), gf.fmt(t), ",".join(map(gf.fmt, x)) or "-"]
                 outputs = [str(i), format(value, ".17g"), "-", record]
                 rows.append("\t".join([*inputs, *outputs]))
+            if len(points) == 3:
+                break
+        assert len(points) == 3, f"{fn}: insufficient distinct fresh points"
     return rows
 
 
