@@ -404,6 +404,235 @@ fn source_audit_status() {
     assert!(d213.contains("read:none") && d213.contains("locator:missing"));
     assert!(d213.contains("SKIPPED"));
 }
+
+/// Flat call of one function: the arguments in call order, arrays flattened.
+fn flat_call<T: Float>(key: &str, a: &[T]) -> Result<T, Error> {
+    let n = a.len();
+    macro_rules! head {
+        () => {
+            core::array::from_fn(|i| a[i])
+        };
+    }
+    macro_rules! mid {
+        ($o:expr) => {
+            core::array::from_fn(|i| a[$o + i])
+        };
+    }
+    match key {
+        "cg_tc" => cg_tc(a[0]),
+        "cg_pc" => cg_pc(a[0]),
+        "cg_vc" => cg_vc(a[0]),
+        "cg_tb" => cg_tb(a[0]),
+        "cg_tm" => cg_tm(a[0]),
+        "cg_omega" => cg_omega(a[0]),
+        "rackett_volume" => rackett_volume(a[0], a[1], a[2], a[3]),
+        "rackett_volume_ref" => rackett_volume_ref(a[0], a[1], a[2], a[3], a[4]),
+        "costald_volume" => costald_volume(a[0], a[1], a[2], a[3]),
+        "dippr_100" => dippr_100(&head!(), a[n - 1]),
+        "dippr_101" => dippr_101(&head!(), a[n - 1]),
+        "dippr_102" => dippr_102(&head!(), a[n - 1]),
+        "dippr_104" => dippr_104(&head!(), a[n - 1]),
+        "dippr_105" => dippr_105(&head!(), a[n - 1]),
+        "dippr_106" => dippr_106(&head!(), a[n - 2], a[n - 1]),
+        "dippr_107" => dippr_107(&head!(), a[n - 1]),
+        "joback_tb" => joback_tb(a[0]),
+        "joback_tm" => joback_tm(a[0]),
+        "joback_tc" => joback_tc(a[0], a[1]),
+        "joback_pc" => joback_pc(a[0], a[1]),
+        "joback_vc" => joback_vc(a[0]),
+        "joback_hf" => joback_hf(a[0]),
+        "joback_gf" => joback_gf(a[0]),
+        "joback_hvap" => joback_hvap(a[0]),
+        "joback_hfus" => joback_hfus(a[0]),
+        "joback_cp" => joback_cp(&head!(), a[n - 1]),
+        "joback_viscosity" => joback_viscosity(a[0], &mid!(1), a[n - 1]),
+        "lydersen_tc" => lydersen_tc(a[0], a[1]),
+        "lydersen_pc" => lydersen_pc(a[0], a[1]),
+        "lydersen_vc" => lydersen_vc(a[0]),
+        "nasa7_cp_r" => nasa7_cp_r(&head!(), a[n - 1]),
+        "nasa7_h_rt" => nasa7_h_rt(&head!(), a[n - 1]),
+        "nasa7_s_r" => nasa7_s_r(&head!(), a[n - 1]),
+        "nasa9_cp_r" => nasa9_cp_r(&head!(), a[n - 1]),
+        "nasa9_h_rt" => nasa9_h_rt(&head!(), a[n - 1]),
+        "nasa9_s_r" => nasa9_s_r(&head!(), a[n - 1]),
+        "shomate_cp" => shomate_cp(&head!(), a[n - 1]),
+        "shomate_enthalpy" => shomate_enthalpy(&head!(), a[n - 1]),
+        "shomate_entropy" => shomate_entropy(&head!(), a[n - 1]),
+        "letsou_stiel_viscosity" => letsou_stiel_viscosity(a[0], a[1], a[2], a[3], a[4]),
+        "chapman_enskog_viscosity" => chapman_enskog_viscosity(a[0], a[1], a[2], a[3]),
+        "sato_riedel_conductivity" => sato_riedel_conductivity(a[0], a[1], a[2], a[3]),
+        "eucken_conductivity" => eucken_conductivity(a[0], a[1], a[2]),
+        "eucken_modified_conductivity" => eucken_modified_conductivity(a[0], a[1], a[2]),
+        "antoine_pressure" => antoine_pressure(a[0], a[1], a[2], a[3]),
+        "antoine_temperature" => antoine_temperature(a[0], a[1], a[2], a[3]),
+        "wagner_pressure" => wagner_pressure(&head!(), a[n - 3], a[n - 2], a[n - 1]),
+        "wagner36_pressure" => wagner36_pressure(&head!(), a[n - 3], a[n - 2], a[n - 1]),
+        "lee_kesler_pressure" => lee_kesler_pressure(a[0], a[1], a[2], a[3]),
+        "ambrose_walton_pressure" => ambrose_walton_pressure(a[0], a[1], a[2], a[3]),
+        "acentric_factor" => acentric_factor(a[0], a[1]),
+        "lee_kesler_acentric" => lee_kesler_acentric(a[0], a[1], a[2]),
+        "watson_enthalpy" => watson_enthalpy(a[0], a[1], a[2], a[3], a[4]),
+        "pitzer_enthalpy" => pitzer_enthalpy(a[0], a[1], a[2]),
+        "riedel_enthalpy" => riedel_enthalpy(a[0], a[1], a[2]),
+        "chen_enthalpy" => chen_enthalpy(a[0], a[1], a[2]),
+        _ => Err(Error::InvalidInput {
+            name: "function",
+            reason: "unknown verification key",
+        }),
+    }
+}
+/// Case fields in call order, and whether the call ends with the temperature.
+fn layout(key: &str) -> (&'static [&'static str], bool) {
+    match key {
+        "rackett_volume" => (&["tc", "pc", "zra"], true),
+        "rackett_volume_ref" => (&["tc", "zra", "t_ref", "v_ref"], true),
+        "costald_volume" => (&["tc", "v_star", "omega"], true),
+        "dippr_100" | "dippr_101" | "dippr_102" | "dippr_104" | "dippr_105" | "dippr_107"
+        | "shomate_cp" | "shomate_enthalpy" | "shomate_entropy" => (&["c"], true),
+        "dippr_106" => (&["c", "tc"], true),
+        "nasa7_cp_r" | "nasa7_h_rt" | "nasa7_s_r" | "nasa9_cp_r" | "nasa9_h_rt" | "nasa9_s_r" => {
+            (&["a"], true)
+        }
+        "joback_cp" => (&["sums"], true),
+        "joback_viscosity" => (&["mw", "sums"], true),
+        "letsou_stiel_viscosity" => (&["tc", "pc", "omega", "mw"], true),
+        "chapman_enskog_viscosity" => (&["mw", "sigma", "eps_k"], true),
+        "sato_riedel_conductivity" => (&["tc", "tb", "mw"], true),
+        "eucken_conductivity" | "eucken_modified_conductivity" => (&["mw"], false),
+        "antoine_pressure" => (&["a", "b", "c"], true),
+        "antoine_temperature" => (&["a", "b", "c"], false),
+        "wagner_pressure" | "wagner36_pressure" => (&["coef", "tc", "pc"], true),
+        "lee_kesler_pressure" | "ambrose_walton_pressure" => (&["tc", "pc", "omega"], true),
+        "acentric_factor" => (&["pc"], false),
+        "lee_kesler_acentric" | "riedel_enthalpy" | "chen_enthalpy" => (&["tc", "pc"], false),
+        "watson_enthalpy" => (&["tc", "t_ref", "h_ref", "n"], true),
+        "pitzer_enthalpy" => (&["tc", "omega"], true),
+        _ => (&[], false),
+    }
+}
+fn same_outcome<T: Float>(x: &Result<T, Error>, y: &Result<T, Error>) -> bool {
+    match (x, y) {
+        (Ok(p), Ok(q)) => (p.to_f64() - q.to_f64()).abs() <= 0.0,
+        (Err(p), Err(q)) => p == q,
+        _ => false,
+    }
+}
+fn edge_matrix<T: Float>(smallest: f64, largest: f64) -> usize {
+    let all = common::cases();
+    let rows = common::rows::<f64>();
+    let mut calls = 0;
+    let mut keys: Vec<&str> = rows.iter().map(|r| r.key.as_str()).collect();
+    keys.sort_unstable();
+    keys.dedup();
+    for key in keys {
+        if matches!(key, "group_sum" | "record_eval" | "parse_record") {
+            continue;
+        }
+        let row = rows
+            .iter()
+            .find(|r| r.key == key && r.error.is_none())
+            .unwrap();
+        let (names, has_t) = layout(key);
+        let mut base: Vec<f64> = Vec::new();
+        for name in names {
+            base.extend(all[&row.case].get::<f64>(name));
+        }
+        if has_t {
+            base.push(row.t);
+        } else {
+            base.extend(row.x.iter().copied());
+        }
+        let run = |v: &[f64]| flat_call::<T>(key, &conv::<T>(v));
+        assert!(run(&base).is_ok(), "{key}: base point");
+        for i in 0..base.len() {
+            let with = |value: f64| {
+                let mut v = base.clone();
+                v[i] = value;
+                run(&v)
+            };
+            // Given -infinity, then the documented error.
+            calls += 1;
+            assert!(
+                matches!(with(f64::NEG_INFINITY), Err(Error::InvalidInput { .. })),
+                "{key}[{i}] -inf"
+            );
+            // Given signed zero, then both signs give one outcome.
+            let (pz, nz) = (with(0.0), with(-0.0));
+            assert!(
+                same_outcome(&pz, &nz),
+                "{key}[{i}] signed zero {pz:?} {nz:?}"
+            );
+            // Given subnormal or largest finite, then a finite value or a named error.
+            for v in [smallest, -smallest, largest, -largest] {
+                calls += 1;
+                match with(v) {
+                    Ok(y) => assert!(y.to_f64().is_finite(), "{key}[{i}] {v:e}"),
+                    Err(Error::InvalidInput { name, reason }) => {
+                        assert!(!name.is_empty() && !reason.is_empty());
+                    }
+                    Err(Error::NoValue { reason }) => assert_ne!(reason, ""),
+                    Err(_) => {}
+                }
+            }
+        }
+    }
+    calls
+}
+#[test]
+fn every_argument_edge_matrix() {
+    // Given every argument of every function, when it is -inf, signed zero, subnormal or the
+    // largest finite value, then the result is the documented error or a finite value.
+    assert!(edge_matrix::<f64>(f64::from_bits(1), f64::MAX) > 300);
+    assert!(edge_matrix::<f32>(f64::from(f32::from_bits(1)), f64::from(f32::MAX)) > 300);
+}
+fn probe<T: Float>(a: f64, b: f64, c: f64) {
+    // Given inputs within 64 steps of a singular value, then an error or a finite checked value.
+    let steps = |centre: f64| (0..=128u64).map(move |k| f64::from_bits(centre.to_bits() - 64 + k));
+    let p_singular = libm::pow(10.0, a);
+    for p in steps(p_singular) {
+        match antoine_temperature(
+            T::from_f64(a),
+            T::from_f64(b),
+            T::from_f64(c),
+            T::from_f64(p),
+        ) {
+            Ok(t) => assert!(t.to_f64().is_finite() && t.to_f64() > -c),
+            Err(Error::NoValue { reason }) => assert_ne!(reason, ""),
+            Err(Error::InvalidInput { .. }) => {}
+            Err(e) => panic!("{e:?}"),
+        }
+    }
+    for t in steps(-c) {
+        match antoine_pressure(
+            T::from_f64(a),
+            T::from_f64(b),
+            T::from_f64(c),
+            T::from_f64(t),
+        ) {
+            Ok(p) => assert!(p.to_f64().is_finite() && p.to_f64() >= 0.0),
+            Err(Error::InvalidInput { name: "t", .. } | Error::NoValue { .. }) => {}
+            Err(e) => panic!("{e:?}"),
+        }
+    }
+}
+#[test]
+fn inverse_vapor_singular_neighbours() {
+    // Given antoine inputs next to t + c = 0 and a = log10(p), then error or finite checked value.
+    let rows = common::rows::<f64>();
+    let all = common::cases();
+    let row = rows
+        .iter()
+        .find(|r| r.key == "antoine_pressure" && r.error.is_none())
+        .unwrap();
+    let case = &all[&row.case];
+    let (a, b, c) = (
+        one::<f64>(case, "a"),
+        one::<f64>(case, "b"),
+        one::<f64>(case, "c"),
+    );
+    probe::<f64>(a, b, c);
+    probe::<f32>(a, b, c);
+}
 #[test]
 fn d59_wrapper_mapping_source() {
     // Given the wrapper source, when its status table is read, then kinds 3 and 4 map to the documented classes and other kinds fall back to UnknownError.
