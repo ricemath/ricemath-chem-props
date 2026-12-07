@@ -1,0 +1,3 @@
+# demand-9743b07b notes
+Task PYRMCHEMPROPS-3: switch python/pyproject.toml to maturin+pyo3 abi3, wheels.yml to maturin-action, gate wheel step builds+installs wheel and runs replay via _native_pyo3, docs/python.md note.
+Plan: read python/, tools/gate.sh wheel step, wheels.yml; edit; run gate.
