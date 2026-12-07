@@ -1,5 +1,5 @@
 SVERIF release 0.1 audit, 2026-12-06, base 1cad53cf46cb53b40bd44202202e5a3e6086baef.
-Recheck 1, 2026-12-06, base ab46b39. Grade B: F1 closed; F2 and F3 stay open. Skipped checks are not correctness claims.
+Recheck 1, 2026-12-06, base ff742c931bae8d51d287fe08206f05c5aadd881a. Grade B: F1 closed; F2 and F3 stay open. Skipped checks are not correctness claims.
 | Statement | Result | Evidence |
 |---|---|---|
 | D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9, D1.10, D1.11, D1.12 | yes | `src/lib.rs` reexports; `spec/vapor.yaml`; `tests/vapor.rs` compiles both types in the gate.; `src/lib.rs` reexports; `spec/groups.yaml`; `tests/groups.rs` compiles both types in the gate.; `src/lib.rs` reexports; `spec/vapor_cs.yaml`; `tests/vapor_cs.rs` compiles both types in the gate.; `src/lib.rs` reexports; `spec/dippr.yaml`; `tests/dippr.rs` compiles both types in the gate.; `src/lib.rs` reexports; `spec/nasa.yaml`; `tests/nasa.rs` compiles both types in the gate.; `src/lib.rs` reexports; `spec/density.yaml`; `tests/density.rs` compiles both types in the gate.; `src/lib.rs` reexports; `spec/transport.yaml`; `tests/transport.rs` compiles both types in the gate.; `src/lib.rs` reexports; `spec/vaporization.yaml`; `tests/vaporization.rs` compiles both types in the gate.; `src/lib.rs` reexports; `spec/joback.yaml`; `tests/joback.rs` compiles both types in the gate.; `src/lib.rs` reexports; `spec/lydersen.yaml`; `tests/lydersen.rs` compiles both types in the gate.; `src/lib.rs` reexports; `spec/constantinou_gani.yaml`; `tests/constantinou_gani.rs` compiles both types in the gate.; `src/lib.rs` reexports; `spec/loader.yaml`; `tests/loader.rs` compiles both types in the gate. |
@@ -55,4 +55,4 @@ Final artifact evidence: tests/sverif.rs::report_covers_release_statements valid
 Route X: unsupported. No upstream route is permitted under PROVENANCE.md; recorded explicitly, not attempted.
 ctypes exception-construction audit: the Rust tests cannot force native NullPointer/Panic/Unknown into the wrapper exception classes; this gap stays unresolved (D5.9). Unresolved recalled constants (D2.13) carry read:none and locator:missing; mpmath remains absent here, so fresh points are not generated.
 SVERIF: C 2026-12-06 1cad53cf46cb53b40bd44202202e5a3e6086baef
-SVERIF: B 2026-12-06 ab46b39
+SVERIF: B 2026-12-06 ff742c931bae8d51d287fe08206f05c5aadd881a
