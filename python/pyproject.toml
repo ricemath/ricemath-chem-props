@@ -6,9 +6,19 @@ build-backend = "setuptools.build_meta"
 name = "pyrmchemprops"
 version = "0.1.0"
 description = "Chemical property correlations from the ricemath-chem-props Rust crate, through its C library (ctypes)."
-readme = "README.md"
+readme = {content-type = "text/markdown", text = """
+# pyrmchemprops
+
+Python package of the `ricemath-chem-props` Rust crate. The platform wheel holds the crate's
+C library in `pyrmchemprops/_lib/`; the package calls it through standard-library `ctypes`.
+There is no runtime dependency and no embedded property data: all coefficients and group
+contributions are caller inputs. Install with `pip install pyrmchemprops`, then
+`import pyrmchemprops`. The full guide is `docs/python.md` in the source repository.
+
+Licensed under either of the MIT licence or the Apache License, Version 2.0, at your option.
+"""}
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = []
 classifiers = [
