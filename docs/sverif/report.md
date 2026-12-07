@@ -29,7 +29,7 @@ Recheck 1, 2026-12-06, base ff742c931bae8d51d287fe08206f05c5aadd881a. Grade B: F
 | D5.6 | yes | go/*_test.go replay every numerical module in both types; loader replay is in go/vapor_test.go. |
 | D5.7 | yes | go/compound_test.go, chemprops_test.go and loader_test.go check shared types and errors. |
 | D5.8 | yes | python/tests/test_replay.py FUNCTIONS includes all 59 names plus key syntax; test_part1.py/test_part2.py API checks. |
-| D5.9 | SKIPPED | F3: core InvalidInput/NoValue statuses replay and missing-library tests exist; the public-call replay does not force native NullPointer/Panic/Unknown into their Python exception classes. Full category/attribute verification remains incomplete. |
+| D5.9 | SKIPPED | F3: the public-call replay forces the core InvalidInput and NoValue statuses and the missing-library case into their wrapper errors. It does not force native NullPointer, Panic or Unknown into their Python exception classes, because the Rust tests cannot make the library return those statuses. This ctypes gap stays recorded and open; full category and attribute verification is incomplete. |
 | D5.10 | yes | Gate C/wasm/Go/Python replay steps; C compares core bits (binding evidence), core O/S fixtures provide equation evidence. |
 | D5.11 | yes | Base inventories contain all 59 scoped names: perl/t/lib/Replay.pm; matlab/generated/+ricemath/+chemprops/; excel/src/functions.ts; excel-xll/tests/replay.c. Their replay runners cover Perl/MATLAB both precisions, Excel/XLL f64. No missing-function finding; replay execution follows gate results below. |
 | D6.1 | yes | F2 recheck: src/groups.rs group_sum docs state caller-type arithmetic (D45); is_inchikey doc has an example; gate runs the doctests. |
@@ -41,7 +41,7 @@ Recheck 1, 2026-12-06, base ff742c931bae8d51d287fe08206f05c5aadd881a. Grade B: F
 | D7.2 | SKIPPED | F3: generator implements O=60/S=120 agreement threshold; no fresh O/S execution without mpmath. |
 | D7.3 | SKIPPED | F3: existing replay helper uses k*epsilon*scale without floor; complete fresh-point/property-bound audit unavailable. |
 | D7.4 | yes | Focused suite: 4 passed, 1 ignored, 0.05 s. F1 ignored test run separately: 0 passed, 1 failed, 0.00 s. Generated table explicitly marks zero oracle rows SKIPPED; status-only success is not numerical verification. |
-| D7.5 | SKIPPED | Recheck: the run-local TMPDIR/XDG_CACHE_HOME form of the gate command could not be run in this session; plain `bash tools/gate.sh` exited 0 with last line GATE GREEN. |
+| D7.5 | PASS | Recheck: with run-local TMPDIR and XDG_CACHE_HOME (folders outside the work tree), `tools/gate.sh` exited 0 and its last line was GATE GREEN. |
 | D7.6 | yes | dod.md has 81 unique statement IDs, source/check columns and dated base header. |
 
 F1 (C), CLOSED: D6.2. Evidence: `cargo test --offline --test sverif` gave 7 passed, 0 failed, 0 ignored; group_sum_uses_caller_arithmetic passes without `#[ignore]`.
