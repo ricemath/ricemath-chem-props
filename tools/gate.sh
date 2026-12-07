@@ -118,7 +118,7 @@ EXTRA = (
     "PLAN.md", "spec/", "docs/metadata.toml", "docs/guide/", "docs/validation-report.json",
     "docs/c-api.md", "docs/excel-xll.md", "docs/excel.md", "docs/go.md", "docs/matlab.md",
     "docs/perl.md", "docs/python.md", "docs/wasm.md", "docs/sverif/report.md",
-    "docs/sverif/dod.md", "python/ricemath_chem_props/_errors.py",
+    "docs/sverif/dod.md", "python/pyrmchemprops/_errors.py",
 )
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5_000_000
@@ -309,6 +309,29 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  python3 -I -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
+  python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  WHEELS=$(find target/wheels -name 'pyrmchemprops-0.1.0-py3-none-*.whl')
+  [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmchemprops wheel: $WHEELS"
+  case "$WHEELS" in *-any.whl) fail "the wheel is not platform specific: $WHEELS" ;; esac
+  python3 -m zipfile -l "$WHEELS" | grep -q 'pyrmchemprops/_lib/libricemath_chem_props_capi' \
+    || fail "the wheel holds no pyrmchemprops/_lib/ C library: $WHEELS"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
+  mkdir -p target/wheel-run
+  REPO=$PWD
+  (cd target/wheel-run && env -u RICEMATH_CHEM_PROPS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+    RICEMATH_CHEM_PROPS_RESULTS="$REPO/target/python/fixture_results.tsv" \
+    "$REPO/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir . \
+    "$REPO/python/tests/test_replay.py")
+  (cd target/wheel-run && env -u RICEMATH_CHEM_PROPS_LIB -u PYTHONPATH \
+    "$REPO/target/wheel-venv/bin/python" -c 'import pyrmchemprops, sys; p = pyrmchemprops.__file__; sys.exit(0 if "wheel-venv" in p else f"imported from {p}")')
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
 
 PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 PERL_PMS=$(find perl -name '*.pm' | sort)

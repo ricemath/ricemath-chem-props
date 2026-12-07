@@ -4,7 +4,7 @@
 
 import sys
 
-import ricemath_chem_props as chem
+import pyrmchemprops as chem
 
 # Invented inputs, not property data for any fluid.
 sys.stdout.write(f"antoine_pressure = {chem.antoine_pressure(4.5, 1500.0, -60.0, 400.0):.15g}\n")
