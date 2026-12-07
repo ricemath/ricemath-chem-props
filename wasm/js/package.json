@@ -1,11 +1,28 @@
 {
   "name": "@ricemath/chem-props",
-  "private": true,
+  "version": "0.1.0",
+  "description": "JavaScript wrapper and WebAssembly module of the ricemath chemical property functions",
   "type": "module",
   "main": "./chem-props.js",
   "types": "./chem-props.d.ts",
   "exports": {
     ".": { "types": "./chem-props.d.ts", "import": "./chem-props.js" }
   },
+  "files": [
+    "chem-props.js",
+    "chem-props.d.ts",
+    "chem-props.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-chem-props-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }

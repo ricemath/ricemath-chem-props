@@ -86,12 +86,32 @@ const MEMBERS = [
   ['recordEval', 'record_eval', 'record t'],
 ];
 
+/** File name of the module that the npm package ships next to this file. */
+const PACKAGED_WASM = 'chem-props.wasm';
+
 /**
- * Instantiate caller-supplied bytes or a compiled module without fetching.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Read the packaged module: node:fs/promises for a file: URL (Node), fetch otherwise (browser).
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(PACKAGED_WASM, import.meta.url);
+  if (url.protocol !== 'file:') return (await fetch(url)).arrayBuffer();
+  // Specifiers in variables: the type check of this file has no Node module types.
+  const fsName = 'node:fs/promises';
+  const urlName = 'node:url';
+  const { readFile } = await import(fsName);
+  const { fileURLToPath } = await import(urlName);
+  return /** @type {ArrayBufferView} */ (await readFile(fileURLToPath(url)));
+}
+
+/**
+ * Instantiate caller-supplied bytes or a compiled module. With no argument, load the
+ * `chem-props.wasm` file packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [given]
  * @returns {Promise<import('./chem-props.js').ChemPropsModule>}
  */
-export async function load(source) {
+export async function load(given) {
+  const source = given === undefined ? await packagedBytes() : given;
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
     ArrayBuffer.isView(source)
       ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength).slice().buffer
