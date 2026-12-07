@@ -42,8 +42,15 @@ const m = await load(readFileSync(wasmPath));
 diff('Functions (chem-props.d.ts, Object.keys(f64))', members, Object.keys(m.f64));
 diff('Functions (chem-props.d.ts, Object.keys(f32))', members, Object.keys(m.f32));
 
-// package.json: private, no dependencies.
-if (pkg.private !== true) problems.push('package.json is not private');
+// package.json: a public npm package (no "private" key), version of the root Cargo.toml,
+// the packaged files listed, no dependencies.
+if (Object.hasOwn(pkg, 'private')) problems.push('package.json has a "private" key');
+const cargo = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
+const cargoVersion = /^\[package\][^[]*?^version\s*=\s*"([^"]+)"/m.exec(cargo)?.[1];
+if (pkg.version !== cargoVersion) problems.push(`package.json version ${pkg.version} is not ${cargoVersion}`);
+const wantFiles = ['chem-props.js', 'chem-props.d.ts', 'chem-props.wasm', 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'];
+diff('files (package.json, expected)', pkg.files ?? [], wantFiles);
+if (pkg.publishConfig?.access !== 'public') problems.push('package.json publishConfig.access is not public');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   if (pkg[key] !== undefined) problems.push(`package.json has ${key}`);
 }
