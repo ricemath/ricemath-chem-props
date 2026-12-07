@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from unittest.mock import patch
 
-import ricemath_chem_props as pkg
+import pyrmchemprops as pkg
 
 # In wasm/src/lib.rs function-number order. Each entry names the public package
 # function, its flat argument layout, and the integer positions in that layout.

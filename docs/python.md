@@ -2,7 +2,7 @@
 
 ## Status
 
-The `ricemath_chem_props` package in `python/` is not published. There is no wheel.
+The `pyrmchemprops` package in `python/` is not published. There is no wheel.
 It binds the local C library and embeds no property data. All coefficients and group
 contributions are caller inputs; example inputs are invented and describe no fluid.
 
@@ -11,7 +11,7 @@ contributions are caller inputs; example inputs are invented and describe no flu
 The package uses only the Python standard library and `ctypes.CDLL`. There is no
 Python extension to compile and no separate implementation of the correlations.
 The Rust core, through the C boundary, computes every numerical result. Python
-annotations are provided by `python/ricemath_chem_props/__init__.pyi`.
+annotations are provided by `python/pyrmchemprops/__init__.pyi`.
 
 ## Setup
 
@@ -39,7 +39,7 @@ symbol error. No installation or download is needed for the runtime package.
 
 ## API
 
-Import with `import ricemath_chem_props as chem`. Function arguments accept
+Import with `import pyrmchemprops as chem`. Function arguments accept
 positional or keyword values in the order shown. Fixed arrays accept sequences
 of exactly the indicated length; group slices may be empty and must have equal
 lengths. Text arguments are Python strings encoded as UTF-8. `record_eval` takes

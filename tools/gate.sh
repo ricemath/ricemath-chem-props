@@ -118,7 +118,7 @@ EXTRA = (
     "PLAN.md", "spec/", "docs/metadata.toml", "docs/guide/", "docs/validation-report.json",
     "docs/c-api.md", "docs/excel-xll.md", "docs/excel.md", "docs/go.md", "docs/matlab.md",
     "docs/perl.md", "docs/python.md", "docs/wasm.md", "docs/sverif/report.md",
-    "docs/sverif/dod.md", "python/ricemath_chem_props/_errors.py",
+    "docs/sverif/dod.md", "python/pyrmchemprops/_errors.py",
 )
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5_000_000

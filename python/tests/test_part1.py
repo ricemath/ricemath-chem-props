@@ -12,10 +12,10 @@ import sys
 from pathlib import Path
 
 import pytest
-import ricemath_chem_props as pkg
+import pyrmchemprops as pkg
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = ROOT / "python" / "ricemath_chem_props"
+PACKAGE = ROOT / "python" / "pyrmchemprops"
 
 # Bit patterns come from one run of the C library, which holds the Rust core result bit for
 # bit (docs/c-api.md). Each row: name, two argument tuples, f64 bits, f32 bits, as hex of
@@ -285,8 +285,8 @@ def test_missing_library_fails_import(
 ) -> None:
     """A `RICEMATH_CHEM_PROPS_LIB` path that does not exist makes the import fail."""
     monkeypatch.setenv("RICEMATH_CHEM_PROPS_LIB", str(tmp_path / "none.so"))
-    for name in [n for n in sys.modules if n.startswith("ricemath_chem_props")]:
+    for name in [n for n in sys.modules if n.startswith("pyrmchemprops")]:
         monkeypatch.delitem(sys.modules, name)
     with pytest.raises(OSError, match="C library not found") as info:
-        importlib.import_module("ricemath_chem_props")
+        importlib.import_module("pyrmchemprops")
     _ok(type(info.value).__name__ == "LibraryNotFoundError")

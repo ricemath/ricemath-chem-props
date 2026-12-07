@@ -17,7 +17,7 @@ include = [
     "/PLAN.md", "/spec/**", "/docs/metadata.toml", "/docs/guide/**",
     "/docs/validation-report.json", "/docs/c-api.md", "/docs/excel-xll.md", "/docs/excel.md",
     "/docs/go.md", "/docs/matlab.md", "/docs/perl.md", "/docs/python.md", "/docs/wasm.md", "/docs/sverif/report.md", "/docs/sverif/dod.md",
-    "/python/ricemath_chem_props/_errors.py",
+    "/python/pyrmchemprops/_errors.py",
     # Repository-only tests: they check tools/gate.sh and the workspace lint tables, which a
     # packed Cargo.toml no longer holds.
     "!/tests/lint_standard.rs", "!/tests/fn_docs.rs",
