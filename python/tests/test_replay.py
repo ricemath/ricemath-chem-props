@@ -168,7 +168,10 @@ def _call_arguments(row: ReplayRow) -> tuple[object, ...]:
         record = pkg.Record()
         record.present, record.form, record.count = (int(value) for value in args[:3])
         record.tmin, record.tmax = args[3:5]
-        record.coefficients[:] = args[5:13]
+        # The pyo3 getter returns a copy: change it, then set it back (ctypes takes it too).
+        coefficients = record.coefficients
+        coefficients[:] = args[5:13]
+        record.coefficients = coefficients
         return (record, args[13])
     if not isinstance(layout, tuple):
         msg = f"Unknown argument layout for {row.name}: {layout}"
