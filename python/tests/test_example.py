@@ -66,7 +66,16 @@ def test_document_sections_and_api() -> None:
     """Given the guide, when checked, then required sections and every export are present."""
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     sections = re.findall(r"^## (.+)$", document, re.MULTILINE)
-    expected_sections = ["Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"]
+    expected_sections = [
+        "Status",
+        "Install",
+        "Why ctypes",
+        "Setup",
+        "API",
+        "Threads",
+        "Equal bits",
+        "Example",
+    ]
     _require(sections == expected_sections)
     api = document.split("## API\n", 1)[1].split("\n## Threads", 1)[0]
     api = api.split("\nEvery `ChemPropsError`", 1)[0]
