@@ -69,28 +69,82 @@ pub use error::Error;
 pub use float::Float;
 
 // Correlation functions and loader types are also available at the crate root.
+/// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
+/// Predictive accuracy: agreement with physical measurements is not guaranteed;
+/// it depends on the caller's inputs and the correlation's applicability and range.
+#[doc(inline)]
 pub use constantinou_gani::{cg_omega, cg_pc, cg_tb, cg_tc, cg_tm, cg_vc};
+
+/// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
+/// Predictive accuracy: agreement with physical measurements is not guaranteed;
+/// it depends on the caller's inputs and the correlation's applicability and range.
+#[doc(inline)]
 pub use density::{costald_volume, rackett_volume, rackett_volume_ref};
+
+/// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
+/// Predictive accuracy: agreement with physical measurements is not guaranteed;
+/// it depends on the caller's inputs and the correlation's applicability and range.
+#[doc(inline)]
 pub use dippr::{dippr_100, dippr_101, dippr_102, dippr_104, dippr_105, dippr_106, dippr_107};
+
+/// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
+/// Predictive accuracy: agreement with physical measurements is not guaranteed;
+/// it depends on the caller's inputs and the correlation's applicability and range.
+#[doc(inline)]
 pub use groups::group_sum;
+
+/// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
+/// Predictive accuracy: agreement with physical measurements is not guaranteed;
+/// it depends on the caller's inputs and the correlation's applicability and range.
+#[doc(inline)]
 pub use joback::{
     joback_cp, joback_gf, joback_hf, joback_hfus, joback_hvap, joback_pc, joback_tb, joback_tc,
     joback_tm, joback_vc, joback_viscosity,
 };
 pub use loader::{Form, Record, parse_record, record_eval};
+
+/// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
+/// Predictive accuracy: agreement with physical measurements is not guaranteed;
+/// it depends on the caller's inputs and the correlation's applicability and range.
+#[doc(inline)]
 pub use lydersen::{lydersen_pc, lydersen_tc, lydersen_vc};
+
+/// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
+/// Predictive accuracy: agreement with physical measurements is not guaranteed;
+/// it depends on the caller's inputs and the correlation's applicability and range.
+#[doc(inline)]
 pub use nasa::{
     nasa7_cp_r, nasa7_h_rt, nasa7_s_r, nasa9_cp_r, nasa9_h_rt, nasa9_s_r, shomate_cp,
     shomate_enthalpy, shomate_entropy,
 };
+
+/// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
+/// Predictive accuracy: agreement with physical measurements is not guaranteed;
+/// it depends on the caller's inputs and the correlation's applicability and range.
+#[doc(inline)]
 pub use transport::{
     chapman_enskog_viscosity, eucken_conductivity, eucken_modified_conductivity,
     letsou_stiel_viscosity, sato_riedel_conductivity,
 };
+
+/// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
+/// Predictive accuracy: agreement with physical measurements is not guaranteed;
+/// it depends on the caller's inputs and the correlation's applicability and range.
+#[doc(inline)]
 pub use vapor::{antoine_pressure, antoine_temperature, wagner_pressure, wagner36_pressure};
+
+/// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
+/// Predictive accuracy: agreement with physical measurements is not guaranteed;
+/// it depends on the caller's inputs and the correlation's applicability and range.
+#[doc(inline)]
 pub use vapor_cs::{
     acentric_factor, ambrose_walton_pressure, lee_kesler_acentric, lee_kesler_pressure,
 };
+
+/// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
+/// Predictive accuracy: agreement with physical measurements is not guaranteed;
+/// it depends on the caller's inputs and the correlation's applicability and range.
+#[doc(inline)]
 pub use vaporization::{chen_enthalpy, pitzer_enthalpy, riedel_enthalpy, watson_enthalpy};
 
 /// The molar gas constant `R` in J/(mol K): the product of the exact SI values of the
