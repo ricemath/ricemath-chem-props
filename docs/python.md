@@ -34,9 +34,7 @@ Python extension to compile and no separate implementation of the correlations.
 The Rust core, through the C boundary, computes every numerical result. Python
 annotations are provided by `python/pyrmchemprops/__init__.pyi`.
 
-## pyo3 module
-
-`pyrmchemprops._native_pyo3` (Cargo package `python/pyo3`) holds every public function of the
+The optional pyo3 module `pyrmchemprops._native_pyo3` (Cargo package `python/pyo3`) holds every public function of the
 ctypes layer, with the same names, parameter names and `_f32` forms, the class `Record` and the
 exception classes. When the module is importable, `import pyrmchemprops` takes the functions,
 `Record`, the exception classes and `__version__` from it and loads no C library; else it uses
