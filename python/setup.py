@@ -12,6 +12,11 @@ from pathlib import Path
 from setuptools import Distribution, setup
 from setuptools.command.build_py import build_py
 
+try:
+    from setuptools.command.bdist_wheel import bdist_wheel
+except ImportError:  # setuptools before 70.1 keeps bdist_wheel in the wheel package
+    from wheel.bdist_wheel import bdist_wheel
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 CRATE = "ricemath-chem-props-capi"
@@ -64,11 +69,20 @@ class BinaryDistribution(Distribution):
         return True
 
 
+class PlatformWheel(bdist_wheel):
+    """Tag the wheel `py3-none-<platform>`: ctypes needs no CPython ABI."""
+
+    def get_tag(self) -> tuple[str, str, str]:
+        """Keep the platform tag; replace the Python and ABI tags."""
+        _, _, platform = super().get_tag()
+        return "py3", "none", platform
+
+
 # Build folders go under the cargo target folder, so a build leaves `python/` clean.
 BUILD = ROOT / "target" / "python-build"
 BUILD.mkdir(parents=True, exist_ok=True)
 setup(
-    cmdclass={"build_py": BuildPyWithLibrary},
+    cmdclass={"build_py": BuildPyWithLibrary, "bdist_wheel": PlatformWheel},
     distclass=BinaryDistribution,
     options={"build": {"build_base": str(BUILD)}, "egg_info": {"egg_base": str(BUILD)}},
 )
