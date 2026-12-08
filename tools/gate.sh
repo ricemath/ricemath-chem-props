@@ -82,7 +82,7 @@ try:
             "publish permissions must be id-token write and contents read")
     for name, body in jobs.items():
         if name != "publish":
-            require("id-token" not in body, f"job {name} must not have id-token")
+            require("id-token" not in body, f"job {name} must not use id-token")
     require("python/pyproject.toml" in publish and "does not match the tag" in publish,
             "publish must check the version against the tag")
     require("pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3" in publish,

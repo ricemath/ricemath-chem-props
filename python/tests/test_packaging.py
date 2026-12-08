@@ -27,16 +27,21 @@ def test_pyproject_builds_the_pyo3_module_with_maturin() -> None:
     _require(not (ROOT / "python" / "setup.py").exists(), "setup.py is still present")
 
 
-def test_wheels_workflow_uses_maturin_and_does_not_publish() -> None:
-    """Given wheels.yml, when read, then maturin-action builds every platform, no publish."""
+def test_wheels_workflow_uses_maturin_and_publishes_on_py_tag() -> None:
+    """Given wheels.yml, when read, then maturin builds every platform, publish is for py-v tags."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     _require("uses: PyO3/maturin-action@" in text, "maturin-action is not used")
     _require("cibuildwheel" not in text, "cibuildwheel is still used")
     for runner in ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-13", "macos-14", "windows-2022"):
         _require(f"os: {runner}\n" in text, f"platform {runner} is missing")
+    _require('tags: ["py-v*"]' in text, "the trigger is not the py-v* tag")
+    _require("pypa/gh-action-pypi-publish@" in text, "no publish action")
+    _require(text.count("id-token: write") == 1, "id-token: write must appear once")
+    in_publish = text.index("id-token: write") > text.index("\n  publish:\n")
+    _require(in_publish, "id-token is not in publish")
     lowered = text.lower()
-    for word in ("secrets.", "publish:", "pypi", "twine", "maturin publish", "upload "):
-        _require(word not in lowered.replace("no publish", ""), f"workflow mentions {word!r}")
+    for word in ("secrets.", "twine", "maturin publish", "upload-pypi", "password"):
+        _require(word not in lowered, f"workflow mentions {word!r}")
 
 
 def test_docs_describe_the_pyo3_wheel() -> None:
