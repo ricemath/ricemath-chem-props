@@ -283,6 +283,40 @@ if (process.argv.includes('--check-actions')) {
     }
   });
 
+  function checkWheels(mutate = () => {}) {
+    const folder = mkdtempSync(join(tmpdir(), 'chemprops-wheels-'));
+    try {
+      mkdirSync(join(folder, '.github/workflows'), { recursive: true });
+      writeFileSync(join(folder, '.github/workflows/wheels.yml'), readFileSync(join(root, '.github/workflows/wheels.yml'), 'utf8'));
+      mutate(join(folder, '.github/workflows/wheels.yml'));
+      const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+      const block = gate.match(/python3 -I - <<'WHEELS_PUBLISH'\n([\s\S]*?)\nWHEELS_PUBLISH/);
+      assert.ok(block, 'gate must contain the wheels publish check');
+      return spawnSync('python3', ['-I', '-'], { input: block[1], cwd: folder, encoding: 'utf8', timeout: 5000 });
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  }
+
+  test('Given the real wheels.yml, when the wheels publish check runs, then it passes', () => {
+    const result = checkWheels();
+    assert.equal(result.status, 0, result.stderr);
+  });
+  test('Given wheels.yml without the publish job, when the wheels publish check runs, then it fails', () => {
+    const result = checkWheels((path) => writeFileSync(path, readFileSync(path, 'utf8').replace(/\n  publish:\n[\s\S]*$/, '\n')));
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /no publish job/);
+  });
+  test('Given wheels.yml with an unpinned action, when the wheels publish check runs, then it fails', () => {
+    const result = checkWheels((path) => writeFileSync(path, readFileSync(path, 'utf8').replace(/pypa\/gh-action-pypi-publish@\w+ # v1\.14\.3/, 'pypa/gh-action-pypi-publish@v1')));
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /must use pinned pypa\/gh-action-pypi-publish/);
+  });
+  test('Given wheels.yml still on the v* tag, when the wheels publish check runs, then it fails', () => {
+    const result = checkWheels((path) => writeFileSync(path, readFileSync(path, 'utf8').replace('tags: ["py-v*"]', 'tags: ["v*"]')));
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+  });
+
   for (const tool of tools) {
     test(`Given missing ${tool}, when gate runs, then it fails before cargo`, () => {
       expectFailure({ missingTool: tool }, `required tool ${tool} is not installed`);
