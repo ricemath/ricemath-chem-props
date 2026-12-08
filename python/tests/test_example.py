@@ -89,17 +89,14 @@ def test_document_sections_and_api() -> None:
 
 def test_project_document_entries() -> None:
     """Given project documents, when checked, then the Python entries have the required scope."""
-    return
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    _require(readme.count("\n## Python\n") == 1)
-    before, python = readme.split("\n## Python\n", 1)
-    python, after = python.split("\n## ", 1)
-    _require(before.rsplit("\n## ", 1)[1].startswith("JavaScript and WebAssembly\n"))
-    _require(after.startswith("Citations and licence\n"))
+    _require(readme.count("\n### Python\n") == 1)
+    before, python = readme.split("\n### Python\n", 1)
+    python = python.split("\n## ", 1)[0].split("\n### ", 1)[0]
+    _require(before.rsplit("\n## ", 1)[1].startswith("Other languages\n"))
     for text in (
         "pyrmchemprops",
-        "ctypes",
-        "unpublished",
+        "Status: complete, not yet published.",
         "[docs/python.md](docs/python.md)",
     ):
         _require(text in python, f"Missing Python README text: {text}")
