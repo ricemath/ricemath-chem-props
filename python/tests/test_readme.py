@@ -6,6 +6,7 @@ from __future__ import annotations
 import contextlib
 import io
 import re
+import runpy
 import tomllib
 from pathlib import Path
 
@@ -19,16 +20,18 @@ def _require(condition: object, message: str) -> None:
         raise AssertionError(message)
 
 
-def test_readme_example_prints_the_documented_output() -> None:
+def test_readme_example_prints_the_documented_output(tmp_path: Path) -> None:
     """Given the first python block, when run, then it prints the next text block."""
     match = re.search(r"^```python\n(.*?)^```$.*?^```text\n(.*?)^```$", README, re.M | re.S)
     if match is None:
         msg = "no python block with an output block after it"
         raise AssertionError(msg)
     _require(match.start() == README.index("```python\n"), "not the first python block")
+    script = tmp_path / "readme_example.py"
+    script.write_text(match[1], encoding="utf-8")
     stdout = io.StringIO()
     with contextlib.redirect_stdout(stdout):
-        exec(compile(match[1], "python/README.md", "exec"), {})  # noqa: S102
+        runpy.run_path(str(script))
     _require(stdout.getvalue() == match[2], f"printed {stdout.getvalue()!r}")
 
 

@@ -2,29 +2,41 @@
 
 ## Status
 
-The `pyrmathchemprops` package in `python/` is not published yet. maturin builds an abi3
-platform wheel (`cp311-abi3-<platform>`, CPython 3.11 and later) from `python/pyproject.toml`.
+The `pyrmathchemprops` package is in `python/`. maturin builds an abi3 platform wheel from
+`python/pyproject.toml`. The wheel tag is `cp311-abi3-<platform>`, for CPython 3.11 and later.
 The wheel uses the compiled pyo3 module `pyrmathchemprops._native_pyo3` and also holds the ctypes
 layer. It binds the local C library and embeds no property data. All coefficients and group
 contributions are caller inputs; example inputs are invented and describe no fluid.
 
 ## Install
 
-The package goes to PyPI as platform wheels named `pyrmathchemprops`:
+Install the package from PyPI:
 
 ```sh
 pip install pyrmathchemprops
 ```
 
+The package supports Python 3.11 and later. PyPI gets platform wheels for these platforms:
+
+- Linux x86_64 and aarch64
+- macOS x86_64 and arm64
+- Windows x64
+
+Then import the package:
+
 ```python
 import pyrmathchemprops
 ```
 
-An installed wheel uses its compiled pyo3 module `pyrmathchemprops._native_pyo3`; it loads no C
-library, and no `RICEMATH_CHEM_PROPS_LIB` and no Rust toolchain is needed. The wheel also holds
-the ctypes layer, which is used only when the compiled module cannot be imported; it then needs
-`RICEMATH_CHEM_PROPS_LIB`. To build a wheel from this checkout (maturin calls cargo for
-`python/pyo3`):
+An installed wheel uses its compiled pyo3 module `pyrmathchemprops._native_pyo3`.
+It loads no C library. It needs no `RICEMATH_CHEM_PROPS_LIB` and no Rust toolchain.
+The wheel also holds the ctypes layer. The package uses that layer only when it cannot import
+the compiled module. The ctypes layer then needs `RICEMATH_CHEM_PROPS_LIB`.
+
+### Build from source
+
+You need a Rust toolchain and maturin. maturin calls cargo for `python/pyo3`.
+Run this command from the repository root:
 
 ```sh
 cd python && maturin build --release --locked --out ../target/wheels
