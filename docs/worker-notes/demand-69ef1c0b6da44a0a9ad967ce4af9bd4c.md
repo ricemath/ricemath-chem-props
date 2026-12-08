@@ -3,3 +3,4 @@ Plan: kill/justify the 4 missed mutants of f32::from_f64 with tests/mutants_6_fl
 Why: tests only; src/ unchanged.
 - t0: cargo is in ~/.cargo/bin; next run cargo mutants.
 - 2026-12-08T21:12:14Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-69ef1c0b6da44a0a9ad967ce4af9bd4c.md.
+- 2026-12-08T21:13:16Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-69ef1c0b6da44a0a9ad967ce4af9bd4c.md.
