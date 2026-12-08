@@ -8,7 +8,7 @@ use Math::RiceMath::ChemProps::Error ();
 use Math::RiceMath::ChemProps::FFI   ();
 use Symbol                           qw(qualify_to_ref);
 
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = ();
 our %SPEC;
 

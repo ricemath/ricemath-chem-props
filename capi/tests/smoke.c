@@ -298,7 +298,7 @@ static void fixed_functions(void)
         CHECK(strcmp(rm_chemprops_error_kind_name(kind + 768), names[kind]) == 0);
     }
     CHECK(strcmp(rm_chemprops_error_kind_name(255), "unknown") == 0);
-    CHECK(strcmp(rm_chemprops_version(), "0.1.0") == 0);
+    CHECK(strcmp(rm_chemprops_version(), "0.1.1") == 0);
 }
 
 int main(void)

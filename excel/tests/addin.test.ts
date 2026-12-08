@@ -59,7 +59,7 @@ await test("Given a manifest, when checked, then namespace, resources, version a
   for (const [from, to] of [
     ["CHEMPROPS", "WRONG"],
     ["functions.html", "missing.html"],
-    ["0.1.0.0", "0.2.0.0"],
+    ["0.1.1.0", "0.2.0.0"],
     ["</OfficeApp>", "</Broken>"],
   ]) {
     assert.ok(from !== undefined && to !== undefined);

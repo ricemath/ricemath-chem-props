@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/chem-props",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "JavaScript wrapper and WebAssembly module of the ricemath chemical property functions",
   "type": "module",
   "main": "./chem-props.js",
