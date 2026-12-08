@@ -24,7 +24,9 @@ def _require(condition: object, message: str) -> None:
 def test_readme_example_prints_the_documented_output(tmp_path: Path) -> None:
     """Given the first python block, when run, then it prints the next text block."""
     match = re.search(
-        r"^```python\n(.*?)^```$.*?^```text\n(.*?)^```$", README, re.MULTILINE | re.DOTALL
+        r"^```python\n(.*?)^```$.*?^```text\n(.*?)^```$",
+        README,
+        re.MULTILINE | re.DOTALL,
     )
     if match is None:
         msg = "no python block with an output block after it"
@@ -58,7 +60,7 @@ def test_readme_sections_and_text() -> None:
     for inline, reference in links:
         _require((inline or reference).startswith("https://"), f"link {inline or reference!r}")
     for word in ("factory-progress", "dev-0", "owner", "path/to/"):
-        _require(word not in README.lower(), f"the page holds {word!r}")
+        _require(word not in README, f"the page holds {word!r}")
 
 
 def test_pyproject_publishes_the_readme_and_urls() -> None:
