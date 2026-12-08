@@ -42,5 +42,6 @@ def test_wheels_workflow_uses_maturin_and_does_not_publish() -> None:
 def test_docs_describe_the_pyo3_wheel() -> None:
     """Given docs/python.md, when read, then it names the pyo3 wheel and the overhead note."""
     text = (ROOT / "docs" / "python.md").read_text(encoding="utf-8")
-    _require("uses the compiled pyo3 module `pyrmathchemprops._native_pyo3`" in text, "no pyo3 wheel")
+    module = "uses the compiled pyo3 module `pyrmathchemprops._native_pyo3`"
+    _require(module in text, "no pyo3 wheel")
     _require("Call overhead, ctypes vs pyo3" in text, "no call-overhead note")

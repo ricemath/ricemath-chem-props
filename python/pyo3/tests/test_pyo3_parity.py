@@ -208,7 +208,11 @@ def test_package_picks_pyo3_first_else_ctypes(native: ModuleType, tmp_path: Path
     """Scenario 'package picks pyo3 first, else ctypes'."""
     env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
     plain = tmp_path / "plain"
-    shutil.copytree(PACKAGE, plain / "pyrmathchemprops", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(
+        PACKAGE,
+        plain / "pyrmathchemprops",
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
     theirs = asyncio.run(_python("-c", PROBE, str(plain), env=env))
     _ok(theirs.split()[0] == "pyrmathchemprops._functions")
     _ok(theirs.split()[2] == "pyrmathchemprops._errors")
