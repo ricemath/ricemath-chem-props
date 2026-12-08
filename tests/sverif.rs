@@ -636,7 +636,7 @@ fn inverse_vapor_singular_neighbours() {
 #[test]
 fn d59_wrapper_mapping_source() {
     // Given the wrapper source, when its status table is read, then kinds 3 and 4 map to the documented classes and other kinds fall back to UnknownError.
-    let src = include_str!("../python/pyrmchemprops/_errors.py");
+    let src = include_str!("../python/pyrmathchemprops/_errors.py");
     assert!(src.contains("3: NullPointerError,"));
     assert!(src.contains("4: PanicError,"));
     assert!(src.contains("_CLASSES.get(kind, UnknownError)"));

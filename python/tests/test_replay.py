@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from unittest.mock import patch
 
-import pyrmchemprops as pkg
+import pyrmathchemprops as pkg
 import pytest
 
 # Set by the gate wheel step: the installed wheel must use the compiled pyo3 module.
@@ -262,9 +262,9 @@ def test_missing_results_fails() -> None:
 @pytest.mark.skipif(not os.environ.get(EXPECT_PYO3), reason=f"{EXPECT_PYO3} is not set")
 def test_package_uses_the_pyo3_module() -> None:
     """Given the installed wheel, when the package is imported, then pyo3 serves every call."""
-    native = importlib.import_module("pyrmchemprops._native_pyo3")
+    native = importlib.import_module("pyrmathchemprops._native_pyo3")
     suffix = Path(str(native.__file__)).suffix
-    _require(suffix in {".so", ".pyd"}, f"pyrmchemprops._native_pyo3 is not compiled: {native}")
+    _require(suffix in {".so", ".pyd"}, f"pyrmathchemprops._native_pyo3 is not compiled: {native}")
     for name in FUNCTIONS:
         for twin in (name, name + "_f32"):
             _require(getattr(pkg, twin) is getattr(native, twin), f"{twin} is not pyo3")
