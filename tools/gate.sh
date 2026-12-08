@@ -54,6 +54,48 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-actions
 
+step "wheels workflow: py-v tag publish job with trusted publishing"
+python3 -I - <<'WHEELS_PUBLISH'
+from pathlib import Path
+import re
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+try:
+    text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+    require(re.search(r'^  push:\n    tags: \["py-v\*"\]$', text, re.M), "push trigger must be tags py-v*")
+    require(not re.search(r'tags: \["v\*"\]', text), "wheels.yml must not trigger on the v* tag")
+    require(re.search(r"^  workflow_dispatch:$", text, re.M), "workflow_dispatch trigger is missing")
+    jobs = dict(re.findall(r"^  ([a-z][a-z-]*):\n((?:    .*\n|\n)*)", text, re.M))
+    require("publish" in jobs, "wheels.yml has no publish job")
+    publish = jobs["publish"]
+    require(re.search(r"^    needs: wheels$", publish, re.M), "publish must need the wheels build job")
+    require(re.search(r"^    if: startsWith\(github\.ref, 'refs/tags/py-v'\)$", publish, re.M),
+            "publish must run only on refs/tags/py-v")
+    require(re.search(r"^    environment:\n      name: pypi\n      url: https://pypi\.org/p/pyrmathchemprops$", publish, re.M),
+            "publish environment must be pypi with the pyrmathchemprops url")
+    require(re.search(r"^    permissions:\n      id-token: write\n      contents: read$", publish, re.M),
+            "publish permissions must be id-token write and contents read")
+    for name, body in jobs.items():
+        if name != "publish":
+            require("id-token" not in body, f"job {name} must not have id-token")
+    require("python/pyproject.toml" in publish and "does not match the tag" in publish,
+            "publish must check the version against the tag")
+    require("pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3" in publish,
+            "publish must use pinned pypa/gh-action-pypi-publish")
+    require("packages-dir: dist" in publish, "publish must pass packages-dir: dist")
+    for line in text.splitlines():
+        if re.match(r"^\s*(?:-\s*)?uses:", line):
+            require(re.fullmatch(r"\s*(?:-\s*)?uses: [\w.-]+/[\w.-]+(?:/[\w./-]+)?@[0-9a-f]{40} # v\S+", line),
+                    f"unpinned action: {line.strip()}")
+except (OSError, ValueError, KeyError) as error:
+    raise SystemExit(f"gate: ERROR: wheels publish: {error}") from error
+WHEELS_PUBLISH
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'RELEASE_FILES'
 import json
