@@ -86,8 +86,9 @@ fn readme_sections_follow_task_order() {
     let readme = include_str!("../README.md");
     let mut remaining = readme;
     for heading in [
-        "## What you can compute",
-        "## Install and compute vapor pressure",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Function index",
         "## Handle errors and choose input types",
         "## Accuracy and validation",
@@ -269,10 +270,10 @@ fn guide_index_covers_readme_tasks() -> Result<(), Box<dyn core::error::Error>> 
     assert!(index.contains("## Which function do I need?"));
     let readme = include_str!("../README.md");
     let tasks = readme
-        .split("## What you can compute")
+        .split("## What you can calculate")
         .nth(1)
         .unwrap_or_default()
-        .split("## Install")
+        .split("## Function index")
         .next()
         .unwrap_or_default();
     for line in tasks.lines().filter(|line| line.starts_with("- [")) {
