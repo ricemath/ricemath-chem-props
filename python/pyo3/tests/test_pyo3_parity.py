@@ -3,7 +3,7 @@
 
 The gate builds the module and sets `RICEMATH_CHEM_PROPS_PYO3_DIR` to the folder that holds
 `_native_pyo3.abi3.so`. The package itself is imported over ctypes (the module is not in the
-package folder), so `pyrmchemprops._functions` is the reference of each comparison.
+package folder), so `pyrmathchemprops._functions` is the reference of each comparison.
 """
 
 from __future__ import annotations
@@ -23,22 +23,22 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import pyrmchemprops
+import pyrmathchemprops
 import pytest
-from pyrmchemprops import _functions
-from pyrmchemprops._native import PROTOTYPES
+from pyrmathchemprops import _functions
+from pyrmathchemprops._native import PROTOTYPES
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[3]
-PACKAGE = ROOT / "python/pyrmchemprops"
+PACKAGE = ROOT / "python/pyrmathchemprops"
 NAMES = sorted(_functions.FUNCTIONS)
 RECORDS = ROOT / "tests/fixtures/records.tsv"
 REAL_SETS = (math.nan, 0.0, -1.0, 1.0, 0.5, 300.0)
 # The classes whose raising is a compared outcome; every ChemPropsError is a subclass of one.
-CAUGHT = (ArithmeticError, LookupError, TypeError, ValueError, pyrmchemprops.ChemPropsError)
+CAUGHT = (ArithmeticError, LookupError, TypeError, ValueError, pyrmathchemprops.ChemPropsError)
 
 
 def _ok(cond: object) -> None:
@@ -49,11 +49,11 @@ def _ok(cond: object) -> None:
 
 @pytest.fixture(scope="module")
 def native() -> ModuleType:
-    """Import `pyrmchemprops._native_pyo3` from the folder that the gate built."""
+    """Import `pyrmathchemprops._native_pyo3` from the folder that the gate built."""
     folder = os.environ.get("RICEMATH_CHEM_PROPS_PYO3_DIR")
-    if folder and folder not in pyrmchemprops.__path__:
-        pyrmchemprops.__path__.append(folder)
-    return importlib.import_module("pyrmchemprops._native_pyo3")
+    if folder and folder not in pyrmathchemprops.__path__:
+        pyrmathchemprops.__path__.append(folder)
+    return importlib.import_module("pyrmathchemprops._native_pyo3")
 
 
 def _outcome(call: Callable[[], object]) -> tuple[str, object]:
@@ -198,7 +198,7 @@ async def _python(*args: str, env: dict[str, str]) -> str:
 
 
 PROBE = (
-    "import sys; sys.path.insert(0, sys.argv[1]); import pyrmchemprops as p; "
+    "import sys; sys.path.insert(0, sys.argv[1]); import pyrmathchemprops as p; "
     "print(p.cg_tc.__module__, '-', "
     "p.InvalidInputError.__module__, p.Record.__module__, p.__version__ != '')"
 )
@@ -208,18 +208,18 @@ def test_package_picks_pyo3_first_else_ctypes(native: ModuleType, tmp_path: Path
     """Scenario 'package picks pyo3 first, else ctypes'."""
     env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
     plain = tmp_path / "plain"
-    shutil.copytree(PACKAGE, plain / "pyrmchemprops", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(PACKAGE, plain / "pyrmathchemprops", ignore=shutil.ignore_patterns("__pycache__"))
     theirs = asyncio.run(_python("-c", PROBE, str(plain), env=env))
-    _ok(theirs.split()[0] == "pyrmchemprops._functions")
-    _ok(theirs.split()[2] == "pyrmchemprops._errors")
+    _ok(theirs.split()[0] == "pyrmathchemprops._functions")
+    _ok(theirs.split()[2] == "pyrmathchemprops._errors")
     both = tmp_path / "both"
     shutil.copytree(plain, both)
-    shutil.copy(native.__file__ or "", both / "pyrmchemprops" / Path(native.__file__ or "").name)
+    shutil.copy(native.__file__ or "", both / "pyrmathchemprops" / Path(native.__file__ or "").name)
     # The pyo3 route needs no C library at all.
     env["RICEMATH_CHEM_PROPS_LIB"] = str(tmp_path / "none.so")
     ours = asyncio.run(_python("-c", PROBE, str(both), env=env))
-    _ok(ours.split()[0] == "pyrmchemprops._native_pyo3")
-    _ok(ours.split()[2:4] == ["pyrmchemprops._native_pyo3", "pyrmchemprops._native_pyo3"])
+    _ok(ours.split()[0] == "pyrmathchemprops._native_pyo3")
+    _ok(ours.split()[2:4] == ["pyrmathchemprops._native_pyo3", "pyrmathchemprops._native_pyo3"])
     _ok(ours.split()[4] == "True")
 
 

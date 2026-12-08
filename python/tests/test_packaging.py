@@ -21,9 +21,9 @@ def test_pyproject_builds_the_pyo3_module_with_maturin() -> None:
     _require(data["build-system"]["build-backend"] == "maturin", "backend is not maturin")
     maturin = data["tool"]["maturin"]
     _require(maturin["bindings"] == "pyo3", "bindings is not pyo3")
-    _require(maturin["module-name"] == "pyrmchemprops._native_pyo3", "wrong module-name")
+    _require(maturin["module-name"] == "pyrmathchemprops._native_pyo3", "wrong module-name")
     _require(any("abi3" in feature for feature in maturin["features"]), "no abi3 feature")
-    _require(maturin["python-packages"] == ["pyrmchemprops"], "the ctypes layer is not packed")
+    _require(maturin["python-packages"] == ["pyrmathchemprops"], "the ctypes layer is not packed")
     _require(not (ROOT / "python" / "setup.py").exists(), "setup.py is still present")
 
 
@@ -42,5 +42,5 @@ def test_wheels_workflow_uses_maturin_and_does_not_publish() -> None:
 def test_docs_describe_the_pyo3_wheel() -> None:
     """Given docs/python.md, when read, then it names the pyo3 wheel and the overhead note."""
     text = (ROOT / "docs" / "python.md").read_text(encoding="utf-8")
-    _require("uses the compiled pyo3 module `pyrmchemprops._native_pyo3`" in text, "no pyo3 wheel")
+    _require("uses the compiled pyo3 module `pyrmathchemprops._native_pyo3`" in text, "no pyo3 wheel")
     _require("Call overhead, ctypes vs pyo3" in text, "no call-overhead note")

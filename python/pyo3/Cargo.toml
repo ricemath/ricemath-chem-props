@@ -1,11 +1,11 @@
 [package]
-name = "pyrmchemprops-pyo3"
+name = "pyrmathchemprops-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 publish = false
-description = "pyo3 module pyrmchemprops._native_pyo3 over the chemical property crate."
+description = "pyo3 module pyrmathchemprops._native_pyo3 over the chemical property crate."
 
 [lib]
 name = "_native_pyo3"

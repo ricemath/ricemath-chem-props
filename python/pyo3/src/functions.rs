@@ -275,7 +275,7 @@ fn is_inchikey_f32(py: Python<'_>, key: &Bound<'_, PyAny>) -> PyResult<bool> {
 
 /// Numeric part of a parsed loader record; `present` is 0 for a blank or comment line. The
 /// fields are those of the ctypes `Record`; bounds and coefficients stay f64.
-#[pyclass(name = "Record", module = "pyrmchemprops._native_pyo3")]
+#[pyclass(name = "Record", module = "pyrmathchemprops._native_pyo3")]
 #[derive(Clone, Debug, Default)]
 struct Record {
     /// 1 when a record was read, else 0.

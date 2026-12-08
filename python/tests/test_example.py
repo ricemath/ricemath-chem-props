@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-import pyrmchemprops as pkg
+import pyrmathchemprops as pkg
 
 from .test_replay import _require
 
@@ -96,7 +96,7 @@ def test_project_document_entries() -> None:
     _require(before.rsplit("\n## ", 1)[1].startswith("JavaScript and WebAssembly\n"))
     _require(after.startswith("Citations and licence\n"))
     for text in (
-        "pyrmchemprops",
+        "pyrmathchemprops",
         "ctypes",
         "unpublished",
         "[docs/python.md](docs/python.md)",
