@@ -3,18 +3,18 @@ requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmchemprops"
+name = "pyrmathchemprops"
 version = "0.1.0"
 description = "Chemical property correlations from the ricemath-chem-props Rust crate, through a compiled pyo3 module (ctypes layer as fallback)."
 readme = {content-type = "text/markdown", text = """
-# pyrmchemprops
+# pyrmathchemprops
 
 Python package of the `ricemath-chem-props` Rust crate. The abi3 platform wheel holds the
-compiled pyo3 module `pyrmchemprops._native_pyo3`, which the package uses, and the `ctypes`
+compiled pyo3 module `pyrmathchemprops._native_pyo3`, which the package uses, and the `ctypes`
 layer, which is used only when the compiled module cannot be imported.
 There is no runtime dependency and no embedded property data: all coefficients and group
-contributions are caller inputs. Install with `pip install pyrmchemprops`, then
-`import pyrmchemprops`. The full guide is `docs/python.md` in the source repository.
+contributions are caller inputs. Install with `pip install pyrmathchemprops`, then
+`import pyrmathchemprops`. The full guide is `docs/python.md` in the source repository.
 
 Licensed under either of the MIT licence or the Apache License, Version 2.0, at your option.
 """}
@@ -39,13 +39,13 @@ classifiers = [
 Repository = "https://github.com/ricemath/ricemath-chem-props-rust"
 
 [tool.maturin]
-# The wheel holds the pyo3 module (python/pyo3/) and the ctypes layer (python/pyrmchemprops/).
+# The wheel holds the pyo3 module (python/pyo3/) and the ctypes layer (python/pyrmathchemprops/).
 bindings = "pyo3"
-module-name = "pyrmchemprops._native_pyo3"
+module-name = "pyrmathchemprops._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-python-packages = ["pyrmchemprops"]
+python-packages = ["pyrmathchemprops"]
 # abi3: one wheel per platform for every CPython from 3.11 on.
 features = ["pyo3/abi3-py311", "pyo3/extension-module"]
 locked = true
-exclude = ["pyrmchemprops/**/__pycache__/**"]
+exclude = ["pyrmathchemprops/**/__pycache__/**"]

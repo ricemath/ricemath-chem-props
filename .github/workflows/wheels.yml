@@ -1,5 +1,5 @@
-# Build the pyrmchemprops abi3 platform wheels with maturin (the pyo3 module of python/pyo3/
-# and the ctypes layer of python/pyrmchemprops/ inside) and replay the fixture results through
+# Build the pyrmathchemprops abi3 platform wheels with maturin (the pyo3 module of python/pyo3/
+# and the ctypes layer of python/pyrmathchemprops/ inside) and replay the fixture results through
 # each installed wheel. The wheels are kept as an artifact only: this workflow has no publish
 # step and uses no secret.
 name: wheels
@@ -52,7 +52,7 @@ jobs:
           python -m venv wheel-venv
           if [ -x wheel-venv/Scripts/python.exe ]; then PY="$PWD/wheel-venv/Scripts/python.exe"; else PY="$PWD/wheel-venv/bin/python"; fi
           "$PY" -m pip install -q pytest
-          "$PY" -m pip install -q --no-deps --no-index --find-links wheelhouse pyrmchemprops
+          "$PY" -m pip install -q --no-deps --no-index --find-links wheelhouse pyrmathchemprops
           mkdir -p wheel-run
           cd wheel-run
           env -u RICEMATH_CHEM_PROPS_LIB RICEMATH_CHEM_PROPS_EXPECT_PYO3=1 \

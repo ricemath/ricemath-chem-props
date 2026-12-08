@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-import pyrmchemprops as pkg
+import pyrmathchemprops as pkg
 
 from .test_replay import _require
 
@@ -95,7 +95,8 @@ def test_project_document_entries() -> None:
     python = python.split("\n## ", 1)[0].split("\n### ", 1)[0]
     _require(before.rsplit("\n## ", 1)[1].startswith("Other languages\n"))
     for text in (
-        "pyrmchemprops",
+        "pyrmathchemprops",
+        "ctypes",
         "Status: complete, not yet published.",
         "[docs/python.md](docs/python.md)",
     ):

@@ -3,26 +3,26 @@
 
 from __future__ import annotations
 
+import importlib
 import inspect
 
 from ._missing import LibraryNotFoundError
 
+# Loaded by name: the compiled module has no source file, so a static import reads as unresolved.
 try:
-    from . import _native_pyo3 as _backend
+    _backend = importlib.import_module(f"{__package__}._native_pyo3")
 except ImportError:
     _backend = None
 
 if _backend is not None:
-    from ._native_pyo3 import (
-        ChemPropsError,
-        InvalidInputError,
-        NoValueError,
-        NullPointerError,
-        PanicError,
-        Record,
-        UnknownError,
-        __version__,
-    )
+    ChemPropsError = _backend.ChemPropsError
+    InvalidInputError = _backend.InvalidInputError
+    NoValueError = _backend.NoValueError
+    NullPointerError = _backend.NullPointerError
+    PanicError = _backend.PanicError
+    Record = _backend.Record
+    UnknownError = _backend.UnknownError
+    __version__ = _backend.__version__
 
     # The pyo3 test hooks are not public names of the package.
     _HOOKS = frozenset({"raise_status", "raise_core_error"})

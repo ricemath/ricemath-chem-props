@@ -1,7 +1,7 @@
-//! The pyo3 module `pyrmchemprops._native_pyo3` and its exception classes.
+//! The pyo3 module `pyrmathchemprops._native_pyo3` and its exception classes.
 //!
 //! The exception classes have the names, base classes, fields and status numbers of
-//! `python/pyrmchemprops/_errors.py`, the classes of the ctypes layer. A core
+//! `python/pyrmathchemprops/_errors.py`, the classes of the ctypes layer. A core
 //! [`ricemath_chem_props::Error`] becomes the status number that the C library returns for it,
 //! and the status number selects the class, as in the ctypes layer: the low byte is the kind
 //! (1 invalid input, 2 no value, 3 null pointer, 4 panic, any other kind unknown).
@@ -18,11 +18,11 @@ const PANIC: i32 = 4;
 /// The reason of a caught internal panic.
 const PANIC_REASON: &str = "the library had an internal error";
 /// The name of the Python module that holds the exception classes.
-const ERRORS_MODULE: &core::ffi::CStr = c"pyrmchemprops._pyo3_errors";
+const ERRORS_MODULE: &core::ffi::CStr = c"pyrmathchemprops._pyo3_errors";
 
 /// The Python source of the exception classes (a mirror of `_errors.py` without ctypes).
 const ERRORS_SOURCE: &core::ffi::CStr = cr#"
-"""Exception classes of pyrmchemprops._native_pyo3: mirrors of pyrmchemprops._errors."""
+"""Exception classes of pyrmathchemprops._native_pyo3: mirrors of pyrmathchemprops._errors."""
 
 _POSITION_MIN = 256
 _KIND_NAMES = {0: "ok", 1: "invalid_input", 2: "no_value", 3: "null_pointer", 4: "panic", 5: "unknown_error"}
@@ -68,7 +68,7 @@ class UnknownError(ChemPropsError):
 CLASSES = {1: InvalidInputError, 2: NoValueError, 3: NullPointerError, 4: PanicError}
 ERROR_CLASSES = (ChemPropsError, *CLASSES.values(), UnknownError)
 for _cls in ERROR_CLASSES:
-    _cls.__module__ = "pyrmchemprops._native_pyo3"
+    _cls.__module__ = "pyrmathchemprops._native_pyo3"
 
 
 def error_class(status):
@@ -140,7 +140,7 @@ fn raise_core_error(py: Python<'_>, which: &str) -> PyResult<()> {
     guard(py, || Err(error))
 }
 
-/// The module `pyrmchemprops._native_pyo3`: every public name of the exception module, every
+/// The module `pyrmathchemprops._native_pyo3`: every public name of the exception module, every
 /// public function of the ctypes package, and the test hooks.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {

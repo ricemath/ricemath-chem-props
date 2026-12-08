@@ -2,25 +2,25 @@
 
 ## Status
 
-The `pyrmchemprops` package in `python/` is not published yet. maturin builds an abi3
+The `pyrmathchemprops` package in `python/` is not published yet. maturin builds an abi3
 platform wheel (`cp311-abi3-<platform>`, CPython 3.11 and later) from `python/pyproject.toml`.
-The wheel uses the compiled pyo3 module `pyrmchemprops._native_pyo3` and also holds the ctypes
+The wheel uses the compiled pyo3 module `pyrmathchemprops._native_pyo3` and also holds the ctypes
 layer. It binds the local C library and embeds no property data. All coefficients and group
 contributions are caller inputs; example inputs are invented and describe no fluid.
 
 ## Install
 
-The package goes to PyPI as platform wheels named `pyrmchemprops`:
+The package goes to PyPI as platform wheels named `pyrmathchemprops`:
 
 ```sh
-pip install pyrmchemprops
+pip install pyrmathchemprops
 ```
 
 ```python
-import pyrmchemprops
+import pyrmathchemprops
 ```
 
-An installed wheel uses its compiled pyo3 module `pyrmchemprops._native_pyo3`; it loads no C
+An installed wheel uses its compiled pyo3 module `pyrmathchemprops._native_pyo3`; it loads no C
 library, and no `RICEMATH_CHEM_PROPS_LIB` and no Rust toolchain is needed. The wheel also holds
 the ctypes layer, which is used only when the compiled module cannot be imported; it then needs
 `RICEMATH_CHEM_PROPS_LIB`. To build a wheel from this checkout (maturin calls cargo for
@@ -31,7 +31,7 @@ cd python && maturin build --release --locked --out ../target/wheels
 ```
 
 `tools/gate.sh` builds this wheel, installs it in a fresh virtual environment, checks that
-`pyrmchemprops._native_pyo3` is the compiled module in use, and replays the fixture results
+`pyrmathchemprops._native_pyo3` is the compiled module in use, and replays the fixture results
 through it with equal bits for f64 and f32. `.github/workflows/wheels.yml` builds the same wheel
 with maturin-action for Linux x86_64 and aarch64, macOS x86_64 and arm64 and Windows x64; it
 keeps the wheels as an artifact and has no publish step.
@@ -46,17 +46,17 @@ for each call; the pyo3 module converts the arguments in Rust.
 The package uses only the Python standard library and `ctypes.CDLL`. There is no
 Python extension to compile and no separate implementation of the correlations.
 The Rust core, through the C boundary, computes every numerical result. Python
-annotations are provided by `python/pyrmchemprops/__init__.pyi`.
+annotations are provided by `python/pyrmathchemprops/__init__.pyi`.
 
-The pyo3 module `pyrmchemprops._native_pyo3` (Cargo package `python/pyo3`) holds every public function of the
+The pyo3 module `pyrmathchemprops._native_pyo3` (Cargo package `python/pyo3`) holds every public function of the
 ctypes layer, with the same names, parameter names and `_f32` forms, the class `Record` and the
-exception classes. When the module is importable, `import pyrmchemprops` takes the functions,
+exception classes. When the module is importable, `import pyrmathchemprops` takes the functions,
 `Record`, the exception classes and `__version__` from it and loads no C library; else it uses
 the ctypes layer. An invalid input raises the same status as the C library, with the C position
 of the argument in the high bits. Slice arguments are read through the buffer protocol when the item type is the
 type of the form (f64 or f32), else item by item, as the ctypes layer reads them. The math runs
 with the GIL released. The module has no `unsafe` block and no numpy dependency. The stubs are
-`pyrmchemprops/_native_pyo3.pyi`. `python/pyo3/tests/test_pyo3_parity.py` checks names,
+`pyrmathchemprops/_native_pyo3.pyi`. `python/pyo3/tests/test_pyo3_parity.py` checks names,
 signatures, results bit for bit, error classes, buffer inputs, the backend choice and the stubs.
 
 ## Setup
@@ -86,7 +86,7 @@ symbol error. No installation or download is needed for the runtime package.
 
 ## API
 
-Import with `import pyrmchemprops as chem`. Function arguments accept
+Import with `import pyrmathchemprops as chem`. Function arguments accept
 positional or keyword values in the order shown. Fixed arrays accept sequences
 of exactly the indicated length; group slices may be empty and must have equal
 lengths. Text arguments are Python strings encoded as UTF-8. `record_eval` takes

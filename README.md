@@ -194,7 +194,7 @@ The report counts route O rows only; it supplies no S/P counts. Method constants
 
 ### Python
 
-The repository of this crate also contains a binding over the C library (package `pyrmchemprops` in `python/`) for Python.
+The repository of this crate also contains a binding over the C library (package `pyrmathchemprops` in `python/`, ctypes and pyo3) for Python.
 Status: complete, not yet published.
 See [docs/python.md](docs/python.md).
 
