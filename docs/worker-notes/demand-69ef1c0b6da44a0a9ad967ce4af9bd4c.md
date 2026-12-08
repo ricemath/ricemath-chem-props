@@ -7,3 +7,4 @@ Why: tests only; src/ unchanged.
 - t4: cargo mutants: 65 tested, 61 caught, 4 missed (the listed ones), all equivalent; wrote doc, no test file. Next: gate.
 - 2026-12-08T21:14:48Z launcher: no commit for 61 s; 245 s elapsed. Files changed so far: docs/mutants/6-float.md, docs/worker-notes/demand-69ef1c0b6da44a0a9ad967ce4af9bd4c.md.
 - 2026-12-08T21:15:50Z launcher: no commit for 60 s; 306 s elapsed. Files changed so far: docs/mutants/6-float.md, docs/worker-notes/demand-69ef1c0b6da44a0a9ad967ce4af9bd4c.md.
+- 2026-12-08T21:16:51Z launcher: no commit for 60 s; 368 s elapsed. Files changed so far: docs/mutants/6-float.md, docs/worker-notes/demand-69ef1c0b6da44a0a9ad967ce4af9bd4c.md.
