@@ -3,7 +3,7 @@ Not caught before this row: 4; killed by this row: 0; listed as equivalent: 4.
 All four locations are in `<impl Float for f32>::from_f64` in `src/float.rs`. They are the same four
 mutants that `docs/mutants/4-float.md` lists. No line of `src/` is changed. No mutant shows a fault
 in the real code. The tests in `tests/mutants_5_float.rs` compare the result bit for bit with the
-Rust `as f32` cast (round to nearest, ties to even) for inputs at and around biased binary64
+standard library parse of the exact decimal text of the input (round to nearest, ties to even) for inputs at and around biased binary64
 exponent 897 (the binary32 boundary 2^-126) and for both signs; they pass with the real code and
 with each mutant, as an equivalent mutant requires.
 
