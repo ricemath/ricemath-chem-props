@@ -200,9 +200,10 @@ See [docs/wasm.md](docs/wasm.md) for the build, use from Node, and a checked exa
 
 ## Python
 
-The unpublished `ricemath_chem_props` package in `python/` uses standard-library ctypes
+The unpublished `pyrmchemprops` package in `python/` uses standard-library ctypes
 with the C library; no wheel is published. See [docs/python.md](docs/python.md) for setup,
 errors, threads, equal-bit checks, and a checked example.
+The PyPI package name is `pyrmchemprops` (platform wheels with the C library inside).
 
 ## Citations and licence
 

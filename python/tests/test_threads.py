@@ -6,7 +6,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import ricemath_chem_props as pkg
+import pyrmchemprops as pkg
 
 from .test_replay import (
     FUNCTIONS,

@@ -34,7 +34,7 @@ require_target() {
 
 for tool in \
   c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
+  maturin mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
 do
   require_tool "$tool"
@@ -98,6 +98,69 @@ try:
 except (OSError, ValueError, AttributeError, TypeError) as error:
     raise SystemExit(f"gate: ERROR: release files: {error}") from error
 RELEASE_FILES
+
+step "crates.io package: file list and size"
+python3 -I - <<'CRATE_PACKAGE'
+import os
+from pathlib import Path
+import subprocess
+import tarfile
+import tempfile
+
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# Extra paths of the Cargo.toml include list that a test or example reads; a path ending in
+# "/" holds each file below it.
+EXTRA = (
+    "PLAN.md", "spec/", "docs/metadata.toml", "docs/guide/", "docs/validation-report.json",
+    "docs/c-api.md", "docs/excel-xll.md", "docs/excel.md", "docs/go.md", "docs/matlab.md",
+    "docs/perl.md", "docs/python.md", "docs/wasm.md", "docs/sverif/report.md",
+    "docs/sverif/dod.md", "python/pyrmchemprops/_errors.py",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def allowed(path):
+    if path in ALLOWED or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+def fail(message):
+    raise SystemExit(f"gate: ERROR: crates.io package: {message}")
+
+
+result = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if result.returncode != 0:
+    fail(f"cargo package --list failed (exit {result.returncode}): {result.stderr.strip()}")
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"required file missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = Path(archive).stat().st_size
+finally:
+    Path(archive).unlink()
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+CRATE_PACKAGE
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -246,6 +309,37 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: pyo3 package python/pyo3 (fmt, clippy, build, pytest)"
+(cd python/pyo3 && cargo fmt --check)
+CARGO_TARGET_DIR="$PWD/target/pyo3" cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+CARGO_TARGET_DIR="$PWD/target/pyo3" cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
+mkdir -p target/pyo3/pkg
+cp target/pyo3/release/lib_native_pyo3.so target/pyo3/pkg/_native_pyo3.abi3.so
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" RICEMATH_CHEM_PROPS_PYO3_DIR="$PWD/target/pyo3/pkg" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
+
+step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
+python3 -I -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
+REPO=$PWD
+(cd python && CARGO_TARGET_DIR="$REPO/target/pyo3" maturin build --release --offline --locked -q -o "$REPO/target/wheels")
+WHEELS=$(find target/wheels -name 'pyrmchemprops-0.1.0-cp311-abi3-*.whl')
+[ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmchemprops abi3 wheel: $WHEELS"
+# List to a file first: `grep -q` stops reading at the first match, which gives the
+# lister a broken pipe, and `set -o pipefail` then fails the check.
+python3 -m zipfile -l "$WHEELS" > target/wheels/listing.txt
+for member in pyrmchemprops/_native_pyo3.abi3.so pyrmchemprops/_native.py pyrmchemprops/_functions.py \
+  pyrmchemprops/__init__.py pyrmchemprops/py.typed; do
+  grep -q "^$member " target/wheels/listing.txt || fail "the wheel holds no $member: $WHEELS"
+done
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
+mkdir -p target/wheel-run
+(cd target/wheel-run && env -u RICEMATH_CHEM_PROPS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+  RICEMATH_CHEM_PROPS_RESULTS="$REPO/target/python/fixture_results.tsv" RICEMATH_CHEM_PROPS_EXPECT_PYO3=1 \
+  "$REPO/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir . \
+  "$REPO/python/tests/test_replay.py")
+(cd target/wheel-run && env -u RICEMATH_CHEM_PROPS_LIB -u PYTHONPATH \
+  "$REPO/target/wheel-venv/bin/python" -c 'import pyrmchemprops, sys; n = sys.modules["pyrmchemprops._native_pyo3"].__file__; p = pyrmchemprops.__file__; sys.exit(0 if "wheel-venv" in p and "wheel-venv" in n else f"imported from {p} and {n}")')
 
 PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 PERL_PMS=$(find perl -name '*.pm' | sort)

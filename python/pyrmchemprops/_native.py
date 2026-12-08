@@ -8,12 +8,12 @@ import os
 import sys
 from pathlib import Path
 
+from ._missing import LibraryNotFoundError
+
+__all__ = ["LIB", "PROTOTYPES", "Detail", "LibraryNotFoundError", "library_name", "load"]
+
 ENV_NAME = "RICEMATH_CHEM_PROPS_LIB"
 _SUFFIXES = {"darwin": "dylib", "win32": "dll"}
-
-
-class LibraryNotFoundError(OSError):
-    """The C library is in neither of the two places that `load` searches."""
 
 
 class Detail(ctypes.Structure):
@@ -56,22 +56,41 @@ PROTOTYPES: dict[str, tuple[tuple[str, ...], str]] = {
 }
 
 
-def _candidates() -> tuple[Path | None, Path]:
+def library_name() -> str:
+    """Return the file name of the C library on this platform."""
+    if sys.platform == "win32":
+        return "ricemath_chem_props_capi.dll"
+    return f"libricemath_chem_props_capi.{_SUFFIXES.get(sys.platform, 'so')}"
+
+
+def _candidates() -> tuple[Path | None, Path, Path]:
     env = os.environ.get(ENV_NAME)
-    suffix = _SUFFIXES.get(sys.platform, "so")
-    name = f"libricemath_chem_props_capi.{suffix}"
-    root = Path(__file__).resolve().parents[2]
-    return (Path(env) if env else None), root / "target" / "release" / name
+    name = library_name()
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / name
+    default = here.parents[1] / "target" / "release" / name
+    return (Path(env) if env else None), bundled, default
 
 
 def load() -> ctypes.CDLL:
-    """Load the C library from the environment path, else from `target/release`."""
-    env_path, default = _candidates()
-    path = env_path if env_path is not None else default
-    if not path.is_file():
-        msg = f"C library not found: {ENV_NAME}={env_path}, default path {default}"
+    """Load the C library from the environment path, else `_lib/`, else `target/release`.
+
+    A set `RICEMATH_CHEM_PROPS_LIB` is the only path tried. Without it, the library
+    bundled in an installed wheel (`_lib/` next to this file) comes first, then the
+    `target/release/` folder of a source checkout.
+    """
+    env_path, bundled, default = _candidates()
+    if env_path is not None:
+        found = env_path if env_path.is_file() else None
+    else:
+        found = next((path for path in (bundled, default) if path.is_file()), None)
+    if found is None:
+        msg = (
+            f"C library not found: {ENV_NAME}={env_path}, wheel path {bundled}, "
+            f"default path {default}"
+        )
         raise LibraryNotFoundError(msg)
-    return ctypes.CDLL(str(path))
+    return ctypes.CDLL(str(found))
 
 
 LIB = load()

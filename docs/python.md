@@ -2,16 +2,62 @@
 
 ## Status
 
-The `ricemath_chem_props` package in `python/` is not published. There is no wheel.
-It binds the local C library and embeds no property data. All coefficients and group
+The `pyrmchemprops` package in `python/` is not published yet. maturin builds an abi3
+platform wheel (`cp311-abi3-<platform>`, CPython 3.11 and later) from `python/pyproject.toml`.
+The wheel uses the compiled pyo3 module `pyrmchemprops._native_pyo3` and also holds the ctypes
+layer. It binds the local C library and embeds no property data. All coefficients and group
 contributions are caller inputs; example inputs are invented and describe no fluid.
+
+## Install
+
+The package goes to PyPI as platform wheels named `pyrmchemprops`:
+
+```sh
+pip install pyrmchemprops
+```
+
+```python
+import pyrmchemprops
+```
+
+An installed wheel uses its compiled pyo3 module `pyrmchemprops._native_pyo3`; it loads no C
+library, and no `RICEMATH_CHEM_PROPS_LIB` and no Rust toolchain is needed. The wheel also holds
+the ctypes layer, which is used only when the compiled module cannot be imported; it then needs
+`RICEMATH_CHEM_PROPS_LIB`. To build a wheel from this checkout (maturin calls cargo for
+`python/pyo3`):
+
+```sh
+cd python && maturin build --release --locked --out ../target/wheels
+```
+
+`tools/gate.sh` builds this wheel, installs it in a fresh virtual environment, checks that
+`pyrmchemprops._native_pyo3` is the compiled module in use, and replays the fixture results
+through it with equal bits for f64 and f32. `.github/workflows/wheels.yml` builds the same wheel
+with maturin-action for Linux x86_64 and aarch64, macOS x86_64 and arm64 and Windows x64; it
+keeps the wheels as an artifact and has no publish step.
+
+Call overhead, ctypes vs pyo3: one scalar call (`antoine_pressure`, f64) took about 15 µs
+through the ctypes layer and about 0.4 µs through the pyo3 module (best of 5 runs of 200 000
+calls, Linux x86_64, CPython 3.14). The ctypes layer builds argument and detail structures
+for each call; the pyo3 module converts the arguments in Rust.
 
 ## Why ctypes
 
 The package uses only the Python standard library and `ctypes.CDLL`. There is no
 Python extension to compile and no separate implementation of the correlations.
 The Rust core, through the C boundary, computes every numerical result. Python
-annotations are provided by `python/ricemath_chem_props/__init__.pyi`.
+annotations are provided by `python/pyrmchemprops/__init__.pyi`.
+
+The pyo3 module `pyrmchemprops._native_pyo3` (Cargo package `python/pyo3`) holds every public function of the
+ctypes layer, with the same names, parameter names and `_f32` forms, the class `Record` and the
+exception classes. When the module is importable, `import pyrmchemprops` takes the functions,
+`Record`, the exception classes and `__version__` from it and loads no C library; else it uses
+the ctypes layer. An invalid input raises the same status as the C library, with the C position
+of the argument in the high bits. Slice arguments are read through the buffer protocol when the item type is the
+type of the form (f64 or f32), else item by item, as the ctypes layer reads them. The math runs
+with the GIL released. The module has no `unsafe` block and no numpy dependency. The stubs are
+`pyrmchemprops/_native_pyo3.pyi`. `python/pyo3/tests/test_pyo3_parity.py` checks names,
+signatures, results bit for bit, error classes, buffer inputs, the backend choice and the stubs.
 
 ## Setup
 
@@ -22,10 +68,11 @@ cargo build --offline --locked -j 2 --release -p ricemath-chem-props-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-`PYTHONPATH=python` makes the source package importable. By default the loader looks
-in this checkout at `target/release/libricemath_chem_props_capi.so` on Linux,
+`PYTHONPATH=python` makes the source package importable. Without
+`RICEMATH_CHEM_PROPS_LIB`, the loader looks first in `_lib/` next to `_native.py` (an
+installed wheel), then in this checkout at `target/release/libricemath_chem_props_capi.so` on Linux,
 `libricemath_chem_props_capi.dylib` on macOS, or
-`libricemath_chem_props_capi.dll` on Windows. To select another shared-library path,
+`ricemath_chem_props_capi.dll` on Windows. To select another shared-library path,
 set `RICEMATH_CHEM_PROPS_LIB` before importing the package, for example on Linux:
 
 ```sh
@@ -39,7 +86,7 @@ symbol error. No installation or download is needed for the runtime package.
 
 ## API
 
-Import with `import ricemath_chem_props as chem`. Function arguments accept
+Import with `import pyrmchemprops as chem`. Function arguments accept
 positional or keyword values in the order shown. Fixed arrays accept sequences
 of exactly the indicated length; group slices may be empty and must have equal
 lengths. Text arguments are Python strings encoded as UTF-8. `record_eval` takes
