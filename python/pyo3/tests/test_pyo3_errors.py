@@ -35,15 +35,6 @@ def _ok(cond: object) -> None:
         raise AssertionError
 
 
-@pytest.fixture(scope="module")
-def native() -> ModuleType:
-    """Import `pyrmathchemprops._native_pyo3` from the folder that the gate built."""
-    folder = os.environ.get("RICEMATH_CHEM_PROPS_PYO3_DIR")
-    if folder and folder not in pyrmathchemprops.__path__:
-        pyrmathchemprops.__path__.append(folder)
-    return importlib.import_module("pyrmathchemprops._native_pyo3")
-
-
 async def _cargo_metadata() -> dict:
     cargo = shutil.which("cargo") or "cargo"
     pipe = asyncio.subprocess.PIPE
