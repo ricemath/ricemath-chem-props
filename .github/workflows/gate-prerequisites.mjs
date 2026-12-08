@@ -13,6 +13,9 @@ function checkActions(directory) {
   for (const file of readdirSync(directory).filter((name) => name.endsWith('.yml'))) {
     const lines = readFileSync(join(directory, file), 'utf8').split('\n');
     for (const [index, line] of lines.entries()) {
+      if (/\bmacos-1[34]\b/.test(line)) {
+        throw new Error(`${file}:${index + 1}: retired macOS runner (use macos-15-intel for x86_64 or macos-15 for arm64)`);
+      }
       if (!/^\s*(?:-\s*)?uses:/.test(line)) continue;
       if (!/^\s*(?:-\s*)?uses: [\w.-]+\/[\w.-]+(?:\/[\w./-]+)?@[a-fA-F0-9]{40} # \S.*$/.test(line)) {
         throw new Error(`${file}:${index + 1}: workflow actions must be pinned by full commit hash with # TAG`);
@@ -341,10 +344,13 @@ if (process.argv.includes('--check-actions')) {
       expectFailure({ component }, `required Rust component ${name} is not installed`);
     });
   }
-  for (const [name, content, status] of [
+  for (const [name, content, status, pattern = /ci.yml:1: workflow actions must be pinned/] of [
     ['absent workflows', null, 0],
     ['unpinned action', '      - uses: actions/checkout@v4\n', 1],
     ['pinned action', `      - uses: actions/checkout@${'a'.repeat(40)} # v4\n`, 0],
+    ['retired runner macos-13', '        os: macos-13\n', 1, /ci.yml:1: retired macOS runner/],
+    ['retired runner macos-14', '    runs-on: macos-14\n', 1, /ci.yml:1: retired macOS runner/],
+    ['current runners', '        os: macos-15-intel\n        os: macos-15\n        os: macos-latest\n', 0],
   ]) {
     test(`Given ${name}, when workflow actions are checked, then status is ${status}`, () => {
       const folder = mkdtempSync(join(tmpdir(), 'chemprops-actions-'));
@@ -357,7 +363,7 @@ if (process.argv.includes('--check-actions')) {
           cwd: folder, encoding: 'utf8', timeout: 5000,
         });
         assert.equal(result.status, status, result.stderr);
-        if (status !== 0) assert.match(result.stderr, /ci.yml:1: workflow actions must be pinned/);
+        if (status !== 0) assert.match(result.stderr, pattern);
       } finally {
         rmSync(folder, { recursive: true, force: true });
       }
