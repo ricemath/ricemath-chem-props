@@ -1555,3 +1555,28 @@ ok  	github.com/ricemath/ricemath-chem-props-rust/go	0.007s
 == WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
    Compiling libm v0.2.16
    Compiling ricemath-chem-props v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110005-6cecadecebec4219b8017efa40af9114/demand-f1a8e1de6d804362a94913fc4933f4e6-20261208-144926/work)
+   Compiling ricemath-chem-props-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110005-6cecadecebec4219b8017efa40af9114/demand-f1a8e1de6d804362a94913fc4933f4e6-20261208-144926/work/capi)
+   Compiling ricemath-chem-props-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110005-6cecadecebec4219b8017efa40af9114/demand-f1a8e1de6d804362a94913fc4933f4e6-20261208-144926/work/wasm)
+    Finished `release` profile [optimized] target(s) in 9.10s
+types check: 3 value exports and 61 members of Functions agree
+wasm replay: 2228 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+E501 Line too long (101 > 100)
+  --> python/tests/test_packaging.py:35:101
+   |
+33 |     _require("uses: PyO3/maturin-action@" in text, "maturin-action is not used")
+34 |     _require("cibuildwheel" not in text, "cibuildwheel is still used")
+35 |     for runner in ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2022"):
+   |                                                                                                     ^
+36 |         _require(f"os: {runner}\n" in text, f"platform {runner} is missing")
+37 |     _require('tags: ["py-v*"]' in text, "the trigger is not the py-v* tag")
+   |
+
+Found 1 error.
