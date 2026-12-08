@@ -5,19 +5,8 @@ build-backend = "maturin"
 [project]
 name = "pyrmathchemprops"
 version = "0.1.0"
-description = "Chemical property correlations from the ricemath-chem-props Rust crate, through a compiled pyo3 module (ctypes layer as fallback)."
-readme = {content-type = "text/markdown", text = """
-# pyrmathchemprops
-
-Python package of the `ricemath-chem-props` Rust crate. The abi3 platform wheel holds the
-compiled pyo3 module `pyrmathchemprops._native_pyo3`, which the package uses, and the `ctypes`
-layer, which is used only when the compiled module cannot be imported.
-There is no runtime dependency and no embedded property data: all coefficients and group
-contributions are caller inputs. Install with `pip install pyrmathchemprops`, then
-`import pyrmathchemprops`. The full guide is `docs/python.md` in the source repository.
-
-Licensed under either of the MIT licence or the Apache License, Version 2.0, at your option.
-"""}
+description = "Calculate vapor pressure, heat capacity, liquid volume and transport properties from your coefficients."
+readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
@@ -36,7 +25,10 @@ classifiers = [
 ]
 
 [project.urls]
+Homepage = "https://github.com/ricemath/ricemath-chem-props"
+Documentation = "https://github.com/ricemath/ricemath-chem-props/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-chem-props-rust"
+Issues = "https://github.com/ricemath/ricemath-chem-props/issues"
 
 [tool.maturin]
 # The wheel holds the pyo3 module (python/pyo3/) and the ctypes layer (python/pyrmathchemprops/).
