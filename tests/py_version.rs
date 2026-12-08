@@ -34,7 +34,7 @@ fn check(name: &str, crate_version: &str, python_version: &str) -> Option<Output
 #[test]
 fn different_python_version_fails() {
     // Given a pyproject.toml whose version differs, when the check runs, then it fails.
-    for (name, python) in [("older", "0.1.0"), ("newer", "0.1.2")] {
+    for (name, python) in [("older", "0.0.9"), ("newer", "0.1.2")] {
         if let Some(result) = check(name, "0.1.1", python) {
             assert!(!result.status.success(), "{result:?}");
             let message = String::from_utf8_lossy(&result.stderr);
