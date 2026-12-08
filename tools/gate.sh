@@ -54,6 +54,24 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-actions
 
+step "workflows name no retired macOS runner"
+python3 -I - <<'RETIRED_RUNNERS'
+from pathlib import Path
+import re
+import sys
+
+retired = re.compile(r"macos-1[34](?![0-9-])")
+bad = []
+for path in sorted(Path(".github/workflows").glob("*.yml")):
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if retired.search(line):
+            bad.append(f"{path}:{number}: {line.strip()}")
+if bad:
+    print("gate: ERROR: retired macOS runner named in a workflow (use macos-15-intel or macos-15):", file=sys.stderr)
+    print("\n".join(bad), file=sys.stderr)
+    raise SystemExit(1)
+RETIRED_RUNNERS
+
 step "wheels workflow: py-v tag publish job with trusted publishing"
 python3 -I - <<'WHEELS_PUBLISH'
 from pathlib import Path

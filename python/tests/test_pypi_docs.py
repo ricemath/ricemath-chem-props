@@ -85,7 +85,7 @@ def test_wheel_table_matches_the_workflow() -> None:
     rows = re.findall(r"^\| (Linux|macOS|Windows) \| (\S+) \|", text, re.MULTILINE)
     systems = {"ubuntu": "Linux", "macos": "macOS", "windows": "Windows"}
     expected = [
-        (systems[image.split("-")[0]], "arm64" if image == "macos-14" else cpu)
+        (systems[image.split("-")[0]], "arm64" if image == "macos-15" else cpu)
         for image, cpu in builds
     ]
     _require(builds, "the workflow has no build")
