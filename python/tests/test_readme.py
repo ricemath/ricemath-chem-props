@@ -11,6 +11,7 @@ import tomllib
 from pathlib import Path
 
 PYTHON = Path(__file__).resolve().parents[1]
+MAX_DESCRIPTION = 120
 README = (PYTHON / "README.md").read_text(encoding="utf-8")
 
 
@@ -22,7 +23,9 @@ def _require(condition: object, message: str) -> None:
 
 def test_readme_example_prints_the_documented_output(tmp_path: Path) -> None:
     """Given the first python block, when run, then it prints the next text block."""
-    match = re.search(r"^```python\n(.*?)^```$.*?^```text\n(.*?)^```$", README, re.M | re.S)
+    match = re.search(
+        r"^```python\n(.*?)^```$.*?^```text\n(.*?)^```$", README, re.MULTILINE | re.DOTALL
+    )
     if match is None:
         msg = "no python block with an output block after it"
         raise AssertionError(msg)
@@ -38,7 +41,7 @@ def test_readme_example_prints_the_documented_output(tmp_path: Path) -> None:
 def test_readme_sections_and_text() -> None:
     """Given the page, when read, then its sections are in order and links are absolute."""
     _require(README.startswith("# pyrmathchemprops\n"), "wrong title")
-    sections = re.findall(r"^## (.+)$", README, re.M)
+    sections = re.findall(r"^## (.+)$", README, re.MULTILINE)
     expected = [
         "Install",
         "Example",
@@ -50,7 +53,7 @@ def test_readme_sections_and_text() -> None:
     ]
     _require(sections == expected, f"sections: {sections}")
     _require("\npip install pyrmathchemprops\n" in README, "no pip command")
-    links = re.findall(r"\]\(([^)]*)\)|^\[[^\]]+\]:\s*(\S+)", README, re.M)
+    links = re.findall(r"\]\(([^)]*)\)|^\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
     _require(links, "no link")
     for inline, reference in links:
         _require((inline or reference).startswith("https://"), f"link {inline or reference!r}")
@@ -62,6 +65,6 @@ def test_pyproject_publishes_the_readme_and_urls() -> None:
     """Given pyproject.toml, when read, then it names the README file and the four URLs."""
     project = tomllib.loads((PYTHON / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     _require(project["readme"] == "README.md", "readme is not README.md")
-    _require(len(project["description"]) <= 120, "description is too long")
+    _require(len(project["description"]) <= MAX_DESCRIPTION, "description is too long")
     missing = {"Homepage", "Documentation", "Repository", "Issues"} - set(project["urls"])
     _require(not missing, f"missing URLs: {missing}")
