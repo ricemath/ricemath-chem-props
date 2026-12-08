@@ -7,9 +7,8 @@ import importlib
 import os
 from types import ModuleType
 
-import pytest
-
 import pyrmathchemprops
+import pytest
 
 
 @pytest.fixture(scope="module")

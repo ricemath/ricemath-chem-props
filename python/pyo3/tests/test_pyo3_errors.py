@@ -8,15 +8,12 @@ The gate builds the module and sets `RICEMATH_CHEM_PROPS_PYO3_DIR` to the folder
 from __future__ import annotations
 
 import asyncio
-import importlib
 import json
-import os
 import shutil
 import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import pyrmathchemprops
 import pytest
 from pyrmathchemprops import _errors
 
