@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-chem-props"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Chemical property correlations: vapor pressure, heat capacity, liquid volume, viscosity, thermal conductivity, and group contributions with Antoine, DIPPR, NASA, Joback; f32/f64, no_std."
@@ -17,14 +17,11 @@ include = [
     "/PLAN.md", "/spec/**", "/docs/metadata.toml", "/docs/guide/**",
     "/docs/validation-report.json", "/docs/c-api.md", "/docs/excel-xll.md", "/docs/excel.md",
     "/docs/go.md", "/docs/matlab.md", "/docs/perl.md", "/docs/python.md", "/docs/wasm.md", "/docs/sverif/report.md", "/docs/sverif/dod.md",
-    "/python/pyrmchemprops/_errors.py",
+    "/python/pyrmathchemprops/_errors.py",
     # Repository-only tests: they check tools/gate.sh and the workspace lint tables, which a
     # packed Cargo.toml no longer holds.
     "!/tests/lint_standard.rs", "!/tests/fn_docs.rs",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
 [lib]
 name = "ricemath_chem_props"
 

@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-# Stubs of the pyo3 module pyrmchemprops._native_pyo3.
+# Stubs of the pyo3 module pyrmathchemprops._native_pyo3.
 
 from collections.abc import Sequence
 from typing import override

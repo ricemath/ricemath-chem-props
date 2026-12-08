@@ -3,7 +3,7 @@
 ## Unreleased
 
 - `python/`: unpublished ctypes package, fixture replay and thread tests, and a documented Python example.
-- `python/pyo3/`: unpublished pyo3 package (own workspace and `Cargo.lock`) with the module `pyrmchemprops._native_pyo3` and the exception classes of the ctypes layer.
+- `python/pyo3/`: unpublished pyo3 package (own workspace and `Cargo.lock`) with the module `pyrmathchemprops._native_pyo3` and the exception classes of the ctypes layer.
 - `capi/`: unpublished C library with 123 functions, caller-owned error details, replay and thread tests, and a documented C99 example.
 - `wasm/`: unpublished WebAssembly module and JavaScript wrapper, with a gate replay of the fixtures and a documented Node example.
 

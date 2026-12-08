@@ -2,23 +2,20 @@
 """Tests of the pyo3 package: manifest, import, and the exception classes of the ctypes layer.
 
 The gate builds the module and sets `RICEMATH_CHEM_PROPS_PYO3_DIR` to the folder that holds
-`_native_pyo3.abi3.so`; the test adds that folder to the path of the package `pyrmchemprops`.
+`_native_pyo3.abi3.so`; the test adds that folder to the path of the package `pyrmathchemprops`.
 """
 
 from __future__ import annotations
 
 import asyncio
-import importlib
 import json
-import os
 import shutil
 import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import pyrmchemprops
 import pytest
-from pyrmchemprops import _errors
+from pyrmathchemprops import _errors
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -33,15 +30,6 @@ def _ok(cond: object) -> None:
     """Fail the test when `cond` is false."""
     if not cond:
         raise AssertionError
-
-
-@pytest.fixture(scope="module")
-def native() -> ModuleType:
-    """Import `pyrmchemprops._native_pyo3` from the folder that the gate built."""
-    folder = os.environ.get("RICEMATH_CHEM_PROPS_PYO3_DIR")
-    if folder and folder not in pyrmchemprops.__path__:
-        pyrmchemprops.__path__.append(folder)
-    return importlib.import_module("pyrmchemprops._native_pyo3")
 
 
 async def _cargo_metadata() -> dict:
@@ -63,7 +51,7 @@ def test_pyo3_package_is_excluded_from_the_workspace() -> None:
     """Scenario 'pyo3 package is excluded from the workspace'."""
     metadata = asyncio.run(_cargo_metadata())
     names = {package["name"] for package in metadata["packages"]}
-    _ok("pyrmchemprops-pyo3" not in names)
+    _ok("pyrmathchemprops-pyo3" not in names)
     _ok(all("python/pyo3" not in member for member in metadata["workspace_members"]))
     root = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
     _ok(root["workspace"]["exclude"] == ["python/pyo3"])
@@ -85,7 +73,7 @@ def test_pyo3_package_manifest_is_pinned() -> None:
 
 def test_pyo3_module_imports(native: ModuleType) -> None:
     """Scenario 'pyo3 module imports'."""
-    _ok(native.__name__ == "pyrmchemprops._native_pyo3")
+    _ok(native.__name__ == "pyrmathchemprops._native_pyo3")
     _ok(Path(native.__file__ or "").name.startswith("_native_pyo3"))
 
 
@@ -96,7 +84,7 @@ def test_error_classes_match_the_ctypes_layer(native: ModuleType, name: str) -> 
     theirs = getattr(_errors, name)
     _ok(ours.__name__ == theirs.__name__)
     _ok([base.__name__ for base in ours.__mro__] == [base.__name__ for base in theirs.__mro__])
-    _ok(ours.__module__ == "pyrmchemprops._native_pyo3")
+    _ok(ours.__module__ == "pyrmathchemprops._native_pyo3")
     ours_kinds = {kind for kind, cls in native.CLASSES.items() if cls is ours}
     theirs_kinds = {kind for kind, cls in vars(_errors)["_CLASSES"].items() if cls is theirs}
     _ok(ours_kinds == theirs_kinds)

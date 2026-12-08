@@ -118,7 +118,7 @@ EXTRA = (
     "PLAN.md", "spec/", "docs/metadata.toml", "docs/guide/", "docs/validation-report.json",
     "docs/c-api.md", "docs/excel-xll.md", "docs/excel.md", "docs/go.md", "docs/matlab.md",
     "docs/perl.md", "docs/python.md", "docs/wasm.md", "docs/sverif/report.md",
-    "docs/sverif/dod.md", "python/pyrmchemprops/_errors.py",
+    "docs/sverif/dod.md", "python/pyrmathchemprops/_errors.py",
 )
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5_000_000
@@ -301,6 +301,13 @@ test -s target/wasm/example-expected.txt
 node wasm/js/example.mjs target/wasm/chem-props.wasm > target/wasm/example-actual.txt
 diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
 
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
@@ -322,13 +329,13 @@ step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
 python3 -I -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
 REPO=$PWD
 (cd python && CARGO_TARGET_DIR="$REPO/target/pyo3" maturin build --release --offline --locked -q -o "$REPO/target/wheels")
-WHEELS=$(find target/wheels -name 'pyrmchemprops-0.1.0-cp311-abi3-*.whl')
-[ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmchemprops abi3 wheel: $WHEELS"
+WHEELS=$(find target/wheels -name 'pyrmathchemprops-0.1.0-cp311-abi3-*.whl')
+[ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathchemprops abi3 wheel: $WHEELS"
 # List to a file first: `grep -q` stops reading at the first match, which gives the
 # lister a broken pipe, and `set -o pipefail` then fails the check.
 python3 -m zipfile -l "$WHEELS" > target/wheels/listing.txt
-for member in pyrmchemprops/_native_pyo3.abi3.so pyrmchemprops/_native.py pyrmchemprops/_functions.py \
-  pyrmchemprops/__init__.py pyrmchemprops/py.typed; do
+for member in pyrmathchemprops/_native_pyo3.abi3.so pyrmathchemprops/_native.py pyrmathchemprops/_functions.py \
+  pyrmathchemprops/__init__.py pyrmathchemprops/py.typed; do
   grep -q "^$member " target/wheels/listing.txt || fail "the wheel holds no $member: $WHEELS"
 done
 python3 -m venv --system-site-packages target/wheel-venv
@@ -339,7 +346,7 @@ mkdir -p target/wheel-run
   "$REPO/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir . \
   "$REPO/python/tests/test_replay.py")
 (cd target/wheel-run && env -u RICEMATH_CHEM_PROPS_LIB -u PYTHONPATH \
-  "$REPO/target/wheel-venv/bin/python" -c 'import pyrmchemprops, sys; n = sys.modules["pyrmchemprops._native_pyo3"].__file__; p = pyrmchemprops.__file__; sys.exit(0 if "wheel-venv" in p and "wheel-venv" in n else f"imported from {p} and {n}")')
+  "$REPO/target/wheel-venv/bin/python" -c 'import pyrmathchemprops, sys; n = sys.modules["pyrmathchemprops._native_pyo3"].__file__; p = pyrmathchemprops.__file__; sys.exit(0 if "wheel-venv" in p and "wheel-venv" in n else f"imported from {p} and {n}")')
 
 PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 PERL_PMS=$(find perl -name '*.pm' | sort)

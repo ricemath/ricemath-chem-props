@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import struct
 
-import pyrmchemprops as pkg
+import pyrmathchemprops as pkg
 import pytest
 
 # Invented caller inputs, not property data.
