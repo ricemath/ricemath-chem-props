@@ -1,40 +1,38 @@
 # ricemath-chem-props
 
-Compute pure-component vapor pressure (Pa), heat capacity (J/(mol K)), liquid molar volume (m³/mol), and transport properties in Rust for engineers and scientists using Antoine, Wagner, DIPPR, NASA, Shomate, and group-contribution methods.
+This crate calculates properties of pure chemical compounds in Rust.
+It gives vapor pressure (Pa), heat capacity (J/(mol K)), liquid molar volume (m³/mol) and transport properties.
+It is for engineers and scientists.
+It uses the Antoine, Wagner, DIPPR, NASA, Shomate and group-contribution methods.
+You supply all coefficients and group contributions; the crate embeds no property data.
 
-A pure Go port of every function is in `go/` (package `chemprops`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-A Perl binding through FFI::Platypus and the C library is in `perl/`; see [docs/perl.md](docs/perl.md).
-- MATLAB/Octave functions over the C library are in `matlab/`; see [docs/matlab.md](docs/matlab.md).
+- `no_std` (disable the default `std` feature).
+- No allocation in the correlations.
+- No unsafe code.
+- `f32` and `f64` inputs and results.
+- The same bits on every platform: all transcendental functions use `libm`.
+- Compounds use names, InChIKeys and PubChem CIDs as keys.
 
-All coefficients and group contributions are caller inputs. The crate embeds no property data.
-Compounds use names, InChIKeys, and PubChem CIDs as keys. Correlations allocate nothing.
+## Install
 
-## What you can compute
-
-See the [guide index and “Which function do I need?” map](docs/guide/index.md).
-
-- [Compute vapor pressure and saturation temperature](docs/guide/vapor-pressure-and-saturation-temperature.md): Antoine, Wagner, Lee-Kesler, Ambrose-Walton, and acentric factors.
-- [Evaluate DIPPR equation forms](docs/guide/dippr-equation-forms.md): caller coefficients for forms 100, 101, 102, 104, 105, 106, and 107.
-- [Compute ideal-gas heat capacity, enthalpy, and entropy](docs/guide/ideal-gas-heat-capacity-enthalpy-entropy.md): NASA 7-term, NASA 9-term, and Shomate.
-- [Estimate saturated liquid molar volume](docs/guide/saturated-liquid-molar-volume.md): Rackett, Spencer-Danner, and COSTALD.
-- [Estimate viscosity and thermal conductivity](docs/guide/viscosity-and-thermal-conductivity.md): Letsou-Stiel, Chapman-Enskog, Sato-Riedel, and Eucken.
-- [Estimate enthalpy of vaporization](docs/guide/enthalpy-of-vaporization.md): Watson, Pitzer, Riedel, and Chen.
-- [Estimate properties from group contributions](docs/guide/properties-from-group-contributions.md): Joback-Reid, Lydersen, and Constantinou-Gani.
-- [Load and evaluate caller coefficients](docs/guide/load-and-evaluate-caller-coefficients.md): borrowed text records with temperature bounds.
-
-## Install and compute vapor pressure
-
-Release 0.1 is ready for the owner's decision; nothing is on crates.io yet.
-The package remains unpublished (`publish = false`, version `0.1.0`). For a local checkout,
-put this entry under your application's `[dependencies]`, adjusting the path:
-
-```toml
-ricemath-chem-props = { path = "../ricemath-chem-props-rust" }
+```sh
+cargo add ricemath-chem-props
 ```
 
-Compute Antoine vapor pressure and recover its saturation temperature. Antoine pressure and
-temperature units follow the supplied coefficients; these invented coefficients describe no fluid.
-The example is tested by `readme_quick_start_block_1` in [tests/doc_examples.rs](tests/doc_examples.rs).
+Or put this line under `[dependencies]` in your Cargo.toml:
+
+```toml
+ricemath-chem-props = "0.1"
+```
+
+For `no_std`, use `ricemath-chem-props = { version = "0.1", default-features = false }`.
+
+## Example
+
+This example calculates an Antoine vapor pressure and then the saturation temperature.
+The pressure and temperature units are the units of the coefficients.
+The coefficients are invented test numbers and describe no fluid.
+The test `readme_quick_start_block_1` in [tests/doc_examples.rs](tests/doc_examples.rs) runs this example.
 
 ```rust
 use ricemath_chem_props::{Error, antoine_pressure, antoine_temperature};
@@ -48,6 +46,19 @@ let pressure_f32 = antoine_pressure(4.5_f32, 1500.0, -60.0, 400.0)?;
 assert!(pressure_f32 > 0.0);
 Ok::<(), Error>(())
 ```
+
+## What you can calculate
+
+See the [guide index and “Which function do I need?” map](docs/guide/index.md).
+
+- [Compute vapor pressure and saturation temperature](docs/guide/vapor-pressure-and-saturation-temperature.md): Antoine, Wagner, Lee-Kesler, Ambrose-Walton, and acentric factors.
+- [Evaluate DIPPR equation forms](docs/guide/dippr-equation-forms.md): caller coefficients for forms 100, 101, 102, 104, 105, 106, and 107.
+- [Compute ideal-gas heat capacity, enthalpy, and entropy](docs/guide/ideal-gas-heat-capacity-enthalpy-entropy.md): NASA 7-term, NASA 9-term, and Shomate.
+- [Estimate saturated liquid molar volume](docs/guide/saturated-liquid-molar-volume.md): Rackett, Spencer-Danner, and COSTALD.
+- [Estimate viscosity and thermal conductivity](docs/guide/viscosity-and-thermal-conductivity.md): Letsou-Stiel, Chapman-Enskog, Sato-Riedel, and Eucken.
+- [Estimate enthalpy of vaporization](docs/guide/enthalpy-of-vaporization.md): Watson, Pitzer, Riedel, and Chen.
+- [Estimate properties from group contributions](docs/guide/properties-from-group-contributions.md): Joback-Reid, Lydersen, and Constantinou-Gani.
+- [Load and evaluate caller coefficients](docs/guide/load-and-evaluate-caller-coefficients.md): borrowed text records with temperature bounds.
 
 ## Function index
 
@@ -165,11 +176,7 @@ including the NASA temperature range; these checks do not establish physical app
 The sealed `Float` trait supports `f32` and `f64`. Numerical functions compute in `f64`, then round
 once to the requested type. A result representable in `f64` may give `NoValue` in `f32`.
 `parse_record` stores `f64` coefficients; `record_eval` accepts either output type.
-For `no_std`, disable the default `std` feature:
-
-```toml
-ricemath-chem-props = { path = "../ricemath-chem-props-rust", default-features = false }
-```
+For `no_std`, disable the default `std` feature (see [Install](#install)).
 
 All transcendental functions use `libm`. The core allocates nothing and forbids unsafe code.
 The shared root API also includes `Compound`, `Form`, `Record`, `Float`, `Error`, `GAS_CONSTANT`,
@@ -181,29 +188,57 @@ The shared root API also includes `Compound`, `Form`, `Record`, `Float`, `Error`
 Route O replays a 60-digit mpmath oracle; `worst` is absolute error divided by `epsilon * scale`, with maxima 105.8 (`f64`) and 0.4694 (`f32`), compared with each fixture's bound.
 Route S checks alternative evaluations at 120 digits during generation; route P tests identities, limits, and rounding in Rust, as described in [PLAN.md](PLAN.md) and [spec/](spec/).
 These are equation-evaluation checks with invented inputs, not measured physical accuracy; route X (an independent property library) is absent.
-The report counts route O rows only; it supplies no S/P counts. Method constants still need checking against the cited originals before release.
+The report counts route O rows only; it supplies no S/P counts. Method constants are not yet checked against the cited originals.
 
-## C library
+## Other languages
 
-The unpublished `capi/` library exports 123 C functions: 60 Rust functions with two
-entry points each (`double` and `_f32`), plus three error and version helpers.
-See [docs/c-api.md](docs/c-api.md) for building, linking, error details, and a tested C99 example.
+### Python
 
-## JavaScript and WebAssembly
+The repository of this crate also contains a binding over the C library (package `pyrmchemprops` in `python/`) for Python.
+Status: complete, not yet published.
+See [docs/python.md](docs/python.md).
 
-The unpublished `wasm/` crate builds a WebAssembly module with the same 60 functions, and
-`wasm/js/` holds a JavaScript wrapper with types. Nothing is published to npm or crates.io.
-See [docs/wasm.md](docs/wasm.md) for the build, use from Node, and a checked example.
+### C
 
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
+The repository of this crate also contains a C library (`capi/`) with 123 functions: a `double` and an `_f32` entry point for each of 60 functions, plus three error and version helpers.
+Status: complete, not yet published.
+See [docs/c-api.md](docs/c-api.md).
 
-## Python
+### WebAssembly and JavaScript
 
-The unpublished `pyrmchemprops` package in `python/` uses standard-library ctypes
-with the C library; no wheel is published. See [docs/python.md](docs/python.md) for setup,
-errors, threads, equal-bit checks, and a checked example.
-The PyPI package name is `pyrmchemprops` (platform wheels with the C library inside).
+The repository of this crate also contains a WebAssembly module with the same 60 functions (`wasm/`) and a typed JavaScript wrapper (`wasm/js/`) for WebAssembly and JavaScript.
+Status: complete, not yet published.
+See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port (package `chemprops` in `go/`, standard library only, `float32` and `float64`) for Go.
+Status: complete, not yet published.
+See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library through FFI::Platypus (`perl/`) for Perl.
+Status: complete, not yet published.
+See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains an Office.js add-in over the WebAssembly module (`excel/`) for Excel (Office add-in).
+Status: complete, not yet published.
+See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains an XLL add-in for 64-bit Excel for Windows (`excel-xll/`) for Excel (XLL add-in).
+Status: complete, not yet published.
+See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library (`matlab/`) for MATLAB and Octave.
+Status: complete, not yet published.
+See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 
