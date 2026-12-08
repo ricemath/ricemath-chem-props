@@ -1,0 +1,1837 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: Given real release files, when the release step runs, then blank owner fields pass
+ok 1 - Given real release files, when the release step runs, then blank owner fields pass
+  ---
+  duration_ms: 54.535638
+  type: 'test'
+  ...
+# Subtest: Given a filled doi in CITATION.cff, when the release step runs, then it fails
+ok 2 - Given a filled doi in CITATION.cff, when the release step runs, then it fails
+  ---
+  duration_ms: 53.323665
+  type: 'test'
+  ...
+# Subtest: Given a filled doi in .zenodo.json, when the release step runs, then it fails
+ok 3 - Given a filled doi in .zenodo.json, when the release step runs, then it fails
+  ---
+  duration_ms: 83.500274
+  type: 'test'
+  ...
+# Subtest: Given invalid Zenodo title "different-title", when the release step runs, then it fails
+ok 4 - Given invalid Zenodo title "different-title", when the release step runs, then it fails
+  ---
+  duration_ms: 57.219655
+  type: 'test'
+  ...
+# Subtest: Given invalid Zenodo license "other-license", when the release step runs, then it fails
+ok 5 - Given invalid Zenodo license "other-license", when the release step runs, then it fails
+  ---
+  duration_ms: 55.975705
+  type: 'test'
+  ...
+# Subtest: Given invalid Zenodo doi null, when the release step runs, then it fails
+ok 6 - Given invalid Zenodo doi null, when the release step runs, then it fails
+  ---
+  duration_ms: 69.974227
+  type: 'test'
+  ...
+# Subtest: Given invalid Zenodo publication_date "invented-date", when the release step runs, then it fails
+ok 7 - Given invalid Zenodo publication_date "invented-date", when the release step runs, then it fails
+  ---
+  duration_ms: 67.209667
+  type: 'test'
+  ...
+# Subtest: Given invalid Zenodo creators [{"name":"Test","orcid":"invented-orcid"}], when the release step runs, then it fails
+ok 8 - Given invalid Zenodo creators [{"name":"Test","orcid":"invented-orcid"}], when the release step runs, then it fails
+  ---
+  duration_ms: 79.341411
+  type: 'test'
+  ...
+# Subtest: Given invalid Zenodo creators [], when the release step runs, then it fails
+ok 9 - Given invalid Zenodo creators [], when the release step runs, then it fails
+  ---
+  duration_ms: 63.059462
+  type: 'test'
+  ...
+# Subtest: Given invalid Zenodo creators [{"name":"Test"}], when the release step runs, then it fails
+ok 10 - Given invalid Zenodo creators [{"name":"Test"}], when the release step runs, then it fails
+  ---
+  duration_ms: 42.141302
+  type: 'test'
+  ...
+# Subtest: Given invalid citation cff-version, when the release step runs, then it fails
+ok 11 - Given invalid citation cff-version, when the release step runs, then it fails
+  ---
+  duration_ms: 60.059936
+  type: 'test'
+  ...
+# Subtest: Given invalid citation license, when the release step runs, then it fails
+ok 12 - Given invalid citation license, when the release step runs, then it fails
+  ---
+  duration_ms: 75.884378
+  type: 'test'
+  ...
+# Subtest: Given invalid citation title, when the release step runs, then it fails
+ok 13 - Given invalid citation title, when the release step runs, then it fails
+  ---
+  duration_ms: 58.456004
+  type: 'test'
+  ...
+# Subtest: Given invalid citation orcid, when the release step runs, then it fails
+ok 14 - Given invalid citation orcid, when the release step runs, then it fails
+  ---
+  duration_ms: 43.874436
+  type: 'test'
+  ...
+# Subtest: Given invalid citation date-released, when the release step runs, then it fails
+ok 15 - Given invalid citation date-released, when the release step runs, then it fails
+  ---
+  duration_ms: 58.364892
+  type: 'test'
+  ...
+# Subtest: Given explicit empty citation owner fields, when the release step runs, then it passes
+ok 16 - Given explicit empty citation owner fields, when the release step runs, then it passes
+  ---
+  duration_ms: 49.688803
+  type: 'test'
+  ...
+# Subtest: Given malformed Zenodo JSON, when the release step runs, then it fails
+ok 17 - Given malformed Zenodo JSON, when the release step runs, then it fails
+  ---
+  duration_ms: 80.254622
+  type: 'test'
+  ...
+# Subtest: Given CI workflow, when inspected, then events, permissions, setup and gate are configured
+ok 18 - Given CI workflow, when inspected, then events, permissions, setup and gate are configured
+  ---
+  duration_ms: 7.143716
+  type: 'test'
+  ...
+# Subtest: Given the package list of this repository, when the crates.io step runs, then it passes
+ok 19 - Given the package list of this repository, when the crates.io step runs, then it passes
+  ---
+  duration_ms: 165.900171
+  type: 'test'
+  ...
+# Subtest: Given an extra path tools/gate.sh, when the crates.io step runs, then it fails and names it
+ok 20 - Given an extra path tools/gate.sh, when the crates.io step runs, then it fails and names it
+  ---
+  duration_ms: 152.649151
+  type: 'test'
+  ...
+# Subtest: Given a list without LICENSE-MIT, when the crates.io step runs, then it fails
+ok 21 - Given a list without LICENSE-MIT, when the crates.io step runs, then it fails
+  ---
+  duration_ms: 174.627181
+  type: 'test'
+  ...
+# Subtest: Given a cargo that exits 1, when the crates.io step runs, then it fails
+ok 22 - Given a cargo that exits 1, when the crates.io step runs, then it fails
+  ---
+  duration_ms: 80.848445
+  type: 'test'
+  ...
+# Subtest: Given release workflow, when read, then tag trigger, scoped id-token, environment and pins hold
+ok 23 - Given release workflow, when read, then tag trigger, scoped id-token, environment and pins hold
+  ---
+  duration_ms: 1.96915
+  type: 'test'
+  ...
+# Subtest: Given tools/gate.sh, when searched for a call of have, then none is found and have() is not defined
+ok 24 - Given tools/gate.sh, when searched for a call of have, then none is found and have() is not defined
+  ---
+  duration_ms: 0.674813
+  type: 'test'
+  ...
+# Subtest: Given XLL link flags, when a TLS DLL is built, then no external libgcc DLL is needed
+ok 25 - Given XLL link flags, when a TLS DLL is built, then no external libgcc DLL is needed
+  ---
+  duration_ms: 66.220478
+  type: 'test'
+  ...
+# Subtest: Given the real wheels.yml, when the wheels publish check runs, then it passes
+ok 26 - Given the real wheels.yml, when the wheels publish check runs, then it passes
+  ---
+  duration_ms: 48.57386
+  type: 'test'
+  ...
+# Subtest: Given wheels.yml without the publish job, when the wheels publish check runs, then it fails
+ok 27 - Given wheels.yml without the publish job, when the wheels publish check runs, then it fails
+  ---
+  duration_ms: 44.534138
+  type: 'test'
+  ...
+# Subtest: Given wheels.yml with an unpinned action, when the wheels publish check runs, then it fails
+ok 28 - Given wheels.yml with an unpinned action, when the wheels publish check runs, then it fails
+  ---
+  duration_ms: 48.762255
+  type: 'test'
+  ...
+# Subtest: Given wheels.yml still on the v* tag, when the wheels publish check runs, then it fails
+ok 29 - Given wheels.yml still on the v* tag, when the wheels publish check runs, then it fails
+  ---
+  duration_ms: 50.574048
+  type: 'test'
+  ...
+# Subtest: Given missing c++, when gate runs, then it fails before cargo
+ok 30 - Given missing c++, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 13.018203
+  type: 'test'
+  ...
+# Subtest: Given missing cargo, when gate runs, then it fails before cargo
+ok 31 - Given missing cargo, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 14.624743
+  type: 'test'
+  ...
+# Subtest: Given missing cc, when gate runs, then it fails before cargo
+ok 32 - Given missing cc, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 13.134868
+  type: 'test'
+  ...
+# Subtest: Given missing clang-tidy, when gate runs, then it fails before cargo
+ok 33 - Given missing clang-tidy, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 13.52865
+  type: 'test'
+  ...
+# Subtest: Given missing cppcheck, when gate runs, then it fails before cargo
+ok 34 - Given missing cppcheck, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 13.85861
+  type: 'test'
+  ...
+# Subtest: Given missing g++, when gate runs, then it fails before cargo
+ok 35 - Given missing g++, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 14.543719
+  type: 'test'
+  ...
+# Subtest: Given missing gcc, when gate runs, then it fails before cargo
+ok 36 - Given missing gcc, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.571145
+  type: 'test'
+  ...
+# Subtest: Given missing go, when gate runs, then it fails before cargo
+ok 37 - Given missing go, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 13.832857
+  type: 'test'
+  ...
+# Subtest: Given missing gofumpt, when gate runs, then it fails before cargo
+ok 38 - Given missing gofumpt, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 14.903277
+  type: 'test'
+  ...
+# Subtest: Given missing goimports, when gate runs, then it fails before cargo
+ok 39 - Given missing goimports, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.907843
+  type: 'test'
+  ...
+# Subtest: Given missing golangci-lint, when gate runs, then it fails before cargo
+ok 40 - Given missing golangci-lint, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 18.753846
+  type: 'test'
+  ...
+# Subtest: Given missing maturin, when gate runs, then it fails before cargo
+ok 41 - Given missing maturin, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.934695
+  type: 'test'
+  ...
+# Subtest: Given missing mh_lint, when gate runs, then it fails before cargo
+ok 42 - Given missing mh_lint, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.880901
+  type: 'test'
+  ...
+# Subtest: Given missing mh_metric, when gate runs, then it fails before cargo
+ok 43 - Given missing mh_metric, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 13.165935
+  type: 'test'
+  ...
+# Subtest: Given missing mh_style, when gate runs, then it fails before cargo
+ok 44 - Given missing mh_style, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.852734
+  type: 'test'
+  ...
+# Subtest: Given missing mkoctfile, when gate runs, then it fails before cargo
+ok 45 - Given missing mkoctfile, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 14.541269
+  type: 'test'
+  ...
+# Subtest: Given missing nm, when gate runs, then it fails before cargo
+ok 46 - Given missing nm, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 18.324595
+  type: 'test'
+  ...
+# Subtest: Given missing node, when gate runs, then it fails before cargo
+ok 47 - Given missing node, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 19.577936
+  type: 'test'
+  ...
+# Subtest: Given missing octave, when gate runs, then it fails before cargo
+ok 48 - Given missing octave, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.062492
+  type: 'test'
+  ...
+# Subtest: Given missing perl, when gate runs, then it fails before cargo
+ok 49 - Given missing perl, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 18.273753
+  type: 'test'
+  ...
+# Subtest: Given missing perlcritic, when gate runs, then it fails before cargo
+ok 50 - Given missing perlcritic, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.415225
+  type: 'test'
+  ...
+# Subtest: Given missing perltidy, when gate runs, then it fails before cargo
+ok 51 - Given missing perltidy, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 12.823656
+  type: 'test'
+  ...
+# Subtest: Given missing prove, when gate runs, then it fails before cargo
+ok 52 - Given missing prove, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 13.999855
+  type: 'test'
+  ...
+# Subtest: Given missing python3, when gate runs, then it fails before cargo
+ok 53 - Given missing python3, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 12.791581
+  type: 'test'
+  ...
+# Subtest: Given missing ruff, when gate runs, then it fails before cargo
+ok 54 - Given missing ruff, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 12.999423
+  type: 'test'
+  ...
+# Subtest: Given missing rustup, when gate runs, then it fails before cargo
+ok 55 - Given missing rustup, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.178029
+  type: 'test'
+  ...
+# Subtest: Given missing staticcheck, when gate runs, then it fails before cargo
+ok 56 - Given missing staticcheck, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.629497
+  type: 'test'
+  ...
+# Subtest: Given missing tsc, when gate runs, then it fails before cargo
+ok 57 - Given missing tsc, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.768946
+  type: 'test'
+  ...
+# Subtest: Given missing wine, when gate runs, then it fails before cargo
+ok 58 - Given missing wine, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.259113
+  type: 'test'
+  ...
+# Subtest: Given missing x86_64-w64-mingw32-gcc, when gate runs, then it fails before cargo
+ok 59 - Given missing x86_64-w64-mingw32-gcc, when gate runs, then it fails before cargo
+  ---
+  duration_ms: 14.060866
+  type: 'test'
+  ...
+# Subtest: Given missing thumbv7em-none-eabihf, when gate runs, then it fails with the install command
+ok 60 - Given missing thumbv7em-none-eabihf, when gate runs, then it fails with the install command
+  ---
+  duration_ms: 19.365041
+  type: 'test'
+  ...
+# Subtest: Given missing wasm32-unknown-unknown, when gate runs, then it fails with the install command
+ok 61 - Given missing wasm32-unknown-unknown, when gate runs, then it fails with the install command
+  ---
+  duration_ms: 24.505736
+  type: 'test'
+  ...
+# Subtest: Given missing x86_64-pc-windows-gnu, when gate runs, then it fails with the install command
+ok 62 - Given missing x86_64-pc-windows-gnu, when gate runs, then it fails with the install command
+  ---
+  duration_ms: 28.937125
+  type: 'test'
+  ...
+# Subtest: Given failing rustup, when gate runs, then target discovery fails explicitly
+ok 63 - Given failing rustup, when gate runs, then target discovery fails explicitly
+  ---
+  duration_ms: 22.030815
+  type: 'test'
+  ...
+# Subtest: Given missing FFI::Platypus, when gate runs, then module validation fails
+ok 64 - Given missing FFI::Platypus, when gate runs, then module validation fails
+  ---
+  duration_ms: 34.816079
+  type: 'test'
+  ...
+# Subtest: Given missing Test2::V0, when gate runs, then module validation fails
+ok 65 - Given missing Test2::V0, when gate runs, then module validation fails
+  ---
+  duration_ms: 35.0178
+  type: 'test'
+  ...
+# Subtest: Given missing pytest, when gate runs, then module validation fails
+ok 66 - Given missing pytest, when gate runs, then module validation fails
+  ---
+  duration_ms: 39.041561
+  type: 'test'
+  ...
+# Subtest: Given missing rustfmt, when gate runs, then component validation fails
+ok 67 - Given missing rustfmt, when gate runs, then component validation fails
+  ---
+  duration_ms: 50.984745
+  type: 'test'
+  ...
+# Subtest: Given missing clippy, when gate runs, then component validation fails
+ok 68 - Given missing clippy, when gate runs, then component validation fails
+  ---
+  duration_ms: 38.928046
+  type: 'test'
+  ...
+# Subtest: Given absent workflows, when workflow actions are checked, then status is 0
+ok 69 - Given absent workflows, when workflow actions are checked, then status is 0
+  ---
+  duration_ms: 61.241319
+  type: 'test'
+  ...
+# Subtest: Given unpinned action, when workflow actions are checked, then status is 1
+ok 70 - Given unpinned action, when workflow actions are checked, then status is 1
+  ---
+  duration_ms: 56.641389
+  type: 'test'
+  ...
+# Subtest: Given pinned action, when workflow actions are checked, then status is 0
+ok 71 - Given pinned action, when workflow actions are checked, then status is 0
+  ---
+  duration_ms: 68.283833
+  type: 'test'
+  ...
+1..71
+# tests 71
+# suites 0
+# pass 71
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3052.210167
+
+== workflow actions are pinned by full commit hash
+
+== workflows name no retired macOS runner
+
+== wheels workflow: py-v tag publish job with trusted publishing
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 91 files, archive 191428 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 6 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 12 specs, 59 functions, 59 implemented, all consistent
+
+== public function rustdoc sections (standard-library check)
+function rustdoc sections: ok
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+
+== lint standard v1
+lint standard v1: ok, 1 baseline exceptions
+lint standard v1: ok, 1 baseline exceptions
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.07s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-110005-6cecadecebec4219b8017efa40af9114/demand-f1a8e1de6d804362a94913fc4933f4e6-20261208-144926/work/capi/examples/example.c.
+1756 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-110005-6cecadecebec4219b8017efa40af9114/demand-f1a8e1de6d804362a94913fc4933f4e6-20261208-144926/work/capi/tests/smoke.c.
+5877 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (target/debug/build/ricemath-chem-props/259c6e2d12698ca3/out/ricemath_chem_props-259c6e2d12698ca3)
+
+running 12 tests
+test compound::tests::checks_in_order ... ok
+test compound::tests::inchikey_form ... ok
+test error::tests::array_and_range_checks ... ok
+test error::tests::errors_display ... ok
+test error::tests::scalar_checks ... ok
+test error::tests::value_at_smallest_normal_magnitude_is_a_value ... ok
+test error::tests::values ... ok
+test float::tests::conversions_and_constants ... ok
+test float::tests::narrowing_handles_extremes_and_special_values ... ok
+test float::tests::narrowing_has_no_lint_exception ... ok
+test tests::version_is_set ... ok
+test float::tests::narrowing_rounds_at_binary32_boundaries ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/constantinou_gani.rs (target/debug/build/ricemath-chem-props/a9bf85de80e331b9/out/constantinou_gani-a9bf85de80e331b9)
+
+running 8 tests
+test f32_is_the_rounded_f64 ... ok
+test logarithmic_boundary_and_proportions ... ok
+test replay_cg_tc ... ok
+test replay_cg_omega ... ok
+test replay_cg_pc ... ok
+test replay_cg_tm ... ok
+test replay_cg_tb ... ok
+test replay_cg_vc ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/density.rs (target/debug/build/ricemath-chem-props/7a92eb08c8ad7383/out/density-7a92eb08c8ad7383)
+
+running 7 tests
+test costald_range_endpoints ... ok
+test input_check_order_and_reference_endpoint ... ok
+test f32_is_the_rounded_f64 ... ok
+test rackett_reference_agrees_and_volumes_rise ... ok
+test replay_rackett_ref ... ok
+test replay_costald ... ok
+test replay_rackett ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/dippr.rs (target/debug/build/ricemath-chem-props/7192d2fe3c3c7c13/out/dippr-7192d2fe3c3c7c13)
+
+running 9 tests
+test f32_is_the_rounded_f64 ... ok
+test route_p_properties ... ok
+test replay_104 ... ok
+test replay_107 ... ok
+test replay_100 ... ok
+test replay_101 ... ok
+test replay_106 ... ok
+test replay_102 ... ok
+test replay_105 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-chem-props/c1e427c882714ee5/out/doc_examples-c1e427c882714ee5)
+
+running 20 tests
+heat capacity = 34 J/(mol K)
+test dippr_equation_forms_block_1 ... ok
+cp = 29.100619163536336 J/(mol K); h = 11640.247665414536 J/mol; s = 174.3553280172191 J/(mol K)
+test enthalpy_of_vaporization_block_1 ... ok
+test guide_index_covers_readme_tasks ... ok
+test inchikey_len_has_compiling_example ... ok
+test load_and_evaluate_caller_coefficients_block_1 ... ok
+test ideal_gas_heat_capacity_enthalpy_entropy_block_1 ... ok
+test properties_from_group_contributions_block_1 ... ok
+test plan_and_spec_allow_density_t_ref_at_tc ... ok
+test public_items_document_contract_and_example ... ok
+test readme_quick_start_block_1 ... ok
+test readme_sections_follow_task_order ... ok
+saturated liquid molar volume = 0.0001669412785084952 m^3/mol
+test saturated_liquid_molar_volume_block_1 ... ok
+pressure = 1.2252798573828638 Pa; saturation temperature = 400 K
+test search_metadata_meets_limits ... ok
+test vapor_pressure_and_saturation_temperature_block_1 ... ok
+test readme_rust_blocks_match_tests ... ok
+test guide_pages_have_sections_and_tested_blocks ... ok
+test every_correlation_documents_accuracy_limits ... ok
+test readme_indexes_all_root_functions ... ok
+test viscosity_and_thermal_conductivity_block_1 ... ok
+test readme_and_guide_links_resolve ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-chem-props/fa21012abe8d3319/out/fixtures-fa21012abe8d3319)
+
+running 4 tests
+test the_seed_rows_replay ... ok
+test both_files_hold_the_plan ... ok
+test the_hard_cases_have_rows ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-chem-props/fe98fa1baaccde60/out/fn_docs-fe98fa1baaccde60)
+
+running 5 tests
+test missing_sections_report_file_line_and_names ... ok
+test crate_and_gate_enforce_function_docs ... ok
+test result_requires_errors_and_non_result_does_not ... ok
+test attached_docs_attributes_and_lexical_decoys ... ok
+test generic_bounds_and_each_required_section ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/groups.rs (target/debug/build/ricemath-chem-props/6a5587b1aee78670/out/groups-6a5587b1aee78670)
+
+running 3 tests
+test input_checks ... ok
+test permutation_scale_and_empty ... ok
+test replay_group_sum ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/joback.rs (target/debug/build/ricemath-chem-props/e4155a14a1c24f28/out/joback-e4155a14a1c24f28)
+
+running 7 tests
+test checks_follow_signature_order ... ok
+test critical_temperature_second_path ... ok
+test formation_difference_and_group_sum ... ok
+test f32_is_the_rounded_f64 ... ok
+test cp_changes_linearly_with_sums ... ok
+test replay_temperatures_pressure_and_volume ... ok
+test replay_energies_heat_capacity_and_viscosity ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-chem-props/a953019740a5df8c/out/lint_standard-a953019740a5df8c)
+
+running 6 tests
+test gate_runs_all_standard_steps ... ok
+test comments_and_strings_do_not_create_attributes ... ok
+test validation_report_has_no_lint_exceptions ... ok
+test reasons_are_text_and_each_lint_is_counted ... ok
+test forbidden_and_unexplained_attributes_are_rejected ... ok
+test standard_and_mutation_self_test_pass ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.76s
+
+     Running tests/loader.rs (target/debug/build/ricemath-chem-props/5fdd59e5c1ac1c1f/out/loader-5fdd59e5c1ac1c1f)
+
+running 5 tests
+test ordered_errors_and_temperature_bounds ... ok
+test direct_dispatch_and_f32_rounding ... ok
+test blank_comments_and_field_whitespace ... ok
+test replay_parse_record ... ok
+test replay_record_eval ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/lydersen.rs (target/debug/build/ricemath-chem-props/c884add99f0677da/out/lydersen-c884add99f0677da)
+
+running 6 tests
+test f32_is_the_rounded_f64 ... ok
+test input_order ... ok
+test linear_scaling ... ok
+test replay_lydersen_tc ... ok
+test replay_lydersen_vc ... ok
+test replay_lydersen_pc ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mutants_2_float.rs (target/debug/build/ricemath-chem-props/097a9f5881b06385/out/mutants_2_float-097a9f5881b06385)
+
+running 2 tests
+test narrowing_preserves_nan_payload_bits_and_sign ... ok
+test narrowing_quiets_nan_with_only_discarded_payload ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_float.rs (target/debug/build/ricemath-chem-props/ac643d3bb6d440fd/out/mutants_3_float-ac643d3bb6d440fd)
+
+running 4 tests
+test exponent_896_inputs_round_into_the_normal_range ... ok
+test exponent_897_inputs_round_to_nearest_even ... ok
+test exponent_898_inputs_keep_the_exponent_field ... ok
+test smallest_normal_binary32_narrows_exactly ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_float.rs (target/debug/build/ricemath-chem-props/a0e62511f4f8e3f7/out/mutants_4_float-a0e62511f4f8e3f7)
+
+running 3 tests
+test carry_at_largest_exponent_gives_infinity ... ok
+test exponent_897_values_that_fit_binary32_round_trip ... ok
+test sign_bit_is_kept_for_every_magnitude_branch ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_float.rs (target/debug/build/ricemath-chem-props/f2141b76b36ed8f9/out/mutants_5_float-f2141b76b36ed8f9)
+
+running 2 tests
+test largest_subnormal_rounds_up_to_min_positive ... ok
+test exponents_896_to_898_round_as_the_parse ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nasa.rs (target/debug/build/ricemath-chem-props/3ca3dd51bce3f329/out/nasa-3ca3dd51bce3f329)
+
+running 5 tests
+test constant_heat_capacity ... ok
+test f32_is_the_rounded_f64 ... ok
+test input_check_order ... ok
+test thermodynamic_derivatives ... ok
+test replay_all_polynomials ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-chem-props/f03c86bd7b436cf4/out/readme_for_users-f03c86bd7b436cf4)
+
+running 6 tests
+test first_line_is_crate_name ... ok
+test has_cargo_add_line ... ok
+test each_language_has_header_status_and_link ... ok
+test install_example_citations_in_order ... ok
+test has_no_repository_work_text ... ok
+test other_languages_after_example ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-chem-props/11430ec93314be21/out/replay_guard-11430ec93314be21)
+
+running 6 tests
+test replay_rejects_a_value_where_an_error_is_due - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test helper_accepts_the_f32_oracle ... ok
+test helper_accepts_the_f64_oracle ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-chem-props/902cffc8c77ba5bf/out/sverif-902cffc8c77ba5bf)
+
+running 11 tests
+test argument_edges ... ok
+test costald_adjacent_boundaries ... ok
+test d59_wrapper_mapping_source ... ok
+test group_sum_uses_caller_arithmetic ... ok
+test special_values_and_error_details ... ok
+test source_audit_status ... ok
+test report_covers_release_statements ... ok
+test inverse_vapor_singular_neighbours ... ok
+test fresh_table_requires_complete_distinct_points ... ok
+test every_argument_edge_matrix ... ok
+test generated_status_and_fresh_replay ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/transport.rs (target/debug/build/ricemath-chem-props/a652e938f1f3de74/out/transport-a652e938f1f3de74)
+
+running 9 tests
+test chapman_mass_scaling ... ok
+test f32_is_the_rounded_f64 ... ok
+test input_check_order ... ok
+test eucken_viscosity_scaling ... ok
+test sato_boiling_point ... ok
+test replay_sato_riedel ... ok
+test replay_chapman_enskog ... ok
+test replay_letsou_stiel ... ok
+test replay_eucken ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/vapor.rs (target/debug/build/ricemath-chem-props/f8645e1c2491e1df/out/vapor-f8645e1c2491e1df)
+
+running 6 tests
+test antoine_round_trip_and_order ... ok
+test f32_is_the_rounded_f64 ... ok
+test input_checks ... ok
+test wagner_critical_point_and_order ... ok
+test replay_wagner ... ok
+test replay_antoine ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/vapor_cs.rs (target/debug/build/ricemath-chem-props/64fa097f812275b4/out/vapor_cs-64fa097f812275b4)
+
+running 8 tests
+test acentric_factor_zero ... ok
+test ambrose_walton_critical_point ... ok
+test estimate_round_trip ... ok
+test f32_is_the_rounded_f64 ... ok
+test input_checks ... ok
+test pressures_rise_with_t ... ok
+test replay_pressures ... ok
+test replay_acentric ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/vaporization.rs (target/debug/build/ricemath-chem-props/6b8c8f481fe2008c/out/vaporization-6b8c8f481fe2008c)
+
+running 8 tests
+test f32_is_rounded_f64 ... ok
+test pitzer_end_point_and_order ... ok
+test riedel_chen_agree ... ok
+test watson_end_points ... ok
+test replay_riedel ... ok
+test replay_chen ... ok
+test replay_pitzer ... ok
+test replay_watson ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-chem-props-capi/314237af5ff5c33c/out/ricemath_chem_props_capi-314237af5ff5c33c)
+
+running 125 tests
+test tests::antoine_p_f64 ... ok
+test tests::antoine_p_f32 ... ok
+test tests::cg_omega_f32 ... ok
+test tests::acentric_f64 ... ok
+test tests::acentric_f32 ... ok
+test tests::cg_omega_f64 ... ok
+test tests::cg_pc_f32 ... ok
+test tests::antoine_t_f64 ... ok
+test tests::antoine_t_f32 ... ok
+test tests::cg_pc_f64 ... ok
+test tests::cg_tb_f32 ... ok
+test tests::cg_tc_f32 ... ok
+test tests::cg_tb_f64 ... ok
+test tests::cg_tc_f64 ... ok
+test tests::cg_vc_f64 ... ok
+test tests::cg_vc_f32 ... ok
+test tests::cg_tm_f32 ... ok
+test tests::cg_tm_f64 ... ok
+test tests::copy_text_truncates_at_char_boundary_with_final_nul ... ok
+test tests::ambrose_f32 ... ok
+test tests::detail_layout ... ok
+test tests::dippr_100_f32 ... ok
+test tests::dippr_100_f64 ... ok
+test tests::ambrose_f64 ... ok
+test tests::dippr_101_f64 ... ok
+test tests::dippr_101_f32 ... ok
+test tests::dippr_102_f64 ... ok
+test tests::chen_f64 ... ok
+test tests::dippr_102_f32 ... ok
+test tests::chen_f32 ... ok
+test tests::costald_volume_f32 ... ok
+test tests::dippr_104_f32 ... ok
+test tests::chapman_f64 ... ok
+test tests::dippr_104_f64 ... ok
+test tests::dippr_105_f32 ... ok
+test tests::errors_and_fixed_functions ... ok
+test tests::dippr_105_f64 ... ok
+test tests::chapman_f32 ... ok
+test tests::dippr_107_f32 ... ok
+test tests::dippr_107_f64 ... ok
+test tests::costald_volume_f64 ... ok
+test tests::dippr_106_f32 ... ok
+test tests::group_sum_f32 ... ok
+test tests::group_sum_f64 ... ok
+test tests::dippr_106_f64 ... ok
+test tests::eucken_f32 ... ok
+test tests::eucken_mod_f32 ... ok
+test tests::joback_gf_f32 ... ok
+test tests::joback_gf_f64 ... ok
+test tests::eucken_mod_f64 ... ok
+test tests::joback_hf_f64 ... ok
+test tests::joback_hf_f32 ... ok
+test tests::joback_hfus_f32 ... ok
+test tests::joback_hvap_f64 ... ok
+test tests::joback_pc_f32 ... ok
+test tests::joback_hvap_f32 ... ok
+test tests::joback_pc_f64 ... ok
+test tests::joback_hfus_f64 ... ok
+test tests::joback_tb_f32 ... ok
+test tests::eucken_f64 ... ok
+test tests::joback_tb_f64 ... ok
+test tests::joback_tm_f32 ... ok
+test tests::joback_tc_f64 ... ok
+test tests::joback_tc_f32 ... ok
+test tests::joback_tm_f64 ... ok
+test tests::joback_vc_f64 ... ok
+test tests::joback_vc_f32 ... ok
+test tests::joback_cp_f64 ... ok
+test tests::joback_cp_f32 ... ok
+test tests::lk_acentric_f32 ... ok
+test tests::loader_f32::parse_errors_and_blank ... ok
+test tests::loader_f32::round_trip_and_eval_errors ... ok
+test tests::lk_acentric_f64 ... ok
+test tests::loader_f64::parse_errors_and_blank ... ok
+test tests::loader_f64::round_trip_and_eval_errors ... ok
+test tests::lee_kesler_p_f32 ... ok
+test tests::lydersen_pc_f32 ... ok
+test tests::lee_kesler_p_f64 ... ok
+test tests::lydersen_pc_f64 ... ok
+test tests::lydersen_tc_f32 ... ok
+test tests::lydersen_vc_f64 ... ok
+test tests::lydersen_vc_f32 ... ok
+test tests::lydersen_tc_f64 ... ok
+test tests::joback_viscosity_f64 ... ok
+test tests::nasa7_cp_r_f32 ... ok
+test tests::joback_viscosity_f32 ... ok
+test tests::nasa7_h_rt_f64 ... ok
+test tests::nasa7_h_rt_f32 ... ok
+test tests::nasa9_cp_r_f32 ... ok
+test tests::nasa7_cp_r_f64 ... ok
+test tests::nasa9_cp_r_f64 ... ok
+test tests::nasa9_h_rt_f64 ... ok
+test tests::panic_becomes_fault ... ok
+test tests::nasa9_h_rt_f32 ... ok
+test tests::nasa9_s_r_f64 ... ok
+test tests::nasa9_s_r_f32 ... ok
+test tests::predicate_f32 ... ok
+test tests::predicate_f64 ... ok
+test tests::nasa7_s_r_f32 ... ok
+test tests::nasa7_s_r_f64 ... ok
+test tests::letsou_f32 ... ok
+test tests::record_layout ... ok
+test tests::letsou_f64 ... ok
+test tests::rackett_volume_f32 ... ok
+test tests::pitzer_f32 ... ok
+test tests::pitzer_f64 ... ok
+test tests::riedel_f32 ... ok
+test tests::rackett_volume_ref_f32 ... ok
+test tests::shomate_cp_f32 ... ok
+test tests::shomate_cp_f64 ... ok
+test tests::shomate_enthalpy_f32 ... ok
+test tests::rackett_volume_f64 ... ok
+test tests::riedel_f64 ... ok
+test tests::shomate_enthalpy_f64 ... ok
+test tests::shomate_entropy_f32 ... ok
+test tests::rackett_volume_ref_f64 ... ok
+test tests::shomate_entropy_f64 ... ok
+test tests::wagner_f32 ... ok
+test tests::wagner_f64 ... ok
+test tests::wagner36_f32 ... ok
+test tests::wagner36_f64 ... ok
+test tests::sato_f64 ... ok
+test tests::sato_f32 ... ok
+test tests::watson_f32 ... ok
+test tests::watson_f64 ... ok
+
+test result: ok. 125 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/mutants_1_error_kind.rs (target/debug/build/ricemath-chem-props-capi/b3919af9291aa40f/out/mutants_1_error_kind-b3919af9291aa40f)
+
+running 3 tests
+test kind_codes_are_exact ... ok
+test kind_is_low_byte ... ok
+test kind_names_are_exact_for_every_kind ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/build/ricemath-chem-props-capi/c8dce22f2d4d697f/out/replay-c8dce22f2d4d697f)
+
+running 2 tests
+test threads_match_serial ... ok
+test replay_exported_fixtures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-chem-props-wasm/86e2fdb72391b0cc/out/ricemath_chem_props_wasm-86e2fdb72391b0cc)
+
+running 65 tests
+test tests::ambrose_walton_pressure ... ok
+test tests::acentric_factor ... ok
+test tests::antoine_temperature ... ok
+test tests::antoine_pressure ... ok
+test tests::cg_omega ... ok
+test tests::cg_pc ... ok
+test tests::cg_tc ... ok
+test tests::cg_tm ... ok
+test tests::chapman_enskog_viscosity ... ok
+test tests::chen_enthalpy ... ok
+test tests::cg_vc ... ok
+test tests::costald_volume ... ok
+test tests::dippr_100 ... ok
+test tests::dippr_101 ... ok
+test tests::dippr_102 ... ok
+test tests::dippr_104 ... ok
+test tests::dippr_105 ... ok
+test tests::dippr_106 ... ok
+test tests::dippr_107 ... ok
+test tests::eucken_conductivity ... ok
+test tests::eucken_modified_conductivity ... ok
+test tests::given_key_when_dispatched_then_core_boolean ... ok
+test tests::cg_tb ... ok
+test tests::given_module_errors_when_run_then_c_code_and_field ... ok
+test tests::given_c_exports_when_numbered_then_names_match ... ok
+test tests::given_loader_line_when_parsed_and_evaluated_then_core_bits ... ok
+test tests::given_new_functions_when_wrong_count_then_bad_call_and_no_results ... ok
+test tests::given_loader_edge_inputs_when_called_then_encoding_and_errors ... ok
+test tests::given_wrong_call_when_run_then_bad_call_and_no_results ... ok
+test tests::group_sum ... ok
+test tests::joback_cp ... ok
+test tests::joback_hf ... ok
+test tests::joback_hfus ... ok
+test tests::joback_hvap ... ok
+test tests::joback_gf ... ok
+test tests::joback_pc ... ok
+test tests::joback_tc ... ok
+test tests::joback_tm ... ok
+test tests::joback_tb ... ok
+test tests::joback_viscosity ... ok
+test tests::lee_kesler_acentric ... ok
+test tests::lee_kesler_pressure ... ok
+test tests::letsou_stiel_viscosity ... ok
+test tests::lydersen_pc ... ok
+test tests::lydersen_tc ... ok
+test tests::lydersen_vc ... ok
+test tests::nasa7_cp_r ... ok
+test tests::nasa7_h_rt ... ok
+test tests::nasa7_s_r ... ok
+test tests::nasa9_cp_r ... ok
+test tests::nasa9_h_rt ... ok
+test tests::pitzer_enthalpy ... ok
+test tests::rackett_volume ... ok
+test tests::nasa9_s_r ... ok
+test tests::riedel_enthalpy ... ok
+test tests::joback_vc ... ok
+test tests::sato_riedel_conductivity ... ok
+test tests::shomate_cp ... ok
+test tests::shomate_enthalpy ... ok
+test tests::rackett_volume_ref ... ok
+test tests::shomate_entropy ... ok
+test tests::wagner36_pressure ... ok
+test tests::watson_enthalpy ... ok
+test tests::wagner_pressure ... ok
+test tests::given_each_loader_form_when_round_tripped_then_core_bits ... ok
+
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_chem_props
+
+running 70 tests
+test src/compound.rs - compound::Compound<'a>::inchikey (line 146) ... ok
+test src/compound.rs - compound::Compound<'a>::new (line 75) ... ok
+test src/compound.rs - compound::Compound<'a>::name (line 119) ... ok
+test src/compound.rs - compound::Compound<'a>::cid (line 173) ... ok
+test src/compound.rs - compound::INCHIKEY_LEN (line 12) ... ok
+test src/constantinou_gani.rs - constantinou_gani::cg_pc (line 92) ... ok
+test src/compound.rs - compound::is_inchikey (line 38) ... ok
+test src/constantinou_gani.rs - constantinou_gani::cg_omega (line 207) ... ok
+test src/constantinou_gani.rs - constantinou_gani::cg_tb (line 149) ... ok
+test src/constantinou_gani.rs - constantinou_gani::cg_vc (line 121) ... ok
+test src/density.rs - density::rackett_volume_ref (line 109) ... ok
+test src/constantinou_gani.rs - constantinou_gani::cg_tc (line 62) ... ok
+test src/density.rs - density::costald_volume (line 150) ... ok
+test src/density.rs - density::rackett_volume (line 69) ... ok
+test src/constantinou_gani.rs - constantinou_gani::cg_tm (line 177) ... ok
+test src/dippr.rs - dippr::dippr_100 (line 72) ... ok
+test src/dippr.rs - dippr::dippr_101 (line 103) ... ok
+test src/dippr.rs - dippr::dippr_102 (line 136) ... ok
+test src/dippr.rs - dippr::dippr_105 (line 202) ... ok
+test src/dippr.rs - dippr::dippr_107 (line 276) ... ok
+test src/dippr.rs - dippr::dippr_104 (line 167) ... ok
+test src/groups.rs - groups::group_sum (line 38) ... ok
+test src/joback.rs - joback::joback_cp (line 334) ... ok
+test src/dippr.rs - dippr::dippr_106 (line 238) ... ok
+test src/float.rs - float::Float (line 26) ... ok
+test src/joback.rs - joback::joback_gf (line 247) ... ok
+test src/joback.rs - joback::joback_tc (line 131) ... ok
+test src/joback.rs - joback::joback_viscosity (line 369) ... ok
+test src/joback.rs - joback::joback_tb (line 75) ... ok
+test src/joback.rs - joback::joback_pc (line 161) ... ok
+test src/joback.rs - joback::joback_hfus (line 303) ... ok
+test src/joback.rs - joback::joback_tm (line 102) ... ok
+test src/joback.rs - joback::joback_vc (line 191) ... ok
+test src/lib.rs - (line 33) ... ok
+test src/lib.rs - (line 23) ... ok
+test src/lib.rs - GAS_CONSTANT (line 156) ... ok
+test src/loader.rs - loader::parse_record (line 131) ... ok
+test src/lib.rs - VERSION (line 163) ... ok
+test src/joback.rs - joback::joback_hf (line 219) ... ok
+test src/loader.rs - loader::record_eval (line 239) ... ok
+test src/joback.rs - joback::joback_hvap (line 275) ... ok
+test src/lydersen.rs - lydersen::lydersen_tc (line 58) ... ok
+test src/lydersen.rs - lydersen::lydersen_vc (line 119) ... ok
+test src/nasa.rs - nasa::nasa7_cp_r (line 76) ... ok
+test src/nasa.rs - nasa::nasa7_s_r (line 139) ... ok
+test src/lydersen.rs - lydersen::lydersen_pc (line 89) ... ok
+test src/nasa.rs - nasa::nasa7_h_rt (line 107) ... ok
+test src/nasa.rs - nasa::nasa9_h_rt (line 203) ... ok
+test src/nasa.rs - nasa::shomate_cp (line 274) ... ok
+test src/nasa.rs - nasa::nasa9_s_r (line 239) ... ok
+test src/nasa.rs - nasa::nasa9_cp_r (line 171) ... ok
+test src/transport.rs - transport::chapman_enskog_viscosity (line 117) ... ok
+test src/nasa.rs - nasa::shomate_entropy (line 337) ... ok
+test src/nasa.rs - nasa::shomate_enthalpy (line 306) ... ok
+test src/transport.rs - transport::letsou_stiel_viscosity (line 75) ... ok
+test src/transport.rs - transport::sato_riedel_conductivity (line 157) ... ok
+test src/vapor.rs - vapor::antoine_pressure (line 53) ... ok
+test src/transport.rs - transport::eucken_modified_conductivity (line 236) ... ok
+test src/vapor.rs - vapor::antoine_temperature (line 97) ... ok
+test src/vapor.rs - vapor::wagner_pressure (line 157) ... ok
+test src/vapor_cs.rs - vapor_cs::acentric_factor (line 171) ... ok
+test src/vapor_cs.rs - vapor_cs::lee_kesler_acentric (line 205) ... ok
+test src/transport.rs - transport::eucken_conductivity (line 201) ... ok
+test src/vapor.rs - vapor::wagner36_pressure (line 195) ... ok
+test src/vapor_cs.rs - vapor_cs::ambrose_walton_pressure (line 132) ... ok
+test src/vapor_cs.rs - vapor_cs::lee_kesler_pressure (line 98) ... ok
+test src/vaporization.rs - vaporization::riedel_enthalpy (line 137) ... ok
+test src/vaporization.rs - vaporization::chen_enthalpy (line 169) ... ok
+test src/vaporization.rs - vaporization::pitzer_enthalpy (line 103) ... ok
+test src/vaporization.rs - vaporization::watson_enthalpy (line 65) ... ok
+
+test result: ok. 70 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+all doctests ran in 0.72s; merged doctests compilation took 0.67s
+   Doc-tests ricemath_chem_props_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_chem_props_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report matches committed measurements
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running `target/debug/examples/validation_report target/validation-report.json`
+
+== cargo test --no-default-features (no_std mode on the host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (target/debug/build/ricemath-chem-props/6ba48b956e12d09c/out/ricemath_chem_props-6ba48b956e12d09c)
+
+running 11 tests
+test compound::tests::checks_in_order ... ok
+test compound::tests::inchikey_form ... ok
+test error::tests::array_and_range_checks ... ok
+test error::tests::scalar_checks ... ok
+test error::tests::value_at_smallest_normal_magnitude_is_a_value ... ok
+test error::tests::values ... ok
+test float::tests::conversions_and_constants ... ok
+test float::tests::narrowing_handles_extremes_and_special_values ... ok
+test float::tests::narrowing_has_no_lint_exception ... ok
+test tests::version_is_set ... ok
+test float::tests::narrowing_rounds_at_binary32_boundaries ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/constantinou_gani.rs (target/debug/build/ricemath-chem-props/81a59986a09a45c9/out/constantinou_gani-81a59986a09a45c9)
+
+running 8 tests
+test logarithmic_boundary_and_proportions ... ok
+test f32_is_the_rounded_f64 ... ok
+test replay_cg_omega ... ok
+test replay_cg_vc ... ok
+test replay_cg_tm ... ok
+test replay_cg_tc ... ok
+test replay_cg_tb ... ok
+test replay_cg_pc ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/density.rs (target/debug/build/ricemath-chem-props/7aa9940dda070abe/out/density-7aa9940dda070abe)
+
+running 7 tests
+test costald_range_endpoints ... ok
+test f32_is_the_rounded_f64 ... ok
+test input_check_order_and_reference_endpoint ... ok
+test rackett_reference_agrees_and_volumes_rise ... ok
+test replay_rackett ... ok
+test replay_costald ... ok
+test replay_rackett_ref ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/dippr.rs (target/debug/build/ricemath-chem-props/e4e194027e120b41/out/dippr-e4e194027e120b41)
+
+running 9 tests
+test f32_is_the_rounded_f64 ... ok
+test route_p_properties ... ok
+test replay_101 ... ok
+test replay_102 ... ok
+test replay_100 ... ok
+test replay_106 ... ok
+test replay_105 ... ok
+test replay_104 ... ok
+test replay_107 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-chem-props/36c454fc4c14df7f/out/doc_examples-36c454fc4c14df7f)
+
+running 20 tests
+heat capacity = 34 J/(mol K)
+cp = 29.100619163536336 J/(mol K); h = 11640.247665414536 J/mol; s = 174.3553280172191 J/(mol K)
+test dippr_equation_forms_block_1 ... ok
+test enthalpy_of_vaporization_block_1 ... ok
+test ideal_gas_heat_capacity_enthalpy_entropy_block_1 ... ok
+test inchikey_len_has_compiling_example ... ok
+test guide_index_covers_readme_tasks ... ok
+test load_and_evaluate_caller_coefficients_block_1 ... ok
+test plan_and_spec_allow_density_t_ref_at_tc ... ok
+test properties_from_group_contributions_block_1 ... ok
+test public_items_document_contract_and_example ... ok
+test readme_quick_start_block_1 ... ok
+saturated liquid molar volume = 0.0001669412785084952 m^3/mol
+test readme_rust_blocks_match_tests ... ok
+test readme_sections_follow_task_order ... ok
+pressure = 1.2252798573828638 Pa; saturation temperature = 400 K
+test saturated_liquid_molar_volume_block_1 ... ok
+test search_metadata_meets_limits ... ok
+test vapor_pressure_and_saturation_temperature_block_1 ... ok
+test viscosity_and_thermal_conductivity_block_1 ... ok
+test every_correlation_documents_accuracy_limits ... ok
+test guide_pages_have_sections_and_tested_blocks ... ok
+test readme_indexes_all_root_functions ... ok
+test readme_and_guide_links_resolve ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-chem-props/1c994e17996236eb/out/fixtures-1c994e17996236eb)
+
+running 4 tests
+test both_files_hold_the_plan ... ok
+test the_seed_rows_replay ... ok
+test the_hard_cases_have_rows ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-chem-props/cfae4620d3b3eb02/out/fn_docs-cfae4620d3b3eb02)
+
+running 5 tests
+test missing_sections_report_file_line_and_names ... ok
+test crate_and_gate_enforce_function_docs ... ok
+test result_requires_errors_and_non_result_does_not ... ok
+test attached_docs_attributes_and_lexical_decoys ... ok
+test generic_bounds_and_each_required_section ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/groups.rs (target/debug/build/ricemath-chem-props/f06350c14a373d3f/out/groups-f06350c14a373d3f)
+
+running 3 tests
+test input_checks ... ok
+test permutation_scale_and_empty ... ok
+test replay_group_sum ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/joback.rs (target/debug/build/ricemath-chem-props/4347726d695b933a/out/joback-4347726d695b933a)
+
+running 7 tests
+test checks_follow_signature_order ... ok
+test critical_temperature_second_path ... ok
+test cp_changes_linearly_with_sums ... ok
+test f32_is_the_rounded_f64 ... ok
+test formation_difference_and_group_sum ... ok
+test replay_energies_heat_capacity_and_viscosity ... ok
+test replay_temperatures_pressure_and_volume ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-chem-props/4f3cf10d374930d7/out/lint_standard-4f3cf10d374930d7)
+
+running 6 tests
+test gate_runs_all_standard_steps ... ok
+test comments_and_strings_do_not_create_attributes ... ok
+test reasons_are_text_and_each_lint_is_counted ... ok
+test validation_report_has_no_lint_exceptions ... ok
+test forbidden_and_unexplained_attributes_are_rejected ... ok
+test standard_and_mutation_self_test_pass ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.58s
+
+     Running tests/loader.rs (target/debug/build/ricemath-chem-props/e7f3a66f5a694904/out/loader-e7f3a66f5a694904)
+
+running 5 tests
+test ordered_errors_and_temperature_bounds ... ok
+test direct_dispatch_and_f32_rounding ... ok
+test blank_comments_and_field_whitespace ... ok
+test replay_parse_record ... ok
+test replay_record_eval ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/lydersen.rs (target/debug/build/ricemath-chem-props/71ead1cf3bfa775c/out/lydersen-71ead1cf3bfa775c)
+
+running 6 tests
+test f32_is_the_rounded_f64 ... ok
+test input_order ... ok
+test linear_scaling ... ok
+test replay_lydersen_tc ... ok
+test replay_lydersen_pc ... ok
+test replay_lydersen_vc ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_2_float.rs (target/debug/build/ricemath-chem-props/70f4460452df06c1/out/mutants_2_float-70f4460452df06c1)
+
+running 2 tests
+test narrowing_preserves_nan_payload_bits_and_sign ... ok
+test narrowing_quiets_nan_with_only_discarded_payload ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_float.rs (target/debug/build/ricemath-chem-props/bff2b29b179baa83/out/mutants_3_float-bff2b29b179baa83)
+
+running 4 tests
+test exponent_896_inputs_round_into_the_normal_range ... ok
+test exponent_897_inputs_round_to_nearest_even ... ok
+test exponent_898_inputs_keep_the_exponent_field ... ok
+test smallest_normal_binary32_narrows_exactly ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_float.rs (target/debug/build/ricemath-chem-props/aba8e2626505935b/out/mutants_4_float-aba8e2626505935b)
+
+running 3 tests
+test carry_at_largest_exponent_gives_infinity ... ok
+test exponent_897_values_that_fit_binary32_round_trip ... ok
+test sign_bit_is_kept_for_every_magnitude_branch ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_float.rs (target/debug/build/ricemath-chem-props/90fad63dfef15b44/out/mutants_5_float-90fad63dfef15b44)
+
+running 2 tests
+test largest_subnormal_rounds_up_to_min_positive ... ok
+test exponents_896_to_898_round_as_the_parse ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nasa.rs (target/debug/build/ricemath-chem-props/9d116aea6f08a4dd/out/nasa-9d116aea6f08a4dd)
+
+running 5 tests
+test constant_heat_capacity ... ok
+test f32_is_the_rounded_f64 ... ok
+test input_check_order ... ok
+test thermodynamic_derivatives ... ok
+test replay_all_polynomials ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-chem-props/2436c1568ad02508/out/readme_for_users-2436c1568ad02508)
+
+running 6 tests
+test first_line_is_crate_name ... ok
+test each_language_has_header_status_and_link ... ok
+test has_cargo_add_line ... ok
+test install_example_citations_in_order ... ok
+test other_languages_after_example ... ok
+test has_no_repository_work_text ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-chem-props/4e11f0222089b3f3/out/replay_guard-4e11f0222089b3f3)
+
+running 6 tests
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_value_where_an_error_is_due - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test helper_accepts_the_f64_oracle ... ok
+test helper_accepts_the_f32_oracle ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-chem-props/4cbe8bf5f1365d85/out/sverif-4cbe8bf5f1365d85)
+
+running 11 tests
+test costald_adjacent_boundaries ... ok
+test argument_edges ... ok
+test d59_wrapper_mapping_source ... ok
+test group_sum_uses_caller_arithmetic ... ok
+test special_values_and_error_details ... ok
+test source_audit_status ... ok
+test report_covers_release_statements ... ok
+test inverse_vapor_singular_neighbours ... ok
+test fresh_table_requires_complete_distinct_points ... ok
+test every_argument_edge_matrix ... ok
+test generated_status_and_fresh_replay ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/transport.rs (target/debug/build/ricemath-chem-props/a65be2ea8074e57b/out/transport-a65be2ea8074e57b)
+
+running 9 tests
+test chapman_mass_scaling ... ok
+test eucken_viscosity_scaling ... ok
+test f32_is_the_rounded_f64 ... ok
+test input_check_order ... ok
+test sato_boiling_point ... ok
+test replay_letsou_stiel ... ok
+test replay_chapman_enskog ... ok
+test replay_sato_riedel ... ok
+test replay_eucken ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/vapor.rs (target/debug/build/ricemath-chem-props/a8e4131b683ce01e/out/vapor-a8e4131b683ce01e)
+
+running 6 tests
+test antoine_round_trip_and_order ... ok
+test f32_is_the_rounded_f64 ... ok
+test input_checks ... ok
+test wagner_critical_point_and_order ... ok
+test replay_wagner ... ok
+test replay_antoine ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/vapor_cs.rs (target/debug/build/ricemath-chem-props/721a0b0828009a59/out/vapor_cs-721a0b0828009a59)
+
+running 8 tests
+test acentric_factor_zero ... ok
+test input_checks ... ok
+test ambrose_walton_critical_point ... ok
+test f32_is_the_rounded_f64 ... ok
+test estimate_round_trip ... ok
+test pressures_rise_with_t ... ok
+test replay_acentric ... ok
+test replay_pressures ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/vaporization.rs (target/debug/build/ricemath-chem-props/860c9403b02a4f3b/out/vaporization-860c9403b02a4f3b)
+
+running 8 tests
+test f32_is_rounded_f64 ... ok
+test pitzer_end_point_and_order ... ok
+test riedel_chen_agree ... ok
+test watson_end_points ... ok
+test replay_pitzer ... ok
+test replay_watson ... ok
+test replay_chen ... ok
+test replay_riedel ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests ricemath_chem_props
+
+running 70 tests
+test src/compound.rs - compound::Compound<'a>::name (line 119) ... ok
+test src/compound.rs - compound::Compound<'a>::new (line 75) ... ok
+test src/constantinou_gani.rs - constantinou_gani::cg_omega (line 207) ... ok
+test src/compound.rs - compound::is_inchikey (line 38) ... ok
+test src/constantinou_gani.rs - constantinou_gani::cg_pc (line 92) ... ok
+test src/compound.rs - compound::Compound<'a>::inchikey (line 146) ... ok
+test src/compound.rs - compound::Compound<'a>::cid (line 173) ... ok
+test src/compound.rs - compound::INCHIKEY_LEN (line 12) ... ok
+test src/constantinou_gani.rs - constantinou_gani::cg_tb (line 149) ... ok
+test src/constantinou_gani.rs - constantinou_gani::cg_tm (line 177) ... ok
+test src/density.rs - density::rackett_volume_ref (line 109) ... ok
+test src/dippr.rs - dippr::dippr_100 (line 72) ... ok
+test src/density.rs - density::costald_volume (line 150) ... ok
+test src/density.rs - density::rackett_volume (line 69) ... ok
+test src/constantinou_gani.rs - constantinou_gani::cg_vc (line 121) ... ok
+test src/dippr.rs - dippr::dippr_101 (line 103) ... ok
+test src/constantinou_gani.rs - constantinou_gani::cg_tc (line 62) ... ok
+test src/dippr.rs - dippr::dippr_106 (line 238) ... ok
+test src/dippr.rs - dippr::dippr_104 (line 167) ... ok
+test src/dippr.rs - dippr::dippr_102 (line 136) ... ok
+test src/dippr.rs - dippr::dippr_107 (line 276) ... ok
+test src/float.rs - float::Float (line 26) ... ok
+test src/joback.rs - joback::joback_cp (line 334) ... ok
+test src/groups.rs - groups::group_sum (line 38) ... ok
+test src/dippr.rs - dippr::dippr_105 (line 202) ... ok
+test src/joback.rs - joback::joback_gf (line 247) ... ok
+test src/joback.rs - joback::joback_hf (line 219) ... ok
+test src/joback.rs - joback::joback_hfus (line 303) ... ok
+test src/joback.rs - joback::joback_pc (line 161) ... ok
+test src/joback.rs - joback::joback_tc (line 131) ... ok
+test src/joback.rs - joback::joback_tb (line 75) ... ok
+test src/joback.rs - joback::joback_hvap (line 275) ... ok
+test src/joback.rs - joback::joback_tm (line 102) ... ok
+test src/lib.rs - VERSION (line 163) ... ok
+test src/lib.rs - (line 23) ... ok
+test src/joback.rs - joback::joback_vc (line 191) ... ok
+test src/lib.rs - GAS_CONSTANT (line 156) ... ok
+test src/lib.rs - (line 33) ... ok
+test src/joback.rs - joback::joback_viscosity (line 369) ... ok
+test src/loader.rs - loader::parse_record (line 131) ... ok
+test src/loader.rs - loader::record_eval (line 239) ... ok
+test src/lydersen.rs - lydersen::lydersen_tc (line 58) ... ok
+test src/lydersen.rs - lydersen::lydersen_vc (line 119) ... ok
+test src/lydersen.rs - lydersen::lydersen_pc (line 89) ... ok
+test src/nasa.rs - nasa::nasa7_cp_r (line 76) ... ok
+test src/nasa.rs - nasa::nasa7_s_r (line 139) ... ok
+test src/nasa.rs - nasa::nasa7_h_rt (line 107) ... ok
+test src/nasa.rs - nasa::nasa9_cp_r (line 171) ... ok
+test src/nasa.rs - nasa::nasa9_h_rt (line 203) ... ok
+test src/nasa.rs - nasa::shomate_cp (line 274) ... ok
+test src/nasa.rs - nasa::nasa9_s_r (line 239) ... ok
+test src/transport.rs - transport::chapman_enskog_viscosity (line 117) ... ok
+test src/transport.rs - transport::eucken_conductivity (line 201) ... ok
+test src/transport.rs - transport::eucken_modified_conductivity (line 236) ... ok
+test src/transport.rs - transport::letsou_stiel_viscosity (line 75) ... ok
+test src/nasa.rs - nasa::shomate_enthalpy (line 306) ... ok
+test src/transport.rs - transport::sato_riedel_conductivity (line 157) ... ok
+test src/nasa.rs - nasa::shomate_entropy (line 337) ... ok
+test src/vapor.rs - vapor::antoine_temperature (line 97) ... ok
+test src/vapor_cs.rs - vapor_cs::ambrose_walton_pressure (line 132) ... ok
+test src/vapor.rs - vapor::wagner36_pressure (line 195) ... ok
+test src/vapor_cs.rs - vapor_cs::lee_kesler_pressure (line 98) ... ok
+test src/vapor_cs.rs - vapor_cs::lee_kesler_acentric (line 205) ... ok
+test src/vapor.rs - vapor::antoine_pressure (line 53) ... ok
+test src/vapor.rs - vapor::wagner_pressure (line 157) ... ok
+test src/vapor_cs.rs - vapor_cs::acentric_factor (line 171) ... ok
+test src/vaporization.rs - vaporization::chen_enthalpy (line 169) ... ok
+test src/vaporization.rs - vaporization::pitzer_enthalpy (line 103) ... ok
+test src/vaporization.rs - vaporization::riedel_enthalpy (line 137) ... ok
+test src/vaporization.rs - vaporization::watson_enthalpy (line 65) ... ok
+
+test result: ok. 70 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 0.67s; merged doctests compilation took 0.63s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-110005-6cecadecebec4219b8017efa40af9114/demand-f1a8e1de6d804362a94913fc4933f4e6-20261208-144926/work/target/doc/ricemath_chem_props/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-chem-props-rust/go	11.570s
+?   	github.com/ricemath/ricemath-chem-props-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-chem-props-rust/go	0.008s
+?   	github.com/ricemath/ricemath-chem-props-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+2253 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.04s
+types check: 3 value exports and 61 members of Functions agree
+wasm replay: 2228 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+All checks passed!
+22 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 62%]
+..........................................s.                             [100%]
+115 passed, 1 skipped in 1.90s
+
+== Python: pyo3 package python/pyo3 (fmt, clippy, build, pytest)
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-chem-props v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110005-6cecadecebec4219b8017efa40af9114/demand-f1a8e1de6d804362a94913fc4933f4e6-20261208-144926/work)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathchemprops-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110005-6cecadecebec4219b8017efa40af9114/demand-f1a8e1de6d804362a94913fc4933f4e6-20261208-144926/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 20.72s
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling libm v0.2.16
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-chem-props v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110005-6cecadecebec4219b8017efa40af9114/demand-f1a8e1de6d804362a94913fc4933f4e6-20261208-144926/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathchemprops-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110005-6cecadecebec4219b8017efa40af9114/demand-f1a8e1de6d804362a94913fc4933f4e6-20261208-144926/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 30.93s
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+...............                                                          [100%]
+159 passed in 0.81s
+
+== Python: maturin wheel (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-110005-6cecadecebec4219b8017efa40af9114/demand-f1a8e1de6d804362a94913fc4933f4e6-20261208-144926/work/target/wheels/pyrmathchemprops-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl
+....                                                                     [100%]
+4 passed in 0.19s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/ChemProps/Error.pm syntax OK
+perl/lib/Math/RiceMath/ChemProps/FFI.pm syntax OK
+perl/lib/Math/RiceMath/ChemProps.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/ChemProps/Error.pm source OK
+perl/lib/Math/RiceMath/ChemProps/FFI.pm source OK
+perl/lib/Math/RiceMath/ChemProps.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.02s
+perl/t/00-dist.t .... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=737,  3 wallclock secs ( 0.14 usr  0.01 sys +  2.18 cusr  0.41 csys =  2.74 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 61 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 61 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 61 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+2044 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.02s
+test_docs: 2 of 2 passed
+test_errors: 3 of 3 passed
+test_part1: 7 of 7 passed
+warning: doc_cache_create: unusable help text found in file 'ricemath_chemprops_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 54 column 5
+
+test_pkg: 1 of 1 passed
+MATLAB replay: 2228 rows (1114 f64, 1114 f32), 0 differences
+test_replay: 3 of 3 passed
+test_shapes: 6 of 6 passed
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, when checked, then metadata has 60 ids and the registration map matches
+ok 1 - Given JSDoc, when checked, then metadata has 60 ids and the registration map matches
+  ---
+  duration_ms: 93.058258
+  type: 'test'
+  ...
+# Subtest: Given changed or missing documentation, when checked, then failure names the function
+ok 2 - Given changed or missing documentation, when checked, then failure names the function
+  ---
+  duration_ms: 218.042138
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when checked, then namespace, resources, version and XML are validated
+ok 3 - Given a manifest, when checked, then namespace, resources, version and XML are validated
+  ---
+  duration_ms: 344.191869
+  type: 'test'
+  ...
+# Subtest: Given build inputs, when built, then compiled sources and manifest resources exist
+ok 4 - Given build inputs, when built, then compiled sources and manifest resources exist
+  ---
+  duration_ms: 983.220953
+  type: 'test'
+  ...
+# Subtest: Given no engine, when accessed, then initialization is required
+ok 5 - Given no engine, when accessed, then initialization is required
+  ---
+  duration_ms: 1.997224
+  type: 'test'
+  ...
+# Subtest: Given wasm, when custom functions run, then f64 results match exactly
+ok 6 - Given wasm, when custom functions run, then f64 results match exactly
+  ---
+  duration_ms: 2.911107
+  type: 'test'
+  ...
+# Subtest: Given invalid input, when dispatched, then NUM names the input
+ok 7 - Given invalid input, when dispatched, then NUM names the input
+  ---
+  duration_ms: 1.124784
+  type: 'test'
+  ...
+# Subtest: Given wrapper failures, when called, then Excel kinds and details survive
+ok 8 - Given wrapper failures, when called, then Excel kinds and details survive
+  ---
+  duration_ms: 1.209152
+  type: 'test'
+  ...
+# Subtest: Given missing tools, when Excel gate runs, then it fails and files stay unchanged
+ok 9 - Given missing tools, when Excel gate runs, then it fails and files stay unchanged
+  ---
+  duration_ms: 20.948084
+  type: 'test'
+  ...
+# Subtest: Given malformed lint exceptions, when checked, then the gate names file and line
+ok 10 - Given malformed lint exceptions, when checked, then the gate names file and line
+  ---
+  duration_ms: 320.923713
+  type: 'test'
+  ...
+# Subtest: Given the document, when the example runs, then every output line matches
+ok 11 - Given the document, when the example runs, then every output line matches
+  ---
+  duration_ms: 216.206365
+  type: 'test'
+  ...
+# Subtest: Given a changed output line, when compared, then the failure names that line
+ok 12 - Given a changed output line, when compared, then the failure names that line
+  ---
+  duration_ms: 3.586869
+  type: 'test'
+  ...
+# Subtest: Given the document, when checked, then its source, sections and all function ids exist
+ok 13 - Given the document, when checked, then its source, sections and all function ids exist
+  ---
+  duration_ms: 2.436162
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs per member, when Excel calls part 3, then wrapper bits match
+ok 14 - Given two valid inputs per member, when Excel calls part 3, then wrapper bits match
+  ---
+  duration_ms: 20.862647
+  type: 'test'
+  ...
+# Subtest: Given invalid input in each module, when called, then Excel errors retain details
+ok 15 - Given invalid input in each module, when called, then Excel errors retain details
+  ---
+  duration_ms: 2.629258
+  type: 'test'
+  ...
+# Subtest: Given wrapper members, when coverage is checked, then each has one custom function
+ok 16 - Given wrapper members, when coverage is checked, then each has one custom function
+  ---
+  duration_ms: 97.641636
+  type: 'test'
+  ...
+# Subtest: Given fixture tables, when read, then every row is retained
+ok 17 - Given fixture tables, when read, then every row is retained
+  ---
+  duration_ms: 9.356963
+  type: 'test'
+  ...
+# Subtest: Given native results, when bound functions replay, then bits and Excel errors match
+ok 18 - Given native results, when bound functions replay, then bits and Excel errors match
+  ---
+  duration_ms: 181.824952
+  type: 'test'
+  ...
+# Replayed 1114 f64 R lines
+# Subtest: Given worksheet ranges, when flattened, then row order and shape checks hold
+ok 19 - Given worksheet ranges, when flattened, then row order and shape checks hold
+  ---
+  duration_ms: 0.92558
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1861.20707
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-chem-props v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110005-6cecadecebec4219b8017efa40af9114/demand-f1a8e1de6d804362a94913fc4933f4e6-20261208-144926/work)
+   Compiling ricemath-chem-props-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110005-6cecadecebec4219b8017efa40af9114/demand-f1a8e1de6d804362a94913fc4933f4e6-20261208-144926/work/capi)
+    Finished `release` profile [optimized] target(s) in 7.42s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-110005-6cecadecebec4219b8017efa40af9114/demand-f1a8e1de6d804362a94913fc4933f4e6-20261208-144926/work/excel-xll/src/xll.c.
+78305 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-110005-6cecadecebec4219b8017efa40af9114/demand-f1a8e1de6d804362a94913fc4933f4e6-20261208-144926/work/excel-xll/tests/harness.c.
+159619 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-110005-6cecadecebec4219b8017efa40af9114/demand-f1a8e1de6d804362a94913fc4933f4e6-20261208-144926/work/target/xll/wine'
+error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-110005-6cecadecebec4219b8017efa40af9114/demand-f1a8e1de6d804362a94913fc4933f4e6-20261208-144926/work/target/xll/run/wayland-0" plus null terminator exceeds 108 bytes
+error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-110005-6cecadecebec4219b8017efa40af9114/demand-f1a8e1de6d804362a94913fc4933f4e6-20261208-144926/work/target/xll/run/wayland-0" plus null terminator exceeds 108 bytes
+XLL replay: 1114 f64 rows, 0 unregistered, 0 differences (2228 total rows)
+XLL: 60 registrations, 60 UDFs, 0 failures
+
+GATE GREEN
