@@ -10,17 +10,13 @@ from pathlib import Path
 
 import pytest
 
+from .test_readme import _require
+
 ROOT = Path(__file__).resolve().parents[2]
 BASE = "https://github.com/ricemath/ricemath-chem-props/blob/main/"
 DOCS = ("docs/python-install.md", "docs/python-wheels.md", "docs/python-notes.md")
 URLS = {"Install": DOCS[0], "Wheels": DOCS[1], "Python notes": DOCS[2]}
 FORBIDDEN = ("factory-progress", "dev-0", "owner", "path/to/")
-
-
-def _require(condition: object, message: str) -> None:
-    """Fail with `message` when `condition` is false."""
-    if not condition:
-        raise AssertionError(message)
 
 
 def _read(name: str) -> str:
@@ -56,7 +52,7 @@ def test_document_title_links_and_words(name: str) -> None:
 def test_pyproject_and_readme_link_the_documents() -> None:
     """Given pyproject.toml and the README, when read, then they link the documents."""
     urls = tomllib.loads(_read("python/pyproject.toml"))["project"]["urls"]
-    expected = dict(URLS)
+    expected = URLS.copy()
     if (ROOT / "CHANGELOG.md").is_file():
         expected["Changelog"] = "CHANGELOG.md"
     for key, target in expected.items():
@@ -88,11 +84,12 @@ def test_wheel_table_matches_the_workflow() -> None:
     text = _read(DOCS[1])
     rows = re.findall(r"^\| (Linux|macOS|Windows) \| (\S+) \|", text, re.MULTILINE)
     systems = {"ubuntu": "Linux", "macos": "macOS", "windows": "Windows"}
-    expected = {
+    expected = [
         (systems[image.split("-")[0]], "arm64" if image == "macos-14" else cpu)
         for image, cpu in builds
-    }
-    _require(builds and set(rows) == expected and len(rows) == len(builds), f"rows: {rows}")
+    ]
+    _require(builds, "the workflow has no build")
+    _require(sorted(rows) == sorted(expected), f"rows: {rows}")
     for part in ("_native_pyo3", "py.typed", ".pyi", "ctypes"):
         _require(part in text, f"the contents do not name {part!r}")
 

@@ -10,6 +10,7 @@ The package needs Python 3.11 or later (`requires-python = ">=3.11"`).
 A wheel uses the stable ABI of CPython (tag `cp311-abi3`).
 One wheel for each platform serves all these Python versions.
 The [wheel notes](python-wheels.md) list the platforms.
+The [notes for Python users](python-notes.md) describe how the package behaves.
 
 ## Use a virtual environment
 
@@ -80,12 +81,8 @@ cargo build --offline --locked --release -p ricemath-chem-props-capi
 
 Remove `--offline` if Cargo must download dependencies.
 The file is in `target/release/`.
-
-| System | File name |
-|---|---|
-| Linux | `libricemath_chem_props_capi.so` |
-| macOS | `libricemath_chem_props_capi.dylib` |
-| Windows | `ricemath_chem_props_capi.dll` |
+Its name is `libricemath_chem_props_capi.so` on Linux and `libricemath_chem_props_capi.dylib` on macOS.
+On Windows, its name is `ricemath_chem_props_capi.dll`.
 
 Set `RICEMATH_CHEM_PROPS_LIB` to the full path of this file before you import the package.
 On Linux, run these commands from the root of the repository:
@@ -113,8 +110,3 @@ LibraryNotFoundError: C library not found: RICEMATH_CHEM_PROPS_LIB=..., wheel pa
 ```sh
 python -m pip uninstall pyrmathchemprops
 ```
-
-## More information
-
-- [Notes for Python users](python-notes.md)
-- [Python guide](python.md)

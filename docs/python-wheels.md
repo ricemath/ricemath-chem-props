@@ -42,11 +42,7 @@ To build from source, see the [install guide](python-install.md#build-from-sourc
 
 A push of a tag that starts with `v` starts the workflow.
 A person can also start it by hand.
-For each platform, the workflow does these steps:
-
-1. It builds the wheel with maturin.
-2. It installs the wheel in a new virtual environment.
-3. It runs the fixture results again through the compiled module.
-4. It stores the wheel as a workflow artifact.
+For each platform, it builds the wheel with maturin and installs it in a new virtual environment.
+Then it runs the fixture results again and stores the wheel as a workflow artifact.
 
 The workflow has no publish step and uses no secret.
