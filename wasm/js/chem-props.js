@@ -112,10 +112,12 @@ async function packagedBytes() {
  */
 export async function load(given) {
   const source = given === undefined ? await packagedBytes() : given;
+  // WebAssembly.Module is structurally empty, so the instanceof test narrows `source` to never.
+  const bytes = /** @type {ArrayBuffer | ArrayBufferView} */ (source);
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
-    ArrayBuffer.isView(source)
-      ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength).slice().buffer
-      : source,
+    ArrayBuffer.isView(bytes)
+      ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength).slice().buffer
+      : bytes,
   );
   const { exports } = await WebAssembly.instantiate(module);
   const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
