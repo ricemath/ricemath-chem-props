@@ -192,6 +192,16 @@ The report counts route O rows only; it supplies no S/P counts. Method constants
 
 ## Other languages
 
+### JavaScript
+
+The repository of this crate also contains a WebAssembly module with a JavaScript wrapper, published on npm as `@ricemath/chem-props`.
+
+```sh
+npm install @ricemath/chem-props
+```
+
+See [docs/wasm.md](docs/wasm.md).
+
 ### Python
 
 The repository of this crate also contains a binding over the C library (package `pyrmathchemprops` in `python/`, ctypes and pyo3) for Python.
