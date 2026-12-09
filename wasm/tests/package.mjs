@@ -40,6 +40,20 @@ test('package.json is publishable', () => {
   assert.equal(manifest.name, '@ricemath/chem-props');
 });
 
+test('package.json repository, homepage, bugs and keywords name the current repository', () => {
+  const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+  const repo = /^repository = "([^"]+)"/m.exec(cargo)?.[1];
+  assert.ok(repo, 'Cargo.toml has a repository field');
+  assert.equal(manifest.repository?.url, `git+${repo}.git`, 'field repository.url');
+  assert.equal(manifest.repository?.directory, 'wasm/js', 'field repository.directory');
+  assert.ok(manifest.homepage?.startsWith(repo), 'field homepage starts with the repository');
+  assert.ok(manifest.bugs?.url?.startsWith(repo), 'field bugs.url starts with the repository');
+  assert.ok(Array.isArray(manifest.keywords) && manifest.keywords.includes('wasm'),
+    'field keywords lists "wasm"');
+  const rootVersion = /^version = "([^"]+)"/m.exec(cargo)?.[1];
+  assert.equal(manifest.version, rootVersion, 'field version equals the Cargo.toml version');
+});
+
 test('npm pack tarball installs offline; load() and load(bytes) match the fixture results', async () => {
   for (const f of ['chem-props.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
     assert.ok(existsSync(join(pkgDir, f)), `wasm/js/${f} is missing: run wasm/build-npm.sh`);
