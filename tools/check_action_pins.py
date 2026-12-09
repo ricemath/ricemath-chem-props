@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Gate check for GitHub Actions pins.
 
 Fails when a workflow file pins pypa/gh-action-pypi-publish to the commit
