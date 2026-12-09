@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check .github/workflows/npm.yml: the npm publish runs only on a tag, from environment npm.
 
 Rules (each failure prints file:line and the rule):
@@ -50,8 +49,9 @@ def check_text(text):
         line_no = tags[0][0] if tags else 1
         failures.append((line_no, "the tag pattern must be exactly npm-v* (tags: ['npm-v*'])"))
     if "npm-v${version}" not in text or "wasm/js/package.json" not in text:
-        failures.append((1, "the tag/version check is missing (tag must equal npm-v plus the "
-                            "version in wasm/js/package.json)"))
+        failures.append((1, (
+            "the tag/version check is missing (tag must equal npm-v plus the "
+            "version in wasm/js/package.json)")))
     if dispatch and not any("npm publish --dry-run --access public" in line for line in lines):
         failures.append((1, "a workflow_dispatch run must run npm publish --dry-run --access public"))
     for name, first, end in job_ranges(lines):
@@ -62,8 +62,9 @@ def check_text(text):
             if "npm publish" not in line or "--dry-run" in line:
                 continue
             if TAG_GUARD not in job_if or TAG_PREFIX_GUARD not in job_if:
-                failures.append((i + 1, f"job {name}: npm publish without --dry-run can run on "
-                                        "workflow_dispatch (the job needs an if: on a tag npm-v*)"))
+                failures.append((i + 1, (
+                    f"job {name}: npm publish without --dry-run can run on "
+                    "workflow_dispatch (the job needs an if: on a tag npm-v*)")))
             if not has_env:
                 failures.append((i + 1, f"job {name}: the publish has no environment: npm"))
     for number, line in enumerate(lines, start=1):
