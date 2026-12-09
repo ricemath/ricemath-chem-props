@@ -98,6 +98,10 @@ except (OSError, ValueError, KeyError) as error:
     raise SystemExit(f"gate: ERROR: wheels publish: {error}") from error
 WHEELS_PUBLISH
 
+step "npm workflow: publish only on tag npm-v*, from environment npm; manual run is a dry run"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "Python: python/pyproject.toml has the version of the root Cargo.toml"
 python3 -I - <<'PY_VERSION'
 from pathlib import Path
