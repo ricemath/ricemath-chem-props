@@ -22,6 +22,9 @@ include = [
     # packed Cargo.toml no longer holds.
     "!/tests/lint_standard.rs", "!/tests/fn_docs.rs",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_chem_props"
 

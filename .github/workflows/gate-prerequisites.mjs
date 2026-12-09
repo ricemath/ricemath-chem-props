@@ -13,6 +13,9 @@ function checkActions(directory) {
   for (const file of readdirSync(directory).filter((name) => name.endsWith('.yml'))) {
     const lines = readFileSync(join(directory, file), 'utf8').split('\n');
     for (const [index, line] of lines.entries()) {
+      if (/\bmacos-1[34]\b/.test(line)) {
+        throw new Error(`${file}:${index + 1}: retired macOS runner (use macos-15-intel for x86_64 or macos-15 for arm64)`);
+      }
       if (!/^\s*(?:-\s*)?uses:/.test(line)) continue;
       if (!/^\s*(?:-\s*)?uses: [\w.-]+\/[\w.-]+(?:\/[\w./-]+)?@[a-fA-F0-9]{40} # \S.*$/.test(line)) {
         throw new Error(`${file}:${index + 1}: workflow actions must be pinned by full commit hash with # TAG`);
@@ -283,6 +286,40 @@ if (process.argv.includes('--check-actions')) {
     }
   });
 
+  function checkWheels(mutate = () => {}) {
+    const folder = mkdtempSync(join(tmpdir(), 'chemprops-wheels-'));
+    try {
+      mkdirSync(join(folder, '.github/workflows'), { recursive: true });
+      writeFileSync(join(folder, '.github/workflows/wheels.yml'), readFileSync(join(root, '.github/workflows/wheels.yml'), 'utf8'));
+      mutate(join(folder, '.github/workflows/wheels.yml'));
+      const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+      const block = gate.match(/python3 -I - <<'WHEELS_PUBLISH'\n([\s\S]*?)\nWHEELS_PUBLISH/);
+      assert.ok(block, 'gate must contain the wheels publish check');
+      return spawnSync('python3', ['-I', '-'], { input: block[1], cwd: folder, encoding: 'utf8', timeout: 5000 });
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  }
+
+  test('Given the real wheels.yml, when the wheels publish check runs, then it passes', () => {
+    const result = checkWheels();
+    assert.equal(result.status, 0, result.stderr);
+  });
+  test('Given wheels.yml without the publish job, when the wheels publish check runs, then it fails', () => {
+    const result = checkWheels((path) => writeFileSync(path, readFileSync(path, 'utf8').replace(/\n  publish:\n[\s\S]*$/, '\n')));
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /no publish job/);
+  });
+  test('Given wheels.yml with an unpinned action, when the wheels publish check runs, then it fails', () => {
+    const result = checkWheels((path) => writeFileSync(path, readFileSync(path, 'utf8').replace(/pypa\/gh-action-pypi-publish@\w+ # v1\.14\.3/, 'pypa/gh-action-pypi-publish@v1')));
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /must use pinned pypa\/gh-action-pypi-publish/);
+  });
+  test('Given wheels.yml still on the v* tag, when the wheels publish check runs, then it fails', () => {
+    const result = checkWheels((path) => writeFileSync(path, readFileSync(path, 'utf8').replace('tags: ["py-v*"]', 'tags: ["v*"]')));
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+  });
+
   for (const tool of tools) {
     test(`Given missing ${tool}, when gate runs, then it fails before cargo`, () => {
       expectFailure({ missingTool: tool }, `required tool ${tool} is not installed`);
@@ -307,10 +344,13 @@ if (process.argv.includes('--check-actions')) {
       expectFailure({ component }, `required Rust component ${name} is not installed`);
     });
   }
-  for (const [name, content, status] of [
+  for (const [name, content, status, pattern = /ci.yml:1: workflow actions must be pinned/] of [
     ['absent workflows', null, 0],
     ['unpinned action', '      - uses: actions/checkout@v4\n', 1],
     ['pinned action', `      - uses: actions/checkout@${'a'.repeat(40)} # v4\n`, 0],
+    ['retired runner macos-13', '        os: macos-13\n', 1, /ci.yml:1: retired macOS runner/],
+    ['retired runner macos-14', '    runs-on: macos-14\n', 1, /ci.yml:1: retired macOS runner/],
+    ['current runners', '        os: macos-15-intel\n        os: macos-15\n        os: macos-latest\n', 0],
   ]) {
     test(`Given ${name}, when workflow actions are checked, then status is ${status}`, () => {
       const folder = mkdtempSync(join(tmpdir(), 'chemprops-actions-'));
@@ -323,7 +363,7 @@ if (process.argv.includes('--check-actions')) {
           cwd: folder, encoding: 'utf8', timeout: 5000,
         });
         assert.equal(result.status, status, result.stderr);
-        if (status !== 0) assert.match(result.stderr, /ci.yml:1: workflow actions must be pinned/);
+        if (status !== 0) assert.match(result.stderr, pattern);
       } finally {
         rmSync(folder, { recursive: true, force: true });
       }
