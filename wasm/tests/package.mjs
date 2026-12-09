@@ -66,6 +66,11 @@ test('npm pack tarball installs offline; load() and load(bytes) match the fixtur
     assert.ok(listed.includes('chem-props.wasm'), 'the tarball lists chem-props.wasm');
     const allowed = new Set([...manifest.files, 'package.json']);
     assert.deepEqual(listed.filter((p) => !allowed.has(p)), [], 'no file outside "files"');
+    for (const p of listed) {
+      const text = readFileSync(join(pkgDir, p), 'latin1');
+      assert.ok(!text.includes('ricemath-chem-props-rust'),
+        `file ${p} must not contain the old name ricemath-chem-props-rust`);
+    }
 
     const app = join(folder, 'app');
     mkdirSync(app);
