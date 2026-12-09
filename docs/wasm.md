@@ -43,7 +43,7 @@ node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_chem_pro
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-version 0.1.0, 60 functions
+version 0.1.1, 60 functions
 antoinePressure 170.1254279852589
 dippr101 3537.44834545549
 jobackTb 298

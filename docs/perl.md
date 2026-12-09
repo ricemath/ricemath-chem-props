@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::ChemProps` version 0.1.0 is a local source distribution in
+`Math::RiceMath::ChemProps` version 0.1.1 is a local source distribution in
 `perl/`. It is not on CPAN. It embeds no property data: coefficients and group
 contributions are caller inputs. The example inputs below are invented and
 describe no fluid.

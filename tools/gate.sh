@@ -96,6 +96,20 @@ except (OSError, ValueError, KeyError) as error:
     raise SystemExit(f"gate: ERROR: wheels publish: {error}") from error
 WHEELS_PUBLISH
 
+step "Python: python/pyproject.toml has the version of the root Cargo.toml"
+python3 -I - <<'PY_VERSION'
+from pathlib import Path
+import tomllib
+
+try:
+    crate = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+    python = tomllib.loads(Path("python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+except (OSError, ValueError, KeyError) as error:
+    raise SystemExit(f"gate: ERROR: Python version: {error!r}") from error
+if python != crate:
+    raise SystemExit(f"gate: ERROR: Python version: python/pyproject.toml has {python}, Cargo.toml has {crate}")
+PY_VERSION
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'RELEASE_FILES'
 import json
@@ -371,7 +385,7 @@ step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
 python3 -I -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
 REPO=$PWD
 (cd python && CARGO_TARGET_DIR="$REPO/target/pyo3" maturin build --release --offline --locked -q -o "$REPO/target/wheels")
-WHEELS=$(find target/wheels -name 'pyrmathchemprops-0.1.0-cp311-abi3-*.whl')
+WHEELS=$(find target/wheels -name 'pyrmathchemprops-0.1.1-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathchemprops abi3 wheel: $WHEELS"
 # List to a file first: `grep -q` stops reading at the first match, which gives the
 # lister a broken pipe, and `set -o pipefail` then fails the check.
