@@ -15,22 +15,33 @@ Standard library only.
 
 import re
 import sys
+from pathlib import Path
 
 DEFAULT_PATH = ".github/workflows/npm.yml"
 TAG_GUARD = "github.ref_type == 'tag'"
 TAG_PREFIX_GUARD = "startsWith(github.ref_name, 'npm-v')"
+DRY_RUN_COMMAND = "npm publish --dry-run --access public"
+PUBLISH_IF = "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')"
 JOB_LINE = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
 USES_LINE = re.compile(r"^\s*(?:-\s*)?uses:\s*(\S+)")
 PINNED = re.compile(r"^[^@\s]+@[0-9a-f]{40}\s+# v\S+")
+TAG_LINE = re.compile(r"^\s*tags:\s*\[\s*['\"]npm-v\*['\"]\s*\]\s*$")
+ENVIRONMENT_LINE = re.compile(r"^    environment:\s*npm\s*$")
+IF_LINE = re.compile(r"^    if:")
+
+Failure = tuple[int, str]
 
 
-def job_ranges(lines):
+def job_ranges(lines: list[str]) -> list[tuple[str, int, int]]:
     """Return (name, first_index, end_index) for each job under the jobs: key."""
     start = next((i for i, line in enumerate(lines) if line == "jobs:"), None)
     if start is None:
         return []
-    starts = [(i, JOB_LINE.match(lines[i]).group(1))
-              for i in range(start + 1, len(lines)) if JOB_LINE.match(lines[i])]
+    starts = []
+    for i in range(start + 1, len(lines)):
+        match = JOB_LINE.match(lines[i])
+        if match:
+            starts.append((i, match.group(1)))
     ranges = []
     for position, (index, name) in enumerate(starts):
         end = starts[position + 1][0] if position + 1 < len(starts) else len(lines)
@@ -38,41 +49,68 @@ def job_ranges(lines):
     return ranges
 
 
-def check_text(text):
-    """Return a list of (line_number, message); an empty list means the file passes."""
-    lines = text.splitlines()
-    failures = []
-    dispatch = any(line.strip() == "workflow_dispatch:" for line in lines)
+def check_tag_pattern(lines: list[str]) -> list[Failure]:
+    """Check that the push tag pattern is exactly npm-v*."""
     tags = [(i + 1, line) for i, line in enumerate(lines) if re.match(r"^\s*tags:", line)]
-    tag_ok = any(re.match(r"^\s*tags:\s*\[\s*['\"]npm-v\*['\"]\s*\]\s*$", line) for _, line in tags)
-    if not tag_ok:
-        line_no = tags[0][0] if tags else 1
-        failures.append((line_no, "the tag pattern must be exactly npm-v* (tags: ['npm-v*'])"))
-    if "npm-v${version}" not in text or "wasm/js/package.json" not in text:
-        failures.append((1, (
-            "the tag/version check is missing (tag must equal npm-v plus the "
-            "version in wasm/js/package.json)")))
-    if dispatch and not any("npm publish --dry-run --access public" in line for line in lines):
-        failures.append((1, "a workflow_dispatch run must run npm publish --dry-run --access public"))
+    if any(TAG_LINE.match(line) for _, line in tags):
+        return []
+    line_no = tags[0][0] if tags else 1
+    return [(line_no, "the tag pattern must be exactly npm-v* (tags: ['npm-v*'])")]
+
+
+def check_version(text: str) -> list[Failure]:
+    """Check that the workflow compares the tag with the package version."""
+    if "npm-v${version}" in text and "wasm/js/package.json" in text:
+        return []
+    message = ("the tag/version check is missing (tag must equal npm-v plus the "
+               "version in wasm/js/package.json)")
+    return [(1, message)]
+
+
+def check_dispatch(lines: list[str]) -> list[Failure]:
+    """Check that a manual run has the dry-run publish command."""
+    dispatch = any(line.strip() == "workflow_dispatch:" for line in lines)
+    if not dispatch or any(DRY_RUN_COMMAND in line for line in lines):
+        return []
+    return [(1, f"a workflow_dispatch run must run {DRY_RUN_COMMAND}")]
+
+
+def check_publish_jobs(lines: list[str]) -> list[Failure]:
+    """Check that every real publish sits in a tag-only job with environment npm."""
+    failures = []
     for name, first, end in job_ranges(lines):
-        job_if = next((lines[i] for i in range(first + 1, end) if re.match(r"^    if:", lines[i])), "")
-        has_env = any(re.match(r"^    environment:\s*npm\s*$", lines[i]) for i in range(first + 1, end))
+        body = range(first + 1, end)
+        job_if = next((lines[i] for i in body if IF_LINE.match(lines[i])), "")
+        has_env = any(ENVIRONMENT_LINE.match(lines[i]) for i in body)
         for i in range(first, end):
             line = lines[i]
             if "npm publish" not in line or "--dry-run" in line:
                 continue
             if TAG_GUARD not in job_if or TAG_PREFIX_GUARD not in job_if:
-                failures.append((i + 1, (
-                    f"job {name}: npm publish without --dry-run can run on "
-                    "workflow_dispatch (the job needs an if: on a tag npm-v*)")))
+                message = (f"job {name}: npm publish without --dry-run can run on "
+                           "workflow_dispatch (the job needs an if: on a tag npm-v*)")
+                failures.append((i + 1, message))
             if not has_env:
                 failures.append((i + 1, f"job {name}: the publish has no environment: npm"))
+    return failures
+
+
+def check_pins(lines: list[str]) -> list[Failure]:
+    """Check that every action is pinned by a full commit sha."""
+    failures = []
     for number, line in enumerate(lines, start=1):
         if USES_LINE.match(line):
             rest = line.split("uses:", 1)[1].strip()
             if not PINNED.match(rest):
                 failures.append((number, f"action is not pinned by a 40-character sha: {rest}"))
     return failures
+
+
+def check_text(text: str) -> list[Failure]:
+    """Return a list of (line_number, message); an empty list means the file passes."""
+    lines = text.splitlines()
+    return (check_tag_pattern(lines) + check_version(text) + check_dispatch(lines)
+            + check_publish_jobs(lines) + check_pins(lines))
 
 
 GOOD = """name: npm
@@ -112,17 +150,19 @@ jobs:
 """
 
 
-def self_test():
+def self_test() -> int:
+    """Run the failure cases and one good file; return 0 when all behave."""
     cases = {
         "dispatch publish": (
-            GOOD.replace("    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", ""),
+            GOOD.replace(PUBLISH_IF + "\n", ""),
             "can run on workflow_dispatch"),
         "no environment": (
             GOOD.replace("    environment: npm\n", ""), "no environment: npm"),
         "tag pattern": (
             GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"), "npm-v*"),
         "no version check": (
-            GOOD.replace('test "$GITHUB_REF_NAME" = "npm-v${version}"', "true"), "tag/version check"),
+            GOOD.replace('test "$GITHUB_REF_NAME" = "npm-v${version}"', "true"),
+            "tag/version check"),
         "dispatch without dry run": (
             GOOD.replace("npm publish --dry-run --access public", "echo skipped"), "--dry-run"),
         "unpinned action": (
@@ -130,11 +170,12 @@ def self_test():
                          "actions/checkout@v4", 1), "pinned"),
     }
     failed = []
-    if check_text(GOOD):
-        failed.append(f"good file reported: {check_text(GOOD)}")
+    good_failures = check_text(GOOD)
+    if good_failures:
+        failed.append(f"good file reported: {good_failures}")
     for name, (text, expected) in cases.items():
         found = check_text(text)
-        if not any(expected in message and number >= 1 for number, message in found):
+        if not any(expected in message for _, message in found):
             failed.append(f"{name}: expected a failure containing {expected!r}, got {found}")
     if failed:
         for line in failed:
@@ -144,12 +185,12 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check the workflow file named on the command line, or the default one."""
     if argv == ["--self-test"]:
         return self_test()
     path = argv[0] if argv else DEFAULT_PATH
-    with open(path, encoding="utf-8") as handle:
-        text = handle.read()
+    text = Path(path).read_text(encoding="utf-8")
     failures = check_text(text)
     for number, message in failures:
         print(f"{path}:{number}: {message}", file=sys.stderr)
