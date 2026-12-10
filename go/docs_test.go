@@ -11,11 +11,7 @@ import (
 
 func docsRead(t *testing.T, path string) string {
 	t.Helper()
-	data, err := fs.ReadFile(os.DirFS(".."), path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
+	return string(repoFile(t, path))
 }
 
 func docsExampleMismatch(document, source string) error {
