@@ -1,0 +1,7 @@
+# sha256 data-rows path (written by tools/oracle/gen_fixtures.py)
+426265bd5d77f3b14169eb44739ef37fb6151fc691a7f319481230b7ec8ff855 1324 tests/fixtures/cases.tsv
+d059662bed3adabe49f8cf58c9181aa147fa94a601eba1261513016b3222351d 28 tests/fixtures/records.tsv
+8fa1930739646cc0f109969ed6caf893654a3b96f7c44a1d9bba99a83b7f1aa9 1114 tests/fixtures/values.tsv
+819b32fdb6f088c43c1a2e8414330827b2655cb59af17e4a7b1328764ae29e09 1114 tests/fixtures/values_f32.tsv
+853a3310a98d2ef6425e29297059657d06d53a7eeec3e12d53fcae50542be711 0 tools/oracle/formulas.py
+77aa45be7cca257f03f534709acbb2f5d5420486095e9df84c464b30bbbb5cfd 0 tools/oracle/gen_fixtures.py

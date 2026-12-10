@@ -10,12 +10,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-chem-props-rust/go/internal/fixture"
+	"ricemath.com/chem-props/internal/fixture"
 )
 
 // Given module metadata, when read, then version, module path and dependency rules match.
 func TestVersionAndModule(t *testing.T) {
-	cargo, err := os.ReadFile("../Cargo.toml")
+	cargo := repoFile(t, "Cargo.toml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -26,7 +26,7 @@ func TestVersionAndModule(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(mod) != "module github.com/ricemath/ricemath-chem-props-rust/go\n\ngo 1.24\n" {
+	if string(mod) != "module ricemath.com/chem-props\n\ngo 1.24\n" {
 		t.Fatal("unexpected module definition")
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
@@ -74,7 +74,7 @@ func TestFixtureTables(t *testing.T) {
 		{"values.tsv", "function\tcase\tt\tx\ti\terror\to\tscale\tk", 1114},
 		{"values_f32.tsv", "function\tcase\tt\tx\ti\terror\to\tscale\tk", 1114},
 	} {
-		table, err := fixture.Read("../tests/fixtures/" + tc.name)
+		table, err := fixture.Read("testdata/fixtures/" + tc.name)
 		if err != nil {
 			t.Fatal(err)
 		}

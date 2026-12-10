@@ -95,7 +95,7 @@ func TestWatsonEnthalpyPitzerEnthalpyRiedelEnthalpyChenEnthalpyInputChecks(t *te
 
 // Given Rust root exports, when compared with callable Go ports, then the function sets are equal.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	data, err := os.ReadFile("../src/lib.rs")
+	data := repoFile(t, "src/lib.rs")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-chem-props-rust/go
+module ricemath.com/chem-props
 
 go 1.24
