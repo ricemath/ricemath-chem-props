@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["thermodynamics", "vapor-pressure", "joback", "chemical-engineering", "no-std"]
 categories = ["science", "no-std"]
-repository = "https://github.com/ricemath/ricemath-chem-props-rust"
+repository = "https://github.com/ricemath/ricemath-chem-props"
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",

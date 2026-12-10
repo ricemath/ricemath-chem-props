@@ -10,6 +10,14 @@
 | 4: gate, types and fixture replay | done |
 | 5: wrapper documentation and example | done |
 
+## Install from npm
+
+```sh
+npm install @ricemath/chem-props
+```
+
+Node 22 or later is required. The package is an ES module. The npm page is https://www.npmjs.com/package/@ricemath/chem-props. The source is https://github.com/ricemath/ricemath-chem-props.
+
 ## Build
 
 The owner installs the target once: `rustup target add wasm32-unknown-unknown`. Then build from the repository root:

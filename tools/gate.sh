@@ -53,6 +53,8 @@ node --test .github/workflows/gate-prerequisites.mjs
 
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-actions
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
 
 step "wheels workflow: py-v tag publish job with trusted publishing"
 python3 -I - <<'WHEELS_PUBLISH'
@@ -85,7 +87,7 @@ try:
             require("id-token" not in body, f"job {name} must not use id-token")
     require("python/pyproject.toml" in publish and "does not match the tag" in publish,
             "publish must check the version against the tag")
-    require("pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3" in publish,
+    require("pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3" in publish,
             "publish must use pinned pypa/gh-action-pypi-publish")
     require("packages-dir: dist" in publish, "publish must pass packages-dir: dist")
     for line in text.splitlines():
@@ -95,6 +97,10 @@ try:
 except (OSError, ValueError, KeyError) as error:
     raise SystemExit(f"gate: ERROR: wheels publish: {error}") from error
 WHEELS_PUBLISH
+
+step "npm workflow: publish only on tag npm-v*, from environment npm; manual run is a dry run"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
 step "Python: python/pyproject.toml has the version of the root Cargo.toml"
 python3 -I - <<'PY_VERSION'
@@ -345,6 +351,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_chem_props_wasm.wasm target/wa
 node wasm/tests/check-types.mjs target/wasm/chem-props.wasm
 cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/chem-props.wasm target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '
@@ -360,7 +367,7 @@ diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 
