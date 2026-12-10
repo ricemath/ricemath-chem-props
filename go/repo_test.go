@@ -37,7 +37,7 @@ func repoMissing(t *testing.T, rel string) {
 // repoFile reads a file by its path from the repository root.
 func repoFile(t *testing.T, rel string) []byte {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(repoRoot(t), rel))
+	data, err := fs.ReadFile(repoDir(t, "."), rel)
 	if err != nil {
 		repoMissing(t, rel)
 	}
