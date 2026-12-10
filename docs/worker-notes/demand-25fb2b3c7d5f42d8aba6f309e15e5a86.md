@@ -1,1 +1,2 @@
 Plan: add top-level env RUSTUP_TOOLCHAIN: 1.100.1 to .github/workflows/npm.yml, run tools/gate.sh.
+- 2026-12-10T04:06:03Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-25fb2b3c7d5f42d8aba6f309e15e5a86.md.
