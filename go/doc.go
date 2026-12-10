@@ -34,6 +34,6 @@
 //
 // # Examples
 //
-// See the examples in the documentation of this package: [ExampleIsInchikey]
+// See the examples in the documentation of this package: ExampleIsInchikey
 // and Example_errors in the file example_test.go.
 package chemprops
