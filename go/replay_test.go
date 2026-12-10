@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-chem-props-rust/go/internal/fixture"
+	"ricemath.com/chem-props/internal/fixture"
 )
 
 type replayTB interface {
@@ -42,7 +42,7 @@ func fileOf[T Float]() string {
 
 func table(t replayTB, name, columns string) *fixture.Table {
 	t.Helper()
-	data, err := fixture.Read("../tests/fixtures/" + name)
+	data, err := fixture.Read("testdata/fixtures/" + name)
 	if err != nil {
 		t.Fatalf("%s: %v", name, err)
 	}

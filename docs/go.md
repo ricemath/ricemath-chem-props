@@ -10,7 +10,7 @@ The pure Go package ports all 60 Rust free functions. All coefficients and group
 
 ## Use
 
-Module path: `github.com/ricemath/ricemath-chem-props-rust/go`. The import name is `chemprops`. Use Go 1.24 or newer. The package uses the standard library only, with no third-party modules, `require` entries, or `go.sum`.
+Module path: `ricemath.com/chem-props`. The import name is `chemprops`. Use Go 1.24 or newer. The package uses the standard library only, with no third-party modules, `require` entries, or `go.sum`.
 
 The module is not published. Use a clone of this repository and a local `replace` line in your application's `go.mod`, adjusting the relative path:
 
@@ -19,12 +19,12 @@ module example.com/myapp
 
 go 1.24
 
-require github.com/ricemath/ricemath-chem-props-rust/go v0.0.0
+require ricemath.com/chem-props v0.0.0
 
-replace github.com/ricemath/ricemath-chem-props-rust/go => ../ricemath-chem-props-rust/go
+replace ricemath.com/chem-props => ../ricemath-chem-props-rust/go
 ```
 
-The `require` above belongs to the consuming application. Import as `chemprops "github.com/ricemath/ricemath-chem-props-rust/go"`.
+The `require` above belongs to the consuming application. Import as `chemprops "ricemath.com/chem-props"`.
 
 ## API
 
