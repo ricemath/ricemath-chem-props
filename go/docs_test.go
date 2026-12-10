@@ -2,6 +2,9 @@ package chemprops
 
 import (
 	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -120,7 +123,7 @@ func TestDocsGoSectionsAndAccuracy(t *testing.T) {
 	for _, phrase := range []string{
 		"\n## Status\n", "\n## Use\n", "\n## API\n", "\n## Errors\n",
 		"\n## Results and bits\n", "\n## Tests\n", "\n## Example\n",
-		"Go 1.24 or newer", "not published", "standard library only",
+		"Go 1.24 or newer", "go get ricemath.com/chem-props@latest", "standard library only",
 		"within the tolerance of its fixture row", "same bounds as the Rust tests",
 		"not guaranteed to be bit-identical to Rust", "T(x*y) + z",
 		"FMA (fused multiply-add)",
@@ -131,5 +134,140 @@ func TestDocsGoSectionsAndAccuracy(t *testing.T) {
 	}
 	if strings.Contains(document, "TODO") {
 		t.Error("guide contains TODO")
+	}
+}
+
+func docsLocal(t *testing.T, name string) string {
+	t.Helper()
+	data, err := fs.ReadFile(os.DirFS("."), name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+// docsReadmeMismatch checks the sections, the go block and the text block of a README.
+func docsReadmeMismatch(readme, source string) error {
+	if !strings.HasPrefix(readme, "# chemprops\n") {
+		return fmt.Errorf("README.md: missing title")
+	}
+	last := 0
+	for _, heading := range []string{
+		"## Install", "## Example", "## Functions", "## Errors",
+		"## Accuracy", "## Versions", "## Documentation", "## Licence",
+	} {
+		at := strings.Index(readme, "\n"+heading+"\n")
+		if at < 0 || at <= last {
+			return fmt.Errorf("README.md: heading %q missing or out of order", heading)
+		}
+		last = at
+	}
+	pattern := regexp.MustCompile(`(?s)(?:\A|\n)func (Example\w*)\(\) \{\n(.*?\n)\}`)
+	for _, example := range pattern.FindAllStringSubmatch(source, -1) {
+		_, body, ok := strings.Cut(example[2], "\t// docs:start\n")
+		if !ok {
+			continue
+		}
+		code, rest, _ := strings.Cut(body, "\t// docs:end\n")
+		code = strings.TrimPrefix(strings.ReplaceAll(code, "\n\t", "\n"), "\t")
+		want := "func main() {\n\t" + strings.ReplaceAll(strings.TrimSuffix(code, "\n"), "\n", "\n\t") + "\n}\n```\n"
+		if !strings.Contains(readme, want) {
+			return fmt.Errorf("README.md: go block differs from %s", example[1])
+		}
+		_, output, ok := strings.Cut(rest, "\t// Output:\n")
+		if !ok {
+			return fmt.Errorf("%s: missing Output", example[1])
+		}
+		var outputs []string
+		for _, line := range strings.Split(strings.TrimSuffix(output, "\n"), "\n") {
+			outputs = append(outputs, strings.TrimPrefix(line, "\t// "))
+		}
+		start := strings.Index(readme, "```text\n")
+		if start < 0 {
+			return fmt.Errorf("README.md: missing text block")
+		}
+		block, _, _ := strings.Cut(readme[start+len("```text\n"):], "```\n")
+		got := strings.Split(strings.TrimSuffix(block, "\n"), "\n")
+		for i, line := range outputs {
+			if i >= len(got) || got[i] != line {
+				return fmt.Errorf("README.md line %d: expected %q", strings.Count(readme[:start], "\n")+2+i, line)
+			}
+		}
+		if len(got) != len(outputs) {
+			return fmt.Errorf("README.md: expected %d output lines, got %d", len(outputs), len(got))
+		}
+		return nil
+	}
+	return fmt.Errorf("no marked example")
+}
+
+// Given the head, when the README is checked, then sections, code and output match the first marked example.
+func TestDocsGoReadme(t *testing.T) {
+	if err := docsReadmeMismatch(docsLocal(t, "README.md"), docsLocal(t, "example_test.go")); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Given a README output block that differs, when checked, then the check fails and names the line.
+func TestDocsGoReadmeRejectsChangedOutput(t *testing.T) {
+	readme := docsLocal(t, "README.md")
+	marker := "```text\n"
+	at := strings.Index(readme, marker) + len(marker)
+	err := docsReadmeMismatch(readme[:at]+"changed"+readme[at:], docsLocal(t, "example_test.go"))
+	line := strings.Count(readme[:at], "\n") + 1
+	if err == nil || !strings.Contains(err.Error(), fmt.Sprintf("README.md line %d:", line)) {
+		t.Fatalf("expected line %d, got %v", line, err)
+	}
+}
+
+// Given the guides, when links are read, then each is https or a relative file in this folder.
+func TestDocsGoLinks(t *testing.T) {
+	link := regexp.MustCompile(`\]\(([^)]+)\)`)
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
+		for _, m := range link.FindAllStringSubmatch(docsLocal(t, name), -1) {
+			target := m[1]
+			if strings.HasPrefix(target, "https://") {
+				continue
+			}
+			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
+				t.Errorf("%s: bad link %q", name, target)
+				continue
+			}
+			if _, err := os.Stat(filepath.FromSlash(target)); err != nil {
+				t.Errorf("%s: link %q: %v", name, target, err)
+			}
+		}
+	}
+}
+
+// Given the changelog, when read, then its top version equals Version and it names the tag form.
+func TestDocsGoChangelogVersion(t *testing.T) {
+	text := docsLocal(t, "CHANGELOG.md")
+	top := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
+	if top == nil || top[1] != Version {
+		t.Fatalf("top version %v, want %s", top, Version)
+	}
+	if !strings.Contains(text, "`go/v<version>`") {
+		t.Error("tag form go/v<version> missing")
+	}
+}
+
+// Given the folder, when read, then no file tells a replace line for the module.
+func TestDocsGoNoReplaceLine(t *testing.T) {
+	forbidden := []string{"replace " + "ricemath.com/chem-props", "github.com/ricemath/ricemath-chem-props-rust" + "/go"}
+	entries, err := os.ReadDir(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		if e.IsDir() {
+			continue
+		}
+		text := docsLocal(t, e.Name())
+		for _, f := range forbidden {
+			if strings.Contains(text, f) {
+				t.Errorf("%s contains %q", e.Name(), f)
+			}
+		}
 	}
 }
