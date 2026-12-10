@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	chemprops "github.com/ricemath/ricemath-chem-props-rust/go"
+	chemprops "ricemath.com/chem-props"
 )
 
 func ExampleIsInchikey() {
