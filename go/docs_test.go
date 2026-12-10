@@ -2,8 +2,6 @@ package chemprops
 
 import (
 	"fmt"
-	"io/fs"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
