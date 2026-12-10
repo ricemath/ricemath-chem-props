@@ -1,0 +1,29 @@
+ricemath-chem-props
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code and no
+third-party data is in this repository: the Rust code is written new from the equations, and
+every coefficient in the tests is an invented test input.
+
+1. The equations of the Antoine, Wagner, Lee-Kesler, Ambrose-Walton, Rackett (Spencer-Danner),
+   COSTALD (Hankinson-Thomson), Letsou-Stiel, Chapman-Enskog (Neufeld collision integral),
+   Sato-Riedel, Eucken, Watson, Pitzer, Riedel and Chen correlations, the DIPPR equation forms,
+   the NASA 7-term and 9-term and Shomate polynomials, and the Joback, Lydersen and
+   Constantinou-Gani methods, as the seed author recalls them from the published literature. No
+   paper, report or book was read for the seed (every citation is read: none). No coefficient or
+   group table of any source is in this repository.
+
+2. mpmath (Python package), version 1.4.1, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures (routes O and S). No code of it is in
+   this repository; the generator imports it.
+
+3. numpy (Python package), version 2.5.5, BSD-3-Clause
+   Used only by the generator, for the float mirror of the methods that sets the tolerance
+   factors of the fixtures. No code of it is in this repository.
+
+4. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
+   the crate).
+
+A later data table adds its line here (source, licence, citation) before it is embedded: see
+PLAN.md, section "Data rules".
