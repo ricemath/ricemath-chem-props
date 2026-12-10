@@ -223,6 +223,7 @@ See [docs/wasm.md](docs/wasm.md).
 ### Go
 
 The repository of this crate also contains a complete port (package `chemprops` in `go/`, standard library only, `float32` and `float64`) for Go.
+Status: complete, not yet published.
 Install: `go get ricemath.com/chem-props@latest`.
 See https://pkg.go.dev/ricemath.com/chem-props and [docs/go.md](docs/go.md).
 
