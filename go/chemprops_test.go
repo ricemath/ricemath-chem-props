@@ -16,9 +16,6 @@ import (
 // Given module metadata, when read, then version, module path and dependency rules match.
 func TestVersionAndModule(t *testing.T) {
 	cargo := repoFile(t, "Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
 	if !strings.Contains(string(cargo), "\nversion = \""+Version+"\"\n") {
 		t.Fatal("version differs from Cargo.toml")
 	}

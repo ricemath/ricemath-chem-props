@@ -2,7 +2,6 @@ package chemprops
 
 import (
 	"math"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -96,9 +95,6 @@ func TestWatsonEnthalpyPitzerEnthalpyRiedelEnthalpyChenEnthalpyInputChecks(t *te
 // Given Rust root exports, when compared with callable Go ports, then the function sets are equal.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	data := repoFile(t, "src/lib.rs")
-	if err != nil {
-		t.Fatal(err)
-	}
 	ports := map[string]any{
 		"is_inchikey": IsInchikey,
 		"cg_tc":       CgTc[float64], "cg_pc": CgPc[float64], "cg_vc": CgVc[float64], "cg_tb": CgTb[float64], "cg_tm": CgTm[float64], "cg_omega": CgOmega[float64],
