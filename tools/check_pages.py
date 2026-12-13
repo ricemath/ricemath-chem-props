@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the user pages of the repository (standard library only).
 
 Usage: python3 -I tools/check_pages.py [--self-test]
@@ -52,7 +51,7 @@ def crate_functions(root):
     with open(os.path.join(root, "src/lib.rs"), encoding="utf-8") as handle:
         text = handle.read()
     names = []
-    for match in re.finditer(r"^pub use [a-z_0-9]+::(\{[^}]*\}|\w+);", text, re.M):
+    for match in re.finditer(r"^pub use [a-z_0-9]+::(\{[^}]*\}|\w+);", text, re.MULTILINE):
         for word in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", match.group(1)):
             if word[0].islower() and word not in names:
                 names.append(word)
@@ -60,11 +59,11 @@ def crate_functions(root):
 
 def sections(text):
     """Map the header of each `###` section to its body."""
-    parts = re.split(r"^### +(.+)$", text, flags=re.M)
+    parts = re.split(r"^### +(.+)$", text, flags=re.MULTILINE)
     return {parts[i].strip().strip("`"): parts[i + 1] for i in range(1, len(parts) - 1, 2)}
 
 def plain_words(body):
-    match = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|$)", body, re.S)
+    match = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|$)", body, re.DOTALL)
     return squash(match.group(1)) if match else ""
 
 def check_functions_page(root, funcs):
@@ -96,7 +95,7 @@ def check_page(root, rel, text, funcs, words):
         fail("the Languages line is missing or not exact")
     if FOOTER not in text + "\n":
         fail("the footer text is missing or not exact")
-    if rel not in SPECIAL and not re.search(r"^## Release notes\s*$", text, re.M):
+    if rel not in SPECIAL and not re.search(r"^## Release notes\s*$", text, re.MULTILINE):
         fail("'## Release notes' is missing")
     body = text
     cut = text.rfind("\n## Technical notes")
@@ -108,7 +107,7 @@ def check_page(root, rel, text, funcs, words):
     if rel in SPECIAL:
         return errors
     skipped = set()
-    for match in re.finditer(r"^Not in this language:(.*)$", text, re.M):
+    for match in re.finditer(r"^Not in this language:(.*)$", text, re.MULTILINE):
         skipped.update(norm(w) for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", match.group(1)))
     tokens = {norm(t) for t in re.findall(r"[A-Za-z][A-Za-z0-9_]*", text)}
     squashed = squash(text)
