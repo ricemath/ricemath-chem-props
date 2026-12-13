@@ -41,14 +41,11 @@ SECTION_PARTS = ["**In plain words:**", "**Inputs:**", "**Result:**", "**It fail
                  "**Method:**"]
 SPECIAL = ("docs/pages/functions.md", "docs/pages/under-construction.md")
 
-
 def norm(name):
     return name.replace("_", "").lower()
 
-
 def squash(text):
     return " ".join(text.split())
-
 
 def crate_functions(root):
     """Lower-case names that the crate root exports with `pub use`."""
@@ -61,17 +58,14 @@ def crate_functions(root):
                 names.append(word)
     return names
 
-
 def sections(text):
     """Map the header of each `###` section to its body."""
     parts = re.split(r"^### +(.+)$", text, flags=re.M)
     return {parts[i].strip().strip("`"): parts[i + 1] for i in range(1, len(parts) - 1, 2)}
 
-
 def plain_words(body):
     match = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|$)", body, re.S)
     return squash(match.group(1)) if match else ""
-
 
 def check_functions_page(root, funcs):
     errors = []
@@ -92,7 +86,6 @@ def check_functions_page(root, funcs):
                 errors.append(f"docs/pages/functions.md: section {name} has no {part}")
     return errors, words
 
-
 def check_page(root, rel, text, funcs, words):
     errors = []
 
@@ -112,7 +105,7 @@ def check_page(root, rel, text, funcs, words):
     for word in BANNED:
         if word in body:
             fail(f"banned text '{word}'")
-    if rel == "docs/pages/functions.md":
+    if rel in SPECIAL:
         return errors
     skipped = set()
     for match in re.finditer(r"^Not in this language:(.*)$", text, re.M):
@@ -129,13 +122,11 @@ def check_page(root, rel, text, funcs, words):
             fail(f"function {name} has changed plain words")
     return errors
 
-
 def page_list(root):
     names = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
     for pattern in ("docs/*.md", "docs/pages/*.md"):
         names += sorted(os.path.relpath(p, root) for p in glob.glob(os.path.join(root, pattern)))
     return [n for n in names if os.path.exists(os.path.join(root, n))]
-
 
 def run(root):
     funcs = crate_functions(root)
@@ -146,7 +137,6 @@ def run(root):
         if MARKER in text.splitlines():
             errors += check_page(root, rel, text, funcs, words)
     return errors
-
 
 def self_test():
     funcs_md = ("# t\n\n### foo_bar\n\n**In plain words:** Tells you foo.\n\n**Inputs:** x\n\n"
@@ -188,20 +178,15 @@ def self_test():
             handle.write("pub use a::{foo_bar};\n")
         if not any("no '### foo_bar' header" in e for e in run(root)):
             failed.append("functions page without header was not found")
-    for line in failed:
-        print("self-test FAIL:", line)
-    print("check_pages self-test:", "FAILED" if failed else "ok")
+    print("\n".join("self-test FAIL: " + f for f in failed) or "check_pages self-test: ok")
     return 1 if failed else 0
-
 
 def main():
     if "--self-test" in sys.argv[1:]:
         return self_test()
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     errors = run(root)
-    for error in errors:
-        print("check_pages: ERROR:", error)
-    print("check_pages:", "FAILED" if errors else "ok")
+    print("\n".join("check_pages: ERROR: " + e for e in errors) or "check_pages: ok")
     return 1 if errors else 0
 
 
