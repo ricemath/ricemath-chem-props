@@ -1,0 +1,810 @@
+# ricemath-chem-props
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-chem-props/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-chem-props/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-chem-props/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-chem-props/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#vb)
+
+## In plain words
+
+This library works out the properties of one pure chemical, such as how hard it pushes out of a liquid or how much heat it takes to warm it.
+A process engineer needs these numbers to size a pump, a boiler or a distillation column.
+A student needs them to check a hand calculation.
+The library does not hold a table of chemicals. You bring your own numbers for the chemical, and the library does the maths.
+For example, you know the three Antoine numbers of a liquid and its temperature. You call `antoine_pressure`, and it tells you the pressure of the vapor above the liquid at that temperature.
+The library has the same functions in many languages, and the answers are the same.
+
+## Words to know
+
+- **Pure compound:** one chemical, not a mixture.
+- **Correlation:** a short equation that fits measured data. You put in numbers, and you get a property.
+- **Coefficients:** the fixed numbers of a correlation. You get them from your own source. The library has none.
+- **Vapor pressure:** the pressure of the gas that is in balance with the liquid at a given temperature.
+- **Antoine equation:** a three-number correlation for vapor pressure.
+- **Wagner equation:** a four-number correlation for vapor pressure. It needs the critical point.
+- **Critical point:** the highest temperature and pressure at which a liquid and its gas can both exist. `tc` is its temperature in K. `pc` is its pressure in Pa.
+- **Normal boiling point:** the temperature at which the liquid boils at 101325 Pa. `tb` is this temperature in K.
+- **Acentric factor (`omega`):** a number that tells how far a molecule is from a simple round shape. It has no unit.
+- **Reduced temperature:** the temperature divided by `tc`. It has no unit.
+- **Enthalpy:** the heat content of a substance. A change of enthalpy is the heat that you add at constant pressure.
+- **Enthalpy of vaporization:** the heat that turns one mole of liquid into gas at one temperature.
+- **Heat capacity (`cp`):** the heat that warms one mole of a substance by 1 K.
+- **Entropy:** a measure of how spread out the energy of a substance is.
+- **Ideal gas:** a gas at low pressure, where the molecules do not affect each other.
+- **Mole:** a fixed, very large number of molecules. A mole is the unit of amount.
+- **Molar volume:** the volume of one mole, in m³/mol.
+- **Viscosity:** how much a fluid resists flow, in Pa s. Honey has a high viscosity.
+- **Thermal conductivity:** how well a substance carries heat, in W/(m K).
+- **DIPPR forms:** a set of numbered equations (100 to 107) that fit properties against temperature.
+- **NASA polynomials:** equations of 7 or 9 numbers for heat capacity, enthalpy and entropy of an ideal gas.
+- **Shomate equation:** an equation of 8 numbers for the same ideal-gas properties.
+- **Group contribution:** a way to estimate a property from the parts (groups of atoms) of a molecule. Each part adds a fixed amount.
+- **Group sum:** the total of the counts of the groups times their amounts.
+- **Joback, Lydersen, Constantinou-Gani:** three group-contribution methods.
+- **Record:** one line of text with the name of a chemical, a property, a form and its coefficients.
+- **InChIKey:** a 27-character code that names a chemical in a standard way.
+- **PubChem CID:** the number of a chemical in the PubChem database.
+
+## Vapor pressure and boiling
+
+Temperatures are in K. Pressures are in Pa unless the coefficients use another unit.
+
+### antoine_pressure
+
+**In plain words:** Tells you the vapor pressure of a liquid at a given temperature. You need the three Antoine numbers of the liquid.
+
+**Inputs:** `a`, `b`, `c`: the Antoine numbers (finite; their unit follows your source). `t`: the temperature, in the unit of your numbers (finite, and `t + c` must be above 0).
+
+**Result:** The vapor pressure, in the pressure unit of your numbers.
+
+**It fails when:** An input is not a finite number, `t + c` is 0 or less, or the result does not fit in the number type.
+
+**Method:** The base-10 Antoine equation, `log10(p) = a - b / (t + c)`.
+
+### antoine_temperature
+
+**In plain words:** Tells you at which temperature a liquid has a given vapor pressure. It is the reverse of `antoine_pressure`. You need the same three Antoine numbers.
+
+**Inputs:** `a`, `b`, `c`: the Antoine numbers (finite). `p`: the pressure, in the unit of your numbers (finite, above 0).
+
+**Result:** The temperature, in the unit of your numbers.
+
+**It fails when:** An input is not a finite number, `p` is 0 or less, or no temperature with `t + c` above 0 gives that pressure.
+
+**Method:** The Antoine equation solved for the temperature, `t = b / (a - log10(p)) - c`.
+
+### wagner_pressure
+
+**In plain words:** Tells you the vapor pressure of a liquid from its critical point and four Wagner numbers. Use it when you have a Wagner fit and not an Antoine fit.
+
+**Inputs:** `coef`: four Wagner numbers `[A, B, C, D]` (finite, no unit). `tc`: critical temperature in K (finite, above 0). `pc`: critical pressure (finite, above 0). `t`: temperature in K (finite, above 0, not above `tc`).
+
+**Result:** The vapor pressure, in the unit of `pc`. At `t = tc` the result is `pc`.
+
+**It fails when:** An input is not finite, `tc`, `pc` or `t` is 0 or less, `t` is above `tc`, or the result does not fit in the number type.
+
+**Method:** The Wagner equation with the powers 1, 1.5, 2.5 and 5 of the distance from the critical point.
+
+### wagner36_pressure
+
+**In plain words:** Tells you the vapor pressure from the critical point and four Wagner numbers of the second form. Use it when your Wagner fit is of the 3-6 form.
+
+**Inputs:** `coef`: four Wagner numbers `[A, B, C, D]` (finite, no unit). `tc`: critical temperature in K (finite, above 0). `pc`: critical pressure (finite, above 0). `t`: temperature in K (finite, above 0, not above `tc`).
+
+**Result:** The vapor pressure, in the unit of `pc`.
+
+**It fails when:** An input is not finite, `tc`, `pc` or `t` is 0 or less, `t` is above `tc`, or the result does not fit in the number type.
+
+**Method:** The Wagner equation with the powers 1, 1.5, 3 and 6 of the distance from the critical point.
+
+### lee_kesler_pressure
+
+**In plain words:** Gives a rough vapor pressure when you know only the critical point and the acentric factor. You need no fitted numbers.
+
+**Inputs:** `tc`: critical temperature in K (above 0). `pc`: critical pressure in Pa (above 0). `omega`: acentric factor (finite). `t`: temperature in K (above 0, not above `tc`).
+
+**Result:** The vapor pressure in Pa.
+
+**It fails when:** An input is not finite, `tc`, `pc` or `t` is 0 or less, `t` is above `tc`, or the result does not fit in the number type.
+
+**Method:** The Lee-Kesler corresponding-states equation, with the reduced temperature and the acentric factor.
+
+### ambrose_walton_pressure
+
+**In plain words:** Gives a rough vapor pressure from the critical point and the acentric factor. It is another way to do what `lee_kesler_pressure` does.
+
+**Inputs:** `tc`: critical temperature in K (above 0). `pc`: critical pressure in Pa (above 0). `omega`: acentric factor (finite). `t`: temperature in K (above 0, not above `tc`).
+
+**Result:** The vapor pressure in Pa.
+
+**It fails when:** An input is not finite, `tc`, `pc` or `t` is 0 or less, `t` is above `tc`, or the result does not fit in the number type.
+
+**Method:** The Ambrose-Walton corresponding-states equation.
+
+### acentric_factor
+
+**In plain words:** Tells you the acentric factor of a chemical. You need its critical pressure and its vapor pressure at 0.7 times its critical temperature.
+
+**Inputs:** `pc`: critical pressure (above 0). `psat`: vapor pressure at `t = 0.7 tc`, in the same unit as `pc` (above 0).
+
+**Result:** The acentric factor. It has no unit.
+
+**It fails when:** `pc` or `psat` is not finite or is 0 or less.
+
+**Method:** The definition, `omega = -log10(psat / pc) - 1`.
+
+### lee_kesler_acentric
+
+**In plain words:** Estimates the acentric factor when you know the critical point and the normal boiling point. Use it when you have no vapor pressure at 0.7 times the critical temperature.
+
+**Inputs:** `tc`: critical temperature in K (above 0). `pc`: critical pressure in Pa (above 0). `tb`: normal boiling point in K (above 0, below `tc`).
+
+**Result:** The acentric factor. It has no unit.
+
+**It fails when:** An input is not finite, one is 0 or less, `tb` is not below `tc`, or the result does not fit in the number type.
+
+**Method:** The Lee-Kesler equation solved for the acentric factor at the normal boiling point.
+
+## Liquid volume
+
+### rackett_volume
+
+**In plain words:** Tells you the volume of one mole of a liquid at a given temperature. You need the critical point and the Rackett factor of the liquid.
+
+**Inputs:** `tc`: critical temperature in K (above 0). `pc`: critical pressure in Pa (above 0). `zra`: the Rackett factor (above 0, no unit). `t`: temperature in K (above 0, not above `tc`).
+
+**Result:** The molar volume in m³/mol.
+
+**It fails when:** An input is not finite, one is 0 or less, `t` is above `tc`, or the result does not fit in the number type.
+
+**Method:** The Spencer-Danner form of the Rackett equation.
+
+### rackett_volume_ref
+
+**In plain words:** Tells you the volume of one mole of a liquid at a new temperature. You know its volume at one other temperature.
+
+**Inputs:** `tc`: critical temperature in K (above 0). `zra`: the Rackett factor (above 0). `t_ref`: the known temperature in K (above 0, not above `tc`). `v_ref`: the volume at `t_ref` in m³/mol (above 0). `t`: new temperature in K (above 0, not above `tc`).
+
+**Result:** The molar volume at `t` in m³/mol.
+
+**It fails when:** An input is not finite, one is 0 or less, `t_ref` or `t` is above `tc`, or the result does not fit in the number type.
+
+**Method:** The Rackett equation, scaled by the known volume at the reference temperature.
+
+### costald_volume
+
+**In plain words:** Tells you the volume of one mole of a liquid at a given temperature. Use it when you have the COSTALD characteristic volume and the acentric factor.
+
+**Inputs:** `tc`: critical temperature in K (above 0). `v_star`: the characteristic volume in m³/mol (above 0). `omega`: acentric factor (finite). `t`: temperature in K (above 0). The ratio `t / tc` must be from 0.25 to 0.95.
+
+**Result:** The molar volume in m³/mol.
+
+**It fails when:** An input is not finite, `tc`, `v_star` or `t` is 0 or less, `t / tc` is outside 0.25 to 0.95, or the result does not fit in the number type.
+
+**Method:** The COSTALD equation of Hankinson and Thomson.
+
+## Enthalpy of vaporization
+
+### watson_enthalpy
+
+**In plain words:** Tells you the heat that turns one mole of liquid into gas at a new temperature. You know this heat at one other temperature.
+
+**Inputs:** `tc`: critical temperature in K (above 0). `t_ref`: the known temperature in K (above 0, below `tc`). `h_ref`: the heat at `t_ref` in J/mol (above 0). `n`: the Watson exponent (above 0; 0.38 is common). `t`: new temperature in K (above 0, not above `tc`).
+
+**Result:** The enthalpy of vaporization at `t`, in the unit of `h_ref`.
+
+**It fails when:** An input is not finite, one is 0 or less, `t_ref` is not below `tc`, `t` is above `tc`, or the result is below 0.
+
+**Method:** The Watson scaling law, `h = h_ref ((tc - t) / (tc - t_ref))^n`.
+
+### pitzer_enthalpy
+
+**In plain words:** Tells you the heat that turns one mole of liquid into gas at a given temperature. You need only the critical temperature and the acentric factor.
+
+**Inputs:** `tc`: critical temperature in K (above 0). `omega`: acentric factor (finite). `t`: temperature in K (above 0, not above `tc`).
+
+**Result:** The enthalpy of vaporization in J/mol.
+
+**It fails when:** An input is not finite, `tc` or `t` is 0 or less, `t` is above `tc`, or the result is below 0.
+
+**Method:** The Pitzer corresponding-states equation.
+
+### riedel_enthalpy
+
+**In plain words:** Tells you the heat that turns one mole of liquid into gas at the normal boiling point. You need the critical point and the boiling point.
+
+**Inputs:** `tc`: critical temperature in K (above 0). `pc`: critical pressure in Pa (above 0). `tb`: normal boiling point in K (above 0, below `tc`).
+
+**Result:** The enthalpy of vaporization at `tb` in J/mol.
+
+**It fails when:** An input is not finite, one is 0 or less, `tb` is not below `tc`, or the result is below 0.
+
+**Method:** The Riedel equation.
+
+### chen_enthalpy
+
+**In plain words:** Tells you the heat that turns one mole of liquid into gas at the normal boiling point. It is another way to do what `riedel_enthalpy` does.
+
+**Inputs:** `tc`: critical temperature in K (above 0). `pc`: critical pressure in Pa (above 0). `tb`: normal boiling point in K (above 0, below `tc`).
+
+**Result:** The enthalpy of vaporization at `tb` in J/mol.
+
+**It fails when:** An input is not finite, one is 0 or less, `tb` is not below `tc`, or the result is below 0.
+
+**Method:** The Chen equation.
+
+## DIPPR equation forms
+
+In these functions, `c` holds your coefficients in the units of your source. The library has no DIPPR coefficients. `t` is the temperature in K (above 0).
+
+### dippr_100
+
+**In plain words:** Works out a property at a temperature from a polynomial. It is a plain sum of powers of the temperature.
+
+**Inputs:** `c`: five coefficients `[A, B, C, D, E]` (finite). `t`: temperature in K (above 0).
+
+**Result:** The property, in the unit of your coefficients.
+
+**It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+
+**Method:** DIPPR form 100, `A + B t + C t² + D t³ + E t⁴`.
+
+### dippr_101
+
+**In plain words:** Works out a property that changes by a large factor with temperature, such as vapor pressure or viscosity of a liquid.
+
+**Inputs:** `c`: five coefficients `[A, B, C, D, E]` (finite). `t`: temperature in K (above 0).
+
+**Result:** The property, in the unit of your coefficients. It is always above 0.
+
+**It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result is 0 or less or does not fit in the number type.
+
+**Method:** DIPPR form 101, `exp(A + B / t + C ln t + D t^E)`.
+
+### dippr_102
+
+**In plain words:** Works out a property of a gas, such as viscosity or thermal conductivity, at a given temperature.
+
+**Inputs:** `c`: four coefficients `[A, B, C, D]` (finite). `t`: temperature in K (above 0).
+
+**Result:** The property, in the unit of your coefficients.
+
+**It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+
+**Method:** DIPPR form 102, `A t^B / (1 + C / t + D / t²)`.
+
+### dippr_104
+
+**In plain words:** Works out a property that has terms in inverse powers of the temperature, such as the second virial coefficient of a gas.
+
+**Inputs:** `c`: five coefficients `[A, B, C, D, E]` (finite). `t`: temperature in K (above 0).
+
+**Result:** The property, in the unit of your coefficients.
+
+**It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+
+**Method:** DIPPR form 104, `A + B / t + C / t³ + D / t⁸ + E / t⁹`.
+
+### dippr_105
+
+**In plain words:** Works out the density of a liquid at a given temperature. You need it to stay at or below the critical temperature of your fit.
+
+**Inputs:** `c`: four coefficients `[A, B, C, D]` (finite; `B` and `C` above 0). `t`: temperature in K (above 0, not above `C`).
+
+**Result:** The property, in the unit of your coefficients.
+
+**It fails when:** A coefficient or `t` is not finite, `B` or `C` is 0 or less, `t` is 0 or less or above `C`, or the result does not fit in the number type.
+
+**Method:** DIPPR form 105, `A / B^(1 + (1 - t / C)^D)`.
+
+### dippr_106
+
+**In plain words:** Works out a property that falls to zero at the critical temperature, such as the enthalpy of vaporization or the surface tension.
+
+**Inputs:** `c`: five coefficients `[A, B, C, D, E]` (finite). `tc`: critical temperature in K (finite, above 0). `t`: temperature in K (above 0, not above `tc`).
+
+**Result:** The property, in the unit of your coefficients.
+
+**It fails when:** A coefficient, `tc` or `t` is not finite, `tc` or `t` is 0 or less, `t` is above `tc`, or the result does not fit in the number type.
+
+**Method:** DIPPR form 106, `A (1 - tr)^(B + C tr + D tr² + E tr³)` with `tr = t / tc`.
+
+### dippr_107
+
+**In plain words:** Works out the heat capacity of an ideal gas at a given temperature. Use it when your source gives the Aly-Lee form.
+
+**Inputs:** `c`: five coefficients `[A, B, C, D, E]` (finite; `C` and `E` above 0). `t`: temperature in K (above 0).
+
+**Result:** The property, in the unit of your coefficients.
+
+**It fails when:** A coefficient or `t` is not finite, `C` or `E` is 0 or less, `t` is 0 or less, or the result does not fit in the number type.
+
+**Method:** DIPPR form 107, with a `sinh` term and a `cosh` term.
+
+## Ideal-gas heat capacity, enthalpy and entropy
+
+You choose the temperature range of your fit and pass its coefficients. `t` is the temperature in K (above 0).
+
+### nasa7_cp_r
+
+**In plain words:** Tells you how much heat an ideal gas needs to warm up by 1 K, as a ratio to the gas constant. You need the 7 NASA numbers of the right temperature range.
+
+**Inputs:** `a`: seven coefficients (finite). `t`: temperature in K (above 0).
+
+**Result:** `cp / R`. It has no unit.
+
+**It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+
+**Method:** The NASA 7-term polynomial for heat capacity.
+
+### nasa7_h_rt
+
+**In plain words:** Tells you the enthalpy of an ideal gas, as a ratio to `R t`. Use it to find the heat that a gas stream carries.
+
+**Inputs:** `a`: seven coefficients (finite). `t`: temperature in K (above 0).
+
+**Result:** `h / (R t)`. It has no unit.
+
+**It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+
+**Method:** The NASA 7-term polynomial for enthalpy.
+
+### nasa7_s_r
+
+**In plain words:** Tells you the entropy of an ideal gas, as a ratio to the gas constant. Use it for balances of energy that need entropy.
+
+**Inputs:** `a`: seven coefficients (finite). `t`: temperature in K (above 0).
+
+**Result:** `s / R`. It has no unit.
+
+**It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+
+**Method:** The NASA 7-term polynomial for entropy.
+
+### nasa9_cp_r
+
+**In plain words:** Tells you how much heat an ideal gas needs to warm up by 1 K, as a ratio to the gas constant. Use it when your source gives 9 NASA numbers.
+
+**Inputs:** `a`: nine coefficients (finite). `t`: temperature in K (above 0).
+
+**Result:** `cp / R`. It has no unit.
+
+**It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+
+**Method:** The NASA 9-term polynomial for heat capacity.
+
+### nasa9_h_rt
+
+**In plain words:** Tells you the enthalpy of an ideal gas, as a ratio to `R t`. Use it when your source gives 9 NASA numbers.
+
+**Inputs:** `a`: nine coefficients (finite). `t`: temperature in K (above 0).
+
+**Result:** `h / (R t)`. It has no unit.
+
+**It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+
+**Method:** The NASA 9-term polynomial for enthalpy.
+
+### nasa9_s_r
+
+**In plain words:** Tells you the entropy of an ideal gas, as a ratio to the gas constant. Use it when your source gives 9 NASA numbers.
+
+**Inputs:** `a`: nine coefficients (finite). `t`: temperature in K (above 0).
+
+**Result:** `s / R`. It has no unit.
+
+**It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+
+**Method:** The NASA 9-term polynomial for entropy.
+
+### shomate_cp
+
+**In plain words:** Tells you how much heat one mole of an ideal gas needs to warm up by 1 K. Use it when your source gives Shomate numbers.
+
+**Inputs:** `c`: eight coefficients `[A, B, C, D, E, F, G, H]` (finite). `t`: temperature in K (above 0).
+
+**Result:** The heat capacity in J/(mol K).
+
+**It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+
+**Method:** The Shomate equation for heat capacity, with `t / 1000` as the variable.
+
+### shomate_enthalpy
+
+**In plain words:** Tells you how much heat one mole of an ideal gas gains when it warms from 298.15 K to the temperature `t`.
+
+**Inputs:** `c`: eight coefficients (finite). `t`: temperature in K (above 0).
+
+**Result:** The enthalpy change from 298.15 K, in kJ/mol.
+
+**It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+
+**Method:** The Shomate equation for enthalpy.
+
+### shomate_entropy
+
+**In plain words:** Tells you the entropy of one mole of an ideal gas at the temperature `t`.
+
+**Inputs:** `c`: eight coefficients (finite). `t`: temperature in K (above 0).
+
+**Result:** The entropy in J/(mol K).
+
+**It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+
+**Method:** The Shomate equation for entropy.
+
+## Viscosity and thermal conductivity
+
+Molar mass `mw` is in g/mol.
+
+### letsou_stiel_viscosity
+
+**In plain words:** Estimates the viscosity of a liquid at a high temperature. Use it when you know the critical point and the acentric factor.
+
+**Inputs:** `tc`: critical temperature in K (above 0). `pc`: critical pressure in Pa (above 0). `omega`: acentric factor (finite). `mw`: molar mass in g/mol (above 0). `t`: temperature in K (above 0).
+
+**Result:** The viscosity in Pa s.
+
+**It fails when:** An input is not finite, `tc`, `pc`, `mw` or `t` is 0 or less, or the result is 0 or less (the temperature is above the range of the method).
+
+**Method:** The Letsou-Stiel correlation with the reduced temperature.
+
+### chapman_enskog_viscosity
+
+**In plain words:** Estimates the viscosity of a dilute gas at a given temperature. You need the size and the stickiness of the molecule.
+
+**Inputs:** `mw`: molar mass in g/mol (above 0). `sigma`: molecule diameter in angstrom (above 0). `eps_k`: energy ratio ε/k in K (above 0). `t`: temperature in K (above 0).
+
+**Result:** The viscosity in Pa s.
+
+**It fails when:** An input is not finite, an input is 0 or less, or the result does not fit in the number type.
+
+**Method:** The Chapman-Enskog equation with the collision integral of Neufeld.
+
+### sato_riedel_conductivity
+
+**In plain words:** Estimates how well a liquid carries heat. You need its critical and boiling temperatures.
+
+**Inputs:** `tc`: critical temperature in K (above 0). `tb`: normal boiling point in K (above 0, below `tc`). `mw`: molar mass in g/mol (above 0). `t`: temperature in K (above 0, not above `tc`).
+
+**Result:** The thermal conductivity in W/(m K).
+
+**It fails when:** An input is not finite, an input is 0 or less, `tb` is not below `tc`, `t` is above `tc`, or the result does not fit in the number type.
+
+**Method:** The Sato-Riedel correlation.
+
+### eucken_conductivity
+
+**In plain words:** Estimates how well a dilute gas carries heat. You know its viscosity and its heat capacity.
+
+**Inputs:** `mw`: molar mass in g/mol (above 0). `cv`: heat capacity at constant volume in J/(mol K) (above 0). `eta`: viscosity in Pa s (above 0).
+
+**Result:** The thermal conductivity in W/(m K).
+
+**It fails when:** An input is not finite, an input is 0 or less, or the result does not fit in the number type.
+
+**Method:** The Eucken relation, `k = eta (cv + 2.25 R) / M`.
+
+### eucken_modified_conductivity
+
+**In plain words:** Estimates how well a dilute gas carries heat. It is a closer fit than `eucken_conductivity` for molecules with more than one atom.
+
+**Inputs:** `mw`: molar mass in g/mol (above 0). `cv`: heat capacity at constant volume in J/(mol K) (above 0). `eta`: viscosity in Pa s (above 0).
+
+**Result:** The thermal conductivity in W/(m K).
+
+**It fails when:** An input is not finite, an input is 0 or less, or the result does not fit in the number type.
+
+**Method:** The modified Eucken relation, `k = eta (1.32 cv + 1.77 R) / M`.
+
+## Group contributions
+
+You make each sum with `group_sum`, with the contributions from the paper of the method. The library has no table of groups.
+
+### group_sum
+
+**In plain words:** Adds up the parts of a molecule. For each kind of group you give the count and the amount that one group adds.
+
+**Inputs:** `counts`: how many groups of each kind (finite, not below 0; fractions are allowed). `values`: the amount of each kind (finite; the same length as `counts`).
+
+**Result:** The sum of each count times its amount. An empty list gives 0.
+
+**It fails when:** A count is not finite or is below 0, the lists differ in length, a value is not finite, or the sum does not fit in the number type.
+
+**Method:** The sum of `counts[k] * values[k]`, added in order.
+
+### joback_tb
+
+**In plain words:** Estimates the normal boiling point of a chemical from the groups in its molecule.
+
+**Inputs:** `sum`: the Joback group sum for boiling point (finite).
+
+**Result:** The normal boiling point in K.
+
+**It fails when:** `sum` is not finite, or the result is below 0 or does not fit in the number type.
+
+**Method:** Joback: `198 + sum`.
+
+### joback_tm
+
+**In plain words:** Estimates the melting point of a chemical from the groups in its molecule.
+
+**Inputs:** `sum`: the Joback group sum for melting point (finite).
+
+**Result:** The melting point in K.
+
+**It fails when:** `sum` is not finite, or the result is below 0 or does not fit in the number type.
+
+**Method:** Joback: `122.5 + sum`.
+
+### joback_tc
+
+**In plain words:** Estimates the critical temperature of a chemical. You need its boiling point and its group sum.
+
+**Inputs:** `tb`: normal boiling point in K (above 0). `sum`: the Joback group sum for critical temperature (finite).
+
+**Result:** The critical temperature in K.
+
+**It fails when:** `tb` or `sum` is not finite, `tb` is 0 or less, or the result is below 0 or does not fit in the number type.
+
+**Method:** Joback: `tb / (0.584 + 0.965 sum - sum²)`.
+
+### joback_pc
+
+**In plain words:** Estimates the critical pressure of a chemical. You need the number of atoms in a molecule and its group sum.
+
+**Inputs:** `atoms`: the number of atoms in the molecule (finite, above 0). `sum`: the Joback group sum for critical pressure (finite).
+
+**Result:** The critical pressure in Pa.
+
+**It fails when:** `atoms` or `sum` is not finite, `atoms` is 0 or less, or the result does not fit in the number type.
+
+**Method:** Joback: `1e5 / (0.113 + 0.0032 atoms - sum)²`.
+
+### joback_vc
+
+**In plain words:** Estimates the volume of one mole of a chemical at its critical point.
+
+**Inputs:** `sum`: the Joback group sum for critical volume (finite).
+
+**Result:** The critical volume in m³/mol.
+
+**It fails when:** `sum` is not finite, or the result is below 0 or does not fit in the number type.
+
+**Method:** Joback: `(17.5 + sum) * 1e-6`.
+
+### joback_hf
+
+**In plain words:** Estimates the heat that is set free or taken in when one mole of an ideal gas forms from its elements.
+
+**Inputs:** `sum`: the Joback group sum for enthalpy of formation (finite).
+
+**Result:** The enthalpy of formation in J/mol. It can be negative.
+
+**It fails when:** `sum` is not finite, or the result does not fit in the number type.
+
+**Method:** Joback: `(68.29 + sum) * 1e3`.
+
+### joback_gf
+
+**In plain words:** Estimates the Gibbs energy of formation of an ideal gas. It tells you if a chemical forms on its own from its elements.
+
+**Inputs:** `sum`: the Joback group sum for Gibbs energy (finite).
+
+**Result:** The Gibbs energy of formation in J/mol. It can be negative.
+
+**It fails when:** `sum` is not finite, or the result does not fit in the number type.
+
+**Method:** Joback: `(53.88 + sum) * 1e3`.
+
+### joback_hvap
+
+**In plain words:** Estimates the heat that turns one mole of liquid into gas at the normal boiling point.
+
+**Inputs:** `sum`: the Joback group sum for enthalpy of vaporization (finite).
+
+**Result:** The enthalpy of vaporization in J/mol.
+
+**It fails when:** `sum` is not finite, or the result is below 0 or does not fit in the number type.
+
+**Method:** Joback: `(15.30 + sum) * 1e3`.
+
+### joback_hfus
+
+**In plain words:** Estimates the heat that melts one mole of a solid at its melting point.
+
+**Inputs:** `sum`: the Joback group sum for enthalpy of fusion (finite).
+
+**Result:** The enthalpy of fusion in J/mol.
+
+**It fails when:** `sum` is not finite, or the result does not fit in the number type.
+
+**Method:** Joback: `(-0.88 + sum) * 1e3`.
+
+### joback_cp
+
+**In plain words:** Estimates the heat capacity of an ideal gas at a given temperature from the groups in its molecule.
+
+**Inputs:** `sums`: four Joback group sums for the heat-capacity terms (finite). `t`: temperature in K (above 0).
+
+**Result:** The heat capacity in J/(mol K).
+
+**It fails when:** A sum or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+
+**Method:** Joback: a polynomial of the third degree in the temperature.
+
+### joback_viscosity
+
+**In plain words:** Estimates the viscosity of a liquid at a given temperature from the groups in its molecule.
+
+**Inputs:** `mw`: molar mass in g/mol (above 0). `sums`: two Joback group sums for viscosity (finite). `t`: temperature in K (above 0).
+
+**Result:** The viscosity in Pa s.
+
+**It fails when:** An input is not finite, `mw` or `t` is 0 or less, or the result is below 0 or does not fit in the number type.
+
+**Method:** Joback: `mw * exp((s0 - 597.82) / t + s1 - 11.202)`.
+
+### lydersen_tc
+
+**In plain words:** Estimates the critical temperature of a chemical. You need its boiling point and its Lydersen group sum.
+
+**Inputs:** `tb`: normal boiling point in K (above 0). `sum`: the Lydersen group sum (finite).
+
+**Result:** The critical temperature in K.
+
+**It fails when:** An input is not finite, `tb` is 0 or less, or the result is 0 or less or does not fit in the number type.
+
+**Method:** Lydersen: `tb / (0.567 + sum - sum²)`.
+
+### lydersen_pc
+
+**In plain words:** Estimates the critical pressure of a chemical. You need its molar mass and its Lydersen group sum.
+
+**Inputs:** `mw`: molar mass in g/mol (above 0). `sum`: the Lydersen group sum (finite).
+
+**Result:** The critical pressure in Pa.
+
+**It fails when:** An input is not finite, `mw` is 0 or less, or the result is 0 or less or does not fit in the number type.
+
+**Method:** Lydersen: `101325 mw / (0.34 + sum)²`.
+
+### lydersen_vc
+
+**In plain words:** Estimates the volume of one mole of a chemical at its critical point.
+
+**Inputs:** `sum`: the Lydersen group sum (finite).
+
+**Result:** The critical volume in m³/mol.
+
+**It fails when:** `sum` is not finite, or the result is 0 or less or does not fit in the number type.
+
+**Method:** Lydersen: `(40 + sum) * 1e-6`.
+
+### cg_tc
+
+**In plain words:** Estimates the critical temperature of a chemical from its groups, by the Constantinou-Gani method.
+
+**Inputs:** `sum`: the group sum (finite, above 0).
+
+**Result:** The critical temperature in K.
+
+**It fails when:** `sum` is not finite or is 0 or less, or the result is 0 or less or does not fit in the number type.
+
+**Method:** Constantinou-Gani: `181.128 ln(sum)`.
+
+### cg_pc
+
+**In plain words:** Estimates the critical pressure of a chemical from its groups, by the Constantinou-Gani method.
+
+**Inputs:** `sum`: the group sum (finite).
+
+**Result:** The critical pressure in Pa.
+
+**It fails when:** `sum` is not finite, or the result is 0 or less or does not fit in the number type.
+
+**Method:** Constantinou-Gani: `(1 / (sum + 0.10022)² + 1.3705) * 1e5`.
+
+### cg_vc
+
+**In plain words:** Estimates the volume of one mole of a chemical at its critical point, by the Constantinou-Gani method.
+
+**Inputs:** `sum`: the group sum (finite).
+
+**Result:** The critical volume in m³/mol.
+
+**It fails when:** `sum` is not finite, or the result is 0 or less or does not fit in the number type.
+
+**Method:** Constantinou-Gani: `(sum - 0.00435) * 1e-3`.
+
+### cg_tb
+
+**In plain words:** Estimates the normal boiling point of a chemical from its groups, by the Constantinou-Gani method.
+
+**Inputs:** `sum`: the group sum (finite, above 0).
+
+**Result:** The normal boiling point in K.
+
+**It fails when:** `sum` is not finite or is 0 or less, or the result is 0 or less or does not fit in the number type.
+
+**Method:** Constantinou-Gani: `204.359 ln(sum)`.
+
+### cg_tm
+
+**In plain words:** Estimates the melting point of a chemical from its groups, by the Constantinou-Gani method.
+
+**Inputs:** `sum`: the group sum (finite, above 0).
+
+**Result:** The melting point in K.
+
+**It fails when:** `sum` is not finite or is 0 or less, or the result is 0 or less or does not fit in the number type.
+
+**Method:** Constantinou-Gani: `102.425 ln(sum)`.
+
+### cg_omega
+
+**In plain words:** Estimates the acentric factor of a chemical from its groups, by the Constantinou-Gani method.
+
+**Inputs:** `sum`: the group sum (finite, above 0).
+
+**Result:** The acentric factor. It has no unit.
+
+**It fails when:** `sum` is not finite or is 0 or less, or the result is 0 or less or does not fit in the number type.
+
+**Method:** Constantinou-Gani: `0.4085 ln(sum + 1.1507)^(1 / 0.5050)`.
+
+## Coefficient loader
+
+### parse_record
+
+**In plain words:** Reads one line of text with the coefficients of one chemical and one property. Use it to load your own data file line by line.
+
+**Inputs:** `line`: text with 8 fields separated by `;`: name, InChIKey, PubChem CID, property, form, `tmin`, `tmax` and the coefficients. InChIKey and CID may be empty. `tmin` must be above 0 and `tmax` above `tmin`.
+
+**Result:** A record, or nothing for an empty line or a line that starts with `#`.
+
+**It fails when:** The line has not 8 fields, the name, InChIKey or CID is not valid, the form is not known, `tmin` or `tmax` is not a valid number in order, or the count of the coefficients is wrong for the form or one of them is not a finite number.
+
+**Method:** The function splits the line, checks each field in order and keeps the coefficients in the record.
+
+### record_eval
+
+**In plain words:** Works out the property of a record at a temperature. It picks the right equation from the form of the record.
+
+**Inputs:** `record`: a record from `parse_record`. `t`: temperature in K (above 0, from `tmin` to `tmax` of the record).
+
+**Result:** The property, in the unit of the coefficients of the record.
+
+**It fails when:** `t` is not finite, is 0 or less or is outside the range of the record, or the equation of the form fails.
+
+**Method:** The function calls the function of the form of the record (Antoine, Wagner, DIPPR, NASA 7 or Shomate).
+
+## Compound names
+
+### is_inchikey
+
+**In plain words:** Tells you if a text has the form of an InChIKey. Use it to catch a typing mistake before you look up a chemical.
+
+**Inputs:** `key`: the text to check.
+
+**Result:** True when the text has the form of an InChIKey, false when it has not. It does not check that the chemical exists.
+
+**It fails when:** It never fails. It gives false for a text of the wrong form.
+
+**Method:** The function checks the length and the character classes of the three parts of the key.
+
+### Compound::new
+
+**In plain words:** Makes a checked key for a chemical from its name and, if you have them, its InChIKey and PubChem CID. Use it to label your records.
+
+**Inputs:** `name`: the name of the chemical (not empty, not only white space). `inchikey`: an InChIKey or nothing (must pass `is_inchikey`). `cid`: a PubChem CID or nothing (above 0).
+
+**Result:** A key that holds the name and the identifiers.
+
+**It fails when:** The name is empty, the InChIKey has the wrong form, or the CID is 0.
+
+**Method:** The function checks the name, then the InChIKey, then the CID, and keeps them without a copy.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
