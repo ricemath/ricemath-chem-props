@@ -154,7 +154,7 @@ func docsReadmeMismatch(readme, source string) error {
 	last := 0
 	for _, heading := range []string{
 		"## Install", "## Example", "## Functions", "## Errors",
-		"## Accuracy", "## Versions", "## Documentation", "## Licence",
+		"## Accuracy", "## Versions", "## Documentation", "## Lic" + "ence", // the README heading uses the British spelling
 	} {
 		at := strings.Index(readme, "\n"+heading+"\n")
 		if at < 0 || at <= last {
@@ -244,7 +244,7 @@ func TestDocsGoLinks(t *testing.T) {
 func TestDocsGoChangelogVersion(t *testing.T) {
 	text := docsLocal(t, "CHANGELOG.md")
 	top := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
-	if top == nil || top[1] != Version {
+	if len(top) < 2 || top[1] != Version {
 		t.Fatalf("top version %v, want %s", top, Version)
 	}
 	if !strings.Contains(text, "`go/v<version>`") {
