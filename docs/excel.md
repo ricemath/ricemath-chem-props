@@ -1,4 +1,4 @@
-# Excel add-in for ricemath-chem-props, for Excel
+# ricemath-chem-props, for Excel
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-chem-props/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-chem-props/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-chem-props/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-chem-props/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#vb)
 
@@ -24,9 +24,9 @@ Formula commas assume an English Excel locale. Other locales may use other separ
 
 ### Build and load the Office add-in
 
-These are **owner steps**, not gate operations. Sideloading requires an Excel
+These steps need a person at the keyboard. Sideloading requires an Excel
 host with custom functions and shared runtime support, plus a trusted local
-HTTPS server and certificate. No server or certificate is installed by the gate.
+HTTPS server and certificate. The build does not install them.
 
 1. Install the Rust target once with `rustup target add wasm32-unknown-unknown`.
 2. Build the wasm module from the repository root and copy it to the location
@@ -38,7 +38,7 @@ HTTPS server and certificate. No server or certificate is installed by the gate.
    cp target/wasm32-unknown-unknown/release/ricemath_chem_props_wasm.wasm target/wasm/ricemath_chem_props_wasm.wasm
    ```
 
-3. Put the host JavaScript tools on PATH (installation is below), then build:
+3. Put the host JavaScript tools on PATH (see the tool install command in Technical notes), then build:
 
    ```sh
    export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
@@ -56,9 +56,9 @@ HTTPS server and certificate. No server or certificate is installed by the gate.
    `target/excel/dist/manifest.xml`. Availability and wording depend on the host
    and the owner's add-in policy. Try `=CHEMPROPS.JOBACK_TB(100)`.
 
-The gate checks the manifest locally. Online validation with
-`office-addin-manifest validate target/excel/dist/manifest.xml` is an owner check
-using an owner-installed validator. The owner also verifies sideloading and host behavior.
+The build checks the manifest on your computer. To check the manifest online, run
+`office-addin-manifest validate target/excel/dist/manifest.xml` with a validator that you install.
+You must also test the sideload and the Excel host yourself.
 
 ## Quick start
 
@@ -1705,7 +1705,7 @@ The tests check that the equations are evaluated as written. They do not check h
 
 This list shows what a user of the Excel add-in can see, newest first. The Excel add-in is not in a registry and has no release number of its own.
 
-- 2026-12-14: this page now has a section for every function, with an example that the gate runs.
+- 2026-12-14: this page now has a section for every function, with an example that a test runs.
 - The functions are the same as in the Rust crate `ricemath-chem-props` 0.1.1 (2026-12-08).
 
 The full list for all languages is in [CHANGELOG.md](https://github.com/ricemath/ricemath-chem-props/blob/main/CHANGELOG.md).
