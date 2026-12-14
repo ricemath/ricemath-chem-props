@@ -35,7 +35,13 @@ fn library() -> PathBuf {
     let lib = root().join("target/release/libricemath_chem_props_capi.a");
     if !lib.exists() {
         let status = Command::new("cargo")
-            .args(["build", "--offline", "--release", "-p", "ricemath-chem-props-capi"])
+            .args([
+                "build",
+                "--offline",
+                "--release",
+                "-p",
+                "ricemath-chem-props-capi",
+            ])
             .current_dir(root())
             .status();
         assert!(status.is_ok_and(|s| s.success()), "cargo build failed");
@@ -57,8 +63,13 @@ fn compile_and_run(dir: &Path, name: &str, source: &str) -> String {
         .arg(&exe)
         .output();
     let built = built.map(|o| (o.status.success(), o.stderr));
-    assert!(built.as_ref().is_ok_and(|b| b.0), "{name}: compile failed: {built:?}");
-    let run = Command::new(&exe).output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned());
+    assert!(
+        built.as_ref().is_ok_and(|b| b.0),
+        "{name}: compile failed: {built:?}"
+    );
+    let run = Command::new(&exe)
+        .output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned());
     run.unwrap_or_default()
 }
 
@@ -76,7 +87,7 @@ fn each_function_example_prints_the_page_output() {
     assert!(examples.len() >= 60, "found {} examples", examples.len());
     let mut source = INCLUDES.to_owned();
     for (i, (code, _)) in examples.iter().enumerate() {
-        source += &format!("static void ex{i}(void)\n{{\n{code}\n}}\n");
+        let _ = writeln!(source, "static void ex{i}(void)\n{{\n{code}\n}}");
     }
     source += "int main(void)\n{\n";
     for i in 0..examples.len() {
@@ -123,9 +134,20 @@ fn every_function_has_a_section_with_all_parts() {
         let head = format!("\n### `{name}`\n");
         let section = PAGE.split_once(&head).map_or("", |(_, s)| s);
         let section = section.split("\n### ").next().unwrap_or_default();
-        for part in ["**In plain words:**", "**Call:**", "**Inputs:**", "**Result:**", "**Errors:**", "**Example:**", "**Method:**"] {
+        for part in [
+            "**In plain words:**",
+            "**Call:**",
+            "**Inputs:**",
+            "**Result:**",
+            "**Errors:**",
+            "**Example:**",
+            "**Method:**",
+        ] {
             assert!(section.contains(part), "{name}: no {part}");
         }
-        assert!(section.contains(&format!("rm_chemprops_{name}_f32")), "{name}: no f32 call");
+        assert!(
+            section.contains(&format!("rm_chemprops_{name}_f32")),
+            "{name}: no f32 call"
+        );
     }
 }
