@@ -45,11 +45,19 @@ impl core::error::Error for BatchError {}
 
 /// The name of the batch kernel in use: `"scalar"`.
 ///
+/// # Usage
+///
+/// Call it to log which kernel runs the batch functions.
+///
 /// # Examples
 ///
 /// ```
 /// assert_eq!(ricemath_chem_props::batch_kernel(), "scalar");
 /// ```
+///
+/// # See also
+///
+/// [`dippr_100_batch`] for a batch function.
 #[must_use]
 pub const fn batch_kernel() -> &'static str {
     kernel::name()
