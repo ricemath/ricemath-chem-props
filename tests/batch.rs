@@ -79,8 +79,9 @@ fn replay_shomate() {
 #[test]
 fn lane_counts_and_special_lanes() {
     let c = [2.0_f64, 0.5, 0.01, 0.0, 0.0];
-    for n in [0_usize, 1, 63, 64, 65, 200] {
-        let mut t: Vec<f64> = (0..n).map(|i| 100.0 + 3.7 * i as f64).collect();
+    for m in [0_u32, 1, 63, 64, 65, 200] {
+        let n = usize::try_from(m).map_or(0, |v| v);
+        let mut t: Vec<f64> = (0..m).map(|i| 100.0 + 3.7 * f64::from(i)).collect();
         if n > 2 {
             t[0] = f64::NAN;
             t[1] = f64::INFINITY;
@@ -96,7 +97,7 @@ fn lane_counts_and_special_lanes() {
             assert!(out[3..].iter().all(Result::is_ok));
         }
         let mut o32: Out<f32> = vec![Ok(0.0); n];
-        let t32: Vec<f32> = t.iter().map(|&v| v as f32).collect();
+        let t32: Vec<f32> = t.iter().map(|&v| <f32 as Float>::from_f64(v)).collect();
         let c32 = [2.0_f32, 0.5, 0.01, 0.0, 0.0];
         dippr_100_batch(&c32, &t32, &mut o32).unwrap();
         for (ti, o) in t32.iter().zip(&o32) {
