@@ -2864,27 +2864,33 @@ example Some(12345)
 
 ### `dippr_100_batch`
 
-Runs `dippr_100` for many temperatures. Each lane has the bits or the error of `dippr_100`.
-
-Call: `pub fn dippr_100_batch<T: Float>(c: &[T; 5], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>;`
-
+- **In plain words:** Runs `dippr_100` for many temperatures. Each lane has the bits or the error of `dippr_100`.
+- **Call:** `pub fn dippr_100_batch<T: Float>(c: &[T; 5], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+- **Inputs:** `c`: the coefficients of `dippr_100`. `t`: the temperatures in K. `out`: the results, as long as `t`.
+- **Result:** `Result<(), BatchError>`. `out[i]` holds the result or the error of `dippr_100` for `t[i]`.
 - **Errors:** `BatchError::LengthMismatch` when `out` and `t` differ in length. `out` is not written.
+- **Example:** `dippr_100_batch(&[2.0, 0.5, 0.0, 0.0, 0.0], &[300.0], &mut out)?;`
+- **Method:** The function calls `dippr_100` for each lane, in chunks of at most 64 lanes.
 
 ### `nasa7_cp_r_batch`
 
-Runs `nasa7_cp_r` for many temperatures. Each lane has the bits or the error of `nasa7_cp_r`.
-
-Call: `pub fn nasa7_cp_r_batch<T: Float>(c: &[T; 7], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>;`
-
+- **In plain words:** Runs `nasa7_cp_r` for many temperatures. Each lane has the bits or the error of `nasa7_cp_r`.
+- **Call:** `pub fn nasa7_cp_r_batch<T: Float>(c: &[T; 7], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+- **Inputs:** `c`: the coefficients of `nasa7_cp_r`. `t`: the temperatures in K. `out`: the results, as long as `t`.
+- **Result:** `Result<(), BatchError>`. `out[i]` holds the result or the error of `nasa7_cp_r` for `t[i]`.
 - **Errors:** `BatchError::LengthMismatch` when `out` and `t` differ in length. `out` is not written.
+- **Example:** `nasa7_cp_r_batch(&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[300.0], &mut out)?;`
+- **Method:** The function calls `nasa7_cp_r` for each lane, in chunks of at most 64 lanes.
 
 ### `shomate_cp_batch`
 
-Runs `shomate_cp` for many temperatures. Each lane has the bits or the error of `shomate_cp`.
-
-Call: `pub fn shomate_cp_batch<T: Float>(c: &[T; 8], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>;`
-
+- **In plain words:** Runs `shomate_cp` for many temperatures. Each lane has the bits or the error of `shomate_cp`.
+- **Call:** `pub fn shomate_cp_batch<T: Float>(c: &[T; 8], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+- **Inputs:** `c`: the coefficients of `shomate_cp`. `t`: the temperatures in K. `out`: the results, as long as `t`.
+- **Result:** `Result<(), BatchError>`. `out[i]` holds the result or the error of `shomate_cp` for `t[i]`.
 - **Errors:** `BatchError::LengthMismatch` when `out` and `t` differ in length. `out` is not written.
+- **Example:** `shomate_cp_batch(&[30.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[300.0], &mut out)?;`
+- **Method:** The function calls `shomate_cp` for each lane, in chunks of at most 64 lanes.
 
 ### `batch_kernel`
 
