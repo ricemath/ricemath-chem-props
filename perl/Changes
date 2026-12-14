@@ -1,0 +1,7 @@
+Revision history for Math-RiceMath-ChemProps
+
+v0.1.1  2026-12-14
+    - First CPAN release of the Perl binding of ricemath-chem-props.
+    - Strict version string v0.1.1.
+    - The loader finds the C library on Linux (.so), macOS (.dylib) and Windows (.dll).
+    - Set RICEMATH_CHEM_PROPS_LIB to the path of the C library to override the search.

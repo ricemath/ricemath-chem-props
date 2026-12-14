@@ -321,11 +321,13 @@ done
 step "Go: the module alone (a copy of go/ outside the repository)"
 if command -v go >/dev/null 2>&1; then
   tmp=$(mktemp -d)
-  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  git archive --format=tar --output="$tmp/go.tar" HEAD go
+  tar -xf "$tmp/go.tar" -C "$tmp"
   (
     cd "$tmp/go"
     unset RICEMATH_REPO_TESTS
     export CGO_ENABLED=0
+    export GOFLAGS="${GOFLAGS:+$GOFLAGS }-buildvcs=false"
     test "$(go list -m)" = ricemath.com/chem-props
     go build ./...
     go vet ./...
@@ -500,6 +502,16 @@ cargo build --offline --locked $J --release -p ricemath-chem-props-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone tarball smoke (copy, dist, unpack outside the repository, make test)"
+PERL_LIB_FILE="$PWD/target/release/libricemath_chem_props_capi.so"
+PERL_SRC_TMP=$(mktemp -d)
+PERL_UNPACK_TMP=$(mktemp -d)
+cp -R perl/. "$PERL_SRC_TMP/"
+(cd "$PERL_SRC_TMP" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$PERL_SRC_TMP/Math-RiceMath-ChemProps-v0.1.1.tar.gz" -C "$PERL_UNPACK_TMP"
+(cd "$PERL_UNPACK_TMP/Math-RiceMath-ChemProps-v0.1.1" && perl Makefile.PL && RICEMATH_CHEM_PROPS_LIB="$PERL_LIB_FILE" make test)
+rm -rf "$PERL_SRC_TMP" "$PERL_UNPACK_TMP"
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

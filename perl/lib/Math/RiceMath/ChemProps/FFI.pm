@@ -9,24 +9,88 @@ use File::Basename                   qw(dirname);
 use File::Spec                       ();
 use Math::RiceMath::ChemProps::Error ();
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 
 my $RECORD = 'record(Math::RiceMath::ChemProps::FFI::Record)*';
 my $DETAIL = 'record(Math::RiceMath::ChemProps::FFI::Detail)*';
 my ( $FFI, %FUNCTION );
 
+my $RELEASES = 'https://github.com/ricemath/ricemath-chem-props/releases';
+
+sub library_names {
+    my ($os) = @_;
+    $os //= $^O;
+    return ( 'ricemath_chem_props_capi.dll', 'libricemath_chem_props_capi.dll' )
+        if $os eq 'MSWin32';
+    return ('libricemath_chem_props_capi.dylib') if $os eq 'darwin';
+    return ('libricemath_chem_props_capi.so');
+}
+
+sub _first_in {
+    my ( $dirs, $names ) = @_;
+    for my $dir ( @{$dirs} ) {
+        next if !defined $dir || $dir eq q{};
+        for my $name ( @{$names} ) {
+            my $file = File::Spec->catfile( $dir, $name );
+            return $file if -f $file;
+        }
+    }
+    return;
+}
+
+sub _search_dirs {
+    my ($os) = @_;
+    my $sep  = $os eq 'MSWin32' ? q{;} : q{:};
+    my @dirs = map { split /\Q$sep\E/msx, $ENV{$_} // q{} } qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    push @dirs, split /\Q$sep\E/msx, $ENV{PATH} // q{} if $os eq 'MSWin32';
+    return ( @dirs, '/usr/local/lib', '/usr/lib', '/opt/homebrew/lib' );
+}
+
+sub _optional_path {
+    my ($alien) = @_;
+    my $found;
+    eval {
+        if ($alien) {
+            require Alien::RiceMath;
+            $found = ( grep {-f} Alien::RiceMath->dynamic_libs )[0];
+        }
+        else {
+            require FFI::CheckLib;
+            $found = FFI::CheckLib::find_lib( lib => 'ricemath_chem_props_capi' );
+        }
+        1;
+    } or $found = undef;
+    return defined $found && -f $found ? $found : undef;
+}
+
 sub library_path {
-    my $env = $ENV{RICEMATH_CHEM_PROPS_LIB};
-    my $ext = $^O eq 'darwin' ? 'dylib' : 'so';
+    my ($os)  = @_;
+    my $plat  = $os // $^O;
+    my @names = library_names($plat);
+    my $env   = $ENV{RICEMATH_CHEM_PROPS_LIB};
+    if ( defined $env && $env ne q{} ) {
+        return $env if -f $env;
+        return Math::RiceMath::ChemProps::Error::LibraryNotFound->throw(
+            kind_name => 'library_not_found',
+            reason    => "RICEMATH_CHEM_PROPS_LIB names a missing file: $env; see $RELEASES",
+        );
+    }
+    my $alien = _optional_path(1);
+    return $alien if $alien;
+    my @share
+        = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-ChemProps' ) } @INC;
+    my $hit = _first_in( \@share, \@names ) // _optional_path(0)
+        // _first_in( [ _search_dirs($plat) ], \@names );
+    return $hit if $hit;
     my $root
         = File::Spec->catdir( dirname( File::Spec->rel2abs(__FILE__) ), ( File::Spec->updir ) x 5 );
-    my $file
-        = File::Spec->catfile( $root, 'target', 'release', "libricemath_chem_props_capi.$ext" );
-    return $env  if defined $env && -f $env;
-    return $file if -f $file;
+    $hit = _first_in( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
+    return $hit if $hit;
     return Math::RiceMath::ChemProps::Error::LibraryNotFound->throw(
         kind_name => 'library_not_found',
-        reason    => 'not found: ' . ( $env // 'RICEMATH_CHEM_PROPS_LIB (unset)' ) . ", $file",
+        reason    => 'not found: set RICEMATH_CHEM_PROPS_LIB to the path of '
+            . $names[0]
+            . "; prebuilt archives: $RELEASES",
     );
 }
 

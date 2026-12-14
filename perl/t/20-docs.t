@@ -9,6 +9,9 @@ use FindBin    ();
 use lib File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' );
 use Math::RiceMath::ChemProps ();
 
+plan( skip_all => 'repository checkout required' )
+    if !-f File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir, 'Cargo.toml' );
+
 sub slurp {
     my ($path) = @_;
     open my $fh, '<', $path or croak "$path: $!";
