@@ -73,7 +73,7 @@ if (process.argv.includes('--check-actions')) {
       if (module === 'pytest') requirements.push([module, 'pip:pytest']);
       if (module === 'venv') requirements.push([module, 'apt:python3-venv']);
     }
-    for (const match of gate.matchAll(/node_modules\/(\S+)"/g)) {
+    for (const match of gate.matchAll(/-d "\$JS_TOOLS\/node_modules\/([^"]+)"/g)) {
       if (!match[1].startsWith('.')) requirements.push([match[1], `npm:${match[1]}`]);
     }
     return requirements;
@@ -94,7 +94,7 @@ if (process.argv.includes('--check-actions')) {
       } else if (manager === 'node' || manager === 'go' && !pkg) {
         assert.match(workflow, new RegExp(`${manager}-version: ['"]?\\d+(?:\\.\\d+)*`), `missing ${name} setup`);
       } else {
-        const token = packages[manager].find((item) => item.split(/[=@]/)[0] === pkg);
+        const token = packages[manager].find((item) => item === pkg || item.startsWith(`${pkg}==`) || item.startsWith(`${pkg}@`) || item.startsWith(`"${pkg}=`));
         assert.ok(token, `setup does not install ${name} (${pkg})`);
         if (manager !== 'apt') {
           const version = token.slice(pkg.length);
@@ -121,7 +121,10 @@ if (process.argv.includes('--check-actions')) {
     checkSetup(gateSource, setupSource, ciSource);
     checkSetup(gateSource, setupSource, readFileSync(join(root, '.github/workflows/release.yml'), 'utf8'));
   });
+  const checkedProviders = new Set();
   for (const [name, provider] of setupRequirements(gateSource)) {
+    if (checkedProviders.has(provider)) continue;
+    checkedProviders.add(provider);
     if (!provider.includes(':')) continue;
     const pkg = provider.split(':')[1];
     test(`Given removed setup provider for ${name}, when prerequisites are checked, then it fails and names ${name}`, () => {
