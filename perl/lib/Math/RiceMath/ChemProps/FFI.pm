@@ -50,7 +50,7 @@ sub _optional_path {
     my $found;
     eval {
         require Alien::RiceMath;
-        $found = ( grep { -f } Alien::RiceMath->dynamic_libs )[0];
+        $found = ( grep {-f} Alien::RiceMath->dynamic_libs )[0];
         1;
     } or $found = undef;
     return $found if $found;
@@ -78,8 +78,7 @@ sub library_path {
     my $alien = _optional_path();
     return $alien if $alien;
     my @share
-        = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-ChemProps' ) }
-        @INC;
+        = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-ChemProps' ) } @INC;
     my $hit = _first_in( \@share, \@names ) // _first_in( [ _search_dirs($plat) ], \@names );
     return $hit if $hit;
     my $root
