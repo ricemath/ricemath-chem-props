@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-var readmeBlock = regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)\n```\n")
+var readmeBlock = regexp.MustCompile("```go\n([^`]*)```\n\n```text\n([^`]*)\n```\n")
 
 type readmeExample struct{ code, want string }
 
