@@ -22,9 +22,10 @@ my $doc    = slurp( File::Spec->catfile( $dist, File::Spec->updir, 'docs', 'perl
 my $script = File::Spec->catfile( $dist, 'examples', 'example.pl' );
 
 # Given the user document, when extracting its Perl block, then it is the runnable script.
-my @scripts = $doc =~ /^```perl\n(.*?)^```[ ]*$/gmsx;
-is( scalar @scripts, 1,              'one complete Perl example block' );
-is( $scripts[0],     slurp($script), 'documented Perl block equals examples/example.pl' );
+my @scripts     = $doc =~ /^```perl\n(.*?)^```[ ]*$/gmsx;
+my $script_text = slurp($script);
+is( scalar( grep { $_ eq $script_text } @scripts ),
+    1, 'documented Perl block equals examples/example.pl' );
 
 # Given the module exports, when reading the API table, then every exact name is listed.
 for my $name (@Math::RiceMath::ChemProps::EXPORT_OK) {
@@ -47,6 +48,27 @@ my $count = @actual > @expected ? scalar @actual : scalar @expected;
 
 for my $index ( 0 .. $count - 1 ) {
     is( $actual[$index], $expected[$index], 'example output line ' . ( $index + 1 ) );
+}
+
+# Given each marked example of a function, when its code runs, then it prints the block after it.
+my $mark     = qr/<!--[ ]example:[ ]([^ ]+)[ ]-->\n\n/msx;
+my $code     = qr/[ ]*```perl[ ]example\n(.*?)^[ ]*```\n\n/msx;
+my $shown    = qr/[ ]*Printed[ ]result:\n\n[ ]*```text\n(.*?)^[ ]*```/msx;
+my @examples = $doc =~ /$mark$code$shown/gmsx;
+ok( @examples >= 180, 'the page has the example of each function' );
+while ( my ( $name, $body, $printed ) = splice @examples, 0, 3 ) {
+    $body    =~ s/^[ ]+//gmsx;
+    $printed =~ s/^[ ]+//gmsx;
+    my $file = File::Spec->catfile( File::Spec->tmpdir, "chemprops_page_$$.pl" );
+    open my $out, '>', $file or croak "$file: $!";
+    print {$out} "use strict;\nuse warnings;\n$body" or croak "write $file: $!";
+    close $out                                       or croak "close $file: $!";
+    open my $run, '-|', $^X, '-I' . File::Spec->catdir( $dist, 'lib' ), $file
+        or croak "run example $name: $!";
+    my $got = do { local $/ = undef; <$run> };
+    close $run or croak "example $name failed";
+    unlink $file;
+    is( $got, $printed, "page example $name prints the shown result" );
 }
 
 done_testing;
