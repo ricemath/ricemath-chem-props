@@ -17,31 +17,64 @@ fn readme_quick_start_block_1() -> Result<(), Error> {
     Ok::<(), Error>(())
 }
 
-/// Given README Rust blocks, when checked, then each has an identical runnable test body.
+/// Given README example blocks, when each is run, then it prints the result that follows it.
 #[test]
-fn readme_rust_blocks_match_tests() {
+fn readme_examples_print_the_shown_result() -> Result<(), Box<dyn core::error::Error>> {
     let readme = include_str!("../README.md");
-    let tests = include_str!("doc_examples.rs");
-    let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
-    assert_eq!(blocks.len(), 1);
-    for block in blocks {
-        let body = block.split("```").next().unwrap_or_default().trim_end();
-        let indented = body
-            .lines()
-            .map(|line| {
-                if line.is_empty() {
-                    String::new()
-                } else {
-                    format!("    {line}")
-                }
-            })
-            .collect::<Vec<_>>()
-            .join("\n");
-        assert!(
-            tests.contains(&indented),
-            "README example must match its test"
-        );
+    let mut pairs: Vec<(&str, &str)> = Vec::new();
+    let mut rest = readme;
+    while let Some((_, after)) = rest.split_once("```rust\n") {
+        let (code, after_code) = after.split_once("\n```\n").ok_or("unclosed block")?;
+        rest = after_code;
+        if let Some(shown) = after_code.strip_prefix("\nPrinted result:\n\n```text\n") {
+            let (text, _) = shown.split_once("\n```").ok_or("unclosed result")?;
+            pairs.push((code, text));
+        }
     }
+    assert!(pairs.len() >= 60, "too few examples: {}", pairs.len());
+    let mut program = String::new();
+    for (index, (code, _)) in pairs.iter().enumerate() {
+        if code.contains("fn main") {
+            let body = code.replace("fn main", "pub fn main");
+            program += &format!("mod ex{index} {{\n{body}\n}}\n");
+        } else {
+            program += &format!(
+                "mod ex{index} {{\npub fn main() -> Result<(), ricemath_chem_props::Error> {{\n{code}\nOk(())\n}}\n}}\n"
+            );
+        }
+    }
+    program += "fn main() {\n";
+    for index in 0..pairs.len() {
+        program += &format!("println!(\"@@{index}\");\nlet _ = ex{index}::main();\n");
+    }
+    program += "}\n";
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("readme_examples");
+    std::fs::create_dir_all(dir.join("src"))?;
+    let manifest = format!(
+        "[package]\nname = \"readme-examples\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[dependencies]\nricemath-chem-props = {{ path = {:?} }}\n\n[workspace]\n",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    std::fs::write(dir.join("Cargo.toml"), manifest)?;
+    std::fs::write(dir.join("src/main.rs"), program)?;
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
+    let output = std::process::Command::new(cargo)
+        .args(["run", "--offline", "--quiet", "--manifest-path"])
+        .arg(dir.join("Cargo.toml"))
+        .env("CARGO_TARGET_DIR", dir.join("target"))
+        .output()?;
+    assert!(
+        output.status.success(),
+        "examples do not build: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stdout = String::from_utf8(output.stdout)?;
+    let mut printed = stdout.split("@@").skip(1);
+    for (index, (_, expected)) in pairs.iter().enumerate() {
+        let part = printed.next().ok_or("missing output")?;
+        let (_, text) = part.split_once('\n').ok_or("bad output")?;
+        assert_eq!(text.trim_end(), expected.trim_end(), "example {index}");
+    }
+    Ok(())
 }
 
 /// Given crate-root exports, when reading the index, then every free function has a table row.
@@ -56,7 +89,14 @@ fn readme_indexes_all_root_functions() {
         };
         for name in names.trim_matches(['{', '}']).split(',').map(str::trim) {
             if name.chars().next().is_some_and(char::is_lowercase) {
-                assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+                assert!(
+                    readme.contains(&format!("- [`{name}`](#{name}): ")),
+                    "missing index line {name}"
+                );
+                assert!(
+                    readme.contains(&format!("\n### `{name}`\n")),
+                    "missing section {name}"
+                );
             }
         }
     }
@@ -87,12 +127,14 @@ fn readme_sections_follow_task_order() {
     let mut remaining = readme;
     for heading in [
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Function index",
-        "## Handle errors and choose input types",
-        "## Accuracy and validation",
-        "## Citations and licence",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ] {
         let (_, after) = remaining.split_once(heading).unwrap_or_default();
         assert!(
@@ -270,10 +312,10 @@ fn guide_index_covers_readme_tasks() -> Result<(), Box<dyn core::error::Error>> 
     assert!(index.contains("## Which function do I need?"));
     let readme = include_str!("../README.md");
     let tasks = readme
-        .split("## What you can calculate")
+        .split("Guides by task:")
         .nth(1)
         .unwrap_or_default()
-        .split("## Function index")
+        .split("Index of the functions:")
         .next()
         .unwrap_or_default();
     for line in tasks.lines().filter(|line| line.starts_with("- [")) {
@@ -282,6 +324,9 @@ fn guide_index_covers_readme_tasks() -> Result<(), Box<dyn core::error::Error>> 
             .split_once("](")
             .ok_or("link")?;
         let target = after.split(')').next().ok_or("target")?;
+        let target = target
+            .strip_prefix("https://github.com/ricemath/ricemath-chem-props/blob/main/")
+            .ok_or("absolute link")?;
         let filename = target.strip_prefix("docs/guide/").ok_or("guide path")?;
         assert!(index.contains(title), "index missing {title}");
         if root.join(target).is_file() {
@@ -312,6 +357,14 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
         let text = std::fs::read_to_string(&page)?;
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().ok_or("link target")?;
+            let is_readme = page.ends_with("README.md");
+            let target = target
+                .strip_prefix("https://github.com/ricemath/ricemath-chem-props/blob/main/")
+                .filter(|_| is_readme)
+                .unwrap_or(target);
+            if is_readme && target.starts_with("https://") {
+                continue;
+            }
             let path = target.split('#').next().ok_or("link path")?;
             assert!(!path.contains(':'), "external link in {}", page.display());
             let resolved = page.parent().ok_or("page parent")?.join(path);
