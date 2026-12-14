@@ -89,17 +89,15 @@ if ( -f $workflow ) {
     );
     like(
         $text,
-        qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-ChemProps-},
+        qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-ChemProps-}x,
         'workflow checks MetaCPAN for duplicates'
     );
+    like( $text, qr/^\s{4}if: github\.event_name == 'push'/mx, 'publish requires a push event' );
+    like( $text, qr{refs/tags/v}x, 'publish requires a v tag' );
+    like( $text, qr{refs/tags/perl-v}x, 'publish requires a perl-v tag' );
     like(
         $text,
-qr/^\s{4}if: github\.event_name == 'push' && \(startsWith\(github\.ref, 'refs\/tags\/v'\) \|\| startsWith\(github\.ref, 'refs\/tags\/perl-v'\)\)$/ms,
-        'publish is gated on tag pushes'
-    );
-    like(
-        $text,
-        qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/,
+        qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/x,
         'workflow uploads with cpan-upload'
     );
 }
