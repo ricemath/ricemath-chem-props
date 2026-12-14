@@ -3,11 +3,12 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+use Carp       qw(croak);
 use File::Spec ();
 use File::Temp qw(tempdir);
 use FindBin    ();
 use lib File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' );
-use Math::RiceMath::ChemProps ();
+use Math::RiceMath::ChemProps      ();
 use Math::RiceMath::ChemProps::FFI ();
 
 my $releases = 'https://github.com/ricemath/ricemath-chem-props/releases';
@@ -15,13 +16,16 @@ my $releases = 'https://github.com/ricemath/ricemath-chem-props/releases';
 # Given a platform name, when the file names are listed, then they follow the platform.
 is( [ Math::RiceMath::ChemProps::FFI::library_names('MSWin32') ],
     [ 'ricemath_chem_props_capi.dll', 'libricemath_chem_props_capi.dll' ],
-    'Windows names' );
+    'Windows names'
+);
 is( [ Math::RiceMath::ChemProps::FFI::library_names('darwin') ],
     ['libricemath_chem_props_capi.dylib'],
-    'macOS name' );
+    'macOS name'
+);
 is( [ Math::RiceMath::ChemProps::FFI::library_names('linux') ],
     ['libricemath_chem_props_capi.so'],
-    'Linux name' );
+    'Linux name'
+);
 
 # Given RICEMATH_CHEM_PROPS_LIB names a missing file, when the path is resolved, then it throws.
 {
@@ -37,8 +41,8 @@ is( [ Math::RiceMath::ChemProps::FFI::library_names('linux') ],
 {
     my $dir  = tempdir( CLEANUP => 1 );
     my $file = File::Spec->catfile( $dir, 'lib.so' );
-    open my $out, '>', $file or die "$file: $!";
-    close $out or die "close $file: $!";
+    open my $out, '>', $file or croak "$file: $!";
+    close $out or croak "close $file: $!";
     local $ENV{RICEMATH_CHEM_PROPS_LIB} = $file;
     is( Math::RiceMath::ChemProps::FFI::library_path(), $file, 'variable path is used' );
 }
