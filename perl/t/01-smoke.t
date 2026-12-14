@@ -1,0 +1,61 @@
+package main;
+
+use strict;
+use warnings;
+use Test2::V0;
+use File::Spec ();
+use File::Temp qw(tempdir);
+use FindBin    ();
+use lib File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' );
+use Math::RiceMath::ChemProps ();
+use Math::RiceMath::ChemProps::FFI ();
+
+my $releases = 'https://github.com/ricemath/ricemath-chem-props/releases';
+
+# Given a platform name, when the file names are listed, then they follow the platform.
+is( [ Math::RiceMath::ChemProps::FFI::library_names('MSWin32') ],
+    [ 'ricemath_chem_props_capi.dll', 'libricemath_chem_props_capi.dll' ],
+    'Windows names' );
+is( [ Math::RiceMath::ChemProps::FFI::library_names('darwin') ],
+    ['libricemath_chem_props_capi.dylib'],
+    'macOS name' );
+is( [ Math::RiceMath::ChemProps::FFI::library_names('linux') ],
+    ['libricemath_chem_props_capi.so'],
+    'Linux name' );
+
+# Given RICEMATH_CHEM_PROPS_LIB names a missing file, when the path is resolved, then it throws.
+{
+    my $dir = tempdir( CLEANUP => 1 );
+    local $ENV{RICEMATH_CHEM_PROPS_LIB} = File::Spec->catfile( $dir, 'missing.so' );
+    my $error = dies { Math::RiceMath::ChemProps::FFI::library_path() };
+    isa_ok( $error, ['Math::RiceMath::ChemProps::Error::LibraryNotFound'], 'error class' );
+    like( "$error", qr/RICEMATH_CHEM_PROPS_LIB/msx, 'message names the variable' );
+    like( "$error", qr/\Q$releases\E/msx,           'message names the releases page' );
+}
+
+# Given a file in the variable, when the path is resolved, then that file wins.
+{
+    my $dir  = tempdir( CLEANUP => 1 );
+    my $file = File::Spec->catfile( $dir, 'lib.so' );
+    open my $out, '>', $file or die "$file: $!";
+    close $out or die "close $file: $!";
+    local $ENV{RICEMATH_CHEM_PROPS_LIB} = $file;
+    is( Math::RiceMath::ChemProps::FFI::library_path(), $file, 'variable path is used' );
+}
+
+# Given the native library, when core functions run, then they return numbers.
+my $lib = $ENV{RICEMATH_CHEM_PROPS_LIB};
+if ( defined $lib && -f $lib ) {
+    ok( Math::RiceMath::ChemProps::is_inchikey('BQJCRHHNABKAKU-KBQPJGBKSA-N'), 'is_inchikey' );
+    my $p = Math::RiceMath::ChemProps::antoine_pressure( 10.0, 1500.0, 230.0, 350.0 );
+    ok( $p > 0, 'antoine_pressure is positive' );
+    my $v = Math::RiceMath::ChemProps::joback_tb(100.0);
+    ok( $v > 0, 'joback_tb is positive' );
+}
+else {
+    diag('no native library: live FFI calls skipped');
+}
+
+done_testing;
+
+1;
