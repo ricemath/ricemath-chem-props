@@ -39,6 +39,12 @@ is
    --  The text of the Rust Display of the error.
    function Message (E : Error) return String
    with
+     Pre  =>
+       (if E.Kind = Invalid_Input
+        then
+          E.Name_Length <= Positive'Last - 15
+          and then E.Reason_Length <= Positive'Last - 15 - E.Name_Length
+        else E.Reason_Length <= Positive'Last - 10),
      Post =>
        (if E.Kind = Invalid_Input
         then Message'Result = "invalid input " & E.Name & ": " & E.Reason

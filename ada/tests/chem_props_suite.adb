@@ -80,6 +80,7 @@ package body Chem_Props_Suite is
    begin
       Same (Long_Float (Ricemath_Chem_Props.Inchikey_Len), 27.0, "Inchikey_Len");
       Same (Long_Float (Long_Constants.Gas_Constant), Rust_R, "Long_Float R");
+      --  A static Ada conversion can keep extra precision. Round to Float.
       Same
         (Long_Float (Float_Constants.Gas_Constant),
          Long_Float (Float'Machine (Float (Rust_R))),

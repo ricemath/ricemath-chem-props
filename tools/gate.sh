@@ -338,6 +338,9 @@ if command -v go >/dev/null 2>&1; then
 fi
 
 export RICEMATH_ADA_BUILD="$PWD/target/ada"
+step "Ada: gate regression tests"
+node --test ada/tests/gate_steps.mjs
+
 ada_tool() { command -v "$1" >/dev/null 2>&1; }
 ada_aunit() { gprls -P ada/tests/ricemath_chem_props_tests.gpr >/dev/null 2>&1; }
 
@@ -364,7 +367,7 @@ fi
 
 step "Ada: gnatprove level 2 (silver) on the SPARK units"
 if ada_tool gprbuild && ada_tool gnatprove; then
-  (cd ada && gnatprove -P ricemath_chem_props.gpr --level=2 --mode=silver --report=fail -j2)
+  (cd ada && gnatprove -P ricemath_chem_props.gpr --level=2 --mode=silver --report=fail --checks-as-errors=on --warnings=error -j2)
 else
   echo "SKIPPED: gnatprove"
 fi
