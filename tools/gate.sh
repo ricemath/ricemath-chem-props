@@ -335,6 +335,46 @@ if command -v go >/dev/null 2>&1; then
   rm -rf "$tmp"
 fi
 
+export RICEMATH_ADA_BUILD="$PWD/target/ada"
+ada_have() { command -v "$1" >/dev/null 2>&1; }
+ada_aunit() { gprls -P ada/tests/ricemath_chem_props_tests.gpr >/dev/null 2>&1; }
+
+step "Ada: build with warnings as errors (ada/)"
+if ada_have gprbuild; then
+  gprbuild -p -q -P ada/ricemath_chem_props.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+
+step "Ada: gnatformat --check"
+if ada_have gnatformat; then
+  (cd ada && gnatformat --check -P ricemath_chem_props.gpr)
+else
+  echo "SKIPPED: gnatformat"
+fi
+
+step "Ada: gnatcheck"
+if ada_have gnatcheck; then
+  (cd ada && gnatcheck -q -P ricemath_chem_props.gpr -rules -from=gnatcheck.rules --subdirs=gnatcheck-out)
+else
+  echo "SKIPPED: gnatcheck"
+fi
+
+step "Ada: gnatprove level 2 (silver) on the SPARK units"
+if ada_have gnatprove; then
+  (cd ada && gnatprove -P ricemath_chem_props.gpr --level=2 --mode=silver --report=fail -j0)
+else
+  echo "SKIPPED: gnatprove"
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+if ada_have gprbuild && ada_aunit; then
+  gprbuild -p -q -P ada/tests/ricemath_chem_props_tests.gpr
+  RICEMATH_CARGO_TOML="$PWD/Cargo.toml" "$RICEMATH_ADA_BUILD/tests-bin/test_runner"
+else
+  echo "SKIPPED: aunit"
+fi
+
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 
