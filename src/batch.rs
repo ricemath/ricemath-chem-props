@@ -1,9 +1,7 @@
 //! Batch functions: one call for many temperatures, slices in and slices out.
 //!
-//! Each `<name>_batch` function gives, for every lane, the same bits or the same [`Error`] as
-//! the scalar function. The coefficients are checked in every lane, so a bad coefficient gives
-//! the scalar error in every lane. Chunks of at most 64 lanes run in the scalar kernel. The
-//! functions allocate nothing.
+//! Each `<name>_batch` function gives, for every lane, the same bits or [`Error`] as the
+//! scalar function. Chunks of at most 64 lanes run in the scalar kernel. Nothing is allocated.
 //!
 //! Chosen: `dippr_100`, `nasa7_cp_r` and `shomate_cp` (a fixed polynomial, no `exp`, `log` or
 //! `pow`). Left out: the other DIPPR forms and `antoine_pressure` (the time is in `exp`, `log`

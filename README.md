@@ -2866,9 +2866,7 @@ example Some(12345)
 
 Runs `dippr_100` for many temperatures. Each lane has the bits or the error of `dippr_100`.
 
-```rust
-pub fn dippr_100_batch<T: Float>(c: &[T; 5], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>;
-```
+Call: `pub fn dippr_100_batch<T: Float>(c: &[T; 5], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>;`
 
 - **Errors:** `BatchError::LengthMismatch` when `out` and `t` differ in length. `out` is not written.
 - **Example:**
@@ -2885,9 +2883,7 @@ assert!(out[0].is_ok());
 
 Runs `nasa7_cp_r` for many temperatures. Each lane has the bits or the error of `nasa7_cp_r`.
 
-```rust
-pub fn nasa7_cp_r_batch<T: Float>(c: &[T; 7], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>;
-```
+Call: `pub fn nasa7_cp_r_batch<T: Float>(c: &[T; 7], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>;`
 
 - **Errors:** `BatchError::LengthMismatch` when `out` and `t` differ in length. `out` is not written.
 - **Example:**
@@ -2904,9 +2900,7 @@ assert!(out[0].is_ok());
 
 Runs `shomate_cp` for many temperatures. Each lane has the bits or the error of `shomate_cp`.
 
-```rust
-pub fn shomate_cp_batch<T: Float>(c: &[T; 8], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>;
-```
+Call: `pub fn shomate_cp_batch<T: Float>(c: &[T; 8], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>;`
 
 - **Errors:** `BatchError::LengthMismatch` when `out` and `t` differ in length. `out` is not written.
 - **Example:**

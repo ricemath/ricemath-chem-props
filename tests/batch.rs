@@ -53,9 +53,8 @@ fn fn7<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
 
 #[test]
 fn replay_nasa7() {
-    let (ok64, _) = common::replay::<f64, _>("nasa7_cp_r", fn7).counts();
-    let (ok32, _) = common::replay::<f32, _>("nasa7_cp_r", fn7).counts();
-    assert!(ok64 > 0 && ok32 > 0);
+    assert!(common::replay::<f64, _>("nasa7_cp_r", fn7).counts().0 > 0);
+    assert!(common::replay::<f32, _>("nasa7_cp_r", fn7).counts().0 > 0);
 }
 
 fn fsh<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
@@ -65,9 +64,8 @@ fn fsh<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
 
 #[test]
 fn replay_shomate() {
-    let (ok64, _) = common::replay::<f64, _>("shomate_cp", fsh).counts();
-    let (ok32, _) = common::replay::<f32, _>("shomate_cp", fsh).counts();
-    assert!(ok64 > 0 && ok32 > 0);
+    assert!(common::replay::<f64, _>("shomate_cp", fsh).counts().0 > 0);
+    assert!(common::replay::<f32, _>("shomate_cp", fsh).counts().0 > 0);
 }
 
 fn check_lanes<T: Float>(

@@ -811,7 +811,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### batch_kernel
 
-**In plain words:** Tells you the name of the code that runs the batch functions.
+**In plain words:** Tells you the name of the batch code.
 
 **Inputs:** None.
 
@@ -825,34 +825,34 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Runs `dippr_100` for many temperatures in one call.
 
-**Inputs:** `c`: five coefficients (finite). `t`: a list of temperatures in K. `out`: a list for the results, as long as `t`.
+**Inputs:** The coefficients, the temperatures `t` and `out`, as long as `t`.
 
-**Result:** One result for each temperature, the same as `dippr_100` gives.
+**Result:** One result for each temperature, as `dippr_100` gives.
 
-**It fails when:** `out` and `t` have different lengths. Then nothing is written. A lane fails with the error of `dippr_100`.
+**It fails when:** `out` and `t` differ in length. Nothing is written.
 
-**Method:** The same polynomial as `dippr_100`, lane by lane.
+**Method:** It calls `dippr_100` for each lane.
 
 ### nasa7_cp_r_batch
 
 **In plain words:** Runs `nasa7_cp_r` for many temperatures in one call.
 
-**Inputs:** `a`: seven coefficients (finite). `t`: a list of temperatures in K. `out`: a list for the results, as long as `t`.
+**Inputs:** The coefficients, the temperatures `t` and `out`, as long as `t`.
 
-**Result:** One result for each temperature, the same as `nasa7_cp_r` gives.
+**Result:** One result for each temperature, as `nasa7_cp_r` gives.
 
-**It fails when:** `out` and `t` have different lengths. Then nothing is written. A lane fails with the error of `nasa7_cp_r`.
+**It fails when:** `out` and `t` differ in length. Nothing is written.
 
-**Method:** The same polynomial as `nasa7_cp_r`, lane by lane.
+**Method:** It calls `nasa7_cp_r` for each lane.
 
 ### shomate_cp_batch
 
 **In plain words:** Runs `shomate_cp` for many temperatures in one call.
 
-**Inputs:** `c`: eight coefficients (finite). `t`: a list of temperatures in K. `out`: a list for the results, as long as `t`.
+**Inputs:** The coefficients, the temperatures `t` and `out`, as long as `t`.
 
-**Result:** One result for each temperature, the same as `shomate_cp` gives.
+**Result:** One result for each temperature, as `shomate_cp` gives.
 
-**It fails when:** `out` and `t` have different lengths. Then nothing is written. A lane fails with the error of `shomate_cp`.
+**It fails when:** `out` and `t` differ in length. Nothing is written.
 
-**Method:** The same equation as `shomate_cp`, lane by lane.
+**Method:** It calls `shomate_cp` for each lane.
