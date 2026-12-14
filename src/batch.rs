@@ -60,30 +60,13 @@ impl core::error::Error for BatchError {}
 /// [`dippr_100_batch`] for a batch function.
 #[must_use]
 pub const fn batch_kernel() -> &'static str {
-    kernel::name()
-}
-
-/// Checks the lengths and runs the kernel.
-fn go<T: Float>(
-    t: &[T],
-    out: &mut [Result<T, Error>],
-    f: impl Fn(T) -> Result<T, Error>,
-) -> Result<(), BatchError> {
-    if t.len() != out.len() {
-        return Err(BatchError::LengthMismatch {
-            expected: t.len(),
-            got: out.len(),
-        });
-    }
-    kernel::run(t, out, f);
-    Ok(())
+    "scalar"
 }
 
 /// [`dippr_100`] for many temperatures `t` (K); `out[i]` is the result for `t[i]`.
 ///
 /// # Usage
-///
-/// Use it for many temperatures with one set of coefficients.
+/// Use one set of coefficients for all temperatures.
 ///
 /// # Errors
 ///
@@ -108,14 +91,13 @@ pub fn dippr_100_batch<T: Float>(
     t: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    go(t, out, |ti| dippr_100(c, ti))
+    kernel::run(t, out, |ti| dippr_100(c, ti))
 }
 
 /// [`nasa7_cp_r`] for many temperatures `t` (K); `out[i]` is the result for `t[i]`.
 ///
 /// # Usage
-///
-/// Use it for many temperatures with one set of coefficients.
+/// Use one set of coefficients for all temperatures.
 ///
 /// # Errors
 ///
@@ -139,14 +121,13 @@ pub fn nasa7_cp_r_batch<T: Float>(
     t: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    go(t, out, |ti| nasa7_cp_r(a, ti))
+    kernel::run(t, out, |ti| nasa7_cp_r(a, ti))
 }
 
 /// [`shomate_cp`] for many temperatures `t` (K); `out[i]` is the result for `t[i]`.
 ///
 /// # Usage
-///
-/// Use it for many temperatures with one set of coefficients.
+/// Use one set of coefficients for all temperatures.
 ///
 /// # Errors
 ///
@@ -170,5 +151,5 @@ pub fn shomate_cp_batch<T: Float>(
     t: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    go(t, out, |ti| shomate_cp(c, ti))
+    kernel::run(t, out, |ti| shomate_cp(c, ti))
 }
