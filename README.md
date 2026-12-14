@@ -201,6 +201,10 @@ Index of the functions:
 
 - [`is_inchikey`](#is_inchikey): True when the text has the form of an InChIKey, false when it has not
 - [`Compound::new`](#compoundnew): A key that holds the name and the identifiers
+- [`dippr_100_batch`](#dippr_100_batch): `dippr_100` for many temperatures in one call
+- [`nasa7_cp_r_batch`](#nasa7_cp_r_batch): `nasa7_cp_r` for many temperatures in one call
+- [`shomate_cp_batch`](#shomate_cp_batch): `shomate_cp` for many temperatures in one call
+- [`batch_kernel`](#batch_kernel): The name of the kernel that the batch functions use
 
 The shared root API also has `Compound`, `Form`, `Record`, `Float`, `Error`, `GAS_CONSTANT`, `INCHIKEY_LEN` and `VERSION`. `GAS_CONSTANT` is 8.31446261815324 J/(mol K). `INCHIKEY_LEN` is 27. `VERSION` is the crate version text.
 
@@ -2857,6 +2861,143 @@ example Some(12345)
 ```
 
 - **Method:** The function checks the name, then the InChIKey, then the CID, and keeps them without a copy.
+
+### `dippr_100_batch`
+
+- **In plain words:** Runs `dippr_100` for many temperatures in one call. Each result has the same bits as the single call.
+- **Call:**
+
+```rust
+pub fn dippr_100_batch<T: Float>(c: &[T; 5], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>;
+```
+
+  `T` is `f32` or `f64`. `out[i]` is the result for `t[i]`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `&[T; 5]` | see meaning | the coefficients of `dippr_100` | as for `dippr_100` |
+| `t` | `&[T]` | K | the temperatures | as for `dippr_100` |
+| `out` | `&mut [Result<T, Error>]` | none | the results | same length as `t` |
+
+- **Result:** type `Result<(), BatchError>`. Each element of `out` holds the result or the error of `dippr_100`.
+
+- **Errors:**
+
+  - Cause: `out` and `t` have different lengths.
+  - `BatchError::LengthMismatch`: `out` is not written. Give `out` the length of `t`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::dippr_100_batch;
+
+let mut out = [Ok(0.0_f64); 2];
+dippr_100_batch(&[2.0, 0.5, 0.0, 0.0, 0.0], &[300.0, 310.0], &mut out)?;
+assert!(out[0].is_ok());
+```
+
+- **Method:** The function calls `dippr_100` for each lane, in chunks of at most 64 lanes, with the same operations in the same order.
+
+### `nasa7_cp_r_batch`
+
+- **In plain words:** Runs `nasa7_cp_r` for many temperatures in one call. Each result has the same bits as the single call.
+- **Call:**
+
+```rust
+pub fn nasa7_cp_r_batch<T: Float>(c: &[T; 7], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>;
+```
+
+  `T` is `f32` or `f64`. `out[i]` is the result for `t[i]`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `&[T; 7]` | see meaning | the coefficients of `nasa7_cp_r` | as for `nasa7_cp_r` |
+| `t` | `&[T]` | K | the temperatures | as for `nasa7_cp_r` |
+| `out` | `&mut [Result<T, Error>]` | none | the results | same length as `t` |
+
+- **Result:** type `Result<(), BatchError>`. Each element of `out` holds the result or the error of `nasa7_cp_r`.
+
+- **Errors:**
+
+  - Cause: `out` and `t` have different lengths.
+  - `BatchError::LengthMismatch`: `out` is not written. Give `out` the length of `t`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::nasa7_cp_r_batch;
+
+let mut out = [Ok(0.0_f64); 2];
+nasa7_cp_r_batch(&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[300.0, 310.0], &mut out)?;
+assert!(out[0].is_ok());
+```
+
+- **Method:** The function calls `nasa7_cp_r` for each lane, in chunks of at most 64 lanes, with the same operations in the same order.
+
+### `shomate_cp_batch`
+
+- **In plain words:** Runs `shomate_cp` for many temperatures in one call. Each result has the same bits as the single call.
+- **Call:**
+
+```rust
+pub fn shomate_cp_batch<T: Float>(c: &[T; 8], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>;
+```
+
+  `T` is `f32` or `f64`. `out[i]` is the result for `t[i]`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `&[T; 8]` | see meaning | the coefficients of `shomate_cp` | as for `shomate_cp` |
+| `t` | `&[T]` | K | the temperatures | as for `shomate_cp` |
+| `out` | `&mut [Result<T, Error>]` | none | the results | same length as `t` |
+
+- **Result:** type `Result<(), BatchError>`. Each element of `out` holds the result or the error of `shomate_cp`.
+
+- **Errors:**
+
+  - Cause: `out` and `t` have different lengths.
+  - `BatchError::LengthMismatch`: `out` is not written. Give `out` the length of `t`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::shomate_cp_batch;
+
+let mut out = [Ok(0.0_f64); 2];
+shomate_cp_batch(&[30.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[300.0, 310.0], &mut out)?;
+assert!(out[0].is_ok());
+```
+
+- **Method:** The function calls `shomate_cp` for each lane, in chunks of at most 64 lanes, with the same operations in the same order.
+
+### `batch_kernel`
+
+- **In plain words:** Tells you which kernel the batch functions use.
+- **Call:**
+
+```rust
+pub const fn batch_kernel() -> &'static str;
+```
+
+- **Inputs:** none.
+
+- **Result:** type `&'static str`. The text `scalar`.
+
+- **Errors:** none. The function cannot fail.
+
+- **Example:**
+
+```rust
+assert_eq!(ricemath_chem_props::batch_kernel(), "scalar");
+```
+
+- **Method:** The function returns a fixed text.
 
 ## Errors
 
