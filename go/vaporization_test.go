@@ -118,7 +118,8 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		require(t, ok, export)
 		for _, name := range strings.FieldsFunc(names, func(r rune) bool { return r == '{' || r == '}' || r == ',' || r == ';' || r == ' ' || r == '\n' }) {
 			// Public types and constants are not function exports.
-			if name == "Error" || name == "Float" || name == "Compound" || name == "Form" || name == "Record" || name == "INCHIKEY_LEN" {
+			if name == "Error" || name == "Float" || name == "Compound" || name == "Form" || name == "Record" || name == "INCHIKEY_LEN" || name == "BatchError" || strings.HasSuffix(name, "_batch") || name == "batch_kernel" {
+				// The batch API exists in the Rust crate only.
 				continue
 			}
 			seen[name] = true
