@@ -15,18 +15,12 @@ var readmeBlock = regexp.MustCompile("```go\n([^`]*)```\n\n```text\n([^`]*)\n```
 type readmeExample struct{ code, want string }
 
 func readmeExamples(readme string) []readmeExample {
-	var list []readmeExample
-	for _, m := range readmeBlock.FindAllStringSubmatch(readme, -1) {
+	found := readmeBlock.FindAllStringSubmatch(readme, -1)
+	list := make([]readmeExample, 0, len(found))
+	for _, m := range found {
 		list = append(list, readmeExample{m[1], m[2]})
 	}
 	return list
-}
-
-func readmeGo() string {
-	if path, err := exec.LookPath("go"); err == nil {
-		return path
-	}
-	return filepath.Join(os.Getenv("GOROOT"), "bin", "go")
 }
 
 // readmeRun runs one main package in a temporary folder of this module and returns its output.
@@ -35,11 +29,13 @@ func readmeRun(source string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	defer os.RemoveAll(dir)
+	defer func() { _ = os.RemoveAll(dir) }()
 	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600); err != nil {
 		return "", err
 	}
-	out, err := exec.Command(readmeGo(), "run", "./"+dir).CombinedOutput()
+	cmd := exec.Command("go", "run", ".")
+	cmd.Dir = dir
+	out, err := cmd.CombinedOutput()
 	return strings.TrimRight(string(out), "\n"), err
 }
 
@@ -51,7 +47,7 @@ func readmeMismatch(readme string) error {
 		if strings.HasPrefix(ex.code, "package main") {
 			got, err := readmeRun(ex.code)
 			if err != nil {
-				return fmt.Errorf("complete program failed: %v\n%s", err, got)
+				return fmt.Errorf("complete program failed: %w\n%s", err, got)
 			}
 			if got != ex.want {
 				return fmt.Errorf("complete program printed %q, page shows %q", got, ex.want)
@@ -67,7 +63,7 @@ func readmeMismatch(readme string) error {
 	}
 	got, err := readmeRun(program + main + "}\n")
 	if err != nil {
-		return fmt.Errorf("snippets failed: %v\n%s", err, got)
+		return fmt.Errorf("snippets failed: %w\n%s", err, got)
 	}
 	chunks := strings.Split(got, "=== ")[1:]
 	if len(chunks) != len(snippets) {
