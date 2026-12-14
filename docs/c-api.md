@@ -145,8 +145,8 @@ Helpers: [`rm_chemprops_error_kind`](#helpers), [`rm_chemprops_error_kind_name`]
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_antoine_pressure(double a, double b, double c, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_antoine_pressure_f32(float a, float b, float c, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_antoine_pressure(double a, double b, double c, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_antoine_pressure_f32(float a, float b, float c, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -193,8 +193,8 @@ antoine_pressure_f32 = 0.212611
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_antoine_temperature(double a, double b, double c, double p, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_antoine_temperature_f32(float a, float b, float c, float p, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_antoine_temperature(double a, double b, double c, double p, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_antoine_temperature_f32(float a, float b, float c, float p, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -241,8 +241,8 @@ antoine_temperature_f32 = 1060
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_wagner_pressure(const double *coef, double tc, double pc, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_wagner_pressure_f32(const float *coef, float tc, float pc, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_wagner_pressure(const double *coef, double tc, double pc, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_wagner_pressure_f32(const float *coef, float tc, float pc, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -291,8 +291,8 @@ wagner_pressure_f32 = 34358.2
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_wagner36_pressure(const double *coef, double tc, double pc, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_wagner36_pressure_f32(const float *coef, float tc, float pc, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_wagner36_pressure(const double *coef, double tc, double pc, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_wagner36_pressure_f32(const float *coef, float tc, float pc, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -341,8 +341,8 @@ wagner36_pressure_f32 = 40883.5
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_lee_kesler_pressure(double tc, double pc, double omega, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_lee_kesler_pressure_f32(float tc, float pc, float omega, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_lee_kesler_pressure(double tc, double pc, double omega, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_lee_kesler_pressure_f32(float tc, float pc, float omega, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -389,8 +389,8 @@ lee_kesler_pressure_f32 = 23631.3
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_ambrose_walton_pressure(double tc, double pc, double omega, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_ambrose_walton_pressure_f32(float tc, float pc, float omega, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_ambrose_walton_pressure(double tc, double pc, double omega, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_ambrose_walton_pressure_f32(float tc, float pc, float omega, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -437,8 +437,8 @@ ambrose_walton_pressure_f32 = 24328.9
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_acentric_factor(double pc, double psat, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_acentric_factor_f32(float pc, float psat, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_acentric_factor(double pc, double psat, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_acentric_factor_f32(float pc, float psat, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -483,8 +483,8 @@ acentric_factor_f32 = 0
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_lee_kesler_acentric(double tc, double pc, double tb, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_lee_kesler_acentric_f32(float tc, float pc, float tb, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_lee_kesler_acentric(double tc, double pc, double tb, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_lee_kesler_acentric_f32(float tc, float pc, float tb, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -530,8 +530,8 @@ lee_kesler_acentric_f32 = 0.358256
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_rackett_volume(double tc, double pc, double zra, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_rackett_volume_f32(float tc, float pc, float zra, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_rackett_volume(double tc, double pc, double zra, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_rackett_volume_f32(float tc, float pc, float zra, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -578,8 +578,8 @@ rackett_volume_f32 = 0.000121477
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_rackett_volume_ref(double tc, double zra, double t_ref, double v_ref, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_rackett_volume_ref_f32(float tc, float zra, float t_ref, float v_ref, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_rackett_volume_ref(double tc, double zra, double t_ref, double v_ref, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_rackett_volume_ref_f32(float tc, float zra, float t_ref, float v_ref, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -627,8 +627,8 @@ rackett_volume_ref_f32 = 0.000105603
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_costald_volume(double tc, double v_star, double omega, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_costald_volume_f32(float tc, float v_star, float omega, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_costald_volume(double tc, double v_star, double omega, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_costald_volume_f32(float tc, float v_star, float omega, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -675,8 +675,8 @@ costald_volume_f32 = 5.33076e-05
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_watson_enthalpy(double tc, double t_ref, double h_ref, double n, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_watson_enthalpy_f32(float tc, float t_ref, float h_ref, float n, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_watson_enthalpy(double tc, double t_ref, double h_ref, double n, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_watson_enthalpy_f32(float tc, float t_ref, float h_ref, float n, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -724,8 +724,8 @@ watson_enthalpy_f32 = 27991.9
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_pitzer_enthalpy(double tc, double omega, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_pitzer_enthalpy_f32(float tc, float omega, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_pitzer_enthalpy(double tc, double omega, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_pitzer_enthalpy_f32(float tc, float omega, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -771,8 +771,8 @@ pitzer_enthalpy_f32 = 36901.1
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_riedel_enthalpy(double tc, double pc, double tb, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_riedel_enthalpy_f32(float tc, float pc, float tb, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_riedel_enthalpy(double tc, double pc, double tb, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_riedel_enthalpy_f32(float tc, float pc, float tb, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -818,8 +818,8 @@ riedel_enthalpy_f32 = 36938.1
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_chen_enthalpy(double tc, double pc, double tb, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_chen_enthalpy_f32(float tc, float pc, float tb, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_chen_enthalpy(double tc, double pc, double tb, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_chen_enthalpy_f32(float tc, float pc, float tb, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -865,8 +865,8 @@ chen_enthalpy_f32 = 36530.4
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_dippr_100(const double *c, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_dippr_100_f32(const float *c, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_dippr_100(const double *c, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_dippr_100_f32(const float *c, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -913,8 +913,8 @@ dippr_100_f32 = 177
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_dippr_101(const double *c, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_dippr_101_f32(const float *c, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_dippr_101(const double *c, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_dippr_101_f32(const float *c, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -961,8 +961,8 @@ dippr_101_f32 = 697.233
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_dippr_102(const double *c, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_dippr_102_f32(const float *c, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_dippr_102(const double *c, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_dippr_102_f32(const float *c, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1009,8 +1009,8 @@ dippr_102_f32 = 0.000151536
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_dippr_104(const double *c, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_dippr_104_f32(const float *c, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_dippr_104(const double *c, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_dippr_104_f32(const float *c, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1057,8 +1057,8 @@ dippr_104_f32 = 0.190379
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_dippr_105(const double *c, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_dippr_105_f32(const float *c, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_dippr_105(const double *c, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_dippr_105_f32(const float *c, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1105,8 +1105,8 @@ dippr_105_f32 = 10510
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_dippr_106(const double *c, double tc, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_dippr_106_f32(const float *c, float tc, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_dippr_106(const double *c, double tc, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_dippr_106_f32(const float *c, float tc, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1154,8 +1154,8 @@ dippr_106_f32 = 76901.8
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_dippr_107(const double *c, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_dippr_107_f32(const float *c, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_dippr_107(const double *c, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_dippr_107_f32(const float *c, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1202,8 +1202,8 @@ dippr_107_f32 = 38895.8
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_nasa7_cp_r(const double *a, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_nasa7_cp_r_f32(const float *a, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_nasa7_cp_r(const double *a, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_nasa7_cp_r_f32(const float *a, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1250,8 +1250,8 @@ nasa7_cp_r_f32 = 3.85
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_nasa7_h_rt(const double *a, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_nasa7_h_rt_f32(const float *a, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_nasa7_h_rt(const double *a, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_nasa7_h_rt_f32(const float *a, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1298,8 +1298,8 @@ nasa7_h_rt_f32 = 0.817857
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_nasa7_s_r(const double *a, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_nasa7_s_r_f32(const float *a, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_nasa7_s_r(const double *a, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_nasa7_s_r_f32(const float *a, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1346,8 +1346,8 @@ nasa7_s_r_f32 = 22.8528
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_nasa9_cp_r(const double *a, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_nasa9_cp_r_f32(const float *a, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_nasa9_cp_r(const double *a, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_nasa9_cp_r_f32(const float *a, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1394,8 +1394,8 @@ nasa9_cp_r_f32 = 3.85
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_nasa9_h_rt(const double *a, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_nasa9_h_rt_f32(const float *a, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_nasa9_h_rt(const double *a, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_nasa9_h_rt_f32(const float *a, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1442,8 +1442,8 @@ nasa9_h_rt_f32 = 0.817857
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_nasa9_s_r(const double *a, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_nasa9_s_r_f32(const float *a, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_nasa9_s_r(const double *a, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_nasa9_s_r_f32(const float *a, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1490,8 +1490,8 @@ nasa9_s_r_f32 = 22.8528
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_shomate_cp(const double *c, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_shomate_cp_f32(const float *c, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_shomate_cp(const double *c, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_shomate_cp_f32(const float *c, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1538,8 +1538,8 @@ shomate_cp_f32 = 26.75
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_shomate_enthalpy(const double *c, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_shomate_enthalpy_f32(const float *c, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_shomate_enthalpy(const double *c, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_shomate_enthalpy_f32(const float *c, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1586,8 +1586,8 @@ shomate_enthalpy_f32 = -240.944
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_shomate_entropy(const double *c, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_shomate_entropy_f32(const float *c, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_shomate_entropy(const double *c, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_shomate_entropy_f32(const float *c, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1634,8 +1634,8 @@ shomate_entropy_f32 = 175.504
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_letsou_stiel_viscosity(double tc, double pc, double omega, double mw, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_letsou_stiel_viscosity_f32(float tc, float pc, float omega, float mw, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_letsou_stiel_viscosity(double tc, double pc, double omega, double mw, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_letsou_stiel_viscosity_f32(float tc, float pc, float omega, float mw, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1683,8 +1683,8 @@ letsou_stiel_viscosity_f32 = 0.00028484
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_chapman_enskog_viscosity(double mw, double sigma, double eps_k, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_chapman_enskog_viscosity_f32(float mw, float sigma, float eps_k, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_chapman_enskog_viscosity(double mw, double sigma, double eps_k, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_chapman_enskog_viscosity_f32(float mw, float sigma, float eps_k, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1731,8 +1731,8 @@ chapman_enskog_viscosity_f32 = 1.87006e-05
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_sato_riedel_conductivity(double tc, double tb, double mw, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_sato_riedel_conductivity_f32(float tc, float tb, float mw, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_sato_riedel_conductivity(double tc, double tb, double mw, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_sato_riedel_conductivity_f32(float tc, float tb, float mw, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1779,8 +1779,8 @@ sato_riedel_conductivity_f32 = 0.141048
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_eucken_conductivity(double mw, double cv, double eta, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_eucken_conductivity_f32(float mw, float cv, float eta, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_eucken_conductivity(double mw, double cv, double eta, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_eucken_conductivity_f32(float mw, float cv, float eta, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1826,8 +1826,8 @@ eucken_conductivity_f32 = 0.0129025
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_eucken_modified_conductivity(double mw, double cv, double eta, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_eucken_modified_conductivity_f32(float mw, float cv, float eta, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_eucken_modified_conductivity(double mw, double cv, double eta, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_eucken_modified_conductivity_f32(float mw, float cv, float eta, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1873,8 +1873,8 @@ eucken_modified_conductivity_f32 = 0.0137055
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_group_sum(const double *counts, size_t counts_len, const double *values, size_t values_len, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_group_sum_f32(const float *counts, size_t counts_len, const float *values, size_t values_len, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_group_sum(const double *counts, size_t counts_len, const double *values, size_t values_len, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_group_sum_f32(const float *counts, size_t counts_len, const float *values, size_t values_len, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1883,9 +1883,9 @@ eucken_modified_conductivity_f32 = 0.0137055
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `counts` | `const double *` | none | how many groups of each kind | not null; finite, not below 0; fractions are allowed |
-  | `counts_len` | `size_t` | count | Length of `counts`: bytes for text, elements for a list | must match the real length of `counts` |
+  | `counts_len` | `size_t` | count | Length of `counts`, in elements | must match the real length of `counts` |
   | `values` | `const double *` | none | the amount of each kind | not null; finite; the same length as `counts` |
-  | `values_len` | `size_t` | count | Length of `values`: bytes for text, elements for a list | must match the real length of `values` |
+  | `values_len` | `size_t` | count | Length of `values`, in elements | must match the real length of `values` |
   | `out` | `double *` | see Result | Receives the result | not null; may not overlap an input |
   | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
 
@@ -1925,8 +1925,8 @@ group_sum_f32 = 50
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_joback_tb(double sum, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_joback_tb_f32(float sum, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_joback_tb(double sum, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_tb_f32(float sum, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -1970,8 +1970,8 @@ joback_tb_f32 = 298
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_joback_tm(double sum, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_joback_tm_f32(float sum, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_joback_tm(double sum, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_tm_f32(float sum, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2015,8 +2015,8 @@ joback_tm_f32 = 222.5
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_joback_tc(double tb, double sum, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_joback_tc_f32(float tb, float sum, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_joback_tc(double tb, double sum, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_tc_f32(float tb, float sum, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2061,8 +2061,8 @@ joback_tc_f32 = 558.659
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_joback_pc(double atoms, double sum, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_joback_pc_f32(float atoms, float sum, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_joback_pc(double atoms, double sum, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_pc_f32(float atoms, float sum, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2107,8 +2107,8 @@ joback_pc_f32 = 793493
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_joback_vc(double sum, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_joback_vc_f32(float sum, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_joback_vc(double sum, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_vc_f32(float sum, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2152,8 +2152,8 @@ joback_vc_f32 = 0.0001175
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_joback_hf(double sum, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_joback_hf_f32(float sum, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_joback_hf(double sum, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_hf_f32(float sum, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2197,8 +2197,8 @@ joback_hf_f32 = 168290
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_joback_gf(double sum, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_joback_gf_f32(float sum, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_joback_gf(double sum, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_gf_f32(float sum, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2242,8 +2242,8 @@ joback_gf_f32 = 153880
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_joback_hvap(double sum, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_joback_hvap_f32(float sum, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_joback_hvap(double sum, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_hvap_f32(float sum, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2287,8 +2287,8 @@ joback_hvap_f32 = 115300
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_joback_hfus(double sum, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_joback_hfus_f32(float sum, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_joback_hfus(double sum, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_hfus_f32(float sum, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2332,8 +2332,8 @@ joback_hfus_f32 = 99120
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_joback_cp(const double *sums, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_joback_cp_f32(const float *sums, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_joback_cp(const double *sums, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_cp_f32(const float *sums, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2380,8 +2380,8 @@ joback_cp_f32 = 48.4673
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_joback_viscosity(double mw, const double *sums, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_joback_viscosity_f32(float mw, const float *sums, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_joback_viscosity(double mw, const double *sums, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_viscosity_f32(float mw, const float *sums, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2429,8 +2429,8 @@ joback_viscosity_f32 = 0.211538
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_lydersen_tc(double tb, double sum, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_lydersen_tc_f32(float tb, float sum, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_lydersen_tc(double tb, double sum, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_lydersen_tc_f32(float tb, float sum, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2475,8 +2475,8 @@ lydersen_tc_f32 = 608.828
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_lydersen_pc(double mw, double sum, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_lydersen_pc_f32(float mw, float sum, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_lydersen_pc(double mw, double sum, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_lydersen_pc_f32(float mw, float sum, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2521,8 +2521,8 @@ lydersen_pc_f32 = 4.40151e+06
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_lydersen_vc(double sum, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_lydersen_vc_f32(float sum, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_lydersen_vc(double sum, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_lydersen_vc_f32(float sum, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2566,8 +2566,8 @@ lydersen_vc_f32 = 0.00014
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_cg_tc(double sum, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_cg_tc_f32(float sum, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_cg_tc(double sum, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_cg_tc_f32(float sum, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2611,8 +2611,8 @@ cg_tc_f32 = 417.063
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_cg_pc(double sum, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_cg_pc_f32(float sum, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_cg_pc(double sum, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_cg_pc_f32(float sum, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2656,8 +2656,8 @@ cg_pc_f32 = 137060
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_cg_vc(double sum, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_cg_vc_f32(float sum, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_cg_vc(double sum, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_cg_vc_f32(float sum, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2701,8 +2701,8 @@ cg_vc_f32 = 0.0999957
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_cg_tb(double sum, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_cg_tb_f32(float sum, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_cg_tb(double sum, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_cg_tb_f32(float sum, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2746,8 +2746,8 @@ cg_tb_f32 = 941.108
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_cg_tm(double sum, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_cg_tm_f32(float sum, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_cg_tm(double sum, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_cg_tm_f32(float sum, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2791,8 +2791,8 @@ cg_tm_f32 = 471.685
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_cg_omega(double sum, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_cg_omega_f32(float sum, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_cg_omega(double sum, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_cg_omega_f32(float sum, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2836,8 +2836,8 @@ cg_omega_f32 = 0.104029
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_parse_record(const char *line, size_t line_len, RmChempropsRecord *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_parse_record_f32(const char *line, size_t line_len, RmChempropsRecord *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_parse_record(const char *line, size_t line_len, RmChempropsRecord *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_parse_record_f32(const char *line, size_t line_len, RmChempropsRecord *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2846,7 +2846,7 @@ cg_omega_f32 = 0.104029
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `line` | `const char *` | none | text with 8 fields separated by `;`: name, InChIKey, PubChem CID, property, form, `tmin`, `tmax` and the coefficients. InChIKey and CID may be empty. `tmin` must be above 0 and `tmax` above `tmin` | not null; none stated |
-  | `line_len` | `size_t` | count | Length of `line`: bytes for text, elements for a list | must match the real length of `line` |
+  | `line_len` | `size_t` | count | Length of `line`, in bytes | must match the real length of `line` |
   | `out` | `RmChempropsRecord *` | see Result | Receives the result | not null; may not overlap an input |
   | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
 
@@ -2879,8 +2879,8 @@ present = 1, form = 3, count = 5
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_record_eval(const RmChempropsRecord *record, double t, double *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_record_eval_f32(const RmChempropsRecord *record, float t, float *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_record_eval(const RmChempropsRecord *record, double t, double *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_record_eval_f32(const RmChempropsRecord *record, float t, float *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2922,8 +2922,8 @@ record_eval = 152
 - **Call:**
 
   ```c
-  int32_t rm_chemprops_is_inchikey(const char *key, size_t key_len, int32_t *out, RmChempropsErrorDetail *detail);;
-  int32_t rm_chemprops_is_inchikey_f32(const char *key, size_t key_len, int32_t *out, RmChempropsErrorDetail *detail);;
+  int32_t rm_chemprops_is_inchikey(const char *key, size_t key_len, int32_t *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_is_inchikey_f32(const char *key, size_t key_len, int32_t *out, RmChempropsErrorDetail *detail);
   ```
 
   The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end.
@@ -2932,7 +2932,7 @@ record_eval = 152
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `key` | `const char *` | none | the text to check | not null; none stated |
-  | `key_len` | `size_t` | count | Length of `key`: bytes for text, elements for a list | must match the real length of `key` |
+  | `key_len` | `size_t` | count | Length of `key`, in bytes | must match the real length of `key` |
   | `out` | `int32_t *` | see Result | Receives the result | not null; may not overlap an input |
   | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
 
