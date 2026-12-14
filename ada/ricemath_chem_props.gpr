@@ -2,8 +2,19 @@ project Ricemath_Chem_Props is
 
    Build_Dir := external ("RICEMATH_ADA_BUILD", "obj");
 
-   for Source_Dirs use ("src");
-   for Object_Dir use Build_Dir & "/obj";
+   type Build_Kind is ("library", "tests");
+   Build : Build_Kind := external ("RICEMATH_ADA_MODE", "library");
+
+   case Build is
+      when "library" =>
+         for Source_Dirs use ("src");
+         for Object_Dir use Build_Dir & "/obj";
+      when "tests" =>
+         for Source_Dirs use ("src", "tests");
+         for Object_Dir use Build_Dir & "/tests-obj";
+         for Exec_Dir use Build_Dir & "/tests-bin";
+         for Main use ("test_runner.adb");
+   end case;
 
    package Compiler is
       for Default_Switches ("Ada") use

@@ -372,7 +372,7 @@ test('Given no gprbuild, when Ada gate steps run, then all five steps skip', () 
 ADA_GATE_TEST
 
 ada_tool() { command -v "$1" >/dev/null 2>&1; }
-ada_aunit() { gprls -P ada/tests/ricemath_chem_props_tests.gpr >/dev/null 2>&1; }
+ada_aunit() { gprls -P aunit >/dev/null 2>&1; }
 
 step "Ada: build with warnings as errors (ada/)"
 if ada_tool gprbuild; then
@@ -404,7 +404,7 @@ fi
 
 step "Ada: AUnit tests for Float and Long_Float"
 if ada_tool gprbuild && ada_aunit; then
-  gprbuild -j2 -p -q -P ada/tests/ricemath_chem_props_tests.gpr
+  gprbuild -j2 -p -q -P ada/ricemath_chem_props.gpr -XRICEMATH_ADA_MODE=tests --implicit-with=aunit
   RICEMATH_CARGO_TOML="$PWD/Cargo.toml" "$RICEMATH_ADA_BUILD/tests-bin/test_runner"
 else
   echo "SKIPPED: aunit"
