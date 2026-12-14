@@ -808,3 +808,51 @@ You make each sum with `group_sum`, with the contributions from the paper of the
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### batch_kernel
+
+**In plain words:** Tells you the name of the code that runs the batch functions.
+
+**Inputs:** None.
+
+**Result:** The text `scalar`.
+
+**It fails when:** It does not fail.
+
+**Method:** It returns a fixed name.
+
+### dippr_100_batch
+
+**In plain words:** Runs `dippr_100` for many temperatures in one call.
+
+**Inputs:** `c`: five coefficients (finite). `t`: a list of temperatures in K. `out`: a list for the results, as long as `t`.
+
+**Result:** One result for each temperature, the same as `dippr_100` gives.
+
+**It fails when:** `out` and `t` have different lengths. Then nothing is written. A lane fails with the error of `dippr_100`.
+
+**Method:** The same polynomial as `dippr_100`, lane by lane.
+
+### nasa7_cp_r_batch
+
+**In plain words:** Runs `nasa7_cp_r` for many temperatures in one call.
+
+**Inputs:** `a`: seven coefficients (finite). `t`: a list of temperatures in K. `out`: a list for the results, as long as `t`.
+
+**Result:** One result for each temperature, the same as `nasa7_cp_r` gives.
+
+**It fails when:** `out` and `t` have different lengths. Then nothing is written. A lane fails with the error of `nasa7_cp_r`.
+
+**Method:** The same polynomial as `nasa7_cp_r`, lane by lane.
+
+### shomate_cp_batch
+
+**In plain words:** Runs `shomate_cp` for many temperatures in one call.
+
+**Inputs:** `c`: eight coefficients (finite). `t`: a list of temperatures in K. `out`: a list for the results, as long as `t`.
+
+**Result:** One result for each temperature, the same as `shomate_cp` gives.
+
+**It fails when:** `out` and `t` have different lengths. Then nothing is written. A lane fails with the error of `shomate_cp`.
+
+**Method:** The same equation as `shomate_cp`, lane by lane.
