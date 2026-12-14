@@ -92,9 +92,9 @@ if ( -f $workflow ) {
         qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-ChemProps-}x,
         'workflow checks MetaCPAN for duplicates'
     );
-    like( $text, qr/github\.event_name/, 'publish checks the event name' );
-    like( $text, qr/refs\/tags\/v/, 'publish requires a v tag' );
-    like( $text, qr/refs\/tags\/perl-v/, 'publish requires a perl-v tag' );
+    like( $text, qr/github\.event_name/x, 'publish checks the event name' );
+    like( $text, qr{refs/tags/v}x, 'publish requires a v tag' );
+    like( $text, qr{refs/tags/perl-v}x, 'publish requires a perl-v tag' );
     like(
         $text,
         qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/x,
