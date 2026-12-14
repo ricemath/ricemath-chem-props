@@ -61,7 +61,7 @@ fn workflow_is_good() {
 fn workflow_check_fails_without_push_gate() {
     let text =
         read(".github/workflows/c-release.yml").replace("github.event_name == 'push' && ", "");
-    assert!(!problems(&text).is_empty());
+    assert!(problems(&text).iter().any(|_| true));
 }
 
 #[test]
@@ -70,7 +70,7 @@ fn workflow_check_fails_with_unpinned_action() {
         "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2",
         "actions/upload-artifact@v7",
     );
-    assert!(!problems(&text).is_empty());
+    assert!(problems(&text).iter().any(|_| true));
 }
 
 #[test]
