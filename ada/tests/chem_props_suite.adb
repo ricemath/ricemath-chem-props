@@ -82,7 +82,7 @@ package body Chem_Props_Suite is
       Same (Long_Float (Long_Constants.Gas_Constant), Rust_R, "Long_Float R");
       Same
         (Long_Float (Float_Constants.Gas_Constant),
-         Long_Float (Float (Rust_R)),
+         Long_Float (Float'Machine (Float (Rust_R))),
          "Float R");
       Assert
         (Ricemath_Chem_Props.Form'Pos (Ricemath_Chem_Props.Shomate) = 11,
