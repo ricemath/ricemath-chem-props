@@ -145,15 +145,15 @@ Index of the functions:
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `a` | `float` | set by your numbers | The | Antoine numbers (finite; their unit follows your source) |
-| `b` | `float` | set by your numbers | The | Antoine numbers (finite; their unit follows your source) |
-| `c` | `float` | set by your numbers | The | Antoine numbers (finite; their unit follows your source) |
-| `t` | `float` | set by your numbers | The | temperature, in the unit of your numbers (finite, and `t + c` must be above 0) |
+| `a` | `float` | set by your numbers | The Antoine numbers | finite; their unit follows your source |
+| `b` | `float` | set by your numbers | The Antoine numbers | finite; their unit follows your source |
+| `c` | `float` | set by your numbers | The Antoine numbers | finite; their unit follows your source |
+| `t` | `float` | the unit of your numbers | The temperature | finite, and `t + c` must be above 0 |
 
 - **Result:** `float`. Unit: the pressure unit of your numbers. The vapor pressure, in the pressure unit of your numbers.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not a finite number, `t + c` is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not a finite number, `t + c` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -177,14 +177,14 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `a` | `float` | set by your numbers | The | Antoine numbers (finite) |
-| `b` | `float` | set by your numbers | The | Antoine numbers (finite) |
-| `c` | `float` | set by your numbers | The | Antoine numbers (finite) |
-| `p` | `float` | set by your numbers | The | pressure, in the unit of your numbers (finite, above 0) |
+| `a` | `float` | set by your numbers | The Antoine numbers | finite |
+| `b` | `float` | set by your numbers | The Antoine numbers | finite |
+| `c` | `float` | set by your numbers | The Antoine numbers | finite |
+| `p` | `float` | the unit of your numbers | The pressure | finite, above 0 |
 
 - **Result:** `float`. Unit: the unit of your numbers. The temperature, in the unit of your numbers.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not a finite number, `p` is 0 or less, or no temperature with `t + c` above 0 gives that pressure. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
+  - `InvalidInputError` (also a `ValueError`): an input is not a finite number, `p` is 0 or less, or no temperature with `t + c` above 0 gives that pressure. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
 - **Example:**
 
 ```python
@@ -208,15 +208,15 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `coef` | `Sequence[float]` | none | Four | Wagner numbers `[A, B, C, D]` (finite, ) |
-| `tc` | `float` | set by your numbers | Critical | temperature in K (finite, above 0) |
-| `pc` | `float` | set by your numbers | Critical | pressure (finite, above 0) |
-| `t` | `float` | set by your numbers | Temperature | in K (finite, above 0, not above `tc`) |
+| `coef` | `Sequence[float]` | none | Four Wagner numbers `[A, B, C, D]` | finite |
+| `tc` | `float` | K | Critical temperature | finite, above 0 |
+| `pc` | `float` | set by your numbers | Critical pressure | finite, above 0 |
+| `t` | `float` | K | Temperature | finite, above 0, not above `tc` |
 
 - **Result:** `float`. Unit: see the meaning. The vapor pressure, in the unit of `pc`. At `t = tc` the result is `pc`.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, `tc`, `pc` or `t` is 0 or less, `t` is above `tc`, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, `tc`, `pc` or `t` is 0 or less, `t` is above `tc`. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -240,15 +240,15 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `coef` | `Sequence[float]` | none | Four | Wagner numbers `[A, B, C, D]` (finite, ) |
-| `tc` | `float` | set by your numbers | Critical | temperature in K (finite, above 0) |
-| `pc` | `float` | set by your numbers | Critical | pressure (finite, above 0) |
-| `t` | `float` | set by your numbers | Temperature | in K (finite, above 0, not above `tc`) |
+| `coef` | `Sequence[float]` | none | Four Wagner numbers `[A, B, C, D]` | finite |
+| `tc` | `float` | K | Critical temperature | finite, above 0 |
+| `pc` | `float` | set by your numbers | Critical pressure | finite, above 0 |
+| `t` | `float` | K | Temperature | finite, above 0, not above `tc` |
 
 - **Result:** `float`. Unit: see the meaning. The vapor pressure, in the unit of `pc`.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, `tc`, `pc` or `t` is 0 or less, `t` is above `tc`, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, `tc`, `pc` or `t` is 0 or less, `t` is above `tc`. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -272,15 +272,15 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `tc` | `float` | set by your numbers | Critical | temperature in K (above 0) |
-| `pc` | `float` | set by your numbers | Critical | pressure in Pa (above 0) |
-| `omega` | `float` | set by your numbers | Acentric | factor (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0, not above `tc`) |
+| `tc` | `float` | K | Critical temperature | above 0 |
+| `pc` | `float` | Pa | Critical pressure | above 0 |
+| `omega` | `float` | none | Acentric factor | finite |
+| `t` | `float` | K | Temperature | above 0, not above `tc` |
 
 - **Result:** `float`. Unit: Pa. The vapor pressure in Pa.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, `tc`, `pc` or `t` is 0 or less, `t` is above `tc`, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, `tc`, `pc` or `t` is 0 or less, `t` is above `tc`. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -304,15 +304,15 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `tc` | `float` | set by your numbers | Critical | temperature in K (above 0) |
-| `pc` | `float` | set by your numbers | Critical | pressure in Pa (above 0) |
-| `omega` | `float` | set by your numbers | Acentric | factor (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0, not above `tc`) |
+| `tc` | `float` | K | Critical temperature | above 0 |
+| `pc` | `float` | Pa | Critical pressure | above 0 |
+| `omega` | `float` | none | Acentric factor | finite |
+| `t` | `float` | K | Temperature | above 0, not above `tc` |
 
 - **Result:** `float`. Unit: Pa. The vapor pressure in Pa.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, `tc`, `pc` or `t` is 0 or less, `t` is above `tc`, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, `tc`, `pc` or `t` is 0 or less, `t` is above `tc`. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -336,12 +336,12 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pc` | `float` | set by your numbers | Critical | pressure (above 0) |
-| `psat` | `float` | set by your numbers | Vapor | pressure at `t = 0.7 tc`, in the same unit as `pc` (above 0) |
+| `pc` | `float` | set by your numbers | Critical pressure | above 0 |
+| `psat` | `float` | the same unit as `pc` | Vapor pressure at `t = 0.7 tc` | above 0 |
 
 - **Result:** `float`. Unit: none. The acentric factor. It has no unit.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `pc` or `psat` is not finite or is 0 or less. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
+  - `InvalidInputError` (also a `ValueError`): `pc` or `psat` is not finite or is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
 - **Example:**
 
 ```python
@@ -365,14 +365,14 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `tc` | `float` | set by your numbers | Critical | temperature in K (above 0) |
-| `pc` | `float` | set by your numbers | Critical | pressure in Pa (above 0) |
-| `tb` | `float` | set by your numbers | Normal | boiling point in K (above 0, below `tc`) |
+| `tc` | `float` | K | Critical temperature | above 0 |
+| `pc` | `float` | Pa | Critical pressure | above 0 |
+| `tb` | `float` | K | Normal boiling point | above 0, below `tc` |
 
 - **Result:** `float`. Unit: none. The acentric factor. It has no unit.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, one is 0 or less, `tb` is not below `tc`, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, one is 0 or less, `tb` is not below `tc`. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -396,15 +396,15 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `tc` | `float` | set by your numbers | Critical | temperature in K (above 0) |
-| `pc` | `float` | set by your numbers | Critical | pressure in Pa (above 0) |
-| `zra` | `float` | none | The | Rackett factor (above 0, ) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0, not above `tc`) |
+| `tc` | `float` | K | Critical temperature | above 0 |
+| `pc` | `float` | Pa | Critical pressure | above 0 |
+| `zra` | `float` | none | The Rackett factor | above 0 |
+| `t` | `float` | K | Temperature | above 0, not above `tc` |
 
 - **Result:** `float`. Unit: m³/mol. The molar volume in m³/mol.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, one is 0 or less, `t` is above `tc`, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, one is 0 or less, `t` is above `tc`. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -428,16 +428,16 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `tc` | `float` | set by your numbers | Critical | temperature in K (above 0) |
-| `zra` | `float` | set by your numbers | The | Rackett factor (above 0) |
-| `t_ref` | `float` | set by your numbers | The | known temperature in K (above 0, not above `tc`) |
-| `v_ref` | `float` | set by your numbers | The | volume at `t_ref` in m³/mol (above 0) |
-| `t` | `float` | set by your numbers | New | temperature in K (above 0, not above `tc`) |
+| `tc` | `float` | K | Critical temperature | above 0 |
+| `zra` | `float` | none | The Rackett factor | above 0 |
+| `t_ref` | `float` | K | The known temperature | above 0, not above `tc` |
+| `v_ref` | `float` | m³/mol | The volume at `t_ref` | above 0 |
+| `t` | `float` | K | New temperature | above 0, not above `tc` |
 
 - **Result:** `float`. Unit: m³/mol. The molar volume at `t` in m³/mol.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, one is 0 or less, `t_ref` or `t` is above `tc`, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, one is 0 or less, `t_ref` or `t` is above `tc`. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -461,15 +461,15 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `tc` | `float` | set by your numbers | Critical | temperature in K (above 0) |
-| `v_star` | `float` | set by your numbers | The | characteristic volume in m³/mol (above 0) |
-| `omega` | `float` | set by your numbers | Acentric | factor (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0). The ratio `t / tc` must be from 0.25 to 0.95 |
+| `tc` | `float` | K | Critical temperature | above 0 |
+| `v_star` | `float` | m³/mol | The characteristic volume | above 0 |
+| `omega` | `float` | none | Acentric factor | finite |
+| `t` | `float` | K | Temperature | above 0; The ratio `t / tc` must be from 0.25 to 0.95 |
 
 - **Result:** `float`. Unit: m³/mol. The molar volume in m³/mol.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, `tc`, `v_star` or `t` is 0 or less, `t / tc` is outside 0.25 to 0.95, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, `tc`, `v_star` or `t` is 0 or less, `t / tc` is outside 0.25 to 0.95. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -493,16 +493,16 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `tc` | `float` | set by your numbers | Critical | temperature in K (above 0) |
-| `t_ref` | `float` | set by your numbers | The | known temperature in K (above 0, below `tc`) |
-| `h_ref` | `float` | set by your numbers | The | heat at `t_ref` in J/mol (above 0) |
-| `n` | `float` | set by your numbers | The | Watson exponent (above 0; 0.38 is common) |
-| `t` | `float` | set by your numbers | New | temperature in K (above 0, not above `tc`) |
+| `tc` | `float` | K | Critical temperature | above 0 |
+| `t_ref` | `float` | K | The known temperature | above 0, below `tc` |
+| `h_ref` | `float` | J/mol | The heat at `t_ref` | above 0 |
+| `n` | `float` | none | The Watson exponent | above 0; 0.38 is common |
+| `t` | `float` | K | New temperature | above 0, not above `tc` |
 
 - **Result:** `float`. Unit: see the meaning. The enthalpy of vaporization at `t`, in the unit of `h_ref`.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, one is 0 or less, `t_ref` is not below `tc`, `t` is above `tc`, or the result is below 0. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, one is 0 or less, `t_ref` is not below `tc`, `t` is above `tc`. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is below 0. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -526,14 +526,14 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `tc` | `float` | set by your numbers | Critical | temperature in K (above 0) |
-| `omega` | `float` | set by your numbers | Acentric | factor (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0, not above `tc`) |
+| `tc` | `float` | K | Critical temperature | above 0 |
+| `omega` | `float` | none | Acentric factor | finite |
+| `t` | `float` | K | Temperature | above 0, not above `tc` |
 
 - **Result:** `float`. Unit: J/mol. The enthalpy of vaporization in J/mol.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, `tc` or `t` is 0 or less, `t` is above `tc`, or the result is below 0. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, `tc` or `t` is 0 or less, `t` is above `tc`. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is below 0. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -557,14 +557,14 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `tc` | `float` | set by your numbers | Critical | temperature in K (above 0) |
-| `pc` | `float` | set by your numbers | Critical | pressure in Pa (above 0) |
-| `tb` | `float` | set by your numbers | Normal | boiling point in K (above 0, below `tc`) |
+| `tc` | `float` | K | Critical temperature | above 0 |
+| `pc` | `float` | Pa | Critical pressure | above 0 |
+| `tb` | `float` | K | Normal boiling point | above 0, below `tc` |
 
 - **Result:** `float`. Unit: J/mol. The enthalpy of vaporization at `tb` in J/mol.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, one is 0 or less, `tb` is not below `tc`, or the result is below 0. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, one is 0 or less, `tb` is not below `tc`. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is below 0. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -588,14 +588,14 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `tc` | `float` | set by your numbers | Critical | temperature in K (above 0) |
-| `pc` | `float` | set by your numbers | Critical | pressure in Pa (above 0) |
-| `tb` | `float` | set by your numbers | Normal | boiling point in K (above 0, below `tc`) |
+| `tc` | `float` | K | Critical temperature | above 0 |
+| `pc` | `float` | Pa | Critical pressure | above 0 |
+| `tb` | `float` | K | Normal boiling point | above 0, below `tc` |
 
 - **Result:** `float`. Unit: J/mol. The enthalpy of vaporization at `tb` in J/mol.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, one is 0 or less, `tb` is not below `tc`, or the result is below 0. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, one is 0 or less, `tb` is not below `tc`. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is below 0. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -619,13 +619,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `c` | `Sequence[float]` | set by your numbers | Five | coefficients `[A, B, C, D, E]` (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0) |
+| `c` | `Sequence[float]` | set by your numbers | Five coefficients `[A, B, C, D, E]` | finite |
+| `t` | `float` | K | Temperature | above 0 |
 
 - **Result:** `float`. Unit: see the meaning. The property, in the unit of your coefficients.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -649,13 +649,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `c` | `Sequence[float]` | set by your numbers | Five | coefficients `[A, B, C, D, E]` (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0) |
+| `c` | `Sequence[float]` | set by your numbers | Five coefficients `[A, B, C, D, E]` | finite |
+| `t` | `float` | K | Temperature | above 0 |
 
 - **Result:** `float`. Unit: see the meaning. The property, in the unit of your coefficients. It is always above 0.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less, or the result is 0 or less or does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is 0 or less or does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -679,13 +679,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `c` | `Sequence[float]` | set by your numbers | Four | coefficients `[A, B, C, D]` (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0) |
+| `c` | `Sequence[float]` | set by your numbers | Four coefficients `[A, B, C, D]` | finite |
+| `t` | `float` | K | Temperature | above 0 |
 
 - **Result:** `float`. Unit: see the meaning. The property, in the unit of your coefficients.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -709,13 +709,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `c` | `Sequence[float]` | set by your numbers | Five | coefficients `[A, B, C, D, E]` (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0) |
+| `c` | `Sequence[float]` | set by your numbers | Five coefficients `[A, B, C, D, E]` | finite |
+| `t` | `float` | K | Temperature | above 0 |
 
 - **Result:** `float`. Unit: see the meaning. The property, in the unit of your coefficients.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -739,13 +739,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `c` | `Sequence[float]` | set by your numbers | Four | coefficients `[A, B, C, D]` (finite; `B` and `C` above 0) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0, not above `C`) |
+| `c` | `Sequence[float]` | set by your numbers | Four coefficients `[A, B, C, D]` | finite; `B` and `C` above 0 |
+| `t` | `float` | K | Temperature | above 0, not above `C` |
 
 - **Result:** `float`. Unit: see the meaning. The property, in the unit of your coefficients.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `B` or `C` is 0 or less, `t` is 0 or less or above `C`, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `B` or `C` is 0 or less, `t` is 0 or less or above `C`. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -769,14 +769,14 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `c` | `Sequence[float]` | set by your numbers | Five | coefficients `[A, B, C, D, E]` (finite) |
-| `tc` | `float` | set by your numbers | Critical | temperature in K (finite, above 0) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0, not above `tc`) |
+| `c` | `Sequence[float]` | set by your numbers | Five coefficients `[A, B, C, D, E]` | finite |
+| `tc` | `float` | K | Critical temperature | finite, above 0 |
+| `t` | `float` | K | Temperature | above 0, not above `tc` |
 
 - **Result:** `float`. Unit: see the meaning. The property, in the unit of your coefficients.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a coefficient, `tc` or `t` is not finite, `tc` or `t` is 0 or less, `t` is above `tc`, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): a coefficient, `tc` or `t` is not finite, `tc` or `t` is 0 or less, `t` is above `tc`. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -800,13 +800,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `c` | `Sequence[float]` | set by your numbers | Five | coefficients `[A, B, C, D, E]` (finite; `C` and `E` above 0) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0) |
+| `c` | `Sequence[float]` | set by your numbers | Five coefficients `[A, B, C, D, E]` | finite; `C` and `E` above 0 |
+| `t` | `float` | K | Temperature | above 0 |
 
 - **Result:** `float`. Unit: see the meaning. The property, in the unit of your coefficients.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `C` or `E` is 0 or less, `t` is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `C` or `E` is 0 or less, `t` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -830,13 +830,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `a` | `Sequence[float]` | set by your numbers | Seven | coefficients (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0) |
+| `a` | `Sequence[float]` | set by your numbers | Seven coefficients | finite |
+| `t` | `float` | K | Temperature | above 0 |
 
 - **Result:** `float`. Unit: none. `cp / R`. It has no unit.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -860,13 +860,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `a` | `Sequence[float]` | set by your numbers | Seven | coefficients (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0) |
+| `a` | `Sequence[float]` | set by your numbers | Seven coefficients | finite |
+| `t` | `float` | K | Temperature | above 0 |
 
 - **Result:** `float`. Unit: none. `h / (R t)`. It has no unit.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -890,13 +890,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `a` | `Sequence[float]` | set by your numbers | Seven | coefficients (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0) |
+| `a` | `Sequence[float]` | set by your numbers | Seven coefficients | finite |
+| `t` | `float` | K | Temperature | above 0 |
 
 - **Result:** `float`. Unit: none. `s / R`. It has no unit.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -920,13 +920,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `a` | `Sequence[float]` | set by your numbers | Nine | coefficients (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0) |
+| `a` | `Sequence[float]` | set by your numbers | Nine coefficients | finite |
+| `t` | `float` | K | Temperature | above 0 |
 
 - **Result:** `float`. Unit: none. `cp / R`. It has no unit.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -950,13 +950,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `a` | `Sequence[float]` | set by your numbers | Nine | coefficients (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0) |
+| `a` | `Sequence[float]` | set by your numbers | Nine coefficients | finite |
+| `t` | `float` | K | Temperature | above 0 |
 
 - **Result:** `float`. Unit: none. `h / (R t)`. It has no unit.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -980,13 +980,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `a` | `Sequence[float]` | set by your numbers | Nine | coefficients (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0) |
+| `a` | `Sequence[float]` | set by your numbers | Nine coefficients | finite |
+| `t` | `float` | K | Temperature | above 0 |
 
 - **Result:** `float`. Unit: none. `s / R`. It has no unit.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1010,13 +1010,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `c` | `Sequence[float]` | set by your numbers | Eight | coefficients `[A, B, C, D, E, F, G, H]` (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0) |
+| `c` | `Sequence[float]` | set by your numbers | Eight coefficients `[A, B, C, D, E, F, G, H]` | finite |
+| `t` | `float` | K | Temperature | above 0 |
 
 - **Result:** `float`. Unit: J/(mol K). The heat capacity in J/(mol K).
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1040,13 +1040,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `c` | `Sequence[float]` | set by your numbers | Eight | coefficients (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0) |
+| `c` | `Sequence[float]` | set by your numbers | Eight coefficients | finite |
+| `t` | `float` | K | Temperature | above 0 |
 
 - **Result:** `float`. Unit: see the meaning. The enthalpy change from 298.15 K, in kJ/mol.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1070,13 +1070,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `c` | `Sequence[float]` | set by your numbers | Eight | coefficients (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0) |
+| `c` | `Sequence[float]` | set by your numbers | Eight coefficients | finite |
+| `t` | `float` | K | Temperature | above 0 |
 
 - **Result:** `float`. Unit: J/(mol K). The entropy in J/(mol K).
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): a coefficient or `t` is not finite, `t` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1100,16 +1100,16 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `tc` | `float` | set by your numbers | Critical | temperature in K (above 0) |
-| `pc` | `float` | set by your numbers | Critical | pressure in Pa (above 0) |
-| `omega` | `float` | set by your numbers | Acentric | factor (finite) |
-| `mw` | `float` | set by your numbers | Molar | mass in g/mol (above 0) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0) |
+| `tc` | `float` | K | Critical temperature | above 0 |
+| `pc` | `float` | Pa | Critical pressure | above 0 |
+| `omega` | `float` | none | Acentric factor | finite |
+| `mw` | `float` | g/mol | Molar mass | above 0 |
+| `t` | `float` | K | Temperature | above 0 |
 
 - **Result:** `float`. Unit: Pa. The viscosity in Pa s.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, `tc`, `pc`, `mw` or `t` is 0 or less, or the result is 0 or less (the temperature is above the range of the method). Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, `tc`, `pc`, `mw` or `t` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is 0 or less (the temperature is above the range of the method). Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1133,15 +1133,15 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `mw` | `float` | set by your numbers | Molar | mass in g/mol (above 0) |
-| `sigma` | `float` | set by your numbers | Molecule | diameter in angstrom (above 0) |
-| `eps_k` | `float` | set by your numbers | Energy | ratio ε/k in K (above 0) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0) |
+| `mw` | `float` | g/mol | Molar mass | above 0 |
+| `sigma` | `float` | angstrom | Molecule diameter | above 0 |
+| `eps_k` | `float` | K | Energy ratio ε/k | above 0 |
+| `t` | `float` | K | Temperature | above 0 |
 
 - **Result:** `float`. Unit: Pa. The viscosity in Pa s.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, an input is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, an input is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1165,15 +1165,15 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `tc` | `float` | set by your numbers | Critical | temperature in K (above 0) |
-| `tb` | `float` | set by your numbers | Normal | boiling point in K (above 0, below `tc`) |
-| `mw` | `float` | set by your numbers | Molar | mass in g/mol (above 0) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0, not above `tc`) |
+| `tc` | `float` | K | Critical temperature | above 0 |
+| `tb` | `float` | K | Normal boiling point | above 0, below `tc` |
+| `mw` | `float` | g/mol | Molar mass | above 0 |
+| `t` | `float` | K | Temperature | above 0, not above `tc` |
 
 - **Result:** `float`. Unit: W/(m K). The thermal conductivity in W/(m K).
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, an input is 0 or less, `tb` is not below `tc`, `t` is above `tc`, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, an input is 0 or less, `tb` is not below `tc`, `t` is above `tc`. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1197,14 +1197,14 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `mw` | `float` | set by your numbers | Molar | mass in g/mol (above 0) |
-| `cv` | `float` | set by your numbers | Heat | capacity at constant volume in J/(mol K) (above 0) |
-| `eta` | `float` | set by your numbers | Viscosity | in Pa s (above 0) |
+| `mw` | `float` | g/mol | Molar mass | above 0 |
+| `cv` | `float` | J/(mol K) | Heat capacity at constant volume | above 0 |
+| `eta` | `float` | Pa | Viscosity s | above 0 |
 
 - **Result:** `float`. Unit: W/(m K). The thermal conductivity in W/(m K).
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, an input is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, an input is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1228,14 +1228,14 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `mw` | `float` | set by your numbers | Molar | mass in g/mol (above 0) |
-| `cv` | `float` | set by your numbers | Heat | capacity at constant volume in J/(mol K) (above 0) |
-| `eta` | `float` | set by your numbers | Viscosity | in Pa s (above 0) |
+| `mw` | `float` | g/mol | Molar mass | above 0 |
+| `cv` | `float` | J/(mol K) | Heat capacity at constant volume | above 0 |
+| `eta` | `float` | Pa | Viscosity s | above 0 |
 
 - **Result:** `float`. Unit: W/(m K). The thermal conductivity in W/(m K).
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, an input is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, an input is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1259,12 +1259,12 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `counts` | `Sequence[float]` | set by your numbers | How | many groups of each kind (finite, not below 0; fractions are allowed) |
-| `values` | `Sequence[float]` | set by your numbers | The | amount of each kind (finite; the same length as `counts`) |
+| `counts` | `Sequence[float]` | none | How many groups of each kind | finite, not below 0; fractions are allowed |
+| `values` | `Sequence[float]` | set by your numbers | The amount of each kind | finite; the same length as `counts` |
 
 - **Result:** `float`. Unit: see the meaning. The sum of each count times its amount. An empty list gives 0.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a count is not finite or is below 0, the lists differ in length, a value is not finite, or the sum does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
+  - `InvalidInputError` (also a `ValueError`): a count is not finite or is below 0, the lists differ in length, a value is not finite, or the sum does not fit in the number type. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
 - **Example:**
 
 ```python
@@ -1288,12 +1288,12 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `sum` | `float` | set by your numbers | The | Joback group sum for boiling point (finite) |
+| `sum` | `float` | set by your numbers | The Joback group sum for boiling point | finite |
 
 - **Result:** `float`. Unit: K. The normal boiling point in K.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `sum` is not finite, or the result is below 0 or does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): `sum` is not finite. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is below 0 or does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1317,12 +1317,12 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `sum` | `float` | set by your numbers | The | Joback group sum for melting point (finite) |
+| `sum` | `float` | set by your numbers | The Joback group sum for melting point | finite |
 
 - **Result:** `float`. Unit: K. The melting point in K.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `sum` is not finite, or the result is below 0 or does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): `sum` is not finite. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is below 0 or does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1346,13 +1346,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `tb` | `float` | set by your numbers | Normal | boiling point in K (above 0) |
-| `sum` | `float` | set by your numbers | The | Joback group sum for critical temperature (finite) |
+| `tb` | `float` | K | Normal boiling point | above 0 |
+| `sum` | `float` | set by your numbers | The Joback group sum for critical temperature | finite |
 
 - **Result:** `float`. Unit: K. The critical temperature in K.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `tb` or `sum` is not finite, `tb` is 0 or less, or the result is below 0 or does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): `tb` or `sum` is not finite, `tb` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is below 0 or does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1376,13 +1376,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `atoms` | `float` | set by your numbers | The | number of atoms in the molecule (finite, above 0) |
-| `sum` | `float` | set by your numbers | The | Joback group sum for critical pressure (finite) |
+| `atoms` | `float` | none | The number of atoms in the molecule | finite, above 0 |
+| `sum` | `float` | set by your numbers | The Joback group sum for critical pressure | finite |
 
 - **Result:** `float`. Unit: Pa. The critical pressure in Pa.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `atoms` or `sum` is not finite, `atoms` is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): `atoms` or `sum` is not finite, `atoms` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1406,12 +1406,12 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `sum` | `float` | set by your numbers | The | Joback group sum for critical volume (finite) |
+| `sum` | `float` | set by your numbers | The Joback group sum for critical volume | finite |
 
 - **Result:** `float`. Unit: m³/mol. The critical volume in m³/mol.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `sum` is not finite, or the result is below 0 or does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): `sum` is not finite. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is below 0 or does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1435,12 +1435,12 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `sum` | `float` | set by your numbers | The | Joback group sum for enthalpy of formation (finite) |
+| `sum` | `float` | set by your numbers | The Joback group sum for enthalpy of formation | finite |
 
 - **Result:** `float`. Unit: J/mol. The enthalpy of formation in J/mol. It can be negative.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `sum` is not finite, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): `sum` is not finite. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1464,12 +1464,12 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `sum` | `float` | set by your numbers | The | Joback group sum for Gibbs energy (finite) |
+| `sum` | `float` | set by your numbers | The Joback group sum for Gibbs energy | finite |
 
 - **Result:** `float`. Unit: J/mol. The Gibbs energy of formation in J/mol. It can be negative.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `sum` is not finite, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): `sum` is not finite. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1493,12 +1493,12 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `sum` | `float` | set by your numbers | The | Joback group sum for enthalpy of vaporization (finite) |
+| `sum` | `float` | set by your numbers | The Joback group sum for enthalpy of vaporization | finite |
 
 - **Result:** `float`. Unit: J/mol. The enthalpy of vaporization in J/mol.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `sum` is not finite, or the result is below 0 or does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): `sum` is not finite. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is below 0 or does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1522,12 +1522,12 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `sum` | `float` | set by your numbers | The | Joback group sum for enthalpy of fusion (finite) |
+| `sum` | `float` | set by your numbers | The Joback group sum for enthalpy of fusion | finite |
 
 - **Result:** `float`. Unit: J/mol. The enthalpy of fusion in J/mol.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `sum` is not finite, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): `sum` is not finite. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1551,13 +1551,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `sums` | `Sequence[float]` | set by your numbers | Four | Joback group sums for the heat-capacity terms (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0) |
+| `sums` | `Sequence[float]` | set by your numbers | Four Joback group sums for the heat-capacity terms | finite |
+| `t` | `float` | K | Temperature | above 0 |
 
 - **Result:** `float`. Unit: J/(mol K). The heat capacity in J/(mol K).
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): a sum or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): a sum or `t` is not finite, `t` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1581,14 +1581,14 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `mw` | `float` | set by your numbers | Molar | mass in g/mol (above 0) |
-| `sums` | `Sequence[float]` | set by your numbers | Two | Joback group sums for viscosity (finite) |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0) |
+| `mw` | `float` | g/mol | Molar mass | above 0 |
+| `sums` | `Sequence[float]` | set by your numbers | Two Joback group sums for viscosity | finite |
+| `t` | `float` | K | Temperature | above 0 |
 
 - **Result:** `float`. Unit: Pa. The viscosity in Pa s.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, `mw` or `t` is 0 or less, or the result is below 0 or does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, `mw` or `t` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is below 0 or does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1612,13 +1612,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `tb` | `float` | set by your numbers | Normal | boiling point in K (above 0) |
-| `sum` | `float` | set by your numbers | The | Lydersen group sum (finite) |
+| `tb` | `float` | K | Normal boiling point | above 0 |
+| `sum` | `float` | set by your numbers | The Lydersen group sum | finite |
 
 - **Result:** `float`. Unit: K. The critical temperature in K.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, `tb` is 0 or less, or the result is 0 or less or does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, `tb` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is 0 or less or does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1642,13 +1642,13 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `mw` | `float` | set by your numbers | Molar | mass in g/mol (above 0) |
-| `sum` | `float` | set by your numbers | The | Lydersen group sum (finite) |
+| `mw` | `float` | g/mol | Molar mass | above 0 |
+| `sum` | `float` | set by your numbers | The Lydersen group sum | finite |
 
 - **Result:** `float`. Unit: Pa. The critical pressure in Pa.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): an input is not finite, `mw` is 0 or less, or the result is 0 or less or does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): an input is not finite, `mw` is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is 0 or less or does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1672,12 +1672,12 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `sum` | `float` | set by your numbers | The | Lydersen group sum (finite) |
+| `sum` | `float` | set by your numbers | The Lydersen group sum | finite |
 
 - **Result:** `float`. Unit: m³/mol. The critical volume in m³/mol.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `sum` is not finite, or the result is 0 or less or does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): `sum` is not finite. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is 0 or less or does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1701,12 +1701,12 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `sum` | `float` | set by your numbers | The | group sum (finite, above 0) |
+| `sum` | `float` | set by your numbers | The group sum | finite, above 0 |
 
 - **Result:** `float`. Unit: K. The critical temperature in K.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `sum` is not finite or is 0 or less, or the result is 0 or less or does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): `sum` is not finite or is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is 0 or less or does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1730,12 +1730,12 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `sum` | `float` | set by your numbers | The | group sum (finite) |
+| `sum` | `float` | set by your numbers | The group sum | finite |
 
 - **Result:** `float`. Unit: Pa. The critical pressure in Pa.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `sum` is not finite, or the result is 0 or less or does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): `sum` is not finite. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is 0 or less or does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1759,12 +1759,12 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `sum` | `float` | set by your numbers | The | group sum (finite) |
+| `sum` | `float` | set by your numbers | The group sum | finite |
 
 - **Result:** `float`. Unit: m³/mol. The critical volume in m³/mol.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `sum` is not finite, or the result is 0 or less or does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): `sum` is not finite. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is 0 or less or does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1788,12 +1788,12 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `sum` | `float` | set by your numbers | The | group sum (finite, above 0) |
+| `sum` | `float` | set by your numbers | The group sum | finite, above 0 |
 
 - **Result:** `float`. Unit: K. The normal boiling point in K.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `sum` is not finite or is 0 or less, or the result is 0 or less or does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): `sum` is not finite or is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is 0 or less or does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1817,12 +1817,12 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `sum` | `float` | set by your numbers | The | group sum (finite, above 0) |
+| `sum` | `float` | set by your numbers | The group sum | finite, above 0 |
 
 - **Result:** `float`. Unit: K. The melting point in K.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `sum` is not finite or is 0 or less, or the result is 0 or less or does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): `sum` is not finite or is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is 0 or less or does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1846,12 +1846,12 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `sum` | `float` | set by your numbers | The | group sum (finite, above 0) |
+| `sum` | `float` | set by your numbers | The group sum | finite, above 0 |
 
 - **Result:** `float`. Unit: none. The acentric factor. It has no unit.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `sum` is not finite or is 0 or less, or the result is 0 or less or does not fit in the number type. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
-  - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. Use inputs that give a result that fits in a `float`.
+  - `InvalidInputError` (also a `ValueError`): `sum` is not finite or is 0 or less. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
+  - `NoValueError` (also an `ArithmeticError`): the result is 0 or less or does not fit in the number type. Correct: use inputs that are inside the range of the method.
 - **Example:**
 
 ```python
@@ -1875,12 +1875,11 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `line` | `str` | set by your numbers | Text | with 8 fields separated by `;`: name, InChIKey, PubChem CID, property, form, `tmin`, `tmax` and the coefficients. InChIKey and CID may be empty. `tmin` must be above 0 and `tmax` above `tmin` |
+| `line` | `str` | none | Text with 8 fields separated by `;`: name, InChIKey, PubChem CID, property, form, `tmin`, `tmax` and the coefficients. InChIKey and CID may be empty. `tmin` must be above 0 and `tmax` above `tmin` | see the meaning |
 
 - **Result:** a `Record`, or a `Record` with `present == 0` for an empty line or a comment line. The fields are in the table after the example.
-
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): the line has not 8 fields, the name, InChIKey or CID is not valid, the form is not known, `tmin` or `tmax` is not a valid number in order, or the count of the coefficients is wrong for the form or one of them is not a finite number. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
+  - `InvalidInputError` (also a `ValueError`): the line has not 8 fields, the name, InChIKey or CID is not valid, the form is not known, `tmin` or `tmax` is not a valid number in order, or the count of the coefficients is wrong for the form or one of them is not a finite number. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
 - **Example:**
 
 ```python
@@ -1918,12 +1917,12 @@ print(f"{record.tmin:.6g} {record.tmax:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `record` | `Record` | set by your numbers | A | record from `parse_record` |
-| `t` | `float` | set by your numbers | Temperature | in K (above 0, from `tmin` to `tmax` of the record) |
+| `record` | `Record` | none | A record from `parse_record` | see the meaning |
+| `t` | `float` | K | Temperature | above 0, from `tmin` to `tmax` of the record |
 
 - **Result:** `float`. Unit: the unit of the coefficients of the record. The property, in the unit of the coefficients of the record.
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `t` is not finite, is 0 or less or is outside the range of the record, or the equation of the form fails. Correct the input that the exception names in `error.name`. `error.reason` says what is wrong.
+  - `InvalidInputError` (also a `ValueError`): `t` is not finite, is 0 or less or is outside the range of the record, or the equation of the form fails. Cause: an input is outside its limits. Correct: read `error.name` and `error.reason`, then give an input inside the limits.
 - **Example:**
 
 ```python
@@ -1949,7 +1948,7 @@ print(f"{result:.6g}")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `key` | `str` | set by your numbers | The | text to check |
+| `key` | `str` | none | The text to check | see the meaning |
 
 - **Result:** `bool`. True when the text has the form of an InChIKey, false when it has not. It does not check that the chemical exists.
 - **Errors:**
