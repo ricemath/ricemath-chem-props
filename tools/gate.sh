@@ -372,7 +372,9 @@ test('Given no gprbuild, when Ada gate steps run, then all five steps skip', () 
 ADA_GATE_TEST
 
 ada_tool() { command -v "$1" >/dev/null 2>&1; }
-ada_aunit() { gprls -P aunit >/dev/null 2>&1; }
+ada_aunit() {
+  gprls -P aunit >/dev/null 2>&1 || gprls -aP/usr/share/gpr -P aunit >/dev/null 2>&1
+}
 
 step "Ada: build with warnings as errors (ada/)"
 if ada_tool gprbuild; then
