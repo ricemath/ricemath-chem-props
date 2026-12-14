@@ -54,7 +54,7 @@ printf "%.10f\n", antoine_pressure( 4.5, 1500, -60, 400 );
 Printed result:
 
 ```text
-PENDING
+1.2252798574
 ```
 
 A program that shows an error. The call gives `t + c` equal to 0, so the function throws. `eval` catches the error object, and `$@` holds it:
@@ -72,7 +72,7 @@ if ( my $error = $@ ) {
 Printed result:
 
 ```text
-PENDING
+Caught Math::RiceMath::ChemProps::Error::InvalidInput: invalid_input t
 ```
 
 The full script `perl/examples/example.pl` runs five calls and one caught error. Run it with `perl -Iperl/lib perl/examples/example.pl`. This is the complete script:
@@ -211,7 +211,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.3010299957
   ```
 
 - **Method:** The definition, `omega = -log10(psat / pc) - 1`.
@@ -243,7 +243,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  172048.9212103893
   ```
 
 - **Method:** The Ambrose-Walton corresponding-states equation.
@@ -275,7 +275,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  1.2252798574
   ```
 
 - **Method:** The base-10 Antoine equation, `log10(p) = a - b / (t + c)`.
@@ -307,7 +307,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  406.9083391599
   ```
 
 - **Method:** The Antoine equation solved for the temperature, `t = b / (a - log10(p)) - c`.
@@ -336,7 +336,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.3883859890
   ```
 
 - **Method:** Constantinou-Gani: `0.4085 ln(sum + 1.1507)^(1 / 0.5050)`.
@@ -365,7 +365,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  176101.7600276701
   ```
 
 - **Method:** Constantinou-Gani: `(1 / (sum + 0.10022)² + 1.3705) * 1e5`.
@@ -394,7 +394,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  82.8604440279
   ```
 
 - **Method:** Constantinou-Gani: `204.359 ln(sum)`.
@@ -423,7 +423,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  73.4410841014
   ```
 
 - **Method:** Constantinou-Gani: `181.128 ln(sum)`.
@@ -452,7 +452,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  41.5297636980
   ```
 
 - **Method:** Constantinou-Gani: `102.425 ln(sum)`.
@@ -481,7 +481,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.0014956500
   ```
 
 - **Method:** Constantinou-Gani: `(sum - 0.00435) * 1e-3`.
@@ -513,7 +513,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.0000176646
   ```
 
 - **Method:** The Chapman-Enskog equation with the collision integral of Neufeld.
@@ -544,7 +544,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  39391.5527383863
   ```
 
 - **Method:** The Chen equation.
@@ -576,7 +576,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.0000851011
   ```
 
 - **Method:** The COSTALD equation of Hankinson and Thomson.
@@ -606,7 +606,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  4.0000000000
   ```
 
 - **Method:** DIPPR form 100, `A + B t + C t² + D t³ + E t⁴`.
@@ -636,7 +636,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  303.2085825868
   ```
 
 - **Method:** DIPPR form 101, `exp(A + B / t + C ln t + D t^E)`.
@@ -666,7 +666,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.0000129904
   ```
 
 - **Method:** DIPPR form 102, `A t^B / (1 + C / t + D / t²)`.
@@ -696,7 +696,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.6703703704
   ```
 
 - **Method:** DIPPR form 104, `A + B / t + C / t³ + D / t⁸ + E / t⁹`.
@@ -726,7 +726,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  8.9849772749
   ```
 
 - **Method:** DIPPR form 105, `A / B^(1 + (1 - t / C)^D)`.
@@ -757,7 +757,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  76843.7590644006
   ```
 
 - **Method:** DIPPR form 106, `A (1 - tr)^(B + C tr + D tr² + E tr³)` with `tr = t / tc`.
@@ -787,7 +787,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  40503.5836364123
   ```
 
 - **Method:** DIPPR form 107, with a `sinh` term and a `cosh` term.
@@ -818,7 +818,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.0253977049
   ```
 
 - **Method:** The Eucken relation, `k = eta (cv + 2.25 R) / M`.
@@ -849,7 +849,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.0271109564
   ```
 
 - **Method:** The modified Eucken relation, `k = eta (1.32 cv + 1.77 R) / M`.
@@ -879,7 +879,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  25.0000000000
   ```
 
 - **Method:** The sum of `counts[k] * values[k]`, added in order.
@@ -908,7 +908,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  1
   ```
 
 - **Method:** The function checks the length and the character classes of the three parts of the key.
@@ -938,7 +938,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  33.4420000000
   ```
 
 - **Method:** Joback: a polynomial of the third degree in the temperature.
@@ -967,7 +967,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  23880.0000000000
   ```
 
 - **Method:** Joback: `(53.88 + sum) * 1e3`.
@@ -996,7 +996,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  18290.0000000000
   ```
 
 - **Method:** Joback: `(68.29 + sum) * 1e3`.
@@ -1025,7 +1025,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  4120.0000000000
   ```
 
 - **Method:** Joback: `(-0.88 + sum) * 1e3`.
@@ -1054,7 +1054,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  25300.0000000000
   ```
 
 - **Method:** Joback: `(15.30 + sum) * 1e3`.
@@ -1084,7 +1084,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  6399999.9999999972
   ```
 
 - **Method:** Joback: `1e5 / (0.113 + 0.0032 atoms - sum)²`.
@@ -1113,7 +1113,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  298.0000000000
   ```
 
 - **Method:** Joback: `198 + sum`.
@@ -1143,7 +1143,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  489.8958971219
   ```
 
 - **Method:** Joback: `tb / (0.584 + 0.965 sum - sum²)`.
@@ -1172,7 +1172,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  172.5000000000
   ```
 
 - **Method:** Joback: `122.5 + sum`.
@@ -1201,7 +1201,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.0001175000
   ```
 
 - **Method:** Joback: `(17.5 + sum) * 1e-6`.
@@ -1232,7 +1232,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.0001333016
   ```
 
 - **Method:** Joback: `mw * exp((s0 - 597.82) / t + s1 - 11.202)`.
@@ -1263,7 +1263,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.4385597652
   ```
 
 - **Method:** The Lee-Kesler equation solved for the acentric factor at the normal boiling point.
@@ -1295,7 +1295,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  171107.0204056975
   ```
 
 - **Method:** The Lee-Kesler corresponding-states equation, with the reduced temperature and the acentric factor.
@@ -1328,7 +1328,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.0004421438
   ```
 
 - **Method:** The Letsou-Stiel correlation with the reduced temperature.
@@ -1358,7 +1358,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  355331.8183731011
   ```
 
 - **Method:** Lydersen: `101325 mw / (0.34 + sum)²`.
@@ -1388,7 +1388,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  705.4673721340
   ```
 
 - **Method:** Lydersen: `tb / (0.567 + sum - sum²)`.
@@ -1417,7 +1417,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.0001400000
   ```
 
 - **Method:** Lydersen: `(40 + sum) * 1e-6`.
@@ -1447,7 +1447,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  3.8000000000
   ```
 
 - **Method:** The NASA 7-term polynomial for heat capacity.
@@ -1477,7 +1477,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.3166666667
   ```
 
 - **Method:** The NASA 7-term polynomial for enthalpy.
@@ -1507,7 +1507,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  22.2632386613
   ```
 
 - **Method:** The NASA 7-term polynomial for entropy.
@@ -1537,7 +1537,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  3.8000000000
   ```
 
 - **Method:** The NASA 9-term polynomial for heat capacity.
@@ -1567,7 +1567,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.3166666667
   ```
 
 - **Method:** The NASA 9-term polynomial for enthalpy.
@@ -1597,7 +1597,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  22.2632386613
   ```
 
 - **Method:** The NASA 9-term polynomial for entropy.
@@ -1627,7 +1627,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  1 3 5 200 400
   ```
 
 - **Method:** The function splits the line, checks each field in order and keeps the coefficients in the record.
@@ -1658,7 +1658,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  32214.7298074546
   ```
 
 - **Method:** The Pitzer corresponding-states equation.
@@ -1690,7 +1690,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.0000799953
   ```
 
 - **Method:** The Spencer-Danner form of the Rackett equation.
@@ -1723,7 +1723,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.0000847538
   ```
 
 - **Method:** The Rackett equation, scaled by the known volume at the reference temperature.
@@ -1754,7 +1754,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  33.0000000000
   ```
 
 - **Method:** The function calls the function of the form of the record (Antoine, Wagner, DIPPR, NASA 7 or Shomate).
@@ -1785,7 +1785,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  40018.4407894539
   ```
 
 - **Method:** The Riedel equation.
@@ -1817,7 +1817,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  0.1372582448
   ```
 
 - **Method:** The Sato-Riedel correlation.
@@ -1847,7 +1847,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  29.2641111111
   ```
 
 - **Method:** The Shomate equation for heat capacity, with `t / 1000` as the variable.
@@ -1877,7 +1877,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  -187.3673583333
   ```
 
 - **Method:** The Shomate equation for enthalpy.
@@ -1907,7 +1907,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  172.4261243363
   ```
 
 - **Method:** The Shomate equation for entropy.
@@ -1939,7 +1939,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  156827.1376852588
   ```
 
 - **Method:** The Wagner equation with the powers 1, 1.5, 3 and 6 of the distance from the critical point.
@@ -1971,7 +1971,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  139927.5463573542
   ```
 
 - **Method:** The Wagner equation with the powers 1, 1.5, 2.5 and 5 of the distance from the critical point.
@@ -2004,7 +2004,7 @@ Not in this language: Compound::new.
   Printed result:
 
   ```text
-  PENDING
+  27561.0303778975
   ```
 
 - **Method:** The Watson scaling law, `h = h_ref ((tc - t) / (tc - t_ref))^n`.

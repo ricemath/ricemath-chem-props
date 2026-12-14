@@ -121,13 +121,19 @@ fn replay(marker: &str, code: &str) -> String {
     }
 }
 
+/// The text without the indent of the list item that holds it.
+fn flat(text: &str) -> String {
+    let lines: Vec<&str> = text.lines().map(str::trim_start).collect();
+    lines.join("\n").trim_end().to_string()
+}
+
 /// All examples: (marker, code, printed result as the page shows it).
 fn examples() -> Vec<(String, String, String)> {
     let mut out = Vec::new();
     for chunk in PAGE.split("<!-- example: ").skip(1) {
         let (marker, rest) = chunk.split_once(" -->").expect("marker end");
-        let code = cut(rest, "```perl example\n", "```").to_string();
-        let printed = cut(rest, "```text\n", "```").trim_end().to_string();
+        let code = flat(cut(rest, "```perl example\n", "```"));
+        let printed = flat(cut(rest, "```text\n", "```"));
         out.push((marker.to_string(), code, printed));
     }
     out
