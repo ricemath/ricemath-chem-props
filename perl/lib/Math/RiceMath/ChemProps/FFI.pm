@@ -47,20 +47,20 @@ sub _search_dirs {
 }
 
 sub _optional_path {
+    my ($alien) = @_;
     my $found;
     eval {
-        require Alien::RiceMath;
-        $found = ( grep {-f} Alien::RiceMath->dynamic_libs )[0];
+        if ($alien) {
+            require Alien::RiceMath;
+            $found = ( grep {-f} Alien::RiceMath->dynamic_libs )[0];
+        }
+        else {
+            require FFI::CheckLib;
+            $found = FFI::CheckLib::find_lib( lib => 'ricemath_chem_props_capi' );
+        }
         1;
     } or $found = undef;
-    return $found if $found;
-    eval {
-        require FFI::CheckLib;
-        my $path = FFI::CheckLib::find_lib( lib => 'ricemath_chem_props_capi' );
-        $found = $path if defined $path && -f $path;
-        1;
-    } or $found = undef;
-    return $found;
+    return defined $found && -f $found ? $found : undef;
 }
 
 sub library_path {
@@ -75,11 +75,12 @@ sub library_path {
             reason    => "RICEMATH_CHEM_PROPS_LIB names a missing file: $env; see $RELEASES",
         );
     }
-    my $alien = _optional_path();
+    my $alien = _optional_path(1);
     return $alien if $alien;
     my @share
         = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-ChemProps' ) } @INC;
-    my $hit = _first_in( \@share, \@names ) // _first_in( [ _search_dirs($plat) ], \@names );
+    my $hit = _first_in( \@share, \@names ) // _optional_path(0)
+        // _first_in( [ _search_dirs($plat) ], \@names );
     return $hit if $hit;
     my $root
         = File::Spec->catdir( dirname( File::Spec->rel2abs(__FILE__) ), ( File::Spec->updir ) x 5 );

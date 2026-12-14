@@ -4,6 +4,7 @@ use strict;
 use warnings;
 use Test2::V0;
 use Carp       qw(croak);
+use File::Path qw(make_path);
 use File::Spec ();
 use File::Temp qw(tempdir);
 use FindBin    ();
@@ -45,6 +46,26 @@ is( [ Math::RiceMath::ChemProps::FFI::library_names('linux') ],
     close $out or croak "close $file: $!";
     local $ENV{RICEMATH_CHEM_PROPS_LIB} = $file;
     is( Math::RiceMath::ChemProps::FFI::library_path(), $file, 'variable path is used' );
+}
+
+# Given competing discovery routes, when resolving, then Alien, share and CheckLib win in order.
+{
+    my $dir   = tempdir( CLEANUP => 1 );
+    my $share = File::Spec->catdir( $dir, 'auto', 'share', 'dist', 'Math-RiceMath-ChemProps' );
+    make_path($share);
+    my $file = File::Spec->catfile( $share, Math::RiceMath::ChemProps::FFI::library_names() );
+    open my $out, '>', $file or croak "$file: $!";
+    close $out or croak "close $file: $!";
+    local @INC = ($dir);
+    local $ENV{RICEMATH_CHEM_PROPS_LIB} = q{};
+    my $alien    = $file;
+    my $optional = mock 'Math::RiceMath::ChemProps::FFI' =>
+        ( override => [ _optional_path => sub { return $_[0] ? $alien : 'checklib' } ], );
+    is( Math::RiceMath::ChemProps::FFI::library_path(), $file, 'Alien wins' );
+    $alien = undef;
+    is( Math::RiceMath::ChemProps::FFI::library_path(), $file, 'share wins over CheckLib' );
+    unlink $file or croak "unlink $file: $!";
+    is( Math::RiceMath::ChemProps::FFI::library_path(), 'checklib', 'CheckLib wins over system' );
 }
 
 # Given the native library, when core functions run, then they return numbers.
