@@ -13,12 +13,12 @@ procedure Test_Runner is
       return Result;
    end Suite;
 
-   procedure Run is new AUnit.Run.Test_Runner_With_Status (Suite);
+   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
 
    Reporter : AUnit.Reporter.Text.Text_Reporter;
    Status   : AUnit.Status;
 begin
-   Run (Reporter, Status);
+   Status := Run (Reporter);
    if Status /= AUnit.Success then
       raise Program_Error with "Ada tests failed";
    end if;

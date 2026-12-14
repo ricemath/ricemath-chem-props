@@ -1,5 +1,4 @@
 with Ada.Environment_Variables;
-with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Cases;
@@ -78,7 +77,6 @@ package body Chem_Props_Suite is
         (Float_Constants.Gas_Constant = Float (Rust_R),
          "Float gas constant");
       Assert
-        (Ada.Strings.Fixed.Count ("Antoine", "A") = 1
          and then Ricemath_Chem_Props.Form'Pos (Ricemath_Chem_Props.Shomate)
                   = 11,
          "Form has 12 values");
