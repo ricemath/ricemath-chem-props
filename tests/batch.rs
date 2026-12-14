@@ -8,6 +8,7 @@ use ricemath_chem_props::{
 };
 
 type Out<T> = Vec<Result<T, Error>>;
+type Batch<'a, T> = &'a dyn Fn(&[T], &mut [Result<T, Error>]) -> Result<(), BatchError>;
 
 fn same<T: Float>(a: &Result<T, Error>, b: &Result<T, Error>) -> bool {
     match (a, b) {
@@ -18,14 +19,9 @@ fn same<T: Float>(a: &Result<T, Error>, b: &Result<T, Error>) -> bool {
 }
 
 /// Runs `batch` on 65 copies of `t` and checks each lane against `scalar`.
-fn lanes<T: Float>(
-    t: T,
-    scalar: Result<T, Error>,
-    batch: impl Fn(&[T], &mut [Result<T, Error>]) -> Result<(), BatchError>,
-) -> Result<Vec<T>, Error> {
-    let ts = vec![t; 65];
+fn lanes<T: Float>(t: T, scalar: Result<T, Error>, batch: Batch<'_, T>) -> Result<Vec<T>, Error> {
     let mut out: Out<T> = vec![Err(Error::NoValue { reason: "unset" }); 65];
-    batch(&ts, &mut out).unwrap();
+    batch(&[t; 65], &mut out).unwrap();
     assert!(out.iter().all(|o| same(o, &scalar)));
     scalar.map(|v| vec![v])
 }
@@ -37,11 +33,21 @@ fn arr<T: Float, const N: usize>(c: &Case, n: &str) -> [T; N] {
 
 fn f100<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
     let k: [T; 5] = arr(c, "c");
-    lanes(t, dippr_100(&k, t), |ts, o| dippr_100_batch(&k, ts, o))
+    lanes(t, dippr_100(&k, t), &|ts, o| dippr_100_batch(&k, ts, o))
+}
+
+fn fn7<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
+    let a: [T; 7] = arr(c, "a");
+    lanes(t, nasa7_cp_r(&a, t), &|ts, o| nasa7_cp_r_batch(&a, ts, o))
+}
+
+fn fsh<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
+    let a: [T; 8] = arr(c, "c");
+    lanes(t, shomate_cp(&a, t), &|ts, o| shomate_cp_batch(&a, ts, o))
 }
 
 #[test]
-fn replay_dippr_100() {
+fn replay_fixture_rows() {
     assert_eq!(
         common::replay::<f64, _>("dippr_100", f100).counts(),
         (16, 6)
@@ -50,34 +56,13 @@ fn replay_dippr_100() {
         common::replay::<f32, _>("dippr_100", f100).counts(),
         (16, 6)
     );
-}
-
-fn fn7<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
-    let a: [T; 7] = arr(c, "a");
-    lanes(t, nasa7_cp_r(&a, t), |ts, o| nasa7_cp_r_batch(&a, ts, o))
-}
-
-#[test]
-fn replay_nasa7() {
     assert!(common::replay::<f64, _>("nasa7_cp_r", fn7).counts().0 > 0);
     assert!(common::replay::<f32, _>("nasa7_cp_r", fn7).counts().0 > 0);
-}
-
-fn fsh<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
-    let a: [T; 8] = arr(c, "c");
-    lanes(t, shomate_cp(&a, t), |ts, o| shomate_cp_batch(&a, ts, o))
-}
-
-#[test]
-fn replay_shomate() {
     assert!(common::replay::<f64, _>("shomate_cp", fsh).counts().0 > 0);
     assert!(common::replay::<f32, _>("shomate_cp", fsh).counts().0 > 0);
 }
 
-fn check_lanes<T: Float>(
-    scalar: impl Fn(T) -> Result<T, Error>,
-    batch: impl Fn(&[T], &mut [Result<T, Error>]) -> Result<(), BatchError>,
-) {
+fn check_lanes<T: Float>(scalar: impl Fn(T) -> Result<T, Error>, batch: Batch<'_, T>) {
     for m in [0_u32, 1, 63, 64, 65, 200] {
         let n = usize::try_from(m).unwrap();
         let valid: Vec<T> = (0..m)
@@ -90,9 +75,7 @@ fn check_lanes<T: Float>(
             }
             let mut out: Out<T> = vec![Ok(T::from_f64(0.0)); n];
             batch(&t, &mut out).unwrap();
-            for (ti, o) in t.iter().zip(&out) {
-                assert!(same(o, &scalar(*ti)));
-            }
+            assert!(t.iter().zip(&out).all(|(ti, o)| same(o, &scalar(*ti))));
             if bad.is_some() && n > 0 {
                 assert!(out.last().unwrap().is_err());
                 assert!(out.iter().take(n - 1).all(Result::is_ok));
@@ -113,11 +96,11 @@ fn check_lanes<T: Float>(
 
 fn check_functions<T: Float>() {
     let c = [2.0, 0.5, 0.01, 0.0, 0.0].map(T::from_f64);
-    check_lanes(|t| dippr_100(&c, t), |t, out| dippr_100_batch(&c, t, out));
+    check_lanes(|t| dippr_100(&c, t), &|t, o| dippr_100_batch(&c, t, o));
     let a = [3.0, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0].map(T::from_f64);
-    check_lanes(|t| nasa7_cp_r(&a, t), |t, out| nasa7_cp_r_batch(&a, t, out));
+    check_lanes(|t| nasa7_cp_r(&a, t), &|t, o| nasa7_cp_r_batch(&a, t, o));
     let s = [3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0].map(T::from_f64);
-    check_lanes(|t| shomate_cp(&s, t), |t, out| shomate_cp_batch(&s, t, out));
+    check_lanes(|t| shomate_cp(&s, t), &|t, o| shomate_cp_batch(&s, t, o));
 }
 
 /// Given all batch functions, when chunk boundaries or one bad lane occur, then scalar bits and errors match.
