@@ -103,11 +103,9 @@ def test_project_document_entries() -> None:
         _require(text in python, f"Missing Python README text: {text}")
 
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    unreleased = changelog.split("\n## Unreleased\n", 1)[1].split("\n## ", 1)[0]
-    entries = [line for line in unreleased.splitlines() if line.startswith("- `python/`:")]
-    _require(len(entries) == 1)
-    for text in ("ctypes", "thread tests", "example"):
-        _require(text in entries[0])
+    python_notes = changelog.split("\n## Python 0.1.1 (2026-12-11)\n", 1)[1].split("\n## ", 1)[0]
+    for text in ("pyrmathchemprops", "PyPI", "example"):
+        _require(text in python_notes, f"Missing Python release note: {text}")
 
     plan = (ROOT / "PLAN.md").read_text(encoding="utf-8")
     rows = plan.split("\n## Rows\n", 1)[1].split("\n## ", 1)[0]
