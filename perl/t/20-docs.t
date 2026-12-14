@@ -50,14 +50,17 @@ for my $index ( 0 .. $count - 1 ) {
 }
 
 # Given each marked example of a function, when its code runs, then it prints the block after it.
-my @examples = $doc =~ /<!--[ ]example:[ ]([^ ]+)[ ]-->\n\n[ ]*```perl[ ]example\n(.*?)^[ ]*```\n\nPrinted[ ]result:\n\n[ ]*```text\n(.*?)^[ ]*```/gmsx;
+my $mark  = qr/<!--[ ]example:[ ]([^ ]+)[ ]-->\n\n/msx;
+my $code  = qr/[ ]*```perl[ ]example\n(.*?)^[ ]*```\n\n/msx;
+my $shown = qr/Printed[ ]result:\n\n[ ]*```text\n(.*?)^[ ]*```/msx;
+my @examples = $doc =~ /$mark$code$shown/gmsx;
 ok( @examples >= 180, 'the page has the example of each function' );
-while ( my ( $name, $code, $printed ) = splice @examples, 0, 3 ) {
-    $code    =~ s/^[ ]+//gmsx;
+while ( my ( $name, $body, $printed ) = splice @examples, 0, 3 ) {
+    $body    =~ s/^[ ]+//gmsx;
     $printed =~ s/^[ ]+//gmsx;
     my $file = File::Spec->catfile( File::Spec->tmpdir, "chemprops_page_$$.pl" );
     open my $out, '>', $file or croak "$file: $!";
-    print {$out} "use strict;\nuse warnings;\n$code" or croak "write $file: $!";
+    print {$out} "use strict;\nuse warnings;\n$body" or croak "write $file: $!";
     close $out or croak "close $file: $!";
     open my $run, '-|', $^X, '-I' . File::Spec->catdir( $dist, 'lib' ), $file
         or croak "run example $name: $!";
