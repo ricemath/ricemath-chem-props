@@ -80,7 +80,7 @@ fn replay_shomate() {
 fn lane_counts_and_special_lanes() {
     let c = [2.0_f64, 0.5, 0.01, 0.0, 0.0];
     for m in [0_u32, 1, 63, 64, 65, 200] {
-        let n = usize::try_from(m).map_or(0, |v| v);
+        let n = usize::try_from(m).unwrap_or(0);
         let mut t: Vec<f64> = (0..m).map(|i| 100.0 + 3.7 * f64::from(i)).collect();
         if n > 2 {
             t[0] = f64::NAN;
