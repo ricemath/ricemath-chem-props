@@ -148,13 +148,13 @@ func docsLocal(t *testing.T, name string) string {
 
 // docsReadmeMismatch checks the sections, the go block and the text block of a README.
 func docsReadmeMismatch(readme, source string) error {
-	if !strings.HasPrefix(readme, "# chemprops\n") {
+	if !strings.HasPrefix(readme, "# chemprops, for Go\n") {
 		return fmt.Errorf("README.md: missing title")
 	}
 	last := 0
 	for _, heading := range []string{
-		"## Install", "## Example", "## Functions", "## Errors",
-		"## Accuracy", "## Versions", "## Documentation", "## Lic" + "ence", // the README heading uses the British spelling
+		"## Install", "## Quick start", "## Functions", "## Errors", "## Number types",
+		"## Accuracy", "## Release notes", "## Help", "## Technical notes",
 	} {
 		at := strings.Index(readme, "\n"+heading+"\n")
 		if at < 0 || at <= last {
