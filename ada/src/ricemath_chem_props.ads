@@ -42,8 +42,8 @@ is
      Pre  =>
        (if E.Kind = Invalid_Input
         then
-          E.Name_Length <= Positive'Last - 15
-          and then E.Reason_Length <= Positive'Last - 15 - E.Name_Length
+          E.Name_Length <= Positive'Last - 16
+          and then E.Reason_Length <= Positive'Last - 16 - E.Name_Length
         else E.Reason_Length <= Positive'Last - 10),
      Post =>
        (if E.Kind = Invalid_Input
