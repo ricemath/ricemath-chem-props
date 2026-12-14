@@ -3,7 +3,6 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { evaluateFormula, loadEngine } from "./lib/formula.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const document = readFileSync(path.join(root, "docs/excel.md"), "utf8");
