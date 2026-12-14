@@ -3,11 +3,12 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp       qw(croak);
-use File::Find ();
-use File::Spec ();
-use FindBin    ();
-use version    ();
+use Carp               qw(croak);
+use ExtUtils::Manifest ();
+use File::Find         ();
+use File::Spec         ();
+use FindBin            ();
+use version            ();
 use lib File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' );
 require Math::RiceMath::ChemProps;
 
@@ -32,15 +33,8 @@ File::Find::find(
     $root,
 );
 
-open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or croak "MANIFEST: $!";
-my @lines = <$fh>;
-close $fh or croak "close: $!";
-my %listed;
-for my $line (@lines) {
-    next if $line !~ /\S/msx;
-    $line =~ s/\s+\z//msx;
-    $listed{$line} = 1;
-}
+my $manifest = ExtUtils::Manifest::maniread( File::Spec->catfile( $root, 'MANIFEST' ) );
+my %listed   = map { $_ => 1 } grep { $_ !~ $generated } keys %{$manifest};
 
 my @unlisted = grep { !$listed{$_} } sort keys %on_disk;
 my @missing  = grep { !-e File::Spec->catfile( $root, $_ ) } sort keys %listed;
