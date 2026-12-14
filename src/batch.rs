@@ -46,7 +46,6 @@ impl core::error::Error for BatchError {}
 /// Log which kernel runs the batch functions.
 ///
 /// # Examples
-///
 /// ```
 /// assert_eq!(ricemath_chem_props::batch_kernel(), "scalar");
 /// ```
@@ -64,11 +63,9 @@ pub const fn batch_kernel() -> &'static str {
 /// One set of coefficients for all temperatures.
 ///
 /// # Errors
-///
 /// [`BatchError::LengthMismatch`] when `out.len() != t.len()`; `out` is not written.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::dippr_100_batch;
 /// let mut out = [Ok(0.0_f64); 2];
@@ -93,11 +90,9 @@ pub fn dippr_100_batch<T: Float>(
 /// One set of coefficients for all temperatures.
 ///
 /// # Errors
-///
 /// [`BatchError::LengthMismatch`] when `out.len() != t.len()`; `out` is not written.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::nasa7_cp_r_batch;
 /// let mut out = [Ok(0.0_f64); 1];
@@ -121,11 +116,9 @@ pub fn nasa7_cp_r_batch<T: Float>(
 /// One set of coefficients for all temperatures.
 ///
 /// # Errors
-///
 /// [`BatchError::LengthMismatch`] when `out.len() != t.len()`; `out` is not written.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::shomate_cp_batch;
 /// let mut out = [Ok(0.0_f64); 1];
