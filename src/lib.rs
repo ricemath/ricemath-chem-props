@@ -65,9 +65,7 @@ pub mod vapor;
 pub mod vapor_cs;
 pub mod vaporization;
 
-pub use batch::{
-    BatchError, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch,
-};
+pub use batch::{BatchError, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch};
 pub use compound::{Compound, INCHIKEY_LEN, is_inchikey};
 pub use error::Error;
 pub use float::Float;

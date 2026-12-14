@@ -42,8 +42,14 @@ fn f100<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
 
 #[test]
 fn replay_dippr_100() {
-    assert_eq!(common::replay::<f64, _>("dippr_100", f100).counts(), (16, 6));
-    assert_eq!(common::replay::<f32, _>("dippr_100", f100).counts(), (16, 6));
+    assert_eq!(
+        common::replay::<f64, _>("dippr_100", f100).counts(),
+        (16, 6)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("dippr_100", f100).counts(),
+        (16, 6)
+    );
 }
 
 fn fn7<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
@@ -101,7 +107,10 @@ fn lane_counts_and_special_lanes() {
 
 #[test]
 fn length_errors_write_nothing() {
-    let want = Err(BatchError::LengthMismatch { expected: 3, got: 2 });
+    let want = Err(BatchError::LengthMismatch {
+        expected: 3,
+        got: 2,
+    });
     let t = [300.0_f64; 3];
     let mut out: Out<f64> = vec![Ok(-1.0); 2];
     assert_eq!(dippr_100_batch(&[1.0; 5], &t, &mut out), want);
@@ -111,7 +120,10 @@ fn length_errors_write_nothing() {
     let mut long: Out<f64> = vec![Ok(-1.0); 4];
     assert_eq!(
         dippr_100_batch(&[1.0; 5], &t, &mut long),
-        Err(BatchError::LengthMismatch { expected: 3, got: 4 })
+        Err(BatchError::LengthMismatch {
+            expected: 3,
+            got: 4
+        })
     );
     assert!(long.iter().all(|o| *o == Ok(-1.0)));
 }

@@ -70,7 +70,10 @@ fn go<T: Float>(
     f: impl Fn(T) -> Result<T, Error>,
 ) -> Result<(), BatchError> {
     if t.len() != out.len() {
-        return Err(BatchError::LengthMismatch { expected: t.len(), got: out.len() });
+        return Err(BatchError::LengthMismatch {
+            expected: t.len(),
+            got: out.len(),
+        });
     }
     kernel::run(t, out, f);
     Ok(())
