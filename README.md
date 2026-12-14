@@ -48,6 +48,7 @@ The same functions exist in these other languages. The top of this page links to
 - Python: package `pyrmathchemprops` on PyPI (release 0.1.1). See [docs/python.md](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/python.md).
 - JavaScript: package `@ricemath/chem-props` on npm (release 0.1.1). See [docs/wasm.md](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/wasm.md).
 - Go: not released yet, so `go get` does not work. Build from a checkout of the repository. See [docs/go.md](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/go.md).
+- Perl: install with `cpanm Math::RiceMath::ChemProps`. See [docs/perl.md](docs/perl.md).
 - C (123 functions: a `double` and an `_f32` entry point for each of 60 functions, plus three error and version helpers), Perl, MATLAB and Octave, and Excel are in this repository only, in no package registry. Build them from a checkout. See [docs/c-api.md](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/c-api.md), [docs/perl.md](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/perl.md), [docs/matlab.md](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/matlab.md), [docs/excel.md](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/excel.md) and [docs/excel-xll.md](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/excel-xll.md).
 
 ## Quick start
