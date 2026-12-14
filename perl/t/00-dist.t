@@ -21,8 +21,7 @@ my $generated   = qr{\A(?:$build_files|$metadata)}msx;
 
 my %on_disk;
 File::Find::find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if -d $File::Find::name;
             my $rel = File::Spec->abs2rel( $File::Find::name, $root );
@@ -34,9 +33,8 @@ File::Find::find(
     $root,
 );
 
-my $manifest =
-  ExtUtils::Manifest::maniread( File::Spec->catfile( $root, 'MANIFEST' ) );
-my %listed = map { $_ => 1 } grep { $_ !~ $generated } keys %{$manifest};
+my $manifest = ExtUtils::Manifest::maniread( File::Spec->catfile( $root, 'MANIFEST' ) );
+my %listed   = map { $_ => 1 } grep { $_ !~ $generated } keys %{$manifest};
 
 my @unlisted = grep { !$listed{$_} } sort keys %on_disk;
 my @missing  = grep { !-e File::Spec->catfile( $root, $_ ) } sort keys %listed;
@@ -57,16 +55,12 @@ if ( -f $cargo ) {
         }
     }
 }
-is( $Math::RiceMath::ChemProps::VERSION,
-    $version, '$VERSION equals Cargo.toml version' );
-ok( version::is_strict($Math::RiceMath::ChemProps::VERSION),
-    '$VERSION is a strict version' );
-ok( Math::RiceMath::ChemProps->can('import'), 'the module loads' );
+is( $Math::RiceMath::ChemProps::VERSION, $version, '$VERSION equals Cargo.toml version' );
+ok( version::is_strict($Math::RiceMath::ChemProps::VERSION), '$VERSION is a strict version' );
+ok( Math::RiceMath::ChemProps->can('import'),                'the module loads' );
 
 # Given the repository checkout, when reading the CPAN workflow, then it has safe tag-only publishing rules.
-my $workflow =
-  File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows',
-    'cpan.yml' );
+my $workflow = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
 ok( -f $workflow, 'CPAN workflow exists' );
 if ( -f $workflow ) {
     open my $wf, '<', $workflow or croak "$workflow: $!";
@@ -77,16 +71,8 @@ if ( -f $workflow ) {
         qr/tags:\s*\["v\*",\s*"perl-v\*"\]/msx,
         'workflow triggers on v* and perl-v* tags'
     );
-    like(
-        $text,
-        qr/^\s{2}workflow_dispatch:\s*$/msx,
-        'workflow supports manual test runs'
-    );
-    like(
-        $text,
-        qr/^\s{4}environment:\s+cpan\s*$/msx,
-        'publish uses the cpan environment'
-    );
+    like( $text, qr/^\s{2}workflow_dispatch:\s*$/msx,  'workflow supports manual test runs' );
+    like( $text, qr/^\s{4}environment:\s+cpan\s*$/msx, 'publish uses the cpan environment' );
     like(
         $text,
         qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-ChemProps-}x,
