@@ -4,7 +4,7 @@
 //! has a call and a printed result. This test parses the call, runs the same function of the
 //! crate and compares the printed result with the page. It also checks the shape of the page.
 //! The Perl test `perl/t/20-docs.t` runs the same blocks through the module when
-//! FFI::Platypus is installed.
+//! `FFI::Platypus` is installed.
 
 use ricemath_chem_props as rm;
 
@@ -87,7 +87,7 @@ fn parse_args(text: &str) -> Vec<Arg> {
     let mut out = Vec::new();
     let mut depth = 0_usize;
     let mut cur = String::new();
-    let mut flush = |cur: &mut String, out: &mut Vec<Arg>| {
+    let flush = |cur: &mut String, out: &mut Vec<Arg>| {
         let t = cur.trim();
         if !t.is_empty() {
             if let Some(inner) = t.strip_prefix('[').and_then(|x| x.strip_suffix(']')) {
@@ -116,98 +116,94 @@ fn parse_args(text: &str) -> Vec<Arg> {
     out
 }
 
-fn s(a: &[Arg], i: usize) -> Result<f64, rm::Error> {
+fn s(a: &[Arg], i: usize) -> f64 {
     match a.get(i) {
-        Some(Arg::S(x)) => Ok(*x),
+        Some(Arg::S(x)) => *x,
         _ => panic!("argument {i} is not a number"),
     }
 }
 
-fn v(a: &[Arg], i: usize) -> Result<Vec<f64>, rm::Error> {
+fn v(a: &[Arg], i: usize) -> Vec<f64> {
     match a.get(i) {
-        Some(Arg::A(x)) => Ok(x.clone()),
+        Some(Arg::A(x)) => x.clone(),
         _ => panic!("argument {i} is not an array"),
     }
 }
 
-fn arr<const N: usize>(a: &[Arg], i: usize) -> Result<[f64; N], rm::Error> {
-    let x = v(a, i)?;
-    Ok(x.try_into().expect("array of the length of the signature"))
+fn arr<const N: usize>(a: &[Arg], i: usize) -> [f64; N] {
+    let x = v(a, i);
+    x.try_into().expect("array of the length of the signature")
 }
 
 fn call(name: &str, a: &[Arg]) -> Result<f64, rm::Error> {
     match name {
-        "acentric_factor" => rm::acentric_factor(s(a, 0)?, s(a, 1)?),
+        "acentric_factor" => rm::acentric_factor(s(a, 0), s(a, 1)),
         "ambrose_walton_pressure" => {
-            rm::ambrose_walton_pressure(s(a, 0)?, s(a, 1)?, s(a, 2)?, s(a, 3)?)
+            rm::ambrose_walton_pressure(s(a, 0), s(a, 1), s(a, 2), s(a, 3))
         }
-        "antoine_pressure" => rm::antoine_pressure(s(a, 0)?, s(a, 1)?, s(a, 2)?, s(a, 3)?),
-        "antoine_temperature" => rm::antoine_temperature(s(a, 0)?, s(a, 1)?, s(a, 2)?, s(a, 3)?),
-        "cg_omega" => rm::cg_omega(s(a, 0)?),
-        "cg_pc" => rm::cg_pc(s(a, 0)?),
-        "cg_tb" => rm::cg_tb(s(a, 0)?),
-        "cg_tc" => rm::cg_tc(s(a, 0)?),
-        "cg_tm" => rm::cg_tm(s(a, 0)?),
-        "cg_vc" => rm::cg_vc(s(a, 0)?),
+        "antoine_pressure" => rm::antoine_pressure(s(a, 0), s(a, 1), s(a, 2), s(a, 3)),
+        "antoine_temperature" => rm::antoine_temperature(s(a, 0), s(a, 1), s(a, 2), s(a, 3)),
+        "cg_omega" => rm::cg_omega(s(a, 0)),
+        "cg_pc" => rm::cg_pc(s(a, 0)),
+        "cg_tb" => rm::cg_tb(s(a, 0)),
+        "cg_tc" => rm::cg_tc(s(a, 0)),
+        "cg_tm" => rm::cg_tm(s(a, 0)),
+        "cg_vc" => rm::cg_vc(s(a, 0)),
         "chapman_enskog_viscosity" => {
-            rm::chapman_enskog_viscosity(s(a, 0)?, s(a, 1)?, s(a, 2)?, s(a, 3)?)
+            rm::chapman_enskog_viscosity(s(a, 0), s(a, 1), s(a, 2), s(a, 3))
         }
-        "chen_enthalpy" => rm::chen_enthalpy(s(a, 0)?, s(a, 1)?, s(a, 2)?),
-        "costald_volume" => rm::costald_volume(s(a, 0)?, s(a, 1)?, s(a, 2)?, s(a, 3)?),
-        "dippr_100" => rm::dippr_100(&arr::<5>(a, 0)?, s(a, 1)?),
-        "dippr_101" => rm::dippr_101(&arr::<5>(a, 0)?, s(a, 1)?),
-        "dippr_102" => rm::dippr_102(&arr::<4>(a, 0)?, s(a, 1)?),
-        "dippr_104" => rm::dippr_104(&arr::<5>(a, 0)?, s(a, 1)?),
-        "dippr_105" => rm::dippr_105(&arr::<4>(a, 0)?, s(a, 1)?),
-        "dippr_106" => rm::dippr_106(&arr::<5>(a, 0)?, s(a, 1)?, s(a, 2)?),
-        "dippr_107" => rm::dippr_107(&arr::<5>(a, 0)?, s(a, 1)?),
-        "eucken_conductivity" => rm::eucken_conductivity(s(a, 0)?, s(a, 1)?, s(a, 2)?),
+        "chen_enthalpy" => rm::chen_enthalpy(s(a, 0), s(a, 1), s(a, 2)),
+        "costald_volume" => rm::costald_volume(s(a, 0), s(a, 1), s(a, 2), s(a, 3)),
+        "dippr_100" => rm::dippr_100(&arr::<5>(a, 0), s(a, 1)),
+        "dippr_101" => rm::dippr_101(&arr::<5>(a, 0), s(a, 1)),
+        "dippr_102" => rm::dippr_102(&arr::<4>(a, 0), s(a, 1)),
+        "dippr_104" => rm::dippr_104(&arr::<5>(a, 0), s(a, 1)),
+        "dippr_105" => rm::dippr_105(&arr::<4>(a, 0), s(a, 1)),
+        "dippr_106" => rm::dippr_106(&arr::<5>(a, 0), s(a, 1), s(a, 2)),
+        "dippr_107" => rm::dippr_107(&arr::<5>(a, 0), s(a, 1)),
+        "eucken_conductivity" => rm::eucken_conductivity(s(a, 0), s(a, 1), s(a, 2)),
         "eucken_modified_conductivity" => {
-            rm::eucken_modified_conductivity(s(a, 0)?, s(a, 1)?, s(a, 2)?)
+            rm::eucken_modified_conductivity(s(a, 0), s(a, 1), s(a, 2))
         }
-        "group_sum" => rm::group_sum(&v(a, 0)?, &v(a, 1)?),
-        "joback_cp" => rm::joback_cp(&arr::<4>(a, 0)?, s(a, 1)?),
-        "joback_gf" => rm::joback_gf(s(a, 0)?),
-        "joback_hf" => rm::joback_hf(s(a, 0)?),
-        "joback_hfus" => rm::joback_hfus(s(a, 0)?),
-        "joback_hvap" => rm::joback_hvap(s(a, 0)?),
-        "joback_pc" => rm::joback_pc(s(a, 0)?, s(a, 1)?),
-        "joback_tb" => rm::joback_tb(s(a, 0)?),
-        "joback_tc" => rm::joback_tc(s(a, 0)?, s(a, 1)?),
-        "joback_tm" => rm::joback_tm(s(a, 0)?),
-        "joback_vc" => rm::joback_vc(s(a, 0)?),
-        "joback_viscosity" => rm::joback_viscosity(s(a, 0)?, &arr::<2>(a, 1)?, s(a, 2)?),
-        "lee_kesler_acentric" => rm::lee_kesler_acentric(s(a, 0)?, s(a, 1)?, s(a, 2)?),
-        "lee_kesler_pressure" => rm::lee_kesler_pressure(s(a, 0)?, s(a, 1)?, s(a, 2)?, s(a, 3)?),
+        "group_sum" => rm::group_sum(&v(a, 0), &v(a, 1)),
+        "joback_cp" => rm::joback_cp(&arr::<4>(a, 0), s(a, 1)),
+        "joback_gf" => rm::joback_gf(s(a, 0)),
+        "joback_hf" => rm::joback_hf(s(a, 0)),
+        "joback_hfus" => rm::joback_hfus(s(a, 0)),
+        "joback_hvap" => rm::joback_hvap(s(a, 0)),
+        "joback_pc" => rm::joback_pc(s(a, 0), s(a, 1)),
+        "joback_tb" => rm::joback_tb(s(a, 0)),
+        "joback_tc" => rm::joback_tc(s(a, 0), s(a, 1)),
+        "joback_tm" => rm::joback_tm(s(a, 0)),
+        "joback_vc" => rm::joback_vc(s(a, 0)),
+        "joback_viscosity" => rm::joback_viscosity(s(a, 0), &arr::<2>(a, 1), s(a, 2)),
+        "lee_kesler_acentric" => rm::lee_kesler_acentric(s(a, 0), s(a, 1), s(a, 2)),
+        "lee_kesler_pressure" => rm::lee_kesler_pressure(s(a, 0), s(a, 1), s(a, 2), s(a, 3)),
         "letsou_stiel_viscosity" => {
-            rm::letsou_stiel_viscosity(s(a, 0)?, s(a, 1)?, s(a, 2)?, s(a, 3)?, s(a, 4)?)
+            rm::letsou_stiel_viscosity(s(a, 0), s(a, 1), s(a, 2), s(a, 3), s(a, 4))
         }
-        "lydersen_pc" => rm::lydersen_pc(s(a, 0)?, s(a, 1)?),
-        "lydersen_tc" => rm::lydersen_tc(s(a, 0)?, s(a, 1)?),
-        "lydersen_vc" => rm::lydersen_vc(s(a, 0)?),
-        "nasa7_cp_r" => rm::nasa7_cp_r(&arr::<7>(a, 0)?, s(a, 1)?),
-        "nasa7_h_rt" => rm::nasa7_h_rt(&arr::<7>(a, 0)?, s(a, 1)?),
-        "nasa7_s_r" => rm::nasa7_s_r(&arr::<7>(a, 0)?, s(a, 1)?),
-        "nasa9_cp_r" => rm::nasa9_cp_r(&arr::<9>(a, 0)?, s(a, 1)?),
-        "nasa9_h_rt" => rm::nasa9_h_rt(&arr::<9>(a, 0)?, s(a, 1)?),
-        "nasa9_s_r" => rm::nasa9_s_r(&arr::<9>(a, 0)?, s(a, 1)?),
-        "pitzer_enthalpy" => rm::pitzer_enthalpy(s(a, 0)?, s(a, 1)?, s(a, 2)?),
-        "rackett_volume" => rm::rackett_volume(s(a, 0)?, s(a, 1)?, s(a, 2)?, s(a, 3)?),
-        "rackett_volume_ref" => {
-            rm::rackett_volume_ref(s(a, 0)?, s(a, 1)?, s(a, 2)?, s(a, 3)?, s(a, 4)?)
-        }
-        "riedel_enthalpy" => rm::riedel_enthalpy(s(a, 0)?, s(a, 1)?, s(a, 2)?),
+        "lydersen_pc" => rm::lydersen_pc(s(a, 0), s(a, 1)),
+        "lydersen_tc" => rm::lydersen_tc(s(a, 0), s(a, 1)),
+        "lydersen_vc" => rm::lydersen_vc(s(a, 0)),
+        "nasa7_cp_r" => rm::nasa7_cp_r(&arr::<7>(a, 0), s(a, 1)),
+        "nasa7_h_rt" => rm::nasa7_h_rt(&arr::<7>(a, 0), s(a, 1)),
+        "nasa7_s_r" => rm::nasa7_s_r(&arr::<7>(a, 0), s(a, 1)),
+        "nasa9_cp_r" => rm::nasa9_cp_r(&arr::<9>(a, 0), s(a, 1)),
+        "nasa9_h_rt" => rm::nasa9_h_rt(&arr::<9>(a, 0), s(a, 1)),
+        "nasa9_s_r" => rm::nasa9_s_r(&arr::<9>(a, 0), s(a, 1)),
+        "pitzer_enthalpy" => rm::pitzer_enthalpy(s(a, 0), s(a, 1), s(a, 2)),
+        "rackett_volume" => rm::rackett_volume(s(a, 0), s(a, 1), s(a, 2), s(a, 3)),
+        "rackett_volume_ref" => rm::rackett_volume_ref(s(a, 0), s(a, 1), s(a, 2), s(a, 3), s(a, 4)),
+        "riedel_enthalpy" => rm::riedel_enthalpy(s(a, 0), s(a, 1), s(a, 2)),
         "sato_riedel_conductivity" => {
-            rm::sato_riedel_conductivity(s(a, 0)?, s(a, 1)?, s(a, 2)?, s(a, 3)?)
+            rm::sato_riedel_conductivity(s(a, 0), s(a, 1), s(a, 2), s(a, 3))
         }
-        "shomate_cp" => rm::shomate_cp(&arr::<8>(a, 0)?, s(a, 1)?),
-        "shomate_enthalpy" => rm::shomate_enthalpy(&arr::<8>(a, 0)?, s(a, 1)?),
-        "shomate_entropy" => rm::shomate_entropy(&arr::<8>(a, 0)?, s(a, 1)?),
-        "wagner36_pressure" => {
-            rm::wagner36_pressure(&arr::<4>(a, 0)?, s(a, 1)?, s(a, 2)?, s(a, 3)?)
-        }
-        "wagner_pressure" => rm::wagner_pressure(&arr::<4>(a, 0)?, s(a, 1)?, s(a, 2)?, s(a, 3)?),
-        "watson_enthalpy" => rm::watson_enthalpy(s(a, 0)?, s(a, 1)?, s(a, 2)?, s(a, 3)?, s(a, 4)?),
+        "shomate_cp" => rm::shomate_cp(&arr::<8>(a, 0), s(a, 1)),
+        "shomate_enthalpy" => rm::shomate_enthalpy(&arr::<8>(a, 0), s(a, 1)),
+        "shomate_entropy" => rm::shomate_entropy(&arr::<8>(a, 0), s(a, 1)),
+        "wagner36_pressure" => rm::wagner36_pressure(&arr::<4>(a, 0), s(a, 1), s(a, 2), s(a, 3)),
+        "wagner_pressure" => rm::wagner_pressure(&arr::<4>(a, 0), s(a, 1), s(a, 2), s(a, 3)),
+        "watson_enthalpy" => rm::watson_enthalpy(s(a, 0), s(a, 1), s(a, 2), s(a, 3), s(a, 4)),
         _ => panic!("no replay for {name}"),
     }
 }
