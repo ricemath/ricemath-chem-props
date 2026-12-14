@@ -12,6 +12,8 @@ from pathlib import Path
 
 PYTHON = Path(__file__).resolve().parents[1]
 MAX_DESCRIPTION = 120
+MIN_EXAMPLES = 60
+MIN_FUNCTIONS = 59
 README = (PYTHON / "README.md").read_text(encoding="utf-8")
 
 
@@ -24,7 +26,7 @@ def _require(condition: object, message: str) -> None:
 def test_every_example_prints_the_documented_output(tmp_path: Path) -> None:
     """Given the python blocks, when each one runs, then it prints the text block after it."""
     blocks = list(re.finditer(r"^```python\n(.*?)^```$", README, re.MULTILINE | re.DOTALL))
-    _require(len(blocks) > 60, f"only {len(blocks)} python blocks")
+    _require(len(blocks) > MIN_EXAMPLES, f"only {len(blocks)} python blocks")
     checked = 0
     for number, block in enumerate(blocks):
         after = re.match(r"\n+```text\n(.*?)^```$", README[block.end() :], re.MULTILINE | re.DOTALL)
@@ -38,7 +40,7 @@ def test_every_example_prints_the_documented_output(tmp_path: Path) -> None:
             runpy.run_path(str(script))
         _require(stdout.getvalue() == after[1], f"block {number} printed {stdout.getvalue()!r}")
         checked += 1
-    _require(checked >= 60, f"only {checked} examples ran")
+    _require(checked >= MIN_EXAMPLES, f"only {checked} examples ran")
 
 
 def test_readme_sections_and_text() -> None:
@@ -74,7 +76,7 @@ def test_every_public_function_has_a_full_section() -> None:
     """Given the type stubs, when compared with the page, then each function has its section."""
     stub = (PYTHON / "pyrmathchemprops/__init__.pyi").read_text(encoding="utf-8")
     names = [n for n in re.findall(r"^def (\w+)\(", stub, re.MULTILINE) if not n.endswith("_f32")]
-    _require(len(names) >= 59, f"only {len(names)} functions in the stubs")
+    _require(len(names) >= MIN_FUNCTIONS, f"only {len(names)} functions in the stubs")
     parts = re.split(r"^### `(\w+)`$", README, flags=re.MULTILINE)
     found = {parts[i]: parts[i + 1] for i in range(1, len(parts) - 1, 2)}
     for name in names:
