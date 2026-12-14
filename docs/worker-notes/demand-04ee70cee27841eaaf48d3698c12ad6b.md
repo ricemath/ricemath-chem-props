@@ -27,3 +27,4 @@ Perl critic found overlong/new regex formatting; I simplified the workflow asser
 - 2026-12-14T23:00:18Z launcher: no commit for 60 s; 1737 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-04ee70cee27841eaaf48d3698c12ad6b.md, perl/t/00-dist.t.
 - 2026-12-14T23:01:19Z launcher: no commit for 60 s; 1798 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-04ee70cee27841eaaf48d3698c12ad6b.md, perl/t/00-dist.t.
 - 2026-12-14T23:02:20Z launcher: no commit for 60 s; 1859 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-04ee70cee27841eaaf48d3698c12ad6b.md, perl/t/00-dist.t.
+- 2026-12-14T23:03:21Z launcher: no commit for 61 s; 1920 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-04ee70cee27841eaaf48d3698c12ad6b.md, perl/t/00-dist.t.
