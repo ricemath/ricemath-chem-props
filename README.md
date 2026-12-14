@@ -2864,30 +2864,13 @@ example Some(12345)
 
 ### `dippr_100_batch`
 
-- **In plain words:** Runs `dippr_100` for many temperatures in one call. Each result has the same bits as the single call.
-- **Call:**
+Runs `dippr_100` for many temperatures. Each lane has the bits or the error of `dippr_100`.
 
 ```rust
 pub fn dippr_100_batch<T: Float>(c: &[T; 5], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>;
 ```
 
-  `T` is `f32` or `f64`. `out[i]` is the result for `t[i]`.
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&[T; 5]` | see meaning | the coefficients of `dippr_100` | as for `dippr_100` |
-| `t` | `&[T]` | K | the temperatures | as for `dippr_100` |
-| `out` | `&mut [Result<T, Error>]` | none | the results | same length as `t` |
-
-- **Result:** type `Result<(), BatchError>`. Each element of `out` holds the result or the error of `dippr_100`.
-
-- **Errors:**
-
-  - Cause: `out` and `t` have different lengths.
-  - `BatchError::LengthMismatch`: `out` is not written. Give `out` the length of `t`.
-
+- **Errors:** `BatchError::LengthMismatch` when `out` and `t` differ in length. `out` is not written.
 - **Example:**
 
 ```rust
@@ -2898,34 +2881,15 @@ dippr_100_batch(&[2.0, 0.5, 0.0, 0.0, 0.0], &[300.0, 310.0], &mut out)?;
 assert!(out[0].is_ok());
 ```
 
-- **Method:** The function calls `dippr_100` for each lane, in chunks of at most 64 lanes, with the same operations in the same order.
-
 ### `nasa7_cp_r_batch`
 
-- **In plain words:** Runs `nasa7_cp_r` for many temperatures in one call. Each result has the same bits as the single call.
-- **Call:**
+Runs `nasa7_cp_r` for many temperatures. Each lane has the bits or the error of `nasa7_cp_r`.
 
 ```rust
 pub fn nasa7_cp_r_batch<T: Float>(c: &[T; 7], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>;
 ```
 
-  `T` is `f32` or `f64`. `out[i]` is the result for `t[i]`.
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&[T; 7]` | see meaning | the coefficients of `nasa7_cp_r` | as for `nasa7_cp_r` |
-| `t` | `&[T]` | K | the temperatures | as for `nasa7_cp_r` |
-| `out` | `&mut [Result<T, Error>]` | none | the results | same length as `t` |
-
-- **Result:** type `Result<(), BatchError>`. Each element of `out` holds the result or the error of `nasa7_cp_r`.
-
-- **Errors:**
-
-  - Cause: `out` and `t` have different lengths.
-  - `BatchError::LengthMismatch`: `out` is not written. Give `out` the length of `t`.
-
+- **Errors:** `BatchError::LengthMismatch` when `out` and `t` differ in length. `out` is not written.
 - **Example:**
 
 ```rust
@@ -2936,34 +2900,15 @@ nasa7_cp_r_batch(&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[300.0, 310.0], &mut out
 assert!(out[0].is_ok());
 ```
 
-- **Method:** The function calls `nasa7_cp_r` for each lane, in chunks of at most 64 lanes, with the same operations in the same order.
-
 ### `shomate_cp_batch`
 
-- **In plain words:** Runs `shomate_cp` for many temperatures in one call. Each result has the same bits as the single call.
-- **Call:**
+Runs `shomate_cp` for many temperatures. Each lane has the bits or the error of `shomate_cp`.
 
 ```rust
 pub fn shomate_cp_batch<T: Float>(c: &[T; 8], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>;
 ```
 
-  `T` is `f32` or `f64`. `out[i]` is the result for `t[i]`.
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&[T; 8]` | see meaning | the coefficients of `shomate_cp` | as for `shomate_cp` |
-| `t` | `&[T]` | K | the temperatures | as for `shomate_cp` |
-| `out` | `&mut [Result<T, Error>]` | none | the results | same length as `t` |
-
-- **Result:** type `Result<(), BatchError>`. Each element of `out` holds the result or the error of `shomate_cp`.
-
-- **Errors:**
-
-  - Cause: `out` and `t` have different lengths.
-  - `BatchError::LengthMismatch`: `out` is not written. Give `out` the length of `t`.
-
+- **Errors:** `BatchError::LengthMismatch` when `out` and `t` differ in length. `out` is not written.
 - **Example:**
 
 ```rust
@@ -2973,8 +2918,6 @@ let mut out = [Ok(0.0_f64); 2];
 shomate_cp_batch(&[30.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[300.0, 310.0], &mut out)?;
 assert!(out[0].is_ok());
 ```
-
-- **Method:** The function calls `shomate_cp` for each lane, in chunks of at most 64 lanes, with the same operations in the same order.
 
 ### `batch_kernel`
 

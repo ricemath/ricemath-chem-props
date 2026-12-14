@@ -45,28 +45,17 @@ impl core::error::Error for BatchError {}
 
 /// The name of the batch kernel in use: `"scalar"`.
 ///
-/// # Usage
-///
-/// Call it to log which kernel runs the batch functions.
-///
 /// # Examples
 ///
 /// ```
 /// assert_eq!(ricemath_chem_props::batch_kernel(), "scalar");
 /// ```
-///
-/// # See also
-///
-/// [`dippr_100_batch`] for a batch function.
 #[must_use]
 pub const fn batch_kernel() -> &'static str {
     "scalar"
 }
 
 /// [`dippr_100`] for many temperatures `t` (K); `out[i]` is the result for `t[i]`.
-///
-/// # Usage
-/// Use one set of coefficients for all temperatures.
 ///
 /// # Errors
 ///
@@ -82,10 +71,6 @@ pub const fn batch_kernel() -> &'static str {
 /// assert_eq!(out[0], Ok(152.0));
 /// assert!(out[1].is_err());
 /// ```
-///
-/// # See also
-///
-/// [`dippr_100`] for one temperature.
 pub fn dippr_100_batch<T: Float>(
     c: &[T; 5],
     t: &[T],
@@ -95,9 +80,6 @@ pub fn dippr_100_batch<T: Float>(
 }
 
 /// [`nasa7_cp_r`] for many temperatures `t` (K); `out[i]` is the result for `t[i]`.
-///
-/// # Usage
-/// Use one set of coefficients for all temperatures.
 ///
 /// # Errors
 ///
@@ -112,10 +94,6 @@ pub fn dippr_100_batch<T: Float>(
 /// nasa7_cp_r_batch(&[3.0, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0], &[500.0], &mut out).unwrap();
 /// assert!((out[0].unwrap() - 3.5).abs() < 1e-14);
 /// ```
-///
-/// # See also
-///
-/// [`nasa7_cp_r`] for one temperature.
 pub fn nasa7_cp_r_batch<T: Float>(
     a: &[T; 7],
     t: &[T],
@@ -125,9 +103,6 @@ pub fn nasa7_cp_r_batch<T: Float>(
 }
 
 /// [`shomate_cp`] for many temperatures `t` (K); `out[i]` is the result for `t[i]`.
-///
-/// # Usage
-/// Use one set of coefficients for all temperatures.
 ///
 /// # Errors
 ///
@@ -142,10 +117,6 @@ pub fn nasa7_cp_r_batch<T: Float>(
 /// shomate_cp_batch(&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[300.0], &mut out).unwrap();
 /// assert_eq!(out[0], Ok(3.0));
 /// ```
-///
-/// # See also
-///
-/// [`shomate_cp`] for one temperature.
 pub fn shomate_cp_batch<T: Float>(
     c: &[T; 8],
     t: &[T],

@@ -42,14 +42,8 @@ fn f100<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
 
 #[test]
 fn replay_dippr_100() {
-    assert_eq!(
-        common::replay::<f64, _>("dippr_100", f100).counts(),
-        (16, 6)
-    );
-    assert_eq!(
-        common::replay::<f32, _>("dippr_100", f100).counts(),
-        (16, 6)
-    );
+    assert_eq!(common::replay::<f64, _>("dippr_100", f100).counts(), (16, 6));
+    assert_eq!(common::replay::<f32, _>("dippr_100", f100).counts(), (16, 6));
 }
 
 fn fn7<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
