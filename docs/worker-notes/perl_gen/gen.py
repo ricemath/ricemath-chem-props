@@ -33,7 +33,7 @@ for f in glob.glob("src/*.rs"):
                 ps.append((n, ("X", 0)))
         SIG[m.group(1)] = ps
 NAMES = re.findall(r"^\| `(\w+)`, `\w+_f32` \|", old, re.M)
-assert len(NAMES) == 54, len(NAMES)
+assert len(NAMES) == 60, len(NAMES)
 EX = {
     "antoine_pressure": "4.5, 1500, -60, 400",
     "antoine_temperature": "4.5, 1500, -60, 1.5",
@@ -344,7 +344,7 @@ The module has no formulas of its own. It calls the same Rust core as the other 
 Newest first. This list holds only what a Perl user can see. The full list is in [CHANGELOG.md]({BASE}CHANGELOG.md).
 
 - **Unreleased:** no change for a user after the last release.
-- **Perl 0.1.1 (source distribution, no registry):** `Math::RiceMath::ChemProps` is in the `perl/` folder of the repository. It is not on CPAN. It has the 54 functions of this page, each with an `_f32` twin, the error classes, and a documented example.
+- **Perl 0.1.1 (source distribution, no registry):** `Math::RiceMath::ChemProps` is in the `perl/` folder of the repository. It is not on CPAN. It has the {len(NAMES)} functions of this page, each with an `_f32` twin, the error classes, and a documented example.
 - **Rust 0.1.1 (2026-12-08):** patch release of the core crate. The functions do not change.
 - **Rust 0.1.0 (2026-12-07):** first release of the core crate. All the functions of this page come from it. The library holds no property data.
 
