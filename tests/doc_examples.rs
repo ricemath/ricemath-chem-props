@@ -45,7 +45,9 @@ fn readme_examples_print_the_shown_result() -> Result<(), Box<dyn core::error::E
     }
     parts.push("fn main() {\n".to_string());
     for index in 0..pairs.len() {
-        parts.push(format!("println!(\"@@{index}\");\nlet _ = ex{index}::main();\n"));
+        parts.push(format!(
+            "println!(\"@@{index}\");\nlet _ = ex{index}::main();\n"
+        ));
     }
     parts.push("}\n".to_string());
     let program = parts.concat();

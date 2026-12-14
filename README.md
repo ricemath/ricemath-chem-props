@@ -43,9 +43,7 @@ Import line:
 use ricemath_chem_props::{Error, antoine_pressure};
 ```
 
-### Other languages
-
-The same functions exist in other languages in this repository:
+The same functions exist in these other languages. The top of this page links to each language page:
 
 - Python: package `pyrmathchemprops` on PyPI (release 0.1.1). See [docs/python.md](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/python.md).
 - JavaScript: package `@ricemath/chem-props` on npm (release 0.1.1). See [docs/wasm.md](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/wasm.md).

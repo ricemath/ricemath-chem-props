@@ -80,6 +80,7 @@ fn has_no_repository_work_text() {
 #[test]
 fn has_no_other_languages_section_or_progress_status() {
     assert!(heading("## Other languages").is_none());
+    assert!(!README.contains("# Other languages"));
     assert!(!README.contains("not yet published"));
 }
 
