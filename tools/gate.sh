@@ -327,6 +327,7 @@ if command -v go >/dev/null 2>&1; then
     cd "$tmp/go"
     unset RICEMATH_REPO_TESTS
     export CGO_ENABLED=0
+    export GOFLAGS="${GOFLAGS:+$GOFLAGS }-buildvcs=false"
     test "$(go list -m)" = ricemath.com/chem-props
     go build ./...
     go vet ./...
