@@ -13,7 +13,17 @@ This page is for Perl. The module `Math::RiceMath::ChemProps` calls the library 
 
 ## Install
 
-The module is in this repository. It is in no package registry, so build it from a checkout. You need:
+Install the prebuilt C library from the [project releases](https://github.com/ricemath/ricemath-chem-props/releases), or install the C library on your system. Set `RICEMATH_CHEM_PROPS_LIB` to its path when it is outside the standard search paths.
+
+Install the Perl module from CPAN:
+
+```sh
+cpanm Math::RiceMath::ChemProps
+```
+
+See [Math::RiceMath::ChemProps on MetaCPAN](https://metacpan.org/pod/Math::RiceMath::ChemProps).
+
+To build from source, use a checkout. You need:
 
 - Perl 5.20 or newer, with the core modules.
 - [FFI::Platypus](https://metacpan.org/pod/FFI::Platypus) 2.00 or newer. This is the only module that the library needs beyond Perl itself.
