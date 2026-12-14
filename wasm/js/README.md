@@ -1696,8 +1696,8 @@ console.log(f.chenEnthalpy(500, 5e6, 350));
 - **Errors:** `ChemPropsError` with code `invalid_input`, when: The line has not 8 fields, the name, InChIKey or CID is not valid, the form is not known, `tmin` or `tmax` is not a valid number in order, or the count of the coefficients is wrong for the form or one of them is not a finite number. Correct the input that `error.input` names.
 - **Example** (`f` is `m.f64`):
 
+```js
 console.log(JSON.stringify(f.parseRecord("invented;;;vapor pressure;antoine;250;400;8 1500 -40")));
-console.log(f.parseRecord("invented;;;vapor pressure;antoine;250;400;8 1500 -40"));
 ```
 
 ```text
