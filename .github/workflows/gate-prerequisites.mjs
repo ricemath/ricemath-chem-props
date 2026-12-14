@@ -36,6 +36,109 @@ if (process.argv.includes('--check-actions')) {
   const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint maturin mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
   const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
+  // Match gate requirements to install commands, not comments or unrelated text.
+  function setupRequirements(gate) {
+    const required = gate.match(/for tool in \\\n([\s\S]*?)\ndo\n  require_tool/);
+    assert.ok(required, 'gate must declare its required tools');
+    const names = required[1].replaceAll('\\', '').trim().split(/\s+/);
+    names.push(...Array.from(gate.matchAll(/^require_tool (\S+)$/gm), (match) => match[1]));
+    const providers = {
+      'c++': 'apt:build-essential', cc: 'apt:build-essential',
+      'g++': 'apt:build-essential', gcc: 'apt:build-essential',
+      'clang-tidy': 'apt:clang-tidy', cppcheck: 'apt:cppcheck',
+      mkoctfile: 'apt:octave-dev', nm: 'apt:binutils', octave: 'apt:octave',
+      perlcritic: 'apt:libperl-critic-perl', perltidy: 'apt:perltidy', wine: 'apt:wine',
+      'x86_64-w64-mingw32-gcc': 'apt:gcc-mingw-w64-x86-64',
+      maturin: 'pip:maturin', ruff: 'pip:ruff',
+      mh_lint: 'pip:miss_hit', mh_metric: 'pip:miss_hit', mh_style: 'pip:miss_hit',
+      tsc: 'npm:typescript', eslint: 'npm:eslint', prettier: 'npm:prettier',
+      gofumpt: 'go:mvdan.cc/gofumpt', goimports: 'go:golang.org/x/tools/cmd/goimports',
+      staticcheck: 'go:honnef.co/go/tools/cmd/staticcheck',
+      'golangci-lint': 'go:github.com/golangci/golangci-lint/v2/cmd/golangci-lint',
+      cargo: 'rust', rustup: 'rust', go: 'go', node: 'node',
+    };
+    // Ubuntu 24.04 provides these interpreters and POSIX utilities.
+    const image = new Set('perl prove podchecker python3 bash git nice dirname grep find sort basename mkdir mktemp tar awk tr diff cmp cp sed cat env rm'.split(' '));
+    const requirements = names.filter((name) => !image.has(name)).map((name) => {
+      assert.ok(providers[name], `no setup provider for gate tool ${name}`);
+      return [name, providers[name]];
+    });
+    for (const match of gate.matchAll(/perl -M(\S+) -e1/g)) {
+      const packages = { 'FFI::Platypus': 'libffi-platypus-perl', 'Test2::V0': 'libtest2-suite-perl' };
+      assert.ok(packages[match[1]], `no setup provider for Perl module ${match[1]}`);
+      requirements.push([match[1], `apt:${packages[match[1]]}`]);
+    }
+    for (const match of gate.matchAll(/python3 -(?:c|m) ['"]?([^'"\n ]+)/g)) {
+      const module = match[1] === 'import' ? 'pytest' : match[1];
+      if (module === 'pytest') requirements.push([module, 'pip:pytest']);
+      if (module === 'venv') requirements.push([module, 'apt:python3-venv']);
+    }
+    for (const match of gate.matchAll(/node_modules\/(\S+)"/g)) {
+      if (!match[1].startsWith('.')) requirements.push([match[1], `npm:${match[1]}`]);
+    }
+    return requirements;
+  }
+
+  function checkSetup(gate, setup, workflow) {
+    const commands = setup.replace(/\\\n/g, ' ').split('\n')
+      .filter((line) => !line.trim().startsWith('#'));
+    const installs = (pattern) => commands.filter((line) => pattern.test(line)).join(' ').split(/\s+/);
+    const packages = {
+      apt: installs(/apt-get install/), pip: installs(/python3 -m pip install/),
+      npm: installs(/npm install/), go: installs(/go install/),
+    };
+    for (const [name, provider] of setupRequirements(gate)) {
+      const [manager, pkg] = provider.split(':');
+      if (manager === 'rust') {
+        assert.match(workflow, /rustup toolchain install \d+\.\d+\.\d+ --profile minimal --component clippy,rustfmt/, `missing Rust setup for ${name}`);
+      } else if (manager === 'node' || manager === 'go' && !pkg) {
+        assert.match(workflow, new RegExp(`${manager}-version: ['"]?\\d+(?:\\.\\d+)*`), `missing ${name} setup`);
+      } else {
+        const token = packages[manager].find((item) => item.split(/[=@]/)[0] === pkg);
+        assert.ok(token, `setup does not install ${name} (${pkg})`);
+        if (manager !== 'apt') {
+          const version = token.slice(pkg.length);
+          assert.match(version, manager === 'pip' ? /^==\d+\.\d+\.\d+$/ : /^@v?\d+\.\d+\.\d+$/, `setup must pin ${name}`);
+        }
+      }
+    }
+    for (const match of gate.matchAll(/^require_target (\S+)$/gm)) {
+      assert.ok(installs(/rustup target add/).includes(match[1]), `setup does not install Rust target ${match[1]}`);
+    }
+    const manifests = new Set(['Cargo.toml', ...Array.from(gate.matchAll(/--manifest-path ([\w/.-]+Cargo.toml)/g), (match) => match[1])]);
+    for (const manifest of manifests) {
+      const lock = join(dirname(manifest), 'Cargo.lock');
+      if (!existsSync(join(root, lock))) continue; // A workspace member uses the root lockfile.
+      const fetch = manifest === 'Cargo.toml' ? 'cargo fetch --locked' : `cargo fetch --locked --manifest-path ${manifest}`;
+      assert.ok(commands.some((line) => line.trim() === fetch), `setup does not fetch ${lock}`);
+    }
+  }
+
+  const gateSource = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+  const setupSource = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  const ciSource = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  test('Given all gate prerequisites, when setup is checked, then installs and lockfile fetches cover them', () => {
+    checkSetup(gateSource, setupSource, ciSource);
+    checkSetup(gateSource, setupSource, readFileSync(join(root, '.github/workflows/release.yml'), 'utf8'));
+  });
+  for (const [name, provider] of setupRequirements(gateSource)) {
+    if (!provider.includes(':')) continue;
+    const pkg = provider.split(':')[1];
+    test(`Given removed setup provider for ${name}, when prerequisites are checked, then it fails and names ${name}`, () => {
+      const changed = setupSource.split(pkg).join('removed-provider');
+      assert.throws(() => checkSetup(gateSource, changed, ciSource), new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    });
+  }
+  for (const lock of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
+    test(`Given no fetch for ${lock}, when setup is checked, then it fails and names the lockfile`, () => {
+      const fetch = lock === 'Cargo.toml' ? 'cargo fetch --locked\n' : `cargo fetch --locked --manifest-path ${lock}`;
+      assert.throws(() => checkSetup(gateSource, setupSource.replace(fetch, ''), ciSource), /Cargo.lock/);
+    });
+  }
+  test('Given a new required gate tool, when setup has no provider, then it fails and names the tool', () => {
+    assert.throws(() => checkSetup(`${gateSource}\nrequire_tool new-tool\n`, setupSource, ciSource), /new-tool/);
+  });
+
   function runGate({ missingTool, missingTarget, rustupFails, module, component } = {}) {
     const folder = mkdtempSync(join(tmpdir(), 'chemprops-gate-'));
     try {
