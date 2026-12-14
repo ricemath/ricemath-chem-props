@@ -76,57 +76,62 @@ fn replay_shomate() {
     assert!(ok64 > 0 && ok32 > 0);
 }
 
-#[test]
-fn lane_counts_and_special_lanes() {
-    let c = [2.0_f64, 0.5, 0.01, 0.0, 0.0];
+fn check_lanes<T: Float>(
+    scalar: impl Fn(T) -> Result<T, Error>,
+    batch: impl Fn(&[T], &mut [Result<T, Error>]) -> Result<(), BatchError>,
+) {
     for m in [0_u32, 1, 63, 64, 65, 200] {
-        let n = usize::try_from(m).unwrap_or(0);
-        let mut t: Vec<f64> = (0..m).map(|i| 100.0 + 3.7 * f64::from(i)).collect();
-        if n > 2 {
-            t[0] = f64::NAN;
-            t[1] = f64::INFINITY;
-            t[2] = -5.0;
+        let n = usize::try_from(m).unwrap();
+        let valid: Vec<T> = (0..m)
+            .map(|i| T::from_f64(100.0 + 3.7 * f64::from(i)))
+            .collect();
+        for bad in [None, Some(f64::NAN), Some(f64::INFINITY), Some(-5.0)] {
+            let mut t = valid.clone();
+            if let (Some(value), Some(lane)) = (bad, t.last_mut()) {
+                *lane = T::from_f64(value);
+            }
+            let mut out: Out<T> = vec![Ok(T::from_f64(0.0)); n];
+            batch(&t, &mut out).unwrap();
+            for (ti, o) in t.iter().zip(&out) {
+                assert!(same(o, &scalar(*ti)));
+            }
+            if bad.is_some() && n > 0 {
+                assert!(out.last().unwrap().is_err());
+                assert!(out.iter().take(n - 1).all(Result::is_ok));
+            }
         }
-        let mut out: Out<f64> = vec![Ok(0.0); n];
-        dippr_100_batch(&c, &t, &mut out).unwrap();
-        for (ti, o) in t.iter().zip(&out) {
-            assert!(same(o, &dippr_100(&c, *ti)));
-        }
-        if n > 2 {
-            assert!(out[0].is_err() && out[1].is_err() && out[2].is_err());
-            assert!(out[3..].iter().all(Result::is_ok));
-        }
-        let mut o32: Out<f32> = vec![Ok(0.0); n];
-        let t32: Vec<f32> = t.iter().map(|&v| <f32 as Float>::from_f64(v)).collect();
-        let c32 = [2.0_f32, 0.5, 0.01, 0.0, 0.0];
-        dippr_100_batch(&c32, &t32, &mut o32).unwrap();
-        for (ti, o) in t32.iter().zip(&o32) {
-            assert!(same(o, &dippr_100(&c32, *ti)));
+        for len in [n.saturating_sub(1), n + 1] {
+            if len == n {
+                continue;
+            }
+            let sentinel = Err(Error::NoValue { reason: "unset" });
+            let mut out: Out<T> = vec![sentinel; len];
+            assert_eq!(
+                batch(&valid, &mut out),
+                Err(BatchError::LengthMismatch {
+                    expected: n,
+                    got: len,
+                })
+            );
+            assert!(out.iter().all(|o| *o == sentinel));
         }
     }
 }
 
+fn check_functions<T: Float>() {
+    let c = [2.0, 0.5, 0.01, 0.0, 0.0].map(T::from_f64);
+    check_lanes(|t| dippr_100(&c, t), |t, out| dippr_100_batch(&c, t, out));
+    let a = [3.0, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0].map(T::from_f64);
+    check_lanes(|t| nasa7_cp_r(&a, t), |t, out| nasa7_cp_r_batch(&a, t, out));
+    let s = [3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0].map(T::from_f64);
+    check_lanes(|t| shomate_cp(&s, t), |t, out| shomate_cp_batch(&s, t, out));
+}
+
+/// Given all batch functions, when chunk boundaries or one bad lane occur, then scalar bits and errors match.
 #[test]
-fn length_errors_write_nothing() {
-    let want = Err(BatchError::LengthMismatch {
-        expected: 3,
-        got: 2,
-    });
-    let t = [300.0_f64; 3];
-    let mut out: Out<f64> = vec![Ok(-1.0); 2];
-    assert_eq!(dippr_100_batch(&[1.0; 5], &t, &mut out), want);
-    assert_eq!(nasa7_cp_r_batch(&[1.0; 7], &t, &mut out), want);
-    assert_eq!(shomate_cp_batch(&[1.0; 8], &t, &mut out), want);
-    assert!(out.iter().all(|o| *o == Ok(-1.0)));
-    let mut long: Out<f64> = vec![Ok(-1.0); 4];
-    assert_eq!(
-        dippr_100_batch(&[1.0; 5], &t, &mut long),
-        Err(BatchError::LengthMismatch {
-            expected: 3,
-            got: 4
-        })
-    );
-    assert!(long.iter().all(|o| *o == Ok(-1.0)));
+fn lane_counts_and_special_lanes_and_length_errors_write_nothing() {
+    check_functions::<f64>();
+    check_functions::<f32>();
 }
 
 #[test]
