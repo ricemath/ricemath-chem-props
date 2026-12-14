@@ -1,5 +1,6 @@
 //! Each C example of docs/c-api.md is compiled, run, and compared with the output block after it.
 #![cfg(test)]
+use core::fmt::Write;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -91,7 +92,7 @@ fn each_function_example_prints_the_page_output() {
     }
     source += "int main(void)\n{\n";
     for i in 0..examples.len() {
-        source += &format!("    printf(\"=== {i}\\n\");\n    ex{i}();\n");
+        let _ = write!(source, "    printf(\"=== {i}\\n\");\n    ex{i}();\n");
     }
     source += "    return 0;\n}\n";
     let dir = root().join("target/capi-page-test");
