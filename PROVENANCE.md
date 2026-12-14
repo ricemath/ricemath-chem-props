@@ -29,3 +29,22 @@ The Rust code is written new from the equations of the stub docs. No upstream co
 Statement: the authors did not read, translate or run the source or tests of any property library
 (GPL or other) while writing this repository, did not read the cited papers, reports or books in the
 seed session, and copied no data file. Nothing was downloaded.
+
+## Citations by method
+
+The specs record each citation below as `read: none` and `locator: missing`. The equations and constants were recalled. A listed source does not mean that its text was read.
+
+| Group of functions | Spec | Source | Read |
+|---|---|---|---|
+| Vapor pressure | `spec/vapor.yaml` | Antoine (1888); Wagner (1973) | none |
+| Corresponding states | `spec/vapor_cs.yaml` | Lee and Kesler (1975); Ambrose and Walton (1989); Pitzer et al. (1955) | none |
+| DIPPR forms | `spec/dippr.yaml` | AIChE DIPPR project 801 equation forms; no coefficient data included | none |
+| Ideal-gas polynomials | `spec/nasa.yaml` | McBride, Zehe and Gordon (2002), NASA/TP-2002-211556; Shomate (1954) | none |
+| Liquid volume | `spec/density.yaml` | Rackett (1970); Spencer and Danner (1972); Hankinson and Thomson (1979), COSTALD | none |
+| Transport | `spec/transport.yaml` | Letsou and Stiel (1973); Neufeld, Janzen and Aziz (1972); Sato-Riedel and Eucken relations via recalled textbook literature of Reid, Prausnitz and Poling | none |
+| Vaporization | `spec/vaporization.yaml` | Watson (1943); Pitzer et al. (1955); Riedel (1954); Chen (1965) | none |
+| Joback | `spec/joback.yaml` | Joback and Reid (1987) | none |
+| Lydersen | `spec/lydersen.yaml` | Lydersen (1955) | none |
+| Constantinou-Gani | `spec/constantinou_gani.yaml` | Constantinou and Gani (1994); Constantinou, Gani and O'Connell (1995) | none |
+| Group sums | `spec/groups.yaml` | The group-contribution principle attributed to Joback-Reid, Lydersen and Constantinou-Gani | none |
+| Record loader | `spec/loader.yaml` | The own record format of the crate; no external source | not applicable |

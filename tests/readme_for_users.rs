@@ -21,14 +21,35 @@ fn first_line_is_crate_name() {
     assert_eq!(README.lines().next(), Some("# ricemath-chem-props"));
 }
 
-/// Given the README, when its sections are read, then Install, Example and Citations come in order.
+/// Given the README, when its start is read, then the Languages line comes before Install.
 #[test]
-fn install_example_citations_in_order() {
+fn languages_line_and_description_come_before_install() {
+    let languages = README.find("**Languages:**");
+    let description = README.find("This library works out the properties");
     let install = heading("## Install");
-    let example = heading("## Example");
-    let citations = heading("## Citations and licence");
-    assert!(install.is_some() && example.is_some() && citations.is_some());
-    assert!(install < example && example < citations);
+    assert!(languages.is_some() && description.is_some() && install.is_some());
+    assert!(languages < description && description < install);
+}
+
+/// Given the README, when its sections are read, then they come in the page order.
+#[test]
+fn sections_are_in_page_order() {
+    let mut last = 0;
+    for name in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let at = heading(name).unwrap_or_else(|| panic!("missing {name}"));
+        assert!(at > last, "{name} is out of order");
+        last = at;
+    }
 }
 
 /// Given the README, when it is searched, then it shows the cargo add command.
@@ -55,39 +76,52 @@ fn has_no_repository_work_text() {
     }
 }
 
-/// Given the README, when Other languages exists, then it comes after Example.
+/// Given the README, when it is searched, then the old Other languages section is gone.
 #[test]
-fn other_languages_after_example() {
-    if let Some(other) = heading("## Other languages") {
-        assert!(heading("## Example").is_some_and(|example| example < other));
-    }
+fn has_no_other_languages_section_or_progress_status() {
+    assert!(heading("## Other languages").is_none());
+    assert!(!README.contains("# Other languages"));
+    assert!(!README.contains("not yet published"));
 }
 
-/// Given the README, when Other languages is read, then each language has a header, status and link.
+/// Given the README, when the release notes are read, then they have dates and a link to the log.
 #[test]
-fn each_language_has_header_status_and_link() {
-    let other = heading("## Other languages").map_or("", |start| &README[start..]);
-    let mut rest = other;
-    for (name, doc) in [
-        ("Python", "docs/python.md"),
-        ("C", "docs/c-api.md"),
-        ("WebAssembly and JavaScript", "docs/wasm.md"),
-        ("Go", "docs/go.md"),
-        ("Perl", "docs/perl.md"),
-        ("Excel (Office add-in)", "docs/excel.md"),
-        ("Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        let marker = format!("\n### {name}\n");
-        let (_, after) = rest.split_once(&marker).unwrap_or_default();
-        assert!(!after.is_empty(), "missing or out-of-order header {name}");
-        let section = after.split("\n#").next().unwrap_or_default();
-        assert!(
-            section.contains("Status: complete, not yet published.")
-                || section.contains("Status: partial."),
-            "no status for {name}"
-        );
-        assert!(section.contains(&format!("]({doc})")), "no link for {name}");
-        rest = after;
+fn release_notes_have_dates_and_changelog_link() {
+    let notes = heading("## Release notes").map_or("", |start| &README[start..]);
+    assert!(notes.contains("### Rust 0.1.1 (2026-12-08)"));
+    assert!(notes.contains("### Rust 0.1.0 (2026-12-07)"));
+    assert!(notes.find("0.1.1") < notes.find("0.1.0"));
+    assert!(notes.contains("/blob/main/CHANGELOG.md"));
+}
+
+/// Given the README, when it is searched, then the footer holds the home page, copyright and licence.
+#[test]
+fn footer_has_home_page_copyright_and_licence() {
+    assert!(README.contains("[justanyone.com](https://justanyone.com)"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));
+    assert!(README.contains("MIT licence"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+}
+
+/// Given the README, when each function section is read, then it has all parts of the form.
+#[test]
+fn each_function_section_has_every_part() {
+    let functions = heading("## Functions").map_or("", |start| &README[start..]);
+    let sections: Vec<&str> = functions.split("\n### `").skip(1).collect();
+    assert!(sections.len() >= 60, "found {} sections", sections.len());
+    for section in sections {
+        let name = section.split('`').next().unwrap_or_default();
+        let section = section.split("\n## ").next().unwrap_or_default();
+        for part in [
+            "- **In plain words:**",
+            "- **Call:**",
+            "- **Inputs:**",
+            "- **Result:**",
+            "- **Errors:**",
+            "- **Example:**",
+            "- **Method:**",
+        ] {
+            assert!(section.contains(part), "{name} has no {part}");
+        }
     }
 }
