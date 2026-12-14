@@ -559,7 +559,7 @@ fprintf('%.12g\n', x);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `double` or `single`, scalar or array | unit of your source | five coefficients `[A, B, C, D, E]` | finite |
+| `c` | `double` or `single` vector with 5 elements | unit of your source | five coefficients `[A, B, C, D, E]` | finite |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | above 0 |
 
 - **Result:** type: `double`, or `single` when an input is `single`. A numeric value of the broadcast shape. Unit: unit of your source. The property, in the unit of your coefficients.
@@ -587,7 +587,7 @@ fprintf('%.12g\n', x);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `double` or `single`, scalar or array | unit of your source | five coefficients `[A, B, C, D, E]` | finite |
+| `c` | `double` or `single` vector with 5 elements | unit of your source | five coefficients `[A, B, C, D, E]` | finite |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | above 0 |
 
 - **Result:** type: `double`, or `single` when an input is `single`. A numeric value of the broadcast shape. Unit: unit of your source. The property, in the unit of your coefficients. It is always above 0.
@@ -615,7 +615,7 @@ fprintf('%.12g\n', x);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `double` or `single`, scalar or array | unit of your source | four coefficients `[A, B, C, D]` | finite |
+| `c` | `double` or `single` vector with 4 elements | unit of your source | four coefficients `[A, B, C, D]` | finite |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | above 0 |
 
 - **Result:** type: `double`, or `single` when an input is `single`. A numeric value of the broadcast shape. Unit: unit of your source. The property, in the unit of your coefficients.
@@ -643,7 +643,7 @@ fprintf('%.12g\n', x);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `double` or `single`, scalar or array | unit of your source | five coefficients `[A, B, C, D, E]` | finite |
+| `c` | `double` or `single` vector with 5 elements | unit of your source | five coefficients `[A, B, C, D, E]` | finite |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | above 0 |
 
 - **Result:** type: `double`, or `single` when an input is `single`. A numeric value of the broadcast shape. Unit: unit of your source. The property, in the unit of your coefficients.
@@ -671,7 +671,7 @@ fprintf('%.12g\n', x);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `double` or `single`, scalar or array | unit of your source | four coefficients `[A, B, C, D]` | finite; `B` and `C` above 0 |
+| `c` | `double` or `single` vector with 4 elements | unit of your source | four coefficients `[A, B, C, D]` | finite; `B` and `C` above 0 |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | above 0, not above `C` |
 
 - **Result:** type: `double`, or `single` when an input is `single`. A numeric value of the broadcast shape. Unit: unit of your source. The property, in the unit of your coefficients.
@@ -699,7 +699,7 @@ fprintf('%.12g\n', x);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `double` or `single`, scalar or array | unit of your source | five coefficients `[A, B, C, D, E]` | finite |
+| `c` | `double` or `single` vector with 5 elements | unit of your source | five coefficients `[A, B, C, D, E]` | finite |
 | `tc` | `double` or `single`, scalar or array | K | critical temperature in K | finite, above 0 |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | above 0, not above `tc` |
 
@@ -728,7 +728,7 @@ fprintf('%.12g\n', x);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `double` or `single`, scalar or array | unit of your source | five coefficients `[A, B, C, D, E]` | finite; `C` and `E` above 0 |
+| `c` | `double` or `single` vector with 5 elements | unit of your source | five coefficients `[A, B, C, D, E]` | finite; `C` and `E` above 0 |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | above 0 |
 
 - **Result:** type: `double`, or `single` when an input is `single`. A numeric value of the broadcast shape. Unit: unit of your source. The property, in the unit of your coefficients.
@@ -868,7 +868,7 @@ fprintf('%d %d\n', a, b);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sums` | `double` or `single`, scalar or array | unit of your source | four Joback group sums for the heat-capacity terms | finite |
+| `sums` | `double` or `single` vector with 4 elements | unit of your source | four Joback group sums for the heat-capacity terms | finite |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | above 0 |
 
 - **Result:** type: `double`, or `single` when an input is `single`. A numeric value of the broadcast shape. Unit: J/(mol K). The heat capacity in J/(mol K).
@@ -1142,7 +1142,7 @@ fprintf('%.12g\n', x);
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `mw` | `double` or `single`, scalar or array | g/mol | molar mass in g/mol | above 0 |
-| `sums` | `double` or `single`, scalar or array | unit of your source | two Joback group sums for viscosity | finite |
+| `sums` | `double` or `single` vector with 2 elements | unit of your source | two Joback group sums for viscosity | finite |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | above 0 |
 
 - **Result:** type: `double`, or `single` when an input is `single`. A numeric value of the broadcast shape. Unit: Pa s. The viscosity in Pa s.
@@ -1343,7 +1343,7 @@ fprintf('%.12g\n', x);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `double` or `single`, scalar or array | unit of your source | seven coefficients | finite |
+| `a` | `double` or `single` vector with 7 elements | unit of your source | seven coefficients | finite |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | above 0 |
 
 - **Result:** type: `double`, or `single` when an input is `single`. A numeric value of the broadcast shape. Unit: none. `cp / R`. It has no unit.
@@ -1371,7 +1371,7 @@ fprintf('%.12g\n', x);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `double` or `single`, scalar or array | unit of your source | seven coefficients | finite |
+| `a` | `double` or `single` vector with 7 elements | unit of your source | seven coefficients | finite |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | above 0 |
 
 - **Result:** type: `double`, or `single` when an input is `single`. A numeric value of the broadcast shape. Unit: none. `h / (R t)`. It has no unit.
@@ -1399,7 +1399,7 @@ fprintf('%.12g\n', x);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `double` or `single`, scalar or array | unit of your source | seven coefficients | finite |
+| `a` | `double` or `single` vector with 7 elements | unit of your source | seven coefficients | finite |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | above 0 |
 
 - **Result:** type: `double`, or `single` when an input is `single`. A numeric value of the broadcast shape. Unit: none. `s / R`. It has no unit.
@@ -1427,7 +1427,7 @@ fprintf('%.12g\n', x);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `double` or `single`, scalar or array | unit of your source | nine coefficients | finite |
+| `a` | `double` or `single` vector with 9 elements | unit of your source | nine coefficients | finite |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | above 0 |
 
 - **Result:** type: `double`, or `single` when an input is `single`. A numeric value of the broadcast shape. Unit: none. `cp / R`. It has no unit.
@@ -1455,7 +1455,7 @@ fprintf('%.12g\n', x);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `double` or `single`, scalar or array | unit of your source | nine coefficients | finite |
+| `a` | `double` or `single` vector with 9 elements | unit of your source | nine coefficients | finite |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | above 0 |
 
 - **Result:** type: `double`, or `single` when an input is `single`. A numeric value of the broadcast shape. Unit: none. `h / (R t)`. It has no unit.
@@ -1483,7 +1483,7 @@ fprintf('%.12g\n', x);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `double` or `single`, scalar or array | unit of your source | nine coefficients | finite |
+| `a` | `double` or `single` vector with 9 elements | unit of your source | nine coefficients | finite |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | above 0 |
 
 - **Result:** type: `double`, or `single` when an input is `single`. A numeric value of the broadcast shape. Unit: none. `s / R`. It has no unit.
@@ -1714,7 +1714,7 @@ fprintf('%.12g\n', x);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `double` or `single`, scalar or array | unit of your source | eight coefficients `[A, B, C, D, E, F, G, H]` | finite |
+| `c` | `double` or `single` vector with 8 elements | unit of your source | eight coefficients `[A, B, C, D, E, F, G, H]` | finite |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | above 0 |
 
 - **Result:** type: `double`, or `single` when an input is `single`. A numeric value of the broadcast shape. Unit: J/(mol K). The heat capacity in J/(mol K).
@@ -1742,7 +1742,7 @@ fprintf('%.12g\n', x);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `double` or `single`, scalar or array | unit of your source | eight coefficients | finite |
+| `c` | `double` or `single` vector with 8 elements | unit of your source | eight coefficients | finite |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | above 0 |
 
 - **Result:** type: `double`, or `single` when an input is `single`. A numeric value of the broadcast shape. Unit: kJ/mol. The enthalpy change from 298.15 K, in kJ/mol.
@@ -1770,7 +1770,7 @@ fprintf('%.12g\n', x);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `double` or `single`, scalar or array | unit of your source | eight coefficients | finite |
+| `c` | `double` or `single` vector with 8 elements | unit of your source | eight coefficients | finite |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | above 0 |
 
 - **Result:** type: `double`, or `single` when an input is `single`. A numeric value of the broadcast shape. Unit: J/(mol K). The entropy in J/(mol K).
@@ -1820,7 +1820,7 @@ fprintf('%d\n', ischar(v));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `coef` | `double` or `single`, scalar or array | none | four Wagner numbers `[A, B, C, D]` | finite, no unit |
+| `coef` | `double` or `single` vector with 4 elements | none | four Wagner numbers `[A, B, C, D]` | finite, no unit |
 | `tc` | `double` or `single`, scalar or array | K | critical temperature in K | finite, above 0 |
 | `pc` | `double` or `single`, scalar or array | unit of your source | critical pressure | finite, above 0 |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | finite, above 0, not above `tc` |
@@ -1850,7 +1850,7 @@ fprintf('%.12g\n', x);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `coef` | `double` or `single`, scalar or array | none | four Wagner numbers `[A, B, C, D]` | finite, no unit |
+| `coef` | `double` or `single` vector with 4 elements | none | four Wagner numbers `[A, B, C, D]` | finite, no unit |
 | `tc` | `double` or `single`, scalar or array | K | critical temperature in K | finite, above 0 |
 | `pc` | `double` or `single`, scalar or array | unit of your source | critical pressure | finite, above 0 |
 | `t` | `double` or `single`, scalar or array | K | temperature in K | finite, above 0, not above `tc` |
