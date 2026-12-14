@@ -8,7 +8,7 @@ use Math::RiceMath::ChemProps::Error ();
 use Math::RiceMath::ChemProps::FFI   ();
 use Symbol                           qw(qualify_to_ref);
 
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.1';
 our @EXPORT_OK = ();
 our %SPEC;
 
@@ -79,7 +79,7 @@ Binds the C library of the ricemath crate with L<FFI::Platypus>. Each function h
 the arguments of the Rust function of the same name; the suffix C<_f32> calls the C
 entry for C<float>. All coefficients are inputs of the caller; an array argument is
 an array reference. The C library is found with C<RICEMATH_CHEM_PROPS_LIB> (a path),
-else in C<target/release> under the repository root.
+else by the search order of C<Math::RiceMath::ChemProps::FFI>: C<Alien::RiceMath>, the share directory, C<FFI::CheckLib>, system directories, then C<target/release> under the repository root.
 
 =head1 FUNCTIONS
 
