@@ -61,8 +61,10 @@ ok( Math::RiceMath::ChemProps->can('import'),                'the module loads' 
 
 # Given the repository checkout, when reading the CPAN workflow, then it has safe tag-only publishing rules.
 my $workflow = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
-ok( -f $workflow, 'CPAN workflow exists' );
-if ( -f $workflow ) {
+if ( -f $cargo ) {
+    ok( -f $workflow, 'CPAN workflow exists' );
+}
+if ( -f $cargo && -f $workflow ) {
     open my $wf, '<', $workflow or croak "$workflow: $!";
     my $text = do { local $/ = undef; <$wf> };
     close $wf or croak "close $workflow: $!";
