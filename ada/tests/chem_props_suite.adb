@@ -1,7 +1,6 @@
 with Ada.Environment_Variables;
 with Ada.Text_IO;
 with AUnit.Assertions;
-with AUnit.Test_Cases;
 with Ricemath_Chem_Props;
 with Ricemath_Chem_Props.Real_Constants;
 
@@ -19,7 +18,7 @@ package body Chem_Props_Suite is
       Path : constant String :=
         (if Ada.Environment_Variables.Exists (Var)
          then Ada.Environment_Variables.Value (Var)
-         else "../Cargo.toml");
+         else "Cargo.toml");
       File : Ada.Text_IO.File_Type;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
@@ -72,13 +71,13 @@ package body Chem_Props_Suite is
       Rust_R : constant Long_Float := 8.314_462_618_153_24;
    begin
       Assert (Ricemath_Chem_Props.Inchikey_Len = 27, "Inchikey_Len");
-      Assert (Long_Constants.Gas_Constant = Rust_R, "Long_Float gas constant");
+      Same (Long_Float (Long_Constants.Gas_Constant), Rust_R, "Long_Float R");
+      Same
+        (Long_Float (Float_Constants.Gas_Constant),
+         Long_Float (Float (Rust_R)),
+         "Float R");
       Assert
-        (Float_Constants.Gas_Constant = Float (Rust_R),
-         "Float gas constant");
-      Assert
-         and then Ricemath_Chem_Props.Form'Pos (Ricemath_Chem_Props.Shomate)
-                  = 11,
+        (Ricemath_Chem_Props.Form'Pos (Ricemath_Chem_Props.Shomate) = 11,
          "Form has 12 values");
    end Test_Constants;
 

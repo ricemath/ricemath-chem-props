@@ -1,15 +1,21 @@
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Suites;
+with AUnit.Test_Cases;
 with Chem_Props_Suite;
 
 procedure Test_Runner is
+
+   use type AUnit.Status;
+
+   Main_Test : constant AUnit.Test_Cases.Test_Case_Access :=
+     new Chem_Props_Suite.Test;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      Result.Add_Test (new Chem_Props_Suite.Test);
+      Result.Add_Test (Main_Test);
       return Result;
    end Suite;
 
