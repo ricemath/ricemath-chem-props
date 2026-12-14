@@ -14,6 +14,9 @@ use File::Temp         qw(tempdir);
 use FindBin            ();
 use Text::ParseWords   qw(shellwords);
 
+plan( skip_all => 'repository checkout required' )
+    if !-f File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir, 'Cargo.toml' );
+
 my @make = shellwords( $Config{make} || 'make' );
 my $make_path;
 for my $dir ( File::Spec->path ) {
@@ -38,7 +41,7 @@ File::Find::find(
     },
     $source,
 );
-for my $file ( 'examples/example.pl', 't/20-docs.t', 't/21-dist.t' ) {
+for my $file ( 'examples/example.pl', 't/01-smoke.t', 't/20-docs.t', 't/21-dist.t' ) {
     ok( -f File::Spec->catfile( $tmp, $file ), "distribution includes $file" );
 }
 
@@ -60,7 +63,7 @@ my ( $missing, $extra ) = ExtUtils::Manifest::fullcheck();
 is( $missing, [], 'distcheck has no missing files' );
 is( $extra,   [], 'distcheck has no unlisted files' );
 run_command( @make, '-j', '2', 'dist' );
-my @archives = glob 'Math-RiceMath-ChemProps-*.tar.gz';
+my @archives = glob 'Math-RiceMath-ChemProps-v0.1.1.tar.gz';
 is( scalar @archives, 1, 'make dist produced one tarball' );
 ok( -s $archives[0], 'distribution tarball is nonempty' ) if @archives;
 chdir $source or croak "restore directory: $!";
