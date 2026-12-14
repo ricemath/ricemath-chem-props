@@ -13,3 +13,4 @@ Focused Perl distribution and docs tests now pass (206 tests); next I will check
 Perl critic found overlong/new regex formatting; I simplified the workflow assertions and removed perltidy backup artifacts. Focused tests now pass (208 tests) with Perl critic clean; rerunning the full gate.
 - 2026-12-14T22:43:33Z launcher: no commit for 60 s; 732 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-04ee70cee27841eaaf48d3698c12ad6b.md, perl/t/00-dist.t.
 - 2026-12-14T22:44:34Z launcher: no commit for 60 s; 793 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-04ee70cee27841eaaf48d3698c12ad6b.md, perl/t/00-dist.t.
+- 2026-12-14T22:46:35Z launcher: no commit for 60 s; 914 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-04ee70cee27841eaaf48d3698c12ad6b.md, perl/t/00-dist.t.
