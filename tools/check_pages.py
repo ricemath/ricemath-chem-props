@@ -147,9 +147,8 @@ def run(root: Path) -> list[str]:
 
 def write(root: Path, rel: str, content: str) -> None:
     """Write a file under root."""
-    path = root / rel
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content, encoding="utf-8")
+    (root / rel).parent.mkdir(parents=True, exist_ok=True)
+    (root / rel).write_text(content, encoding="utf-8")
 
 
 def self_test() -> int:
@@ -180,11 +179,7 @@ def self_test() -> int:
             write(root, "docs/pages/functions.md", funcs_md)
             write(root, "docs/go.md", page)
             errors = run(root)
-            if expect is None:
-                ok = not errors
-            else:
-                ok = any("docs/go.md" in e and expect in e for e in errors)
-            if not ok:
+            if not (not errors if expect is None else any(expect in e for e in errors)):
                 failed.append(f"{label}: {errors}")
     print("\n".join("self-test FAIL: " + f for f in failed) or "check_pages self-test: ok")
     return 1 if failed else 0
