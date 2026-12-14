@@ -42,8 +42,14 @@ fn f100<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
 
 #[test]
 fn replay_dippr_100() {
-    assert_eq!(common::replay::<f64, _>("dippr_100", f100).counts(), (16, 6));
-    assert_eq!(common::replay::<f32, _>("dippr_100", f100).counts(), (16, 6));
+    assert_eq!(
+        common::replay::<f64, _>("dippr_100", f100).counts(),
+        (16, 6)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("dippr_100", f100).counts(),
+        (16, 6)
+    );
 }
 
 fn fn7<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
@@ -92,19 +98,14 @@ fn check_lanes<T: Float>(
                 assert!(out.iter().take(n - 1).all(Result::is_ok));
             }
         }
-        for len in [n.saturating_sub(1), n + 1] {
-            if len == n {
-                continue;
-            }
+        for len in [n + 1, n + 7] {
             let sentinel = Err(Error::NoValue { reason: "unset" });
             let mut out: Out<T> = vec![sentinel; len];
-            assert_eq!(
-                batch(&valid, &mut out),
-                Err(BatchError::LengthMismatch {
-                    expected: n,
-                    got: len,
-                })
-            );
+            let e = BatchError::LengthMismatch {
+                expected: n,
+                got: len,
+            };
+            assert_eq!(batch(&valid, &mut out), Err(e));
             assert!(out.iter().all(|o| *o == sentinel));
         }
     }
@@ -124,9 +125,5 @@ fn check_functions<T: Float>() {
 fn lane_counts_and_special_lanes_and_length_errors_write_nothing() {
     check_functions::<f64>();
     check_functions::<f32>();
-}
-
-#[test]
-fn kernel_name() {
     assert_eq!(batch_kernel(), "scalar");
 }

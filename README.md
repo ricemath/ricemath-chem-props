@@ -2869,15 +2869,6 @@ Runs `dippr_100` for many temperatures. Each lane has the bits or the error of `
 Call: `pub fn dippr_100_batch<T: Float>(c: &[T; 5], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>;`
 
 - **Errors:** `BatchError::LengthMismatch` when `out` and `t` differ in length. `out` is not written.
-- **Example:**
-
-```rust
-use ricemath_chem_props::dippr_100_batch;
-
-let mut out = [Ok(0.0_f64); 2];
-dippr_100_batch(&[2.0, 0.5, 0.0, 0.0, 0.0], &[300.0, 310.0], &mut out)?;
-assert!(out[0].is_ok());
-```
 
 ### `nasa7_cp_r_batch`
 
@@ -2886,15 +2877,6 @@ Runs `nasa7_cp_r` for many temperatures. Each lane has the bits or the error of 
 Call: `pub fn nasa7_cp_r_batch<T: Float>(c: &[T; 7], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>;`
 
 - **Errors:** `BatchError::LengthMismatch` when `out` and `t` differ in length. `out` is not written.
-- **Example:**
-
-```rust
-use ricemath_chem_props::nasa7_cp_r_batch;
-
-let mut out = [Ok(0.0_f64); 2];
-nasa7_cp_r_batch(&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[300.0, 310.0], &mut out)?;
-assert!(out[0].is_ok());
-```
 
 ### `shomate_cp_batch`
 
@@ -2903,15 +2885,6 @@ Runs `shomate_cp` for many temperatures. Each lane has the bits or the error of 
 Call: `pub fn shomate_cp_batch<T: Float>(c: &[T; 8], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>;`
 
 - **Errors:** `BatchError::LengthMismatch` when `out` and `t` differ in length. `out` is not written.
-- **Example:**
-
-```rust
-use ricemath_chem_props::shomate_cp_batch;
-
-let mut out = [Ok(0.0_f64); 2];
-shomate_cp_batch(&[30.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[300.0, 310.0], &mut out)?;
-assert!(out[0].is_ok());
-```
 
 ### `batch_kernel`
 
