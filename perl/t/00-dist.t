@@ -14,7 +14,9 @@ require Math::RiceMath::ChemProps;
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 
 # Generated files of a build or of an unpacked tarball are not part of the source list.
-my $generated = qr{\A(?:blib/|Makefile\z|Makefile\.old\z|pm_to_blib\z|META\.(?:yml|json)\z|MYMETA\.)}msx;
+my $build_files = qr{blib/|Makefile\z|Makefile\.old\z|pm_to_blib\z}msx;
+my $metadata    = qr{META\.(?:yml|json)\z|MYMETA\.}msx;
+my $generated   = qr{\A(?:$build_files|$metadata)}msx;
 
 my %on_disk;
 File::Find::find(
@@ -61,7 +63,7 @@ if ( -f $cargo ) {
 }
 is( $Math::RiceMath::ChemProps::VERSION, $version, '$VERSION equals Cargo.toml version' );
 ok( version::is_strict($Math::RiceMath::ChemProps::VERSION), '$VERSION is a strict version' );
-ok( Math::RiceMath::ChemProps->can('import'), 'the module loads' );
+ok( Math::RiceMath::ChemProps->can('import'),                'the module loads' );
 
 done_testing;
 
