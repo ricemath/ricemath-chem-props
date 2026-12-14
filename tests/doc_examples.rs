@@ -32,22 +32,23 @@ fn readme_examples_print_the_shown_result() -> Result<(), Box<dyn core::error::E
         }
     }
     assert!(pairs.len() >= 60, "too few examples: {}", pairs.len());
-    let mut program = String::new();
+    let mut parts: Vec<String> = Vec::new();
     for (index, (code, _)) in pairs.iter().enumerate() {
         if code.contains("fn main") {
             let body = code.replace("fn main", "pub fn main");
-            program += &format!("mod ex{index} {{\n{body}\n}}\n");
+            parts.push(format!("mod ex{index} {{\n{body}\n}}\n"));
         } else {
-            program += &format!(
+            parts.push(format!(
                 "mod ex{index} {{\npub fn main() -> Result<(), ricemath_chem_props::Error> {{\n{code}\nOk(())\n}}\n}}\n"
-            );
+            ));
         }
     }
-    program += "fn main() {\n";
+    parts.push("fn main() {\n".to_string());
     for index in 0..pairs.len() {
-        program += &format!("println!(\"@@{index}\");\nlet _ = ex{index}::main();\n");
+        parts.push(format!("println!(\"@@{index}\");\nlet _ = ex{index}::main();\n"));
     }
-    program += "}\n";
+    parts.push("}\n".to_string());
+    let program = parts.concat();
     let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("readme_examples");
     std::fs::create_dir_all(dir.join("src"))?;
     let manifest = format!(
