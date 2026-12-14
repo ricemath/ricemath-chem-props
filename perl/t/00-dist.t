@@ -7,8 +7,13 @@ use Carp       qw(croak);
 use File::Find ();
 use File::Spec ();
 use FindBin    ();
+use lib File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' );
+require Math::RiceMath::ChemProps;
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
+
+# Generated files of a build or of an unpacked tarball are not part of the source list.
+my $generated = qr{\A(?:blib/|Makefile\z|Makefile\.old\z|pm_to_blib\z|META\.(?:yml|json)\z|MYMETA\.)}msx;
 
 my %on_disk;
 File::Find::find(
@@ -17,6 +22,7 @@ File::Find::find(
             return if -d $File::Find::name;
             my $rel = File::Spec->abs2rel( $File::Find::name, $root );
             $rel =~ s{\\}{/}gmsx;
+            return if $rel =~ $generated;
             $on_disk{$rel} = 1;
         },
     },
@@ -38,21 +44,22 @@ my @missing  = grep { !-e File::Spec->catfile( $root, $_ ) } sort keys %listed;
 is( \@unlisted, [], 'every file of perl/ is in MANIFEST' );
 is( \@missing,  [], 'every MANIFEST line exists' );
 
-my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
-open my $cf, '<', $cargo or croak "Cargo.toml: $!";
-my @cargo_lines = <$cf>;
-close $cf or croak "close: $!";
-my $version;
-for my $line (@cargo_lines) {
-    if ( $line =~ /^version\s*=\s*"([^"]+)"/msx ) {
-        $version = $1;
-        last;
+# Given the repository checkout, when Cargo.toml exists, then its version (with a leading v) is the module version.
+my $cargo   = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
+my $version = $Math::RiceMath::ChemProps::VERSION;
+if ( -f $cargo ) {
+    open my $cf, '<', $cargo or croak "Cargo.toml: $!";
+    my @cargo_lines = <$cf>;
+    close $cf or croak "close: $!";
+    for my $line (@cargo_lines) {
+        if ( $line =~ /^version\s*=\s*"([^"]+)"/msx ) {
+            $version = "v$1";
+            last;
+        }
     }
 }
-
-use lib File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' );
-require Math::RiceMath::ChemProps;
 is( $Math::RiceMath::ChemProps::VERSION, $version, '$VERSION equals Cargo.toml version' );
+ok( version::is_strict($Math::RiceMath::ChemProps::VERSION), '$VERSION is a strict version' );
 ok( Math::RiceMath::ChemProps->can('import'), 'the module loads' );
 
 done_testing;
