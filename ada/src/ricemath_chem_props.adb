@@ -1,4 +1,6 @@
-package body Ricemath_Chem_Props with SPARK_Mode => On is
+package body Ricemath_Chem_Props
+  with SPARK_Mode => On
+is
 
    function Invalid (Name : String; Reason : String) return Error is
    begin

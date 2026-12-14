@@ -1,4 +1,5 @@
 --  SPARK_Mode is Off: the unit has float arithmetic.
+
 generic
    type Real is digits <>;
 package Ricemath_Chem_Props.Real_Constants with SPARK_Mode => Off is

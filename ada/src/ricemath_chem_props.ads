@@ -1,6 +1,9 @@
 --  Chemical property correlations. A port of the Rust crate ricemath-chem-props.
 --  An error is a value, not an exception.
-package Ricemath_Chem_Props with SPARK_Mode => On is
+
+package Ricemath_Chem_Props
+  with SPARK_Mode => On
+is
 
    Version : constant String := "0.1.1";
 
@@ -31,8 +34,7 @@ package Ricemath_Chem_Props with SPARK_Mode => On is
    with
      Pre  => Reason'First = 1,
      Post =>
-       Absent'Result.Kind = No_Value
-       and then Absent'Result.Reason = Reason;
+       Absent'Result.Kind = No_Value and then Absent'Result.Reason = Reason;
 
    --  The text of the Rust Display of the error.
    function Message (E : Error) return String

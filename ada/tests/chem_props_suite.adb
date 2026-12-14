@@ -68,7 +68,10 @@ package body Chem_Props_Suite is
 
    procedure Same (Actual, Expected : Long_Float; Name : String) is
    begin
-      Assert (Actual = Expected, Name & " differs from the Rust value");
+      Assert
+        (Actual = Expected,
+         Name & " differs from the Rust value: " & Actual'Image
+         & " /= " & Expected'Image);
    end Same;
 
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class) is
