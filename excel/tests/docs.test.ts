@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
+import { evaluateFormula, loadEngine } from "./lib/formula.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const document = readFileSync(path.join(root, "docs/excel.md"), "utf8");
@@ -52,11 +53,11 @@ await test("Given the document, when checked, then its source, sections and all 
     block(document, "ts"),
     readFileSync(path.join(root, "excel/examples/example.ts"), "utf8"),
   );
-  for (const section of "Status|Functions|Errors|How it works|Build and sideload|Lint and tests|Example".split(
+  for (const section of "Install|Quick start|Functions|Errors|Number types|Accuracy|Release notes|Help|Technical notes".split(
     "|",
   ))
     assert.ok(document.includes(`## ${section}\n`), section);
-  assert.match(document, /owner steps/i);
+  assert.match(document, /Technical notes/);
   assert.doesNotMatch(document, /TODO/);
   const metadata = JSON.parse(
     readFileSync(path.join(root, "excel/generated/functions.json"), "utf8"),

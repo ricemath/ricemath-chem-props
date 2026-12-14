@@ -6,7 +6,7 @@ The XLL runs in 64-bit Excel for Windows only. It is not signed and not publishe
 
 ## Which route
 
-- The Office.js add-in ([docs/excel.md](excel.md)) works where it exists: web, Mac and Windows.
+- The Office.js add-in ([the main Excel page](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/excel.md), with a section for every function) works where it exists: web, Mac and Windows.
 - The XLL works in Windows desktop Excel only. It needs no web server and is faster on large sheets.
 - Both use the same names `CHEMPROPS.<ID>`. Load only one of them.
 
