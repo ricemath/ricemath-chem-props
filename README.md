@@ -103,104 +103,105 @@ Temperatures are in K and pressures in Pa unless stated otherwise. `tc`, `pc` an
 
 Guides by task:
 
-- [Guide index and “Which function do I need?” map](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/index.md)
-- [Vapor pressure and saturation temperature](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/vapor-pressure-and-saturation-temperature.md)
-- [DIPPR equation forms](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/dippr-equation-forms.md)
-- [Ideal-gas heat capacity, enthalpy, and entropy](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/ideal-gas-heat-capacity-enthalpy-entropy.md)
-- [Saturated liquid molar volume](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/saturated-liquid-molar-volume.md)
-- [Viscosity and thermal conductivity](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/viscosity-and-thermal-conductivity.md)
-- [Enthalpy of vaporization](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/enthalpy-of-vaporization.md)
-- [Properties from group contributions](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/properties-from-group-contributions.md)
-- [Load and evaluate caller coefficients](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/load-and-evaluate-caller-coefficients.md)
+- [Compute vapor pressure and saturation temperature](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/vapor-pressure-and-saturation-temperature.md): Antoine, Wagner, Lee-Kesler, Ambrose-Walton, and acentric factors.
+- [Evaluate DIPPR equation forms](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/dippr-equation-forms.md): caller coefficients for forms 100, 101, 102, 104, 105, 106, and 107.
+- [Compute ideal-gas heat capacity, enthalpy, and entropy](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/ideal-gas-heat-capacity-enthalpy-entropy.md): NASA 7-term, NASA 9-term, and Shomate.
+- [Estimate saturated liquid molar volume](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/saturated-liquid-molar-volume.md): Rackett, Spencer-Danner, and COSTALD.
+- [Estimate viscosity and thermal conductivity](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/viscosity-and-thermal-conductivity.md): Letsou-Stiel, Chapman-Enskog, Sato-Riedel, and Eucken.
+- [Estimate enthalpy of vaporization](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/enthalpy-of-vaporization.md): Watson, Pitzer, Riedel, and Chen.
+- [Estimate properties from group contributions](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/properties-from-group-contributions.md): Joback-Reid, Lydersen, and Constantinou-Gani.
+- [Load and evaluate caller coefficients](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/load-and-evaluate-caller-coefficients.md): borrowed text records with temperature bounds.
+
+See also the [guide index and “Which function do I need?” map](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/index.md).
 
 Index of the functions:
 
 **Vapor pressure and boiling**
 
-- [`antoine_pressure`](#antoine_pressure): Vapor pressure (coefficient pressure units) (Antoine)
-- [`antoine_temperature`](#antoine_temperature): Saturation temperature (coefficient temperature units) (Antoine)
-- [`wagner_pressure`](#wagner_pressure): Vapor pressure (Pa) (Wagner 2.5-5)
-- [`wagner36_pressure`](#wagner36_pressure): Vapor pressure (Pa) (Wagner 3-6)
-- [`lee_kesler_pressure`](#lee_kesler_pressure): Vapor pressure (Pa) (Lee-Kesler)
-- [`ambrose_walton_pressure`](#ambrose_walton_pressure): Vapor pressure (Pa) (Ambrose-Walton)
-- [`acentric_factor`](#acentric_factor): Acentric factor (unitless)
-- [`lee_kesler_acentric`](#lee_kesler_acentric): Acentric factor (unitless) (Lee-Kesler)
+- [`antoine_pressure`](#antoine_pressure): The vapor pressure, in the pressure unit of your numbers
+- [`antoine_temperature`](#antoine_temperature): The temperature, in the unit of your numbers
+- [`wagner_pressure`](#wagner_pressure): The vapor pressure, in the unit of `pc`
+- [`wagner36_pressure`](#wagner36_pressure): The vapor pressure, in the unit of `pc`
+- [`lee_kesler_pressure`](#lee_kesler_pressure): The vapor pressure in Pa
+- [`ambrose_walton_pressure`](#ambrose_walton_pressure): The vapor pressure in Pa
+- [`acentric_factor`](#acentric_factor): The acentric factor
+- [`lee_kesler_acentric`](#lee_kesler_acentric): The acentric factor
 
 **Liquid volume**
 
-- [`rackett_volume`](#rackett_volume): Saturated liquid molar volume (m³/mol) (Rackett)
-- [`rackett_volume_ref`](#rackett_volume_ref): Saturated liquid molar volume (m³/mol) (Rackett)
-- [`costald_volume`](#costald_volume): Saturated liquid molar volume (m³/mol) (COSTALD)
+- [`rackett_volume`](#rackett_volume): The molar volume in m³/mol
+- [`rackett_volume_ref`](#rackett_volume_ref): The molar volume at `t` in m³/mol
+- [`costald_volume`](#costald_volume): The molar volume in m³/mol
 
 **Enthalpy of vaporization**
 
-- [`watson_enthalpy`](#watson_enthalpy): Enthalpy of vaporization (reference enthalpy units) (Watson)
-- [`pitzer_enthalpy`](#pitzer_enthalpy): Enthalpy of vaporization (J/mol) (Pitzer)
-- [`riedel_enthalpy`](#riedel_enthalpy): Enthalpy of vaporization (J/mol) (Riedel)
-- [`chen_enthalpy`](#chen_enthalpy): Enthalpy of vaporization (J/mol) (Chen)
+- [`watson_enthalpy`](#watson_enthalpy): The enthalpy of vaporization at `t`, in the unit of `h_ref`
+- [`pitzer_enthalpy`](#pitzer_enthalpy): The enthalpy of vaporization in J/mol
+- [`riedel_enthalpy`](#riedel_enthalpy): The enthalpy of vaporization at `tb` in J/mol
+- [`chen_enthalpy`](#chen_enthalpy): The enthalpy of vaporization at `tb` in J/mol
 
 **DIPPR equation forms**
 
-- [`dippr_100`](#dippr_100): Property (coefficient units) (DIPPR 100)
-- [`dippr_101`](#dippr_101): Property (coefficient units) (DIPPR 101)
-- [`dippr_102`](#dippr_102): Property (coefficient units) (DIPPR 102)
-- [`dippr_104`](#dippr_104): Property (coefficient units) (DIPPR 104)
-- [`dippr_105`](#dippr_105): Density (coefficient units) (DIPPR 105)
-- [`dippr_106`](#dippr_106): Property (coefficient units) (DIPPR 106)
-- [`dippr_107`](#dippr_107): Heat capacity (coefficient units) (DIPPR 107)
+- [`dippr_100`](#dippr_100): The property, in the unit of your coefficients
+- [`dippr_101`](#dippr_101): The property, in the unit of your coefficients
+- [`dippr_102`](#dippr_102): The property, in the unit of your coefficients
+- [`dippr_104`](#dippr_104): The property, in the unit of your coefficients
+- [`dippr_105`](#dippr_105): The property, in the unit of your coefficients
+- [`dippr_106`](#dippr_106): The property, in the unit of your coefficients
+- [`dippr_107`](#dippr_107): The property, in the unit of your coefficients
 
 **Ideal-gas heat capacity, enthalpy and entropy**
 
-- [`nasa7_cp_r`](#nasa7_cp_r): Heat capacity / R (unitless) (NASA 7-term)
-- [`nasa7_h_rt`](#nasa7_h_rt): Enthalpy / (R T) (unitless) (NASA 7-term)
-- [`nasa7_s_r`](#nasa7_s_r): Entropy / R (unitless) (NASA 7-term)
-- [`nasa9_cp_r`](#nasa9_cp_r): Heat capacity / R (unitless) (NASA 9-term)
-- [`nasa9_h_rt`](#nasa9_h_rt): Enthalpy / (R T) (unitless) (NASA 9-term)
-- [`nasa9_s_r`](#nasa9_s_r): Entropy / R (unitless) (NASA 9-term)
-- [`shomate_cp`](#shomate_cp): Heat capacity (J/(mol K)) (Shomate)
-- [`shomate_enthalpy`](#shomate_enthalpy): H − H(298.15 K) (kJ/mol) (Shomate)
-- [`shomate_entropy`](#shomate_entropy): Entropy (J/(mol K)) (Shomate)
+- [`nasa7_cp_r`](#nasa7_cp_r): `cp / R`
+- [`nasa7_h_rt`](#nasa7_h_rt): `h / (R t)`
+- [`nasa7_s_r`](#nasa7_s_r): `s / R`
+- [`nasa9_cp_r`](#nasa9_cp_r): `cp / R`
+- [`nasa9_h_rt`](#nasa9_h_rt): `h / (R t)`
+- [`nasa9_s_r`](#nasa9_s_r): `s / R`
+- [`shomate_cp`](#shomate_cp): The heat capacity in J/(mol K)
+- [`shomate_enthalpy`](#shomate_enthalpy): The enthalpy change from 298
+- [`shomate_entropy`](#shomate_entropy): The entropy in J/(mol K)
 
 **Viscosity and thermal conductivity**
 
-- [`letsou_stiel_viscosity`](#letsou_stiel_viscosity): Liquid viscosity (Pa s) (Letsou-Stiel)
-- [`chapman_enskog_viscosity`](#chapman_enskog_viscosity): Gas viscosity (Pa s) (Chapman-Enskog/Neufeld)
-- [`sato_riedel_conductivity`](#sato_riedel_conductivity): Liquid thermal conductivity (W/(m K)) (Sato-Riedel)
-- [`eucken_conductivity`](#eucken_conductivity): Gas thermal conductivity (W/(m K)) (Eucken)
-- [`eucken_modified_conductivity`](#eucken_modified_conductivity): Gas thermal conductivity (W/(m K)) (Modified Eucken)
+- [`letsou_stiel_viscosity`](#letsou_stiel_viscosity): The viscosity in Pa s
+- [`chapman_enskog_viscosity`](#chapman_enskog_viscosity): The viscosity in Pa s
+- [`sato_riedel_conductivity`](#sato_riedel_conductivity): The thermal conductivity in W/(m K)
+- [`eucken_conductivity`](#eucken_conductivity): The thermal conductivity in W/(m K)
+- [`eucken_modified_conductivity`](#eucken_modified_conductivity): The thermal conductivity in W/(m K)
 
 **Group contributions**
 
-- [`group_sum`](#group_sum): Weighted contribution sum (contribution units)
-- [`joback_tb`](#joback_tb): Normal boiling temperature (K) (Joback)
-- [`joback_tm`](#joback_tm): Melting temperature (K) (Joback)
-- [`joback_tc`](#joback_tc): Critical temperature (K) (Joback)
-- [`joback_pc`](#joback_pc): Critical pressure (Pa) (Joback)
-- [`joback_vc`](#joback_vc): Critical molar volume (m³/mol) (Joback)
-- [`joback_hf`](#joback_hf): Enthalpy of formation (J/mol) (Joback)
-- [`joback_gf`](#joback_gf): Gibbs energy of formation (J/mol) (Joback)
-- [`joback_hvap`](#joback_hvap): Enthalpy of vaporization (J/mol) (Joback)
-- [`joback_hfus`](#joback_hfus): Enthalpy of fusion (J/mol) (Joback)
-- [`joback_cp`](#joback_cp): Ideal-gas heat capacity (J/(mol K)) (Joback)
-- [`joback_viscosity`](#joback_viscosity): Liquid viscosity (Pa s) (Joback)
-- [`lydersen_tc`](#lydersen_tc): Critical temperature (K) (Lydersen)
-- [`lydersen_pc`](#lydersen_pc): Critical pressure (Pa) (Lydersen)
-- [`lydersen_vc`](#lydersen_vc): Critical molar volume (m³/mol) (Lydersen)
-- [`cg_tc`](#cg_tc): Critical temperature (K) (Constantinou-Gani)
-- [`cg_pc`](#cg_pc): Critical pressure (Pa) (Constantinou-Gani)
-- [`cg_vc`](#cg_vc): Critical molar volume (m³/mol) (Constantinou-Gani)
-- [`cg_tb`](#cg_tb): Normal boiling temperature (K) (Constantinou-Gani)
-- [`cg_tm`](#cg_tm): Melting temperature (K) (Constantinou-Gani)
-- [`cg_omega`](#cg_omega): Acentric factor (unitless) (Constantinou-Gani-O'Connell)
+- [`group_sum`](#group_sum): The sum of each count times its amount
+- [`joback_tb`](#joback_tb): The normal boiling point in K
+- [`joback_tm`](#joback_tm): The melting point in K
+- [`joback_tc`](#joback_tc): The critical temperature in K
+- [`joback_pc`](#joback_pc): The critical pressure in Pa
+- [`joback_vc`](#joback_vc): The critical volume in m³/mol
+- [`joback_hf`](#joback_hf): The enthalpy of formation in J/mol
+- [`joback_gf`](#joback_gf): The Gibbs energy of formation in J/mol
+- [`joback_hvap`](#joback_hvap): The enthalpy of vaporization in J/mol
+- [`joback_hfus`](#joback_hfus): The enthalpy of fusion in J/mol
+- [`joback_cp`](#joback_cp): The heat capacity in J/(mol K)
+- [`joback_viscosity`](#joback_viscosity): The viscosity in Pa s
+- [`lydersen_tc`](#lydersen_tc): The critical temperature in K
+- [`lydersen_pc`](#lydersen_pc): The critical pressure in Pa
+- [`lydersen_vc`](#lydersen_vc): The critical volume in m³/mol
+- [`cg_tc`](#cg_tc): The critical temperature in K
+- [`cg_pc`](#cg_pc): The critical pressure in Pa
+- [`cg_vc`](#cg_vc): The critical volume in m³/mol
+- [`cg_tb`](#cg_tb): The normal boiling point in K
+- [`cg_tm`](#cg_tm): The melting point in K
+- [`cg_omega`](#cg_omega): The acentric factor
 
 **Coefficient loader**
 
-- [`parse_record`](#parse_record): Optional borrowed record (no numeric unit)
-- [`record_eval`](#record_eval): Property (selected form's units)
+- [`parse_record`](#parse_record): A record, or nothing for an empty line or a line that starts with `#`
+- [`record_eval`](#record_eval): The property, in the unit of the coefficients of the record
 
 **Compound names**
 
-- [`is_inchikey`](#is_inchikey): Format match (unitless)
+- [`is_inchikey`](#is_inchikey): True when the text has the form of an InChIKey, false when it has not
 - [`Compound::new`](#compoundnew): A key that holds the name and the identifiers
 
 The shared root API also has `Compound`, `Form`, `Record`, `Float`, `Error`, `GAS_CONSTANT`, `INCHIKEY_LEN` and `VERSION`. `GAS_CONSTANT` is 8.31446261815324 J/(mol K). `INCHIKEY_LEN` is 27. `VERSION` is the crate version text.
@@ -220,9 +221,9 @@ pub fn antoine_pressure<T: Float>(a: T, b: T, c: T, t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `T` | none (a plain number) | the Antoine numbers | finite; their unit follows your source |
-| `b` | `T` | none (a plain number) | the Antoine numbers | finite; their unit follows your source |
-| `c` | `T` | none (a plain number) | the Antoine numbers | finite; their unit follows your source |
+| `a` | `T` | see meaning | the Antoine numbers | finite; their unit follows your source |
+| `b` | `T` | see meaning | the Antoine numbers | finite; their unit follows your source |
+| `c` | `T` | see meaning | the Antoine numbers | finite; their unit follows your source |
 | `t` | `T` | unit of your numbers | the temperature, in the unit of your numbers | finite, and `t + c` must be above 0 |
 
 - **Result:** type `Result<T, Error>`. The vapor pressure, in the pressure unit of your numbers.
@@ -265,9 +266,9 @@ pub fn antoine_temperature<T: Float>(a: T, b: T, c: T, p: T) -> Result<T, Error>
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `T` | none (a plain number) | the Antoine numbers | finite |
-| `b` | `T` | none (a plain number) | the Antoine numbers | finite |
-| `c` | `T` | none (a plain number) | the Antoine numbers | finite |
+| `a` | `T` | see meaning | the Antoine numbers | finite |
+| `b` | `T` | see meaning | the Antoine numbers | finite |
+| `c` | `T` | see meaning | the Antoine numbers | finite |
 | `p` | `T` | unit of your numbers | the pressure, in the unit of your numbers | finite, above 0 |
 
 - **Result:** type `Result<T, Error>`. The temperature, in the unit of your numbers.
@@ -312,7 +313,7 @@ pub fn wagner_pressure<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T) -> Result<T,
 |---|---|---|---|---|
 | `coef` | `&[T; 4]` | none | four Wagner numbers `[A, B, C, D]` | finite, no unit |
 | `tc` | `T` | K | critical temperature in K | finite, above 0 |
-| `pc` | `T` | none (a plain number) | critical pressure | finite, above 0 |
+| `pc` | `T` | see meaning | critical pressure | finite, above 0 |
 | `t` | `T` | K | temperature in K | finite, above 0, not above `tc` |
 
 - **Result:** type `Result<T, Error>`. The vapor pressure, in the unit of `pc`. At `t = tc` the result is `pc`.
@@ -357,7 +358,7 @@ pub fn wagner36_pressure<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T) -> Result<
 |---|---|---|---|---|
 | `coef` | `&[T; 4]` | none | four Wagner numbers `[A, B, C, D]` | finite, no unit |
 | `tc` | `T` | K | critical temperature in K | finite, above 0 |
-| `pc` | `T` | none (a plain number) | critical pressure | finite, above 0 |
+| `pc` | `T` | see meaning | critical pressure | finite, above 0 |
 | `t` | `T` | K | temperature in K | finite, above 0, not above `tc` |
 
 - **Result:** type `Result<T, Error>`. The vapor pressure, in the unit of `pc`.
@@ -402,7 +403,7 @@ pub fn lee_kesler_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<T, 
 |---|---|---|---|---|
 | `tc` | `T` | K | critical temperature in K | above 0 |
 | `pc` | `T` | Pa | critical pressure in Pa | above 0 |
-| `omega` | `T` | none (a plain number) | acentric factor | finite |
+| `omega` | `T` | see meaning | acentric factor | finite |
 | `t` | `T` | K | temperature in K | above 0, not above `tc` |
 
 - **Result:** type `Result<T, Error>`. The vapor pressure in Pa.
@@ -447,7 +448,7 @@ pub fn ambrose_walton_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result
 |---|---|---|---|---|
 | `tc` | `T` | K | critical temperature in K | above 0 |
 | `pc` | `T` | Pa | critical pressure in Pa | above 0 |
-| `omega` | `T` | none (a plain number) | acentric factor | finite |
+| `omega` | `T` | see meaning | acentric factor | finite |
 | `t` | `T` | K | temperature in K | above 0, not above `tc` |
 
 - **Result:** type `Result<T, Error>`. The vapor pressure in Pa.
@@ -490,8 +491,8 @@ pub fn acentric_factor<T: Float>(pc: T, psat: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `pc` | `T` | none (a plain number) | critical pressure | above 0 |
-| `psat` | `T` | none (a plain number) | vapor pressure at `t = 0.7 tc`, in the same unit as `pc` | above 0 |
+| `pc` | `T` | see meaning | critical pressure | above 0 |
+| `psat` | `T` | see meaning | vapor pressure at `t = 0.7 tc`, in the same unit as `pc` | above 0 |
 
 - **Result:** type `Result<T, Error>`. The acentric factor. It has no unit.
 
@@ -623,7 +624,7 @@ pub fn rackett_volume_ref<T: Float>(tc: T, zra: T, t_ref: T, v_ref: T, t: T) -> 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `tc` | `T` | K | critical temperature in K | above 0 |
-| `zra` | `T` | none (a plain number) | the Rackett factor | above 0 |
+| `zra` | `T` | see meaning | the Rackett factor | above 0 |
 | `t_ref` | `T` | K | the known temperature in K | above 0, not above `tc` |
 | `v_ref` | `T` | m³/mol | the volume at `t_ref` in m³/mol | above 0 |
 | `t` | `T` | K | new temperature in K | above 0, not above `tc` |
@@ -670,7 +671,7 @@ pub fn costald_volume<T: Float>(tc: T, v_star: T, omega: T, t: T) -> Result<T, E
 |---|---|---|---|---|
 | `tc` | `T` | K | critical temperature in K | above 0 |
 | `v_star` | `T` | m³/mol | the characteristic volume in m³/mol | above 0 |
-| `omega` | `T` | none (a plain number) | acentric factor | finite |
+| `omega` | `T` | see meaning | acentric factor | finite |
 | `t` | `T` | K | temperature in K (above 0). The ratio `t / tc` must be from 0.25 to 0.95. | none stated |
 
 - **Result:** type `Result<T, Error>`. The molar volume in m³/mol.
@@ -716,7 +717,7 @@ pub fn watson_enthalpy<T: Float>(tc: T, t_ref: T, h_ref: T, n: T, t: T) -> Resul
 | `tc` | `T` | K | critical temperature in K | above 0 |
 | `t_ref` | `T` | K | the known temperature in K | above 0, below `tc` |
 | `h_ref` | `T` | J/mol | the heat at `t_ref` in J/mol | above 0 |
-| `n` | `T` | none (a plain number) | the Watson exponent | above 0; 0.38 is common |
+| `n` | `T` | see meaning | the Watson exponent | above 0; 0.38 is common |
 | `t` | `T` | K | new temperature in K | above 0, not above `tc` |
 
 - **Result:** type `Result<T, Error>`. The enthalpy of vaporization at `t`, in the unit of `h_ref`.
@@ -760,7 +761,7 @@ pub fn pitzer_enthalpy<T: Float>(tc: T, omega: T, t: T) -> Result<T, Error>;
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `tc` | `T` | K | critical temperature in K | above 0 |
-| `omega` | `T` | none (a plain number) | acentric factor | finite |
+| `omega` | `T` | see meaning | acentric factor | finite |
 | `t` | `T` | K | temperature in K | above 0, not above `tc` |
 
 - **Result:** type `Result<T, Error>`. The enthalpy of vaporization in J/mol.
@@ -891,7 +892,7 @@ pub fn dippr_100<T: Float>(c: &[T; 5], t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `&[T; 5]` | none (a plain number) | five coefficients `[A, B, C, D, E]` | finite |
+| `c` | `&[T; 5]` | see meaning | five coefficients `[A, B, C, D, E]` | finite |
 | `t` | `T` | K | temperature in K | above 0 |
 
 - **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients.
@@ -934,7 +935,7 @@ pub fn dippr_101<T: Float>(c: &[T; 5], t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `&[T; 5]` | none (a plain number) | five coefficients `[A, B, C, D, E]` | finite |
+| `c` | `&[T; 5]` | see meaning | five coefficients `[A, B, C, D, E]` | finite |
 | `t` | `T` | K | temperature in K | above 0 |
 
 - **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients. It is always above 0.
@@ -977,7 +978,7 @@ pub fn dippr_102<T: Float>(c: &[T; 4], t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `&[T; 4]` | none (a plain number) | four coefficients `[A, B, C, D]` | finite |
+| `c` | `&[T; 4]` | see meaning | four coefficients `[A, B, C, D]` | finite |
 | `t` | `T` | K | temperature in K | above 0 |
 
 - **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients.
@@ -1020,7 +1021,7 @@ pub fn dippr_104<T: Float>(c: &[T; 5], t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `&[T; 5]` | none (a plain number) | five coefficients `[A, B, C, D, E]` | finite |
+| `c` | `&[T; 5]` | see meaning | five coefficients `[A, B, C, D, E]` | finite |
 | `t` | `T` | K | temperature in K | above 0 |
 
 - **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients.
@@ -1063,7 +1064,7 @@ pub fn dippr_105<T: Float>(c: &[T; 4], t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `&[T; 4]` | none (a plain number) | four coefficients `[A, B, C, D]` | finite; `B` and `C` above 0 |
+| `c` | `&[T; 4]` | see meaning | four coefficients `[A, B, C, D]` | finite; `B` and `C` above 0 |
 | `t` | `T` | K | temperature in K | above 0, not above `C` |
 
 - **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients.
@@ -1106,7 +1107,7 @@ pub fn dippr_106<T: Float>(c: &[T; 5], tc: T, t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `&[T; 5]` | none (a plain number) | five coefficients `[A, B, C, D, E]` | finite |
+| `c` | `&[T; 5]` | see meaning | five coefficients `[A, B, C, D, E]` | finite |
 | `tc` | `T` | K | critical temperature in K | finite, above 0 |
 | `t` | `T` | K | temperature in K | above 0, not above `tc` |
 
@@ -1150,7 +1151,7 @@ pub fn dippr_107<T: Float>(c: &[T; 5], t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `&[T; 5]` | none (a plain number) | five coefficients `[A, B, C, D, E]` | finite; `C` and `E` above 0 |
+| `c` | `&[T; 5]` | see meaning | five coefficients `[A, B, C, D, E]` | finite; `C` and `E` above 0 |
 | `t` | `T` | K | temperature in K | above 0 |
 
 - **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients.
@@ -1193,7 +1194,7 @@ pub fn nasa7_cp_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `&[T; 7]` | none (a plain number) | seven coefficients | finite |
+| `a` | `&[T; 7]` | see meaning | seven coefficients | finite |
 | `t` | `T` | K | temperature in K | above 0 |
 
 - **Result:** type `Result<T, Error>`. `cp / R`. It has no unit.
@@ -1236,7 +1237,7 @@ pub fn nasa7_h_rt<T: Float>(a: &[T; 7], t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `&[T; 7]` | none (a plain number) | seven coefficients | finite |
+| `a` | `&[T; 7]` | see meaning | seven coefficients | finite |
 | `t` | `T` | K | temperature in K | above 0 |
 
 - **Result:** type `Result<T, Error>`. `h / (R t)`. It has no unit.
@@ -1279,7 +1280,7 @@ pub fn nasa7_s_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `&[T; 7]` | none (a plain number) | seven coefficients | finite |
+| `a` | `&[T; 7]` | see meaning | seven coefficients | finite |
 | `t` | `T` | K | temperature in K | above 0 |
 
 - **Result:** type `Result<T, Error>`. `s / R`. It has no unit.
@@ -1322,7 +1323,7 @@ pub fn nasa9_cp_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `&[T; 9]` | none (a plain number) | nine coefficients | finite |
+| `a` | `&[T; 9]` | see meaning | nine coefficients | finite |
 | `t` | `T` | K | temperature in K | above 0 |
 
 - **Result:** type `Result<T, Error>`. `cp / R`. It has no unit.
@@ -1365,7 +1366,7 @@ pub fn nasa9_h_rt<T: Float>(a: &[T; 9], t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `&[T; 9]` | none (a plain number) | nine coefficients | finite |
+| `a` | `&[T; 9]` | see meaning | nine coefficients | finite |
 | `t` | `T` | K | temperature in K | above 0 |
 
 - **Result:** type `Result<T, Error>`. `h / (R t)`. It has no unit.
@@ -1408,7 +1409,7 @@ pub fn nasa9_s_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `&[T; 9]` | none (a plain number) | nine coefficients | finite |
+| `a` | `&[T; 9]` | see meaning | nine coefficients | finite |
 | `t` | `T` | K | temperature in K | above 0 |
 
 - **Result:** type `Result<T, Error>`. `s / R`. It has no unit.
@@ -1451,7 +1452,7 @@ pub fn shomate_cp<T: Float>(c: &[T; 8], t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `&[T; 8]` | none (a plain number) | eight coefficients `[A, B, C, D, E, F, G, H]` | finite |
+| `c` | `&[T; 8]` | see meaning | eight coefficients `[A, B, C, D, E, F, G, H]` | finite |
 | `t` | `T` | K | temperature in K | above 0 |
 
 - **Result:** type `Result<T, Error>`. The heat capacity in J/(mol K).
@@ -1494,7 +1495,7 @@ pub fn shomate_enthalpy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `&[T; 8]` | none (a plain number) | eight coefficients | finite |
+| `c` | `&[T; 8]` | see meaning | eight coefficients | finite |
 | `t` | `T` | K | temperature in K | above 0 |
 
 - **Result:** type `Result<T, Error>`. The enthalpy change from 298.15 K, in kJ/mol.
@@ -1537,7 +1538,7 @@ pub fn shomate_entropy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `c` | `&[T; 8]` | none (a plain number) | eight coefficients | finite |
+| `c` | `&[T; 8]` | see meaning | eight coefficients | finite |
 | `t` | `T` | K | temperature in K | above 0 |
 
 - **Result:** type `Result<T, Error>`. The entropy in J/(mol K).
@@ -1582,7 +1583,7 @@ pub fn letsou_stiel_viscosity<T: Float>(tc: T, pc: T, omega: T, mw: T, t: T) -> 
 |---|---|---|---|---|
 | `tc` | `T` | K | critical temperature in K | above 0 |
 | `pc` | `T` | Pa | critical pressure in Pa | above 0 |
-| `omega` | `T` | none (a plain number) | acentric factor | finite |
+| `omega` | `T` | see meaning | acentric factor | finite |
 | `mw` | `T` | g/mol | molar mass in g/mol | above 0 |
 | `t` | `T` | K | temperature in K | above 0 |
 
@@ -1627,7 +1628,7 @@ pub fn chapman_enskog_viscosity<T: Float>(mw: T, sigma: T, eps_k: T, t: T) -> Re
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `mw` | `T` | g/mol | molar mass in g/mol | above 0 |
-| `sigma` | `T` | none (a plain number) | molecule diameter in angstrom | above 0 |
+| `sigma` | `T` | see meaning | molecule diameter in angstrom | above 0 |
 | `eps_k` | `T` | K | energy ratio ε/k in K | above 0 |
 | `t` | `T` | K | temperature in K | above 0 |
 
@@ -1804,8 +1805,8 @@ pub fn group_sum<T: Float>(counts: &[T], values: &[T]) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `counts` | `&[T]` | none (a plain number) | how many groups of each kind | finite, not below 0; fractions are allowed |
-| `values` | `&[T]` | none (a plain number) | the amount of each kind | finite; the same length as `counts` |
+| `counts` | `&[T]` | see meaning | how many groups of each kind | finite, not below 0; fractions are allowed |
+| `values` | `&[T]` | see meaning | the amount of each kind | finite; the same length as `counts` |
 
 - **Result:** type `Result<T, Error>`. The sum of each count times its amount. An empty list gives 0.
 
@@ -1847,7 +1848,7 @@ pub fn joback_tb<T: Float>(sum: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sum` | `T` | none (a plain number) | the Joback group sum for boiling point | finite |
+| `sum` | `T` | see meaning | the Joback group sum for boiling point | finite |
 
 - **Result:** type `Result<T, Error>`. The normal boiling point in K.
 
@@ -1889,7 +1890,7 @@ pub fn joback_tm<T: Float>(sum: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sum` | `T` | none (a plain number) | the Joback group sum for melting point | finite |
+| `sum` | `T` | see meaning | the Joback group sum for melting point | finite |
 
 - **Result:** type `Result<T, Error>`. The melting point in K.
 
@@ -1932,7 +1933,7 @@ pub fn joback_tc<T: Float>(tb: T, sum: T) -> Result<T, Error>;
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `tb` | `T` | K | normal boiling point in K | above 0 |
-| `sum` | `T` | none (a plain number) | the Joback group sum for critical temperature | finite |
+| `sum` | `T` | see meaning | the Joback group sum for critical temperature | finite |
 
 - **Result:** type `Result<T, Error>`. The critical temperature in K.
 
@@ -1974,8 +1975,8 @@ pub fn joback_pc<T: Float>(atoms: T, sum: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `atoms` | `T` | none (a plain number) | the number of atoms in the molecule | finite, above 0 |
-| `sum` | `T` | none (a plain number) | the Joback group sum for critical pressure | finite |
+| `atoms` | `T` | see meaning | the number of atoms in the molecule | finite, above 0 |
+| `sum` | `T` | see meaning | the Joback group sum for critical pressure | finite |
 
 - **Result:** type `Result<T, Error>`. The critical pressure in Pa.
 
@@ -2017,7 +2018,7 @@ pub fn joback_vc<T: Float>(sum: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sum` | `T` | none (a plain number) | the Joback group sum for critical volume | finite |
+| `sum` | `T` | see meaning | the Joback group sum for critical volume | finite |
 
 - **Result:** type `Result<T, Error>`. The critical volume in m³/mol.
 
@@ -2059,7 +2060,7 @@ pub fn joback_hf<T: Float>(sum: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sum` | `T` | none (a plain number) | the Joback group sum for enthalpy of formation | finite |
+| `sum` | `T` | see meaning | the Joback group sum for enthalpy of formation | finite |
 
 - **Result:** type `Result<T, Error>`. The enthalpy of formation in J/mol. It can be negative.
 
@@ -2101,7 +2102,7 @@ pub fn joback_gf<T: Float>(sum: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sum` | `T` | none (a plain number) | the Joback group sum for Gibbs energy | finite |
+| `sum` | `T` | see meaning | the Joback group sum for Gibbs energy | finite |
 
 - **Result:** type `Result<T, Error>`. The Gibbs energy of formation in J/mol. It can be negative.
 
@@ -2143,7 +2144,7 @@ pub fn joback_hvap<T: Float>(sum: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sum` | `T` | none (a plain number) | the Joback group sum for enthalpy of vaporization | finite |
+| `sum` | `T` | see meaning | the Joback group sum for enthalpy of vaporization | finite |
 
 - **Result:** type `Result<T, Error>`. The enthalpy of vaporization in J/mol.
 
@@ -2185,7 +2186,7 @@ pub fn joback_hfus<T: Float>(sum: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sum` | `T` | none (a plain number) | the Joback group sum for enthalpy of fusion | finite |
+| `sum` | `T` | see meaning | the Joback group sum for enthalpy of fusion | finite |
 
 - **Result:** type `Result<T, Error>`. The enthalpy of fusion in J/mol.
 
@@ -2227,7 +2228,7 @@ pub fn joback_cp<T: Float>(sums: &[T; 4], t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sums` | `&[T; 4]` | none (a plain number) | four Joback group sums for the heat-capacity terms | finite |
+| `sums` | `&[T; 4]` | see meaning | four Joback group sums for the heat-capacity terms | finite |
 | `t` | `T` | K | temperature in K | above 0 |
 
 - **Result:** type `Result<T, Error>`. The heat capacity in J/(mol K).
@@ -2271,7 +2272,7 @@ pub fn joback_viscosity<T: Float>(mw: T, sums: &[T; 2], t: T) -> Result<T, Error
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `mw` | `T` | g/mol | molar mass in g/mol | above 0 |
-| `sums` | `&[T; 2]` | none (a plain number) | two Joback group sums for viscosity | finite |
+| `sums` | `&[T; 2]` | see meaning | two Joback group sums for viscosity | finite |
 | `t` | `T` | K | temperature in K | above 0 |
 
 - **Result:** type `Result<T, Error>`. The viscosity in Pa s.
@@ -2315,7 +2316,7 @@ pub fn lydersen_tc<T: Float>(tb: T, sum: T) -> Result<T, Error>;
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `tb` | `T` | K | normal boiling point in K | above 0 |
-| `sum` | `T` | none (a plain number) | the Lydersen group sum | finite |
+| `sum` | `T` | see meaning | the Lydersen group sum | finite |
 
 - **Result:** type `Result<T, Error>`. The critical temperature in K.
 
@@ -2358,7 +2359,7 @@ pub fn lydersen_pc<T: Float>(mw: T, sum: T) -> Result<T, Error>;
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `mw` | `T` | g/mol | molar mass in g/mol | above 0 |
-| `sum` | `T` | none (a plain number) | the Lydersen group sum | finite |
+| `sum` | `T` | see meaning | the Lydersen group sum | finite |
 
 - **Result:** type `Result<T, Error>`. The critical pressure in Pa.
 
@@ -2400,7 +2401,7 @@ pub fn lydersen_vc<T: Float>(sum: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sum` | `T` | none (a plain number) | the Lydersen group sum | finite |
+| `sum` | `T` | see meaning | the Lydersen group sum | finite |
 
 - **Result:** type `Result<T, Error>`. The critical volume in m³/mol.
 
@@ -2442,7 +2443,7 @@ pub fn cg_tc<T: Float>(sum: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sum` | `T` | none (a plain number) | the group sum | finite, above 0 |
+| `sum` | `T` | see meaning | the group sum | finite, above 0 |
 
 - **Result:** type `Result<T, Error>`. The critical temperature in K.
 
@@ -2484,7 +2485,7 @@ pub fn cg_pc<T: Float>(sum: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sum` | `T` | none (a plain number) | the group sum | finite |
+| `sum` | `T` | see meaning | the group sum | finite |
 
 - **Result:** type `Result<T, Error>`. The critical pressure in Pa.
 
@@ -2526,7 +2527,7 @@ pub fn cg_vc<T: Float>(sum: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sum` | `T` | none (a plain number) | the group sum | finite |
+| `sum` | `T` | see meaning | the group sum | finite |
 
 - **Result:** type `Result<T, Error>`. The critical volume in m³/mol.
 
@@ -2568,7 +2569,7 @@ pub fn cg_tb<T: Float>(sum: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sum` | `T` | none (a plain number) | the group sum | finite, above 0 |
+| `sum` | `T` | see meaning | the group sum | finite, above 0 |
 
 - **Result:** type `Result<T, Error>`. The normal boiling point in K.
 
@@ -2610,7 +2611,7 @@ pub fn cg_tm<T: Float>(sum: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sum` | `T` | none (a plain number) | the group sum | finite, above 0 |
+| `sum` | `T` | see meaning | the group sum | finite, above 0 |
 
 - **Result:** type `Result<T, Error>`. The melting point in K.
 
@@ -2652,7 +2653,7 @@ pub fn cg_omega<T: Float>(sum: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sum` | `T` | none (a plain number) | the group sum | finite, above 0 |
+| `sum` | `T` | see meaning | the group sum | finite, above 0 |
 
 - **Result:** type `Result<T, Error>`. The acentric factor. It has no unit.
 
@@ -2692,7 +2693,7 @@ pub fn parse_record<'a>(line: &'a str) -> Result<Option<Record<'a>>, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `line` | `&str` | none (a plain number) | text with 8 fields separated by `;`: name, InChIKey, PubChem CID, property, form, `tmin`, `tmax` and the coefficients. InChIKey and CID may be empty. `tmin` must be above 0 and `tmax` above `tmin`. | none stated |
+| `line` | `&str` | see meaning | text with 8 fields separated by `;`: name, InChIKey, PubChem CID, property, form, `tmin`, `tmax` and the coefficients. InChIKey and CID may be empty. `tmin` must be above 0 and `tmax` above `tmin`. | none stated |
 
 - **Result:** type `Result<Option<Record<'a>>, Error>`. A record, or nothing for an empty line or a line that starts with `#`.
 
@@ -2746,7 +2747,7 @@ pub fn record_eval<T: Float>(record: &Record<'_>, t: T) -> Result<T, Error>;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `record` | `&Record<'_>` | none (a plain number) | a record from `parse_record`. | none stated |
+| `record` | `&Record<'_>` | see meaning | a record from `parse_record`. | none stated |
 | `t` | `T` | K | temperature in K | above 0, from `tmin` to `tmax` of the record |
 
 - **Result:** type `Result<T, Error>`. The property, in the unit of the coefficients of the record.
@@ -2789,7 +2790,7 @@ pub fn is_inchikey(key: &str) -> bool;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `key` | `&str` | none (a plain number) | the text to check. | none stated |
+| `key` | `&str` | see meaning | the text to check. | none stated |
 
 - **Result:** type `bool`. True when the text has the form of an InChIKey, false when it has not. It does not check that the chemical exists.
 
@@ -2828,9 +2829,9 @@ pub fn new(name: &'a str, inchikey: Option<&'a str>, cid: Option<u64>) -> Result
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `name` | `&str` | none (a plain number) | the name of the chemical | not empty, not only white space |
-| `inchikey` | `Option<&str>` | none (a plain number) | an InChIKey or nothing | must pass `is_inchikey` |
-| `cid` | `Option<u64>` | none (a plain number) | a PubChem CID or nothing | above 0 |
+| `name` | `&str` | see meaning | the name of the chemical | not empty, not only white space |
+| `inchikey` | `Option<&str>` | see meaning | an InChIKey or nothing | must pass `is_inchikey` |
+| `cid` | `Option<u64>` | see meaning | a PubChem CID or nothing | above 0 |
 
 - **Result:** type `Result<Compound<'a>, Error>`. A key that holds the name and the identifiers.
 
