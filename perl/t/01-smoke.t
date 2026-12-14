@@ -44,7 +44,7 @@ is( [ Math::RiceMath::ChemProps::FFI::library_names('linux') ],
 }
 
 # Given the native library, when core functions run, then they return numbers.
-my $lib = $ENV{RICEMATH_CHEM_PROPS_LIB};
+my $lib = eval { Math::RiceMath::ChemProps::FFI::library_path() };
 if ( defined $lib && -f $lib ) {
     ok( Math::RiceMath::ChemProps::is_inchikey('BQJCRHHNABKAKU-KBQPJGBKSA-N'), 'is_inchikey' );
     my $p = Math::RiceMath::ChemProps::antoine_pressure( 10.0, 1500.0, 230.0, 350.0 );

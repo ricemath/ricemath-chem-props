@@ -7,6 +7,7 @@ use Carp       qw(croak);
 use File::Find ();
 use File::Spec ();
 use FindBin    ();
+use version    ();
 use lib File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' );
 require Math::RiceMath::ChemProps;
 
