@@ -66,11 +66,16 @@ package body Chem_Props_Suite is
          "wrong text: " & Ricemath_Chem_Props.Message (E));
    end Test_No_Value_Text;
 
+   procedure Same (Actual, Expected : Long_Float; Name : String) is
+   begin
+      Assert (Actual = Expected, Name & " differs from the Rust value");
+   end Same;
+
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Rust_R : constant Long_Float := 8.314_462_618_153_24;
    begin
-      Assert (Ricemath_Chem_Props.Inchikey_Len = 27, "Inchikey_Len");
+      Same (Long_Float (Ricemath_Chem_Props.Inchikey_Len), 27.0, "Inchikey_Len");
       Same (Long_Float (Long_Constants.Gas_Constant), Rust_R, "Long_Float R");
       Same
         (Long_Float (Float_Constants.Gas_Constant),
