@@ -35,6 +35,28 @@ cc -std=c99 -I capi/include my_program.c -L target/release -lricemath_chem_props
 
 The run path (`rpath`) is relative to the program. For another folder layout, change it to the folder that holds the shared library.
 
+## Prebuilt archives
+
+Prebuilt archives are on the releases page: https://github.com/ricemath/ricemath-chem-props/releases
+
+Each archive is named `ricemath-chem-props-capi-<version>-<target>.tar.gz`. On Windows, the name ends in `.zip`.
+
+These targets are supported:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive holds the header `include/ricemath_chemprops.h`, the shared and static libraries in `lib/`, and the license files.
+
+Each release also has a file named `SHA256SUMS.txt`. Put it in the same folder as the archives. Then check the archives:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Quick start
 
 Program 1 gets a result. The three Antoine numbers are invented, and they do not describe a real chemical.
