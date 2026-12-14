@@ -21,6 +21,14 @@ function test_docs(document)
         assert(strcmp(got{k}, want{k}), ...
                'example output line %d differs: got "%s", want "%s"', k, got{k}, want{k});
     end
+    pairs = regexp(document, '```matlab\n([^`]*)```\s*<!-- output -->\s*```text\n([^`]*)```', ...
+                   'tokens');
+    assert(numel(pairs) >= 50, 'too few page examples with output');
+    for k = 1:numel(pairs)
+        got = evalc(pairs{k}{1});
+        assert(strcmp(got, pairs{k}{2}), ...
+               'page example %d differs: got "%s", want "%s"', k, got, pairs{k}{2});
+    end
     previous = pwd;
     restore = onCleanup(@() cd(previous));
     cd(root);

@@ -1,10 +1,15 @@
 # ricemath-chem-props
 
-This crate calculates properties of pure chemical compounds in Rust.
-It gives vapor pressure (Pa), heat capacity (J/(mol K)), liquid molar volume (m³/mol) and transport properties.
-It is for engineers and scientists.
-It uses the Antoine, Wagner, DIPPR, NASA, Shomate and group-contribution methods.
-You supply all coefficients and group contributions; the crate embeds no property data.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-chem-props/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-chem-props/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-chem-props/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-chem-props/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#vb)
+
+This library works out the properties of one pure chemical, such as how hard it pushes out of a liquid or how much heat it takes to warm it.
+A process engineer needs these numbers to size a pump, a boiler or a distillation column.
+A student needs them to check a hand calculation.
+The library does not hold a table of chemicals. You bring your own numbers for the chemical, and the library does the maths.
+For example, you know the three Antoine numbers of a liquid and its temperature. You call `antoine_pressure`, and it tells you the pressure of the vapor above the liquid at that temperature.
+The library has the same functions in many languages, and the answers are the same.
+
+The crate has these features:
 
 - `no_std` (disable the default `std` feature).
 - No allocation in the correlations.
@@ -12,6 +17,8 @@ You supply all coefficients and group contributions; the crate embeds no propert
 - `f32` and `f64` inputs and results.
 - The same bits on every platform: all transcendental functions use `libm`.
 - Compounds use names, InChIKeys and PubChem CIDs as keys.
+
+It uses the Antoine, Wagner, DIPPR, NASA, Shomate and group-contribution methods. It gives vapor pressure (Pa), heat capacity (J/(mol K)), liquid molar volume (m³/mol) and transport properties. You supply all coefficients and group contributions; the crate embeds no property data.
 
 ## Install
 
@@ -25,248 +32,2899 @@ Or put this line under `[dependencies]` in your Cargo.toml:
 ricemath-chem-props = "0.1"
 ```
 
-For `no_std`, use `ricemath-chem-props = { version = "0.1", default-features = false }`.
+- Release 0.1.1 is the newest on crates.io. Release 0.1.0 came first.
+- The crate needs Rust 1.85 or newer (edition 2024).
+- It works on every platform that Rust supports, because it has no system calls and no allocation.
+- For `no_std`, use `ricemath-chem-props = { version = "0.1", default-features = false }`.
 
-## Example
+Import line:
 
-This example calculates an Antoine vapor pressure and then the saturation temperature.
-The pressure and temperature units are the units of the coefficients.
-The coefficients are invented test numbers and describe no fluid.
-The test `readme_quick_start_block_1` in [tests/doc_examples.rs](tests/doc_examples.rs) runs this example.
+```rust
+use ricemath_chem_props::{Error, antoine_pressure};
+```
+
+The same functions exist in these other languages. The top of this page links to each language page:
+
+- Python: package `pyrmathchemprops` on PyPI (release 0.1.1). See [docs/python.md](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/python.md).
+- JavaScript: package `@ricemath/chem-props` on npm (release 0.1.1). See [docs/wasm.md](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/wasm.md).
+- Go: not released yet, so `go get` does not work. Build from a checkout of the repository. See [docs/go.md](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/go.md).
+- C (123 functions: a `double` and an `_f32` entry point for each of 60 functions, plus three error and version helpers), Perl, MATLAB and Octave, and Excel are in this repository only, in no package registry. Build them from a checkout. See [docs/c-api.md](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/c-api.md), [docs/perl.md](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/perl.md), [docs/matlab.md](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/matlab.md), [docs/excel.md](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/excel.md) and [docs/excel-xll.md](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/excel-xll.md).
+
+## Quick start
+
+This program gets a result. It calculates an Antoine vapor pressure and then the saturation temperature. The pressure and temperature units are the units of the coefficients. The coefficients are invented test numbers and describe no fluid.
 
 ```rust
 use ricemath_chem_props::{Error, antoine_pressure, antoine_temperature};
 
-// Invented test coefficients, not property data; choose consistent units.
-let temperature = 400.0_f64;
-let pressure = antoine_pressure(4.5_f64, 1500.0, -60.0, temperature)?;
-let recovered = antoine_temperature(4.5_f64, 1500.0, -60.0, pressure)?;
-assert!((recovered - temperature).abs() < 1e-9);
-let pressure_f32 = antoine_pressure(4.5_f32, 1500.0, -60.0, 400.0)?;
-assert!(pressure_f32 > 0.0);
-Ok::<(), Error>(())
+fn main() -> Result<(), Error> {
+    // Invented test coefficients, not property data; choose consistent units.
+    let pressure = antoine_pressure(4.5_f64, 1500.0, -60.0, 400.0)?;
+    let temperature = antoine_temperature(4.5_f64, 1500.0, -60.0, pressure)?;
+    println!("pressure = {pressure}");
+    println!("temperature = {temperature}");
+    Ok(())
+}
 ```
 
-## What you can calculate
+Printed result:
 
-See the [guide index and “Which function do I need?” map](docs/guide/index.md).
+```text
+pressure = 1.2252798573828638
+temperature = 400
+```
 
-- [Compute vapor pressure and saturation temperature](docs/guide/vapor-pressure-and-saturation-temperature.md): Antoine, Wagner, Lee-Kesler, Ambrose-Walton, and acentric factors.
-- [Evaluate DIPPR equation forms](docs/guide/dippr-equation-forms.md): caller coefficients for forms 100, 101, 102, 104, 105, 106, and 107.
-- [Compute ideal-gas heat capacity, enthalpy, and entropy](docs/guide/ideal-gas-heat-capacity-enthalpy-entropy.md): NASA 7-term, NASA 9-term, and Shomate.
-- [Estimate saturated liquid molar volume](docs/guide/saturated-liquid-molar-volume.md): Rackett, Spencer-Danner, and COSTALD.
-- [Estimate viscosity and thermal conductivity](docs/guide/viscosity-and-thermal-conductivity.md): Letsou-Stiel, Chapman-Enskog, Sato-Riedel, and Eucken.
-- [Estimate enthalpy of vaporization](docs/guide/enthalpy-of-vaporization.md): Watson, Pitzer, Riedel, and Chen.
-- [Estimate properties from group contributions](docs/guide/properties-from-group-contributions.md): Joback-Reid, Lydersen, and Constantinou-Gani.
-- [Load and evaluate caller coefficients](docs/guide/load-and-evaluate-caller-coefficients.md): borrowed text records with temperature bounds.
+This program shows an error. The sum `t + c` must be above 0, so the call gives `Error::InvalidInput`.
 
-## Function index
+```rust
+use ricemath_chem_props::{Error, antoine_pressure};
 
-The names below come from the re-exports in [src/lib.rs](src/lib.rs).
-Every free function at the crate root is listed. Numerical functions return `Result<T, Error>`;
-`parse_record` returns `Result<Option<Record<'_>>, Error>`, and `is_inchikey` returns `bool`.
-Temperatures are in K and pressures in Pa unless stated otherwise. `tc`, `pc`, and `tb` denote
-critical temperature, critical pressure, and normal boiling temperature. `omega` and compressibility
-factors are dimensionless. Group sums use each method's contribution units; no contribution tables
-are included. Array lengths, coefficient order, and full input rules are in the linked module docs.
+fn main() {
+    // t + c = 50 - 60 is below 0, so the call fails.
+    match antoine_pressure(4.5_f64, 1500.0, -60.0, 50.0) {
+        Ok(pressure) => println!("pressure = {pressure}"),
+        Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+        Err(other) => println!("error: {other}"),
+    }
+}
+```
 
-The following 59 functions have route O measurements. The last two columns reproduce
-`worst` from [the validation report](docs/validation-report.json): maximum
-`abs(result - oracle) / (epsilon * scale)` for each type, not relative error or a fixture-bound ratio.
-The fixture defines `scale`; full domains and summaries are in [spec/](spec/).
+Printed result:
 
-| Function | What it gives | Domain (short form; see spec) | O f64 | O f32 |
-|---|---|---|---:|---:|
-| `acentric_factor` | Acentric factor (unitless) | pc, psat > 0; supply psat at 0.7 tc | 2.500e-01 | 2.845e-01 |
-| `ambrose_walton_pressure` | Vapor pressure (Pa) (Ambrose-Walton) | 0 < t ≤ tc; finite omega | 1.058e+02 | 3.127e-01 |
-| `antoine_pressure` | Vapor pressure (coefficient pressure units) (Antoine) | t + c > 0 | 3.127e+01 | 4.694e-01 |
-| `antoine_temperature` | Saturation temperature (coefficient temperature units) (Antoine) | p > 0; finite coefficients; attainable inverse | 3.262e+01 | 4.073e-01 |
-| `cg_omega` | Acentric factor (unitless) (Constantinou-Gani-O'Connell) | sum > 0 | 3.734e+00 | 1.654e-01 |
-| `cg_pc` | Critical pressure (Pa) (Constantinou-Gani) | Finite sum | 8.800e-01 | 2.517e-01 |
-| `cg_tb` | Normal boiling temperature (K) (Constantinou-Gani) | sum > 0 | 0.000e+00 | 3.790e-01 |
-| `cg_tc` | Critical temperature (K) (Constantinou-Gani) | sum > 0 | 9.436e-01 | 4.283e-01 |
-| `cg_tm` | Melting temperature (K) (Constantinou-Gani) | sum > 0 | 0.000e+00 | 2.881e-01 |
-| `cg_vc` | Critical molar volume (m³/mol) (Constantinou-Gani) | Finite sum | 9.939e-01 | 2.682e-01 |
-| `chapman_enskog_viscosity` | Gas viscosity (Pa s) (Chapman-Enskog/Neufeld) | mw, sigma, eps_k, t > 0 | 7.733e-01 | 4.268e-01 |
-| `chen_enthalpy` | Enthalpy of vaporization (J/mol) (Chen) | 0 < tb < tc; pc > 0 | 6.671e+00 | 3.543e-01 |
-| `costald_volume` | Saturated liquid molar volume (m³/mol) (COSTALD) | 0.25 ≤ t/tc ≤ 0.95 | 2.827e+00 | 2.899e-01 |
-| `dippr_100` | Property (coefficient units) (DIPPR 100) | t > 0 | 1.721e+00 | 3.277e-01 |
-| `dippr_101` | Property (coefficient units) (DIPPR 101) | t > 0 | 2.149e+01 | 2.462e-01 |
-| `dippr_102` | Property (coefficient units) (DIPPR 102) | t > 0 | 1.600e+01 | 3.555e-01 |
-| `dippr_104` | Property (coefficient units) (DIPPR 104) | t > 0 | 6.872e-01 | 3.399e-01 |
-| `dippr_105` | Density (coefficient units) (DIPPR 105) | t > 0; B, C > 0; t ≤ C | 9.840e-01 | 4.262e-01 |
-| `dippr_106` | Property (coefficient units) (DIPPR 106) | 0 < t ≤ tc | 4.169e+00 | 2.863e-01 |
-| `dippr_107` | Heat capacity (coefficient units) (DIPPR 107) | t > 0; C, E > 0 | 6.957e-01 | 4.601e-01 |
-| `eucken_conductivity` | Gas thermal conductivity (W/(m K)) (Eucken) | mw, cv, eta > 0 | 6.948e-01 | 2.705e-01 |
-| `eucken_modified_conductivity` | Gas thermal conductivity (W/(m K)) (Modified Eucken) | mw, cv, eta > 0 | 7.007e-01 | 1.762e-01 |
-| `group_sum` | Weighted contribution sum (contribution units) | Counts ≥ 0; equal lengths; empty gives 0 | 0.000e+00 | 3.217e-01 |
-| `joback_cp` | Ideal-gas heat capacity (J/(mol K)) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 3.489e+00 | 2.862e-01 |
-| `joback_gf` | Gibbs energy of formation (J/mol) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 3.167e+00 | 1.055e-01 |
-| `joback_hf` | Enthalpy of formation (J/mol) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 1.792e+00 | 1.024e-01 |
-| `joback_hfus` | Enthalpy of fusion (J/mol) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 0.000e+00 | 1.189e-01 |
-| `joback_hvap` | Enthalpy of vaporization (J/mol) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 0.000e+00 | 1.146e-01 |
-| `joback_pc` | Critical pressure (Pa) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 2.920e+00 | 2.905e-01 |
-| `joback_tb` | Normal boiling temperature (K) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 0.000e+00 | 4.066e-01 |
-| `joback_tc` | Critical temperature (K) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 5.707e+00 | 3.214e-01 |
-| `joback_tm` | Melting temperature (K) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 0.000e+00 | 4.620e-01 |
-| `joback_vc` | Critical molar volume (m³/mol) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 0.000e+00 | 2.241e-01 |
-| `joback_viscosity` | Liquid viscosity (Pa s) (Joback) | Finite sums; applicable tb, atoms, mw, t > 0 | 4.794e+01 | 3.332e-01 |
-| `lee_kesler_acentric` | Acentric factor (unitless) (Lee-Kesler) | 0 < tb < tc | 3.468e+01 | 2.399e-01 |
-| `lee_kesler_pressure` | Vapor pressure (Pa) (Lee-Kesler) | 0 < t ≤ tc; finite omega | 1.525e+01 | 4.635e-01 |
-| `letsou_stiel_viscosity` | Liquid viscosity (Pa s) (Letsou-Stiel) | tc, pc, mw, t > 0; finite omega; nonnegative estimate | 8.609e+00 | 3.426e-01 |
-| `lydersen_pc` | Critical pressure (Pa) (Lydersen) | mw > 0; finite sum | 1.669e+00 | 2.284e-01 |
-| `lydersen_tc` | Critical temperature (K) (Lydersen) | tb > 0; finite sum | 1.208e+00 | 2.048e-01 |
-| `lydersen_vc` | Critical molar volume (m³/mol) (Lydersen) | Finite sum | 7.629e-01 | 2.119e-01 |
-| `nasa7_cp_r` | Heat capacity / R (unitless) (NASA 7-term) | t > 0; caller selects coefficient temperature range | 0.000e+00 | 3.690e-01 |
-| `nasa7_h_rt` | Enthalpy / (R T) (unitless) (NASA 7-term) | t > 0; caller selects coefficient temperature range | 1.106e+00 | 4.194e-01 |
-| `nasa7_s_r` | Entropy / R (unitless) (NASA 7-term) | t > 0; caller selects coefficient temperature range | 7.893e-01 | 3.782e-01 |
-| `nasa9_cp_r` | Heat capacity / R (unitless) (NASA 9-term) | t > 0; caller selects coefficient temperature range | 7.911e-01 | 3.312e-01 |
-| `nasa9_h_rt` | Enthalpy / (R T) (unitless) (NASA 9-term) | t > 0; caller selects coefficient temperature range | 5.862e-01 | 2.720e-01 |
-| `nasa9_s_r` | Entropy / R (unitless) (NASA 9-term) | t > 0; caller selects coefficient temperature range | 1.318e+00 | 2.498e-01 |
-| `parse_record` | Optional borrowed record (no numeric unit) | Eight fields; 12 supported forms; 0 < tmin < tmax | 0.000e+00 | 0.000e+00 |
-| `pitzer_enthalpy` | Enthalpy of vaporization (J/mol) (Pitzer) | 0 < t ≤ tc; finite omega | 6.951e+00 | 2.398e-01 |
-| `rackett_volume` | Saturated liquid molar volume (m³/mol) (Rackett) | 0 < t ≤ tc | 9.002e-01 | 2.622e-01 |
-| `rackett_volume_ref` | Saturated liquid molar volume (m³/mol) (Rackett) | 0 < t ≤ tc; t_ref ≤ tc | 6.407e-01 | 4.193e-01 |
-| `record_eval` | Property (selected form's units) | Supported record form; tmin ≤ t ≤ tmax | 2.599e+01 | 3.555e-01 |
-| `riedel_enthalpy` | Enthalpy of vaporization (J/mol) (Riedel) | 0 < tb < tc; pc > 0 | 2.340e+00 | 2.615e-01 |
-| `sato_riedel_conductivity` | Liquid thermal conductivity (W/(m K)) (Sato-Riedel) | mw, tb, tc, t > 0; tb < tc; t ≤ tc | 1.702e+00 | 4.107e-01 |
-| `shomate_cp` | Heat capacity (J/(mol K)) (Shomate) | t > 0; caller selects coefficient temperature range | 0.000e+00 | 3.479e-01 |
-| `shomate_enthalpy` | H − H(298.15 K) (kJ/mol) (Shomate) | t > 0; caller selects coefficient temperature range | 5.119e+01 | 1.397e-01 |
-| `shomate_entropy` | Entropy (J/(mol K)) (Shomate) | t > 0; caller selects coefficient temperature range | 0.000e+00 | 3.780e-01 |
-| `wagner36_pressure` | Vapor pressure (Pa) (Wagner 3-6) | 0 < t ≤ tc | 7.554e+01 | 4.542e-01 |
-| `wagner_pressure` | Vapor pressure (Pa) (Wagner 2.5-5) | 0 < t ≤ tc | 5.023e+01 | 4.207e-01 |
-| `watson_enthalpy` | Enthalpy of vaporization (reference enthalpy units) (Watson) | 0 < t ≤ tc; 0 < t_ref < tc | 8.471e-01 | 3.283e-01 |
+```text
+bad input t: t + c must be greater than 0
+```
 
-The shared key helper has no numerical route O measurement:
+## Functions
 
-| Function | What it gives | Domain |
-|---|---|---|
-| `is_inchikey` | Format match (unitless) | Key text; checks shape, not the check digit. |
+Temperatures are in K and pressures in Pa unless stated otherwise. `tc`, `pc` and `tb` are the critical temperature, the critical pressure and the normal boiling temperature. `omega` and compressibility factors have no unit. Group sums use the unit of each method; the crate has no contribution tables.
 
-Load one caller record and evaluate it. All numbers below are invented test numbers, not property
-data; this polynomial describes no compound. Empty key and identifier fields are permitted.
+Guides by task:
 
-```rs
+- [Compute vapor pressure and saturation temperature](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/vapor-pressure-and-saturation-temperature.md): Antoine, Wagner, Lee-Kesler, Ambrose-Walton, and acentric factors.
+- [Evaluate DIPPR equation forms](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/dippr-equation-forms.md): caller coefficients for forms 100, 101, 102, 104, 105, 106, and 107.
+- [Compute ideal-gas heat capacity, enthalpy, and entropy](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/ideal-gas-heat-capacity-enthalpy-entropy.md): NASA 7-term, NASA 9-term, and Shomate.
+- [Estimate saturated liquid molar volume](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/saturated-liquid-molar-volume.md): Rackett, Spencer-Danner, and COSTALD.
+- [Estimate viscosity and thermal conductivity](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/viscosity-and-thermal-conductivity.md): Letsou-Stiel, Chapman-Enskog, Sato-Riedel, and Eucken.
+- [Estimate enthalpy of vaporization](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/enthalpy-of-vaporization.md): Watson, Pitzer, Riedel, and Chen.
+- [Estimate properties from group contributions](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/properties-from-group-contributions.md): Joback-Reid, Lydersen, and Constantinou-Gani.
+- [Load and evaluate caller coefficients](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/load-and-evaluate-caller-coefficients.md): borrowed text records with temperature bounds.
+
+See also the [guide index and “Which function do I need?” map](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/index.md).
+
+Index of the functions:
+
+**Vapor pressure and boiling**
+
+- [`antoine_pressure`](#antoine_pressure): The vapor pressure, in the pressure unit of your numbers
+- [`antoine_temperature`](#antoine_temperature): The temperature, in the unit of your numbers
+- [`wagner_pressure`](#wagner_pressure): The vapor pressure, in the unit of `pc`
+- [`wagner36_pressure`](#wagner36_pressure): The vapor pressure, in the unit of `pc`
+- [`lee_kesler_pressure`](#lee_kesler_pressure): The vapor pressure in Pa
+- [`ambrose_walton_pressure`](#ambrose_walton_pressure): The vapor pressure in Pa
+- [`acentric_factor`](#acentric_factor): The acentric factor
+- [`lee_kesler_acentric`](#lee_kesler_acentric): The acentric factor
+
+**Liquid volume**
+
+- [`rackett_volume`](#rackett_volume): The molar volume in m³/mol
+- [`rackett_volume_ref`](#rackett_volume_ref): The molar volume at `t` in m³/mol
+- [`costald_volume`](#costald_volume): The molar volume in m³/mol
+
+**Enthalpy of vaporization**
+
+- [`watson_enthalpy`](#watson_enthalpy): The enthalpy of vaporization at `t`, in the unit of `h_ref`
+- [`pitzer_enthalpy`](#pitzer_enthalpy): The enthalpy of vaporization in J/mol
+- [`riedel_enthalpy`](#riedel_enthalpy): The enthalpy of vaporization at `tb` in J/mol
+- [`chen_enthalpy`](#chen_enthalpy): The enthalpy of vaporization at `tb` in J/mol
+
+**DIPPR equation forms**
+
+- [`dippr_100`](#dippr_100): The property, in the unit of your coefficients
+- [`dippr_101`](#dippr_101): The property, in the unit of your coefficients
+- [`dippr_102`](#dippr_102): The property, in the unit of your coefficients
+- [`dippr_104`](#dippr_104): The property, in the unit of your coefficients
+- [`dippr_105`](#dippr_105): The property, in the unit of your coefficients
+- [`dippr_106`](#dippr_106): The property, in the unit of your coefficients
+- [`dippr_107`](#dippr_107): The property, in the unit of your coefficients
+
+**Ideal-gas heat capacity, enthalpy and entropy**
+
+- [`nasa7_cp_r`](#nasa7_cp_r): `cp / R`
+- [`nasa7_h_rt`](#nasa7_h_rt): `h / (R t)`
+- [`nasa7_s_r`](#nasa7_s_r): `s / R`
+- [`nasa9_cp_r`](#nasa9_cp_r): `cp / R`
+- [`nasa9_h_rt`](#nasa9_h_rt): `h / (R t)`
+- [`nasa9_s_r`](#nasa9_s_r): `s / R`
+- [`shomate_cp`](#shomate_cp): The heat capacity in J/(mol K)
+- [`shomate_enthalpy`](#shomate_enthalpy): The enthalpy change from 298
+- [`shomate_entropy`](#shomate_entropy): The entropy in J/(mol K)
+
+**Viscosity and thermal conductivity**
+
+- [`letsou_stiel_viscosity`](#letsou_stiel_viscosity): The viscosity in Pa s
+- [`chapman_enskog_viscosity`](#chapman_enskog_viscosity): The viscosity in Pa s
+- [`sato_riedel_conductivity`](#sato_riedel_conductivity): The thermal conductivity in W/(m K)
+- [`eucken_conductivity`](#eucken_conductivity): The thermal conductivity in W/(m K)
+- [`eucken_modified_conductivity`](#eucken_modified_conductivity): The thermal conductivity in W/(m K)
+
+**Group contributions**
+
+- [`group_sum`](#group_sum): The sum of each count times its amount
+- [`joback_tb`](#joback_tb): The normal boiling point in K
+- [`joback_tm`](#joback_tm): The melting point in K
+- [`joback_tc`](#joback_tc): The critical temperature in K
+- [`joback_pc`](#joback_pc): The critical pressure in Pa
+- [`joback_vc`](#joback_vc): The critical volume in m³/mol
+- [`joback_hf`](#joback_hf): The enthalpy of formation in J/mol
+- [`joback_gf`](#joback_gf): The Gibbs energy of formation in J/mol
+- [`joback_hvap`](#joback_hvap): The enthalpy of vaporization in J/mol
+- [`joback_hfus`](#joback_hfus): The enthalpy of fusion in J/mol
+- [`joback_cp`](#joback_cp): The heat capacity in J/(mol K)
+- [`joback_viscosity`](#joback_viscosity): The viscosity in Pa s
+- [`lydersen_tc`](#lydersen_tc): The critical temperature in K
+- [`lydersen_pc`](#lydersen_pc): The critical pressure in Pa
+- [`lydersen_vc`](#lydersen_vc): The critical volume in m³/mol
+- [`cg_tc`](#cg_tc): The critical temperature in K
+- [`cg_pc`](#cg_pc): The critical pressure in Pa
+- [`cg_vc`](#cg_vc): The critical volume in m³/mol
+- [`cg_tb`](#cg_tb): The normal boiling point in K
+- [`cg_tm`](#cg_tm): The melting point in K
+- [`cg_omega`](#cg_omega): The acentric factor
+
+**Coefficient loader**
+
+- [`parse_record`](#parse_record): A record, or nothing for an empty line or a line that starts with `#`
+- [`record_eval`](#record_eval): The property, in the unit of the coefficients of the record
+
+**Compound names**
+
+- [`is_inchikey`](#is_inchikey): True when the text has the form of an InChIKey, false when it has not
+- [`Compound::new`](#compoundnew): A key that holds the name and the identifiers
+
+The shared root API also has `Compound`, `Form`, `Record`, `Float`, `Error`, `GAS_CONSTANT`, `INCHIKEY_LEN` and `VERSION`. `GAS_CONSTANT` is 8.31446261815324 J/(mol K). `INCHIKEY_LEN` is 27. `VERSION` is the crate version text.
+
+### `antoine_pressure`
+
+- **In plain words:** Tells you the vapor pressure of a liquid at a given temperature. You need the three Antoine numbers of the liquid.
+- **Call:**
+
+```rust
+pub fn antoine_pressure<T: Float>(a: T, b: T, c: T, t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` | see meaning | the Antoine numbers | finite; their unit follows your source |
+| `b` | `T` | see meaning | the Antoine numbers | finite; their unit follows your source |
+| `c` | `T` | see meaning | the Antoine numbers | finite; their unit follows your source |
+| `t` | `T` | unit of your numbers | the temperature, in the unit of your numbers | finite, and `t + c` must be above 0 |
+
+- **Result:** type `Result<T, Error>`. The vapor pressure, in the pressure unit of your numbers.
+
+- **Errors:**
+
+  - Cause: An input is not a finite number, `t + c` is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::antoine_pressure;
+
+let r = antoine_pressure(4.5_f64, 1500.0, -60.0, 400.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+1.2252798573828638
+```
+
+- **Method:** The base-10 Antoine equation, `log10(p) = a - b / (t + c)`.
+
+### `antoine_temperature`
+
+- **In plain words:** Tells you at which temperature a liquid has a given vapor pressure. It is the reverse of `antoine_pressure`. You need the same three Antoine numbers.
+- **Call:**
+
+```rust
+pub fn antoine_temperature<T: Float>(a: T, b: T, c: T, p: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` | see meaning | the Antoine numbers | finite |
+| `b` | `T` | see meaning | the Antoine numbers | finite |
+| `c` | `T` | see meaning | the Antoine numbers | finite |
+| `p` | `T` | unit of your numbers | the pressure, in the unit of your numbers | finite, above 0 |
+
+- **Result:** type `Result<T, Error>`. The temperature, in the unit of your numbers.
+
+- **Errors:**
+
+  - Cause: An input is not a finite number, `p` is 0 or less, or no temperature with `t + c` above 0 gives that pressure.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::antoine_temperature;
+
+let r = antoine_temperature(4.5_f64, 1500.0, -60.0, 1000.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+1060
+```
+
+- **Method:** The Antoine equation solved for the temperature, `t = b / (a - log10(p)) - c`.
+
+### `wagner_pressure`
+
+- **In plain words:** Tells you the vapor pressure of a liquid from its critical point and four Wagner numbers. Use it when you have a Wagner fit and not an Antoine fit.
+- **Call:**
+
+```rust
+pub fn wagner_pressure<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coef` | `&[T; 4]` | none | four Wagner numbers `[A, B, C, D]` | finite, no unit |
+| `tc` | `T` | K | critical temperature in K | finite, above 0 |
+| `pc` | `T` | see meaning | critical pressure | finite, above 0 |
+| `t` | `T` | K | temperature in K | finite, above 0, not above `tc` |
+
+- **Result:** type `Result<T, Error>`. The vapor pressure, in the unit of `pc`. At `t = tc` the result is `pc`.
+
+- **Errors:**
+
+  - Cause: An input is not finite, `tc`, `pc` or `t` is 0 or less, `t` is above `tc`, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::wagner_pressure;
+
+let r = wagner_pressure(&[-7.8_f64, 1.8, -2.6, -2.2], 650.0, 2.2e7, 500.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+2514588.259586315
+```
+
+- **Method:** The Wagner equation with the powers 1, 1.5, 2.5 and 5 of the distance from the critical point.
+
+### `wagner36_pressure`
+
+- **In plain words:** Tells you the vapor pressure from the critical point and four Wagner numbers of the second form. Use it when your Wagner fit is of the 3-6 form.
+- **Call:**
+
+```rust
+pub fn wagner36_pressure<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coef` | `&[T; 4]` | none | four Wagner numbers `[A, B, C, D]` | finite, no unit |
+| `tc` | `T` | K | critical temperature in K | finite, above 0 |
+| `pc` | `T` | see meaning | critical pressure | finite, above 0 |
+| `t` | `T` | K | temperature in K | finite, above 0, not above `tc` |
+
+- **Result:** type `Result<T, Error>`. The vapor pressure, in the unit of `pc`.
+
+- **Errors:**
+
+  - Cause: An input is not finite, `tc`, `pc` or `t` is 0 or less, `t` is above `tc`, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::wagner36_pressure;
+
+let r = wagner36_pressure(&[-7.8_f64, 1.8, -2.6, -2.2], 650.0, 2.2e7, 500.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+2633936.9103804496
+```
+
+- **Method:** The Wagner equation with the powers 1, 1.5, 3 and 6 of the distance from the critical point.
+
+### `lee_kesler_pressure`
+
+- **In plain words:** Gives a rough vapor pressure when you know only the critical point and the acentric factor. You need no fitted numbers.
+- **Call:**
+
+```rust
+pub fn lee_kesler_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `T` | K | critical temperature in K | above 0 |
+| `pc` | `T` | Pa | critical pressure in Pa | above 0 |
+| `omega` | `T` | see meaning | acentric factor | finite |
+| `t` | `T` | K | temperature in K | above 0, not above `tc` |
+
+- **Result:** type `Result<T, Error>`. The vapor pressure in Pa.
+
+- **Errors:**
+
+  - Cause: An input is not finite, `tc`, `pc` or `t` is 0 or less, `t` is above `tc`, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::lee_kesler_pressure;
+
+let r = lee_kesler_pressure(650.0_f64, 2.2e7, 0.3, 500.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+2747824.7456518738
+```
+
+- **Method:** The Lee-Kesler corresponding-states equation, with the reduced temperature and the acentric factor.
+
+### `ambrose_walton_pressure`
+
+- **In plain words:** Gives a rough vapor pressure from the critical point and the acentric factor. It is another way to do what `lee_kesler_pressure` does.
+- **Call:**
+
+```rust
+pub fn ambrose_walton_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `T` | K | critical temperature in K | above 0 |
+| `pc` | `T` | Pa | critical pressure in Pa | above 0 |
+| `omega` | `T` | see meaning | acentric factor | finite |
+| `t` | `T` | K | temperature in K | above 0, not above `tc` |
+
+- **Result:** type `Result<T, Error>`. The vapor pressure in Pa.
+
+- **Errors:**
+
+  - Cause: An input is not finite, `tc`, `pc` or `t` is 0 or less, `t` is above `tc`, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::ambrose_walton_pressure;
+
+let r = ambrose_walton_pressure(650.0_f64, 2.2e7, 0.3, 500.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+2731780.7846008553
+```
+
+- **Method:** The Ambrose-Walton corresponding-states equation.
+
+### `acentric_factor`
+
+- **In plain words:** Tells you the acentric factor of a chemical. You need its critical pressure and its vapor pressure at 0.7 times its critical temperature.
+- **Call:**
+
+```rust
+pub fn acentric_factor<T: Float>(pc: T, psat: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pc` | `T` | see meaning | critical pressure | above 0 |
+| `psat` | `T` | see meaning | vapor pressure at `t = 0.7 tc`, in the same unit as `pc` | above 0 |
+
+- **Result:** type `Result<T, Error>`. The acentric factor. It has no unit.
+
+- **Errors:**
+
+  - Cause: `pc` or `psat` is not finite or is 0 or less.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::acentric_factor;
+
+let r = acentric_factor(2.2e7_f64, 1.0e6)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+0.34242268082220617
+```
+
+- **Method:** The definition, `omega = -log10(psat / pc) - 1`.
+
+### `lee_kesler_acentric`
+
+- **In plain words:** Estimates the acentric factor when you know the critical point and the normal boiling point. Use it when you have no vapor pressure at 0.7 times the critical temperature.
+- **Call:**
+
+```rust
+pub fn lee_kesler_acentric<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `T` | K | critical temperature in K | above 0 |
+| `pc` | `T` | Pa | critical pressure in Pa | above 0 |
+| `tb` | `T` | K | normal boiling point in K | above 0, below `tc` |
+
+- **Result:** type `Result<T, Error>`. The acentric factor. It has no unit.
+
+- **Errors:**
+
+  - Cause: An input is not finite, one is 0 or less, `tb` is not below `tc`, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::lee_kesler_acentric;
+
+let r = lee_kesler_acentric(650.0_f64, 2.2e7, 450.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+1.2444649884279024
+```
+
+- **Method:** The Lee-Kesler equation solved for the acentric factor at the normal boiling point.
+
+### `rackett_volume`
+
+- **In plain words:** Tells you the volume of one mole of a liquid at a given temperature. You need the critical point and the Rackett factor of the liquid.
+- **Call:**
+
+```rust
+pub fn rackett_volume<T: Float>(tc: T, pc: T, zra: T, t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `T` | K | critical temperature in K | above 0 |
+| `pc` | `T` | Pa | critical pressure in Pa | above 0 |
+| `zra` | `T` | none | the Rackett factor | above 0, no unit |
+| `t` | `T` | K | temperature in K | above 0, not above `tc` |
+
+- **Result:** type `Result<T, Error>`. The molar volume in m³/mol.
+
+- **Errors:**
+
+  - Cause: An input is not finite, one is 0 or less, `t` is above `tc`, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::rackett_volume;
+
+let r = rackett_volume(650.0_f64, 2.2e7, 0.25, 400.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+0.000021381730476660867
+```
+
+- **Method:** The Spencer-Danner form of the Rackett equation.
+
+### `rackett_volume_ref`
+
+- **In plain words:** Tells you the volume of one mole of a liquid at a new temperature. You know its volume at one other temperature.
+- **Call:**
+
+```rust
+pub fn rackett_volume_ref<T: Float>(tc: T, zra: T, t_ref: T, v_ref: T, t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `T` | K | critical temperature in K | above 0 |
+| `zra` | `T` | see meaning | the Rackett factor | above 0 |
+| `t_ref` | `T` | K | the known temperature in K | above 0, not above `tc` |
+| `v_ref` | `T` | m³/mol | the volume at `t_ref` in m³/mol | above 0 |
+| `t` | `T` | K | new temperature in K | above 0, not above `tc` |
+
+- **Result:** type `Result<T, Error>`. The molar volume at `t` in m³/mol.
+
+- **Errors:**
+
+  - Cause: An input is not finite, one is 0 or less, `t_ref` or `t` is above `tc`, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::rackett_volume_ref;
+
+let r = rackett_volume_ref(650.0_f64, 0.25, 300.0, 1.8e-5, 400.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+0.00002002214427020135
+```
+
+- **Method:** The Rackett equation, scaled by the known volume at the reference temperature.
+
+### `costald_volume`
+
+- **In plain words:** Tells you the volume of one mole of a liquid at a given temperature. Use it when you have the COSTALD characteristic volume and the acentric factor.
+- **Call:**
+
+```rust
+pub fn costald_volume<T: Float>(tc: T, v_star: T, omega: T, t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `T` | K | critical temperature in K | above 0 |
+| `v_star` | `T` | m³/mol | the characteristic volume in m³/mol | above 0 |
+| `omega` | `T` | see meaning | acentric factor | finite |
+| `t` | `T` | K | temperature in K (above 0). The ratio `t / tc` must be from 0.25 to 0.95. | none stated |
+
+- **Result:** type `Result<T, Error>`. The molar volume in m³/mol.
+
+- **Errors:**
+
+  - Cause: An input is not finite, `tc`, `v_star` or `t` is 0 or less, `t / tc` is outside 0.25 to 0.95, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::costald_volume;
+
+let r = costald_volume(650.0_f64, 1.5e-4, 0.3, 400.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+0.00005457075132762478
+```
+
+- **Method:** The COSTALD equation of Hankinson and Thomson.
+
+### `watson_enthalpy`
+
+- **In plain words:** Tells you the heat that turns one mole of liquid into gas at a new temperature. You know this heat at one other temperature.
+- **Call:**
+
+```rust
+pub fn watson_enthalpy<T: Float>(tc: T, t_ref: T, h_ref: T, n: T, t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `T` | K | critical temperature in K | above 0 |
+| `t_ref` | `T` | K | the known temperature in K | above 0, below `tc` |
+| `h_ref` | `T` | J/mol | the heat at `t_ref` in J/mol | above 0 |
+| `n` | `T` | see meaning | the Watson exponent | above 0; 0.38 is common |
+| `t` | `T` | K | new temperature in K | above 0, not above `tc` |
+
+- **Result:** type `Result<T, Error>`. The enthalpy of vaporization at `t`, in the unit of `h_ref`.
+
+- **Errors:**
+
+  - Cause: An input is not finite, one is 0 or less, `t_ref` is not below `tc`, `t` is above `tc`, or the result is below 0.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::watson_enthalpy;
+
+let r = watson_enthalpy(650.0_f64, 373.0, 40000.0, 0.38, 450.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+35343.46116267527
+```
+
+- **Method:** The Watson scaling law, `h = h_ref ((tc - t) / (tc - t_ref))^n`.
+
+### `pitzer_enthalpy`
+
+- **In plain words:** Tells you the heat that turns one mole of liquid into gas at a given temperature. You need only the critical temperature and the acentric factor.
+- **Call:**
+
+```rust
+pub fn pitzer_enthalpy<T: Float>(tc: T, omega: T, t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `T` | K | critical temperature in K | above 0 |
+| `omega` | `T` | see meaning | acentric factor | finite |
+| `t` | `T` | K | temperature in K | above 0, not above `tc` |
+
+- **Result:** type `Result<T, Error>`. The enthalpy of vaporization in J/mol.
+
+- **Errors:**
+
+  - Cause: An input is not finite, `tc` or `t` is 0 or less, `t` is above `tc`, or the result is below 0.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::pitzer_enthalpy;
+
+let r = pitzer_enthalpy(650.0_f64, 0.3, 400.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+38765.24531503059
+```
+
+- **Method:** The Pitzer corresponding-states equation.
+
+### `riedel_enthalpy`
+
+- **In plain words:** Tells you the heat that turns one mole of liquid into gas at the normal boiling point. You need the critical point and the boiling point.
+- **Call:**
+
+```rust
+pub fn riedel_enthalpy<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `T` | K | critical temperature in K | above 0 |
+| `pc` | `T` | Pa | critical pressure in Pa | above 0 |
+| `tb` | `T` | K | normal boiling point in K | above 0, below `tc` |
+
+- **Result:** type `Result<T, Error>`. The enthalpy of vaporization at `tb` in J/mol.
+
+- **Errors:**
+
+  - Cause: An input is not finite, one is 0 or less, `tb` is not below `tc`, or the result is below 0.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::riedel_enthalpy;
+
+let r = riedel_enthalpy(650.0_f64, 2.2e7, 373.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+41692.877519266505
+```
+
+- **Method:** The Riedel equation.
+
+### `chen_enthalpy`
+
+- **In plain words:** Tells you the heat that turns one mole of liquid into gas at the normal boiling point. It is another way to do what `riedel_enthalpy` does.
+- **Call:**
+
+```rust
+pub fn chen_enthalpy<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `T` | K | critical temperature in K | above 0 |
+| `pc` | `T` | Pa | critical pressure in Pa | above 0 |
+| `tb` | `T` | K | normal boiling point in K | above 0, below `tc` |
+
+- **Result:** type `Result<T, Error>`. The enthalpy of vaporization at `tb` in J/mol.
+
+- **Errors:**
+
+  - Cause: An input is not finite, one is 0 or less, `tb` is not below `tc`, or the result is below 0.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::chen_enthalpy;
+
+let r = chen_enthalpy(650.0_f64, 2.2e7, 373.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+41953.57270563149
+```
+
+- **Method:** The Chen equation.
+
+### `dippr_100`
+
+- **In plain words:** Works out a property at a temperature from a polynomial. It is a plain sum of powers of the temperature.
+- **Call:**
+
+```rust
+pub fn dippr_100<T: Float>(c: &[T; 5], t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `&[T; 5]` | see meaning | five coefficients `[A, B, C, D, E]` | finite |
+| `t` | `T` | K | temperature in K | above 0 |
+
+- **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients.
+
+- **Errors:**
+
+  - Cause: A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::dippr_100;
+
+let r = dippr_100(&[2.0_f64, 0.5, 0.0, 0.0, 0.0], 300.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+152
+```
+
+- **Method:** DIPPR form 100, `A + B t + C t² + D t³ + E t⁴`.
+
+### `dippr_101`
+
+- **In plain words:** Works out a property that changes by a large factor with temperature, such as vapor pressure or viscosity of a liquid.
+- **Call:**
+
+```rust
+pub fn dippr_101<T: Float>(c: &[T; 5], t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `&[T; 5]` | see meaning | five coefficients `[A, B, C, D, E]` | finite |
+| `t` | `T` | K | temperature in K | above 0 |
+
+- **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients. It is always above 0.
+
+- **Errors:**
+
+  - Cause: A coefficient or `t` is not finite, `t` is 0 or less, or the result is 0 or less or does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::dippr_101;
+
+let r = dippr_101(&[70.0_f64, -7000.0, -7.0, 6.0e-6, 2.0], 300.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+1451.262787108848
+```
+
+- **Method:** DIPPR form 101, `exp(A + B / t + C ln t + D t^E)`.
+
+### `dippr_102`
+
+- **In plain words:** Works out a property of a gas, such as viscosity or thermal conductivity, at a given temperature.
+- **Call:**
+
+```rust
+pub fn dippr_102<T: Float>(c: &[T; 4], t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `&[T; 4]` | see meaning | four coefficients `[A, B, C, D]` | finite |
+| `t` | `T` | K | temperature in K | above 0 |
+
+- **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients.
+
+- **Errors:**
+
+  - Cause: A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::dippr_102;
+
+let r = dippr_102(&[1.0e-6_f64, 0.9, 100.0, 0.0], 300.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+0.00012719510338178054
+```
+
+- **Method:** DIPPR form 102, `A t^B / (1 + C / t + D / t²)`.
+
+### `dippr_104`
+
+- **In plain words:** Works out a property that has terms in inverse powers of the temperature, such as the second virial coefficient of a gas.
+- **Call:**
+
+```rust
+pub fn dippr_104<T: Float>(c: &[T; 5], t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `&[T; 5]` | see meaning | five coefficients `[A, B, C, D, E]` | finite |
+| `t` | `T` | K | temperature in K | above 0 |
+
+- **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients.
+
+- **Errors:**
+
+  - Cause: A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::dippr_104;
+
+let r = dippr_104(&[0.1_f64, -100.0, 1.0e6, -1.0e8, 1.0e9], 300.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+-0.19629629629776965
+```
+
+- **Method:** DIPPR form 104, `A + B / t + C / t³ + D / t⁸ + E / t⁹`.
+
+### `dippr_105`
+
+- **In plain words:** Works out the density of a liquid at a given temperature. You need it to stay at or below the critical temperature of your fit.
+- **Call:**
+
+```rust
+pub fn dippr_105<T: Float>(c: &[T; 4], t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `&[T; 4]` | see meaning | four coefficients `[A, B, C, D]` | finite; `B` and `C` above 0 |
+| `t` | `T` | K | temperature in K | above 0, not above `C` |
+
+- **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients.
+
+- **Errors:**
+
+  - Cause: A coefficient or `t` is not finite, `B` or `C` is 0 or less, `t` is 0 or less or above `C`, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::dippr_105;
+
+let r = dippr_105(&[5.0_f64, 0.25, 650.0, 0.28], 400.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+57.77777048247776
+```
+
+- **Method:** DIPPR form 105, `A / B^(1 + (1 - t / C)^D)`.
+
+### `dippr_106`
+
+- **In plain words:** Works out a property that falls to zero at the critical temperature, such as the enthalpy of vaporization or the surface tension.
+- **Call:**
+
+```rust
+pub fn dippr_106<T: Float>(c: &[T; 5], tc: T, t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `&[T; 5]` | see meaning | five coefficients `[A, B, C, D, E]` | finite |
+| `tc` | `T` | K | critical temperature in K | finite, above 0 |
+| `t` | `T` | K | temperature in K | above 0, not above `tc` |
+
+- **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients.
+
+- **Errors:**
+
+  - Cause: A coefficient, `tc` or `t` is not finite, `tc` or `t` is 0 or less, `t` is above `tc`, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::dippr_106;
+
+let r = dippr_106(&[1.0e5_f64, 0.38, 0.0, 0.0, 0.0], 650.0, 400.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+69552.08086337427
+```
+
+- **Method:** DIPPR form 106, `A (1 - tr)^(B + C tr + D tr² + E tr³)` with `tr = t / tc`.
+
+### `dippr_107`
+
+- **In plain words:** Works out the heat capacity of an ideal gas at a given temperature. Use it when your source gives the Aly-Lee form.
+- **Call:**
+
+```rust
+pub fn dippr_107<T: Float>(c: &[T; 5], t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `&[T; 5]` | see meaning | five coefficients `[A, B, C, D, E]` | finite; `C` and `E` above 0 |
+| `t` | `T` | K | temperature in K | above 0 |
+
+- **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients.
+
+- **Errors:**
+
+  - Cause: A coefficient or `t` is not finite, `C` or `E` is 0 or less, `t` is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::dippr_107;
+
+let r = dippr_107(&[3.0e4_f64, 8.0e4, 1500.0, 4.0e4, 700.0], 300.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+38402.86690912984
+```
+
+- **Method:** DIPPR form 107, with a `sinh` term and a `cosh` term.
+
+### `nasa7_cp_r`
+
+- **In plain words:** Tells you how much heat an ideal gas needs to warm up by 1 K, as a ratio to the gas constant. You need the 7 NASA numbers of the right temperature range.
+- **Call:**
+
+```rust
+pub fn nasa7_cp_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `&[T; 7]` | see meaning | seven coefficients | finite |
+| `t` | `T` | K | temperature in K | above 0 |
+
+- **Result:** type `Result<T, Error>`. `cp / R`. It has no unit.
+
+- **Errors:**
+
+  - Cause: A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::nasa7_cp_r;
+
+let r = nasa7_cp_r(&[3.0_f64, 1.0e-3, -1.0e-7, 1.0e-11, -1.0e-15, -1000.0, 4.0], 500.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+3.4761875
+```
+
+- **Method:** The NASA 7-term polynomial for heat capacity.
+
+### `nasa7_h_rt`
+
+- **In plain words:** Tells you the enthalpy of an ideal gas, as a ratio to `R t`. Use it to find the heat that a gas stream carries.
+- **Call:**
+
+```rust
+pub fn nasa7_h_rt<T: Float>(a: &[T; 7], t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `&[T; 7]` | see meaning | seven coefficients | finite |
+| `t` | `T` | K | temperature in K | above 0 |
+
+- **Result:** type `Result<T, Error>`. `h / (R t)`. It has no unit.
+
+- **Errors:**
+
+  - Cause: A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::nasa7_h_rt;
+
+let r = nasa7_h_rt(&[3.0_f64, 1.0e-3, -1.0e-7, 1.0e-11, -1.0e-15, -1000.0, 4.0], 500.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+1.2419666666666664
+```
+
+- **Method:** The NASA 7-term polynomial for enthalpy.
+
+### `nasa7_s_r`
+
+- **In plain words:** Tells you the entropy of an ideal gas, as a ratio to the gas constant. Use it for balances of energy that need entropy.
+- **Call:**
+
+```rust
+pub fn nasa7_s_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `&[T; 7]` | see meaning | seven coefficients | finite |
+| `t` | `T` | K | temperature in K | above 0 |
+
+- **Result:** type `Result<T, Error>`. `s / R`. It has no unit.
+
+- **Errors:**
+
+  - Cause: A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::nasa7_s_r;
+
+let r = nasa7_s_r(&[3.0_f64, 1.0e-3, -1.0e-7, 1.0e-11, -1.0e-15, -1000.0, 4.0], 500.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+23.131725336933243
+```
+
+- **Method:** The NASA 7-term polynomial for entropy.
+
+### `nasa9_cp_r`
+
+- **In plain words:** Tells you how much heat an ideal gas needs to warm up by 1 K, as a ratio to the gas constant. Use it when your source gives 9 NASA numbers.
+- **Call:**
+
+```rust
+pub fn nasa9_cp_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `&[T; 9]` | see meaning | nine coefficients | finite |
+| `t` | `T` | K | temperature in K | above 0 |
+
+- **Result:** type `Result<T, Error>`. `cp / R`. It has no unit.
+
+- **Errors:**
+
+  - Cause: A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::nasa9_cp_r;
+
+let r = nasa9_cp_r(&[0.0_f64, 0.0, 3.5, 1.0e-3, -1.0e-7, 1.0e-11, -1.0e-15, -1000.0, 4.0], 500.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+3.9761875
+```
+
+- **Method:** The NASA 9-term polynomial for heat capacity.
+
+### `nasa9_h_rt`
+
+- **In plain words:** Tells you the enthalpy of an ideal gas, as a ratio to `R t`. Use it when your source gives 9 NASA numbers.
+- **Call:**
+
+```rust
+pub fn nasa9_h_rt<T: Float>(a: &[T; 9], t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `&[T; 9]` | see meaning | nine coefficients | finite |
+| `t` | `T` | K | temperature in K | above 0 |
+
+- **Result:** type `Result<T, Error>`. `h / (R t)`. It has no unit.
+
+- **Errors:**
+
+  - Cause: A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::nasa9_h_rt;
+
+let r = nasa9_h_rt(&[0.0_f64, 0.0, 3.5, 1.0e-3, -1.0e-7, 1.0e-11, -1.0e-15, -1000.0, 4.0], 500.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+1.7419666666666664
+```
+
+- **Method:** The NASA 9-term polynomial for enthalpy.
+
+### `nasa9_s_r`
+
+- **In plain words:** Tells you the entropy of an ideal gas, as a ratio to the gas constant. Use it when your source gives 9 NASA numbers.
+- **Call:**
+
+```rust
+pub fn nasa9_s_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `&[T; 9]` | see meaning | nine coefficients | finite |
+| `t` | `T` | K | temperature in K | above 0 |
+
+- **Result:** type `Result<T, Error>`. `s / R`. It has no unit.
+
+- **Errors:**
+
+  - Cause: A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::nasa9_s_r;
+
+let r = nasa9_s_r(&[0.0_f64, 0.0, 3.5, 1.0e-3, -1.0e-7, 1.0e-11, -1.0e-15, -1000.0, 4.0], 500.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+26.239029386144338
+```
+
+- **Method:** The NASA 9-term polynomial for entropy.
+
+### `shomate_cp`
+
+- **In plain words:** Tells you how much heat one mole of an ideal gas needs to warm up by 1 K. Use it when your source gives Shomate numbers.
+- **Call:**
+
+```rust
+pub fn shomate_cp<T: Float>(c: &[T; 8], t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `&[T; 8]` | see meaning | eight coefficients `[A, B, C, D, E, F, G, H]` | finite |
+| `t` | `T` | K | temperature in K | above 0 |
+
+- **Result:** type `Result<T, Error>`. The heat capacity in J/(mol K).
+
+- **Errors:**
+
+  - Cause: A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::shomate_cp;
+
+let r = shomate_cp(&[30.0_f64, 10.0, 5.0, -1.0, 0.1, -250.0, 200.0, -240.0], 500.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+36.525
+```
+
+- **Method:** The Shomate equation for heat capacity, with `t / 1000` as the variable.
+
+### `shomate_enthalpy`
+
+- **In plain words:** Tells you how much heat one mole of an ideal gas gains when it warms from 298.15 K to the temperature `t`.
+- **Call:**
+
+```rust
+pub fn shomate_enthalpy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `&[T; 8]` | see meaning | eight coefficients | finite |
+| `t` | `T` | K | temperature in K | above 0 |
+
+- **Result:** type `Result<T, Error>`. The enthalpy change from 298.15 K, in kJ/mol.
+
+- **Errors:**
+
+  - Cause: A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::shomate_enthalpy;
+
+let r = shomate_enthalpy(&[30.0_f64, 10.0, 5.0, -1.0, 0.1, -250.0, 200.0, -240.0], 500.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+6.242708333333326
+```
+
+- **Method:** The Shomate equation for enthalpy.
+
+### `shomate_entropy`
+
+- **In plain words:** Tells you the entropy of one mole of an ideal gas at the temperature `t`.
+- **Call:**
+
+```rust
+pub fn shomate_entropy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `&[T; 8]` | see meaning | eight coefficients | finite |
+| `t` | `T` | K | temperature in K | above 0 |
+
+- **Result:** type `Result<T, Error>`. The entropy in J/(mol K).
+
+- **Errors:**
+
+  - Cause: A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::shomate_entropy;
+
+let r = shomate_entropy(&[30.0_f64, 10.0, 5.0, -1.0, 0.1, -250.0, 200.0, -240.0], 500.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+184.58891791653497
+```
+
+- **Method:** The Shomate equation for entropy.
+
+### `letsou_stiel_viscosity`
+
+- **In plain words:** Estimates the viscosity of a liquid at a high temperature. Use it when you know the critical point and the acentric factor.
+- **Call:**
+
+```rust
+pub fn letsou_stiel_viscosity<T: Float>(tc: T, pc: T, omega: T, mw: T, t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `T` | K | critical temperature in K | above 0 |
+| `pc` | `T` | Pa | critical pressure in Pa | above 0 |
+| `omega` | `T` | see meaning | acentric factor | finite |
+| `mw` | `T` | g/mol | molar mass in g/mol | above 0 |
+| `t` | `T` | K | temperature in K | above 0 |
+
+- **Result:** type `Result<T, Error>`. The viscosity in Pa s.
+
+- **Errors:**
+
+  - Cause: An input is not finite, `tc`, `pc`, `mw` or `t` is 0 or less, or the result is 0 or less (the temperature is above the range of the method).
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::letsou_stiel_viscosity;
+
+let r = letsou_stiel_viscosity(650.0_f64, 2.2e7, 0.3, 100.0, 300.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+0.0013784442496956742
+```
+
+- **Method:** The Letsou-Stiel correlation with the reduced temperature.
+
+### `chapman_enskog_viscosity`
+
+- **In plain words:** Estimates the viscosity of a dilute gas at a given temperature. You need the size and the stickiness of the molecule.
+- **Call:**
+
+```rust
+pub fn chapman_enskog_viscosity<T: Float>(mw: T, sigma: T, eps_k: T, t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mw` | `T` | g/mol | molar mass in g/mol | above 0 |
+| `sigma` | `T` | see meaning | molecule diameter in angstrom | above 0 |
+| `eps_k` | `T` | K | energy ratio ε/k in K | above 0 |
+| `t` | `T` | K | temperature in K | above 0 |
+
+- **Result:** type `Result<T, Error>`. The viscosity in Pa s.
+
+- **Errors:**
+
+  - Cause: An input is not finite, an input is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::chapman_enskog_viscosity;
+
+let r = chapman_enskog_viscosity(28.0_f64, 3.7, 90.0, 300.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+0.00001766459384717864
+```
+
+- **Method:** The Chapman-Enskog equation with the collision integral of Neufeld.
+
+### `sato_riedel_conductivity`
+
+- **In plain words:** Estimates how well a liquid carries heat. You need its critical and boiling temperatures.
+- **Call:**
+
+```rust
+pub fn sato_riedel_conductivity<T: Float>(tc: T, tb: T, mw: T, t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `T` | K | critical temperature in K | above 0 |
+| `tb` | `T` | K | normal boiling point in K | above 0, below `tc` |
+| `mw` | `T` | g/mol | molar mass in g/mol | above 0 |
+| `t` | `T` | K | temperature in K | above 0, not above `tc` |
+
+- **Result:** type `Result<T, Error>`. The thermal conductivity in W/(m K).
+
+- **Errors:**
+
+  - Cause: An input is not finite, an input is 0 or less, `tb` is not below `tc`, `t` is above `tc`, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::sato_riedel_conductivity;
+
+let r = sato_riedel_conductivity(650.0_f64, 373.0, 100.0, 300.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+0.12580965200507702
+```
+
+- **Method:** The Sato-Riedel correlation.
+
+### `eucken_conductivity`
+
+- **In plain words:** Estimates how well a dilute gas carries heat. You know its viscosity and its heat capacity.
+- **Call:**
+
+```rust
+pub fn eucken_conductivity<T: Float>(mw: T, cv: T, eta: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mw` | `T` | g/mol | molar mass in g/mol | above 0 |
+| `cv` | `T` | J/(mol K) | heat capacity at constant volume in J/ | mol K) (above 0 |
+| `eta` | `T` | Pa s | viscosity in Pa s | above 0 |
+
+- **Result:** type `Result<T, Error>`. The thermal conductivity in W/(m K).
+
+- **Errors:**
+
+  - Cause: An input is not finite, an input is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::eucken_conductivity;
+
+let r = eucken_conductivity(28.0_f64, 20.8, 1.8e-5)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+0.025397704858400226
+```
+
+- **Method:** The Eucken relation, `k = eta (cv + 2.25 R) / M`.
+
+### `eucken_modified_conductivity`
+
+- **In plain words:** Estimates how well a dilute gas carries heat. It is a closer fit than `eucken_conductivity` for molecules with more than one atom.
+- **Call:**
+
+```rust
+pub fn eucken_modified_conductivity<T: Float>(mw: T, cv: T, eta: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mw` | `T` | g/mol | molar mass in g/mol | above 0 |
+| `cv` | `T` | J/(mol K) | heat capacity at constant volume in J/ | mol K) (above 0 |
+| `eta` | `T` | Pa s | viscosity in Pa s | above 0 |
+
+- **Result:** type `Result<T, Error>`. The thermal conductivity in W/(m K).
+
+- **Errors:**
+
+  - Cause: An input is not finite, an input is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::eucken_modified_conductivity;
+
+let r = eucken_modified_conductivity(28.0_f64, 20.8, 1.8e-5)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+0.02711095639337008
+```
+
+- **Method:** The modified Eucken relation, `k = eta (1.32 cv + 1.77 R) / M`.
+
+### `group_sum`
+
+- **In plain words:** Adds up the parts of a molecule. For each kind of group you give the count and the amount that one group adds.
+- **Call:**
+
+```rust
+pub fn group_sum<T: Float>(counts: &[T], values: &[T]) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `counts` | `&[T]` | see meaning | how many groups of each kind | finite, not below 0; fractions are allowed |
+| `values` | `&[T]` | see meaning | the amount of each kind | finite; the same length as `counts` |
+
+- **Result:** type `Result<T, Error>`. The sum of each count times its amount. An empty list gives 0.
+
+- **Errors:**
+
+  - Cause: A count is not finite or is below 0, the lists differ in length, a value is not finite, or the sum does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::group_sum;
+
+let r = group_sum(&[1.0_f64, 2.0], &[10.0, 5.0])?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+20
+```
+
+- **Method:** The sum of `counts[k] * values[k]`, added in order.
+
+### `joback_tb`
+
+- **In plain words:** Estimates the normal boiling point of a chemical from the groups in its molecule.
+- **Call:**
+
+```rust
+pub fn joback_tb<T: Float>(sum: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `T` | see meaning | the Joback group sum for boiling point | finite |
+
+- **Result:** type `Result<T, Error>`. The normal boiling point in K.
+
+- **Errors:**
+
+  - Cause: `sum` is not finite, or the result is below 0 or does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::joback_tb;
+
+let r = joback_tb(100.0_f64)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+298
+```
+
+- **Method:** Joback: `198 + sum`.
+
+### `joback_tm`
+
+- **In plain words:** Estimates the melting point of a chemical from the groups in its molecule.
+- **Call:**
+
+```rust
+pub fn joback_tm<T: Float>(sum: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `T` | see meaning | the Joback group sum for melting point | finite |
+
+- **Result:** type `Result<T, Error>`. The melting point in K.
+
+- **Errors:**
+
+  - Cause: `sum` is not finite, or the result is below 0 or does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::joback_tm;
+
+let r = joback_tm(100.0_f64)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+222.5
+```
+
+- **Method:** Joback: `122.5 + sum`.
+
+### `joback_tc`
+
+- **In plain words:** Estimates the critical temperature of a chemical. You need its boiling point and its group sum.
+- **Call:**
+
+```rust
+pub fn joback_tc<T: Float>(tb: T, sum: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tb` | `T` | K | normal boiling point in K | above 0 |
+| `sum` | `T` | see meaning | the Joback group sum for critical temperature | finite |
+
+- **Result:** type `Result<T, Error>`. The critical temperature in K.
+
+- **Errors:**
+
+  - Cause: `tb` or `sum` is not finite, `tb` is 0 or less, or the result is below 0 or does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::joback_tc;
+
+let r = joback_tc(400.0_f64, 0.1)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+596.5697240865027
+```
+
+- **Method:** Joback: `tb / (0.584 + 0.965 sum - sum²)`.
+
+### `joback_pc`
+
+- **In plain words:** Estimates the critical pressure of a chemical. You need the number of atoms in a molecule and its group sum.
+- **Call:**
+
+```rust
+pub fn joback_pc<T: Float>(atoms: T, sum: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `atoms` | `T` | see meaning | the number of atoms in the molecule | finite, above 0 |
+| `sum` | `T` | see meaning | the Joback group sum for critical pressure | finite |
+
+- **Result:** type `Result<T, Error>`. The critical pressure in Pa.
+
+- **Errors:**
+
+  - Cause: `atoms` or `sum` is not finite, `atoms` is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::joback_pc;
+
+let r = joback_pc(10.0_f64, 0.02)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+6399999.999999997
+```
+
+- **Method:** Joback: `1e5 / (0.113 + 0.0032 atoms - sum)²`.
+
+### `joback_vc`
+
+- **In plain words:** Estimates the volume of one mole of a chemical at its critical point.
+- **Call:**
+
+```rust
+pub fn joback_vc<T: Float>(sum: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `T` | see meaning | the Joback group sum for critical volume | finite |
+
+- **Result:** type `Result<T, Error>`. The critical volume in m³/mol.
+
+- **Errors:**
+
+  - Cause: `sum` is not finite, or the result is below 0 or does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::joback_vc;
+
+let r = joback_vc(100.0_f64)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+0.0001175
+```
+
+- **Method:** Joback: `(17.5 + sum) * 1e-6`.
+
+### `joback_hf`
+
+- **In plain words:** Estimates the heat that is set free or taken in when one mole of an ideal gas forms from its elements.
+- **Call:**
+
+```rust
+pub fn joback_hf<T: Float>(sum: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `T` | see meaning | the Joback group sum for enthalpy of formation | finite |
+
+- **Result:** type `Result<T, Error>`. The enthalpy of formation in J/mol. It can be negative.
+
+- **Errors:**
+
+  - Cause: `sum` is not finite, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::joback_hf;
+
+let r = joback_hf(-100.0_f64)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+-31709.999999999993
+```
+
+- **Method:** Joback: `(68.29 + sum) * 1e3`.
+
+### `joback_gf`
+
+- **In plain words:** Estimates the Gibbs energy of formation of an ideal gas. It tells you if a chemical forms on its own from its elements.
+- **Call:**
+
+```rust
+pub fn joback_gf<T: Float>(sum: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `T` | see meaning | the Joback group sum for Gibbs energy | finite |
+
+- **Result:** type `Result<T, Error>`. The Gibbs energy of formation in J/mol. It can be negative.
+
+- **Errors:**
+
+  - Cause: `sum` is not finite, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::joback_gf;
+
+let r = joback_gf(-50.0_f64)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+3880.0000000000027
+```
+
+- **Method:** Joback: `(53.88 + sum) * 1e3`.
+
+### `joback_hvap`
+
+- **In plain words:** Estimates the heat that turns one mole of liquid into gas at the normal boiling point.
+- **Call:**
+
+```rust
+pub fn joback_hvap<T: Float>(sum: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `T` | see meaning | the Joback group sum for enthalpy of vaporization | finite |
+
+- **Result:** type `Result<T, Error>`. The enthalpy of vaporization in J/mol.
+
+- **Errors:**
+
+  - Cause: `sum` is not finite, or the result is below 0 or does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::joback_hvap;
+
+let r = joback_hvap(20.0_f64)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+35300
+```
+
+- **Method:** Joback: `(15.30 + sum) * 1e3`.
+
+### `joback_hfus`
+
+- **In plain words:** Estimates the heat that melts one mole of a solid at its melting point.
+- **Call:**
+
+```rust
+pub fn joback_hfus<T: Float>(sum: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `T` | see meaning | the Joback group sum for enthalpy of fusion | finite |
+
+- **Result:** type `Result<T, Error>`. The enthalpy of fusion in J/mol.
+
+- **Errors:**
+
+  - Cause: `sum` is not finite, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::joback_hfus;
+
+let r = joback_hfus(10.0_f64)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+9120
+```
+
+- **Method:** Joback: `(-0.88 + sum) * 1e3`.
+
+### `joback_cp`
+
+- **In plain words:** Estimates the heat capacity of an ideal gas at a given temperature from the groups in its molecule.
+- **Call:**
+
+```rust
+pub fn joback_cp<T: Float>(sums: &[T; 4], t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sums` | `&[T; 4]` | see meaning | four Joback group sums for the heat-capacity terms | finite |
+| `t` | `T` | K | temperature in K | above 0 |
+
+- **Result:** type `Result<T, Error>`. The heat capacity in J/(mol K).
+
+- **Errors:**
+
+  - Cause: A sum or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::joback_cp;
+
+let r = joback_cp(&[10.0_f64, 0.1, -1.0e-4, 1.0e-7], 300.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+29.141999999999996
+```
+
+- **Method:** Joback: a polynomial of the third degree in the temperature.
+
+### `joback_viscosity`
+
+- **In plain words:** Estimates the viscosity of a liquid at a given temperature from the groups in its molecule.
+- **Call:**
+
+```rust
+pub fn joback_viscosity<T: Float>(mw: T, sums: &[T; 2], t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mw` | `T` | g/mol | molar mass in g/mol | above 0 |
+| `sums` | `&[T; 2]` | see meaning | two Joback group sums for viscosity | finite |
+| `t` | `T` | K | temperature in K | above 0 |
+
+- **Result:** type `Result<T, Error>`. The viscosity in Pa s.
+
+- **Errors:**
+
+  - Cause: An input is not finite, `mw` or `t` is 0 or less, or the result is below 0 or does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::joback_viscosity;
+
+let r = joback_viscosity(100.0_f64, &[500.0, 0.5], 300.0)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+0.0016239456887682392
+```
+
+- **Method:** Joback: `mw * exp((s0 - 597.82) / t + s1 - 11.202)`.
+
+### `lydersen_tc`
+
+- **In plain words:** Estimates the critical temperature of a chemical. You need its boiling point and its Lydersen group sum.
+- **Call:**
+
+```rust
+pub fn lydersen_tc<T: Float>(tb: T, sum: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tb` | `T` | K | normal boiling point in K | above 0 |
+| `sum` | `T` | see meaning | the Lydersen group sum | finite |
+
+- **Result:** type `Result<T, Error>`. The critical temperature in K.
+
+- **Errors:**
+
+  - Cause: An input is not finite, `tb` is 0 or less, or the result is 0 or less or does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::lydersen_tc;
+
+let r = lydersen_tc(373.0_f64, 0.2)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+513.0674002751033
+```
+
+- **Method:** Lydersen: `tb / (0.567 + sum - sum²)`.
+
+### `lydersen_pc`
+
+- **In plain words:** Estimates the critical pressure of a chemical. You need its molar mass and its Lydersen group sum.
+- **Call:**
+
+```rust
+pub fn lydersen_pc<T: Float>(mw: T, sum: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mw` | `T` | g/mol | molar mass in g/mol | above 0 |
+| `sum` | `T` | see meaning | the Lydersen group sum | finite |
+
+- **Result:** type `Result<T, Error>`. The critical pressure in Pa.
+
+- **Errors:**
+
+  - Cause: An input is not finite, `mw` is 0 or less, or the result is 0 or less or does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::lydersen_pc;
+
+let r = lydersen_pc(100.0_f64, 0.5)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+14360119.047619045
+```
+
+- **Method:** Lydersen: `101325 mw / (0.34 + sum)²`.
+
+### `lydersen_vc`
+
+- **In plain words:** Estimates the volume of one mole of a chemical at its critical point.
+- **Call:**
+
+```rust
+pub fn lydersen_vc<T: Float>(sum: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `T` | see meaning | the Lydersen group sum | finite |
+
+- **Result:** type `Result<T, Error>`. The critical volume in m³/mol.
+
+- **Errors:**
+
+  - Cause: `sum` is not finite, or the result is 0 or less or does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::lydersen_vc;
+
+let r = lydersen_vc(0.2_f64)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+0.0000402
+```
+
+- **Method:** Lydersen: `(40 + sum) * 1e-6`.
+
+### `cg_tc`
+
+- **In plain words:** Estimates the critical temperature of a chemical from its groups, by the Constantinou-Gani method.
+- **Call:**
+
+```rust
+pub fn cg_tc<T: Float>(sum: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `T` | see meaning | the group sum | finite, above 0 |
+
+- **Result:** type `Result<T, Error>`. The critical temperature in K.
+
+- **Errors:**
+
+  - Cause: `sum` is not finite or is 0 or less, or the result is 0 or less or does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::cg_tc;
+
+let r = cg_tc(5.0_f64)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+291.5142702033637
+```
+
+- **Method:** Constantinou-Gani: `181.128 ln(sum)`.
+
+### `cg_pc`
+
+- **In plain words:** Estimates the critical pressure of a chemical from its groups, by the Constantinou-Gani method.
+- **Call:**
+
+```rust
+pub fn cg_pc<T: Float>(sum: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `T` | see meaning | the group sum | finite |
+
+- **Result:** type `Result<T, Error>`. The critical pressure in Pa.
+
+- **Errors:**
+
+  - Cause: `sum` is not finite, or the result is 0 or less or does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::cg_pc;
+
+let r = cg_pc(5.0_f64)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+140894.34344895172
+```
+
+- **Method:** Constantinou-Gani: `(1 / (sum + 0.10022)² + 1.3705) * 1e5`.
+
+### `cg_vc`
+
+- **In plain words:** Estimates the volume of one mole of a chemical at its critical point, by the Constantinou-Gani method.
+- **Call:**
+
+```rust
+pub fn cg_vc<T: Float>(sum: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `T` | see meaning | the group sum | finite |
+
+- **Result:** type `Result<T, Error>`. The critical volume in m³/mol.
+
+- **Errors:**
+
+  - Cause: `sum` is not finite, or the result is 0 or less or does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::cg_vc;
+
+let r = cg_vc(5.0_f64)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+0.004995650000000001
+```
+
+- **Method:** Constantinou-Gani: `(sum - 0.00435) * 1e-3`.
+
+### `cg_tb`
+
+- **In plain words:** Estimates the normal boiling point of a chemical from its groups, by the Constantinou-Gani method.
+- **Call:**
+
+```rust
+pub fn cg_tb<T: Float>(sum: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `T` | see meaning | the group sum | finite, above 0 |
+
+- **Result:** type `Result<T, Error>`. The normal boiling point in K.
+
+- **Errors:**
+
+  - Cause: `sum` is not finite or is 0 or less, or the result is 0 or less or does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::cg_tb;
+
+let r = cg_tb(5.0_f64)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+328.9031223471203
+```
+
+- **Method:** Constantinou-Gani: `204.359 ln(sum)`.
+
+### `cg_tm`
+
+- **In plain words:** Estimates the melting point of a chemical from its groups, by the Constantinou-Gani method.
+- **Call:**
+
+```rust
+pub fn cg_tm<T: Float>(sum: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `T` | see meaning | the group sum | finite, above 0 |
+
+- **Result:** type `Result<T, Error>`. The melting point in K.
+
+- **Errors:**
+
+  - Cause: `sum` is not finite or is 0 or less, or the result is 0 or less or does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::cg_tm;
+
+let r = cg_tm(5.0_f64)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+164.8466781810627
+```
+
+- **Method:** Constantinou-Gani: `102.425 ln(sum)`.
+
+### `cg_omega`
+
+- **In plain words:** Estimates the acentric factor of a chemical from its groups, by the Constantinou-Gani method.
+- **Call:**
+
+```rust
+pub fn cg_omega<T: Float>(sum: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `T` | see meaning | the group sum | finite, above 0 |
+
+- **Result:** type `Result<T, Error>`. The acentric factor. It has no unit.
+
+- **Errors:**
+
+  - Cause: `sum` is not finite or is 0 or less, or the result is 0 or less or does not fit in the number type.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::cg_omega;
+
+let r = cg_omega(5.0_f64)?;
+println!("{r}");
+```
+
+Printed result:
+
+```text
+1.3321731859140113
+```
+
+- **Method:** Constantinou-Gani: `0.4085 ln(sum + 1.1507)^(1 / 0.5050)`.
+
+### `parse_record`
+
+- **In plain words:** Reads one line of text with the coefficients of one chemical and one property. Use it to load your own data file line by line.
+- **Call:**
+
+```rust
+pub fn parse_record<'a>(line: &'a str) -> Result<Option<Record<'a>>, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `line` | `&str` | see meaning | text with 8 fields separated by `;`: name, InChIKey, PubChem CID, property, form, `tmin`, `tmax` and the coefficients. InChIKey and CID may be empty. `tmin` must be above 0 and `tmax` above `tmin`. | none stated |
+
+- **Result:** type `Result<Option<Record<'a>>, Error>`. A record, or nothing for an empty line or a line that starts with `#`.
+
+The `Record<'a>` struct has these public fields:
+
+- `compound`: a `Compound` with the name, InChIKey and PubChem CID of the line.
+- `property`: `&str`, free text that names the property (for example `psat Pa`).
+- `form`: a `Form`, the equation of the coefficients.
+- `tmin`, `tmax`: `f64`, the temperature range in K.
+- `coefficients`: `[f64; 8]`, the coefficients in `coefficients[..count]`; the rest is 0.
+- `count`: `usize`, how many coefficients the line has.
+
+The `Form` enum is `#[non_exhaustive]`. Its variants are `Antoine`, `Wagner25`, `Wagner36`, `Dippr100`, `Dippr101`, `Dippr102`, `Dippr104`, `Dippr105`, `Dippr106`, `Dippr107`, `Nasa7` and `Shomate`.
+
+- **Errors:**
+
+  - Cause: The line has not 8 fields, the name, InChIKey or CID is not valid, the form is not known, `tmin` or `tmax` is not a valid number in order, or the count of the coefficients is wrong for the form or one of them is not a finite number.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - This function gives no other error.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::parse_record;
+
+let record = parse_record("example;;;cp;dippr100;200;400;2 0.5 0 0 0")?
+    .expect("the line is not blank");
+println!("{:?} {} {}", record.form, record.count, record.coefficients[0]);
+```
+
+Printed result:
+
+```text
+Dippr100 5 2
+```
+
+- **Method:** The function splits the line, checks each field in order and keeps the coefficients in the record.
+
+### `record_eval`
+
+- **In plain words:** Works out the property of a record at a temperature. It picks the right equation from the form of the record.
+- **Call:**
+
+```rust
+pub fn record_eval<T: Float>(record: &Record<'_>, t: T) -> Result<T, Error>;
+```
+
+  `T` is `f32` or `f64`. The result has the type of the inputs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `record` | `&Record<'_>` | see meaning | a record from `parse_record`. | none stated |
+| `t` | `T` | K | temperature in K | above 0, from `tmin` to `tmax` of the record |
+
+- **Result:** type `Result<T, Error>`. The property, in the unit of the coefficients of the record.
+
+- **Errors:**
+
+  - Cause: `t` is not finite, is 0 or less or is outside the range of the record, or the equation of the form fails.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - `Error::NoValue { reason }`: the result is not a finite number that the type can hold. Use other inputs or `f64`.
+
+- **Example:**
+
+```rust
 use ricemath_chem_props::{parse_record, record_eval};
 
 let record = parse_record("example;;;cp;dippr100;200;400;2 0.5 0 0 0")?
-    .expect("the invented test record is not blank");
+    .expect("the line is not blank");
 let cp = record_eval(&record, 300.0_f64)?;
-assert_eq!(cp, 152.0);
-Ok::<(), ricemath_chem_props::Error>(())
+println!("{cp}");
 ```
 
-## Handle errors and choose input types
+Printed result:
 
-`Error` is non-exhaustive; include a fallback arm when matching it.
-`Error::InvalidInput { name, reason }` identifies the first invalid argument in signature order:
-NaN, infinity, a failed domain rule, mismatched group slices, or a malformed record field.
-`Error::NoValue { reason }` means the calculation cannot return a finite, normal-or-zero value in
-the output type, or produces a negative result where the method requires a nonnegative result.
-A computation that underflows to zero in `f64` returns zero. An unattainable Antoine inverse also
-returns `NoValue`. `is_inchikey` instead returns false for a malformed key.
-
-Use positive absolute temperatures except for Antoine, whose temperature follows its coefficients
-and requires `t + c > 0`. Methods using critical-temperature differences enforce `t <= tc`;
-COSTALD requires `0.25 <= t / tc <= 0.95`. Watson reference temperature and boiling temperatures
-used below the critical point must be strictly below `tc`; Rackett's reference may equal `tc`.
-DIPPR forms also check their coefficient-specific domains. Callers select valid coefficient ranges,
-including the NASA temperature range; these checks do not establish physical applicability.
-
-The sealed `Float` trait supports `f32` and `f64`. Numerical functions compute in `f64`, then round
-once to the requested type. A result representable in `f64` may give `NoValue` in `f32`.
-`parse_record` stores `f64` coefficients; `record_eval` accepts either output type.
-For `no_std`, disable the default `std` feature (see [Install](#install)).
-
-All transcendental functions use `libm`. The core allocates nothing and forbids unsafe code.
-The shared root API also includes `Compound`, `Form`, `Record`, `Float`, `Error`, `GAS_CONSTANT`,
-`INCHIKEY_LEN`, and `VERSION`.
-
-## Accuracy and validation
-
-[The validation report](docs/validation-report.json) records 118 function/type entries for 59 functions: 2,228 fixture rows, including 1,102 expected-error rows.
-Route O replays a 60-digit mpmath oracle; `worst` is absolute error divided by `epsilon * scale`, with maxima 105.8 (`f64`) and 0.4694 (`f32`), compared with each fixture's bound.
-Route S checks alternative evaluations at 120 digits during generation; route P tests identities, limits, and rounding in Rust, as described in [PLAN.md](PLAN.md) and [spec/](spec/).
-These are equation-evaluation checks with invented inputs, not measured physical accuracy; route X (an independent property library) is absent.
-The report counts route O rows only; it supplies no S/P counts. Method constants are not yet checked against the cited originals.
-
-## Other languages
-
-### JavaScript
-
-The repository of this crate also contains a WebAssembly module with a JavaScript wrapper, published on npm as `@ricemath/chem-props`.
-
-```sh
-npm install @ricemath/chem-props
+```text
+152
 ```
 
-See [docs/wasm.md](docs/wasm.md).
+- **Method:** The function calls the function of the form of the record (Antoine, Wagner, DIPPR, NASA 7 or Shomate).
 
-### Python
+### `is_inchikey`
 
-The repository of this crate also contains a binding over the C library (package `pyrmathchemprops` in `python/`, ctypes and pyo3) for Python.
-Status: complete, not yet published.
-See [docs/python.md](docs/python.md).
+- **In plain words:** Tells you if a text has the form of an InChIKey. Use it to catch a typing mistake before you look up a chemical.
+- **Call:**
 
-### C
+```rust
+pub fn is_inchikey(key: &str) -> bool;
+```
 
-The repository of this crate also contains a C library (`capi/`) with 123 functions: a `double` and an `_f32` entry point for each of 60 functions, plus three error and version helpers.
-Status: complete, not yet published.
-See [docs/c-api.md](docs/c-api.md).
+- **Inputs:**
 
-### WebAssembly and JavaScript
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `key` | `&str` | see meaning | the text to check. | none stated |
 
-The repository of this crate also contains a WebAssembly module with the same 60 functions (`wasm/`) and a typed JavaScript wrapper (`wasm/js/`) for WebAssembly and JavaScript.
-Status: complete, not yet published.
-See [docs/wasm.md](docs/wasm.md).
+- **Result:** type `bool`. True when the text has the form of an InChIKey, false when it has not. It does not check that the chemical exists.
 
-### Go
+- **Errors:**
 
-The repository of this crate also contains a complete port (package `chemprops` in `go/`, standard library only, `float32` and `float64`) for Go.
-Status: complete, not yet published.
-Install: `go get ricemath.com/chem-props@latest`.
-See https://pkg.go.dev/ricemath.com/chem-props and [docs/go.md](docs/go.md).
+  - None. It never fails. It gives false for a text of the wrong form.
 
-### Perl
+- **Example:**
 
-The repository of this crate also contains a binding over the C library through FFI::Platypus (`perl/`) for Perl.
-Status: complete, not yet published.
-See [docs/perl.md](docs/perl.md).
+```rust
+use ricemath_chem_props::is_inchikey;
 
-### Excel (Office add-in)
+println!("{}", is_inchikey("AAAAAAAAAAAAAA-BBBBBBBBBB-N"));
+println!("{}", is_inchikey("invalid key"));
+```
 
-The repository of this crate also contains an Office.js add-in over the WebAssembly module (`excel/`) for Excel (Office add-in).
-Status: complete, not yet published.
-See [docs/excel.md](docs/excel.md).
+Printed result:
 
-### Excel (XLL add-in)
+```text
+true
+false
+```
 
-The repository of this crate also contains an XLL add-in for 64-bit Excel for Windows (`excel-xll/`) for Excel (XLL add-in).
-Status: complete, not yet published.
-See [docs/excel-xll.md](docs/excel-xll.md).
+- **Method:** The function checks the length and the character classes of the three parts of the key.
 
-### MATLAB and Octave
+### `Compound::new`
 
-The repository of this crate also contains a binding over the C library (`matlab/`) for MATLAB and Octave.
-Status: complete, not yet published.
-See [docs/matlab.md](docs/matlab.md).
+- **In plain words:** Makes a checked key for a chemical from its name and, if you have them, its InChIKey and PubChem CID. Use it to label your records.
+- **Call:**
 
-## Citations and licence
+```rust
+pub fn new(name: &'a str, inchikey: Option<&'a str>, cid: Option<u64>) -> Result<Compound<'a>, Error>;
+```
 
-The specs record every citation below as `read: none`, `locator: missing`. Equations and constants
-were recalled; listing a source does not claim that its text was consulted. See [PROVENANCE.md](PROVENANCE.md).
+- **Inputs:**
 
-- [Vapor pressure](spec/vapor.yaml): Antoine (1888); Wagner (1973).
-- [Corresponding states](spec/vapor_cs.yaml): Lee and Kesler (1975); Ambrose and Walton (1989); Pitzer et al. (1955).
-- [DIPPR forms](spec/dippr.yaml): AIChE DIPPR project 801 equation forms; no coefficient data included.
-- [Ideal-gas polynomials](spec/nasa.yaml): McBride, Zehe and Gordon (2002), NASA/TP-2002-211556; Shomate (1954).
-- [Liquid volume](spec/density.yaml): Rackett (1970); Spencer and Danner (1972); Hankinson and Thomson (1979), COSTALD.
-- [Transport](spec/transport.yaml): Letsou and Stiel (1973); Neufeld, Janzen and Aziz (1972); Sato-Riedel and Eucken relations via recalled textbook literature of Reid, Prausnitz and Poling.
-- [Vaporization](spec/vaporization.yaml): Watson (1943); Pitzer et al. (1955); Riedel (1954); Chen (1965).
-- [Joback](spec/joback.yaml): Joback and Reid (1987).
-- [Lydersen](spec/lydersen.yaml): Lydersen (1955).
-- [Constantinou-Gani](spec/constantinou_gani.yaml): Constantinou and Gani (1994); Constantinou, Gani and O'Connell (1995).
-- [Group sums](spec/groups.yaml): the group-contribution principle attributed to Joback-Reid, Lydersen, and Constantinou-Gani.
-- [Record loader](spec/loader.yaml): the crate's own record format; no external source.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `name` | `&str` | see meaning | the name of the chemical | not empty, not only white space |
+| `inchikey` | `Option<&str>` | see meaning | an InChIKey or nothing | must pass `is_inchikey` |
+| `cid` | `Option<u64>` | see meaning | a PubChem CID or nothing | above 0 |
 
-Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE).
+- **Result:** type `Result<Compound<'a>, Error>`. A key that holds the name and the identifiers.
+
+The `Compound<'a>` struct holds the name, the optional InChIKey and the optional CID. It borrows the text. Read the fields with `name()`, `inchikey()` and `cid()`.
+
+- **Errors:**
+
+  - Cause: The name is empty, the InChIKey has the wrong form, or the CID is 0.
+  - `Error::InvalidInput { name, reason }`: an input is outside its limits. `name` tells which input. Change that input to a value that the table allows.
+  - This function gives no other error.
+
+- **Example:**
+
+```rust
+use ricemath_chem_props::Compound;
+
+let compound = Compound::new("example", None, Some(12345))?;
+println!("{} {:?}", compound.name(), compound.cid());
+```
+
+Printed result:
+
+```text
+example Some(12345)
+```
+
+- **Method:** The function checks the name, then the InChIKey, then the CID, and keeps them without a copy.
+
+## Errors
+
+`Error` is non-exhaustive. Include a fallback arm when you match it.
+
+- `Error::InvalidInput { name, reason }` names the first invalid argument in signature order. Causes: NaN, infinity, a failed domain rule, slices of different length, or a bad record field.
+- `Error::NoValue { reason }` means that the calculation cannot give a finite value in the output type, or that the method needs a non-negative result and gets a negative one.
+- A calculation that underflows to zero in `f64` gives zero. An Antoine inverse that no temperature can give also returns `NoValue`.
+- `is_inchikey` gives `false` for a bad key. It gives no error.
+
+Use positive absolute temperatures. The exception is Antoine: its temperature follows its coefficients and needs `t + c > 0`. Methods that use differences from the critical temperature need `t <= tc`. COSTALD needs `0.25 <= t / tc <= 0.95`. The Watson reference temperature and the boiling temperatures used below the critical point must be below `tc`. The Rackett reference temperature may equal `tc`. DIPPR forms also check limits of their own coefficients. You choose valid coefficient ranges, including the NASA temperature range. These checks do not prove that a method fits your chemical.
+
+## Number types
+
+The sealed `Float` trait gives `f32` and `f64`. Each function computes in `f64` and rounds once to the type that you ask for. A result that `f64` can hold may give `NoValue` in `f32`. `parse_record` stores `f64` coefficients. `record_eval` accepts either type. All transcendental functions use `libm`. The core allocates nothing and forbids unsafe code.
+
+## Accuracy
+
+Each function was compared with a separate calculation at 60 digits. The comparison used invented inputs. It covers 59 functions in `f32` and `f64`: 2,228 test rows, 1,102 of them rows that must give an error. [The validation report](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/validation-report.json) holds the numbers.
+
+The error is measured in units of `epsilon * scale`. `epsilon` is the smallest step of the type. `scale` is the size of the result. The largest error is 105.8 units for `f64` and 0.4694 units for `f32`. Each test row has its own bound, and no row is above its bound.
+
+These tests check that the code evaluates each equation correctly. They are not measurements of real chemicals. No other property library was used for a comparison. The constants of the methods are not yet checked against the original papers.
+
+## Sources
+
+The crate writes each method from its equation. It embeds no property data and copies no code of another library. The equations were recalled, and the papers were not read while the crate was written.
+
+- Vapor pressure: Antoine (1888); Wagner (1973).
+- Corresponding states: Lee and Kesler (1975); Ambrose and Walton (1989); Pitzer et al. (1955).
+- DIPPR forms: the equation forms of the AIChE DIPPR project 801. No coefficient data is included.
+- Ideal-gas polynomials: McBride, Zehe and Gordon (2002), NASA/TP-2002-211556; Shomate (1954).
+- Liquid volume: Rackett (1970); Spencer and Danner (1972); Hankinson and Thomson (1979), COSTALD.
+- Transport: Letsou and Stiel (1973); Neufeld, Janzen and Aziz (1972); the Sato-Riedel and Eucken relations from textbook literature of Reid, Prausnitz and Poling.
+- Vaporization: Watson (1943); Pitzer et al. (1955); Riedel (1954); Chen (1965).
+- Group contributions: Joback and Reid (1987); Lydersen (1955); Constantinou and Gani (1994); Constantinou, Gani and O'Connell (1995).
+- Record loader: the own record format of the crate. It has no external source.
+
+See [PROVENANCE.md](https://github.com/ricemath/ricemath-chem-props/blob/main/PROVENANCE.md) for the table of sources, with the column that says what was read.
+The specs in [spec/](https://github.com/ricemath/ricemath-chem-props/blob/main/spec/) hold the method of each group of functions.
+
+Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](https://github.com/ricemath/ricemath-chem-props/blob/main/Cargo.toml). See [NOTICE](https://github.com/ricemath/ricemath-chem-props/blob/main/NOTICE).
+
+## Release notes
+
+### Rust 0.1.1 (2026-12-08)
+
+- Patch release of the crate on crates.io.
+- The functions do not change from release 0.1.0.
+
+### Rust 0.1.0 (2026-12-07)
+
+- First release of the crate on crates.io.
+- Pure-component correlations for `f32` and `f64`. The crate has no allocation, needs only `libm`, and works with `no_std`.
+- The crate holds no property data. You give all coefficients and group contributions.
+- Shared items: `Float`, `Error`, `Compound`, `Form`, `Record`, `GAS_CONSTANT`, `INCHIKEY_LEN`, `VERSION` and the format check `is_inchikey`.
+- 59 functions for vapor pressure, DIPPR forms, ideal-gas heat capacity, liquid volume, transport properties, enthalpy of vaporization, group contributions and the coefficient loader. Each has a section above.
+- The functions agree with an independent check on test inputs.
+
+The full list of releases of all languages is in [CHANGELOG.md](https://github.com/ricemath/ricemath-chem-props/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-chem-props/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
