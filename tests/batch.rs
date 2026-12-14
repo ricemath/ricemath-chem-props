@@ -30,13 +30,13 @@ fn lanes<T: Float>(
     scalar.map(|v| vec![v])
 }
 
-fn arr<T: Float, const N: usize>(c: &Case) -> [T; N] {
-    let k = conv::<T>(&c.get("c"));
+fn arr<T: Float, const N: usize>(c: &Case, n: &str) -> [T; N] {
+    let k = conv::<T>(&c.get(n));
     core::array::from_fn(|i| k[i])
 }
 
 fn f100<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
-    let k: [T; 5] = arr(c);
+    let k: [T; 5] = arr(c, "c");
     lanes(t, dippr_100(&k, t), |ts, o| dippr_100_batch(&k, ts, o))
 }
 
@@ -47,7 +47,7 @@ fn replay_dippr_100() {
 }
 
 fn fn7<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
-    let a: [T; 7] = arr(c);
+    let a: [T; 7] = arr(c, "a");
     lanes(t, nasa7_cp_r(&a, t), |ts, o| nasa7_cp_r_batch(&a, ts, o))
 }
 
@@ -59,7 +59,7 @@ fn replay_nasa7() {
 }
 
 fn fsh<T: Float>(c: &Case, t: T, _x: &[T]) -> Result<Vec<T>, Error> {
-    let a: [T; 8] = arr(c);
+    let a: [T; 8] = arr(c, "c");
     lanes(t, shomate_cp(&a, t), |ts, o| shomate_cp_batch(&a, ts, o))
 }
 
