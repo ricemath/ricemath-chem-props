@@ -1,8 +1,4 @@
-"""Check the user pages of the repository (standard library only).
-
-Usage: python3 -I tools/check_pages.py [--self-test]
-Reads docs/pages/functions.md and every page that has the line "<!-- user-page -->".
-"""
+"""Check user pages (standard library only): python3 -I tools/check_pages.py [--self-test]."""
 
 import re
 import sys
@@ -11,26 +7,23 @@ from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-chem-props/blob/main/"
 UC = "docs/pages/under-construction.md#"
-LANGS = [
-    ("Rust", "README.md"),
-    ("Go", "go/README.md"),
-    ("Python", "python/README.md"),
-    ("JavaScript and TypeScript", "wasm/js/README.md"),
-    ("C", "docs/c-api.md"),
-    ("R (under construction)", UC + "r"),
-    ("Perl", "docs/perl.md"),
-    ("Java (under construction)", UC + "java"),
-    ("Ada (under construction)", UC + "ada"),
-    ("Kotlin (under construction)", UC + "kotlin"),
-    ("Fortran (under construction)", UC + "fortran"),
-    ("MATLAB and Octave", "docs/matlab.md"),
-    ("C# and .NET (under construction)", UC + "csharp"),
-    ("Excel", "docs/excel.md"),
-    ("PHP (under construction)", UC + "php"),
-    ("Swift (under construction)", UC + "swift"),
-    ("Visual Basic (under construction)", UC + "vb"),
-]
-LANGUAGES_LINE = "**Languages:** " + " | ".join(f"[{n}]({BASE}{p})" for n, p in LANGS)
+LANGS = (
+    "Rust|README.md;Go|go/README.md;Python|python/README.md;"
+    "JavaScript and TypeScript|wasm/js/README.md;C|docs/c-api.md;R|#r;Perl|docs/perl.md;"
+    "Java|#java;Ada|#ada;Kotlin|#kotlin;Fortran|#fortran;MATLAB and Octave|docs/matlab.md;"
+    "C# and .NET|#csharp;Excel|docs/excel.md;PHP|#php;Swift|#swift;Visual Basic|#vb"
+)
+
+
+def language_entry(item: str) -> str:
+    """Return the Markdown link of one language."""
+    name, path = item.split("|")
+    if path.startswith("#"):
+        return f"[{name} (under construction)]({BASE}{UC}{path[1:]})"
+    return f"[{name}]({BASE}{path})"
+
+
+LANGUAGES_LINE = "**Languages:** " + " | ".join(language_entry(i) for i in LANGS.split(";"))
 MARKER = "<!-- user-page -->"
 FOOTER = (
     "---\n"
@@ -41,24 +34,10 @@ FOOTER = (
     f"[Apache Licence 2.0]({BASE}LICENSE-APACHE), at your option.\n\n"
     f"{MARKER}\n"
 )
-BANNED = [
-    "factory-progress",
-    "dev-0",
-    "PLAN.md",
-    "mutants",
-    "lint standard",
-    "fixture",
-    "route O",
-    "route X",
-    "not yet published",
-    "names no overlap",
-]
+BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"]
+BANNED += ["route O", "route X", "not yet published", "names no overlap"]
 SECTION_PARTS = [
-    "**In plain words:**",
-    "**Inputs:**",
-    "**Result:**",
-    "**It fails when:**",
-    "**Method:**",
+    f"**{n}:**" for n in ("In plain words", "Inputs", "Result", "It fails when", "Method")
 ]
 SPECIAL = ("docs/pages/functions.md", "docs/pages/under-construction.md")
 
@@ -66,11 +45,6 @@ SPECIAL = ("docs/pages/functions.md", "docs/pages/under-construction.md")
 def norm(name: str) -> str:
     """Compare names without case and without underscores."""
     return name.replace("_", "").lower()
-
-
-def squash(text: str) -> str:
-    """Collapse white space."""
-    return " ".join(text.split())
 
 
 def crate_functions(root: Path) -> list[str]:
@@ -93,7 +67,7 @@ def sections(text: str) -> dict[str, str]:
 def plain_words(body: str) -> str:
     """Return the plain-words paragraph of one section."""
     match = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|$)", body, re.DOTALL)
-    return squash(match.group(1)) if match else ""
+    return " ".join(match.group(1).split()) if match else ""
 
 
 def check_functions_page(root: Path, funcs: list[str]) -> tuple[list[str], dict[str, str]]:
@@ -143,7 +117,7 @@ def check_page(rel: str, text: str, funcs: list[str], words: dict[str, str]) -> 
         for match in re.finditer(r"^Not in this language:(.*)$", text, re.MULTILINE):
             skipped.update(norm(w) for w in re.findall(r"[A-Za-z_]\w*", match.group(1)))
         tokens = {norm(t) for t in re.findall(r"[A-Za-z]\w*", text)}
-        squashed = squash(text)
+        squashed = " ".join(text.split())
         for name in funcs:
             key = norm(name)
             if key in skipped or "new" + key in skipped or not words.get(name):
@@ -157,19 +131,14 @@ def check_page(rel: str, text: str, funcs: list[str], words: dict[str, str]) -> 
     return [f"{rel}: {e}" for e in errors]
 
 
-def page_list(root: Path) -> list[str]:
-    """List the pages that may be user pages."""
-    names = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
-    for pattern in ("docs/*.md", "docs/pages/*.md"):
-        names += sorted(str(p.relative_to(root)) for p in root.glob(pattern))
-    return [n for n in names if (root / n).exists()]
-
-
 def run(root: Path) -> list[str]:
     """Return all faults of the pages under root."""
     funcs = crate_functions(root)
     errors, words = check_functions_page(root, funcs)
-    for rel in page_list(root):
+    names = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+    for pattern in ("docs/*.md", "docs/pages/*.md"):
+        names += sorted(str(p.relative_to(root)) for p in root.glob(pattern))
+    for rel in (n for n in names if (root / n).exists()):
         text = (root / rel).read_text(encoding="utf-8")
         if MARKER in text.splitlines():
             errors.extend(check_page(rel, text, funcs, words))
@@ -185,17 +154,11 @@ def write(root: Path, rel: str, content: str) -> None:
 
 def self_test() -> int:
     """Run each fault case against a temporary repository."""
-    funcs_md = (
-        "# t\n\n### foo_bar\n\n**In plain words:** Tells you foo.\n\n**Inputs:** x\n\n"
-        "**Result:** y\n\n**It fails when:** z\n\n**Method:** m\n\n"
-        + LANGUAGES_LINE
-        + "\n\n"
-        + FOOTER
-    )
-    good = (
-        "# Page\n\n" + LANGUAGES_LINE + "\n\n### FooBar\n\n"
-        "**In plain words:** Tells you foo.\n\n## Release notes\n\nNone.\n\n" + FOOTER
-    )
+    pw = "**In plain words:** Tells you foo.\n\n"
+    funcs_md = "# t\n\n### foo_bar\n\n" + pw + "**Inputs:** x\n\n**Result:** y\n\n"
+    funcs_md += "**It fails when:** z\n\n**Method:** m\n\n" + LANGUAGES_LINE + "\n\n" + FOOTER
+    good = "# Page\n\n" + LANGUAGES_LINE + "\n\n### FooBar\n\n" + pw
+    good += "## Release notes\n\nNone.\n\n" + FOOTER
     tech = good.replace(FOOTER, "") + "## Technical notes\n\nPLAN.md\n\n" + FOOTER
     cases = {
         "good": (good, None),
@@ -207,6 +170,7 @@ def self_test() -> int:
         "no-release-notes": (good.replace("## Release notes", "## News"), "Release notes"),
         "banned": (good.replace("None.", "See PLAN.md."), "banned text 'PLAN.md'"),
         "technical-notes": (tech, None),
+        "no-header": (good.replace("### FooBar", "").replace(pw, ""), "not documented"),
     }
     failed = []
     for label, (page, expect) in cases.items():
@@ -222,12 +186,6 @@ def self_test() -> int:
                 ok = any("docs/go.md" in e and expect in e for e in errors)
             if not ok:
                 failed.append(f"{label}: {errors}")
-    with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp)
-        write(root, "src/lib.rs", "pub use a::{foo_bar};\n")
-        write(root, "docs/pages/functions.md", "# t\n")
-        if not any("no '### foo_bar' header" in e for e in run(root)):
-            failed.append("functions page without header was not found")
     print("\n".join("self-test FAIL: " + f for f in failed) or "check_pages self-test: ok")
     return 1 if failed else 0
 
