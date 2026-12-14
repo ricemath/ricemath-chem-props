@@ -68,10 +68,15 @@ if (process.argv.includes('--check-actions')) {
       assert.ok(packages[match[1]], `no setup provider for Perl module ${match[1]}`);
       requirements.push([match[1], `apt:${packages[match[1]]}`]);
     }
-    for (const match of gate.matchAll(/python3 -(?:c|m) ['"]?([^'"\n ]+)/g)) {
-      const module = match[1] === 'import' ? 'pytest' : match[1];
-      if (module === 'pytest') requirements.push([module, 'pip:pytest']);
-      if (module === 'venv') requirements.push([module, 'apt:python3-venv']);
+    const pythonModules = [
+      ...Array.from(gate.matchAll(/python3 -c 'import (\w+)'/g), (match) => match[1]),
+      ...Array.from(gate.matchAll(/python3 -m (\w+)/g), (match) => match[1]),
+    ];
+    for (const module of pythonModules) {
+      if (module === 'zipfile') continue; // Python 3.12 standard library.
+      const packages = { pytest: 'pip:pytest', venv: 'apt:python3-venv' };
+      assert.ok(packages[module], `no setup provider for Python module ${module}`);
+      requirements.push([module, packages[module]]);
     }
     for (const match of gate.matchAll(/-d "\$JS_TOOLS\/node_modules\/([^"]+)"/g)) {
       if (!match[1].startsWith('.')) requirements.push([match[1], `npm:${match[1]}`]);
@@ -140,6 +145,22 @@ if (process.argv.includes('--check-actions')) {
   }
   test('Given a new required gate tool, when setup has no provider, then it fails and names the tool', () => {
     assert.throws(() => checkSetup(`${gateSource}\nrequire_tool new-tool\n`, setupSource, ciSource), /new-tool/);
+  });
+
+  for (const target of targets) {
+    test(`Given removed setup target ${target}, when prerequisites are checked, then it fails and names the target`, () => {
+      assert.throws(() => checkSetup(gateSource, setupSource.replace(target, ''), ciSource), new RegExp(target));
+    });
+  }
+  test('Given an unpinned maturin, when setup is checked, then it fails and names maturin', () => {
+    assert.throws(() => checkSetup(gateSource, setupSource.replace(/maturin==[\d.]+/, 'maturin'), ciSource), /must pin maturin/);
+  });
+  test('Given a commented maturin install, when setup is checked, then it fails and names maturin', () => {
+    const changed = setupSource.replace(/maturin==[\d.]+/, '') + '\n# python3 -m pip install maturin==1.16.0\n';
+    assert.throws(() => checkSetup(gateSource, changed, ciSource), /install maturin/);
+  });
+  test('Given a new Python module, when setup has no provider, then it fails and names the module', () => {
+    assert.throws(() => checkSetup(`${gateSource}\npython3 -c 'import missing_module'\n`, setupSource, ciSource), /missing_module/);
   });
 
   function runGate({ missingTool, missingTarget, rustupFails, module, component } = {}) {
