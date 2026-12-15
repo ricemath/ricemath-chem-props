@@ -1,3 +1,5 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+
 package body Ricemath_Chem_Props
   with SPARK_Mode => On
 is
@@ -30,5 +32,105 @@ is
          return "no value: " & E.Reason;
       end if;
    end Message;
+
+   package body Numbers
+     with SPARK_Mode => Off
+   is
+      package Math is new
+        Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+      Zero     : constant Long_Float := Long_Float'Value ("0.0");
+      Infinity : constant Long_Float :=
+        Long_Float'Last * Long_Float'Value ("2.0");
+      function Fail (E : Error) return Result
+      is ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
+      function Pack (R : Result) return Numeric_Result
+      is (if R.Ok
+          then (True, Invalid_Input, 0, 0, Long_Float (R.Item))
+          else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Err));
+      function Rejected (E : Error) return Numeric_Result
+      is ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
+      function Check
+        (Name     : String;
+         X        : Long_Float;
+         Positive : Boolean := True;
+         Limit    : Long_Float := Long_Float'Last) return Numeric_Result
+      is (if not (X >= -Long_Float'Last and X <= Long_Float'Last)
+            or else (Positive and then X <= 0.0)
+          then
+            Rejected
+              (Invalid
+                 (Name,
+                  (if Positive
+                   then "must be finite and greater than 0"
+                   else "must be finite")))
+          elsif X > Limit
+          then
+            Rejected
+              (Invalid (Name, "must not exceed the critical temperature"))
+          else (True, Invalid_Input, 0, 0, X));
+      function Bad (Reason : String) return Result
+      is (Fail (Absent (Reason)));
+      function Finish
+        (X : Long_Float; Positive : Boolean := True) return Result
+      is
+         Min_Normal : constant Long_Float :=
+           Long_Float (Real'Machine_Radix)**(Real'Machine_Emin - 1);
+         R          : Real;
+      begin
+         if Positive and then not (X >= 0.0) then
+            return
+              Bad
+                ("the result is less than 0: "
+                 & "the arguments are outside the range of the method");
+         elsif not (X >= -Long_Float'Last and X <= Long_Float'Last) then
+            return Bad ("the result is not a finite value of the type");
+         end if;
+         R := Real'Machine (Real (X));
+         if not (R >= -Real'Last and R <= Real'Last) then
+            return Bad ("the result is not a finite value of the type");
+         elsif X /= 0.0 and then abs (Long_Float (R)) < Min_Normal then
+            return
+              Bad
+                ("the result is below the smallest normal value of the type");
+         end if;
+         return (True, Invalid_Input, 0, 0, R);
+      exception
+         when Constraint_Error =>
+            return Bad ("the result is not a finite value of the type");
+      end Finish;
+      function Power (X, Y : Long_Float) return Long_Float is
+      begin
+         if Y = 0.0 then
+            return 1.0;
+         elsif X = 0.0 then
+            return (if Y > 0.0 then 0.0 else Infinity);
+         else
+            return Math."**" (X, Y);
+         end if;
+      exception
+         when Constraint_Error =>
+            return Infinity;
+         when Ada.Numerics.Argument_Error =>
+            return Zero / Zero;
+      end Power;
+      function Exponential (X : Long_Float) return Long_Float is
+      begin
+         return Math.Exp (X);
+      exception
+         when Constraint_Error =>
+            return (if X < 0.0 then 0.0 else Infinity);
+      end Exponential;
+      function Ratio
+        (X : Long_Float; Hyperbolic_Sine : Boolean) return Long_Float
+      is
+         H : Long_Float;
+      begin
+         H := (if Hyperbolic_Sine then Math.Sinh (X) else Math.Cosh (X));
+         return (if H > Long_Float'Last then 0.0 else X / H);
+      exception
+         when Constraint_Error =>
+            return 0.0;
+      end Ratio;
+   end Numbers;
 
 end Ricemath_Chem_Props;
