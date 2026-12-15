@@ -1,0 +1,5 @@
+name = "ricemath_chem_props"
+description = "Chemical property correlations, a port of the ricemath-chem-props crate"
+version = "0.1.1"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_chem_props.gpr"]
