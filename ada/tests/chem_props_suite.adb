@@ -1,3 +1,4 @@
+with Ada.Characters.Handling;
 with Ada.Environment_Variables;
 with Ada.Text_IO;
 with AUnit.Assertions;
@@ -99,18 +100,35 @@ package body Chem_Props_Suite is
          "Form has 12 values");
    end Test_Constants;
 
+   type Model is
+     (cg_tc,
+      cg_pc,
+      cg_vc,
+      cg_tb,
+      cg_tm,
+      cg_omega,
+      rackett_volume,
+      rackett_volume_ref,
+      costald_volume,
+      dippr_100,
+      dippr_101,
+      dippr_102,
+      dippr_104,
+      dippr_105,
+      dippr_106,
+      dippr_107);
    --  Given generated rows, when replayed, then values and errors match.
    generic
       type Real is digits <>;
    package Model_Tests is
       function Evaluate
-        (Index : Positive; Id : String; T : Real; X : String)
+        (Index : Model; Id : String; T : Real; X : String)
          return Numeric_Result;
       procedure Replay
         (Path : String;
          Wide :
            access function
-             (Index : Positive; Id : String; T : Long_Float; X : String)
+             (Index : Model; Id : String; T : Long_Float; X : String)
               return Numeric_Result := null);
    end Model_Tests;
 
@@ -119,29 +137,11 @@ package body Chem_Props_Suite is
       package Dn is new Ricemath_Chem_Props.Density (Real);
       package Dp is new Ricemath_Chem_Props.Dippr (Real);
       use Fixture_Reader;
-      use String_Vectors;
       Cases    : constant Table := Read ("tests/fixtures/cases.tsv");
-      type Row_Counts is array (1 .. 16) of Natural;
+      type Row_Counts is array (Model) of Natural;
       Counts   : Row_Counts := [others => 0];
       Expected : constant Row_Counts :=
         [9, 6, 5, 8, 8, 9, 25, 29, 26, 16, 16, 15, 11, 18, 19, 17];
-      Names    : constant String_Vectors.Vector :=
-        String_Vectors.To_Vector ("cg_tc", 1)
-        & "cg_pc"
-        & "cg_vc"
-        & "cg_tb"
-        & "cg_tm"
-        & "cg_omega"
-        & "rackett_volume"
-        & "rackett_volume_ref"
-        & "costald_volume"
-        & "dippr_100"
-        & "dippr_101"
-        & "dippr_102"
-        & "dippr_104"
-        & "dippr_105"
-        & "dippr_106"
-        & "dippr_107";
       function Field (Id, Name : String) return Float_Array is
       begin
          for Row of Cases.Rows loop
@@ -152,7 +152,7 @@ package body Chem_Props_Suite is
          return [1 .. 0 => 0.0];
       end Field;
       function Evaluate
-        (Index : Positive; Id : String; T : Real; X : String)
+        (Index : Model; Id : String; T : Real; X : String)
          return Numeric_Result
       is
          function P (R : Cg.N.Result) return Numeric_Result
@@ -163,43 +163,35 @@ package body Chem_Props_Suite is
          is (Dp.N.Pack (R));
          function V (Name : String) return Real
          is (Real (Field (Id, Name) (1)));
-         C : Dp.Coefficients_5 := [others => 0.0];
-         S : Real := 0.0;
+         Values : constant Float_Array := Field (Id, "c");
+         C      : constant Dp.Coefficients :=
+           [for I in Values'Range => Real (Values (I))];
+         S      : constant Real :=
+           (if Index <= cg_omega then Real (To_List (X) (1)) else 0.0);
       begin
-         if Index <= 6 then
-            S := Real (To_List (X) (1));
-         elsif Index >= 10 then
-            declare
-               Values : constant Float_Array := Field (Id, "c");
-            begin
-               for I in Values'Range loop
-                  C (I) := Real (Values (I));
-               end loop;
-            end;
-         end if;
          return
            (case Index is
-              when 1      => P (Cg.Cg_Tc (S)),
-              when 2      => P (Cg.Cg_Pc (S)),
-              when 3      => P (Cg.Cg_Vc (S)),
-              when 4      => P (Cg.Cg_Tb (S)),
-              when 5      => P (Cg.Cg_Tm (S)),
-              when 6      => P (Cg.Cg_Omega (S)),
-              when 7      =>
+              when cg_tc              => P (Cg.Cg_Tc (S)),
+              when cg_pc              => P (Cg.Cg_Pc (S)),
+              when cg_vc              => P (Cg.Cg_Vc (S)),
+              when cg_tb              => P (Cg.Cg_Tb (S)),
+              when cg_tm              => P (Cg.Cg_Tm (S)),
+              when cg_omega           => P (Cg.Cg_Omega (S)),
+              when rackett_volume     =>
                 P (Dn.Rackett_Volume (V ("tc"), V ("pc"), V ("zra"), T)),
-              when 8      =>
+              when rackett_volume_ref =>
                 P
                   (Dn.Rackett_Volume_Ref
                      (V ("tc"), V ("zra"), V ("t_ref"), V ("v_ref"), T)),
-              when 9      =>
+              when costald_volume     =>
                 P (Dn.Costald_Volume (V ("tc"), V ("v_star"), V ("omega"), T)),
-              when 10     => P (Dp.Dippr_100 (C, T)),
-              when 11     => P (Dp.Dippr_101 (C, T)),
-              when 12     => P (Dp.Dippr_102 (C (1 .. 4), T)),
-              when 13     => P (Dp.Dippr_104 (C, T)),
-              when 14     => P (Dp.Dippr_105 (C (1 .. 4), T)),
-              when 15     => P (Dp.Dippr_106 (C, V ("tc"), T)),
-              when others => P (Dp.Dippr_107 (C, T)));
+              when dippr_100          => P (Dp.Dippr_100 (C, T)),
+              when dippr_101          => P (Dp.Dippr_101 (C, T)),
+              when dippr_102          => P (Dp.Dippr_102 (C (1 .. 4), T)),
+              when dippr_104          => P (Dp.Dippr_104 (C, T)),
+              when dippr_105          => P (Dp.Dippr_105 (C (1 .. 4), T)),
+              when dippr_106          => P (Dp.Dippr_106 (C, V ("tc"), T)),
+              when others             => P (Dp.Dippr_107 (C, T)));
       end Evaluate;
       type Samples is array (Positive range <>) of Real;
       procedure Near (A, B : Real; Factor : Long_Float := 16.0) is
@@ -299,7 +291,7 @@ package body Chem_Props_Suite is
         (Path : String;
          Wide :
            access function
-             (Index : Positive; Id : String; T : Long_Float; X : String)
+             (Index : Model; Id : String; T : Long_Float; X : String)
               return Numeric_Result := null)
       is
          Rows : constant Table := Read (Path);
@@ -308,7 +300,8 @@ package body Chem_Props_Suite is
          Density_Properties;
          for Row of Rows.Rows loop
             for I in Counts'Range loop
-               if Row.Element (1) = Names.Element (I) then
+               if Row.Element (1) = Ada.Characters.Handling.To_Lower (I'Image)
+               then
                   declare
                      T          : constant Real :=
                        (if Is_Absent (Row (3))
