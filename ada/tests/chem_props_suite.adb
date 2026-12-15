@@ -732,6 +732,19 @@ package body Chem_Props_Suite is
          Invalid_Name
            (P (Tr.Eucken_Modified_Conductivity (31.0, 24.0, 0.0)), "eta");
       end Transport_Checks;
+      procedure Additional_Checks is
+      begin
+         Polynomial_Checks;
+         Polynomial_Extremes;
+         Derivatives;
+         Transport_Properties;
+         Transport_Checks;
+         Assert
+           (Counts (nasa7_cp_r .. eucken_modified_conductivity)
+            = Row_Counts'
+                (18, 18, 18, 13, 13, 13, 13, 13, 13, 27, 25, 23, 17, 17),
+            "NASA and transport fixture row counts");
+      end Additional_Checks;
       procedure Replay
         (Path : String;
          Wide :
@@ -745,11 +758,6 @@ package body Chem_Props_Suite is
          Volumes;
          Group_Properties;
          Estimate_Properties;
-         Polynomial_Checks;
-         Polynomial_Extremes;
-         Derivatives;
-         Transport_Properties;
-         Transport_Checks;
          for Row of Rows.Rows loop
             for I in Counts'Range loop
                if Row.Element (1) = Ada.Characters.Handling.To_Lower (I'Image)
@@ -812,11 +820,7 @@ package body Chem_Props_Suite is
             = Estimate_Counts'
                 (15, 9, 9, 12, 10, 9, 8, 8, 8, 8, 12, 15, 11, 10, 7),
             "group and estimate fixture row counts");
-         Assert
-           (Counts (nasa7_cp_r .. eucken_modified_conductivity)
-            = Row_Counts'
-                (18, 18, 18, 13, 13, 13, 13, 13, 13, 27, 25, 23, 17, 17),
-            "NASA and transport fixture row counts");
+         Additional_Checks;
       end Replay;
    end Model_Tests;
 
