@@ -202,6 +202,10 @@ Index of the functions:
 
 - [`is_inchikey`](#is_inchikey): True when the text has the form of an InChIKey, false when it has not
 - [`Compound::new`](#compoundnew): A key that holds the name and the identifiers
+- [`dippr_100_batch`](#dippr_100_batch): `dippr_100` for many temperatures in one call
+- [`nasa7_cp_r_batch`](#nasa7_cp_r_batch): `nasa7_cp_r` for many temperatures in one call
+- [`shomate_cp_batch`](#shomate_cp_batch): `shomate_cp` for many temperatures in one call
+- [`batch_kernel`](#batch_kernel): The name of the kernel that the batch functions use
 
 The shared root API also has `Compound`, `Form`, `Record`, `Float`, `Error`, `GAS_CONSTANT`, `INCHIKEY_LEN` and `VERSION`. `GAS_CONSTANT` is 8.31446261815324 J/(mol K). `INCHIKEY_LEN` is 27. `VERSION` is the crate version text.
 
@@ -2859,6 +2863,59 @@ example Some(12345)
 
 - **Method:** The function checks the name, then the InChIKey, then the CID, and keeps them without a copy.
 
+### `dippr_100_batch`
+
+- **In plain words:** Runs `dippr_100` for many temperatures. Each lane has the bits or the error of `dippr_100`.
+- **Call:** `pub fn dippr_100_batch<T: Float>(c: &[T; 5], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+- **Inputs:** `c`: the coefficients of `dippr_100`. `t`: the temperatures in K. `out`: the results, as long as `t`.
+- **Result:** `Result<(), BatchError>`. `out[i]` holds the result or the error of `dippr_100` for `t[i]`.
+- **Errors:** `BatchError::LengthMismatch` when `out` and `t` differ in length. `out` is not written.
+- **Example:** `dippr_100_batch(&[2.0, 0.5, 0.0, 0.0, 0.0], &[300.0], &mut out)?;`
+- **Method:** The function calls `dippr_100` for each lane, in chunks of at most 64 lanes.
+
+### `nasa7_cp_r_batch`
+
+- **In plain words:** Runs `nasa7_cp_r` for many temperatures. Each lane has the bits or the error of `nasa7_cp_r`.
+- **Call:** `pub fn nasa7_cp_r_batch<T: Float>(c: &[T; 7], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+- **Inputs:** `c`: the coefficients of `nasa7_cp_r`. `t`: the temperatures in K. `out`: the results, as long as `t`.
+- **Result:** `Result<(), BatchError>`. `out[i]` holds the result or the error of `nasa7_cp_r` for `t[i]`.
+- **Errors:** `BatchError::LengthMismatch` when `out` and `t` differ in length. `out` is not written.
+- **Example:** `nasa7_cp_r_batch(&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[300.0], &mut out)?;`
+- **Method:** The function calls `nasa7_cp_r` for each lane, in chunks of at most 64 lanes.
+
+### `shomate_cp_batch`
+
+- **In plain words:** Runs `shomate_cp` for many temperatures. Each lane has the bits or the error of `shomate_cp`.
+- **Call:** `pub fn shomate_cp_batch<T: Float>(c: &[T; 8], t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+- **Inputs:** `c`: the coefficients of `shomate_cp`. `t`: the temperatures in K. `out`: the results, as long as `t`.
+- **Result:** `Result<(), BatchError>`. `out[i]` holds the result or the error of `shomate_cp` for `t[i]`.
+- **Errors:** `BatchError::LengthMismatch` when `out` and `t` differ in length. `out` is not written.
+- **Example:** `shomate_cp_batch(&[30.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[300.0], &mut out)?;`
+- **Method:** The function calls `shomate_cp` for each lane, in chunks of at most 64 lanes.
+
+### `batch_kernel`
+
+- **In plain words:** Tells you which kernel the batch functions use.
+- **Call:**
+
+```rust
+pub const fn batch_kernel() -> &'static str;
+```
+
+- **Inputs:** none.
+
+- **Result:** type `&'static str`. The text `scalar`.
+
+- **Errors:** none. The function cannot fail.
+
+- **Example:**
+
+```rust
+assert_eq!(ricemath_chem_props::batch_kernel(), "scalar");
+```
+
+- **Method:** The function returns a fixed text.
+
 ## Errors
 
 `Error` is non-exhaustive. Include a fallback arm when you match it.
@@ -2922,6 +2979,8 @@ The full list of releases of all languages is in [CHANGELOG.md](https://github.c
 ## Help
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-chem-props/issues).
+
+Not in this language: batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch (the batch functions of the Rust crate).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -92,6 +92,11 @@ func TestWatsonEnthalpyPitzerEnthalpyRiedelEnthalpyChenEnthalpyInputChecks(t *te
 	}
 }
 
+// rustOnlyBatch reports the batch API names, which exist in the Rust crate only.
+func rustOnlyBatch(name string) bool {
+	return name == "BatchError" || name == "batch_kernel" || strings.HasSuffix(name, "_batch")
+}
+
 // Given Rust root exports, when compared with callable Go ports, then the function sets are equal.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	data := repoFile(t, "src/lib.rs")
@@ -118,7 +123,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		require(t, ok, export)
 		for _, name := range strings.FieldsFunc(names, func(r rune) bool { return r == '{' || r == '}' || r == ',' || r == ';' || r == ' ' || r == '\n' }) {
 			// Public types and constants are not function exports.
-			if name == "Error" || name == "Float" || name == "Compound" || name == "Form" || name == "Record" || name == "INCHIKEY_LEN" {
+			if name == "Error" || name == "Float" || name == "Compound" || name == "Form" || name == "Record" || name == "INCHIKEY_LEN" || rustOnlyBatch(name) {
 				continue
 			}
 			seen[name] = true
