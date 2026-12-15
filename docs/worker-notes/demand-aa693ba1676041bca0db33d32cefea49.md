@@ -17,3 +17,4 @@ Python ctypes (116) and pyo3 (159) tests passed. The built-wheel installation/re
 Built-wheel tests and all 957 Perl tests passed. Perl standalone distribution checks are running; the gate remains free of failures.
 Standalone Perl package checks passed. MATLAB/Octave tests and 2,228-row replay passed with zero differences; Excel lint/type checks passed and Node tests are running.
 The gate passed Excel and XLL build/lint, then Wine failed to create its server directory on read-only /run/user/1000. Rerun the unchanged gate with XDG_RUNTIME_DIR in the allowed task temporary directory.
+The gate already sets a repository-local XDG_RUNTIME_DIR. A focused XLL retry with mode 0700 still fails because Wine uses read-only /run/user/1000. This is an environment limitation, not an XLL assertion failure. The gate rerun is in progress; no gate requirement was weakened.
