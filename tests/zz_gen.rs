@@ -1,5 +1,5 @@
 //! One-off generator for `ada/tests/data/libm_vectors.tsv`.
-use std::fmt::Write;
+use core::fmt::Write;
 
 /// Writes the vectors.
 #[test]
