@@ -3,6 +3,7 @@
 Usage: python3 -I tools/gen_ada_doc.py. Standard library only.
 """
 
+import importlib.util
 import re
 from pathlib import Path
 
@@ -99,10 +100,14 @@ COMPOUND_NOTE = (
     "`Has_Key (C)`, `Inchikey (C)` and `Cid (C)`. They do not fail."
 )
 
-NOT_HERE = "Not in this language: batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch."
+NOT_HERE = (
+    "Not in this language: batch_kernel, dippr_100_batch, nasa7_cp_r_batch, "
+    "shomate_cp_batch."
+)
 
 
 def rust_sections() -> dict:
+    """Read the Rust sections of functions.md."""
     text = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
     parts = re.split(r"^### +(.+)$", text, flags=re.MULTILINE)
     out = {}
@@ -117,6 +122,7 @@ def rust_sections() -> dict:
 
 
 def go_units() -> dict:
+    """Read the unit text of each function from go.md."""
     out = {}
     for line in (ROOT / "docs/go.md").read_text(encoding="utf-8").splitlines():
         m = re.match(r"\| `([a-z0-9_]+)` \| `\w+` \| (.*) \|$", line)
@@ -126,6 +132,7 @@ def go_units() -> dict:
 
 
 def params(spec: str) -> list:
+    """Split a parameter spec into name and type pairs."""
     result = []
     for group in spec.split(";"):
         names, kind = group.split(":")
@@ -134,9 +141,10 @@ def params(spec: str) -> list:
 
 
 def section(row: str, rust: dict, units: dict) -> str:
+    """Write the document section of one function."""
     unit, name, spec, ret = row.split("|")
     key = name.lower()
-    info = rust["compound::new" if key == "new_compound" else key] if False else rust.get(key) or rust["Compound::new"]
+    info = rust.get(key) or rust["Compound::new"]
     plist = params(spec)
     args = ", ".join(n for n, _ in plist)
     kinds = "; ".join("`" + ", ".join(n for n, k in plist if k == kd) + "`: `" + kd + "`"
@@ -159,8 +167,8 @@ def section(row: str, rust: dict, units: dict) -> str:
     out += [f"**Units:** {unit_text}. A temperature is in K unless the inputs name your unit.", ""]
     out += [f"**Result:** {info['Result']}", ""]
     errs = ("The call does not raise an exception. " if unit != "Compound" else "")
-    out += [f"**Errors:** {errs}{fail} The `Err.Kind` is `Invalid_Input` for a bad input "
-            "and `No_Value` for a result that is not a value.", ""]
+    out += [(f"**Errors:** {errs}{fail} The `Err.Kind` is `Invalid_Input` for a bad input "
+            "and `No_Value` for a result that is not a value."), ""]
     out += [f"**Formula:** {info['Method']}", ""]
     out += ["**Example:**", "", "```ada", decl, "```", ""]
     if name == "Is_Inchikey":
@@ -169,12 +177,11 @@ def section(row: str, rust: dict, units: dict) -> str:
 
 
 def main() -> None:
+    """Write docs/ada.md."""
     rust, units = rust_sections(), go_units()
-    rows = [r for r in TABLE.strip().splitlines()]
+    rows = list(TABLE.strip().splitlines())
     example_src = (ROOT / "ada/examples/chem_example.adb").read_text(encoding="utf-8")
     sys_path = ROOT / "tools"
-    import importlib.util
-
     spec = importlib.util.spec_from_file_location("check_pages", sys_path / "check_pages.py")
     cp = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(cp)
@@ -182,11 +189,11 @@ def main() -> None:
     doc = [
         "# Ada chemprops", "", cp.LANGUAGES_LINE.replace(OLD_ADA, NEW_ADA), "",
         "## What it does", "",
-        "This library works out the properties of one pure chemical, such as how hard it pushes "
+        ("This library works out the properties of one pure chemical, such as how hard it pushes "
         "out of a liquid or how much heat it takes to warm it. You give it the numbers of a "
         "correlation. It gives back one number or an error. The Ada package has the same "
         "functions as the Rust crate. It holds no property data. All coefficients are inputs "
-        "that you supply.", "",
+        "that you supply."), "",
         "## Install", "",
         "With Alire, add the crate to your project:", "", "```sh", "alr with ricemath_chem_props",
         "```", "",
@@ -194,17 +201,17 @@ def main() -> None:
         "gprbuild -P ada/ricemath_chem_props.gpr", "```", "",
         "Use Ada 2022. The tests need AUnit.", "",
         "## Use", "",
-        "Each unit is a generic package with one formal type, `Real`. Use `Float` or "
-        "`Long_Float`. Instantiate the unit that you need:", "", "```ada",
+        ("Each unit is a generic package with one formal type, `Real`. Use `Float` or "
+        "`Long_Float`. Instantiate the unit that you need:"), "", "```ada",
         "with Ricemath_Chem_Props.Vapor;", "",
         "package Vapor is new Ricemath_Chem_Props.Vapor (Long_Float);", "```", "",
-        "A function returns a `Result` record. When `R.Ok` is true, the number is `R.Item`. "
+        ("A function returns a `Result` record. When `R.Ok` is true, the number is `R.Item`. "
         "Else `R.Err` holds the error, and `Message (R.Err)` gives its text. The error kind "
         "is `Invalid_Input` (a bad input, with its name) or `No_Value` (the result is not a "
-        "value). No function raises an exception for bad input.", "",
+        "value). No function raises an exception for bad input."), "",
         "## Example", "",
-        "The program is in `ada/examples/`. It uses three functions and one error case. "
-        "The inputs are invented test numbers, not data of a real liquid.", "",
+        ("The program is in `ada/examples/`. It uses three functions and one error case. "
+        "The inputs are invented test numbers, not data of a real liquid."), "",
         "```ada example-source", example_src.rstrip("\n"), "```", "",
         "It prints:", "", "```text example-output", out.rstrip("\n"), "```", "",
         "Build and run it:", "", "```sh",
@@ -220,8 +227,8 @@ def main() -> None:
         doc.append(section(row, rust, units))
     doc += [
         "## Release notes", "",
-        "Version 0.1.1: the first release of the Ada port. It has the public functions of "
-        "the Rust crate, except the batch functions.", "",
+        ("Version 0.1.1: the first release of the Ada port. It has the public functions of "
+        "the Rust crate, except the batch functions."), "",
         "## Licence", "", "MIT or Apache-2.0, at your option.", "",
         cp.FOOTER.rstrip("\n"), "",
     ]
