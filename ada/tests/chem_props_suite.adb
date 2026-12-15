@@ -140,14 +140,20 @@ package body Chem_Props_Suite is
       type Real is digits <>;
    package Model_Tests is
       function Evaluate
-        (Index : Model; Id : String; T : Real; X : String)
-         return Numeric_Result;
+        (Index  : Model;
+         Id     : String;
+         T      : Real;
+         X      : String;
+         Narrow : Boolean := False) return Numeric_Result;
       procedure Replay
         (Path : String;
          Wide :
            access function
-             (Index : Model; Id : String; T : Long_Float; X : String)
-              return Numeric_Result := null);
+             (Index  : Model;
+              Id     : String;
+              T      : Long_Float;
+              X      : String;
+              Narrow : Boolean) return Numeric_Result := null);
    end Model_Tests;
 
    package body Model_Tests is
@@ -185,20 +191,28 @@ package body Chem_Props_Suite is
       function P (R : Ly.Result) return Numeric_Result
       is (Ly.N.Pack (R));
       function Evaluate
-        (Index : Model; Id : String; T : Real; X : String)
-         return Numeric_Result
+        (Index  : Model;
+         Id     : String;
+         T      : Real;
+         X      : String;
+         Narrow : Boolean := False) return Numeric_Result
       is
+         --  Round every input before the wide evaluation of the f32 replay.
+         function F (V : Long_Float) return Real
+         is (if Narrow
+             then Real (Float'Machine (Float (V)))
+             else Real'Machine (Real (V)));
          function Convert (A : Float_Array) return Gr.Contributions
-         is ([for V of A => Real'Machine (Real (V))]);
+         is ([for V of A => F (V)]);
          A      : constant Gr.Contributions := Convert (To_List (X));
          Sums   : constant Gr.Contributions := Convert (Field (Id, "sums"));
          function V (Name : String) return Real
-         is (Real (Field (Id, Name) (1)));
+         is (F (Field (Id, Name) (1)));
          Values : constant Float_Array := Field (Id, "c");
          C      : constant Dp.Coefficients :=
-           [for I in Values'Range => Real (Values (I))];
+           [for I in Values'Range => F (Values (I))];
          S      : constant Real :=
-           (if Index <= cg_omega then Real (To_List (X) (1)) else 0.0);
+           (if Index <= cg_omega then F (To_List (X) (1)) else 0.0);
       begin
          return
            (case Index is
@@ -240,9 +254,7 @@ package body Chem_Props_Suite is
               when joback_cp          =>
                 P (Jb.Joback_Cp ([Sums (1), Sums (2), Sums (3), Sums (4)], T)),
               when joback_viscosity   =>
-                P
-                  (Jb.Joback_Viscosity
-                     (Real (Field (Id, "mw") (1)), [Sums (1), Sums (2)], T)),
+                P (Jb.Joback_Viscosity (V ("mw"), [Sums (1), Sums (2)], T)),
               when lydersen_tc        => P (Ly.Lydersen_Tc (A (1), A (2))),
               when lydersen_pc        => P (Ly.Lydersen_Pc (A (1), A (2))),
               when lydersen_vc        => P (Ly.Lydersen_Vc (A (1))));
@@ -446,8 +458,11 @@ package body Chem_Props_Suite is
         (Path : String;
          Wide :
            access function
-             (Index : Model; Id : String; T : Long_Float; X : String)
-              return Numeric_Result := null)
+             (Index  : Model;
+              Id     : String;
+              T      : Long_Float;
+              X      : String;
+              Narrow : Boolean) return Numeric_Result := null)
       is
          Rows : constant Table := Read (Path);
       begin
@@ -476,7 +491,8 @@ package body Chem_Props_Suite is
                         if Wide /= null and then I /= group_sum then
                            declare
                               W : constant Numeric_Result :=
-                                Wide (I, Row (2), Long_Float (T), Row (4));
+                                Wide
+                                  (I, Row (2), Long_Float (T), Row (4), True);
                            begin
                               Assert
                                 (W.Ok
@@ -517,25 +533,18 @@ package body Chem_Props_Suite is
             = Estimate_Counts'
                 (15, 9, 9, 12, 10, 9, 8, 8, 8, 8, 12, 15, 11, 10, 7),
             "group and estimate fixture row counts");
-         Assert
-           (Errors (group_sum .. lydersen_vc)
-            = Estimate_Counts'
-                ((if Real'Digits = Float'Digits then 8 else 7),
-                 3,
-                 3,
-                 7,
-                 6,
-                 3,
-                 2,
-                 2,
-                 4,
-                 2,
-                 6,
-                 (if Real'Digits = Float'Digits then 11 else 10),
-                 6,
-                 6,
-                 3),
-            "group and estimate error row counts");
+         declare
+            Expected : Estimate_Counts :=
+              (7, 3, 3, 7, 6, 3, 2, 2, 4, 2, 6, 10, 6, 6, 3);
+         begin
+            if Real'Digits = Float'Digits then
+               Expected (group_sum) := 8;
+               Expected (joback_viscosity) := 11;
+            end if;
+            Assert
+              (Errors (group_sum .. lydersen_vc) = Expected,
+               "error row counts");
+         end;
       end Replay;
    end Model_Tests;
 
@@ -548,74 +557,10 @@ package body Chem_Props_Suite is
       Double.Replay ("tests/fixtures/values.tsv");
    end Test_Models;
 
-   --  Given Float inputs, when estimates run, then only the result is rounded.
-   procedure Test_Rounded_Estimates
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
-   is
-      pragma Unreferenced (T);
-      package J is new Ricemath_Chem_Props.Joback (Float);
-      package W is new Ricemath_Chem_Props.Joback (Long_Float);
-      package L is new Ricemath_Chem_Props.Lydersen (Float);
-      package V is new Ricemath_Chem_Props.Lydersen (Long_Float);
-      type Samples is array (Positive range <>) of Float;
-      Heat      : constant J.Heat_Sums := [40.1, 0.125, 0.001, 0.000_001];
-      Visc      : constant J.Viscosity_Sums := [650.1, 1.25];
-      Wide_Heat : constant W.Heat_Sums := [for S of Heat => Long_Float (S)];
-      Wide_Visc : constant W.Viscosity_Sums :=
-        [for S of Visc => Long_Float (S)];
-      procedure Rounded (A : Float; B : Long_Float) is
-      begin
-         Assert
-           (A = Float'Machine (Float (B))
-            and then Float'Copy_Sign (1.0, A)
-                     = Float'Copy_Sign (1.0, Float (B)),
-            "estimate must round the f64 result once");
-      end Rounded;
-   begin
-      for S of Samples'[0.125, 0.25, 0.375] loop
-         declare
-            D : constant Long_Float := Long_Float (S);
-         begin
-            Rounded (J.Joback_Tb (S).Item, W.Joback_Tb (D).Item);
-            Rounded (J.Joback_Tm (S).Item, W.Joback_Tm (D).Item);
-            Rounded (J.Joback_Tc (345.0, S).Item, W.Joback_Tc (345.0, D).Item);
-            Rounded (J.Joback_Pc (12.0, S).Item, W.Joback_Pc (12.0, D).Item);
-            Rounded (J.Joback_Vc (S).Item, W.Joback_Vc (D).Item);
-            Rounded (J.Joback_Hf (S).Item, W.Joback_Hf (D).Item);
-            Rounded (J.Joback_Gf (S).Item, W.Joback_Gf (D).Item);
-            Rounded (J.Joback_Hvap (S).Item, W.Joback_Hvap (D).Item);
-            Rounded (J.Joback_Hfus (S).Item, W.Joback_Hfus (D).Item);
-         end;
-      end loop;
-      for Temp of Samples'[100.5, 300.25, 500.0] loop
-         Rounded
-           (J.Joback_Cp (Heat, Temp).Item,
-            W.Joback_Cp (Wide_Heat, Long_Float (Temp)).Item);
-         Rounded
-           (J.Joback_Viscosity (80.5, Visc, Temp).Item,
-            W.Joback_Viscosity (80.5, Wide_Visc, Long_Float (Temp)).Item);
-      end loop;
-      for S of Samples'[-0.1, 0.0, 0.2, 0.75] loop
-         declare
-            D : constant Long_Float := Long_Float (S);
-         begin
-            Rounded
-              (L.Lydersen_Tc (301.25, S).Item, V.Lydersen_Tc (301.25, D).Item);
-            Rounded
-              (L.Lydersen_Pc (50.5, S).Item, V.Lydersen_Pc (50.5, D).Item);
-            Rounded (L.Lydersen_Vc (S).Item, V.Lydersen_Vc (D).Item);
-         end;
-      end loop;
-   end Test_Rounded_Estimates;
-
    overriding
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine
-        (T,
-         Test_Rounded_Estimates'Access,
-         "Joback and Lydersen round f64 once");
       Register_Routine
         (T, Test_Models'Access, "Correlation fixture replay, both precisions");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
