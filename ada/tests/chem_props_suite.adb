@@ -159,9 +159,10 @@ package body Chem_Props_Suite is
       package Ly is new Ricemath_Chem_Props.Lydersen (Real);
       use Fixture_Reader;
       Cases  : constant Table := Read ("tests/fixtures/cases.tsv");
-      type Row_Counts is array (Model) of Natural;
-      Counts : Row_Counts := [others => 0];
-      Errors : Row_Counts := [others => 0];
+      type Row_Counts is array (Model range <>) of Natural;
+      subtype Estimate_Counts is Row_Counts (group_sum .. lydersen_vc);
+      Counts : Row_Counts (Model) := [others => 0];
+      Errors : Row_Counts (Model) := [others => 0];
       function Field (Id, Name : String) return Float_Array is
       begin
          for Row of Cases.Rows loop
@@ -513,14 +514,27 @@ package body Chem_Props_Suite is
          --  Given the Rust replay counts, when rows run, then none are omitted.
          Assert
            (Counts (group_sum .. lydersen_vc)
-            = Row_Counts'(15, 9, 9, 12, 10, 9, 8, 8, 8, 8, 12, 15, 11, 10, 7),
+            = Estimate_Counts'
+                (15, 9, 9, 12, 10, 9, 8, 8, 8, 8, 12, 15, 11, 10, 7),
             "group and estimate fixture row counts");
          Assert
            (Errors (group_sum .. lydersen_vc)
-            = Row_Counts'
+            = Estimate_Counts'
                 ((if Real'Digits = Float'Digits then 8 else 7),
-                 3, 3, 7, 6, 3, 2, 2, 4, 2, 6,
-                 (if Real'Digits = Float'Digits then 11 else 10), 6, 6, 3),
+                 3,
+                 3,
+                 7,
+                 6,
+                 3,
+                 2,
+                 2,
+                 4,
+                 2,
+                 6,
+                 (if Real'Digits = Float'Digits then 11 else 10),
+                 6,
+                 6,
+                 3),
             "group and estimate error row counts");
       end Replay;
    end Model_Tests;
@@ -544,10 +558,11 @@ package body Chem_Props_Suite is
       package L is new Ricemath_Chem_Props.Lydersen (Float);
       package V is new Ricemath_Chem_Props.Lydersen (Long_Float);
       type Samples is array (Positive range <>) of Float;
-      Heat : constant J.Heat_Sums := [40.1, 0.125, 0.001, 0.000_001];
-      Visc : constant J.Viscosity_Sums := [650.1, 1.25];
+      Heat      : constant J.Heat_Sums := [40.1, 0.125, 0.001, 0.000_001];
+      Visc      : constant J.Viscosity_Sums := [650.1, 1.25];
       Wide_Heat : constant W.Heat_Sums := [for S of Heat => Long_Float (S)];
-      Wide_Visc : constant W.Viscosity_Sums := [for S of Visc => Long_Float (S)];
+      Wide_Visc : constant W.Viscosity_Sums :=
+        [for S of Visc => Long_Float (S)];
       procedure Rounded (A : Float; B : Long_Float) is
       begin
          Assert
@@ -584,8 +599,10 @@ package body Chem_Props_Suite is
          declare
             D : constant Long_Float := Long_Float (S);
          begin
-            Rounded (L.Lydersen_Tc (301.25, S).Item, V.Lydersen_Tc (301.25, D).Item);
-            Rounded (L.Lydersen_Pc (50.5, S).Item, V.Lydersen_Pc (50.5, D).Item);
+            Rounded
+              (L.Lydersen_Tc (301.25, S).Item, V.Lydersen_Tc (301.25, D).Item);
+            Rounded
+              (L.Lydersen_Pc (50.5, S).Item, V.Lydersen_Pc (50.5, D).Item);
             Rounded (L.Lydersen_Vc (S).Item, V.Lydersen_Vc (D).Item);
          end;
       end loop;
@@ -596,7 +613,9 @@ package body Chem_Props_Suite is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine
-        (T, Test_Rounded_Estimates'Access, "Joback and Lydersen round f64 once");
+        (T,
+         Test_Rounded_Estimates'Access,
+         "Joback and Lydersen round f64 once");
       Register_Routine
         (T, Test_Models'Access, "Correlation fixture replay, both precisions");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
