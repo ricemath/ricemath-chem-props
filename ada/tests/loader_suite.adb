@@ -42,7 +42,6 @@ package body Loader_Suite is
       package L is new Ricemath_Chem_Props.Loader (Real);
       package Wide is new Ricemath_Chem_Props.Loader (Long_Float);
       use type L.Parse_Status;
-      use type L.Coefficients;
       Cases : constant Table := Read ("tests/fixtures/cases.tsv");
 
       function Within (Y, O, K, Scale : Long_Float) return Boolean
@@ -193,7 +192,8 @@ package body Loader_Suite is
               (Padded.Status = L.Parsed
                and then Padded.Line.Tmax = 2.0
                and then Padded.Line.Count = 3
-               and then Padded.Line.Coefficient (4 .. 8) = [others => 0.0],
+               and then (for all I in 4 .. 8 =>
+                           Padded.Line.Coefficient (I) = 0.0),
                "field white space");
             Assert
               (L.Record_Eval (Padded.Line, 1.5).Item
