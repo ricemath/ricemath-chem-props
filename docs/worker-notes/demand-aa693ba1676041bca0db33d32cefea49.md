@@ -20,3 +20,4 @@ The gate passed Excel and XLL build/lint, then Wine failed to create its server 
 The gate already sets a repository-local XDG_RUNTIME_DIR. A focused XLL retry with mode 0700 still fails because Wine uses read-only /run/user/1000. This is an environment limitation, not an XLL assertion failure. The gate rerun is in progress; no gate requirement was weakened.
 The rerun again passed Rust, ARM64, no_std, documentation and Go checks. The focused XLL retry confirms Wine startup remains blocked before any harness assertion; no workaround is being added to repository code.
 The rerun again passed Ada, C, WebAssembly, and Python tests. All task-specific checks are complete; await the terminal gate result to report its exact limitation.
+The rerun remains clean through Perl checks. Preserve the existing measurement table and repeat command; the sole product edit removes obsolete gate history.
