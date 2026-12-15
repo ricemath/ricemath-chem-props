@@ -1,3 +1,4 @@
+with Ada.Strings.UTF_Encoding.Wide_Wide_Strings;
 with AUnit.Assertions;
 with Interfaces;
 with Ricemath_Chem_Props.Compound;
@@ -8,6 +9,7 @@ package body Compound_Suite is
    package C renames Ricemath_Chem_Props.Compound;
    use type Interfaces.Unsigned_64;
    use type C.Optional_Cid;
+   use type Ricemath_Chem_Props.Error_Kind;
 
    Key : constant String := "AAAAAAAAAAAAAA-BBBBBBBBBB-N";
 
@@ -94,6 +96,45 @@ package body Compound_Suite is
          "blank");
    end Test_Accessors;
 
+   --  Given Rust whitespace, when used alone, then name fails first.
+   procedure Test_Unicode_Blanks
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use Ada.Strings.UTF_Encoding.Wide_Wide_Strings;
+      type Code_Points is array (Positive range <>) of Natural;
+      Points : constant Code_Points :=
+        [9, 10, 11, 12, 13, 32, 16#85#, 16#A0#, 16#1680#,
+         16#2000#, 16#2001#, 16#2002#, 16#2003#, 16#2004#, 16#2005#,
+         16#2006#, 16#2007#, 16#2008#, 16#2009#, 16#200A#,
+         16#2028#, 16#2029#, 16#202F#, 16#205F#, 16#3000#];
+   begin
+      for Point of Points loop
+         declare
+            Blank : constant String :=
+              Encode ([1 => Wide_Wide_Character'Val (Point)]);
+            R : constant C.Result :=
+              C.New_Compound (" " & Blank & ASCII.HT, "bad", True, (True, 0));
+         begin
+            Assert (not C.Is_Ok (R), "Unicode blank accepted" & Point'Image);
+            Assert
+              (C.Error_Of (R).Kind = Ricemath_Chem_Props.Invalid_Input
+               and then C.Error_Of (R).Name = "name"
+               and then C.Error_Of (R).Reason = "must not be empty",
+               "Unicode name error" & Point'Image);
+            declare
+               Named : constant C.Result :=
+                 C.New_Compound (Blank & "x" & Blank, "", False, C.No_Cid);
+            begin
+               Assert (C.Is_Ok (Named), "nonblank Unicode name");
+               Assert
+                 (C.Name (C.Value (Named)) = Blank & "x" & Blank,
+                  "Unicode name preserved");
+            end;
+         end;
+      end loop;
+   end Test_Unicode_Blanks;
+
    overriding
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
@@ -104,6 +145,8 @@ package body Compound_Suite is
       Register_Routine
         (T, Test_Error_Text'Access, "New_Compound error text equals Rust");
       Register_Routine (T, Test_Accessors'Access, "Compound accessors");
+      Register_Routine
+        (T, Test_Unicode_Blanks'Access, "Rust Unicode blank names");
    end Register_Tests;
 
    overriding
