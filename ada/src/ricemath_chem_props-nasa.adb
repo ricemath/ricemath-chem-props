@@ -1,5 +1,4 @@
 with Ada.Numerics.Generic_Elementary_Functions;
---  SPARK_Mode is Off: polynomials use float arithmetic.
 
 package body Ricemath_Chem_Props.Nasa
   with SPARK_Mode => Off

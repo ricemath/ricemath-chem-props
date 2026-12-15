@@ -1,6 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ada.Characters.Handling;
---  SPARK_Mode is Off: correlations use float arithmetic.
 
 package body Ricemath_Chem_Props.Transport
   with SPARK_Mode => Off
@@ -12,10 +11,10 @@ is
       A     : constant F64 := F64 (V (1));
       B     : constant F64 := F64 (V (2));
       C     : constant F64 := F64 (V (3));
-      T     : constant F64 := F64 (V (V'Last));
+      Temp  : constant F64 := F64 (V (V'Last));
       R     : constant F64 := 8.314_462_618_153_24;
       function Ls return F64 is
-         Tr  : constant F64 := T / A;
+         Tr  : constant F64 := Temp / A;
          Tr2 : constant F64 := Tr * Tr;
          E0  : constant F64 := ((1.5174 - 2.135 * Tr) + 0.75 * Tr2) * 1.0e-5;
          E1  : constant F64 := ((4.2552 - 7.674 * Tr) + 3.4 * Tr2) * 1.0e-5;
@@ -26,14 +25,14 @@ is
          return (E0 + C * E1) / Xi;
       end Ls;
       function Ce return F64 is
-         Ts : constant F64 := T / C;
+         Ts : constant F64 := Temp / C;
          Om : constant F64 :=
            (1.16145
             * N.Power (Ts, -0.14874)
             + 0.52487 * N.Exponential (-0.77320 * Ts))
            + 2.16178 * N.Exponential (-2.43787 * Ts);
       begin
-         return (2.669e-6 * Math.Sqrt (A * T)) / ((B * B) * Om);
+         return (2.669e-6 * Math.Sqrt (A * Temp)) / ((B * B) * Om);
       end Ce;
       type Key is (tc, pc, omega, mw, t, sigma, eps_k, tb, cv, eta);
       type Keys is array (1 .. 5) of Key;
@@ -73,7 +72,7 @@ is
               when 2      => Ce,
               when 3      =>
                 ((1.11 / Math.Sqrt (C))
-                 * (3.0 + 20.0 * N.Power ((A - T) / A, 2.0 / 3.0)))
+                 * (3.0 + 20.0 * N.Power ((A - Temp) / A, 2.0 / 3.0)))
                 / (3.0 + 20.0 * N.Power ((A - B) / A, 2.0 / 3.0)),
               when 4      => (C * (B + 2.25 * R)) / (A * 1.0e-3),
               when others => (C * (1.32 * B + 1.77 * R)) / (A * 1.0e-3)));
