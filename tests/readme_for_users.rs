@@ -126,6 +126,43 @@ fn each_function_section_has_every_part() {
     }
 }
 
+/// Given the README, when its tables are listed, then none has four or more columns.
+#[test]
+fn no_table_has_four_or_more_columns() {
+    for line in README.lines().filter(|line| line.starts_with('|')) {
+        assert!(line.matches('|').count() <= 4, "wide table: {line}");
+    }
+}
+
+/// Given each function section, when its inputs are read, then each item has every field.
+#[test]
+fn each_input_item_keeps_every_field() {
+    let mut items = 0;
+    for part in README.split("\n- **Inputs:**\n\n").skip(1) {
+        let list = part.split("\n\n").next().unwrap_or_default();
+        for item in list.lines() {
+            assert!(item.starts_with("  - `"), "not an input item: {item}");
+            for field in [": type `", "; unit ", "; meaning: ", "; limits: "] {
+                assert!(item.contains(field), "no {field:?} in {item}");
+            }
+            assert!(!item.ends_with(".."), "doubled full stop: {item}");
+            items += 1;
+        }
+    }
+    assert!(items >= 100, "found {items} input items");
+}
+
+/// Given the Rust blocks of the README, when measured, then no line is over 72 characters.
+#[test]
+fn rust_lines_fit_the_narrow_column() {
+    for block in README.split("```rust\n").skip(1) {
+        let code = block.split("\n```").next().unwrap_or_default();
+        for line in code.lines() {
+            assert!(line.chars().count() <= 72, "long line: {line}");
+        }
+    }
+}
+
 /// Given the README, when read, then SIMD activation and unchanged result bits are explicit.
 #[test]
 fn simd_feature_instructions_and_result_bits() {
