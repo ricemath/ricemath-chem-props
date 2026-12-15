@@ -201,7 +201,7 @@ package body Chem_Props_Suite is
                      Assert (not R.Ok and then R.Kind = No_Value, Label_Text);
                   else
                      Assert (not R.Ok and then R.Kind = Invalid_Input and then
-                       R.Err.Name = E (14 .. E'Last), Label_Text & " error name");
+                       R.Err.Name = E (E'First + 13 .. E'Last), Label_Text & " error name");
                   end if;
                end;
             end if;

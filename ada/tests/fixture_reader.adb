@@ -3,6 +3,8 @@ with Ada.Text_IO;
 
 package body Fixture_Reader is
 
+   use type Ada.Containers.Count_Type;
+
    function Image (N : Natural) return String is
       Text : constant String := N'Image;
    begin
@@ -89,9 +91,9 @@ package body Fixture_Reader is
       if Lower = "nan" then
          return Zero / Zero;
       elsif Lower = "inf" or else Lower = "+inf" then
-         return Long_Float'Last * 2.0;
+         return Long_Float'Last * Long_Float'Value ("2.0");
       elsif Lower = "-inf" then
-         return -(Long_Float'Last * 2.0);
+         return -(Long_Float'Last * Long_Float'Value ("2.0"));
       end if;
       return Long_Float'Value (Field);
    exception
@@ -104,7 +106,7 @@ package body Fixture_Reader is
    function To_List (Field : String) return Float_Array is
    begin
       if Is_Absent (Field) then
-         return (1 .. 0 => 0.0);
+         return [1 .. 0 => 0.0];
       end if;
       declare
          Parts  : constant String_Vectors.Vector := Split (Field, ',');
