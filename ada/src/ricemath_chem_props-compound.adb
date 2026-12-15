@@ -29,8 +29,7 @@ is
    function Is_Blank (Text : String) return Boolean is
    begin
       for C of Text loop
-         if C not in ' ' | ASCII.HT | ASCII.LF | ASCII.VT | ASCII.FF
-                     | ASCII.CR
+         if C not in ' ' | ASCII.HT | ASCII.LF | ASCII.VT | ASCII.FF | ASCII.CR
          then
             return False;
          end if;
@@ -59,8 +58,7 @@ is
          return Fail ("name", "must not be empty");
       end if;
       if Has_Inchikey and then not Is_Inchikey (Inchikey) then
-         return
-           Fail ("inchikey", "is not of the form of a standard InChIKey");
+         return Fail ("inchikey", "is not of the form of a standard InChIKey");
       end if;
       if Cid.Present and then Cid.Value = 0 then
          return Fail ("cid", "must be greater than 0");
@@ -79,19 +77,25 @@ is
             Cid_Value    => Cid));
    end New_Compound;
 
-   function Is_Ok (R : Result) return Boolean is (R.Ok);
+   function Is_Ok (R : Result) return Boolean
+   is (R.Ok);
 
-   function Value (R : Result) return Compound is (R.Item);
+   function Value (R : Result) return Compound
+   is (R.Item);
 
-   function Error_Of (R : Result) return Error is (R.Err);
+   function Error_Of (R : Result) return Error
+   is (R.Err);
 
-   function Name (C : Compound) return String is (C.Name_Text);
+   function Name (C : Compound) return String
+   is (C.Name_Text);
 
-   function Has_Key (C : Compound) return Boolean is (C.Has_Inchikey);
+   function Has_Key (C : Compound) return Boolean
+   is (C.Has_Inchikey);
 
-   function Inchikey (C : Compound) return String is
-     (if C.Has_Inchikey then C.Key else "");
+   function Inchikey (C : Compound) return String
+   is (if C.Has_Inchikey then C.Key else "");
 
-   function Cid (C : Compound) return Optional_Cid is (C.Cid_Value);
+   function Cid (C : Compound) return Optional_Cid
+   is (C.Cid_Value);
 
 end Ricemath_Chem_Props.Compound;

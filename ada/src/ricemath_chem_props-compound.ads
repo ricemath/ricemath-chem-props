@@ -24,7 +24,8 @@ is
       Name_Length       : Natural;
       Err_Name_Length   : Natural;
       Err_Reason_Length : Natural)
-   is private;
+   is
+     private;
 
    --  Formula: none. Units: none (identifiers).
    --  True when Key has 14 upper-case letters, '-', 10 upper-case
@@ -72,7 +73,7 @@ private
       Name_Text    : String (1 .. Name_Length);
       Has_Inchikey : Boolean;
       Key          : String (1 .. Inchikey_Len);
-      Cid_Value : Optional_Cid;
+      Cid_Value    : Optional_Cid;
    end record;
 
    type Result
@@ -84,6 +85,7 @@ private
       case Ok is
          when True =>
             Item : Compound (Name_Length);
+
          when False =>
             Err : Error (Invalid_Input, Err_Name_Length, Err_Reason_Length);
       end case;
