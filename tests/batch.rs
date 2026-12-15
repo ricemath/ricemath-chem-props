@@ -170,6 +170,8 @@ fn check_polynomials<T: Float>() {
 fn lane_counts_and_special_lanes_and_length_errors_write_nothing() {
     check_functions::<f64>();
     check_functions::<f32>();
+    check_polynomials::<f64>();
+    check_polynomials::<f32>();
     #[cfg(not(feature = "simd"))]
     assert_eq!(batch_kernel(), "scalar");
     #[cfg(feature = "simd")]
