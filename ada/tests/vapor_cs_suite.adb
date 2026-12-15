@@ -148,17 +148,17 @@ package body Vapor_Cs_Suite is
          for O of Samples'[-0.2, 0.0, 0.35, 1.5] loop
             Assert (Awp (O, Tc).Item = Pc, "Ambrose-Walton at tc is pc");
          end loop;
-         for O of [-0.2, 0.0, 0.35, 1.0] loop
+         for O of Samples'[-0.2, 0.0, 0.35, 1.0] loop
             Last := 0.0;
             Aw := 0.0;
-            for T of [200.0, 300.0, 400.0, 500.0, 559.0, 560.0] loop
+            for T of Samples'[200.0, 300.0, 400.0, 500.0, 559.0, 560.0] loop
                Lk := Lkp (O, T).Item;
                Assert (Lk > Last and Awp (O, T).Item > Aw, "pressures rise");
                Last := Lk;
                Aw := Awp (O, T).Item;
             end loop;
          end loop;
-         for Tb of [300.0, 370.0, 450.0] loop
+         for Tb of Samples'[300.0, 370.0, 450.0] loop
             declare
                W : constant Real := Vc.Lee_Kesler_Acentric (Tc, Pc, Tb).Item;
                P : constant Real := Lkp (W, Tb).Item;
@@ -201,7 +201,7 @@ package body Vapor_Cs_Suite is
             "Watson at tc");
          Assert (Vz.Pitzer_Enthalpy (Tc, 0.3, Tc).Item = 0.0, "Pitzer at tc");
          Last := Real'Last;
-         for T of [200.0, 300.0, 400.0, 500.0, 559.0] loop
+         for T of Samples'[200.0, 300.0, 400.0, 500.0, 559.0] loop
             Lk := Vz.Pitzer_Enthalpy (Tc, 0.3, T).Item;
             Assert (Lk < Last, "Pitzer falls");
             Last := Lk;
@@ -230,12 +230,13 @@ package body Vapor_Cs_Suite is
       package D is new Ricemath_Chem_Props.Vapor_Cs (Long_Float);
       package Zs is new Ricemath_Chem_Props.Vaporization (Float);
       package Zd is new Ricemath_Chem_Props.Vaporization (Long_Float);
+      type Floats is array (Positive range <>) of Float;
       procedure Same (A : Float; B : Long_Float) is
       begin
          Assert (A = Float'Machine (Float (B)), "f32 is the rounded f64");
       end Same;
    begin
-      for T of [250.0, 370.25, 555.5] loop
+      for T of Floats'[250.0, 370.25, 555.5] loop
          Same
            (S.Lee_Kesler_Pressure (560.0, 4.5e6, 0.35, T).Item,
             D.Lee_Kesler_Pressure (560.0, 4.5e6, 0.35, Long_Float (T)).Item);
