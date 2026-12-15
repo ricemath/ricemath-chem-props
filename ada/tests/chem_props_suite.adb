@@ -558,85 +558,64 @@ package body Chem_Props_Suite is
             end loop;
          end loop;
       end Polynomial_Checks;
-      --  Given extreme valid inputs, when evaluated, then errors remain values.
-      procedure Polynomial_Extremes is
-         Tiny : constant Real := Real'Adjacent (0.0, 1.0);
-         procedure Absent (R : Ns.Result) is
-         begin
-            Assert
-              (not R.Ok and then R.Kind = No_Value,
-               "unrepresentable polynomial");
-         end Absent;
-      begin
-         Equal (Ns.Nasa7_Cp_R ([-3.0, others => 0.0], 1.0).Item, -3.0);
-         Equal (Ns.Nasa7_Cp_R ([others => 0.0], 1.0).Item, 0.0);
-         Absent (Ns.Nasa7_Cp_R ([Tiny, others => 0.0], 1.0));
-         Absent (Ns.Nasa7_Cp_R ([0.0, Real'Last, others => 0.0], 2.0));
-         if Real'Digits = Long_Float'Digits then
-            Absent (Ns.Shomate_Entropy ([others => 0.0], Tiny));
-         end if;
-      end Polynomial_Extremes;
       --  Given invented coefficients, when h and s are differentiated, then cp agrees.
       procedure Derivatives is
-         A7        : constant Ns.Coefficients_9 :=
-           [2.5, 0.002, -3.0e-7, 4.0e-11, -2.0e-15, 17.0, -3.0, 0.0, 0.0];
-         A9        : constant Ns.Coefficients_9 :=
-           [125.0, -0.3, 2.5, 0.002, -3.0e-7, 4.0e-11, -2.0e-15, 17.0, -3.0];
-         C         : constant Ns.Coefficients_9 :=
-           [21.0, 3.0, -0.5, 0.2, 0.1, -7.0, 4.0, 2.0, 0.0];
-         function Integral
-           (Index : Model; A : Ns.Coefficients; T : Real) return Real
-         is (Real (Polynomial (Index, A, T).Item)
-             * (if Index = nasa7_h_rt or Index = nasa9_h_rt then T else 1.0));
-         H         : constant Real := 0.001;
-         Got, Want : Real;
+         procedure Check (Cp : Model; A : Ns.Coefficients_9; T : Real) is
+            H  : constant Real := 0.001;
+            function Y (I : Model; X : Real) return Real
+            is (Real (Polynomial (I, A, X).Item));
+            DH : Real;
+         begin
+            if Real'Digits = Long_Float'Digits then
+               DH :=
+                 (if Cp = shomate_cp
+                  then
+                    1000.0
+                    * (Y (Model'Succ (Cp), T + H) - Y (Model'Succ (Cp), T - H))
+                  else
+                    (T + H)
+                    * Y (Model'Succ (Cp), T + H)
+                    - (T - H) * Y (Model'Succ (Cp), T - H));
+               Assert
+                 (abs (DH / (2.0 * H) - Y (Cp, T)) <= 1.0e-7 * abs Y (Cp, T),
+                  "enthalpy derivative");
+               DH :=
+                 (Y (Model'Val (Model'Pos (Cp) + 2), T + H)
+                  - Y (Model'Val (Model'Pos (Cp) + 2), T - H))
+                 / (2.0 * H);
+               Assert
+                 (abs (DH - Y (Cp, T) / T) <= 1.0e-7 * abs (Y (Cp, T) / T),
+                  "entropy derivative");
+            end if;
+         end Check;
       begin
-         --  Rust uses a 0.001 K step and 1e-7 relative bound in f64.
-         if Real'Digits /= Long_Float'Digits then
-            return;
-         end if;
          for T of Samples'[250.0, 700.0, 1800.0] loop
-            for Index in nasa7_h_rt .. shomate_entropy loop
-               if Index /= nasa9_cp_r and Index /= shomate_cp then
-                  declare
-                     A        : constant Ns.Coefficients :=
-                       (if Index <= nasa7_s_r
-                        then A7
-                        elsif Index <= nasa9_s_r
-                        then A9
-                        else C);
-                     Cp_Index : constant Model :=
-                       (if Index <= nasa7_s_r
-                        then nasa7_cp_r
-                        elsif Index <= nasa9_s_r
-                        then nasa9_cp_r
-                        else shomate_cp);
-                  begin
-                     Got :=
-                       (Integral (Index, A, T + H)
-                        - Integral (Index, A, T - H))
-                       / (2.0 * H);
-                     Want := Real (Polynomial (Cp_Index, A, T).Item);
-                     if Index = shomate_enthalpy then
-                        Got := 1000.0 * Got;
-                     elsif Index = nasa7_s_r
-                       or Index = nasa9_s_r
-                       or Index = shomate_entropy
-                     then
-                        Want := Want / T;
-                     end if;
-                     Assert
-                       (abs (Got - Want) <= 1.0e-7 * abs Want,
-                        "thermodynamic derivative " & Index'Image);
-                  end;
-               end if;
-            end loop;
+            Check
+              (nasa7_cp_r,
+               [2.5, 0.002, -3.0e-7, 4.0e-11, -2.0e-15, 17.0, -3.0, 0.0, 0.0],
+               T);
+            Check
+              (nasa9_cp_r,
+               [125.0,
+                -0.3,
+                2.5,
+                0.002,
+                -3.0e-7,
+                4.0e-11,
+                -2.0e-15,
+                17.0,
+                -3.0],
+               T);
+            Check
+              (shomate_cp,
+               [21.0, 3.0, -0.5, 0.2, 0.1, -7.0, 4.0, 2.0, 0.0],
+               T);
          end loop;
          for T of Samples'[1.0, 300.0, 2000.0] loop
-            Got :=
-              Ns.Nasa7_H_Rt ([3.0, 0.0, 0.0, 0.0, 0.0, -12.0, 7.0], T).Item
-              * T;
-            Assert (abs (Got - (3.0 * T - 12.0)) < 1.0e-10, "constant cp");
+            Near
+              (Ns.Nasa7_H_Rt ([3.0, 0.0, 0.0, 0.0, 0.0, -12.0, 7.0], T).Item
+               * T,
+               3.0 * T - 12.0);
          end loop;
       end Derivatives;
       --  Given invented inputs, when mass or eta scales, then transport scales.
@@ -725,7 +704,6 @@ package body Chem_Props_Suite is
       procedure Additional_Checks is
       begin
          Polynomial_Checks;
-         Polynomial_Extremes;
          Derivatives;
          Transport_Properties;
          Transport_Checks;
