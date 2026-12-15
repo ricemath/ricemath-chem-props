@@ -521,7 +521,7 @@ package body Chem_Props_Suite is
          for Index in nasa7_cp_r .. shomate_entropy loop
             for I in 1 .. Lengths (Index) loop
                A (I) := Nan;
-               Bad
+               Bad_Input
                  (Poly (Index, A, 0.0),
                   (if Index <= nasa9_s_r then "a" else "c"));
                A (I) := 0.0;
@@ -556,13 +556,13 @@ package body Chem_Props_Suite is
             H       : constant Real := 0.001;
             H_Index : constant Model := Model'Succ (Cp);
             S_Index : constant Model := Model'Succ (H_Index);
-            Scale   : constant Real :=
-              (if Cp = shomate_cp then 1000.0 else 1.0);
             function Y (I : Model; X : Real) return Real
             is (Real (Poly (I, A, X).Item)
                 * (if I = S_Index
                    then T
-                   else Scale * (if Cp = shomate_cp then 1.0 else X)));
+                   elsif Cp = shomate_cp
+                   then 1000.0
+                   else X));
             Want    : constant Real := Real (Poly (Cp, A, T).Item);
          begin
             if Real'Digits = Long_Float'Digits then

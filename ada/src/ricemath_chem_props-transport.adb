@@ -66,15 +66,15 @@ is
       end loop;
       return
         N.Finish
-          ((case Form is
-              when 1      => Ls,
-              when 2      => Ce,
-              when 3      =>
-                ((1.11 / Math.Sqrt (C))
-                 * (3.0 + 20.0 * Pow ((A - Temp) / A, 2.0 / 3.0)))
-                / (3.0 + 20.0 * Pow ((A - B) / A, 2.0 / 3.0)),
-              when 4      => (C * (B + 2.25 * R)) / (A * 1.0e-3),
-              when others => (C * (1.32 * B + 1.77 * R)) / (A * 1.0e-3)));
+          (case Form is
+             when 1      => Ls,
+             when 2      => Ce,
+             when 3      =>
+               ((1.11 / Math.Sqrt (C))
+                * (3.0 + 20.0 * Pow ((A - Temp) / A, 2.0 / 3.0)))
+               / (3.0 + 20.0 * Pow ((A - B) / A, 2.0 / 3.0)),
+             when 4      => (C * (B + 2.25 * R)) / (A * 1.0e-3),
+             when others => (C * (1.32 * B + 1.77 * R)) / (A * 1.0e-3));
    end Evaluate;
    function Letsou_Stiel_Viscosity (Tc, Pc, Omega, Mw, T : Real) return Result
    is (Evaluate ([Tc, Pc, Omega, Mw, T], 1));
