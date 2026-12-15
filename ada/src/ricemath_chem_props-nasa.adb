@@ -53,6 +53,7 @@ is
      (C : Coefficients; T : Real; Form : Positive) return Result
    is
       A : Wide_Array := [others => 0.0];
+      R : constant Numeric_Result := N.Check ("t", F64 (T));
    begin
       for I in C'Range loop
          A (I - 1) := F64 (C (I));
@@ -62,13 +63,9 @@ is
                 (Invalid ((if Form <= 6 then "a" else "c"), "must be finite"));
          end if;
       end loop;
-      declare
-         R : constant Numeric_Result := N.Check ("t", F64 (T));
-      begin
-         if not R.Ok then
-            return N.Fail (R.Err);
-         end if;
-      end;
+      if not R.Ok then
+         return N.Fail (R.Err);
+      end if;
       return N.Finish (Formula (A, F64 (T), Form), False);
    end Evaluate;
    function Nasa7_Cp_R (A : Coefficients_7; T : Real) return Result
