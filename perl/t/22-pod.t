@@ -25,22 +25,25 @@ sub slurp {
 
 # Given every module file, when Pod::Checker runs, then it finds 0 errors and 0 warnings.
 my @modules;
-File::Find::find( { wanted => sub { push @modules, $File::Find::name if /[.]pm\z/msx }, no_chdir => 1 }, $lib );
+File::Find::find(
+    { wanted => sub { push @modules, $File::Find::name if /[.]pm\z/msx }, no_chdir => 1 }, $lib );
 ok( scalar @modules, 'module files exist' );
 for my $file ( sort @modules ) {
     my $checker = Pod::Checker->new( -warnings => 2 );
     open my $null, '>', File::Spec->devnull or croak "devnull: $!";
     $checker->parse_from_file( $file, $null );
     close $null or croak "close devnull: $!";
-    is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "Pod::Checker is clean: $file" );
+    is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ],
+        "Pod::Checker is clean: $file" );
 }
 
 # Given the main module, when reading its POD, then the 13 sections appear in order.
 my $text     = slurp($main);
 my @expected = (
-    'NAME',                       'VERSION',  'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION',
-    'EXPORTS',                    'FUNCTIONS', 'ERRORS',  'NUMBER TYPES AND ACCURACY',
-    'SEE ALSO',                   'SUPPORT',  'AUTHOR',   'COPYRIGHT AND LICENSE',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+    'COPYRIGHT AND LICENSE',
 );
 my @heads = $text =~ /^=head1[ ](.+?)\s*$/gmsx;
 is( \@heads, \@expected, 'the 13 =head1 sections are present in order' );
@@ -58,19 +61,25 @@ for my $name (@Math::RiceMath::ChemProps::EXPORT_OK) {
 # Given the SYNOPSIS code, when run with this Perl, then it exits 0 and prints text.
 my ($synopsis) = $text =~ /^=head1[ ]SYNOPSIS\n(.*?)^=head1/msx;
 ok( defined $synopsis, 'SYNOPSIS exists' );
-my $code = join q{}, map { s/^[ ]{4}//msx; $_ } grep {/^[ ]{4}|^\n/msx} split /(?<=\n)/msx, $synopsis // q{};
+my $code = q{};
+for my $line ( split /(?<=\n)/msx, $synopsis // q{} ) {
+    next if $line !~ /^[ ]{4}|^\n/msx;
+    $line =~ s/^[ ]{4}//msx;
+    $code .= $line;
+}
 unlike( $code, qr/^\s*print\w*\s+\$VERSION/msx, 'SYNOPSIS does not only print the version' );
 like( $code, qr/use[ ]Math::RiceMath::ChemProps[ ]qw/msx, 'SYNOPSIS imports functions' );
 my $native = 1;
 if ( !$ENV{RICEMATH_CHEM_PROPS_LIB} ) {
-    $native = eval { Math::RiceMath::ChemProps::is_inchikey('AAAAAAAAAAAAAA-BBBBBBBBBB-C'); 1 } ? 1 : 0;
+    $native
+        = eval { Math::RiceMath::ChemProps::is_inchikey('AAAAAAAAAAAAAA-BBBBBBBBBB-C'); 1 } ? 1 : 0;
 }
 SKIP: {
     skip 'no native library on this machine', 3 if !$native;
     my $script = File::Spec->catfile( File::Spec->tmpdir, "chemprops_synopsis_$$.pl" );
     open my $out, '>', $script or croak "$script: $!";
     print {$out} $code or croak "write $script: $!";
-    close $out        or croak "close $script: $!";
+    close $out         or croak "close $script: $!";
     open my $run, '-|', $^X, '-I' . $lib, $script or croak "run: $!";
     my $got    = do { local $/ = undef; <$run> };
     my $closed = close $run;
