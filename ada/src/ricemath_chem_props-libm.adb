@@ -31,14 +31,18 @@ is
    --  A runtime zero: it stops the compiler from folding 0.0 divisions.
    Zero : constant Long_Float := Long_Float'Value ("0.0");
 
-   function Is_Nan (X : Long_Float) return Boolean is (X /= X);
+   function Is_Nan (X : Long_Float) return Boolean
+   is (X /= X);
 
    function Scalbn (X : Long_Float; N : Integer) return Long_Float is
       Exp_Max       : constant := 1023;
       Exp_Min       : constant := -1022;
-      F_Exp_Max     : constant Long_Float := From_Bits (16#7FE0_0000_0000_0000#);
-      F_Exp_Min     : constant Long_Float := From_Bits (16#0010_0000_0000_0000#);
-      F_Pow_Subnorm : constant Long_Float := From_Bits (16#4340_0000_0000_0000#);
+      F_Exp_Max     : constant Long_Float :=
+        From_Bits (16#7FE0_0000_0000_0000#);
+      F_Exp_Min     : constant Long_Float :=
+        From_Bits (16#0010_0000_0000_0000#);
+      F_Pow_Subnorm : constant Long_Float :=
+        From_Bits (16#4340_0000_0000_0000#);
       V             : Long_Float := X;
       K             : Integer := N;
    begin
@@ -79,21 +83,22 @@ is
    end Sqrt;
 
    function Exp (X : Long_Float) return Long_Float is
-      Half    : constant array (0 .. 1) of Long_Float := [0.5, -0.5];
-      Ln2hi   : constant Long_Float := 6.93147180369123816490e-01;
-      Ln2lo   : constant Long_Float := 1.90821492927058770002e-10;
-      Invln2  : constant Long_Float := 1.44269504088896338700e+00;
-      P1      : constant Long_Float := 1.66666666666666019037e-01;
-      P2      : constant Long_Float := -2.77777777770155933842e-03;
-      P3      : constant Long_Float := 6.61375632143793436117e-05;
-      P4      : constant Long_Float := -1.65339022054652515390e-06;
-      P5      : constant Long_Float := 4.13813679705723846039e-08;
-      X1p1023 : constant Long_Float := From_Bits (16#7FE0_0000_0000_0000#);
-      V       : Long_Float := X;
-      Hx      : Word := High_Word (X);
-      Sign    : constant Natural := Natural (Hx / 2**31);
+      Half             : constant array (0 .. 1) of Long_Float := [0.5, -0.5];
+      Ln2hi            : constant Long_Float := 6.93147180369123816490e-01;
+      Ln2lo            : constant Long_Float := 1.90821492927058770002e-10;
+      Invln2           : constant Long_Float := 1.44269504088896338700e+00;
+      P1               : constant Long_Float := 1.66666666666666019037e-01;
+      P2               : constant Long_Float := -2.77777777770155933842e-03;
+      P3               : constant Long_Float := 6.61375632143793436117e-05;
+      P4               : constant Long_Float := -1.65339022054652515390e-06;
+      P5               : constant Long_Float := 4.13813679705723846039e-08;
+      X1p1023          : constant Long_Float :=
+        From_Bits (16#7FE0_0000_0000_0000#);
+      V                : Long_Float := X;
+      Hx               : Word := High_Word (X);
+      Sign             : constant Natural := Natural (Hx / 2**31);
       Hi, Lo, C, Xx, Y : Long_Float;
-      K       : Integer;
+      K                : Integer;
    begin
       Hx := Hx and 16#7FFF_FFFF#;
       if Hx >= 16#4086_232B# then
@@ -130,20 +135,30 @@ is
    end Exp;
 
    function Log (X : Long_Float) return Long_Float is
-      Ln2_Hi : constant Long_Float := 6.93147180369123816490e-01;
-      Ln2_Lo : constant Long_Float := 1.90821492927058770002e-10;
-      Lg1    : constant Long_Float := 6.666666666666735130e-01;
-      Lg2    : constant Long_Float := 3.999999999940941908e-01;
-      Lg3    : constant Long_Float := 2.857142874366239149e-01;
-      Lg4    : constant Long_Float := 2.222219843214978396e-01;
-      Lg5    : constant Long_Float := 1.818357216161805012e-01;
-      Lg6    : constant Long_Float := 1.531383769920937332e-01;
-      Lg7    : constant Long_Float := 1.479819860511658591e-01;
-      X1p54  : constant Long_Float := From_Bits (16#4350_0000_0000_0000#);
-      V      : Long_Float := X;
-      Ui     : Bits := To_Bits (X);
-      Hx     : Word := Word (Ui / 2**32);
-      K      : Integer := 0;
+      Ln2_Hi                          : constant Long_Float :=
+        6.93147180369123816490e-01;
+      Ln2_Lo                          : constant Long_Float :=
+        1.90821492927058770002e-10;
+      Lg1                             : constant Long_Float :=
+        6.666666666666735130e-01;
+      Lg2                             : constant Long_Float :=
+        3.999999999940941908e-01;
+      Lg3                             : constant Long_Float :=
+        2.857142874366239149e-01;
+      Lg4                             : constant Long_Float :=
+        2.222219843214978396e-01;
+      Lg5                             : constant Long_Float :=
+        1.818357216161805012e-01;
+      Lg6                             : constant Long_Float :=
+        1.531383769920937332e-01;
+      Lg7                             : constant Long_Float :=
+        1.479819860511658591e-01;
+      X1p54                           : constant Long_Float :=
+        From_Bits (16#4350_0000_0000_0000#);
+      V                               : Long_Float := X;
+      Ui                              : Bits := To_Bits (X);
+      Hx                              : Word := Word (Ui / 2**32);
+      K                               : Integer := 0;
       F, Hfsq, S, Z, W, T1, T2, R, Dk : Long_Float;
    begin
       if Hx < 16#0010_0000# or else Hx >= 2**31 then
