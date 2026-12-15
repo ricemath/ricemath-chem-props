@@ -6,3 +6,4 @@ The 16 focused documentation tests pass; the gate passed prerequisites and reach
 The documented benchmark passed in 18.11 seconds with AVX2 and all result-bit checks. Retain the original measured table; this verification overlapped gate work. Removed the obsolete gate-history sentence from the benchmark document.
 The gate is still compiling workspace tests after passing all lint stages; no failure has appeared. Await the declared gate result without changing source or dependencies.
 Workspace tests and the validation-report comparison passed. SIMD lint checks passed; the gate is compiling the SIMD test configuration next.
+Host SIMD tests and doctests passed. ARM64 NEON lint checks passed; cross-target batch tests are building. No implementation defect found.
