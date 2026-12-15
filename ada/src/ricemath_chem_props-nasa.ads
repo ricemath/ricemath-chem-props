@@ -9,29 +9,24 @@ package Ricemath_Chem_Props.Nasa with SPARK_Mode => Off is
    subtype Coefficients_7 is Coefficients (1 .. 7);
    subtype Coefficients_9 is Coefficients (1 .. 9);
    subtype Coefficients_8 is Coefficients (1 .. 8);
-   --  t is K. NASA results are dimensionless; a0 is A(1), etc.
-   --  All functions check finite coefficients before positive finite t.
-   --  Invalid_Input names a (NASA) or c (Shomate), then t.
-   --  No_Value rejects nonfinite or nonzero subnormal results; signs are permitted.
-   --  cp/R = a0+a1*t+a2*t^2+a3*t^3+a4*t^4, evaluated in Horner order.
+   --  T in K; NASA outputs dimensionless. a_i=A(i+1), u=T/1000.
+   --  All: Invalid_Input for nonfinite coefficients before nonpositive T.
+   --  No_Value for nonfinite or nonzero subnormal output. Signs are permitted.
+   --  cp/R=sum(i=0..4, a_i*T^i), Horner order.
    function Nasa7_Cp_R (A : Coefficients_7; T : Real) return Result;
-   --  h/(R*t) = a0+a1*t/2+a2*t^2/3+a3*t^3/4+a4*t^4/5+a5/t.
+   --  h/(R*T)=sum(i=0..4, a_i*T^i/(i+1))+a5/T.
    function Nasa7_H_Rt (A : Coefficients_7; T : Real) return Result;
-   --  s/R = a0*ln(t)+a1*t+a2*t^2/2+a3*t^3/3+a4*t^4/4+a6.
+   --  s/R=a0*ln(T)+sum(i=1..4, a_i*T^i/i)+a6.
    function Nasa7_S_R (A : Coefficients_7; T : Real) return Result;
-   --  cp/R = a0/t^2+a1/t+a2+a3*t+a4*t^2+a5*t^3+a6*t^4.
+   --  cp/R=a0/T^2+a1/T+sum(i=2..6, a_i*T^(i-2)).
    function Nasa9_Cp_R (A : Coefficients_9; T : Real) return Result;
-   --  h/(R*t) = -a0/t^2+a1*ln(t)/t+a2+a3*t/2+a4*t^2/3
-   --  +a5*t^3/4+a6*t^4/5+a7/t.
+   --  h/(R*T)=-a0/T^2+a1*ln(T)/T+sum(i=2..6,a_i*T^(i-2)/(i-1))+a7/T.
    function Nasa9_H_Rt (A : Coefficients_9; T : Real) return Result;
-   --  s/R = -a0/(2*t^2)-a1/t+a2*ln(t)+a3*t+a4*t^2/2
-   --  +a5*t^3/3+a6*t^4/4+a8.
+   --  s/R=-a0/(2*T^2)-a1/T+a2*ln(T)+sum(i=3..6,a_i*T^(i-2)/(i-2))+a8.
    function Nasa9_S_R (A : Coefficients_9; T : Real) return Result;
-   --  Shomate c=[A,B,C,D,E,F,G,H], u=t/1000.
    --  cp=A+B*u+C*u^2+D*u^3+E/u^2 in J/(mol K).
    function Shomate_Cp (C : Coefficients_8; T : Real) return Result;
-   --  Enthalpy relative to 298.15 K in kJ/mol:
-   --  A*u+B*u^2/2+C*u^3/3+D*u^4/4-E/u+F-H.
+   --  H-H(298.15 K)=A*u+B*u^2/2+C*u^3/3+D*u^4/4-E/u+F-H, kJ/mol.
    function Shomate_Enthalpy (C : Coefficients_8; T : Real) return Result;
    --  Entropy=A*ln(u)+B*u+C*u^2/2+D*u^3/3-E/(2*u^2)+G in J/(mol K).
    function Shomate_Entropy (C : Coefficients_8; T : Real) return Result;

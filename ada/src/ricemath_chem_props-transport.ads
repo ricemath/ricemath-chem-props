@@ -7,9 +7,8 @@ package Ricemath_Chem_Props.Transport with SPARK_Mode => Off is
    subtype Result is N.Result;
    --  Units: temperatures K, pc Pa, mw g/mol, sigma angstrom, cv J/(mol K),
    --  eta Pa s. Viscosity results Pa s, conductivity results W/(m K).
-   --  Errors for all functions: Invalid_Input for the first invalid argument.
-   --  All arguments positive finite except finite omega.
-   --  No_Value for negative, nonfinite or nonzero subnormal results.
+   --  All: Invalid_Input for first nonpositive/nonfinite argument; omega finite.
+   --  No_Value for negative, nonfinite or nonzero subnormal output.
    --  eta=(e0+omega*e1)/xi; tr=t/tc, tr2=tr*tr.
    --  e0=((1.5174-2.135*tr)+0.75*tr2)*1e-5.
    --  e1=((4.2552-7.674*tr)+3.4*tr2)*1e-5.
