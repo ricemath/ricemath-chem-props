@@ -58,7 +58,7 @@ fn missing_arm64_prerequisites_fail_by_name() {
         let err = String::from_utf8(out.stderr).unwrap();
         assert!(err.contains(name), "{err}");
         assert!(!err.contains("SKIPPED"));
-        assert_eq!(out.stdout, [] as [u8; 0]);
+        assert_eq!(out.stdout.as_slice(), b"");
     }
 }
 
