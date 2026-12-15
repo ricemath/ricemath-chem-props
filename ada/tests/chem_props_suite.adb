@@ -521,18 +521,14 @@ package body Chem_Props_Suite is
       end Volumes;
       --  Given each bad coefficient and t, when checked, then the array wins.
       procedure Input_Checks is
-         A   : Ns.Coefficients_9 := [others => 0.0];
-         Nan : constant Real := Real (To_Float ("nan"));
+         A       : Ns.Coefficients_9 := [others => 0.0];
+         Lengths :
+           constant array (nasa7_cp_r .. shomate_entropy) of Positive :=
+             [7, 7, 7, 9, 9, 9, 8, 8, 8];
+         Nan     : constant Real := Real (To_Float ("nan"));
       begin
          for Index in nasa7_cp_r .. shomate_entropy loop
-            for I in
-              1
-              .. (if Index <= nasa7_s_r
-                  then 7
-                  elsif Index <= nasa9_s_r
-                  then 9
-                  else 8)
-            loop
+            for I in 1 .. Lengths (Index) loop
                A (I) := Nan;
                Invalid_Name
                  (Polynomial (Index, A, 0.0),

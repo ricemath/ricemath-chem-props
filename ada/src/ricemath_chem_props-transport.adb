@@ -5,30 +5,29 @@ with Ada.Characters.Handling;
 package body Ricemath_Chem_Props.Transport
   with SPARK_Mode => Off
 is
-   package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
-   type Inputs is array (Positive range <>) of Long_Float;
-   function Formula (V : Inputs; Form : Positive) return Long_Float is
-      A : constant Long_Float := V (1);
-      B : constant Long_Float := V (2);
-      C : constant Long_Float := V (3);
-      T : constant Long_Float := V (V'Last);
-      R : constant Long_Float := 8.314_462_618_153_24;
-      function Ls return Long_Float is
-         Tr  : constant Long_Float := T / A;
-         Tr2 : constant Long_Float := Tr * Tr;
-         E0  : constant Long_Float :=
-           ((1.5174 - 2.135 * Tr) + 0.75 * Tr2) * 1.0e-5;
-         E1  : constant Long_Float :=
-           ((4.2552 - 7.674 * Tr) + 3.4 * Tr2) * 1.0e-5;
-         Xi  : constant Long_Float :=
+   subtype F64 is Long_Float;
+   package Math is new Ada.Numerics.Generic_Elementary_Functions (F64);
+   type Inputs is array (Positive range <>) of F64;
+   function Formula (V : Inputs; Form : Positive) return F64 is
+      A : constant F64 := V (1);
+      B : constant F64 := V (2);
+      C : constant F64 := V (3);
+      T : constant F64 := V (V'Last);
+      R : constant F64 := 8.314_462_618_153_24;
+      function Ls return F64 is
+         Tr  : constant F64 := T / A;
+         Tr2 : constant F64 := Tr * Tr;
+         E0  : constant F64 := ((1.5174 - 2.135 * Tr) + 0.75 * Tr2) * 1.0e-5;
+         E1  : constant F64 := ((4.2552 - 7.674 * Tr) + 3.4 * Tr2) * 1.0e-5;
+         Xi  : constant F64 :=
            ((2173.424 * N.Power (A, 1.0 / 6.0)) / Math.Sqrt (V (4)))
            / N.Power (B, 2.0 / 3.0);
       begin
          return (E0 + C * E1) / Xi;
       end Ls;
-      function Ce return Long_Float is
-         Ts : constant Long_Float := T / C;
-         Om : constant Long_Float :=
+      function Ce return F64 is
+         Ts : constant F64 := T / C;
+         Om : constant F64 :=
            (1.16145
             * N.Power (Ts, -0.14874)
             + 0.52487 * N.Exponential (-0.77320 * Ts))
@@ -68,7 +67,7 @@ is
                 (Key,
                  V (I),
                  Key /= "omega",
-                 (if Form = 3 and I = 4 then V (1) else Long_Float'Last));
+                 (if Form = 3 and I = 4 then V (1) else F64'Last));
          begin
             if not R.Ok then
                return N.Fail (R.Err);
@@ -82,8 +81,8 @@ is
       end loop;
       return N.Finish (Formula (V, Form));
    end Evaluate;
-   function F (X : Real) return Long_Float
-   is (Long_Float (X));
+   function F (X : Real) return F64
+   is (F64 (X));
    function Letsou_Stiel_Viscosity (Tc, Pc, Omega, Mw, T : Real) return Result
    is (Evaluate ([F (Tc), F (Pc), F (Omega), F (Mw), F (T)], 1));
    function Chapman_Enskog_Viscosity (Mw, Sigma, Eps_K, T : Real) return Result
