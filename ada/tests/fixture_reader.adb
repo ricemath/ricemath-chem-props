@@ -101,7 +101,8 @@ package body Fixture_Reader is
          raise Fixture_Error with "bad number """ & Field & """";
    end To_Float;
 
-   function Is_Absent (Field : String) return Boolean is (Field = "-");
+   function Is_Absent (Field : String) return Boolean
+   is (Field = "-");
 
    function To_List (Field : String) return Float_Array is
    begin

@@ -1,5 +1,6 @@
 --  Caller contribution sums only. No group table is included.
 --  SPARK_Mode is Off: correlations use float arithmetic.
+
 generic
    type Real is digits <>;
 package Ricemath_Chem_Props.Constantinou_Gani with SPARK_Mode => Off is
