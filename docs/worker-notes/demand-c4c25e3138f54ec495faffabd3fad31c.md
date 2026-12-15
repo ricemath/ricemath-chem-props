@@ -16,3 +16,5 @@ Full gate verification remains active; focused Ada tests and formatting are gree
 Full gate passed Ada build, formatting, proof and AUnit steps; verification of the remaining bindings continues.
 Full gate passed Ada build, formatting, proof and AUnit steps; verification of the remaining bindings continues.
 Full gate passed Ada build, formatting, proof and AUnit steps; verification of the remaining bindings continues.
+Full gate passed Ada build, formatting, proof and AUnit steps; verification of the remaining bindings continues.
+Full gate reached the XLL Wine harness, then failed because Wine tried to create its server directory under read-only /run/user/1000. Will use a writable runtime directory for verification without changing project code.
