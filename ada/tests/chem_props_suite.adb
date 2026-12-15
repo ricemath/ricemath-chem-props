@@ -283,19 +283,23 @@ package body Chem_Props_Suite is
             "105 endpoint");
       end Correlation_Properties;
       procedure Density_Properties is
+         function Rv (Tc, Pc, Zra, T : Real) return Dn.Result
+         renames Dn.Rackett_Volume;
+         function Rr (Tc, Zra, T_Ref, V_Ref, T : Real) return Dn.Result
+         renames Dn.Rackett_Volume_Ref;
+         function Cv (Tc, V_Star, Omega, T : Real) return Dn.Result
+         renames Dn.Costald_Volume;
          type Samples is array (Positive range <>) of Real;
          Temps                       : constant Samples :=
            [80.0, 160.0, 320.0, 480.0, 639.0, 640.0];
          V                           : constant Real :=
-           Dn.Rackett_Volume (640.0, 3.2e6, 0.27, 320.0).Item;
+           Rv (640.0, 3.2e6, 0.27, 320.0).Item;
          Last_Direct, Last_Reference : Real := 0.0;
       begin
          for T of Temps loop
             declare
-               A : constant Real :=
-                 Dn.Rackett_Volume (640.0, 3.2e6, 0.27, T).Item;
-               B : constant Real :=
-                 Dn.Rackett_Volume_Ref (640.0, 0.27, 320.0, V, T).Item;
+               A : constant Real := Rv (640.0, 3.2e6, 0.27, T).Item;
+               B : constant Real := Rr (640.0, 0.27, 320.0, V, T).Item;
             begin
                Assert
                  (abs (A - B) <= 16.0 * Real'Model_Epsilon * A,
@@ -306,36 +310,30 @@ package body Chem_Props_Suite is
             end;
          end loop;
          Assert
-           (Dn.Rackett_Volume_Ref (640.0, 0.27, 320.0, V, 320.0).Item = V,
-            "reference identity");
-         Assert
-           (Dn.Rackett_Volume_Ref (640.0, 0.27, 640.0, V, 640.0).Ok,
-            "reference tc");
+           (Rr (640.0, 0.27, 320.0, V, 320.0).Item = V, "reference identity");
+         Assert (Rr (640.0, 0.27, 640.0, V, 640.0).Ok, "reference tc");
          for Tr of Samples'[0.25, 0.95, 0.2, 0.97] loop
             Assert
-              (Dn.Costald_Volume (640.0, 0.00021, 0.18, 640.0 * Tr).Ok
+              (Cv (640.0, 0.00021, 0.18, 640.0 * Tr).Ok
                = (Tr = 0.25 or Tr = 0.95),
                "COSTALD endpoints");
          end loop;
          Assert
-           (Dn.Rackett_Volume (0.0, 0.0, 0.0, 0.0).Err.Name = "tc",
-            "tc first");
-         Assert
-           (Dn.Rackett_Volume (640.0, 0.0, 0.0, 0.0).Err.Name = "pc",
-            "pc first");
-         Assert
-           (Dn.Rackett_Volume (640.0, 3.2e6, 0.0, 0.0).Err.Name = "zra",
-            "zra first");
-         Assert
-           (Dn.Rackett_Volume_Ref (640.0, 0.27, 641.0, 0.0, 0.0).Err.Name
-            = "t_ref",
-            "reference range before volume");
-         Assert
-           (Dn.Costald_Volume (0.0, 0.0, 0.0, 0.0).Err.Name = "tc",
-            "COSTALD tc");
-         Assert
-           (Dn.Costald_Volume (640.0, 0.0, 0.0, 0.0).Err.Name = "v_star",
-            "volume first");
+           (Rv (0.0, 0.0, 0.0, 0.0).Err.Name = "tc"
+            and then Rv (640.0, 0.0, 0.0, 0.0).Err.Name = "pc"
+            and then Rv (640.0, 3.2e6, 0.0, 0.0).Err.Name = "zra"
+            and then Rv (640.0, 3.2e6, 0.27, 641.0).Err.Name = "t"
+            and then Rr (0.0, 0.0, 0.0, 0.0, 0.0).Err.Name = "tc"
+            and then Rr (640.0, 0.0, 0.0, 0.0, 0.0).Err.Name = "zra"
+            and then Rr (640.0, 0.27, 641.0, 0.0, 0.0).Err.Name = "t_ref"
+            and then Rr (640.0, 0.27, 320.0, 0.0, 0.0).Err.Name = "v_ref"
+            and then Rr (640.0, 0.27, 320.0, V, 641.0).Err.Name = "t"
+            and then Cv (0.0, 0.0, 0.0, 0.0).Err.Name = "tc"
+            and then Cv (640.0, 0.0, 0.0, 0.0).Err.Name = "v_star"
+            and then Cv (640.0, 0.00021, Real (To_Float ("nan")), 0.0).Err.Name
+                     = "omega"
+            and then Cv (640.0, 0.00021, 0.18, 0.0).Err.Name = "t",
+            "input check order");
       end Density_Properties;
       --  Given exact widened inputs, when rounded, then both APIs agree.
       procedure Replay

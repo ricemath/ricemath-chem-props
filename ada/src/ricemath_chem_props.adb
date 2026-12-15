@@ -60,26 +60,25 @@ is
            X >= -Long_Float'Last and X <= Long_Float'Last;
       begin
          if not Finite or else (Positive and then X <= 0.0) then
-            declare
-               E : constant Error :=
-                 Invalid
-                   (Name,
-                    (if Positive
-                     then "must be finite and greater than 0"
-                     else "must be finite"));
-            begin
-               return (False, E.Kind, E.Name_Length, E.Reason_Length, E);
-            end;
+            return
+              Pack
+                (Fail
+                   (Invalid
+                      (Name,
+                       (if Positive
+                        then "must be finite and greater than 0"
+                        else "must be finite"))));
          elsif X > Limit then
-            declare
-               E : constant Error :=
-                 Invalid (Name, "must not exceed the critical temperature");
-            begin
-               return (False, E.Kind, E.Name_Length, E.Reason_Length, E);
-            end;
+            return
+              Pack
+                (Fail
+                   (Invalid
+                      (Name, "must not exceed the critical temperature")));
          end if;
          return (True, Invalid_Input, 0, 0, X);
       end Check;
+      function Bad (Reason : String) return Result
+      is (Fail (Absent (Reason)));
       function Finish
         (X : Long_Float; Positive : Boolean := True) return Result
       is
@@ -89,29 +88,24 @@ is
       begin
          if Positive and then not (X >= 0.0) then
             return
-              Fail
-                (Absent
-                   ("the result is less than 0: "
-                    & "the arguments are outside the range of the method"));
+              Bad
+                ("the result is less than 0: "
+                 & "the arguments are outside the range of the method");
          elsif not (X >= -Long_Float'Last and X <= Long_Float'Last) then
-            return
-              Fail (Absent ("the result is not a finite value of the type"));
+            return Bad ("the result is not a finite value of the type");
          end if;
          R := Real'Machine (Real (X));
          if not (R >= -Real'Last and R <= Real'Last) then
-            return
-              Fail (Absent ("the result is not a finite value of the type"));
+            return Bad ("the result is not a finite value of the type");
          elsif X /= 0.0 and then abs (Long_Float (R)) < Min_Normal then
             return
-              Fail
-                (Absent
-                   ("the result is below the smallest normal value of the type"));
+              Bad
+                ("the result is below the smallest normal value of the type");
          end if;
          return (True, Invalid_Input, 0, 0, R);
       exception
          when Constraint_Error =>
-            return
-              Fail (Absent ("the result is not a finite value of the type"));
+            return Bad ("the result is not a finite value of the type");
       end Finish;
       function Power (X, Y : Long_Float) return Long_Float is
       begin
