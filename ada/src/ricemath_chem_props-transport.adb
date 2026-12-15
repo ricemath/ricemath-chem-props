@@ -8,12 +8,12 @@ is
    subtype F64 is Long_Float;
    package Math is new Ada.Numerics.Generic_Elementary_Functions (F64);
    type Inputs is array (Positive range <>) of Real;
-   function Formula (V : Inputs; Form : Positive) return F64 is
-      A : constant F64 := F64 (V (1));
-      B : constant F64 := F64 (V (2));
-      C : constant F64 := F64 (V (3));
-      T : constant F64 := F64 (V (V'Last));
-      R : constant F64 := 8.314_462_618_153_24;
+   function Evaluate (V : Inputs; Form : Positive) return Result is
+      A     : constant F64 := F64 (V (1));
+      B     : constant F64 := F64 (V (2));
+      C     : constant F64 := F64 (V (3));
+      T     : constant F64 := F64 (V (V'Last));
+      R     : constant F64 := 8.314_462_618_153_24;
       function Ls return F64 is
          Tr  : constant F64 := T / A;
          Tr2 : constant F64 := Tr * Tr;
@@ -35,19 +35,6 @@ is
       begin
          return (2.669e-6 * Math.Sqrt (A * T)) / ((B * B) * Om);
       end Ce;
-   begin
-      return
-        (case Form is
-           when 1      => Ls,
-           when 2      => Ce,
-           when 3      =>
-             ((1.11 / Math.Sqrt (C))
-              * (3.0 + 20.0 * N.Power ((A - T) / A, 2.0 / 3.0)))
-             / (3.0 + 20.0 * N.Power ((A - B) / A, 2.0 / 3.0)),
-           when 4      => (C * (B + 2.25 * R)) / (A * 1.0e-3),
-           when others => (C * (1.32 * B + 1.77 * R)) / (A * 1.0e-3));
-   end Formula;
-   function Evaluate (V : Inputs; Form : Positive) return Result is
       type Key is (tc, pc, omega, mw, t, sigma, eps_k, tb, cv, eta);
       type Keys is array (1 .. 5) of Key;
       type Key_Table is array (1 .. 5) of Keys;
@@ -79,7 +66,17 @@ is
             end if;
          end;
       end loop;
-      return N.Finish (Formula (V, Form));
+      return
+        N.Finish
+          ((case Form is
+              when 1      => Ls,
+              when 2      => Ce,
+              when 3      =>
+                ((1.11 / Math.Sqrt (C))
+                 * (3.0 + 20.0 * N.Power ((A - T) / A, 2.0 / 3.0)))
+                / (3.0 + 20.0 * N.Power ((A - B) / A, 2.0 / 3.0)),
+              when 4      => (C * (B + 2.25 * R)) / (A * 1.0e-3),
+              when others => (C * (1.32 * B + 1.77 * R)) / (A * 1.0e-3)));
    end Evaluate;
    function Letsou_Stiel_Viscosity (Tc, Pc, Omega, Mw, T : Real) return Result
    is (Evaluate ([Tc, Pc, Omega, Mw, T], 1));

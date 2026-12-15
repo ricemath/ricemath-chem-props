@@ -247,10 +247,10 @@ package body Chem_Props_Suite is
          S      : constant Real :=
            (if Index <= cg_omega then F (To_List (X) (1)) else 0.0);
          function Extra return NR is
-            Coeff : constant Ns.Coefficients :=
-              [for V of
-                   Field (Id, (if Index <= nasa9_s_r then "a" else "c")) =>
-                 F (V)];
+            Source : constant Float_Array :=
+              Field (Id, (if Index <= Model'(nasa9_s_r) then "a" else "c"));
+            Coeff  : constant Ns.Coefficients :=
+              [for Value of Source => F (Value)];
          begin
             return
               (case Index is
@@ -580,6 +580,7 @@ package body Chem_Props_Suite is
                end loop;
             end if;
          end Check;
+         A, B  : Real;
       begin
          for T of Samples'[250.0, 700.0, 1800.0] loop
             for I in Coeff'Range loop
@@ -595,11 +596,7 @@ package body Chem_Props_Suite is
                * T,
                3.0 * T - 12.0);
          end loop;
-      end Derivatives;
-      --  Given invented inputs, when mass or eta scales, then transport scales.
-      procedure Transport_Properties is
-         A, B : Real;
-      begin
+         --  Given invented inputs, when mass or eta scales, then transport scales.
          for T of Samples'[20.0, 310.0, 9000.0] loop
             A := Real (Ce (31.0, 4.2, 83.0, T).Item);
             B := Real (Ce (124.0, 4.2, 83.0, T).Item);
@@ -617,7 +614,7 @@ package body Chem_Props_Suite is
             A := Tr.Sato_Riedel_Conductivity (600.0, Tb, 81.0, Tb).Item;
             Near (A, Real (Long_Float'(1.11 / 9.0)), 4.0);
          end loop;
-      end Transport_Properties;
+      end Derivatives;
       procedure Replay
         (Path : String;
          Wide :
@@ -695,7 +692,6 @@ package body Chem_Props_Suite is
             "group and estimate fixture row counts");
          Input_Checks;
          Derivatives;
-         Transport_Properties;
          Assert
            (Counts (nasa7_cp_r .. eucken_modified_conductivity)
             = Row_Counts'
