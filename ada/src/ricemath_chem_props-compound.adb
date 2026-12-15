@@ -25,14 +25,61 @@ is
       return True;
    end Is_Inchikey;
 
-   --  The white space of ASCII, as the Rust trim sees it.
-   function Is_Blank (Text : String) return Boolean is
+   --  Rust strings use UTF-8. Match the Unicode White_Space encodings.
+   --  A different or incomplete encoding consumes no bytes.
+   function Blank_Width (Text : String) return Natural
+   with Pre => Text'Length > 0
+   is
+      First : constant Positive := Text'First;
+      B1 : constant Natural := Character'Pos (Text (First));
    begin
-      for C of Text loop
-         if C not in ' ' | ASCII.HT | ASCII.LF | ASCII.VT | ASCII.FF | ASCII.CR
-         then
-            return False;
+      if B1 in 9 .. 13 or else B1 = 32 then
+         return 1;
+      end if;
+      if Text'Length < 2 then
+         return 0;
+      end if;
+      declare
+         B2 : constant Natural := Character'Pos (Text (First + 1));
+      begin
+         if B1 = 16#C2# and then B2 in 16#85# | 16#A0# then
+            return 2;
          end if;
+         if Text'Length < 3 then
+            return 0;
+         end if;
+         declare
+            B3 : constant Natural := Character'Pos (Text (First + 2));
+         begin
+            if (B1 = 16#E1# and then B2 = 16#9A# and then B3 = 16#80#)
+              or else
+                (B1 = 16#E2# and then B2 = 16#80#
+                 and then B3 in 16#80# .. 16#8A# | 16#A8# | 16#A9# | 16#AF#)
+              or else
+                (B1 = 16#E2# and then B2 = 16#81# and then B3 = 16#9F#)
+              or else
+                (B1 = 16#E3# and then B2 = 16#80# and then B3 = 16#80#)
+            then
+               return 3;
+            end if;
+         end;
+      end;
+      return 0;
+   end Blank_Width;
+
+   function Is_Blank (Text : String) return Boolean is
+      Offset : Natural := 0;
+   begin
+      while Offset < Text'Length loop
+         declare
+            Width : constant Natural :=
+              Blank_Width (Text (Text'First + Offset .. Text'Last));
+         begin
+            if Width = 0 then
+               return False;
+            end if;
+            Offset := Offset + Width;
+         end;
       end loop;
       return True;
    end Is_Blank;
