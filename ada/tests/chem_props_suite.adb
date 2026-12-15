@@ -303,7 +303,6 @@ package body Chem_Props_Suite is
       begin
          Assert (A = B, "exact property");
       end Equal;
-      --  Given exact groups, when reordered or scaled, then sums agree.
       procedure Group_Properties is
          Nan : constant Real := Real (To_Float ("nan"));
          S   : constant Real :=
@@ -348,7 +347,6 @@ package body Chem_Props_Suite is
          Invalid_Name (P (Ly.Lydersen_Tc (0.0, Nan)), "tb");
          Invalid_Name (P (Ly.Lydersen_Pc (-1.0, Nan)), "mw");
       end Group_Properties;
-      --  Given invented inputs, when estimates run, then Rust properties hold.
       procedure Estimate_Properties is
          Base    : constant Jb.Heat_Sums := [40.0, 0.1, 0.001, 0.000_001];
          Delta_S : constant Jb.Heat_Sums := [2.0, 0.02, 0.000_2, 0.000_000_2];
@@ -510,7 +508,6 @@ package body Chem_Props_Suite is
                end if;
             end loop;
          end loop;
-         --  Given the Rust row counts, when replayed, then no row is omitted.
          Assert
            (Counts (cg_tc .. dippr_107)
             = Row_Counts'
