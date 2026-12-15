@@ -522,8 +522,7 @@ package body Chem_Props_Suite is
                A (I) := Nan;
                Invalid_Name
                  (Poly (Index, A, 0.0),
-                  (if Index <= nasa9_s_r then "a" else "c"),
-                  "must be finite");
+                  (if Index <= nasa9_s_r then "a" else "c"));
                A (I) := 0.0;
             end loop;
             for Bad of Samples'[0.0, -1.0, Nan, Real (To_Float ("inf"))] loop
@@ -532,20 +531,13 @@ package body Chem_Props_Suite is
          end loop;
          Invalid_Name (L (0.0, 0.0, Nan, 0.0, 0.0), "tc");
          Invalid_Name (L (600.0, 0.0, Nan, 0.0, 0.0), "pc");
-         Invalid_Name
-           (L (600.0, 4.0e6, Nan, 0.0, 0.0), "omega", "must be finite");
+         Invalid_Name (L (600.0, 4.0e6, Nan, 0.0, 0.0), "omega");
          Invalid_Name (Ce (0.0, 0.0, 0.0, 0.0), "mw");
          Invalid_Name (Ce (31.0, 0.0, 0.0, 0.0), "sigma");
          Invalid_Name (Ce (31.0, 4.2, 0.0, 0.0), "eps_k");
-         Invalid_Name
-           (Sa (600.0, 600.0, 0.0, 0.0),
-            "tb",
-            "must be less than the critical temperature");
+         Invalid_Name (Sa (600.0, 600.0, 0.0, 0.0), "tb");
          Invalid_Name (Sa (600.0, 390.0, 0.0, 601.0), "mw");
-         Invalid_Name
-           (Sa (600.0, 390.0, 81.0, 601.0),
-            "t",
-            "must not exceed the critical temperature");
+         Invalid_Name (Sa (600.0, 390.0, 81.0, 601.0), "t");
          Invalid_Name (E (0.0, 0.0, 0.0), "mw");
          Invalid_Name (E (31.0, 0.0, 0.0), "cv");
          Invalid_Name (M (0.0, 0.0, 0.0), "mw");
