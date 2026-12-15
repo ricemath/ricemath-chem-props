@@ -1,0 +1,124 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+--  SPARK_Mode is Off: polynomials use float arithmetic.
+
+package body Ricemath_Chem_Props.Nasa
+  with SPARK_Mode => Off
+is
+   package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+   type Wide_Array is array (0 .. 8) of Long_Float;
+   function Formula
+     (A : Wide_Array; T : Long_Float; Form : Positive) return Long_Float
+   is
+      S : constant Long_Float := T / 1000.0;
+      function Q (D0, D1, D2, D3 : Long_Float) return Long_Float
+      is (T
+          * (A (3)
+             / D0
+             + T * (A (4) / D1 + T * (A (5) / D2 + T * (A (6) / D3)))));
+   begin
+      case Form is
+         when 1      =>
+            return (((A (4) * T + A (3)) * T + A (2)) * T + A (1)) * T + A (0);
+
+         when 2      =>
+            return
+              ((((A (4) / 5.0 * T + A (3) / 4.0) * T + A (2) / 3.0)
+                * T
+                + A (1) / 2.0)
+               * T
+               + A (0))
+              + A (5) / T;
+
+         when 3      =>
+            return
+              (A (0)
+               * Math.Log (T)
+               + (((A (4) / 4.0 * T + A (3) / 3.0) * T + A (2) / 2.0)
+                  * T
+                  + A (1))
+                 * T)
+              + A (6);
+
+         when 4      =>
+            return ((A (0) / T + A (1)) / T + A (2)) + Q (1.0, 1.0, 1.0, 1.0);
+
+         when 5      =>
+            return
+              (((-A (0) / T + A (1) * Math.Log (T)) / T + A (2))
+               + Q (2.0, 3.0, 4.0, 5.0))
+              + A (7) / T;
+
+         when 6      =>
+            return
+              (((-A (0) / (2.0 * T) - A (1)) / T + A (2) * Math.Log (T))
+               + Q (1.0, 2.0, 3.0, 4.0))
+              + A (8);
+
+         when 7      =>
+            return
+              (A (0) + S * (A (1) + S * (A (2) + S * A (3))))
+              + A (4) / (S * S);
+
+         when 8      =>
+            return
+              ((S
+                * (A (0)
+                   + S * (A (1) / 2.0 + S * (A (2) / 3.0 + S * (A (3) / 4.0))))
+                - A (4) / S)
+               + A (5))
+              - A (7);
+
+         when others =>
+            return
+              ((A (0)
+                * Math.Log (S)
+                + S * (A (1) + S * (A (2) / 2.0 + S * (A (3) / 3.0))))
+               - A (4) / (2.0 * (S * S)))
+              + A (6);
+      end case;
+   end Formula;
+   function Evaluate
+     (C : Coefficients; T : Real; Form : Positive) return Result
+   is
+      A : Wide_Array := [others => 0.0];
+   begin
+      for I in C'Range loop
+         declare
+            R : constant Numeric_Result :=
+              N.Check
+                ((if Form <= 6 then "a" else "c"), Long_Float (C (I)), False);
+         begin
+            if not R.Ok then
+               return N.Fail (R.Err);
+            end if;
+            A (I - 1) := R.Item;
+         end;
+      end loop;
+      declare
+         R : constant Numeric_Result := N.Check ("t", Long_Float (T));
+      begin
+         if not R.Ok then
+            return N.Fail (R.Err);
+         end if;
+      end;
+      return N.Finish (Formula (A, Long_Float (T), Form), False);
+   end Evaluate;
+   function Nasa7_Cp_R (A : Coefficients_7; T : Real) return Result
+   is (Evaluate (A, T, 1));
+   function Nasa7_H_Rt (A : Coefficients_7; T : Real) return Result
+   is (Evaluate (A, T, 2));
+   function Nasa7_S_R (A : Coefficients_7; T : Real) return Result
+   is (Evaluate (A, T, 3));
+   function Nasa9_Cp_R (A : Coefficients_9; T : Real) return Result
+   is (Evaluate (A, T, 4));
+   function Nasa9_H_Rt (A : Coefficients_9; T : Real) return Result
+   is (Evaluate (A, T, 5));
+   function Nasa9_S_R (A : Coefficients_9; T : Real) return Result
+   is (Evaluate (A, T, 6));
+   function Shomate_Cp (C : Coefficients_8; T : Real) return Result
+   is (Evaluate (C, T, 7));
+   function Shomate_Enthalpy (C : Coefficients_8; T : Real) return Result
+   is (Evaluate (C, T, 8));
+   function Shomate_Entropy (C : Coefficients_8; T : Real) return Result
+   is (Evaluate (C, T, 9));
+end Ricemath_Chem_Props.Nasa;
