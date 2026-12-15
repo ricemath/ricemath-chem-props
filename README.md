@@ -37,6 +37,14 @@ ricemath-chem-props = "0.1"
 - It works on every platform that Rust supports, because it has no system calls and no allocation.
 - For `no_std`, use `ricemath-chem-props = { version = "0.1", default-features = false }`.
 
+For the batch functions, enable `simd` with
+`ricemath-chem-props = { version = "0.1", features = ["simd"] }`.
+The feature is off by default. It selects AVX2 on supported x86-64 processors
+with `std`, or NEON on ARM64. Other targets use the scalar kernel.
+It can speed up `dippr_100_batch`, `nasa7_cp_r_batch`, and `shomate_cp_batch`.
+Each result has the same bits as the scalar function, for both `f32` and `f64`.
+See the [measured batch timings](docs/benchmarks.md) for speed and limits.
+
 Import line:
 
 ```rust

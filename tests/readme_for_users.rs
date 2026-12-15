@@ -129,11 +129,9 @@ fn each_function_section_has_every_part() {
 /// Given the benchmark document, when read, then all batch measurements have the table format.
 #[test]
 fn batch_benchmark_table_and_repeat_command() {
-    let document = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/docs/benchmarks.md"
-    ))
-    .unwrap();
+    let document =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/benchmarks.md"))
+            .unwrap();
     let rows: Vec<Vec<&str>> = document
         .lines()
         .filter(|line| line.starts_with("| `"))
@@ -163,7 +161,7 @@ fn batch_benchmark_table_and_repeat_command() {
         }
     }
     assert!(document.contains("cargo bench --offline --locked -j 2 --features simd --bench batch"));
-    assert!(document.contains("--ignored --nocapture"));
+    assert!(document.contains("--test --ignored --nocapture"));
     assert!(document.contains("Processor family:"));
     assert!(document.contains("Compiler: rustc"));
 }
