@@ -32,12 +32,7 @@ package body Fixture is
       Result : Table;
       Number : Natural := 0;
    begin
-      begin
-         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
-      exception
-         when Ada.Text_IO.Name_Error | Ada.Text_IO.Use_Error =>
-            raise Fixture_Error with "read fixture: " & Path;
-      end;
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Line   : constant String := Ada.Text_IO.Get_Line (File);
@@ -88,11 +83,8 @@ package body Fixture is
       end if;
       Present := True;
    end Parse_Float;
-   function Within (Y, O, K, Eps, Scale : Long_Float) return Boolean is
-      Err : constant Long_Float := abs (Y - O);
-   begin
-      return Err <= K * Eps * Scale;
-   end Within;
+   function Within (Y, O, K, Eps, Scale : Long_Float) return Boolean
+   is (abs (Y - O) <= K * Eps * Scale);
    function Same_Bits (A, B : Long_Float) return Boolean
    is (Ricemath_Chem_Props.Libm.To_Bits (A)
        = Ricemath_Chem_Props.Libm.To_Bits (B));
