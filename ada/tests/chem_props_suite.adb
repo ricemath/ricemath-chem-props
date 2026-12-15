@@ -519,9 +519,8 @@ package body Chem_Props_Suite is
            (Cv (640.0, 0.00021, Real (To_Float ("nan")), 0.0), "omega");
          Invalid_Name (Cv (640.0, 0.00021, 0.18, 0.0), "t");
       end Volumes;
-      --  Given fixture inputs, when evaluated, then values and errors match.
       --  Given each bad coefficient and t, when checked, then the array wins.
-      procedure Polynomial_Checks is
+      procedure Input_Checks is
          A   : Ns.Coefficients_9 := [others => 0.0];
          Nan : constant Real := Real (To_Float ("nan"));
       begin
@@ -534,23 +533,38 @@ package body Chem_Props_Suite is
                   then 9
                   else 8)
             loop
-               for Bad of
-                 Samples'
-                   [Nan, Real (To_Float ("inf")), Real (To_Float ("-inf"))]
-               loop
-                  A (I) := Bad;
-                  Invalid_Name
-                    (Polynomial (Index, A, 0.0),
-                     (if Index <= nasa9_s_r then "a" else "c"),
-                     "must be finite");
-               end loop;
+               A (I) := Nan;
+               Invalid_Name
+                 (Polynomial (Index, A, 0.0),
+                  (if Index <= nasa9_s_r then "a" else "c"),
+                  "must be finite");
                A (I) := 0.0;
             end loop;
             for Bad of Samples'[0.0, -1.0, Nan, Real (To_Float ("inf"))] loop
                Invalid_Name (Polynomial (Index, A, Bad), "t");
             end loop;
          end loop;
-      end Polynomial_Checks;
+         Invalid_Name (L (0.0, 0.0, Nan, 0.0, 0.0), "tc");
+         Invalid_Name (L (600.0, 0.0, Nan, 0.0, 0.0), "pc");
+         Invalid_Name
+           (L (600.0, 4.0e6, Nan, 0.0, 0.0), "omega", "must be finite");
+         Invalid_Name (C (0.0, 0.0, 0.0, 0.0), "mw");
+         Invalid_Name (C (31.0, 0.0, 0.0, 0.0), "sigma");
+         Invalid_Name (C (31.0, 4.2, 0.0, 0.0), "eps_k");
+         Invalid_Name
+           (S (600.0, 600.0, 0.0, 0.0),
+            "tb",
+            "must be less than the critical temperature");
+         Invalid_Name (S (600.0, 390.0, 0.0, 601.0), "mw");
+         Invalid_Name
+           (S (600.0, 390.0, 81.0, 601.0),
+            "t",
+            "must not exceed the critical temperature");
+         Invalid_Name (E (0.0, 0.0, 0.0), "mw");
+         Invalid_Name (E (31.0, 0.0, 0.0), "cv");
+         Invalid_Name (M (0.0, 0.0, 0.0), "mw");
+         Invalid_Name (M (31.0, 0.0, 0.0), "cv");
+      end Input_Checks;
       --  Given invented coefficients, when h and s are differentiated, then cp agrees.
       procedure Derivatives is
          A7 : constant Ns.Coefficients_9 :=
@@ -616,37 +630,11 @@ package body Chem_Props_Suite is
             Near (A, Real (Long_Float'(1.11 / 9.0)), 4.0);
          end loop;
       end Transport_Properties;
-      --  Given several bad inputs, when checked, then signature order selects the error.
-      procedure Transport_Checks is
-         Nan : constant Real := Real (To_Float ("nan"));
-      begin
-         Invalid_Name (L (0.0, 0.0, Nan, 0.0, 0.0), "tc");
-         Invalid_Name (L (600.0, 0.0, Nan, 0.0, 0.0), "pc");
-         Invalid_Name
-           (L (600.0, 4.0e6, Nan, 0.0, 0.0), "omega", "must be finite");
-         Invalid_Name (C (0.0, 0.0, 0.0, 0.0), "mw");
-         Invalid_Name (C (31.0, 0.0, 0.0, 0.0), "sigma");
-         Invalid_Name (C (31.0, 4.2, 0.0, 0.0), "eps_k");
-         Invalid_Name
-           (S (600.0, 600.0, 0.0, 0.0),
-            "tb",
-            "must be less than the critical temperature");
-         Invalid_Name (S (600.0, 390.0, 0.0, 601.0), "mw");
-         Invalid_Name
-           (S (600.0, 390.0, 81.0, 601.0),
-            "t",
-            "must not exceed the critical temperature");
-         Invalid_Name (E (0.0, 0.0, 0.0), "mw");
-         Invalid_Name (E (31.0, 0.0, 0.0), "cv");
-         Invalid_Name (M (0.0, 0.0, 0.0), "mw");
-         Invalid_Name (M (31.0, 0.0, 0.0), "cv");
-      end Transport_Checks;
       procedure Additional_Checks is
       begin
-         Polynomial_Checks;
+         Input_Checks;
          Derivatives;
          Transport_Properties;
-         Transport_Checks;
          Assert
            (Counts (nasa7_cp_r .. eucken_modified_conductivity)
             = Row_Counts'

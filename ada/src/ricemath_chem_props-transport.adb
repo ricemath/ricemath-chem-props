@@ -8,47 +8,45 @@ is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
    type Inputs is array (Positive range <>) of Long_Float;
    function Formula (V : Inputs; Form : Positive) return Long_Float is
-      A                                  : constant Long_Float := V (1);
-      B                                  : constant Long_Float := V (2);
-      C                                  : constant Long_Float := V (3);
-      T                                  : constant Long_Float := V (V'Last);
-      Tr, Tr2, E0, E1, Xi, Ts, Om, W, Wb : Long_Float;
-      R                                  : constant Long_Float :=
-        8.314_462_618_153_24;
+      A : constant Long_Float := V (1);
+      B : constant Long_Float := V (2);
+      C : constant Long_Float := V (3);
+      T : constant Long_Float := V (V'Last);
+      R : constant Long_Float := 8.314_462_618_153_24;
+      function Ls return Long_Float is
+         Tr  : constant Long_Float := T / A;
+         Tr2 : constant Long_Float := Tr * Tr;
+         E0  : constant Long_Float :=
+           ((1.5174 - 2.135 * Tr) + 0.75 * Tr2) * 1.0e-5;
+         E1  : constant Long_Float :=
+           ((4.2552 - 7.674 * Tr) + 3.4 * Tr2) * 1.0e-5;
+         Xi  : constant Long_Float :=
+           ((2173.424 * N.Power (A, 1.0 / 6.0)) / Math.Sqrt (V (4)))
+           / N.Power (B, 2.0 / 3.0);
+      begin
+         return (E0 + C * E1) / Xi;
+      end Ls;
+      function Ce return Long_Float is
+         Ts : constant Long_Float := T / C;
+         Om : constant Long_Float :=
+           (1.16145
+            * N.Power (Ts, -0.14874)
+            + 0.52487 * N.Exponential (-0.77320 * Ts))
+           + 2.16178 * N.Exponential (-2.43787 * Ts);
+      begin
+         return (2.669e-6 * Math.Sqrt (A * T)) / ((B * B) * Om);
+      end Ce;
    begin
-      case Form is
-         when 1      =>
-            Tr := T / A;
-            Tr2 := Tr * Tr;
-            E0 := ((1.5174 - 2.135 * Tr) + 0.75 * Tr2) * 1.0e-5;
-            E1 := ((4.2552 - 7.674 * Tr) + 3.4 * Tr2) * 1.0e-5;
-            Xi :=
-              ((2173.424 * N.Power (A, 1.0 / 6.0)) / Math.Sqrt (V (4)))
-              / N.Power (B, 2.0 / 3.0);
-            return (E0 + C * E1) / Xi;
-
-         when 2      =>
-            Ts := T / C;
-            Om :=
-              (1.16145
-               * N.Power (Ts, -0.14874)
-               + 0.52487 * N.Exponential (-0.77320 * Ts))
-              + 2.16178 * N.Exponential (-2.43787 * Ts);
-            return (2.669e-6 * Math.Sqrt (A * T)) / ((B * B) * Om);
-
-         when 3      =>
-            W := (A - T) / A;
-            Wb := (A - B) / A;
-            return
-              ((1.11 / Math.Sqrt (C)) * (3.0 + 20.0 * N.Power (W, 2.0 / 3.0)))
-              / (3.0 + 20.0 * N.Power (Wb, 2.0 / 3.0));
-
-         when 4      =>
-            return (C * (B + 2.25 * R)) / (A * 1.0e-3);
-
-         when others =>
-            return (C * (1.32 * B + 1.77 * R)) / (A * 1.0e-3);
-      end case;
+      return
+        (case Form is
+           when 1      => Ls,
+           when 2      => Ce,
+           when 3      =>
+             ((1.11 / Math.Sqrt (C))
+              * (3.0 + 20.0 * N.Power ((A - T) / A, 2.0 / 3.0)))
+             / (3.0 + 20.0 * N.Power ((A - B) / A, 2.0 / 3.0)),
+           when 4      => (C * (B + 2.25 * R)) / (A * 1.0e-3),
+           when others => (C * (1.32 * B + 1.77 * R)) / (A * 1.0e-3));
    end Formula;
    function Evaluate (V : Inputs; Form : Positive) return Result is
       type Key is (tc, pc, omega, mw, t, sigma, eps_k, tb, cv, eta);
