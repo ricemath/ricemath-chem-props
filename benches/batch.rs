@@ -53,8 +53,9 @@ mod timings {
             let iterations = (2_000_000 / size).max(5);
             let scalar_ns = measure(
                 || {
+                    let coefficients = black_box(&c);
                     for (&ti, result) in black_box(&t).iter().zip(out.iter_mut()) {
-                        *result = scalar(black_box(&c), ti);
+                        *result = scalar(coefficients, ti);
                     }
                     black_box(&out);
                 },
