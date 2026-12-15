@@ -512,14 +512,11 @@ package body Chem_Props_Suite is
            constant array (nasa7_cp_r .. shomate_entropy) of Positive :=
              [7, 7, 7, 9, 9, 9, 8, 8, 8];
          Nan     : constant Real := Real (To_Float ("nan"));
-         procedure Bad (R : NR; Name : String) is
+         --  These Rust tests require the error kind and argument name.
+         procedure Bad_Input (R : NR; Name : String) is
          begin
-            Assert
-              (not R.Ok
-               and then R.Kind = Invalid_Input
-               and then R.Err.Name = Name,
-               "input error " & Name);
-         end Bad;
+            Invalid_Name (R, Name, R.Err.Reason);
+         end Bad_Input;
       begin
          for Index in nasa7_cp_r .. shomate_entropy loop
             for I in 1 .. Lengths (Index) loop
@@ -530,22 +527,22 @@ package body Chem_Props_Suite is
                A (I) := 0.0;
             end loop;
             for Bad of Samples'[0.0, -1.0, Nan, Real (To_Float ("inf"))] loop
-               Bad (Poly (Index, A, Bad), "t");
+               Bad_Input (Poly (Index, A, Bad), "t");
             end loop;
          end loop;
-         Bad (L (0.0, 0.0, Nan, 0.0, 0.0), "tc");
-         Bad (L (600.0, 0.0, Nan, 0.0, 0.0), "pc");
-         Bad (L (600.0, 4.0e6, Nan, 0.0, 0.0), "omega");
-         Bad (Ce (0.0, 0.0, 0.0, 0.0), "mw");
-         Bad (Ce (31.0, 0.0, 0.0, 0.0), "sigma");
-         Bad (Ce (31.0, 4.2, 0.0, 0.0), "eps_k");
-         Bad (Sa (600.0, 600.0, 0.0, 0.0), "tb");
-         Bad (Sa (600.0, 390.0, 0.0, 601.0), "mw");
-         Bad (Sa (600.0, 390.0, 81.0, 601.0), "t");
-         Bad (E (0.0, 0.0, 0.0), "mw");
-         Bad (E (31.0, 0.0, 0.0), "cv");
-         Bad (M (0.0, 0.0, 0.0), "mw");
-         Bad (M (31.0, 0.0, 0.0), "cv");
+         Bad_Input (L (0.0, 0.0, Nan, 0.0, 0.0), "tc");
+         Bad_Input (L (600.0, 0.0, Nan, 0.0, 0.0), "pc");
+         Bad_Input (L (600.0, 4.0e6, Nan, 0.0, 0.0), "omega");
+         Bad_Input (Ce (0.0, 0.0, 0.0, 0.0), "mw");
+         Bad_Input (Ce (31.0, 0.0, 0.0, 0.0), "sigma");
+         Bad_Input (Ce (31.0, 4.2, 0.0, 0.0), "eps_k");
+         Bad_Input (Sa (600.0, 600.0, 0.0, 0.0), "tb");
+         Bad_Input (Sa (600.0, 390.0, 0.0, 601.0), "mw");
+         Bad_Input (Sa (600.0, 390.0, 81.0, 601.0), "t");
+         Bad_Input (E (0.0, 0.0, 0.0), "mw");
+         Bad_Input (E (31.0, 0.0, 0.0), "cv");
+         Bad_Input (M (0.0, 0.0, 0.0), "mw");
+         Bad_Input (M (31.0, 0.0, 0.0), "cv");
       end Input_Checks;
       --  Given invented coefficients, when h and s are differentiated, then cp agrees.
       procedure Derivatives is
@@ -559,13 +556,13 @@ package body Chem_Props_Suite is
             H       : constant Real := 0.001;
             H_Index : constant Model := Model'Succ (Cp);
             S_Index : constant Model := Model'Succ (H_Index);
+            Scale   : constant Real :=
+              (if Cp = shomate_cp then 1000.0 else 1.0);
             function Y (I : Model; X : Real) return Real
             is (Real (Poly (I, A, X).Item)
                 * (if I = S_Index
                    then T
-                   elsif Cp = shomate_cp
-                   then 1000.0
-                   else X));
+                   else Scale * (if Cp = shomate_cp then 1.0 else X)));
             Want    : constant Real := Real (Poly (Cp, A, T).Item);
          begin
             if Real'Digits = Long_Float'Digits then
