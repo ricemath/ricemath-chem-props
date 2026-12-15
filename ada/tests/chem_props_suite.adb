@@ -212,9 +212,9 @@ package body Chem_Props_Suite is
              else Real'Machine (Real (V)));
          function V (Name : String) return Real
          is (F (Field (Id, Name) (1)));
-         A    : constant Ns.Coefficients :=
-           [for V of Field (Id, (if Index <= nasa9_s_r then "a" else "c")) =>
-              F (V)];
+         Source : constant Float_Array :=
+           Field (Id, (if Index <= nasa9_s_r then "a" else "c"));
+         A : constant Ns.Coefficients := [for Entry_Value of Source => F (Entry_Value)];
          Args : constant Float_Array := To_List (X);
          function P (R : Ns.Result) return Numeric_Result
          is (Ns.N.Pack (R));
