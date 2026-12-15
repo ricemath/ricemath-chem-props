@@ -52,18 +52,15 @@ is
    function Evaluate
      (C : Coefficients; T : Real; Form : Positive) return Result
    is
-      A : Wide_Array := [others => 0.0];
+      A : constant Wide_Array :=
+        [for I in 0 .. 8 => (if I < C'Length then F64 (C (I + 1)) else 0.0)];
       R : constant Numeric_Result := N.Check ("t", F64 (T));
    begin
-      for I in C'Range loop
-         A (I - 1) := F64 (C (I));
-         if not (abs A (I - 1) <= F64'Last) then
-            return
-              N.Fail
-                (Invalid ((if Form <= 6 then "a" else "c"), "must be finite"));
-         end if;
-      end loop;
-      if not R.Ok then
+      if (for some V of A => not (abs V <= F64'Last)) then
+         return
+           N.Fail
+             (Invalid ((if Form <= 6 then "a" else "c"), "must be finite"));
+      elsif not R.Ok then
          return N.Fail (R.Err);
       end if;
       return N.Finish (Formula (A, F64 (T), Form), False);
