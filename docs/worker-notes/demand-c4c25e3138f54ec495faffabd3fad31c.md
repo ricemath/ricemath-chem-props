@@ -9,3 +9,4 @@ All replayed loader values and errors passed; its final count assertion incorrec
 Focused AUnit run passed all 15 tests, including Float and Long_Float fixture replay. Library and loader-test formatting checks passed. Full gate continues.
 The full gate passed the host Rust tests and is checking the ARM64 SIMD build. No additional source change is needed so far.
 Full gate verification remains active; focused Ada tests and formatting are green.
+Full gate verification remains active; focused Ada tests and formatting are green.
