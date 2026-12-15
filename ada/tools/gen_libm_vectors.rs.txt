@@ -1,3 +1,5 @@
+//! One-off generator for ada/tests/data/libm_vectors.tsv.
+/// Writes the vectors.
 #[test]
 fn make_vectors() {
     let mut xs: Vec<f64> = vec![
