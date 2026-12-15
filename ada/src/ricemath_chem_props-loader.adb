@@ -3,7 +3,9 @@ with Ricemath_Chem_Props.Dippr;
 with Ricemath_Chem_Props.Nasa;
 with Ricemath_Chem_Props.Vapor;
 
-package body Ricemath_Chem_Props.Loader with SPARK_Mode => Off is
+package body Ricemath_Chem_Props.Loader
+  with SPARK_Mode => Off
+is
    package Vp is new Vapor (Long_Float);
    package Dp is new Dippr (Long_Float);
    package Ns is new Nasa (Long_Float);
@@ -100,7 +102,8 @@ package body Ricemath_Chem_Props.Loader with SPARK_Mode => Off is
             return;
          end if;
          while I <= S'Last and then S (I) in '0' .. '9' loop
-            Expo := Natural'Min (Expo * 10 + Character'Pos (S (I)) - 48, 99_999);
+            Expo :=
+              Natural'Min (Expo * 10 + Character'Pos (S (I)) - 48, 99_999);
             I := I + 1;
          end loop;
       end if;
@@ -110,8 +113,12 @@ package body Ricemath_Chem_Props.Loader with SPARK_Mode => Off is
       declare
          Image : constant String := Natural'Image (Expo);
          Text  : constant String :=
-           Int (1 .. Integer'Max (NI, 1)) & "." & Frac (1 .. Integer'Max (NF, 1))
-           & "e" & (if Down then "-" else "+") & Image (2 .. Image'Last);
+           Int (1 .. Integer'Max (NI, 1))
+           & "."
+           & Frac (1 .. Integer'Max (NF, 1))
+           & "e"
+           & (if Down then "-" else "+")
+           & Image (2 .. Image'Last);
       begin
          X := Long_Float'Value (Text);
       exception
@@ -122,8 +129,8 @@ package body Ricemath_Chem_Props.Loader with SPARK_Mode => Off is
       Ok := True;
    end Read_Number;
 
-   procedure Read_Form (Name : String; Kind : out Form; Count : out Natural;
-                        Ok : out Boolean) is
+   procedure Read_Form
+     (Name : String; Kind : out Form; Count : out Natural; Ok : out Boolean) is
    begin
       Ok := True;
       Kind := Antoine;
@@ -154,14 +161,18 @@ package body Ricemath_Chem_Props.Loader with SPARK_Mode => Off is
    end Read_Form;
 
    --  Reads the field as a whole number above 0. Ok False when it is not.
-   procedure Read_Cid (S : String; Value : out Interfaces.Unsigned_64;
-                       Ok : out Boolean) is
+   procedure Read_Cid
+     (S : String; Value : out Interfaces.Unsigned_64; Ok : out Boolean)
+   is
       Limit : constant Interfaces.Unsigned_64 := Interfaces.Unsigned_64'Last;
    begin
       Value := 0;
       Ok := S'Length > 0;
-      for K in (if S'Length > 1 and then S (S'First) = '+'
-                then S'First + 1 else S'First) .. S'Last
+      for K in
+        (if S'Length > 1 and then S (S'First) = '+'
+         then S'First + 1
+         else S'First)
+        .. S'Last
       loop
          declare
             D : constant Interfaces.Unsigned_64 :=
@@ -264,13 +275,13 @@ package body Ricemath_Chem_Props.Loader with SPARK_Mode => Off is
                if not Ok or else Cid.Value = 0 then
                   return Fail ("cid", "must be a positive whole number");
                end if;
-               Checked :=
-                 Cmp.New_Compound (F (1), Key, Key'Length > 0, Cid);
+               Checked := Cmp.New_Compound (F (1), Key, Key'Length > 0, Cid);
             end if;
             if not Cmp.Is_Ok (Checked) then
                return
-                 Fail (Cmp.Error_Of (Checked).Name,
-                       Cmp.Error_Of (Checked).Reason);
+                 Fail
+                   (Cmp.Error_Of (Checked).Name,
+                    Cmp.Error_Of (Checked).Reason);
             end if;
             Read_Form (F (5), Kind, Count, Ok);
             if not Ok then
@@ -299,9 +310,20 @@ package body Ricemath_Chem_Props.Loader with SPARK_Mode => Off is
                end if;
             end;
             return
-              (Parsed, F (1)'Length, F (4)'Length, 0, 0,
-               (F (1)'Length, F (4)'Length, Cmp.Value (Checked), F (4),
-                Kind, Tmin, Tmax, Coef, Count));
+              (Parsed,
+               F (1)'Length,
+               F (4)'Length,
+               0,
+               0,
+               (F (1)'Length,
+                F (4)'Length,
+                Cmp.Value (Checked),
+                F (4),
+                Kind,
+                Tmin,
+                Tmax,
+                Coef,
+                Count));
          end;
       end;
    end Parse_Record;
@@ -332,8 +354,7 @@ package body Ricemath_Chem_Props.Loader with SPARK_Mode => Off is
             when Dippr102 => Dp.N.Pack (Dp.Dippr_102 (D4, Time)),
             when Dippr104 => Dp.N.Pack (Dp.Dippr_104 (D5, Time)),
             when Dippr105 => Dp.N.Pack (Dp.Dippr_105 (D4, Time)),
-            when Dippr106 =>
-              Dp.N.Pack (Dp.Dippr_106 (D5, C (6), Time)),
+            when Dippr106 => Dp.N.Pack (Dp.Dippr_106 (D5, C (6), Time)),
             when Dippr107 => Dp.N.Pack (Dp.Dippr_107 (D5, Time)),
             when Nasa7    => Ns.N.Pack (Ns.Nasa7_Cp_R (A7, Time)),
             when Shomate  => Ns.N.Pack (Ns.Shomate_Cp (A8, Time)));
