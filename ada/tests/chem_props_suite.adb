@@ -10,6 +10,8 @@ with Ricemath_Chem_Props.Groups;
 with Ricemath_Chem_Props.Joback;
 with Ricemath_Chem_Props.Lydersen;
 with Fixture_Reader;
+with Ricemath_Chem_Props.Nasa;
+with Ricemath_Chem_Props.Transport;
 
 package body Chem_Props_Suite is
 
@@ -134,7 +136,13 @@ package body Chem_Props_Suite is
       joback_viscosity,
       lydersen_tc,
       lydersen_pc,
-      lydersen_vc);
+      lydersen_vc,
+      nasa7_cp_r, nasa7_h_rt, nasa7_s_r,
+      nasa9_cp_r, nasa9_h_rt, nasa9_s_r,
+      shomate_cp, shomate_enthalpy, shomate_entropy,
+      letsou_stiel_viscosity, chapman_enskog_viscosity,
+      sato_riedel_conductivity, eucken_conductivity,
+      eucken_modified_conductivity);
    --  Given generated rows, when replayed, then values and errors match.
    generic
       type Real is digits <>;
@@ -158,6 +166,8 @@ package body Chem_Props_Suite is
       package Gr is new Ricemath_Chem_Props.Groups (Real);
       package Jb is new Ricemath_Chem_Props.Joback (Real);
       package Ly is new Ricemath_Chem_Props.Lydersen (Real);
+      package Ns is new Ricemath_Chem_Props.Nasa (Real);
+      package Tr is new Ricemath_Chem_Props.Transport (Real);
       use Fixture_Reader;
       Cases  : constant Table := Read ("tests/fixtures/cases.tsv");
       type Row_Counts is array (Model range <>) of Natural;
@@ -184,6 +194,45 @@ package body Chem_Props_Suite is
       is (Jb.N.Pack (R));
       function P (R : Ly.Result) return Numeric_Result
       is (Ly.N.Pack (R));
+      function Additional
+        (Index : Model; Id : String; T : Real; X : String)
+         return Numeric_Result
+      is
+         function F (V : Long_Float) return Real
+         is (if Narrow then Real (Float'Machine (Float (V)))
+             else Real'Machine (Real (V)));
+         function V (Name : String) return Real
+         is (F (Field (Id, Name) (1)));
+         A : constant Ns.Coefficients :=
+           [for V of Field (Id, (if Index <= nasa9_s_r then "a" else "c")) => F (V)];
+         Args : constant Float_Array := To_List (X);
+         function P (R : Ns.Result) return Numeric_Result is (Ns.N.Pack (R));
+         function P (R : Tr.Result) return Numeric_Result is (Tr.N.Pack (R));
+      begin
+         return
+           (case Index is
+              when nasa7_cp_r => P (Ns.Nasa7_Cp_R (A, T)),
+              when nasa7_h_rt => P (Ns.Nasa7_H_Rt (A, T)),
+              when nasa7_s_r => P (Ns.Nasa7_S_R (A, T)),
+              when nasa9_cp_r => P (Ns.Nasa9_Cp_R (A, T)),
+              when nasa9_h_rt => P (Ns.Nasa9_H_Rt (A, T)),
+              when nasa9_s_r => P (Ns.Nasa9_S_R (A, T)),
+              when shomate_cp => P (Ns.Shomate_Cp (A, T)),
+              when shomate_enthalpy => P (Ns.Shomate_Enthalpy (A, T)),
+              when shomate_entropy => P (Ns.Shomate_Entropy (A, T)),
+              when letsou_stiel_viscosity =>
+                P (Tr.Letsou_Stiel_Viscosity
+                  (V ("tc"), V ("pc"), V ("omega"), V ("mw"), T)),
+              when chapman_enskog_viscosity =>
+                P (Tr.Chapman_Enskog_Viscosity (V ("mw"), V ("sigma"), V ("eps_k"), T)),
+              when sato_riedel_conductivity =>
+                P (Tr.Sato_Riedel_Conductivity (V ("tc"), V ("tb"), V ("mw"), T)),
+              when eucken_conductivity =>
+                P (Tr.Eucken_Conductivity (V ("mw"), F (Args (1)), F (Args (2)))),
+              when eucken_modified_conductivity =>
+                P (Tr.Eucken_Modified_Conductivity (V ("mw"), F (Args (1)), F (Args (2)))),
+              when others => raise Program_Error);
+      end Additional;
       function Evaluate
         (Index : Model; Id : String; T : Real; X : String)
          return Numeric_Result
@@ -248,7 +297,8 @@ package body Chem_Props_Suite is
                 P (Jb.Joback_Viscosity (V ("mw"), [Sums (1), Sums (2)], T)),
               when lydersen_tc        => P (Ly.Lydersen_Tc (A (1), A (2))),
               when lydersen_pc        => P (Ly.Lydersen_Pc (A (1), A (2))),
-              when lydersen_vc        => P (Ly.Lydersen_Vc (A (1))));
+              when lydersen_vc        => P (Ly.Lydersen_Vc (A (1))),
+              when others => Additional (Index, Id, T, X));
       end Evaluate;
       type Samples is array (Positive range <>) of Real;
       procedure Near (A, B : Real; Factor : Long_Float := 16.0) is
@@ -518,6 +568,10 @@ package body Chem_Props_Suite is
             = Estimate_Counts'
                 (15, 9, 9, 12, 10, 9, 8, 8, 8, 8, 12, 15, 11, 10, 7),
             "group and estimate fixture row counts");
+         Assert
+           (Counts (nasa7_cp_r .. eucken_modified_conductivity)
+            = Row_Counts'(18, 18, 18, 13, 13, 13, 13, 13, 13, 27, 25, 23, 17, 17),
+            "NASA and transport fixture row counts");
       end Replay;
    end Model_Tests;
 
