@@ -37,7 +37,9 @@ is
       return True;
    end Is_Blank;
 
-   function Fail (Name, Reason : String) return Result is
+   function Fail (Name, Reason : String) return Result
+   with Pre => Name'First = 1 and then Reason'First = 1
+   is
       E : constant Error := Invalid (Name, Reason);
    begin
       return
