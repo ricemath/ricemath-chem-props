@@ -567,6 +567,38 @@ package body Chem_Props_Suite is
             end loop;
          end loop;
       end Polynomial_Checks;
+      --  Given extreme valid inputs, when evaluated, then errors remain values.
+      procedure Polynomial_Extremes is
+         Tiny : constant Real := Real'Adjacent (0.0, 1.0);
+         R    : constant Numeric_Result :=
+           Polynomial
+             (nasa7_cp_r, Ns.Coefficients_9'[-3.0, others => 0.0], 1.0);
+      begin
+         Assert (R.Ok and then R.Item = -3.0, "signed polynomial");
+         Assert (Ns.Nasa7_Cp_R ([others => 0.0], 1.0).Item = 0.0, "zero cp");
+         declare
+            Small : constant Ns.Result :=
+              Ns.Nasa7_Cp_R ([Tiny, others => 0.0], 1.0);
+            Large : constant Ns.Result :=
+              Ns.Nasa7_Cp_R ([0.0, Real'Last, others => 0.0], 2.0);
+         begin
+            Assert
+              (not Small.Ok and then Small.Kind = No_Value,
+               "subnormal result");
+            Assert
+              (not Large.Ok and then Large.Kind = No_Value, "overflow result");
+         end;
+         if Real'Digits = Long_Float'Digits then
+            declare
+               Entropy : constant Ns.Result :=
+                 Ns.Shomate_Entropy ([others => 0.0], Tiny);
+            begin
+               Assert
+                 (not Entropy.Ok and then Entropy.Kind = No_Value,
+                  "underflowed Shomate temperature");
+            end;
+         end if;
+      end Polynomial_Extremes;
       --  Given invented coefficients, when h and s are differentiated, then cp agrees.
       procedure Derivatives is
          A7        : constant Ns.Coefficients_9 :=
@@ -714,6 +746,7 @@ package body Chem_Props_Suite is
          Group_Properties;
          Estimate_Properties;
          Polynomial_Checks;
+         Polynomial_Extremes;
          Derivatives;
          Transport_Properties;
          Transport_Checks;
