@@ -1,4 +1,6 @@
-//! One-off generator for ada/tests/data/libm_vectors.tsv.
+//! One-off generator for `ada/tests/data/libm_vectors.tsv`.
+use std::fmt::Write;
+
 /// Writes the vectors.
 #[test]
 fn make_vectors() {
@@ -27,9 +29,9 @@ fn make_vectors() {
     let mut s = 0x1234_5678_9abc_def1_u64;
     for i in 0..400 {
         s = s
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        let u = (s >> 11) as f64 / (1u64 << 53) as f64;
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        let u = f64::from(u32::try_from(s >> 32).unwrap()) / 4_294_967_296.0;
         xs.push(match i % 4 {
             0 => (u - 0.5) * 40.0,
             1 => u * 1000.0,
@@ -46,11 +48,12 @@ fn make_vectors() {
             ("log", libm::log(x)),
             ("sqrt", libm::sqrt(x)),
         ] {
-            out += &format!("{n}\t{:016x}\t{:016x}\n", x.to_bits(), y.to_bits());
+            let _ = writeln!(out, "{n}\t{:016x}\t{:016x}", x.to_bits(), y.to_bits());
         }
         for k in [-2000, -1074, -60, -1, 0, 1, 53, 1023, 2100] {
-            out += &format!(
-                "scalbn{k}\t{:016x}\t{:016x}\n",
+            let _ = writeln!(
+                out,
+                "scalbn{k}\t{:016x}\t{:016x}",
                 x.to_bits(),
                 libm::scalbn(x, k).to_bits()
             );
