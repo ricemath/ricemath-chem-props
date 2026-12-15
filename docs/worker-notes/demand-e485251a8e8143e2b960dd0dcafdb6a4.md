@@ -6,3 +6,4 @@ Dispatch needs src/batch.rs and the crate-level forbid change needs src/lib.rs; 
 Run the current batch tests and gate to establish the baseline; request the minimum scope decision before changing protected code.
 Baseline focused batch tests passed (2 tests, 0.08 s). NEEDS_OWNER.json records two scope choices and recommends the minimum wiring authorization. The full gate is still running.
 - 2026-12-15T00:31:51Z launcher: no commit for 60 s; 217 s elapsed. Files changed so far: docs/worker-notes/demand-e485251a8e8143e2b960dd0dcafdb6a4.md.
+Default and no_std host tests passed; full gate reached documentation and microcontroller builds. Source remains unchanged pending the protected-path decision.
