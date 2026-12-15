@@ -31,7 +31,7 @@ is
    with Pre => Text'Length > 0
    is
       First : constant Positive := Text'First;
-      B1 : constant Natural := Character'Pos (Text (First));
+      B1    : constant Natural := Character'Pos (Text (First));
    begin
       if B1 in 9 .. 13 or else B1 = 32 then
          return 1;
@@ -52,13 +52,12 @@ is
             B3 : constant Natural := Character'Pos (Text (First + 2));
          begin
             if (B1 = 16#E1# and then B2 = 16#9A# and then B3 = 16#80#)
-              or else
-                (B1 = 16#E2# and then B2 = 16#80#
-                 and then B3 in 16#80# .. 16#8A# | 16#A8# | 16#A9# | 16#AF#)
-              or else
-                (B1 = 16#E2# and then B2 = 16#81# and then B3 = 16#9F#)
-              or else
-                (B1 = 16#E3# and then B2 = 16#80# and then B3 = 16#80#)
+              or else (B1 = 16#E2#
+                       and then B2 = 16#80#
+                       and then B3
+                                in 16#80# .. 16#8A# | 16#A8# | 16#A9# | 16#AF#)
+              or else (B1 = 16#E2# and then B2 = 16#81# and then B3 = 16#9F#)
+              or else (B1 = 16#E3# and then B2 = 16#80# and then B3 = 16#80#)
             then
                return 3;
             end if;

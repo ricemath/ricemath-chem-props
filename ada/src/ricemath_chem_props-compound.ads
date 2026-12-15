@@ -43,29 +43,34 @@ is
      (Name         : String;
       Inchikey     : String;
       Has_Inchikey : Boolean;
-      Cid          : Optional_Cid) return Result
-   with Pre => Name'First = 1 and then Inchikey'First = 1;
+      Cid          : Optional_Cid) return Result;
 
+   --  Formula: none. Units: none. Errors: none. True for a valid key.
    function Is_Ok (R : Result) return Boolean;
 
-   --  The value of an Ok result.
+   --  Formula: none. Units: none. Requires an Ok result; no errors.
+   --  Returns the checked key.
    function Value (R : Result) return Compound
    with Pre => Is_Ok (R);
 
-   --  The error of a failed result.
+   --  Formula: none. Units: none. Requires a failed result; no errors.
+   --  Returns the validation error.
    function Error_Of (R : Result) return Error
    with Pre => not Is_Ok (R);
 
-   --  The name, as the caller gave it. Units: none. Errors: none.
+   --  The name, as the caller gave it. Formula: none. Units: none.
+   --  Errors: none.
    function Name (C : Compound) return String;
 
-   --  The InChIKey, if given. Units: none. Errors: none.
+   --  True for a supplied InChIKey. Formula: none. Units: none.
+   --  Errors: none.
    function Has_Key (C : Compound) return Boolean;
 
-   --  The key text. Empty when Has_Key is False.
+   --  The key text. Empty when Has_Key is False. Formula: none.
+   --  Units: none. Errors: none.
    function Inchikey (C : Compound) return String;
 
-   --  The PubChem CID, if given. Units: none. Errors: none.
+   --  The PubChem CID, if given. Formula: none. Units: none. Errors: none.
    function Cid (C : Compound) return Optional_Cid;
 
 private

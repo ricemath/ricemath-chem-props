@@ -28,15 +28,14 @@ package body Compound_Suite is
    end Test_Inchikey_Form;
 
    --  The name of the failing input, or "ok".
-   function Failed (R : C.Result) return String is
-     (if C.Is_Ok (R) then "ok" else C.Error_Of (R).Name);
+   function Failed (R : C.Result) return String
+   is (if C.Is_Ok (R) then "ok" else C.Error_Of (R).Name);
 
    --  The Rust test checks_in_order.
-   procedure Test_Checks_In_Order
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Test_Checks_In_Order (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
-      One : constant C.Optional_Cid := (True, 1);
+      One  : constant C.Optional_Cid := (True, 1);
       Zero : constant C.Optional_Cid := (True, 0);
    begin
       Assert (Failed (C.New_Compound ("x", "", False, One)) = "ok", "ok");
@@ -48,8 +47,7 @@ package body Compound_Suite is
       Assert
         (Failed (C.New_Compound ("x", "bad", True, Zero)) = "inchikey",
          "inchikey");
-      Assert
-        (Failed (C.New_Compound ("x", "", False, Zero)) = "cid", "cid");
+      Assert (Failed (C.New_Compound ("x", "", False, Zero)) = "cid", "cid");
       declare
          R : constant C.Result := C.New_Compound ("x", Key, True, C.No_Cid);
       begin
@@ -92,28 +90,47 @@ package body Compound_Suite is
       Assert (C.Cid (C.Value (R)) = (True, 1234), "cid");
       Assert (C.Inchikey (C.Value (R)) = Key, "key");
       Assert
-        (Failed (C.New_Compound (" ", "", False, C.No_Cid)) = "name",
-         "blank");
+        (Failed (C.New_Compound (" ", "", False, C.No_Cid)) = "name", "blank");
    end Test_Accessors;
 
    --  Given Rust whitespace, when used alone, then name fails first.
-   procedure Test_Unicode_Blanks
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Test_Unicode_Blanks (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       use Ada.Strings.UTF_Encoding.Wide_Wide_Strings;
       type Code_Points is array (Positive range <>) of Natural;
       Points : constant Code_Points :=
-        [9, 10, 11, 12, 13, 32, 16#85#, 16#A0#, 16#1680#,
-         16#2000#, 16#2001#, 16#2002#, 16#2003#, 16#2004#, 16#2005#,
-         16#2006#, 16#2007#, 16#2008#, 16#2009#, 16#200A#,
-         16#2028#, 16#2029#, 16#202F#, 16#205F#, 16#3000#];
+        [9,
+         10,
+         11,
+         12,
+         13,
+         32,
+         16#85#,
+         16#A0#,
+         16#1680#,
+         16#2000#,
+         16#2001#,
+         16#2002#,
+         16#2003#,
+         16#2004#,
+         16#2005#,
+         16#2006#,
+         16#2007#,
+         16#2008#,
+         16#2009#,
+         16#200A#,
+         16#2028#,
+         16#2029#,
+         16#202F#,
+         16#205F#,
+         16#3000#];
    begin
       for Point of Points loop
          declare
             Blank : constant String :=
               Encode ([1 => Wide_Wide_Character'Val (Point)]);
-            R : constant C.Result :=
+            R     : constant C.Result :=
               C.New_Compound (" " & Blank & ASCII.HT, "bad", True, (True, 0));
          begin
             Assert (not C.Is_Ok (R), "Unicode blank accepted" & Point'Image);
@@ -146,7 +163,8 @@ package body Compound_Suite is
             Candidate (Position) := Byte;
             Assert
               (C.Is_Inchikey (Candidate)
-               = (if Position in 15 | 26 then Byte = '-'
+               = (if Position in 15 | 26
+                  then Byte = '-'
                   else Byte in 'A' .. 'Z'),
                "key byte" & Position'Image & Character'Pos (Byte)'Image);
          end loop;
@@ -158,13 +176,13 @@ package body Compound_Suite is
      (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
-      Text : constant String (5 .. 7) := " x ";
+      Text        : constant String (5 .. 7) := " x ";
       Shifted_Key : constant String (10 .. 36) := Key;
-      Empty : constant String (4 .. 3) := "";
-      R : constant C.Result :=
-        C.New_Compound (Text, Shifted_Key, True,
-                        (True, Interfaces.Unsigned_64'Last));
-      Missing : constant C.Result :=
+      Empty       : constant String (4 .. 3) := "";
+      R           : constant C.Result :=
+        C.New_Compound
+          (Text, Shifted_Key, True, (True, Interfaces.Unsigned_64'Last));
+      Missing     : constant C.Result :=
         C.New_Compound ("x", "ignored", False, C.No_Cid);
    begin
       Assert (C.Is_Inchikey (Shifted_Key), "shifted key bounds");
@@ -195,9 +213,12 @@ package body Compound_Suite is
       Register_Routine (T, Test_Accessors'Access, "Compound accessors");
       Register_Routine
         (T, Test_Unicode_Blanks'Access, "Rust Unicode blank names");
-      Register_Routine (T, Test_Key_Bytes'Access, "All key bytes and positions");
       Register_Routine
-        (T, Test_Bounds_And_Options'Access, "String bounds and optional fields");
+        (T, Test_Key_Bytes'Access, "All key bytes and positions");
+      Register_Routine
+        (T,
+         Test_Bounds_And_Options'Access,
+         "String bounds and optional fields");
    end Register_Tests;
 
    overriding
