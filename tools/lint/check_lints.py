@@ -206,6 +206,12 @@ def check_cargo(root: Path) -> list[str]:
             if cargo.get("lints") != {"workspace": True}:
                 name = path.relative_to(root).as_posix()
                 faults.append(f"check_lints: {name}: expected only [lints] workspace = true")
+    return faults
+
+
+def check_unsafe_policy(root: Path) -> list[str]:
+    """Require the two policy lines and the one unsafe_code expect on mod simd."""
+    faults = []
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
     policy = (
         '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
@@ -214,7 +220,8 @@ def check_cargo(root: Path) -> list[str]:
     if policy not in lib:
         faults.append("check_lints: src/lib.rs: missing the two unsafe_code policy lines")
     module = re.compile(
-        r'^#\[cfg\(feature = "simd"\)\]\n#\[cfg_attr\([^\n]*expect\(unsafe_code, [^\n]*\)\]\nmod simd;$',
+        r'^#\[cfg\(feature = "simd"\)\]\n#\[cfg_attr\([^;]*?expect\(\s*unsafe_code,'
+        r"[^;]*?\)\]\nmod simd;$",
         re.MULTILINE,
     )
     if len(module.findall(lib)) != 1:
@@ -335,7 +342,13 @@ def check(root: Path) -> list[str]:
     """Return every violation of the lint standard for a repository copy."""
     faults = []
     try:
-        for validate in (check_cargo, check_configs, check_counts, check_python):
+        for validate in (
+            check_cargo,
+            check_unsafe_policy,
+            check_configs,
+            check_counts,
+            check_python,
+        ):
             faults.extend(validate(root))
     except (OSError, ValueError, KeyError, TypeError) as error:
         faults.append(f"check_lints: configuration: {error}")
@@ -387,10 +400,15 @@ def self_test() -> list[str]:
                         '#![cfg_attr(feature = "simd", deny(unsafe_code))]', "#![deny(unsafe_code)]"
                     ),
                 ),
-                ("src/lib.rs", lambda text: text.replace('#[cfg(feature = "simd")]\n#[cfg_attr', "#[cfg_attr")),
+                (
+                    "src/lib.rs",
+                    lambda text: text.replace('#[cfg(feature = "simd")]\n#[cfg_attr', "#[cfg_attr"),
+                ),
                 (
                     "src/lint_probe.rs",
-                    lambda text: text + '#[expect(unsafe_code, reason = "x")]\nfn lint_probe() {}\n',
+                    lambda text: (
+                        text + '#[expect(unsafe_code, reason = "x")]\nfn lint_probe() {}\n'
+                    ),
                 ),
                 (
                     "tools/lint/clippy.toml",

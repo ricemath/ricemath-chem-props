@@ -52,7 +52,9 @@ pub(crate) fn run_poly<T: Float, const N: usize>(
     let all = match finite_array(name, c) {
         Ok(all) => all,
         Err(e) => {
-            out.iter_mut().for_each(|o| *o = Err(e));
+            for o in out.iter_mut() {
+                *o = Err(e);
+            }
             return Ok(());
         }
     };
