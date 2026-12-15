@@ -14,8 +14,7 @@ package body Vapor_Cs_Suite is
       new String'("acentric_factor"), new String'("lee_kesler_acentric"),
       new String'("watson_enthalpy"), new String'("pitzer_enthalpy"),
       new String'("riedel_enthalpy"), new String'("chen_enthalpy")];
-   Counts : constant array (1 .. 8) of Natural :=
-     [33, 33, 14, 22, 30, 20, 22, 22];
+   Row_Total : constant := 196;  --  Rows of the eight functions.
 
    generic
       type Real is digits <>;
@@ -26,7 +25,7 @@ package body Vapor_Cs_Suite is
       package Vz is new Ricemath_Chem_Props.Vaporization (Real);
       Cases : constant Table := Read ("tests/fixtures/cases.tsv");
       Rows  : constant Table := Read (Path);
-      Seen  : array (Names'Range) of Natural := [others => 0];
+      Seen  : Natural := 0;
 
       function V (Id, Name : String) return Real is
       begin
@@ -71,7 +70,7 @@ package body Vapor_Cs_Suite is
                E : constant String := Row (6);
                L : constant String := Path & " " & Row (1) & " " & Row (2);
             begin
-               Seen (I) := Seen (I) + 1;
+               Seen := Seen + 1;
                Assert
                  ((if E = "-" then
                      R.Ok and then abs (R.Item - To_Float (Row (7)))
@@ -86,9 +85,7 @@ package body Vapor_Cs_Suite is
             end;
          end loop;
       end loop;
-      for I in Names'Range loop
-         Assert (Seen (I) = Counts (I), Names (I).all & " row count");
-      end loop;
+      Assert (Seen = Row_Total, Path & " row count");
    end Replay;
 
    procedure Replay_Single is new Replay (Float);

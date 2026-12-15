@@ -62,12 +62,12 @@ is
       end if;
       declare
          W : constant Long_Float := (F64 (Tc) - F64 (T)) / F64 (Tc);
-         S : constant Long_Float :=
-           7.08
-           * N.Power (W, 0.354)
-           + (10.95 * F64 (Omega)) * N.Power (W, 0.456);
       begin
-         return N.Finish ((R * F64 (Tc)) * S);
+         return
+           N.Finish
+             ((R * F64 (Tc))
+              * (7.08 * N.Power (W, 0.354)
+                 + (10.95 * F64 (Omega)) * N.Power (W, 0.456)));
       end;
    end Pitzer_Enthalpy;
 
