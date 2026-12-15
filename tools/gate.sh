@@ -48,6 +48,22 @@ python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytes
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed (rustup component add rustfmt)"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed (rustup component add clippy)"
 
+# ARM64 tools are required, including when the host uses another architecture.
+AARCH64_QEMU=qemu-aarch64
+if ! command -v "$AARCH64_QEMU" >/dev/null 2>&1; then
+  AARCH64_QEMU=qemu-aarch64-static
+fi
+for tool in "$AARCH64_QEMU" aarch64-linux-gnu-gcc
+do
+  require_tool "$tool"
+done
+for target in aarch64-unknown-linux-gnu
+do
+  require_target "$target"
+done
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$AARCH64_QEMU -L /usr/aarch64-linux-gnu"
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -274,6 +290,16 @@ cargo test --offline --locked $J --workspace
 step "validation report matches committed measurements"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp docs/validation-report.json target/validation-report.json
+
+step "cargo clippy and test with --features simd"
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --features simd
+
+step "ARM64 NEON: clippy and batch tests with --features simd"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features

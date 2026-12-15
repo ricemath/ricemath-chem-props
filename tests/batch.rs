@@ -103,10 +103,94 @@ fn check_functions<T: Float>() {
     check_lanes(|t| shomate_cp(&s, t), &|t, o| shomate_cp_batch(&s, t, o));
 }
 
+// Given mixed lane values, when each polynomial runs, then bits and errors match scalar code.
+fn check_polynomials<T: Float>() {
+    let mut seed = 17_u32;
+    let mut t: Vec<T> = (0..201)
+        .map(|_| {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            T::from_f64(0.01 + f64::from(seed) / 2_000_000.0)
+        })
+        .collect();
+    for (lane, value) in t.iter_mut().zip([
+        0.0,
+        -0.0,
+        -1.0,
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        f64::MIN_POSITIVE,
+        f64::MAX,
+        f64::from(f32::MIN_POSITIVE),
+    ]) {
+        *lane = T::from_f64(value);
+    }
+    for c in [
+        [2.3, -0.125, 0.0007, -0.000_003, 0.000_000_002],
+        [0.0, -0.0, 0.0, -0.0, 0.0],
+        [1.0, 1.0, 1.0, 1.0, f64::MAX],
+        [f64::MIN_POSITIVE, 0.0, 0.0, 0.0, 0.0],
+        [1.0, f64::NAN, 0.0, 0.0, 0.0],
+    ] {
+        let c = c.map(T::from_f64);
+        let a = [
+            c[0],
+            c[1],
+            c[2],
+            c[3],
+            c[4],
+            T::from_f64(0.0),
+            T::from_f64(0.0),
+        ];
+        let s = [a[0], a[1], a[2], a[3], a[4], a[5], a[6], T::from_f64(0.0)];
+        let mut out = vec![Ok(T::from_f64(0.0)); t.len()];
+        dippr_100_batch(&c, &t, &mut out).unwrap();
+        assert!(
+            t.iter()
+                .zip(&out)
+                .all(|(&ti, o)| same(o, &dippr_100(&c, ti)))
+        );
+        nasa7_cp_r_batch(&a, &t, &mut out).unwrap();
+        assert!(
+            t.iter()
+                .zip(&out)
+                .all(|(&ti, o)| same(o, &nasa7_cp_r(&a, ti)))
+        );
+        shomate_cp_batch(&s, &t, &mut out).unwrap();
+        assert!(
+            t.iter()
+                .zip(&out)
+                .all(|(&ti, o)| same(o, &shomate_cp(&s, ti)))
+        );
+    }
+}
+
 /// Given all batch functions, when chunk boundaries or one bad lane occur, then scalar bits and errors match.
 #[test]
 fn lane_counts_and_special_lanes_and_length_errors_write_nothing() {
     check_functions::<f64>();
     check_functions::<f32>();
+    check_polynomials::<f64>();
+    check_polynomials::<f32>();
+    #[cfg(not(feature = "simd"))]
     assert_eq!(batch_kernel(), "scalar");
+    #[cfg(feature = "simd")]
+    {
+        // Given the feature, when the kernel is forced to scalar, then the tests pass.
+        ricemath_chem_props::simd_hook::force_scalar_kernel(true);
+        assert_eq!(batch_kernel(), "scalar");
+        check_functions::<f64>();
+        check_functions::<f32>();
+        check_polynomials::<f64>();
+        check_polynomials::<f32>();
+        ricemath_chem_props::simd_hook::force_scalar_kernel(false);
+        check_polynomials::<f64>();
+        check_polynomials::<f32>();
+        #[cfg(all(target_arch = "x86_64", feature = "std"))]
+        if std::is_x86_feature_detected!("avx2") {
+            assert_eq!(batch_kernel(), "avx2");
+        }
+        #[cfg(target_arch = "aarch64")]
+        assert_eq!(batch_kernel(), "neon");
+    }
 }
