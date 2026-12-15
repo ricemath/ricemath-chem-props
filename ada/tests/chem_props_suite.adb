@@ -1,6 +1,11 @@
 with Ada.Environment_Variables;
+with Ada.Exceptions;
 with Ada.Text_IO;
 with AUnit.Assertions;
+with Fixture;
+with Interfaces;
+with Ricemath_Chem_Props.Floats;
+with Ricemath_Chem_Props.Libm;
 with Ricemath_Chem_Props;
 
 package body Chem_Props_Suite is
@@ -94,10 +99,125 @@ package body Chem_Props_Suite is
          "Form has 12 values");
    end Test_Constants;
 
+   procedure Count
+     (File : String; Expected : Natural; Columns : Natural)
+   is
+      Table : constant Fixture.Table := Fixture.Read (File);
+   begin
+      Assert
+        (Natural (Table.Rows.Length) = Expected,
+         File & ": rows" & Table.Rows.Length'Image);
+      Assert
+        (Natural (Table.Columns.Length) = Columns,
+         File & ": columns" & Table.Columns.Length'Image);
+   end Count;
+
+   --  The row counts of the Go reader: the lines that do not start with "#", less the header.
+   procedure Test_Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Count ("tests/fixtures/cases.tsv", 1324, 3);
+      Count ("tests/fixtures/records.tsv", 28, 2);
+      Count ("tests/fixtures/values.tsv", 1114, 9);
+      Count ("tests/fixtures/values_f32.tsv", 1114, 9);
+   end Test_Row_Counts;
+
+   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Path : constant String := "ada/tests/data/bad_row.tsv";
+   begin
+      declare
+         Table : constant Fixture.Table := Fixture.Read (Path);
+      begin
+         Assert (False, "no error for a bad row" & Table.Rows.Length'Image);
+      end;
+   exception
+      when E : Fixture.Fixture_Error =>
+         Assert
+           (Ada.Exceptions.Exception_Message (E)
+            = Path & ":4: got 2 fields, want 3",
+            Ada.Exceptions.Exception_Message (E));
+   end Test_Bad_Row;
+
+   procedure Test_Parse_And_Replay_Rules
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      V  : Long_Float;
+      Ok : Boolean;
+   begin
+      Fixture.Parse_Float ("1.5e-3", V, Ok);
+      Assert (Ok and then Fixture.Same_Bits (V, 1.5e-3), "finite");
+      Fixture.Parse_Float ("-inf", V, Ok);
+      Assert (Ok and then V < -Long_Float'Last, "-inf");
+      Fixture.Parse_Float ("nan", V, Ok);
+      Assert (Ok and then V /= V, "nan");
+      Fixture.Parse_Float ("-", V, Ok);
+      Assert (not Ok, "absent");
+      Fixture.Parse_Float ("", V, Ok);
+      Assert (not Ok, "empty");
+      Assert (Fixture.Within (1.0, 1.0, 0.0, 1.0, 0.0), "exact");
+      Assert (not Fixture.Within (1.0, 1.1, 1.0, 1.0e-3, 1.0), "outside");
+      Assert (not Fixture.Within (V, 1.0, 1.0, 1.0, 1.0), "NaN is false");
+      Assert (not Fixture.Same_Bits (0.0, -0.0), "signed zero");
+      Assert (Fixture.Error_Matches ("InvalidInput:t", True, "t"), "name");
+      Assert (not Fixture.Error_Matches ("InvalidInput:t", True, "p"), "other");
+      Assert (Fixture.Error_Matches ("NoValue", False, ""), "no value");
+   end Test_Parse_And_Replay_Rules;
+
+   function Hex (S : String) return Interfaces.Unsigned_64
+   is (Interfaces.Unsigned_64'Value ("16#" & S & "#"));
+
+   --  Each line of the table is the bits that the Rust libm crate gave.
+   procedure Test_Libm_Bits (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Table : constant Fixture.Table :=
+        Fixture.Read ("ada/tests/data/libm_bits.tsv");
+      Seen  : Natural := 0;
+   begin
+      for Row of Table.Rows loop
+         declare
+            X : constant Long_Float :=
+              Ricemath_Chem_Props.Libm.From_Bits (Hex (Row (2)));
+            N : constant Integer := Integer'Value (Row (3));
+            Want : constant Interfaces.Unsigned_64 := Hex (Row (4));
+            Got  : constant Long_Float :=
+              (if Row (1) = "exp"
+               then Ricemath_Chem_Props.Libm.Exp (X)
+               else Ricemath_Chem_Props.Libm.Scalbn (X, N));
+         begin
+            Seen := Seen + 1;
+            Assert
+              (Ricemath_Chem_Props.Libm.To_Bits (Got) = Want,
+               Row (1) & " " & Row (2) & " " & Row (3) & " line"
+               & Seen'Image);
+         end;
+      end loop;
+      Assert (Seen > 500, "rows" & Seen'Image);
+   end Test_Libm_Bits;
+
+   procedure Test_Float_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      package F32 is new Ricemath_Chem_Props.Floats (Float);
+      package F64 is new Ricemath_Chem_Props.Floats (Long_Float);
+   begin
+      Assert (F32.Mantissa_Digits = 24 and F64.Mantissa_Digits = 53, "digits");
+      Assert (Fixture.Same_Bits (F32.To_F64 (F32.From_F64 (0.5)), 0.5), "0.5");
+      Assert (F64.Epsilon = 2.0**(-52), "eps64");
+      Assert (F32.Epsilon = 2.0**(-23), "eps32");
+   end Test_Float_Helpers;
+
    overriding
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_Row_Counts'Access, "Fixture row counts equal Go");
+      Register_Routine (T, Test_Bad_Row'Access, "A bad row names the line");
+      Register_Routine
+        (T, Test_Parse_And_Replay_Rules'Access, "Parse and replay rules");
+      Register_Routine (T, Test_Libm_Bits'Access, "libm ports give Rust bits");
+      Register_Routine (T, Test_Float_Helpers'Access, "Float helpers");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
       Register_Routine
         (T, Test_Invalid_Text'Access, "InvalidInput text equals Rust");
