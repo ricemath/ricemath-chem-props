@@ -15,6 +15,20 @@ mod x86_64;
 static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 
 /// Forces the scalar kernel (`true`) or lets the run-time check choose (`false`). Test hook.
+///
+/// # Usage
+/// Compare the scalar kernel with the SIMD kernel in a test.
+///
+/// # Examples
+/// ```
+/// use ricemath_chem_props::simd_hook::force_scalar_kernel;
+/// force_scalar_kernel(true);
+/// assert_eq!(ricemath_chem_props::batch_kernel(), "scalar");
+/// force_scalar_kernel(false);
+/// ```
+///
+/// # See also
+/// [`batch_kernel`](crate::batch_kernel) for the name of the kernel in use.
 #[doc(hidden)]
 pub fn force_scalar_kernel(on: bool) {
     FORCE_SCALAR.store(on, Ordering::Relaxed);
