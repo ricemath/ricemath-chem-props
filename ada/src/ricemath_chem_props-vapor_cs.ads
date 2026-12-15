@@ -1,4 +1,5 @@
 --  SPARK_Mode is Off: correlations use float arithmetic.
+
 generic
    type Real is digits <>;
 package Ricemath_Chem_Props.Vapor_Cs with SPARK_Mode => Off is

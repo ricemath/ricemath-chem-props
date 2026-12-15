@@ -5,7 +5,8 @@ package body Ricemath_Chem_Props.Vaporization
 is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
    package K is new Real_Constants (Real);
-   Infinity : constant Long_Float := Long_Float'Last * Long_Float'Value ("2.0");
+   Infinity : constant Long_Float :=
+     Long_Float'Last * Long_Float'Value ("2.0");
    R        : constant Long_Float := K.Gas_Constant_64;  --  J/(mol K).
 
    function F64 (X : Real) return Long_Float
@@ -13,7 +14,10 @@ is
 
    --  Log of a positive value, or +inf. Log 0 is -inf, as in C.
    function Ln (X : Long_Float) return Long_Float
-   is (if X = 0.0 then -Infinity elsif X > Long_Float'Last then X
+   is (if X = 0.0
+       then -Infinity
+       elsif X > Long_Float'Last
+       then X
        else Math.Log (X));
 
    --  The first failed check, else the last one.
@@ -23,20 +27,28 @@ is
    --  A failed "X must be less than Limit" check, else an Ok value.
    function Below (Name : String; X, Limit : Long_Float) return Numeric_Result
    is (if X >= Limit
-       then (False, Invalid_Input, Name'Length, Name'Length + 21,
-             Invalid (Name, Name & " must be less than tc"))
+       then
+         (False,
+          Invalid_Input,
+          Name'Length,
+          Name'Length + 21,
+          Invalid (Name, Name & " must be less than tc"))
        else (True, Invalid_Input, 0, 0, X));
 
    function Watson_Enthalpy
      (Tc, T_Ref, H_Ref, Exponent, T : Real) return Result
    is
-      C : constant Long_Float := F64 (Tc);
+      C     : constant Long_Float := F64 (Tc);
       Check : constant Numeric_Result :=
-        Or_Else (Or_Else (Or_Else (Or_Else (Or_Else
-          (N.Check ("tc", C), N.Check ("t_ref", F64 (T_Ref))),
-           Below ("t_ref", F64 (T_Ref), C)),
-           N.Check ("h_ref", F64 (H_Ref))),
-           N.Check ("n", F64 (Exponent))),
+        Or_Else
+          (Or_Else
+             (Or_Else
+                (Or_Else
+                   (Or_Else
+                      (N.Check ("tc", C), N.Check ("t_ref", F64 (T_Ref))),
+                    Below ("t_ref", F64 (T_Ref), C)),
+                 N.Check ("h_ref", F64 (H_Ref))),
+              N.Check ("n", F64 (Exponent))),
            N.Check ("t", F64 (T), True, C));
    begin
       if not Check.Ok then
@@ -66,7 +78,8 @@ is
          return
            N.Finish
              ((R * F64 (Tc))
-              * (7.08 * N.Power (W, 0.354)
+              * (7.08
+                 * N.Power (W, 0.354)
                  + (10.95 * F64 (Omega)) * N.Power (W, 0.456)));
       end;
    end Pitzer_Enthalpy;

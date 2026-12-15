@@ -4,7 +4,8 @@ package body Ricemath_Chem_Props.Vapor_Cs
   with SPARK_Mode => Off
 is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
-   Infinity : constant Long_Float := Long_Float'Last * Long_Float'Value ("2.0");
+   Infinity : constant Long_Float :=
+     Long_Float'Last * Long_Float'Value ("2.0");
    Atm      : constant Long_Float := 101_325.0;  --  1 atm in Pa.
 
    function F64 (X : Real) return Long_Float
@@ -12,7 +13,10 @@ is
 
    --  Log of a positive value, or +inf. Log 0 is -inf, as in C.
    function Ln (X : Long_Float) return Long_Float
-   is (if X = 0.0 then -Infinity elsif X > Long_Float'Last then X
+   is (if X = 0.0
+       then -Infinity
+       elsif X > Long_Float'Last
+       then X
        else Math.Log (X));
 
    --  The first failed check, else the last one.
@@ -54,7 +58,8 @@ is
       W     : constant Long_Float := F64 (Omega);
       function G (Q0, Q1, Q2, Q3 : Long_Float) return Long_Float
       is ((((Q0 * Tau + Q1 * N.Power (Tau, 1.5)) + Q2 * N.Power (Tau, 2.5))
-           + Q3 * N.Power (Tau, 5.0)) / Tr);
+           + Q3 * N.Power (Tau, 5.0))
+          / Tr);
    begin
       if not Check.Ok then
          return N.Fail (Check.Err);
@@ -79,7 +84,8 @@ is
          Q : constant Long_Float := F64 (Psat) / F64 (Pc);
          L : constant Long_Float :=
            (if Q > 0.0 and then Q <= Long_Float'Last
-            then Math.Log (Q, 10.0) else Ln (Q) / Ln (10.0));
+            then Math.Log (Q, 10.0)
+            else Ln (Q) / Ln (10.0));
       begin
          return N.Finish (-L - 1.0, False);
       end;
