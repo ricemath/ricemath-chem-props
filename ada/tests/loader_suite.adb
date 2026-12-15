@@ -123,7 +123,7 @@ package body Loader_Suite is
             end if;
          end loop;
          Assert
-           (Values = [104, 60] and Errors = [16, 24], Path & " row counts");
+           (Values = [88, 36] and Errors = [16, 24], Path & " row counts");
       end Replay;
 
       function Name_Of (S : String) return String is

@@ -5,3 +5,4 @@ Only task changes and this required work record will be written.
 Reproduced the loader formatting failure; applied gnatformat to that body only, and the project formatting check now passes.
 Focused Ada build found two invalid anonymous aggregates in loader tests. Replaced the string aggregate with case-selected inputs and qualified the Real sample aggregate; rebuilding before full validation.
 Corrected loader test aggregate typing and Parse_Status visibility; the focused AUnit build is running. The full gate has reached Rust tests without a failure.
+All replayed loader values and errors passed; its final count assertion incorrectly counted error rows as successful values. Corrected expected success counts to 88 parse rows and 36 evaluation rows, preserving all 16 and 24 error rows.
