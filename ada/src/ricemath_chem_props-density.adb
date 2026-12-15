@@ -68,23 +68,12 @@ is
         / (Tr - 1.00001);
       return N.Finish ((B * V0) * (1.0 - C * Vd));
    end Evaluate;
+   function F64 (X : Real) return Long_Float
+   is (Long_Float (X));
    function Rackett_Volume (Tc, Pc, Zra, T : Real) return Result
-   is (Evaluate
-         ([Long_Float (Tc), Long_Float (Pc), Long_Float (Zra), Long_Float (T)],
-          1));
+   is (Evaluate ([F64 (Tc), F64 (Pc), F64 (Zra), F64 (T)], 1));
    function Rackett_Volume_Ref (Tc, Zra, T_Ref, V_Ref, T : Real) return Result
-   is (Evaluate
-         ([Long_Float (Tc),
-           Long_Float (Zra),
-           Long_Float (T_Ref),
-           Long_Float (V_Ref),
-           Long_Float (T)],
-          2));
+   is (Evaluate ([F64 (Tc), F64 (Zra), F64 (T_Ref), F64 (V_Ref), F64 (T)], 2));
    function Costald_Volume (Tc, V_Star, Omega, T : Real) return Result
-   is (Evaluate
-         ([Long_Float (Tc),
-           Long_Float (V_Star),
-           Long_Float (Omega),
-           Long_Float (T)],
-          3));
+   is (Evaluate ([F64 (Tc), F64 (V_Star), F64 (Omega), F64 (T)], 3));
 end Ricemath_Chem_Props.Density;

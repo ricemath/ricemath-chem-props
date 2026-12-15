@@ -178,30 +178,24 @@ package body Chem_Props_Suite is
                end loop;
             end;
          end if;
-         case Index is
-            when 1      =>
-               return Pack (Cg.Cg_Tc (S));
+         return (case Index is
+            when 1 => Pack (Cg.Cg_Tc (S)),
 
-            when 2      =>
-               return Pack (Cg.Cg_Pc (S));
+            when 2 => Pack (Cg.Cg_Pc (S)),
 
-            when 3      =>
-               return Pack (Cg.Cg_Vc (S));
+            when 3 => Pack (Cg.Cg_Vc (S)),
 
-            when 4      =>
-               return Pack (Cg.Cg_Tb (S));
+            when 4 => Pack (Cg.Cg_Tb (S)),
 
-            when 5      =>
-               return Pack (Cg.Cg_Tm (S));
+            when 5 => Pack (Cg.Cg_Tm (S)),
 
-            when 6      =>
-               return Pack (Cg.Cg_Omega (S));
+            when 6 => Pack (Cg.Cg_Omega (S)),
 
             when 7      =>
                return
                  Pack
                    (Dn.Rackett_Volume
-                      (One (Id, "tc"), One (Id, "pc"), One (Id, "zra"), T));
+                      (One (Id, "tc"), One (Id, "pc"), One (Id, "zra"), T)),
 
             when 8      =>
                return
@@ -211,7 +205,7 @@ package body Chem_Props_Suite is
                        One (Id, "zra"),
                        One (Id, "t_ref"),
                        One (Id, "v_ref"),
-                       T));
+                       T)),
 
             when 9      =>
                return
@@ -220,29 +214,22 @@ package body Chem_Props_Suite is
                       (One (Id, "tc"),
                        One (Id, "v_star"),
                        One (Id, "omega"),
-                       T));
+                       T)),
 
-            when 10     =>
-               return Pack (Dp.Dippr_100 (C, T));
+            when 10 => Pack (Dp.Dippr_100 (C, T)),
 
-            when 11     =>
-               return Pack (Dp.Dippr_101 (C, T));
+            when 11 => Pack (Dp.Dippr_101 (C, T)),
 
-            when 12     =>
-               return Pack (Dp.Dippr_102 (C (1 .. 4), T));
+            when 12 => Pack (Dp.Dippr_102 (C (1 .. 4), T)),
 
-            when 13     =>
-               return Pack (Dp.Dippr_104 (C, T));
+            when 13 => Pack (Dp.Dippr_104 (C, T)),
 
-            when 14     =>
-               return Pack (Dp.Dippr_105 (C (1 .. 4), T));
+            when 14 => Pack (Dp.Dippr_105 (C (1 .. 4), T)),
 
-            when 15     =>
-               return Pack (Dp.Dippr_106 (C, One (Id, "tc"), T));
+            when 15 => Pack (Dp.Dippr_106 (C, One (Id, "tc"), T)),
 
-            when others =>
-               return Pack (Dp.Dippr_107 (C, T));
-         end case;
+            when others => Pack (Dp.Dippr_107 (C, T)),
+);
       end Evaluate;
       --  Given invented inputs, when evaluated, then the Rust properties hold.
       procedure Correlation_Properties is

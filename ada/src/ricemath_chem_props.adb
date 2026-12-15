@@ -50,6 +50,8 @@ is
          end if;
          return (False, R.Kind, R.Name_Length, R.Reason_Length, R.Err);
       end Pack;
+      function Rejected (E : Error) return Numeric_Result
+      is ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
       function Check
         (Name     : String;
          X        : Long_Float;
@@ -61,19 +63,16 @@ is
       begin
          if not Finite or else (Positive and then X <= 0.0) then
             return
-              Pack
-                (Fail
-                   (Invalid
-                      (Name,
-                       (if Positive
-                        then "must be finite and greater than 0"
-                        else "must be finite"))));
+              Rejected
+                (Invalid
+                   (Name,
+                    (if Positive
+                     then "must be finite and greater than 0"
+                     else "must be finite")));
          elsif X > Limit then
             return
-              Pack
-                (Fail
-                   (Invalid
-                      (Name, "must not exceed the critical temperature")));
+              Rejected
+                (Invalid (Name, "must not exceed the critical temperature"));
          end if;
          return (True, Invalid_Input, 0, 0, X);
       end Check;
