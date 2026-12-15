@@ -152,6 +152,50 @@ package body Compound_Suite is
       end loop;
    end Test_Unicode_Blanks;
 
+   --  Given nearby non-whitespace scalars, then the name stays valid.
+   procedure Test_Unicode_Nonblanks
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use Ada.Strings.UTF_Encoding.Wide_Wide_Strings;
+      type Code_Points is array (Positive range <>) of Natural;
+      Points : constant Code_Points :=
+        [0,
+         28,
+         31,
+         16#84#,
+         16#86#,
+         16#9F#,
+         16#A1#,
+         16#167F#,
+         16#1681#,
+         16#180E#,
+         16#1FFF#,
+         16#200B#,
+         16#2027#,
+         16#202A#,
+         16#202E#,
+         16#2030#,
+         16#205E#,
+         16#2060#,
+         16#2FFF#,
+         16#3001#,
+         16#FEFF#,
+         16#10FFFF#];
+   begin
+      for Point of Points loop
+         declare
+            Text : constant String :=
+              Encode ([1 => Wide_Wide_Character'Val (Point)]);
+            R    : constant C.Result :=
+              C.New_Compound (Text, "", False, C.No_Cid);
+         begin
+            Assert (C.Is_Ok (R), "nonblank scalar rejected" & Point'Image);
+            Assert (C.Name (C.Value (R)) = Text, "scalar preserved");
+         end;
+      end loop;
+   end Test_Unicode_Nonblanks;
+
    --  Given any byte at each position, only ASCII letters and dashes pass.
    procedure Test_Key_Bytes (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -215,6 +259,8 @@ package body Compound_Suite is
         (T, Test_Unicode_Blanks'Access, "Rust Unicode blank names");
       Register_Routine
         (T, Test_Key_Bytes'Access, "All key bytes and positions");
+      Register_Routine
+        (T, Test_Unicode_Nonblanks'Access, "Unicode whitespace boundaries");
       Register_Routine
         (T,
          Test_Bounds_And_Options'Access,
