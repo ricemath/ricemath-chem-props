@@ -72,21 +72,17 @@ package body Vapor_Cs_Suite is
                L : constant String := Path & " " & Row (1) & " " & Row (2);
             begin
                Seen (I) := Seen (I) + 1;
-               if E = "-" then
-                  Assert (R.Ok, L & " unexpected error");
-                  Assert
-                    (abs (R.Item - To_Float (Row (7)))
-                     <= To_Float (Row (9)) * Long_Float (Real'Model_Epsilon)
-                        * To_Float (Row (8)),
-                     L & " tolerance");
-               elsif E = "NoValue" then
-                  Assert (not R.Ok and then R.Kind = No_Value, L);
-               else
-                  Assert
-                    (not R.Ok and then R.Kind = Invalid_Input
-                     and then R.Err.Name = E (E'First + 13 .. E'Last),
-                     L & " error name");
-               end if;
+               Assert
+                 ((if E = "-" then
+                     R.Ok and then abs (R.Item - To_Float (Row (7)))
+                       <= To_Float (Row (9)) * Long_Float (Real'Model_Epsilon)
+                          * To_Float (Row (8))
+                   elsif E = "NoValue" then
+                     not R.Ok and then R.Kind = No_Value
+                   else
+                     not R.Ok and then R.Kind = Invalid_Input
+                       and then R.Err.Name = E (E'First + 13 .. E'Last)),
+                  L);
             end;
          end loop;
       end loop;

@@ -1,7 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 
---  SPARK_Mode is Off: correlations use float arithmetic.
-
 package body Ricemath_Chem_Props.Vaporization
   with SPARK_Mode => Off
 is

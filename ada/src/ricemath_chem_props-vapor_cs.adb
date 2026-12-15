@@ -1,7 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 
---  SPARK_Mode is Off: correlations use float arithmetic.
-
 package body Ricemath_Chem_Props.Vapor_Cs
   with SPARK_Mode => Off
 is
@@ -84,8 +82,7 @@ is
          Q : constant Long_Float := F64 (Psat) / F64 (Pc);
          L : constant Long_Float :=
            (if Q > 0.0 and then Q <= Long_Float'Last
-            then Math.Log (Q, 10.0)
-            else Ln (Q) / Ln (10.0));
+            then Math.Log (Q, 10.0) else Ln (Q) / Ln (10.0));
       begin
          return N.Finish (-L - 1.0, False);
       end;
