@@ -65,25 +65,10 @@ is
       Nasa7,
       Shomate);
 
-   --  Shared transport of a widened value or its complete error detail.
-   type Numeric_Result
-     (Ok                         : Boolean;
-      Kind                       : Error_Kind;
-      Name_Length, Reason_Length : Natural)
-   is record
-      case Ok is
-         when True =>
-            Item : Long_Float;
-
-         when False =>
-            Err : Error (Kind, Name_Length, Reason_Length);
-      end case;
-   end record;
-
-   --  SPARK_Mode is Off: checks and conversions use float arithmetic.
+   --  SPARK_Mode is Off: result values use float arithmetic.
    generic
       type Real is digits <>;
-   package Numbers with SPARK_Mode => Off is
+   package Outcomes with SPARK_Mode => Off is
       type Result
         (Ok                         : Boolean;
          Kind                       : Error_Kind;
@@ -97,6 +82,15 @@ is
                Err : Error (Kind, Name_Length, Reason_Length);
          end case;
       end record;
+   end Outcomes;
+   package Wide is new Outcomes (Long_Float);
+   subtype Numeric_Result is Wide.Result;
+   --  SPARK_Mode is Off: checks and conversions use float arithmetic.
+   generic
+      type Real is digits <>;
+   package Numbers with SPARK_Mode => Off is
+      package Values is new Outcomes (Real);
+      subtype Result is Values.Result;
       function Fail (E : Error) return Result;
       function Pack (R : Result) return Numeric_Result;
       function Check
