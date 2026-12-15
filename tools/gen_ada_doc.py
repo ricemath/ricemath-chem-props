@@ -179,7 +179,7 @@ def section(row: str, rust: dict, units: dict) -> str:
 def main() -> None:
     """Write docs/ada.md."""
     rust, units = rust_sections(), go_units()
-    rows = list(TABLE.strip().splitlines())
+    rows = TABLE.strip().splitlines()
     example_src = (ROOT / "ada/examples/chem_example.adb").read_text(encoding="utf-8")
     sys_path = ROOT / "tools"
     spec = importlib.util.spec_from_file_location("check_pages", sys_path / "check_pages.py")
