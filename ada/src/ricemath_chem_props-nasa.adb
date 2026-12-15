@@ -5,6 +5,11 @@ package body Ricemath_Chem_Props.Nasa
   with SPARK_Mode => Off
 is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+   --  Rust log(0) is negative infinity. Keep that intermediate value for Finish.
+   Infinity : constant Long_Float :=
+     Long_Float'Last * Long_Float'Value ("2.0");
+   function Log (X : Long_Float) return Long_Float
+   is (if X = 0.0 then -Infinity else Math.Log (X));
    type Wide_Array is array (0 .. 8) of Long_Float;
    function Formula
      (A : Wide_Array; T : Long_Float; Form : Positive) return Long_Float
@@ -32,7 +37,7 @@ is
          when 3      =>
             return
               (A (0)
-               * Math.Log (T)
+               * Log (T)
                + (((A (4) / 4.0 * T + A (3) / 3.0) * T + A (2) / 2.0)
                   * T
                   + A (1))
@@ -44,13 +49,13 @@ is
 
          when 5      =>
             return
-              (((-A (0) / T + A (1) * Math.Log (T)) / T + A (2))
+              (((-A (0) / T + A (1) * Log (T)) / T + A (2))
                + Q (2.0, 3.0, 4.0, 5.0))
               + A (7) / T;
 
          when 6      =>
             return
-              (((-A (0) / (2.0 * T) - A (1)) / T + A (2) * Math.Log (T))
+              (((-A (0) / (2.0 * T) - A (1)) / T + A (2) * Log (T))
                + Q (1.0, 2.0, 3.0, 4.0))
               + A (8);
 
@@ -71,7 +76,7 @@ is
          when others =>
             return
               ((A (0)
-                * Math.Log (S)
+                * Log (S)
                 + S * (A (1) + S * (A (2) / 2.0 + S * (A (3) / 3.0))))
                - A (4) / (2.0 * (S * S)))
               + A (6);
