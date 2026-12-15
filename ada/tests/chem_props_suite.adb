@@ -636,6 +636,63 @@ package body Chem_Props_Suite is
       end Replay;
    end Model_Tests;
 
+   --  Given f32 inputs, when estimated, then f64 rounds once to f32.
+   procedure Test_Estimate_Rounding
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      package Jf is new Ricemath_Chem_Props.Joback (Float);
+      package Jd is new Ricemath_Chem_Props.Joback (Long_Float);
+      package Lf is new Ricemath_Chem_Props.Lydersen (Float);
+      package Ld is new Ricemath_Chem_Props.Lydersen (Long_Float);
+      type Samples is array (Positive range <>) of Float;
+      procedure Same (A : Float; B : Long_Float) is
+      begin
+         Assert (A = Float'Machine (Float (B)), "estimate rounds f64 once");
+      end Same;
+      Cp : constant Jf.Heat_Sums := [40.1, 0.125, 0.001, 0.000_001];
+      V  : constant Jf.Viscosity_Sums := [650.1, 1.25];
+   begin
+      for S of Samples'[0.125, 0.25, 0.375] loop
+         declare
+            W : constant Long_Float := Long_Float (S);
+         begin
+            Same (Jf.Joback_Tb (S).Item, Jd.Joback_Tb (W).Item);
+            Same (Jf.Joback_Tm (S).Item, Jd.Joback_Tm (W).Item);
+            Same (Jf.Joback_Tc (345.0, S).Item, Jd.Joback_Tc (345.0, W).Item);
+            Same (Jf.Joback_Pc (12.0, S).Item, Jd.Joback_Pc (12.0, W).Item);
+            Same (Jf.Joback_Vc (S).Item, Jd.Joback_Vc (W).Item);
+            Same (Jf.Joback_Hf (S).Item, Jd.Joback_Hf (W).Item);
+            Same (Jf.Joback_Gf (S).Item, Jd.Joback_Gf (W).Item);
+            Same (Jf.Joback_Hvap (S).Item, Jd.Joback_Hvap (W).Item);
+            Same (Jf.Joback_Hfus (S).Item, Jd.Joback_Hfus (W).Item);
+         end;
+      end loop;
+      for Temp of Samples'[100.5, 300.25, 500.0] loop
+         Same
+           (Jf.Joback_Cp (Cp, Temp).Item,
+            Jd.Joback_Cp ([for S of Cp => Long_Float (S)], Long_Float (Temp))
+              .Item);
+         Same
+           (Jf.Joback_Viscosity (80.5, V, Temp).Item,
+            Jd.Joback_Viscosity
+              (80.5, [for S of V => Long_Float (S)], Long_Float (Temp))
+              .Item);
+      end loop;
+      for S of Samples'[-0.1, 0.0, 0.2, 0.75] loop
+         declare
+            W : constant Long_Float := Long_Float (S);
+         begin
+            Same
+              (Lf.Lydersen_Tc (301.25, S).Item,
+               Ld.Lydersen_Tc (301.25, W).Item);
+            Same
+              (Lf.Lydersen_Pc (50.5, S).Item, Ld.Lydersen_Pc (50.5, W).Item);
+            Same (Lf.Lydersen_Vc (S).Item, Ld.Lydersen_Vc (W).Item);
+         end;
+      end loop;
+   end Test_Estimate_Rounding;
+
    procedure Test_Models (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package Single is new Model_Tests (Float);
@@ -651,6 +708,8 @@ package body Chem_Props_Suite is
    begin
       Register_Routine
         (T, Test_Models'Access, "Correlation fixture replay, both precisions");
+      Register_Routine
+        (T, Test_Estimate_Rounding'Access, "Estimates round f64 once to f32");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
       Register_Routine
         (T, Test_Invalid_Text'Access, "InvalidInput text equals Rust");
