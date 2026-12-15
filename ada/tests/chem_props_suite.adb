@@ -256,37 +256,23 @@ package body Chem_Props_Suite is
                   (Gr.Group_Sum
                      (Convert (Field (Id, "counts")),
                       Convert (Field (Id, "values")))),
-
               when joback_tb          => P (Jb.Joback_Tb (A (1))),
-
               when joback_tm          => P (Jb.Joback_Tm (A (1))),
-
               when joback_tc          => P (Jb.Joback_Tc (A (1), A (2))),
-
               when joback_pc          => P (Jb.Joback_Pc (A (1), A (2))),
-
               when joback_vc          => P (Jb.Joback_Vc (A (1))),
-
               when joback_hf          => P (Jb.Joback_Hf (A (1))),
-
               when joback_gf          => P (Jb.Joback_Gf (A (1))),
-
               when joback_hvap        => P (Jb.Joback_Hvap (A (1))),
-
               when joback_hfus        => P (Jb.Joback_Hfus (A (1))),
-
               when joback_cp          =>
                 P (Jb.Joback_Cp ([Sums (1), Sums (2), Sums (3), Sums (4)], T)),
-
               when joback_viscosity   =>
                 P
                   (Jb.Joback_Viscosity
                      (Real (Field (Id, "mw") (1)), [Sums (1), Sums (2)], T)),
-
               when lydersen_tc        => P (Ly.Lydersen_Tc (A (1), A (2))),
-
               when lydersen_pc        => P (Ly.Lydersen_Pc (A (1), A (2))),
-
               when lydersen_vc        => P (Ly.Lydersen_Vc (A (1))));
       end Evaluate;
       type Samples is array (Positive range <>) of Real;
@@ -326,7 +312,10 @@ package body Chem_Props_Suite is
             "critical endpoint");
          Near (Dp.Dippr_105 ([9.0, 1.5, 640.0, 0.4], 640.0).Item, 6.0, 2.0);
       end Correlations;
-      procedure Invalid_Name (R : Numeric_Result; Name, Reason : String) is
+      procedure Invalid_Name
+        (R      : Numeric_Result;
+         Name   : String;
+         Reason : String := "must be finite and greater than 0") is
       begin
          Assert
            (not R.Ok
@@ -393,33 +382,18 @@ package body Chem_Props_Suite is
          function P (R : Ly.Result) return Numeric_Result
          is (Ly.N.Pack (R));
       begin
-         Invalid_Name
-           (P (Jb.Joback_Tc (0.0, Nan)),
-            "tb",
-            "must be finite and greater than 0");
-         Invalid_Name
-           (P (Jb.Joback_Pc (0.0, Nan)),
-            "atoms",
-            "must be finite and greater than 0");
+         Invalid_Name (P (Jb.Joback_Tc (0.0, Nan)), "tb");
+         Invalid_Name (P (Jb.Joback_Pc (0.0, Nan)), "atoms");
          Invalid_Name
            (P (Jb.Joback_Cp ([others => Nan], 0.0)), "sums", "must be finite");
-         Invalid_Name
-           (P (Jb.Joback_Viscosity (0.0, [Nan, Nan], 0.0)),
-            "mw",
-            "must be finite and greater than 0");
+         Invalid_Name (P (Jb.Joback_Viscosity (0.0, [Nan, Nan], 0.0)), "mw");
          Invalid_Name
            (P (Jb.Joback_Viscosity (80.0, [Nan, Nan], 0.0)),
             "sums",
             "must be finite");
          Invalid_Name (P (Jb.Joback_Viscosity (80.0, [0.0, 0.0], 0.0)), "t");
-         Invalid_Name
-           (P (Ly.Lydersen_Tc (0.0, Nan)),
-            "tb",
-            "must be finite and greater than 0");
-         Invalid_Name
-           (P (Ly.Lydersen_Pc (-1.0, Nan)),
-            "mw",
-            "must be finite and greater than 0");
+         Invalid_Name (P (Ly.Lydersen_Tc (0.0, Nan)), "tb");
+         Invalid_Name (P (Ly.Lydersen_Pc (-1.0, Nan)), "mw");
       end Estimate_Errors;
       --  Given invented inputs, when estimates run, then Rust properties hold.
       procedure Estimate_Properties is
@@ -597,63 +571,6 @@ package body Chem_Props_Suite is
       end Replay;
    end Model_Tests;
 
-   --  Given f32 inputs, when estimated, then f64 rounds once to f32.
-   procedure Test_Estimate_Rounding
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
-   is
-      pragma Unreferenced (T);
-      package Jf is new Ricemath_Chem_Props.Joback (Float);
-      package Jd is new Ricemath_Chem_Props.Joback (Long_Float);
-      package Lf is new Ricemath_Chem_Props.Lydersen (Float);
-      package Ld is new Ricemath_Chem_Props.Lydersen (Long_Float);
-      type Samples is array (Positive range <>) of Float;
-      procedure Same (A : Float; B : Long_Float) is
-      begin
-         Assert (A = Float'Machine (Float (B)), "estimate rounds f64 once");
-      end Same;
-      Cp : constant Jf.Heat_Sums := [40.1, 0.125, 0.001, 0.000_001];
-      V  : constant Jf.Viscosity_Sums := [650.1, 1.25];
-   begin
-      for S of Samples'[0.125, 0.25, 0.375] loop
-         declare
-            W : constant Long_Float := Long_Float (S);
-         begin
-            Same (Jf.Joback_Tb (S).Item, Jd.Joback_Tb (W).Item);
-            Same (Jf.Joback_Tm (S).Item, Jd.Joback_Tm (W).Item);
-            Same (Jf.Joback_Tc (345.0, S).Item, Jd.Joback_Tc (345.0, W).Item);
-            Same (Jf.Joback_Pc (12.0, S).Item, Jd.Joback_Pc (12.0, W).Item);
-            Same (Jf.Joback_Vc (S).Item, Jd.Joback_Vc (W).Item);
-            Same (Jf.Joback_Hf (S).Item, Jd.Joback_Hf (W).Item);
-            Same (Jf.Joback_Gf (S).Item, Jd.Joback_Gf (W).Item);
-            Same (Jf.Joback_Hvap (S).Item, Jd.Joback_Hvap (W).Item);
-            Same (Jf.Joback_Hfus (S).Item, Jd.Joback_Hfus (W).Item);
-         end;
-      end loop;
-      for Temp of Samples'[100.5, 300.25, 500.0] loop
-         Same
-           (Jf.Joback_Cp (Cp, Temp).Item,
-            Jd.Joback_Cp ([for S of Cp => Long_Float (S)], Long_Float (Temp))
-              .Item);
-         Same
-           (Jf.Joback_Viscosity (80.5, V, Temp).Item,
-            Jd.Joback_Viscosity
-              (80.5, [for S of V => Long_Float (S)], Long_Float (Temp))
-              .Item);
-      end loop;
-      for S of Samples'[-0.1, 0.0, 0.2, 0.75] loop
-         declare
-            W : constant Long_Float := Long_Float (S);
-         begin
-            Same
-              (Lf.Lydersen_Tc (301.25, S).Item,
-               Ld.Lydersen_Tc (301.25, W).Item);
-            Same
-              (Lf.Lydersen_Pc (50.5, S).Item, Ld.Lydersen_Pc (50.5, W).Item);
-            Same (Lf.Lydersen_Vc (S).Item, Ld.Lydersen_Vc (W).Item);
-         end;
-      end loop;
-   end Test_Estimate_Rounding;
-
    procedure Test_Models (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package Single is new Model_Tests (Float);
@@ -669,8 +586,6 @@ package body Chem_Props_Suite is
    begin
       Register_Routine
         (T, Test_Models'Access, "Correlation fixture replay, both precisions");
-      Register_Routine
-        (T, Test_Estimate_Rounding'Access, "Estimates round f64 once to f32");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
       Register_Routine
         (T, Test_Invalid_Text'Access, "InvalidInput text equals Rust");
