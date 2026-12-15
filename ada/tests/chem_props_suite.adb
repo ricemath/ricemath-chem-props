@@ -6,6 +6,9 @@ with Ricemath_Chem_Props;
 with Ricemath_Chem_Props.Constantinou_Gani;
 with Ricemath_Chem_Props.Density;
 with Ricemath_Chem_Props.Dippr;
+with Ricemath_Chem_Props.Groups;
+with Ricemath_Chem_Props.Joback;
+with Ricemath_Chem_Props.Lydersen;
 with Fixture_Reader;
 
 package body Chem_Props_Suite is
@@ -112,7 +115,10 @@ package body Chem_Props_Suite is
       dippr_104,
       dippr_105,
       dippr_106,
-      dippr_107);
+      dippr_107,
+      group_sum, joback_tb, joback_tm, joback_tc, joback_pc, joback_vc,
+      joback_hf, joback_gf, joback_hvap, joback_hfus, joback_cp,
+      joback_viscosity, lydersen_tc, lydersen_pc, lydersen_vc);
    --  Given generated rows, when replayed, then values and errors match.
    generic
       type Real is digits <>;
@@ -132,12 +138,16 @@ package body Chem_Props_Suite is
       package Cg is new Ricemath_Chem_Props.Constantinou_Gani (Real);
       package Dn is new Ricemath_Chem_Props.Density (Real);
       package Dp is new Ricemath_Chem_Props.Dippr (Real);
+      package Gr is new Ricemath_Chem_Props.Groups (Real);
+      package Jb is new Ricemath_Chem_Props.Joback (Real);
+      package Ly is new Ricemath_Chem_Props.Lydersen (Real);
       use Fixture_Reader;
       Cases    : constant Table := Read ("tests/fixtures/cases.tsv");
       type Row_Counts is array (Model) of Natural;
       Counts   : Row_Counts := [others => 0];
       Expected : constant Row_Counts :=
-        [9, 6, 5, 8, 8, 9, 25, 29, 26, 16, 16, 15, 11, 18, 19, 17];
+        [9, 6, 5, 8, 8, 9, 25, 29, 26, 16, 16, 15, 11, 18, 19, 17,
+         15, 9, 9, 12, 10, 9, 8, 8, 8, 8, 12, 15, 11, 10, 7];
       function Field (Id, Name : String) return Float_Array is
       begin
          for Row of Cases.Rows loop
@@ -147,6 +157,41 @@ package body Chem_Props_Suite is
          end loop;
          return [1 .. 0 => 0.0];
       end Field;
+      function Group_Evaluate
+        (Index : Model; Id : String; T : Real; X : String)
+         return Numeric_Result
+      is
+         function P (R : Gr.Result) return Numeric_Result is (Gr.N.Pack (R));
+         function P (R : Jb.Result) return Numeric_Result is (Jb.N.Pack (R));
+         function P (R : Ly.Result) return Numeric_Result is (Ly.N.Pack (R));
+         function Convert (A : Float_Array) return Gr.Contributions
+         is ([for V of A => Real'Machine (Real (V))]);
+         A : constant Gr.Contributions := Convert (To_List (X));
+         S : constant Gr.Contributions := Convert (Field (Id, "sums"));
+      begin
+         case Index is
+            when group_sum =>
+               return P (Gr.Group_Sum (Convert (Field (Id, "counts")),
+                                       Convert (Field (Id, "values"))));
+            when joback_tb => return P (Jb.Joback_Tb (A (1)));
+            when joback_tm => return P (Jb.Joback_Tm (A (1)));
+            when joback_tc => return P (Jb.Joback_Tc (A (1), A (2)));
+            when joback_pc => return P (Jb.Joback_Pc (A (1), A (2)));
+            when joback_vc => return P (Jb.Joback_Vc (A (1)));
+            when joback_hf => return P (Jb.Joback_Hf (A (1)));
+            when joback_gf => return P (Jb.Joback_Gf (A (1)));
+            when joback_hvap => return P (Jb.Joback_Hvap (A (1)));
+            when joback_hfus => return P (Jb.Joback_Hfus (A (1)));
+            when joback_cp =>
+               return P (Jb.Joback_Cp ([S (1), S (2), S (3), S (4)], T));
+            when joback_viscosity =>
+               return P (Jb.Joback_Viscosity
+                 (Real (Field (Id, "mw") (1)), [S (1), S (2)], T));
+            when lydersen_tc => return P (Ly.Lydersen_Tc (A (1), A (2)));
+            when lydersen_pc => return P (Ly.Lydersen_Pc (A (1), A (2)));
+            when others => return P (Ly.Lydersen_Vc (A (1)));
+         end case;
+      end Group_Evaluate;
       function Evaluate
         (Index : Model; Id : String; T : Real; X : String)
          return Numeric_Result
@@ -187,7 +232,8 @@ package body Chem_Props_Suite is
               when dippr_104          => P (Dp.Dippr_104 (C, T)),
               when dippr_105          => P (Dp.Dippr_105 (C (1 .. 4), T)),
               when dippr_106          => P (Dp.Dippr_106 (C, V ("tc"), T)),
-              when others             => P (Dp.Dippr_107 (C, T)));
+              when dippr_107          => P (Dp.Dippr_107 (C, T)),
+              when others             => Group_Evaluate (Index, Id, T, X));
       end Evaluate;
       type Samples is array (Positive range <>) of Real;
       procedure Near (A, B : Real; Factor : Long_Float := 16.0) is
@@ -312,7 +358,7 @@ package body Chem_Props_Suite is
                      Counts (I) := Counts (I) + 1;
                      if E = "-" then
                         Assert (R.Ok, Label & " unexpected error");
-                        if Wide /= null then
+                        if Wide /= null and then I /= group_sum then
                            declare
                               W : constant Numeric_Result :=
                                 Wide (I, Row (2), Long_Float (T), Row (4));
@@ -365,7 +411,7 @@ package body Chem_Props_Suite is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine
-        (T, Test_Models'Access, "CG, density, DIPPR fixture replay");
+        (T, Test_Models'Access, "Correlation fixture replay, both precisions");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
       Register_Routine
         (T, Test_Invalid_Text'Access, "InvalidInput text equals Rust");
