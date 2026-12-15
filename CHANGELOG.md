@@ -4,7 +4,8 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased
 
-- No change for a user after the last release.
+- With the optional `simd` feature, batch polynomials use NEON on ARM64.
+- Results keep the scalar bits for both `f32` and `f64` inputs.
 
 ## Python 0.1.1 (2026-12-11)
 

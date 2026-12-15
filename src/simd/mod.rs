@@ -2,8 +2,8 @@
 //! does the operations of the scalar code in the same order, with no fused multiply-add.
 //!
 //! The kernels cover the fixed polynomials: `dippr_100`, `nasa7_cp_r` (plain Horner form) and
-//! `shomate_cp`. The scalar functions compute in `f64` for both `f32` and `f64`, so 4 lanes of
-//! `f64` serve both types.
+//! `shomate_cp`. The scalar functions compute in `f64` for both `f32` and `f64`, so `f64` lanes
+//! serve both types (4 on AVX2, 2 on NEON).
 
 use core::sync::atomic::{AtomicBool, Ordering};
 
@@ -11,6 +11,9 @@ use crate::batch::kernel::LANES;
 
 #[cfg(all(target_arch = "x86_64", feature = "std"))]
 mod x86_64;
+
+#[cfg(target_arch = "aarch64")]
+mod aarch64;
 
 static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 
@@ -36,11 +39,18 @@ pub(crate) fn force_scalar_kernel(on: bool) {
 
 /// The name of the kernel the run-time check selects.
 pub(crate) fn kernel_name() -> &'static str {
-    if avx2() { "avx2" } else { "scalar" }
+    if !enabled() {
+        return "scalar";
+    }
+    if cfg!(target_arch = "aarch64") {
+        "neon"
+    } else {
+        "avx2"
+    }
 }
 
-/// True when the AVX2 kernel runs.
-pub(crate) fn avx2() -> bool {
+/// True when a SIMD kernel runs.
+pub(crate) fn enabled() -> bool {
     !FORCE_SCALAR.load(Ordering::Relaxed) && available()
 }
 
@@ -49,12 +59,18 @@ fn available() -> bool {
     std::is_x86_feature_detected!("avx2")
 }
 
-#[cfg(not(all(target_arch = "x86_64", feature = "std")))]
+#[cfg(target_arch = "aarch64")]
+const fn available() -> bool {
+    true
+}
+
+#[cfg(not(any(target_arch = "aarch64", all(target_arch = "x86_64", feature = "std"))))]
 const fn available() -> bool {
     false
 }
 
 /// One lane of the polynomial forms, in the order of the scalar code.
+#[cfg(not(target_arch = "aarch64"))]
 fn lane(shomate: bool, k: &[f64; 5], t: f64) -> f64 {
     let [a, b, c, d, e] = *k;
     if shomate {
@@ -71,5 +87,8 @@ pub(crate) fn eval(shomate: bool, k: &[f64; 5], t: &[f64; LANES]) -> [f64; LANES
     if available() {
         return x86_64::eval(shomate, k, t);
     }
+    #[cfg(target_arch = "aarch64")]
+    return aarch64::eval(shomate, k, t);
+    #[cfg(not(target_arch = "aarch64"))]
     t.map(|ti| lane(shomate, k, ti))
 }
