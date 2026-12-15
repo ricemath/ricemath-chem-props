@@ -300,7 +300,8 @@ package body Chem_Props_Suite is
       end Equal;
       --  Given exact groups, when reordered or scaled, then sums agree.
       procedure Group_Properties is
-         S : constant Real :=
+         Nan : constant Real := Real (To_Float ("nan"));
+         S   : constant Real :=
            Gr.Group_Sum ([2.0, 1.0, 3.0], [0.25, -0.125, 0.5]).Item;
       begin
          Equal (S, 1.875);
@@ -329,11 +330,6 @@ package body Chem_Props_Suite is
               (Gr.Group_Sum ([4097.0, 1.0], [4097.0, -16_785_408.0]).Item,
                0.0);
          end if;
-      end Group_Properties;
-      --  Given bad inputs, when estimates run, then the first input is named.
-      procedure Estimate_Errors is
-         Nan : constant Real := Real (To_Float ("nan"));
-      begin
          Invalid_Name (P (Jb.Joback_Tc (0.0, Nan)), "tb");
          Invalid_Name (P (Jb.Joback_Pc (0.0, Nan)), "atoms");
          Invalid_Name
@@ -346,7 +342,7 @@ package body Chem_Props_Suite is
          Invalid_Name (P (Jb.Joback_Viscosity (80.0, [0.0, 0.0], 0.0)), "t");
          Invalid_Name (P (Ly.Lydersen_Tc (0.0, Nan)), "tb");
          Invalid_Name (P (Ly.Lydersen_Pc (-1.0, Nan)), "mw");
-      end Estimate_Errors;
+      end Group_Properties;
       --  Given invented inputs, when estimates run, then Rust properties hold.
       procedure Estimate_Properties is
          Base    : constant Jb.Heat_Sums := [40.0, 0.1, 0.001, 0.000_001];
@@ -456,7 +452,6 @@ package body Chem_Props_Suite is
          Correlations;
          Volumes;
          Group_Properties;
-         Estimate_Errors;
          Estimate_Properties;
          for Row of Rows.Rows loop
             for I in Counts'Range loop
