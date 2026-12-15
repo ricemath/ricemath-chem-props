@@ -3,3 +3,4 @@ Inspect the merged benchmark, documentation tests, and gate configuration.
 Run the focused Rust tests, fix any task defects, then run the declared gate.
 Keep measured results honest and leave fixtures, dependencies, and dispatch unchanged.
 The 16 focused documentation tests pass; the gate passed prerequisites and reached lint checks. Run the documented timing command to verify the merged benchmark.
+The documented benchmark passed in 18.11 seconds with AVX2 and all result-bit checks. Retain the original measured table; this verification overlapped gate work. Removed the obsolete gate-history sentence from the benchmark document.

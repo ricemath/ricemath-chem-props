@@ -53,7 +53,6 @@ The numbers can vary with processor load and clock speed.
 SIMD gives a smaller gain than the lane count might suggest.
 Compare all three columns. A batch call can be slower than a scalar loop.
 The gain depends on the function, float type, and slice size. SIMD does not guarantee a speed increase.
-The repository gate had stopped before this measurement.
 Use the repeat command under your application load before you choose a route.
 
 The test `batch_benchmark_table_and_repeat_command` in `tests/fn_docs.rs`
