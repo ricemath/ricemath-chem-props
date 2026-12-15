@@ -48,9 +48,7 @@ is
               - F / (2.0 * (S * S)))
              + A (6));
    end Formula;
-   function Evaluate
-     (C : Coefficients; T : Real; Form : Positive) return Result
-   is
+   function Eval (C : Coefficients; T : Real; Form : Positive) return Result is
       A : constant Wide_Array :=
         [for I in 0 .. 8 => (if I < C'Length then F64 (C (I + 1)) else 0.0)];
       R : constant Numeric_Result := N.Check ("t", F64 (T));
@@ -63,23 +61,23 @@ is
          elsif not R.Ok
          then N.Fail (R.Err)
          else N.Finish (Formula (A, F64 (T), Form), False));
-   end Evaluate;
+   end Eval;
    function Nasa7_Cp_R (A : Coefficients_7; T : Real) return Result
-   is (Evaluate (A, T, 1));
+   is (Eval (A, T, 1));
    function Nasa7_H_Rt (A : Coefficients_7; T : Real) return Result
-   is (Evaluate (A, T, 2));
+   is (Eval (A, T, 2));
    function Nasa7_S_R (A : Coefficients_7; T : Real) return Result
-   is (Evaluate (A, T, 3));
+   is (Eval (A, T, 3));
    function Nasa9_Cp_R (A : Coefficients_9; T : Real) return Result
-   is (Evaluate (A, T, 4));
+   is (Eval (A, T, 4));
    function Nasa9_H_Rt (A : Coefficients_9; T : Real) return Result
-   is (Evaluate (A, T, 5));
+   is (Eval (A, T, 5));
    function Nasa9_S_R (A : Coefficients_9; T : Real) return Result
-   is (Evaluate (A, T, 6));
+   is (Eval (A, T, 6));
    function Shomate_Cp (C : Coefficients_8; T : Real) return Result
-   is (Evaluate (C, T, 7));
+   is (Eval (C, T, 7));
    function Shomate_Enthalpy (C : Coefficients_8; T : Real) return Result
-   is (Evaluate (C, T, 8));
+   is (Eval (C, T, 8));
    function Shomate_Entropy (C : Coefficients_8; T : Real) return Result
-   is (Evaluate (C, T, 9));
+   is (Eval (C, T, 9));
 end Ricemath_Chem_Props.Nasa;

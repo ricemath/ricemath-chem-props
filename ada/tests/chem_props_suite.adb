@@ -512,32 +512,40 @@ package body Chem_Props_Suite is
            constant array (nasa7_cp_r .. shomate_entropy) of Positive :=
              [7, 7, 7, 9, 9, 9, 8, 8, 8];
          Nan     : constant Real := Real (To_Float ("nan"));
+         procedure Bad (R : NR; Name : String) is
+         begin
+            Assert
+              (not R.Ok
+               and then R.Kind = Invalid_Input
+               and then R.Err.Name = Name,
+               "input error " & Name);
+         end Bad;
       begin
          for Index in nasa7_cp_r .. shomate_entropy loop
             for I in 1 .. Lengths (Index) loop
                A (I) := Nan;
-               Invalid_Name
+               Bad
                  (Poly (Index, A, 0.0),
                   (if Index <= nasa9_s_r then "a" else "c"));
                A (I) := 0.0;
             end loop;
             for Bad of Samples'[0.0, -1.0, Nan, Real (To_Float ("inf"))] loop
-               Invalid_Name (Poly (Index, A, Bad), "t");
+               Bad (Poly (Index, A, Bad), "t");
             end loop;
          end loop;
-         Invalid_Name (L (0.0, 0.0, Nan, 0.0, 0.0), "tc");
-         Invalid_Name (L (600.0, 0.0, Nan, 0.0, 0.0), "pc");
-         Invalid_Name (L (600.0, 4.0e6, Nan, 0.0, 0.0), "omega");
-         Invalid_Name (Ce (0.0, 0.0, 0.0, 0.0), "mw");
-         Invalid_Name (Ce (31.0, 0.0, 0.0, 0.0), "sigma");
-         Invalid_Name (Ce (31.0, 4.2, 0.0, 0.0), "eps_k");
-         Invalid_Name (Sa (600.0, 600.0, 0.0, 0.0), "tb");
-         Invalid_Name (Sa (600.0, 390.0, 0.0, 601.0), "mw");
-         Invalid_Name (Sa (600.0, 390.0, 81.0, 601.0), "t");
-         Invalid_Name (E (0.0, 0.0, 0.0), "mw");
-         Invalid_Name (E (31.0, 0.0, 0.0), "cv");
-         Invalid_Name (M (0.0, 0.0, 0.0), "mw");
-         Invalid_Name (M (31.0, 0.0, 0.0), "cv");
+         Bad (L (0.0, 0.0, Nan, 0.0, 0.0), "tc");
+         Bad (L (600.0, 0.0, Nan, 0.0, 0.0), "pc");
+         Bad (L (600.0, 4.0e6, Nan, 0.0, 0.0), "omega");
+         Bad (Ce (0.0, 0.0, 0.0, 0.0), "mw");
+         Bad (Ce (31.0, 0.0, 0.0, 0.0), "sigma");
+         Bad (Ce (31.0, 4.2, 0.0, 0.0), "eps_k");
+         Bad (Sa (600.0, 600.0, 0.0, 0.0), "tb");
+         Bad (Sa (600.0, 390.0, 0.0, 601.0), "mw");
+         Bad (Sa (600.0, 390.0, 81.0, 601.0), "t");
+         Bad (E (0.0, 0.0, 0.0), "mw");
+         Bad (E (31.0, 0.0, 0.0), "cv");
+         Bad (M (0.0, 0.0, 0.0), "mw");
+         Bad (M (31.0, 0.0, 0.0), "cv");
       end Input_Checks;
       --  Given invented coefficients, when h and s are differentiated, then cp agrees.
       procedure Derivatives is
