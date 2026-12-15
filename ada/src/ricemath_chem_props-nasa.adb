@@ -15,8 +15,8 @@ is
      (A : Wide_Array; T : Long_Float; Form : Positive) return Long_Float
    is
       S : constant Long_Float := T / 1000.0;
-      function Left (V4, V3, V2, V1, V0 : Long_Float) return Long_Float
-      is ((((V4 * T + V3) * T + V2) * T + V1) * T + V0);
+      function Left (V4, V3, V2, V1 : Long_Float) return Long_Float
+      is (((V4 * T + V3) * T + V2) * T + V1);
       function Right (B, C, D, E, X : Long_Float) return Long_Float
       is (X * (B + X * (C + X * (D + X * E))));
       function Q (B, C, D, E : Long_Float) return Long_Float
@@ -29,11 +29,11 @@ is
    begin
       return
         (case Form is
-           when 1      => Left (F, E, D, C, B),
+           when 1      => Left (F, E, D, C) * T + B,
            when 2      =>
-             Left (F / 5.0, E / 4.0, D / 3.0, C / 2.0, B) + A (5) / T,
+             (Left (F / 5.0, E / 4.0, D / 3.0, C / 2.0) * T + B) + A (5) / T,
            when 3      =>
-             (B * Log (T) + Left (F / 4.0, E / 3.0, D / 2.0, C, 0.0)) + A (6),
+             (B * Log (T) + Left (F / 4.0, E / 3.0, D / 2.0, C) * T) + A (6),
            when 4      => ((B / T + C) / T + D) + Q (1.0, 1.0, 1.0, 1.0),
            when 5      =>
              (((-B / T + C * Log (T)) / T + D) + Q (2.0, 3.0, 4.0, 5.0))
