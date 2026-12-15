@@ -137,7 +137,7 @@ package body Vapor_Cs_Suite is
          Lk    : Real;
          Aw    : Real;
          Eps   : constant Real := Real'Epsilon;
-         subtype Omegas is Real range -0.2 .. 1.5;
+         type Samples is array (Positive range <>) of Real;
          function Lkp (O, T : Real) return Vc.Result
          is (Vc.Lee_Kesler_Pressure (Tc, Pc, O, T));
          function Awp (O, T : Real) return Vc.Result
@@ -145,7 +145,7 @@ package body Vapor_Cs_Suite is
          function Pk (R : Vc.Result) return Numeric_Result
          is (Vc.N.Pack (R));
       begin
-         for O of [-0.2, 0.0, 0.35, 1.5] loop
+         for O of Samples'[-0.2, 0.0, 0.35, 1.5] loop
             Assert (Awp (O, Tc).Item = Pc, "Ambrose-Walton at tc is pc");
          end loop;
          for O of [-0.2, 0.0, 0.35, 1.0] loop
