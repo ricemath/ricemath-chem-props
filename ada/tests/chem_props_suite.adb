@@ -148,6 +148,12 @@ package body Chem_Props_Suite is
       Expected : constant Row_Counts :=
         [9, 6, 5, 8, 8, 9, 25, 29, 26, 16, 16, 15, 11, 18, 19, 17,
          15, 9, 9, 12, 10, 9, 8, 8, 8, 8, 12, 15, 11, 10, 7];
+      subtype Group_Model is Model range group_sum .. lydersen_vc;
+      type Error_Counts is array (Group_Model) of Natural;
+      Errors : Error_Counts := [others => 0];
+      Expected_Errors : constant Error_Counts :=
+        [7 + Boolean'Pos (Real'Digits = Float'Digits), 3, 3, 7, 6, 3,
+         2, 2, 4, 2, 6, 10 + Boolean'Pos (Real'Digits = Float'Digits), 6, 6, 3];
       function Field (Id, Name : String) return Float_Array is
       begin
          for Row of Cases.Rows loop
@@ -272,6 +278,99 @@ package body Chem_Props_Suite is
             "critical endpoint");
          Near (Dp.Dippr_105 ([9.0, 1.5, 640.0, 0.4], 640.0).Item, 6.0, 2.0);
       end Correlations;
+      --  Given exact groups, when reordered or scaled, then sums agree.
+      procedure Group_Properties is
+         function P (R : Gr.Result) return Numeric_Result is (Gr.N.Pack (R));
+         procedure Invalid_Name (R : Numeric_Result; Name, Reason : String) is
+         begin
+            Assert
+              (not R.Ok and then R.Kind = Invalid_Input
+               and then R.Err.Name = Name and then R.Err.Reason = Reason,
+               "group input error " & Name);
+         end Invalid_Name;
+         Nan : constant Real := Real (To_Float ("nan"));
+         Big : constant Real := Real'Machine (Real (Long_Float'(3.0e38)));
+         S : constant Real := Gr.Group_Sum ([2.0, 1.0, 3.0],
+                                            [0.25, -0.125, 0.5]).Item;
+      begin
+         Assert (S = 1.875, "group sum");
+         Assert (Gr.Group_Sum ([3.0, 2.0, 1.0], [0.5, 0.25, -0.125]).Item = S,
+                 "permuted groups");
+         Assert (Gr.Group_Sum ([4.0, 2.0, 6.0], [0.25, -0.125, 0.5]).Item = 2.0 * S,
+                 "scaled groups");
+         Assert (Gr.Group_Sum ([], []).Item = 0.0, "empty groups");
+         Assert (Gr.Group_Sum (Gr.Contributions'(5 => 2.0, 6 => 1.0),
+                                Gr.Contributions'(8 => 0.25, 9 => -0.125)).Item = 0.375,
+                 "independent array bounds");
+         Invalid_Name (P (Gr.Group_Sum ([1.0, -1.0], [1.0])), "counts",
+                       "must be finite and at least 0");
+         Invalid_Name (P (Gr.Group_Sum ([1.0, 1.0], [1.0])), "values",
+                       "must have the length of counts");
+         Invalid_Name (P (Gr.Group_Sum ([1.0], [Nan])), "values", "must be finite");
+         if Real'Digits = Float'Digits then
+            Assert (not Gr.Group_Sum ([1.0, 1.0], [Big, Big]).Ok,
+                    "f32 intermediate overflow");
+            Assert (Gr.Group_Sum ([1.0, 1.0, 1.0],
+                                  [16_777_216.0, 1.0, -16_777_216.0]).Item = 0.0,
+                    "each f32 addition rounds");
+            Assert (Gr.Group_Sum ([4097.0, 1.0], [4097.0, -16_785_408.0]).Item = 0.0,
+                    "each f32 product rounds");
+         end if;
+      end Group_Properties;
+      --  Given bad inputs, when estimates run, then the first input is named.
+      procedure Estimate_Errors is
+         Nan : constant Real := Real (To_Float ("nan"));
+         function P (R : Jb.Result) return Numeric_Result is (Jb.N.Pack (R));
+         function P (R : Ly.Result) return Numeric_Result is (Ly.N.Pack (R));
+         procedure Check (R : Numeric_Result; Name : String;
+                          Positive : Boolean := True) is
+         begin
+            Assert
+              (not R.Ok and then R.Kind = Invalid_Input
+               and then R.Err.Name = Name
+               and then R.Err.Reason = (if Positive
+                 then "must be finite and greater than 0" else "must be finite"),
+               "estimate input error " & Name);
+         end Check;
+      begin
+         Check (P (Jb.Joback_Tc (0.0, Nan)), "tb");
+         Check (P (Jb.Joback_Pc (0.0, Nan)), "atoms");
+         Check (P (Jb.Joback_Cp ([others => Nan], 0.0)), "sums", False);
+         Check (P (Jb.Joback_Viscosity (0.0, [Nan, Nan], 0.0)), "mw");
+         Check (P (Jb.Joback_Viscosity (80.0, [Nan, Nan], 0.0)), "sums", False);
+         Check (P (Jb.Joback_Viscosity (80.0, [0.0, 0.0], 0.0)), "t");
+         Check (P (Ly.Lydersen_Tc (0.0, Nan)), "tb");
+         Check (P (Ly.Lydersen_Pc (-1.0, Nan)), "mw");
+      end Estimate_Errors;
+      --  Given invented inputs, when estimates run, then Rust properties hold.
+      procedure Estimate_Properties is
+         Base : constant Jb.Heat_Sums := [40.0, 0.1, 0.001, 0.000_001];
+         Delta_S : constant Jb.Heat_Sums := [2.0, 0.02, 0.000_2, 0.000_000_2];
+         Shifted : constant Jb.Heat_Sums :=
+           [for I in Base'Range => Base (I) + Delta_S (I)];
+      begin
+         for S of Samples'[-0.1, 0.0, 0.125, 0.5, 1.0] loop
+            Near (Jb.Joback_Tc (345.0, S).Item,
+                  345.0 / (Real (Long_Float'(0.584))
+                    + S * (Real (Long_Float'(0.965)) - S)), 8.0);
+         end loop;
+         for S of Samples'[-100.0, -10.0, 0.0, 100.0] loop
+            Near (Jb.Joback_Hf (S).Item - Jb.Joback_Gf (S).Item, 14_410.0, 16.0);
+         end loop;
+         Assert (Jb.Joback_Tb (Gr.Group_Sum ([2.0, 1.0], [12.0, 3.0]).Item).Item
+                 = 225.0, "group sum feeds estimate");
+         for T of Samples'[1.0, 250.0, 500.0] loop
+            Near (Jb.Joback_Cp (Shifted, T).Item - Jb.Joback_Cp (Base, T).Item,
+                  Delta_S (1) + Delta_S (2) * T + Delta_S (3) * T * T
+                    + Delta_S (4) * T * T * T, 32.0);
+         end loop;
+         for S of Samples'[-0.1, 0.0, 0.25, 0.75] loop
+            Assert (Ly.Lydersen_Tc (600.0, S).Item
+                      = 2.0 * Ly.Lydersen_Tc (300.0, S).Item, "tc scaling");
+            Assert (Ly.Lydersen_Pc (100.0, S).Item
+                      = 2.0 * Ly.Lydersen_Pc (50.0, S).Item, "pc scaling");
+         end loop;
+      end Estimate_Properties;
       procedure Invalid_Name (R : Dn.Result; Name : String) is
       begin
          Assert
@@ -340,6 +439,9 @@ package body Chem_Props_Suite is
       begin
          Correlations;
          Volumes;
+         Group_Properties;
+         Estimate_Errors;
+         Estimate_Properties;
          for Row of Rows.Rows loop
             for I in Counts'Range loop
                if Row.Element (1) = Ada.Characters.Handling.To_Lower (I'Image)
@@ -356,6 +458,9 @@ package body Chem_Props_Suite is
                        Path & " " & Row (1) & " case " & Row (2);
                   begin
                      Counts (I) := Counts (I) + 1;
+                     if I in Group_Model and then E /= "-" then
+                        Errors (I) := Errors (I) + 1;
+                     end if;
                      if E = "-" then
                         Assert (R.Ok, Label & " unexpected error");
                         if Wide /= null and then I /= group_sum then
@@ -394,6 +499,7 @@ package body Chem_Props_Suite is
             end loop;
          end loop;
          Assert (Counts = Expected, "all fixture rows replayed");
+         Assert (Errors = Expected_Errors, "all estimate and group errors replayed");
       end Replay;
    end Model_Tests;
 
