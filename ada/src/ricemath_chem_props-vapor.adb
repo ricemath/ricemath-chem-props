@@ -7,6 +7,16 @@ package body Ricemath_Chem_Props.Vapor
 is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
    type Inputs is array (Positive range <>) of Long_Float;
+   --  Ada power can flush subnormals. Square a normal half power to keep them.
+   function Ten_Power (X : Long_Float) return Long_Float is
+      Half : Long_Float;
+   begin
+      if X < 0.0 then
+         Half := N.Power (10.0, X / 2.0);
+         return Half * Half;
+      end if;
+      return N.Power (10.0, X);
+   end Ten_Power;
    function Antoine (V : Inputs; Inverse : Boolean) return Result is
       A : constant Long_Float := V (1);
       B : constant Long_Float := V (2);
@@ -35,7 +45,7 @@ is
          if Q <= 0.0 then
             return N.Fail (Invalid ("t", "t + c must be greater than 0"));
          end if;
-         return N.Finish (N.Power (10.0, A - B / Q));
+         return N.Finish (Ten_Power (A - B / Q));
       end if;
       Q := B / (A - Math.Log (X, 10.0));
       if Q /= Q or else Q <= 0.0 then
