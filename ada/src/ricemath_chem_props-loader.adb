@@ -7,6 +7,7 @@ package body Ricemath_Chem_Props.Loader with SPARK_Mode => Off is
    package Vp is new Vapor (Long_Float);
    package Dp is new Dippr (Long_Float);
    package Ns is new Nasa (Long_Float);
+   use type Interfaces.Unsigned_64;
    package Cmp renames Ricemath_Chem_Props.Compound;
 
    Zero : constant Long_Float := Long_Float'Value ("0.0");
@@ -155,19 +156,23 @@ package body Ricemath_Chem_Props.Loader with SPARK_Mode => Off is
    --  Reads the field as a whole number above 0. Ok False when it is not.
    procedure Read_Cid (S : String; Value : out Interfaces.Unsigned_64;
                        Ok : out Boolean) is
-      use type Interfaces.Unsigned_64;
       Limit : constant Interfaces.Unsigned_64 := Interfaces.Unsigned_64'Last;
    begin
       Value := 0;
       Ok := S'Length > 0;
-      for C of S loop
-         if C not in '0' .. '9'
-           or else Value > (Limit - 9) / 10 + 1
-         then
-            Ok := False;
-            return;
-         end if;
-         Value := Value * 10 + Interfaces.Unsigned_64 (Character'Pos (C) - 48);
+      for K in (if S'Length > 1 and then S (S'First) = '+'
+                then S'First + 1 else S'First) .. S'Last
+      loop
+         declare
+            D : constant Interfaces.Unsigned_64 :=
+              Interfaces.Unsigned_64 (Character'Pos (S (K))) - 48;
+         begin
+            if S (K) not in '0' .. '9' or else Value > (Limit - D) / 10 then
+               Ok := False;
+               return;
+            end if;
+            Value := Value * 10 + D;
+         end;
       end loop;
    end Read_Cid;
 
@@ -221,7 +226,6 @@ package body Ricemath_Chem_Props.Loader with SPARK_Mode => Off is
                return False;
             end if;
             Fields (Found) := Trim (Line (Start .. K - 1));
-            Fields (Found) := (Fields (Found).First, Fields (Found).Last);
             Start := K + 1;
          end if;
       end loop;
@@ -307,6 +311,10 @@ package body Ricemath_Chem_Props.Loader with SPARK_Mode => Off is
       Checked : constant Numeric_Result := N.Check ("t", Time);
       C       : Coefficients renames Rec.Coefficient;
       W       : constant Vp.Coefficients_4 := [C (1), C (2), C (3), C (4)];
+      D5      : constant Dp.Coefficients_5 := [for I in 1 .. 5 => C (I)];
+      D4      : constant Dp.Coefficients_4 := [for I in 1 .. 4 => C (I)];
+      A7      : constant Ns.Coefficients_7 := [for I in 1 .. 7 => C (I)];
+      A8      : constant Ns.Coefficients_8 := [for I in 1 .. 8 => C (I)];
       function Done (R : Numeric_Result) return Result
       is (if R.Ok
           then N.Finish (R.Item, Positive => False)
@@ -319,16 +327,16 @@ package body Ricemath_Chem_Props.Loader with SPARK_Mode => Off is
               Vp.N.Pack (Vp.Wagner_Pressure (W, C (5), C (6), Time)),
             when Wagner36 =>
               Vp.N.Pack (Vp.Wagner36_Pressure (W, C (5), C (6), Time)),
-            when Dippr100 => Dp.N.Pack (Dp.Dippr_100 (C (1 .. 5), Time)),
-            when Dippr101 => Dp.N.Pack (Dp.Dippr_101 (C (1 .. 5), Time)),
-            when Dippr102 => Dp.N.Pack (Dp.Dippr_102 (C (1 .. 4), Time)),
-            when Dippr104 => Dp.N.Pack (Dp.Dippr_104 (C (1 .. 5), Time)),
-            when Dippr105 => Dp.N.Pack (Dp.Dippr_105 (C (1 .. 4), Time)),
+            when Dippr100 => Dp.N.Pack (Dp.Dippr_100 (D5, Time)),
+            when Dippr101 => Dp.N.Pack (Dp.Dippr_101 (D5, Time)),
+            when Dippr102 => Dp.N.Pack (Dp.Dippr_102 (D4, Time)),
+            when Dippr104 => Dp.N.Pack (Dp.Dippr_104 (D5, Time)),
+            when Dippr105 => Dp.N.Pack (Dp.Dippr_105 (D4, Time)),
             when Dippr106 =>
-              Dp.N.Pack (Dp.Dippr_106 (C (1 .. 5), C (6), Time)),
-            when Dippr107 => Dp.N.Pack (Dp.Dippr_107 (C (1 .. 5), Time)),
-            when Nasa7    => Ns.N.Pack (Ns.Nasa7_Cp_R (C (1 .. 7), Time)),
-            when Shomate  => Ns.N.Pack (Ns.Shomate_Cp (C, Time)));
+              Dp.N.Pack (Dp.Dippr_106 (D5, C (6), Time)),
+            when Dippr107 => Dp.N.Pack (Dp.Dippr_107 (D5, Time)),
+            when Nasa7    => Ns.N.Pack (Ns.Nasa7_Cp_R (A7, Time)),
+            when Shomate  => Ns.N.Pack (Ns.Shomate_Cp (A8, Time)));
    begin
       if not Checked.Ok then
          return N.Fail (Checked.Err);
