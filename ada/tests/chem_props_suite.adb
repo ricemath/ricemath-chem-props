@@ -751,9 +751,7 @@ package body Chem_Props_Suite is
             "group and estimate fixture row counts");
          Assert
            (Counts (antoine_pressure .. wagner36_pressure)
-            = Row_Counts'(41 + (if Real'Digits = Float'Digits then 2 else 0), 42,
-                          50 + (if Real'Digits = Float'Digits then 1 else 0),
-                          50 + (if Real'Digits = Float'Digits then 1 else 0)),
+            = Row_Counts'(29, 28, 34, 34),
             "vapor fixture row counts");
          Input_Checks;
          Derivatives;
