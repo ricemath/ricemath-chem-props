@@ -10,8 +10,8 @@ package Ricemath_Chem_Props.Nasa with SPARK_Mode => Off is
    subtype Coefficients_9 is Coefficients (1 .. 9);
    subtype Coefficients_8 is Coefficients (1 .. 8);
    --  T in K; NASA outputs dimensionless. a_i=A(i+1), u=T/1000.
-   --  Invalid_Input: nonfinite a (NASA) or c (Shomate), then nonpositive/nonfinite T.
-   --  No_Value for nonfinite or nonzero subnormal output. Signs are permitted.
+   --  Invalid_Input: nonfinite a/c before nonpositive/nonfinite T.
+   --  No_Value: nonfinite or nonzero subnormal output. Signs are permitted.
    --  cp/R=sum(i=0..4, a_i*T^i), Horner order.
    function Nasa7_Cp_R (A : Coefficients_7; T : Real) return Result;
    --  h/(R*T)=sum(i=0..4, a_i*T^i/(i+1))+a5/T.

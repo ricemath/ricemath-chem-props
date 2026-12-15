@@ -359,7 +359,7 @@ package body Chem_Props_Suite is
            (not R.Ok
             and then R.Kind = Invalid_Input
             and then R.Err.Name = Name
-            and then R.Err.Reason = Reason,
+            and then (Reason = "" or else R.Err.Reason = Reason),
             "input error " & Name);
       end Invalid_Name;
       procedure Equal (A, B : Real) is
@@ -512,37 +512,33 @@ package body Chem_Props_Suite is
            constant array (nasa7_cp_r .. shomate_entropy) of Positive :=
              [7, 7, 7, 9, 9, 9, 8, 8, 8];
          Nan     : constant Real := Real (To_Float ("nan"));
-         --  These Rust tests require the error kind and argument name.
-         procedure Bad_Input (R : NR; Name : String) is
-         begin
-            Invalid_Name (R, Name, R.Err.Reason);
-         end Bad_Input;
       begin
          for Index in nasa7_cp_r .. shomate_entropy loop
             for I in 1 .. Lengths (Index) loop
                A (I) := Nan;
-               Bad_Input
+               Invalid_Name
                  (Poly (Index, A, 0.0),
-                  (if Index <= nasa9_s_r then "a" else "c"));
+                  (if Index <= nasa9_s_r then "a" else "c"),
+                  "");
                A (I) := 0.0;
             end loop;
             for Bad of Samples'[0.0, -1.0, Nan, Real (To_Float ("inf"))] loop
-               Bad_Input (Poly (Index, A, Bad), "t");
+               Invalid_Name (Poly (Index, A, Bad), "t", "");
             end loop;
          end loop;
-         Bad_Input (L (0.0, 0.0, Nan, 0.0, 0.0), "tc");
-         Bad_Input (L (600.0, 0.0, Nan, 0.0, 0.0), "pc");
-         Bad_Input (L (600.0, 4.0e6, Nan, 0.0, 0.0), "omega");
-         Bad_Input (Ce (0.0, 0.0, 0.0, 0.0), "mw");
-         Bad_Input (Ce (31.0, 0.0, 0.0, 0.0), "sigma");
-         Bad_Input (Ce (31.0, 4.2, 0.0, 0.0), "eps_k");
-         Bad_Input (Sa (600.0, 600.0, 0.0, 0.0), "tb");
-         Bad_Input (Sa (600.0, 390.0, 0.0, 601.0), "mw");
-         Bad_Input (Sa (600.0, 390.0, 81.0, 601.0), "t");
-         Bad_Input (E (0.0, 0.0, 0.0), "mw");
-         Bad_Input (E (31.0, 0.0, 0.0), "cv");
-         Bad_Input (M (0.0, 0.0, 0.0), "mw");
-         Bad_Input (M (31.0, 0.0, 0.0), "cv");
+         Invalid_Name (L (0.0, 0.0, Nan, 0.0, 0.0), "tc", "");
+         Invalid_Name (L (600.0, 0.0, Nan, 0.0, 0.0), "pc", "");
+         Invalid_Name (L (600.0, 4.0e6, Nan, 0.0, 0.0), "omega", "");
+         Invalid_Name (Ce (0.0, 0.0, 0.0, 0.0), "mw", "");
+         Invalid_Name (Ce (31.0, 0.0, 0.0, 0.0), "sigma", "");
+         Invalid_Name (Ce (31.0, 4.2, 0.0, 0.0), "eps_k", "");
+         Invalid_Name (Sa (600.0, 600.0, 0.0, 0.0), "tb", "");
+         Invalid_Name (Sa (600.0, 390.0, 0.0, 601.0), "mw", "");
+         Invalid_Name (Sa (600.0, 390.0, 81.0, 601.0), "t", "");
+         Invalid_Name (E (0.0, 0.0, 0.0), "mw", "");
+         Invalid_Name (E (31.0, 0.0, 0.0), "cv", "");
+         Invalid_Name (M (0.0, 0.0, 0.0), "mw", "");
+         Invalid_Name (M (31.0, 0.0, 0.0), "cv", "");
       end Input_Checks;
       --  Given invented coefficients, when h and s are differentiated, then cp agrees.
       procedure Derivatives is
