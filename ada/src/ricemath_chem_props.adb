@@ -91,7 +91,8 @@ is
             return
               Fail
                 (Absent
-                   ("the result is less than 0: the arguments are outside the range of the method"));
+                   ("the result is less than 0: "
+                    & "the arguments are outside the range of the method"));
          elsif not (X >= -Long_Float'Last and X <= Long_Float'Last) then
             return
               Fail (Absent ("the result is not a finite value of the type"));
