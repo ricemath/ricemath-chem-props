@@ -1,0 +1,115 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyA
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyM99
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_UNCHECKED_CONVERSION
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_chem_props.libm%b  ricemath_chem_props-libm.adb  1e007851 NE OO PK
+W ada%s			ada.ads			ada.ali
+W ada.unchecked_conversion%s
+W ricemath_chem_props%s	ricemath_chem_props.adb	ricemath_chem_props.ali
+
+U ricemath_chem_props.libm%s  ricemath_chem_props-libm.ads  4c266959 EE NE OO PK
+W interfaces%s		interfac.ads		interfac.ali
+W ricemath_chem_props%s	ricemath_chem_props.adb	ricemath_chem_props.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D ricemath_chem_props.ads  20261214235948 40577f97 ricemath_chem_props%s
+D ricemath_chem_props-libm.ads  20261215000426 9d60ef0f ricemath_chem_props.libm%s
+D ricemath_chem_props-libm.adb  20261215000430 8dfbb031 ricemath_chem_props.libm%b
+D system.ads		20250523110204 14286b0f system%s
+G a e
+G c Z s b [to_bits ricemath_chem_props__libm 11 13 none]
+G c Z s b [from_bits ricemath_chem_props__libm 12 13 none]
+G c Z s b [scalbn ricemath_chem_props__libm 14 13 none]
+G c Z s b [exp ricemath_chem_props__libm 16 13 none]
+G c Z b b [bits ricemath_chem_props__libm 6 13 none]
+G c Z b b [real ricemath_chem_props__libm 8 13 none]
+G c Z b b [pow2_biased ricemath_chem_props__libm 15 13 none]
+X 1 ada.ads
+16K9*Ada 20e8 6|1r6 7r6 9r6
+X 2 a-unccon.ads
+20v14*Unchecked_Conversion 6|1w10 7r10 9r10
+X 3 interfac.ads
+38K9*Interfaces 233e15 5|7w6 11r45 12r28 6|5r13 7r44 9r32 10r45 12r28 16r14
+. 50r14
+84M9*Unsigned_64 5|11r56 12r39 6|5r24 7r55 9r43 10r56 12r39 16r25 50r25
+X 4 ricemath_chem_props.ads
+4K9*Ricemath_Chem_Props 80e24 5|8r9 17r5 6|2r14 91r5
+X 5 ricemath_chem_props-libm.ads
+8K29*Libm 4|4k9 5|17l25 17e29 6|2b34 91l25 91t29
+11V13*To_Bits{3|84M9} 11>22 6|10b13
+11f22 X{long_float} 6|11r14
+12V13*From_Bits{long_float} 12>24 6|12b13
+12m24 B{3|84M9} 6|13r14
+14V13*Scalbn{long_float} 14>21 14>37 6|17b13 37l8 37t14 88s39
+14f21 X{long_float} 6|17b21 23r32
+14i37 N{integer} 6|17b37 24r29
+16V13*Exp{long_float} 16>18 6|38b13 90l8 90t11
+16f18 X{long_float} 6|38b18 49r28 50r46 57r13 57r18 58r20 60r13 61r20 63r13
+X 6 ricemath_chem_props-libm.adb
+6V13 Bits[2|20]{3|84M9} 11s8 50s40
+8V13 Real[2|20]{long_float} 13s8 16s8 48s36
+15V13 Pow2_Biased{long_float} 15>26 21s41 22s41 22s59 36s18
+15i26 E{integer} 16r38
+18N7 Exp_Max 27r17 29r22 35r47
+19N7 Exp_Min 30r20 35r25
+20N7 Add 32r22
+21f7 Max_Pow{long_float} 28r22
+22f7 Mul{long_float} 31r22
+23f7 V{long_float} 28m13 28r18 31m13 31r18 36r14
+24i7 K{integer} 27r13 29m13 29r18 30r16 32m13 32r18 35m7 35r56 36r38
+26i11 Pass{integer}
+39a7 Half(long_float) 69r63
+40f7 Ln2hi{long_float} 73r37
+41f7 Ln2lo{long_float} 74r33
+42f7 Invln2{long_float} 69r50
+43f7 P1{long_float} 84r22
+44f7 P2{long_float} 84r33
+45f7 P3{long_float} 84r44
+46f7 P4{long_float} 84r55
+47f7 P5{long_float} 84r65
+48f7 Big{long_float} 61r24
+49f7 V{long_float} 69r59 73r16 75m10 78r16 81r23 83r13 83r17 84r12 86r44
+50m7 Hx{3|84M9} 51r43 55m7 55r13 56r10 67r10 68r13 76r13
+51i7 Sign{natural} 69r69 71r22 71r29
+52f7 Hi{long_float} 73m10 75r15 78m10 86r69
+52f11 Lo{long_float} 74m10 75r20 79m10 86r64
+52f15 C{long_float} 84m7 86r48 86r59
+52f18 Xx{long_float} 83m7 84r16 84r27 84r38 84r49 84r60
+53i7 K{integer} 69m13 71m13 73r32 74r28 77m10 88r21 88r50
+86f10 Y{long_float} 88r32 88r47
+

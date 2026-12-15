@@ -1,0 +1,54 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyA
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyM99
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_chem_props.floats%s  ricemath_chem_props-floats.ads  880652ca NE OO PK GE
+W ricemath_chem_props%s	ricemath_chem_props.adb	ricemath_chem_props.ali
+
+D ricemath_chem_props.ads  20261214235948 40577f97 ricemath_chem_props%s
+D ricemath_chem_props-floats.ads  20261215000426 c8512d5d ricemath_chem_props.floats%s
+D system.ads		20250523110204 14286b0f system%s
+G a e
+X 1 ricemath_chem_props.ads
+4K9*Ricemath_Chem_Props 80e24 2|4r9 17r5
+X 2 ricemath_chem_props-floats.ads
+3F9 Real 8r46 9r8 9r22 11r25 14r23 14r31 16r43
+4k29*Floats 1|4k9 2|3z9 17l25 17e31
+8V13*From_F64{3F9} 8>23
+8f23 V{long_float} 9r28
+11V13*To_F64{long_float} 11>21
+11*21 V{3F9} 12r20
+14*4*Epsilon{3F9}
+16i4*Mantissa_Digits{positive}
+

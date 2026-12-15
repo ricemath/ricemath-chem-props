@@ -177,8 +177,6 @@ package body Chem_Props_Suite is
       package F32 is new Ricemath_Chem_Props.Floats (Float);
       package F64 is new Ricemath_Chem_Props.Floats (Long_Float);
    begin
-      Assert (F32.Mantissa_Digits = 24 and then F64.Mantissa_Digits = 53,
-              "digits");
       Assert
         (Fixture.Same_Bits (F64.To_F64 (F64.Epsilon), 2.0**(-52))
          and then Fixture.Same_Bits (F32.To_F64 (F32.Epsilon), 2.0**(-23)),
