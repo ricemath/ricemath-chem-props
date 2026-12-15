@@ -16,35 +16,25 @@ is
    is (Long_Float (X));
 
    --  Natural log with the C rules: log 0 is -inf, log of a negative is NaN.
-   function Ln (X : Long_Float) return Long_Float is
-   begin
-      if X /= X or else X < 0.0 then
-         return Zero / Zero;
-      elsif X = 0.0 then
-         return -Infinity;
-      elsif X > Long_Float'Last then
-         return X;
-      end if;
-      return Math.Log (X);
-   end Ln;
+   function Ln (X : Long_Float) return Long_Float
+   is (if X /= X or else X < 0.0
+       then Zero / Zero
+       elsif X = 0.0 then -Infinity
+       elsif X > Long_Float'Last then X
+       else Math.Log (X));
 
    --  The first failed check, else the last one.
    function Or_Else (A, B : Numeric_Result) return Numeric_Result
    is (if A.Ok then B else A);
 
-   function F0 (Tr : Long_Float) return Long_Float is
-      Ln_Tr : constant Long_Float := Ln (Tr);
-      Tr6   : constant Long_Float := N.Power (Tr, 6.0);
-   begin
-      return ((5.92714 - 6.09648 / Tr) - 1.28862 * Ln_Tr) + 0.169_347 * Tr6;
-   end F0;
+   function Poly (A, B, C, D, Tr : Long_Float) return Long_Float
+   is (((A - B / Tr) - C * Ln (Tr)) + D * N.Power (Tr, 6.0));
 
-   function F1 (Tr : Long_Float) return Long_Float is
-      Ln_Tr : constant Long_Float := Ln (Tr);
-      Tr6   : constant Long_Float := N.Power (Tr, 6.0);
-   begin
-      return ((15.2518 - 15.6875 / Tr) - 13.4721 * Ln_Tr) + 0.43577 * Tr6;
-   end F1;
+   function F0 (Tr : Long_Float) return Long_Float
+   is (Poly (5.92714, 6.09648, 1.28862, 0.169_347, Tr));
+
+   function F1 (Tr : Long_Float) return Long_Float
+   is (Poly (15.2518, 15.6875, 13.4721, 0.43577, Tr));
 
    --  The checks of the pressure functions, in the order of the signature.
    function Pressure_Checks (Tc, Pc, Omega, T : Real) return Numeric_Result
