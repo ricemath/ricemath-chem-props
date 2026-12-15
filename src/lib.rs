@@ -99,13 +99,15 @@ pub mod vapor;
 pub mod vapor_cs;
 pub mod vaporization;
 
-pub use batch::{BatchError, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch};
-pub use compound::{Compound, INCHIKEY_LEN, is_inchikey};
+// Correlation functions and loader types are also available at the crate root.
 /// Numerical accuracy: batch lanes match the scalar results bit for bit on invented inputs.
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
 /// it depends on the caller's inputs and the scalar correlation's applicability and range.
 #[doc(inline)]
-// Correlation functions and loader types are also available at the crate root.
+pub use batch::{BatchError, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch};
+
+pub use compound::{Compound, INCHIKEY_LEN, is_inchikey};
+
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
 /// it depends on the caller's inputs and the correlation's applicability and range.
