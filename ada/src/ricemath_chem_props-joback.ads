@@ -7,7 +7,7 @@ package Ricemath_Chem_Props.Joback with SPARK_Mode => Off is
    subtype Result is N.Result;
    type Heat_Sums is array (Positive range 1 .. 4) of Real;
    type Viscosity_Sums is array (Positive range 1 .. 2) of Real;
-   --  All functions reject nonfinite inputs in signature order with Invalid_Input.
+   --  Invalid_Input: nonfinite inputs in signature order; tb, atoms, mw, t must be positive.
    --  No_Value rejects nonfinite/subnormal results and negative values, except Hf, Gf, Hfus, Cp.
    --  198+sum, boiling temperature in K.
    function Joback_Tb (Sum : Real) return Result;

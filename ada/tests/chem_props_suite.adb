@@ -138,22 +138,17 @@ package body Chem_Props_Suite is
    --  Given generated rows, when replayed, then values and errors match.
    generic
       type Real is digits <>;
+      Narrow : Boolean := False;
    package Model_Tests is
       function Evaluate
-        (Index  : Model;
-         Id     : String;
-         T      : Real;
-         X      : String;
-         Narrow : Boolean := False) return Numeric_Result;
+        (Index : Model; Id : String; T : Real; X : String)
+         return Numeric_Result;
       procedure Replay
         (Path : String;
          Wide :
            access function
-             (Index  : Model;
-              Id     : String;
-              T      : Long_Float;
-              X      : String;
-              Narrow : Boolean) return Numeric_Result := null);
+             (Index : Model; Id : String; T : Long_Float; X : String)
+              return Numeric_Result := null);
    end Model_Tests;
 
    package body Model_Tests is
@@ -191,11 +186,8 @@ package body Chem_Props_Suite is
       function P (R : Ly.Result) return Numeric_Result
       is (Ly.N.Pack (R));
       function Evaluate
-        (Index  : Model;
-         Id     : String;
-         T      : Real;
-         X      : String;
-         Narrow : Boolean := False) return Numeric_Result
+        (Index : Model; Id : String; T : Real; X : String)
+         return Numeric_Result
       is
          --  Round every input before the wide evaluation of the f32 replay.
          function F (V : Long_Float) return Real
@@ -458,11 +450,8 @@ package body Chem_Props_Suite is
         (Path : String;
          Wide :
            access function
-             (Index  : Model;
-              Id     : String;
-              T      : Long_Float;
-              X      : String;
-              Narrow : Boolean) return Numeric_Result := null)
+             (Index : Model; Id : String; T : Long_Float; X : String)
+              return Numeric_Result := null)
       is
          Rows : constant Table := Read (Path);
       begin
@@ -535,7 +524,7 @@ package body Chem_Props_Suite is
             "group and estimate fixture row counts");
          declare
             Expected : Estimate_Counts :=
-              (7, 3, 3, 7, 6, 3, 2, 2, 4, 2, 6, 10, 6, 6, 3);
+              [7, 3, 3, 7, 6, 3, 2, 2, 4, 2, 6, 10, 6, 6, 3];
          begin
             if Real'Digits = Float'Digits then
                Expected (group_sum) := 8;
@@ -552,8 +541,9 @@ package body Chem_Props_Suite is
       pragma Unreferenced (T);
       package Single is new Model_Tests (Float);
       package Double is new Model_Tests (Long_Float);
+      package Rounded is new Model_Tests (Long_Float, Narrow => True);
    begin
-      Single.Replay ("tests/fixtures/values_f32.tsv", Double.Evaluate'Access);
+      Single.Replay ("tests/fixtures/values_f32.tsv", Rounded.Evaluate'Access);
       Double.Replay ("tests/fixtures/values.tsv");
    end Test_Models;
 
