@@ -99,18 +99,19 @@ package body Chem_Props_Suite is
          "Form has 12 values");
    end Test_Constants;
 
-   type Evaluator is
-     access function
-       (Index : Positive; Id : String; T : Long_Float; X : String)
-        return Numeric_Result;
    --  Given generated rows, when replayed, then values and errors match.
    generic
       type Real is digits <>;
    package Model_Tests is
       function Evaluate
-        (Index : Positive; Id : String; T : Long_Float; X : String)
+        (Index : Positive; Id : String; T : Real; X : String)
          return Numeric_Result;
-      procedure Replay (Path : String; Wide : Evaluator := null);
+      procedure Replay
+        (Path : String;
+         Wide :
+           access function
+             (Index : Positive; Id : String; T : Long_Float; X : String)
+              return Numeric_Result := null);
    end Model_Tests;
 
    package body Model_Tests is
@@ -125,7 +126,7 @@ package body Chem_Props_Suite is
       Expected : constant Row_Counts :=
         [9, 6, 5, 8, 8, 9, 25, 29, 26, 16, 16, 15, 11, 18, 19, 17];
       Names    : constant String_Vectors.Vector :=
-        To_Vector ("cg_tc", 1)
+        String_Vectors.To_Vector ("cg_tc", 1)
         & "cg_pc"
         & "cg_vc"
         & "cg_tb"
@@ -150,22 +151,20 @@ package body Chem_Props_Suite is
          end loop;
          return [1 .. 0 => 0.0];
       end Field;
-
       function Evaluate
-        (Index : Positive; Id : String; T : Long_Float; X : String)
+        (Index : Positive; Id : String; T : Real; X : String)
          return Numeric_Result
       is
-         function Pack (R : Cg.N.Result) return Numeric_Result
+         function P (R : Cg.N.Result) return Numeric_Result
          is (Cg.N.Pack (R));
-         function Pack (R : Dn.N.Result) return Numeric_Result
+         function P (R : Dn.N.Result) return Numeric_Result
          is (Dn.N.Pack (R));
-         function Pack (R : Dp.N.Result) return Numeric_Result
+         function P (R : Dp.N.Result) return Numeric_Result
          is (Dp.N.Pack (R));
          function V (Name : String) return Real
          is (Real (Field (Id, Name) (1)));
-         Temp : constant Real := Real (T);
-         C    : Dp.Coefficients_5 := [others => 0.0];
-         S    : Real := 0.0;
+         C : Dp.Coefficients_5 := [others => 0.0];
+         S : Real := 0.0;
       begin
          if Index <= 6 then
             S := Real (To_List (X) (1));
@@ -180,68 +179,72 @@ package body Chem_Props_Suite is
          end if;
          return
            (case Index is
-              when 1      => Pack (Cg.Cg_Tc (S)),
-              when 2      => Pack (Cg.Cg_Pc (S)),
-              when 3      => Pack (Cg.Cg_Vc (S)),
-              when 4      => Pack (Cg.Cg_Tb (S)),
-              when 5      => Pack (Cg.Cg_Tm (S)),
-              when 6      => Pack (Cg.Cg_Omega (S)),
+              when 1      => P (Cg.Cg_Tc (S)),
+              when 2      => P (Cg.Cg_Pc (S)),
+              when 3      => P (Cg.Cg_Vc (S)),
+              when 4      => P (Cg.Cg_Tb (S)),
+              when 5      => P (Cg.Cg_Tm (S)),
+              when 6      => P (Cg.Cg_Omega (S)),
               when 7      =>
-                Pack (Dn.Rackett_Volume (V ("tc"), V ("pc"), V ("zra"), Temp)),
+                P
+                  (Dn.Rackett_Volume
+                     (V ("tc"), V ("pc"), V ("zra"), T)),
               when 8      =>
-                Pack
+                P
                   (Dn.Rackett_Volume_Ref
-                     (V ("tc"), V ("zra"), V ("t_ref"), V ("v_ref"), Temp)),
+                     (V ("tc"),
+                      V ("zra"),
+                      V ("t_ref"),
+                      V ("v_ref"),
+                      T)),
               when 9      =>
-                Pack
+                P
                   (Dn.Costald_Volume
-                     (V ("tc"), V ("v_star"), V ("omega"), Temp)),
-              when 10     => Pack (Dp.Dippr_100 (C, Temp)),
-              when 11     => Pack (Dp.Dippr_101 (C, Temp)),
-              when 12     => Pack (Dp.Dippr_102 (C (1 .. 4), Temp)),
-              when 13     => Pack (Dp.Dippr_104 (C, Temp)),
-              when 14     => Pack (Dp.Dippr_105 (C (1 .. 4), Temp)),
-              when 15     => Pack (Dp.Dippr_106 (C, V ("tc"), Temp)),
-              when others => Pack (Dp.Dippr_107 (C, Temp)));
+                     (V ("tc"),
+                      V ("v_star"),
+                      V ("omega"),
+                      T)),
+              when 10     => P (Dp.Dippr_100 (C, T)),
+              when 11     => P (Dp.Dippr_101 (C, T)),
+              when 12     => P (Dp.Dippr_102 (C (1 .. 4), T)),
+              when 13     => P (Dp.Dippr_104 (C, T)),
+              when 14     => P (Dp.Dippr_105 (C (1 .. 4), T)),
+              when 15     => P (Dp.Dippr_106 (C, V ("tc"), T)),
+              when others => P (Dp.Dippr_107 (C, T)));
       end Evaluate;
-      --  Given invented inputs, when evaluated, then the Rust properties hold.
-      procedure Correlation_Properties is
-         type Samples is array (Positive range <>) of Real;
-         Sums  : constant Samples := [1.25, 2.0, 10.0, 100.0];
-         Temps : constant Samples := [1.0, 300.0, 640.0];
-         Eps   : constant Long_Float := Long_Float (Real'Model_Epsilon);
+      type Samples is array (Positive range <>) of Real;
+      procedure Near (A, B : Real; Factor : Long_Float := 16.0) is
       begin
-         Assert
-           (Cg.Cg_Tc (1.0).Item = 0.0 and then not Cg.Cg_Tc (0.5).Ok,
-            "logarithmic boundary");
-         for S of Sums loop
-            Assert
-              (abs (Long_Float (Cg.Cg_Tc (S).Item / Cg.Cg_Tb (S).Item)
-                    - 181.128 / 204.359)
-               <= 4.0 * Eps * (181.128 / 204.359),
-               "tc/tb");
-            Assert
-              (abs (Long_Float (Cg.Cg_Tm (S).Item / Cg.Cg_Tb (S).Item)
-                    - 102.425 / 204.359)
-               <= 4.0 * Eps * (102.425 / 204.359),
-               "tm/tb");
+         Assert (abs (Long_Float (A) - Long_Float (B)) <=
+           Factor * Long_Float (Real'Model_Epsilon) * abs (Long_Float (B)),
+           "property tolerance");
+      end Near;
+      --  Given invented inputs, when evaluated, then Rust properties hold.
+      procedure Correlation_Properties is
+      begin
+         Assert (Cg.Cg_Tc (1.0).Item = 0.0 and then
+           not Cg.Cg_Tc (0.5).Ok, "log boundary");
+         for S of Samples'[1.25, 2.0, 10.0, 100.0] loop
+            Near (Cg.Cg_Tc (S).Item / Cg.Cg_Tb (S).Item,
+              Real (Long_Float'(181.128 / 204.359)), 4.0);
+            Near (Cg.Cg_Tm (S).Item / Cg.Cg_Tb (S).Item,
+              Real (Long_Float'(102.425 / 204.359)), 4.0);
          end loop;
-         for T of Temps loop
-            Assert
-              (Dp.Dippr_100 ([-3.0, 0.0, 0.0, 0.0, 0.0], T).Item = -3.0,
-               "constant polynomial");
-            Assert
-              (Dp.Dippr_107 ([7.0, 0.0, 20.0, 0.0, 40.0], T).Item = 7.0,
-               "constant hyperbolic form");
+         for T of Samples'[1.0, 300.0, 640.0] loop
+            Assert (Dp.Dippr_100 ([-3.0, 0.0, 0.0, 0.0, 0.0], T).Item = -3.0,
+              "constant polynomial");
+            Assert (Dp.Dippr_107 ([7.0, 0.0, 20.0, 0.0, 40.0], T).Item = 7.0,
+              "constant hyperbolic form");
          end loop;
-         Assert
-           (Dp.Dippr_106 ([12.0, 0.5, 0.2, 0.1, 0.3], 640.0, 640.0).Item = 0.0,
-            "critical endpoint");
-         Assert
-           (abs (Dp.Dippr_105 ([9.0, 1.5, 640.0, 0.4], 640.0).Item - 6.0)
-            <= 12.0 * Real'Model_Epsilon,
-            "105 endpoint");
+         Assert (Dp.Dippr_106 ([12.0, 0.5, 0.2, 0.1, 0.3], 640.0, 640.0).Item
+           = 0.0, "critical endpoint");
+         Near (Dp.Dippr_105 ([9.0, 1.5, 640.0, 0.4], 640.0).Item, 6.0, 2.0);
       end Correlation_Properties;
+      procedure Invalid_Name (R : Dn.Result; Name : String) is
+      begin
+         Assert (not R.Ok and then R.Err.Kind = Invalid_Input and then
+           R.Err.Name = Name, "input check order: " & Name);
+      end Invalid_Name;
       procedure Density_Properties is
          function Rv (Tc, Pc, Zra, T : Real) return Dn.Result
          renames Dn.Rackett_Volume;
@@ -249,7 +252,6 @@ package body Chem_Props_Suite is
          renames Dn.Rackett_Volume_Ref;
          function Cv (Tc, V_Star, Omega, T : Real) return Dn.Result
          renames Dn.Costald_Volume;
-         type Samples is array (Positive range <>) of Real;
          Temps                       : constant Samples :=
            [80.0, 160.0, 320.0, 480.0, 639.0, 640.0];
          V                           : constant Real :=
@@ -261,9 +263,7 @@ package body Chem_Props_Suite is
                A : constant Real := Rv (640.0, 3.2e6, 0.27, T).Item;
                B : constant Real := Rr (640.0, 0.27, 320.0, V, T).Item;
             begin
-               Assert
-                 (abs (A - B) <= 16.0 * Real'Model_Epsilon * A,
-                  "reference agreement");
+               Near (B, A);
                Assert (A > Last_Direct and B > Last_Reference, "volumes rise");
                Last_Direct := A;
                Last_Reference := B;
@@ -278,123 +278,25 @@ package body Chem_Props_Suite is
                = (Tr = 0.25 or Tr = 0.95),
                "COSTALD endpoints");
          end loop;
-         Assert
-           (Rv (0.0, 0.0, 0.0, 0.0).Err.Name = "tc"
-            and then Rv (640.0, 0.0, 0.0, 0.0).Err.Name = "pc"
-            and then Rv (640.0, 3.2e6, 0.0, 0.0).Err.Name = "zra"
-            and then Rv (640.0, 3.2e6, 0.27, 641.0).Err.Name = "t"
-            and then Rr (0.0, 0.0, 0.0, 0.0, 0.0).Err.Name = "tc"
-            and then Rr (640.0, 0.0, 0.0, 0.0, 0.0).Err.Name = "zra"
-            and then Rr (640.0, 0.27, 641.0, 0.0, 0.0).Err.Name = "t_ref"
-            and then Rr (640.0, 0.27, 320.0, 0.0, 0.0).Err.Name = "v_ref"
-            and then Rr (640.0, 0.27, 320.0, V, 641.0).Err.Name = "t"
-            and then Cv (0.0, 0.0, 0.0, 0.0).Err.Name = "tc"
-            and then Cv (640.0, 0.0, 0.0, 0.0).Err.Name = "v_star"
-            and then Cv (640.0, 0.00021, Real (To_Float ("nan")), 0.0).Err.Name
-                     = "omega"
-            and then Cv (640.0, 0.00021, 0.18, 0.0).Err.Name = "t",
-            "input check order");
+         Invalid_Name (Rv (0.0, 0.0, 0.0, 0.0), "tc");
+         Invalid_Name (Rv (640.0, 0.0, 0.0, 0.0), "pc");
+         Invalid_Name (Rv (640.0, 3.2e6, 0.0, 0.0), "zra");
+         Invalid_Name (Rv (640.0, 3.2e6, 0.27, 641.0), "t");
+         Invalid_Name (Rr (0.0, 0.0, 0.0, 0.0, 0.0), "tc");
+         Invalid_Name (Rr (640.0, 0.0, 0.0, 0.0, 0.0), "zra");
+         Invalid_Name (Rr (640.0, 0.27, 641.0, 0.0, 0.0), "t_ref");
+         Invalid_Name (Rr (640.0, 0.27, 320.0, 0.0, 0.0), "v_ref");
+         Invalid_Name (Rr (640.0, 0.27, 320.0, V, 641.0), "t");
+         Invalid_Name (Cv (0.0, 0.0, 0.0, 0.0), "tc");
+         Invalid_Name (Cv (640.0, 0.0, 0.0, 0.0), "v_star");
+         Invalid_Name (Cv (640.0, 0.00021, Real (To_Float ("nan")), 0.0), "omega");
+         Invalid_Name (Cv (640.0, 0.00021, 0.18, 0.0), "t");
       end Density_Properties;
       --  Given exact widened inputs, when rounded, then both APIs agree.
-      procedure Replay (Path : String; Wide : Evaluator := null) is
-         Rows : constant Table := Read (Path);
-      begin
-         Correlation_Properties;
-         Density_Properties;
-         for Row of Rows.Rows loop
-            for I in Counts'Range loop
-               if Row.Element (1) = Names.Element (I) then
-                  declare
-                     T          : constant Long_Float :=
-                       (if Is_Absent (Row (3))
-                        then 1.0
-                        else To_Float (Row (3)));
-                     R          : constant Numeric_Result :=
-                       Evaluate
-                         (I,
-                          Row (2),
-                          Long_Float (Real'Machine (Real (T))),
-                          Row (4));
-                     E          : constant String := Row (6);
-                     Label_Text : constant String :=
-                       Path & " " & Row (1) & " case " & Row (2);
-                  begin
-                     Counts (I) := Counts (I) + 1;
-                     if E = "-" then
-                        Assert (R.Ok, Label_Text & " unexpected error");
-                        if Wide /= null then
-                           declare
-                              W : constant Numeric_Result :=
-                                Wide
-                                  (I,
-                                   Row (2),
-                                   Long_Float (Real'Machine (Real (T))),
-                                   Row (4));
-                           begin
-                              Assert
-                                (W.Ok
-                                 and then Long_Float'Copy_Sign (1.0, R.Item)
-                                          = Long_Float'Copy_Sign (1.0, W.Item)
-                                 and then R.Item
-                                          = Long_Float
-                                              (Real'Machine (Real (W.Item))),
-                                 Label_Text & " rounded f64");
-                           end;
-                        end if;
-                        Assert
-                          (abs (R.Item - To_Float (Row (7)))
-                           <= To_Float (Row (9))
-                              * Long_Float (Real'Model_Epsilon)
-                              * To_Float (Row (8)),
-                           Label_Text & " tolerance");
-                     elsif E = "NoValue" then
-                        Assert
-                          (not R.Ok and then R.Kind = No_Value, Label_Text);
-                     else
-                        Assert
-                          (not R.Ok
-                           and then R.Kind = Invalid_Input
-                           and then R.Err.Name = E (E'First + 13 .. E'Last),
-                           Label_Text & " error name");
-                     end if;
-                  end;
-               end if;
-            end loop;
-         end loop;
-         Assert (Counts = Expected, "all fixture rows replayed");
-      end Replay;
-   end Model_Tests;
-
-   procedure Test_Models (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      package Single is new Model_Tests (Float);
-      package Double is new Model_Tests (Long_Float);
-   begin
-      Single.Replay
-        ("tests/fixtures/values_f32.tsv", Double.Evaluate'Unrestricted_Access);
-      Double.Replay ("tests/fixtures/values.tsv");
-   end Test_Models;
-
-   overriding
-   procedure Register_Tests (T : in out Test) is
-      use AUnit.Test_Cases.Registration;
-   begin
-      Register_Routine
-        (T, Test_Models'Access, "CG, density, DIPPR fixture replay");
-      Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
-      Register_Routine
-        (T, Test_Invalid_Text'Access, "InvalidInput text equals Rust");
-      Register_Routine
-        (T, Test_No_Value_Text'Access, "NoValue text equals Rust");
-      Register_Routine
-        (T, Test_Constants'Access, "Constants equal Rust, both float types");
-   end Register_Tests;
-
-   overriding
-   function Name (T : Test) return AUnit.Message_String is
-      pragma Unreferenced (T);
-   begin
-      return AUnit.Format ("Ricemath_Chem_Props");
-   end Name;
-
-end Chem_Props_Suite;
+      procedure Replay
+        (Path : String;
+         Wide :
+           access function
+             (Index : Positive; Id : String; T : Long_Float; X : String)
+              return Numeric_Resul
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 3953 bytes)
