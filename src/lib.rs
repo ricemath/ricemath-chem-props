@@ -66,7 +66,24 @@ mod simd;
 #[cfg(feature = "simd")]
 #[doc(hidden)]
 pub mod simd_hook {
-    pub use crate::simd::force_scalar_kernel;
+    /// Forces the scalar kernel (`true`) or lets the run-time check choose (`false`).
+    ///
+    /// # Usage
+    /// Compare the scalar kernel with the SIMD kernel in a test.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_chem_props::simd_hook::force_scalar_kernel;
+    /// force_scalar_kernel(true);
+    /// assert_eq!(ricemath_chem_props::batch_kernel(), "scalar");
+    /// force_scalar_kernel(false);
+    /// ```
+    ///
+    /// # See also
+    /// [`batch_kernel`](crate::batch_kernel) for the name of the kernel in use.
+    pub fn force_scalar_kernel(on: bool) {
+        crate::simd::force_scalar_kernel(on);
+    }
 }
 
 pub mod constantinou_gani;
