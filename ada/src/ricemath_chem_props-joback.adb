@@ -85,25 +85,21 @@ is
      (Mw : Real; Sums : Viscosity_Sums; T : Real) return Result
    is
       M : constant Numeric_Result := N.Check ("mw", Long_Float (Mw));
+      C : constant Numeric_Result :=
+        Inputs ([for S of Sums => Long_Float (S)], T);
    begin
       if not M.Ok then
          return N.Fail (M.Err);
+      elsif not C.Ok then
+         return N.Fail (C.Err);
       end if;
-      declare
-         C : constant Numeric_Result :=
-           Inputs ([for S of Sums => Long_Float (S)], T);
-      begin
-         if not C.Ok then
-            return N.Fail (C.Err);
-         end if;
-         return
-           N.Finish
-             (M.Item
-              * N.Exponential
-                  (((Long_Float (Sums (1)) - 597.82)
-                    / C.Item
-                    + Long_Float (Sums (2)))
-                   - 11.202));
-      end;
+      return
+        N.Finish
+          (M.Item
+           * N.Exponential
+               (((Long_Float (Sums (1)) - 597.82)
+                 / C.Item
+                 + Long_Float (Sums (2)))
+                - 11.202));
    end Joback_Viscosity;
 end Ricemath_Chem_Props.Joback;
