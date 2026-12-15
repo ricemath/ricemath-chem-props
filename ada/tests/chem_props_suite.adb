@@ -202,10 +202,9 @@ package body Chem_Props_Suite is
       is (Jb.N.Pack (R));
       function P (R : Ly.Result) return Numeric_Result
       is (Ly.N.Pack (R));
-      function Polynomial
-        (Index : Model; A : Ns.Coefficients; T : Real) return Numeric_Result
-      is
-         function P (R : Ns.Result) return Numeric_Result
+      subtype NR is Numeric_Result;
+      function Poly (Index : Model; A : Ns.Coefficients; T : Real) return NR is
+         function P (R : Ns.Result) return NR
          is (Ns.N.Pack (R));
       begin
          return
@@ -220,20 +219,19 @@ package body Chem_Props_Suite is
               when shomate_enthalpy => P (Ns.Shomate_Enthalpy (A (1 .. 8), T)),
               when shomate_entropy  => P (Ns.Shomate_Entropy (A (1 .. 8), T)),
               when others           => raise Program_Error);
-      end Polynomial;
-      function L (A, B, C, D, E : Real) return Numeric_Result
+      end Poly;
+      function L (A, B, C, D, E : Real) return NR
       is (Tr.N.Pack (Tr.Letsou_Stiel_Viscosity (A, B, C, D, E)));
-      function C (A, B, D, E : Real) return Numeric_Result
+      function C (A, B, D, E : Real) return NR
       is (Tr.N.Pack (Tr.Chapman_Enskog_Viscosity (A, B, D, E)));
-      function S (A, B, C, D : Real) return Numeric_Result
+      function S (A, B, C, D : Real) return NR
       is (Tr.N.Pack (Tr.Sato_Riedel_Conductivity (A, B, C, D)));
-      function E (A, B, C : Real) return Numeric_Result
+      function E (A, B, C : Real) return NR
       is (Tr.N.Pack (Tr.Eucken_Conductivity (A, B, C)));
-      function M (A, B, C : Real) return Numeric_Result
+      function M (A, B, C : Real) return NR
       is (Tr.N.Pack (Tr.Eucken_Modified_Conductivity (A, B, C)));
-      function Additional
-        (Index : Model; Id : String; T : Real; X : String)
-         return Numeric_Result
+      function Extra
+        (Index : Model; Id : String; T : Real; X : String) return NR
       is
          function F (V : Long_Float) return Real
          is (if Narrow
@@ -248,7 +246,7 @@ package body Chem_Props_Suite is
       begin
          return
            (case Index is
-              when nasa7_cp_r .. shomate_entropy => Polynomial (Index, A, T),
+              when nasa7_cp_r .. shomate_entropy => Poly (Index, A, T),
               when letsou_stiel_viscosity        =>
                 L (V ("tc"), V ("pc"), V ("omega"), V ("mw"), T),
               when chapman_enskog_viscosity      =>
@@ -259,7 +257,7 @@ package body Chem_Props_Suite is
                 E (V ("mw"), F (Args (1)), F (Args (2))),
               when others                        =>
                 M (V ("mw"), F (Args (1)), F (Args (2))));
-      end Additional;
+      end Extra;
       function Evaluate
         (Index : Model; Id : String; T : Real; X : String)
          return Numeric_Result
@@ -325,7 +323,7 @@ package body Chem_Props_Suite is
               when lydersen_tc        => P (Ly.Lydersen_Tc (A (1), A (2))),
               when lydersen_pc        => P (Ly.Lydersen_Pc (A (1), A (2))),
               when lydersen_vc        => P (Ly.Lydersen_Vc (A (1))),
-              when others             => Additional (Index, Id, T, X));
+              when others             => Extra (Index, Id, T, X));
       end Evaluate;
       type Samples is array (Positive range <>) of Real;
       procedure Near (A, B : Real; Factor : Long_Float := 16.0) is
@@ -531,13 +529,13 @@ package body Chem_Props_Suite is
             for I in 1 .. Lengths (Index) loop
                A (I) := Nan;
                Invalid_Name
-                 (Polynomial (Index, A, 0.0),
+                 (Poly (Index, A, 0.0),
                   (if Index <= nasa9_s_r then "a" else "c"),
                   "must be finite");
                A (I) := 0.0;
             end loop;
             for Bad of Samples'[0.0, -1.0, Nan, Real (To_Float ("inf"))] loop
-               Invalid_Name (Polynomial (Index, A, Bad), "t");
+               Invalid_Name (Poly (Index, A, Bad), "t");
             end loop;
          end loop;
          Invalid_Name (L (0.0, 0.0, Nan, 0.0, 0.0), "tc");
@@ -574,13 +572,13 @@ package body Chem_Props_Suite is
             H_Index : constant Model := Model'Succ (Cp);
             S_Index : constant Model := Model'Succ (H_Index);
             function Y (I : Model; X : Real) return Real
-            is (Real (Polynomial (I, A, X).Item)
+            is (Real (Poly (I, A, X).Item)
                 * (if I = S_Index
                    then T
                    elsif Cp = shomate_cp
                    then 1000.0
                    else X));
-            Want    : constant Real := Real (Polynomial (Cp, A, T).Item);
+            Want    : constant Real := Real (Poly (Cp, A, T).Item);
          begin
             if Real'Digits = Long_Float'Digits then
                for I in H_Index .. S_Index loop
@@ -609,16 +607,16 @@ package body Chem_Props_Suite is
          A, B : Real;
       begin
          for T of Samples'[20.0, 310.0, 9000.0] loop
-            A := Tr.Chapman_Enskog_Viscosity (31.0, 4.2, 83.0, T).Item;
-            B := Tr.Chapman_Enskog_Viscosity (124.0, 4.2, 83.0, T).Item;
+            A := Real (C (31.0, 4.2, 83.0, T).Item);
+            B := Real (C (124.0, 4.2, 83.0, T).Item);
             Near (B, 2.0 * A, 2.0);
          end loop;
          for Eta of Samples'[1.0e-6, 3.0e-5, 2.0e-4] loop
-            A := Tr.Eucken_Conductivity (31.0, 24.0, Eta).Item;
-            B := Tr.Eucken_Conductivity (31.0, 24.0, 2.0 * Eta).Item;
+            A := Real (E (31.0, 24.0, Eta).Item);
+            B := Real (E (31.0, 24.0, 2.0 * Eta).Item);
             Equal (B, 2.0 * A);
-            A := Tr.Eucken_Modified_Conductivity (31.0, 24.0, Eta).Item;
-            B := Tr.Eucken_Modified_Conductivity (31.0, 24.0, 2.0 * Eta).Item;
+            A := Real (M (31.0, 24.0, Eta).Item);
+            B := Real (M (31.0, 24.0, 2.0 * Eta).Item);
             Equal (B, 2.0 * A);
          end loop;
          for Tb of Samples'[1.0, 390.0, 599.999] loop
