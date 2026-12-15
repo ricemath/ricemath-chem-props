@@ -31,7 +31,8 @@ is
    --  True when Key has 14 upper-case letters, '-', 10 upper-case
    --  letters, '-', 1 upper-case letter. The check digit is not verified.
    --  Errors: none. Any string is accepted.
-   function Is_Inchikey (Key : String) return Boolean;
+   function Is_Inchikey (Key : String) return Boolean
+   with Post => (if Is_Inchikey'Result then Key'Length = Inchikey_Len);
 
    --  Formula: none. Units: none (identifiers).
    --  Makes a checked key. Has_Inchikey False means no key; then
