@@ -1,0 +1,102 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyA
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyM99
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_LOCAL_ALLOCATORS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+
+U ricemath_chem_props%b	ricemath_chem_props.adb	ce677063 NE OO PK
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+U ricemath_chem_props%s	ricemath_chem_props.ads	40577f97 EE NE OO PK
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_chem_props.ads  20261215001926 40577f97 ricemath_chem_props%s
+D ricemath_chem_props.adb  20261215001926 8e300ff4 ricemath_chem_props%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [invalid ricemath_chem_props 25 13 none]
+G c Z s b [absent ricemath_chem_props 33 13 none]
+G c Z s b [message ricemath_chem_props 40 13 none]
+G c Z s s [errorIP ricemath_chem_props 16 9 none]
+X 4 ricemath_chem_props.ads
+4K9*Ricemath_Chem_Props 80l5 80e24 5|1b14 34l5 34t24
+8a4*Version{string}
+11N4*Inchikey_Len
+13E9*Error_Kind 13e48 17r23
+13n24*Invalid_Input{13E9} 29r30 43r21 49r21 5|8r27 27r19
+13n39*No_Value{13E9} 37r29 5|18r27
+16R9*Error 17d7 18d7 19d7 23e14 25r61 33r45 40r26 5|5r61 15r45 25r26
+17e7*Kind{13E9} 29r23 37r22 43r14 49r14 5|8m10 18m10 27r12
+18i7*Name_Length{natural} 21r29 45r13 46r62 5|9m10 19m10
+19i7*Reason_Length{natural} 22r29 46r22 47r16 5|10m10 20m10
+21a7*Name{string} 30r32 50r52 5|11m10 21m10 28r38
+22a7*Reason{string} 31r32 37r61 50r68 51r48 5|12m10 22m10 28r54 30r34
+25V13*Invalid{16R9} 25>22 25>37 29r8 30r17 31r17 5|5b13
+25a22 Name{string} 27r14 30r39 5|5b22 9r27 11r27
+25a37 Reason{string} 27r38 31r41 5|5b37 10r27 12r27
+33V13*Absent{16R9} 33>21 37r8 37r47 5|15b13
+33a21 Reason{string} 35r14 37r70 5|15b21 20r27 22r27
+40V13*Message{string} 40>22 50r14 51r14 5|25b13
+40r22 E{16R9} 43r12 45r11 46r20 46r60 47r14 49r12 50r50 50r66 51r46 5|25b22
+. 27r10 28r36 28r52 30r32
+54E9*Form 66e15
+55n7*Antoine{54E9}
+56n7*Wagner25{54E9}
+57n7*Wagner36{54E9}
+58n7*Dippr100{54E9}
+59n7*Dippr101{54E9}
+60n7*Dippr102{54E9}
+61n7*Dippr104{54E9}
+62n7*Dippr105{54E9}
+63n7*Dippr106{54E9}
+64n7*Dippr107{54E9}
+65n7*Nasa7{54E9}
+66n7*Shomate{54E9}
+70F12 Real 76r31 76r39
+71k12*Real_Constants 70z12 78l8 78e22
+74f7*Gas_Constant_64{long_float} 76r45
+76*7*Gas_Constant{70F12}
+
