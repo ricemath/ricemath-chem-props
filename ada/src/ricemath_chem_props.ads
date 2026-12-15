@@ -65,6 +65,40 @@ is
       Nasa7,
       Shomate);
 
+   --  Shared transport of a widened value or its complete error detail.
+   --  SPARK_Mode is Off: the result carries float arithmetic.
+   type Numeric_Result
+     (Ok : Boolean; Kind : Error_Kind; Name_Length, Reason_Length : Natural)
+   is record
+      case Ok is
+         when True => Item : Long_Float;
+         when False => Err : Error (Kind, Name_Length, Reason_Length);
+      end case;
+   end record;
+
+   --  SPARK_Mode is Off: checks and conversions use float arithmetic.
+   generic
+      type Real is digits <>;
+   package Numbers with SPARK_Mode => Off is
+      type Result
+        (Ok : Boolean; Kind : Error_Kind; Name_Length, Reason_Length : Natural)
+      is record
+         case Ok is
+            when True => Item : Real;
+            when False => Err : Error (Kind, Name_Length, Reason_Length);
+         end case;
+      end record;
+      function Fail (E : Error) return Result;
+      function Pack (R : Result) return Numeric_Result;
+      function Check (Name : String; X : Long_Float;
+                      Positive : Boolean := True;
+                      Limit : Long_Float := Long_Float'Last) return Numeric_Result;
+      function Finish (X : Long_Float; Positive : Boolean := True) return Result;
+      function Power (X, Y : Long_Float) return Long_Float;
+      function Exponential (X : Long_Float) return Long_Float;
+      function Ratio (X : Long_Float; Hyperbolic_Sine : Boolean) return Long_Float;
+   end Numbers;
+
    --  SPARK_Mode is Off: the generic unit has float arithmetic.
    generic
       type Real is digits <>;
