@@ -6,6 +6,9 @@ with Ricemath_Chem_Props;
 with Ricemath_Chem_Props.Constantinou_Gani;
 with Ricemath_Chem_Props.Density;
 with Ricemath_Chem_Props.Dippr;
+with Ricemath_Chem_Props.Groups;
+with Ricemath_Chem_Props.Joback;
+with Ricemath_Chem_Props.Lydersen;
 with Fixture_Reader;
 
 package body Chem_Props_Suite is
@@ -102,7 +105,11 @@ package body Chem_Props_Suite is
 
    type Model is
      (cg_tc,
-      cg_pc, cg_vc, cg_tb, cg_tm, cg_omega,
+      cg_pc,
+      cg_vc,
+      cg_tb,
+      cg_tm,
+      cg_omega,
       rackett_volume,
       rackett_volume_ref,
       costald_volume,
@@ -112,10 +119,26 @@ package body Chem_Props_Suite is
       dippr_104,
       dippr_105,
       dippr_106,
-      dippr_107);
+      dippr_107,
+      group_sum,
+      joback_tb,
+      joback_tm,
+      joback_tc,
+      joback_pc,
+      joback_vc,
+      joback_hf,
+      joback_gf,
+      joback_hvap,
+      joback_hfus,
+      joback_cp,
+      joback_viscosity,
+      lydersen_tc,
+      lydersen_pc,
+      lydersen_vc);
    --  Given generated rows, when replayed, then values and errors match.
    generic
       type Real is digits <>;
+      Narrow : Boolean := False;
    package Model_Tests is
       function Evaluate
         (Index : Model; Id : String; T : Real; X : String)
@@ -132,12 +155,14 @@ package body Chem_Props_Suite is
       package Cg is new Ricemath_Chem_Props.Constantinou_Gani (Real);
       package Dn is new Ricemath_Chem_Props.Density (Real);
       package Dp is new Ricemath_Chem_Props.Dippr (Real);
+      package Gr is new Ricemath_Chem_Props.Groups (Real);
+      package Jb is new Ricemath_Chem_Props.Joback (Real);
+      package Ly is new Ricemath_Chem_Props.Lydersen (Real);
       use Fixture_Reader;
-      Cases    : constant Table := Read ("tests/fixtures/cases.tsv");
-      type Row_Counts is array (Model) of Natural;
-      Counts   : Row_Counts := [others => 0];
-      Expected : constant Row_Counts :=
-        [9, 6, 5, 8, 8, 9, 25, 29, 26, 16, 16, 15, 11, 18, 19, 17];
+      Cases  : constant Table := Read ("tests/fixtures/cases.tsv");
+      type Row_Counts is array (Model range <>) of Natural;
+      subtype Estimate_Counts is Row_Counts (group_sum .. lydersen_vc);
+      Counts : Row_Counts (Model) := [others => 0];
       function Field (Id, Name : String) return Float_Array is
       begin
          for Row of Cases.Rows loop
@@ -147,23 +172,38 @@ package body Chem_Props_Suite is
          end loop;
          return [1 .. 0 => 0.0];
       end Field;
+      function P (R : Cg.N.Result) return Numeric_Result
+      is (Cg.N.Pack (R));
+      function P (R : Dn.N.Result) return Numeric_Result
+      is (Dn.N.Pack (R));
+      function P (R : Dp.N.Result) return Numeric_Result
+      is (Dp.N.Pack (R));
+      function P (R : Gr.Result) return Numeric_Result
+      is (Gr.N.Pack (R));
+      function P (R : Jb.Result) return Numeric_Result
+      is (Jb.N.Pack (R));
+      function P (R : Ly.Result) return Numeric_Result
+      is (Ly.N.Pack (R));
       function Evaluate
         (Index : Model; Id : String; T : Real; X : String)
          return Numeric_Result
       is
-         function P (R : Cg.N.Result) return Numeric_Result
-         is (Cg.N.Pack (R));
-         function P (R : Dn.N.Result) return Numeric_Result
-         is (Dn.N.Pack (R));
-         function P (R : Dp.N.Result) return Numeric_Result
-         is (Dp.N.Pack (R));
+         --  Round every input before the wide evaluation of the f32 replay.
+         function F (V : Long_Float) return Real
+         is (if Narrow
+             then Real (Float'Machine (Float (V)))
+             else Real'Machine (Real (V)));
+         function Convert (A : Float_Array) return Gr.Contributions
+         is ([for V of A => F (V)]);
+         A      : constant Gr.Contributions := Convert (To_List (X));
+         Sums   : constant Gr.Contributions := Convert (Field (Id, "sums"));
          function V (Name : String) return Real
-         is (Real (Field (Id, Name) (1)));
+         is (F (Field (Id, Name) (1)));
          Values : constant Float_Array := Field (Id, "c");
          C      : constant Dp.Coefficients :=
-           [for I in Values'Range => Real (Values (I))];
+           [for I in Values'Range => F (Values (I))];
          S      : constant Real :=
-           (if Index <= cg_omega then Real (To_List (X) (1)) else 0.0);
+           (if Index <= cg_omega then F (To_List (X) (1)) else 0.0);
       begin
          return
            (case Index is
@@ -187,7 +227,28 @@ package body Chem_Props_Suite is
               when dippr_104          => P (Dp.Dippr_104 (C, T)),
               when dippr_105          => P (Dp.Dippr_105 (C (1 .. 4), T)),
               when dippr_106          => P (Dp.Dippr_106 (C, V ("tc"), T)),
-              when others             => P (Dp.Dippr_107 (C, T)));
+              when dippr_107          => P (Dp.Dippr_107 (C, T)),
+              when group_sum          =>
+                P
+                  (Gr.Group_Sum
+                     (Convert (Field (Id, "counts")),
+                      Convert (Field (Id, "values")))),
+              when joback_tb          => P (Jb.Joback_Tb (A (1))),
+              when joback_tm          => P (Jb.Joback_Tm (A (1))),
+              when joback_tc          => P (Jb.Joback_Tc (A (1), A (2))),
+              when joback_pc          => P (Jb.Joback_Pc (A (1), A (2))),
+              when joback_vc          => P (Jb.Joback_Vc (A (1))),
+              when joback_hf          => P (Jb.Joback_Hf (A (1))),
+              when joback_gf          => P (Jb.Joback_Gf (A (1))),
+              when joback_hvap        => P (Jb.Joback_Hvap (A (1))),
+              when joback_hfus        => P (Jb.Joback_Hfus (A (1))),
+              when joback_cp          =>
+                P (Jb.Joback_Cp ([Sums (1), Sums (2), Sums (3), Sums (4)], T)),
+              when joback_viscosity   =>
+                P (Jb.Joback_Viscosity (V ("mw"), [Sums (1), Sums (2)], T)),
+              when lydersen_tc        => P (Ly.Lydersen_Tc (A (1), A (2))),
+              when lydersen_pc        => P (Ly.Lydersen_Pc (A (1), A (2))),
+              when lydersen_vc        => P (Ly.Lydersen_Vc (A (1))));
       end Evaluate;
       type Samples is array (Positive range <>) of Real;
       procedure Near (A, B : Real; Factor : Long_Float := 16.0) is
@@ -226,6 +287,105 @@ package body Chem_Props_Suite is
             "critical endpoint");
          Near (Dp.Dippr_105 ([9.0, 1.5, 640.0, 0.4], 640.0).Item, 6.0, 2.0);
       end Correlations;
+      procedure Invalid_Name
+        (R      : Numeric_Result;
+         Name   : String;
+         Reason : String := "must be finite and greater than 0") is
+      begin
+         Assert
+           (not R.Ok
+            and then R.Kind = Invalid_Input
+            and then R.Err.Name = Name
+            and then R.Err.Reason = Reason,
+            "input error " & Name);
+      end Invalid_Name;
+      procedure Equal (A, B : Real) is
+      begin
+         Assert (A = B, "exact property");
+      end Equal;
+      procedure Group_Properties is
+         Nan : constant Real := Real (To_Float ("nan"));
+         S   : constant Real :=
+           Gr.Group_Sum ([2.0, 1.0, 3.0], [0.25, -0.125, 0.5]).Item;
+      begin
+         Equal (S, 1.875);
+         Equal (Gr.Group_Sum ([3.0, 2.0, 1.0], [0.5, 0.25, -0.125]).Item, S);
+         Equal
+           (Gr.Group_Sum ([4.0, 2.0, 6.0], [0.25, -0.125, 0.5]).Item, 2.0 * S);
+         Equal (Gr.Group_Sum ([], []).Item, 0.0);
+         Equal
+           (Gr.Group_Sum ([5 => 2.0, 6 => 1.0], [8 => 0.25, 9 => -0.125]).Item,
+            0.375);
+         Invalid_Name
+           (P (Gr.Group_Sum ([1.0, -1.0], [1.0])),
+            "counts",
+            "must be finite and at least 0");
+         Invalid_Name
+           (P (Gr.Group_Sum ([1.0, 1.0], [1.0])),
+            "values",
+            "must have the length of counts");
+         if Real'Digits = Float'Digits then
+            Equal
+              (Gr.Group_Sum
+                 ([1.0, 1.0, 1.0], [16_777_216.0, 1.0, -16_777_216.0])
+                 .Item,
+               0.0);
+            Equal
+              (Gr.Group_Sum ([4097.0, 1.0], [4097.0, -16_785_408.0]).Item,
+               0.0);
+         end if;
+         Invalid_Name (P (Jb.Joback_Tc (0.0, Nan)), "tb");
+         Invalid_Name (P (Jb.Joback_Pc (0.0, Nan)), "atoms");
+         Invalid_Name
+           (P (Jb.Joback_Cp ([others => Nan], 0.0)), "sums", "must be finite");
+         Invalid_Name (P (Jb.Joback_Viscosity (0.0, [Nan, Nan], 0.0)), "mw");
+         Invalid_Name
+           (P (Jb.Joback_Viscosity (80.0, [Nan, Nan], 0.0)),
+            "sums",
+            "must be finite");
+         Invalid_Name (P (Jb.Joback_Viscosity (80.0, [0.0, 0.0], 0.0)), "t");
+         Invalid_Name (P (Ly.Lydersen_Tc (0.0, Nan)), "tb");
+         Invalid_Name (P (Ly.Lydersen_Pc (-1.0, Nan)), "mw");
+      end Group_Properties;
+      procedure Estimate_Properties is
+         Base    : constant Jb.Heat_Sums := [40.0, 0.1, 0.001, 0.000_001];
+         Delta_S : constant Jb.Heat_Sums := [2.0, 0.02, 0.000_2, 0.000_000_2];
+         Shifted : constant Jb.Heat_Sums :=
+           [for I in Base'Range => Base (I) + Delta_S (I)];
+      begin
+         for S of Samples'[-0.1, 0.0, 0.125, 0.5, 1.0] loop
+            Near
+              (Jb.Joback_Tc (345.0, S).Item,
+               345.0
+               / (Real (Long_Float'(0.584))
+                  + S * (Real (Long_Float'(0.965)) - S)),
+               8.0);
+         end loop;
+         for S of Samples'[-100.0, -10.0, 0.0, 100.0] loop
+            Near
+              (Jb.Joback_Hf (S).Item - Jb.Joback_Gf (S).Item, 14_410.0, 16.0);
+         end loop;
+         Equal
+           (Jb.Joback_Tb (Gr.Group_Sum ([2.0, 1.0], [12.0, 3.0]).Item).Item,
+            225.0);
+         for T of Samples'[1.0, 250.0, 500.0] loop
+            Near
+              (Jb.Joback_Cp (Shifted, T).Item - Jb.Joback_Cp (Base, T).Item,
+               Delta_S (1)
+               + Delta_S (2) * T
+               + Delta_S (3) * T * T
+               + Delta_S (4) * T * T * T,
+               32.0);
+         end loop;
+         for S of Samples'[-0.1, 0.0, 0.25, 0.75] loop
+            Equal
+              (Ly.Lydersen_Tc (600.0, S).Item,
+               2.0 * Ly.Lydersen_Tc (300.0, S).Item);
+            Equal
+              (Ly.Lydersen_Pc (100.0, S).Item,
+               2.0 * Ly.Lydersen_Pc (50.0, S).Item);
+         end loop;
+      end Estimate_Properties;
       procedure Invalid_Name (R : Dn.Result; Name : String) is
       begin
          Assert
@@ -241,9 +401,9 @@ package body Chem_Props_Suite is
          renames Dn.Rackett_Volume_Ref;
          function Cv (Tc, V_Star, Omega, T : Real) return Dn.Result
          renames Dn.Costald_Volume;
-         Temps                       : constant Samples :=
+         Temps                 : constant Samples :=
            [80.0, 160.0, 320.0, 480.0, 639.0, 640.0];
-         V                           : constant Real :=
+         V                     : constant Real :=
            Rv (640.0, 3.2e6, 0.27, 320.0).Item;
          Last_Direct, Last_Ref : Real := 0.0;
       begin
@@ -294,25 +454,27 @@ package body Chem_Props_Suite is
       begin
          Correlations;
          Volumes;
+         Group_Properties;
+         Estimate_Properties;
          for Row of Rows.Rows loop
             for I in Counts'Range loop
                if Row.Element (1) = Ada.Characters.Handling.To_Lower (I'Image)
                then
                   declare
-                     T          : constant Real :=
+                     T     : constant Real :=
                        (if Is_Absent (Row (3))
                         then 1.0
                         else Real (To_Float (Row (3))));
-                     R          : constant Numeric_Result :=
+                     R     : constant Numeric_Result :=
                        Evaluate (I, Row (2), T, Row (4));
-                     E          : constant String := Row (6);
+                     E     : constant String := Row (6);
                      Label : constant String :=
                        Path & " " & Row (1) & " case " & Row (2);
                   begin
                      Counts (I) := Counts (I) + 1;
                      if E = "-" then
                         Assert (R.Ok, Label & " unexpected error");
-                        if Wide /= null then
+                        if Wide /= null and then I /= group_sum then
                            declare
                               W : constant Numeric_Result :=
                                 Wide (I, Row (2), Long_Float (T), Row (4));
@@ -334,8 +496,7 @@ package body Chem_Props_Suite is
                               * To_Float (Row (8)),
                            Label & " tolerance");
                      elsif E = "NoValue" then
-                        Assert
-                          (not R.Ok and then R.Kind = No_Value, Label);
+                        Assert (not R.Ok and then R.Kind = No_Value, Label);
                      else
                         Assert
                           (not R.Ok
@@ -347,7 +508,16 @@ package body Chem_Props_Suite is
                end if;
             end loop;
          end loop;
-         Assert (Counts = Expected, "all fixture rows replayed");
+         Assert
+           (Counts (cg_tc .. dippr_107)
+            = Row_Counts'
+                (9, 6, 5, 8, 8, 9, 25, 29, 26, 16, 16, 15, 11, 18, 19, 17),
+            "earlier fixture row counts");
+         Assert
+           (Counts (group_sum .. lydersen_vc)
+            = Estimate_Counts'
+                (15, 9, 9, 12, 10, 9, 8, 8, 8, 8, 12, 15, 11, 10, 7),
+            "group and estimate fixture row counts");
       end Replay;
    end Model_Tests;
 
@@ -355,8 +525,9 @@ package body Chem_Props_Suite is
       pragma Unreferenced (T);
       package Single is new Model_Tests (Float);
       package Double is new Model_Tests (Long_Float);
+      package Rounded is new Model_Tests (Long_Float, Narrow => True);
    begin
-      Single.Replay ("tests/fixtures/values_f32.tsv", Double.Evaluate'Access);
+      Single.Replay ("tests/fixtures/values_f32.tsv", Rounded.Evaluate'Access);
       Double.Replay ("tests/fixtures/values.tsv");
    end Test_Models;
 
@@ -365,7 +536,7 @@ package body Chem_Props_Suite is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine
-        (T, Test_Models'Access, "CG, density, DIPPR fixture replay");
+        (T, Test_Models'Access, "Correlation fixture replay, both precisions");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
       Register_Routine
         (T, Test_Invalid_Text'Access, "InvalidInput text equals Rust");
