@@ -55,7 +55,7 @@ is
    end Scalbn;
 
    function Exp (X : Long_Float) return Long_Float is
-      Half  : constant array (0 .. 1) of Long_Float := (0.5, -0.5);
+      Half  : constant array (0 .. 1) of Long_Float := [0.5, -0.5];
       Ln2hi : constant Long_Float := 6.93147180369123816490e-01;
       Ln2lo : constant Long_Float := 1.90821492927058770002e-10;
       Invln2 : constant Long_Float := 1.44269504088896338700e+00;
