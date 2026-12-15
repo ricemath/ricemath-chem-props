@@ -3,6 +3,7 @@ with AUnit.Run;
 with AUnit.Test_Suites;
 with AUnit.Test_Cases;
 with Chem_Props_Suite;
+with Compound_Suite;
 
 procedure Test_Runner is
 
@@ -11,11 +12,15 @@ procedure Test_Runner is
    Main_Test : constant AUnit.Test_Cases.Test_Case_Access :=
      new Chem_Props_Suite.Test;
 
+   Compound_Test : constant AUnit.Test_Cases.Test_Case_Access :=
+     new Compound_Suite.Test;
+
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
       Result.Add_Test (Main_Test);
+      Result.Add_Test (Compound_Test);
       return Result;
    end Suite;
 
