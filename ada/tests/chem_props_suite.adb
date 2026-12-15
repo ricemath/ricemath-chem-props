@@ -341,6 +341,8 @@ package body Chem_Props_Suite is
                            begin
                               Assert
                                 (W.Ok
+                                 and then Long_Float'Copy_Sign (1.0, R.Item)
+                                          = Long_Float'Copy_Sign (1.0, W.Item)
                                  and then R.Item
                                           = Long_Float
                                               (Real'Machine (Real (W.Item))),

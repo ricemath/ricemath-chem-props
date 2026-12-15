@@ -40,6 +40,12 @@ is
             end if;
          end;
       end loop;
+      if Form = 3 then
+         Tr := T / A;
+         if Tr < 0.25 or Tr > 0.95 then
+            return N.Fail (Invalid ("t", "t / tc must be in [0.25, 0.95]"));
+         end if;
+      end if;
       W := (A - T) / A;
       if Form = 1 then
          return
@@ -52,10 +58,6 @@ is
            N.Finish
              (V (4)
               * N.Power (B, N.Power (W, 2.0 / 7.0) - N.Power (Wr, 2.0 / 7.0)));
-      end if;
-      Tr := T / A;
-      if Tr < 0.25 or Tr > 0.95 then
-         return N.Fail (Invalid ("t", "t / tc must be in [0.25, 0.95]"));
       end if;
       Q := N.Power (W, 1.0 / 3.0);
       Tr2 := Tr * Tr;
