@@ -1,5 +1,4 @@
 --  SPARK_Mode is Off: correlations use float arithmetic.
-
 generic
    type Real is digits <>;
 package Ricemath_Chem_Props.Lydersen with SPARK_Mode => Off is
