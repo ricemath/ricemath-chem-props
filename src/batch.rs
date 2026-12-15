@@ -48,7 +48,7 @@ impl core::error::Error for BatchError {}
 ///
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_chem_props::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_chem_props::batch_kernel()));
 /// ```
 ///
 /// # See also
