@@ -31,30 +31,29 @@ The numbers can vary with processor load and clock speed.
 
 | Function | Type | Elements | Scalar loop (ns) | Scalar batch (ns) | SIMD batch (ns) |
 |---|---|---:|---:|---:|---:|
-| `dippr_100_batch` | f32 | 64 | 2630.0 | 1360.0 | 1056.0 |
-| `dippr_100_batch` | f32 | 1000 | 22978.0 | 21314.0 | 14691.0 |
-| `dippr_100_batch` | f32 | 100000 | 2608550.0 | 2792380.0 | 2003814.0 |
-| `nasa7_cp_r_batch` | f32 | 64 | 1366.0 | 1519.0 | 3956.0 |
-| `nasa7_cp_r_batch` | f32 | 1000 | 23044.0 | 23259.0 | 15441.0 |
-| `nasa7_cp_r_batch` | f32 | 100000 | 2265882.0 | 1988940.0 | 1395336.0 |
-| `shomate_cp_batch` | f32 | 64 | 1618.0 | 1814.0 | 962.0 |
-| `shomate_cp_batch` | f32 | 1000 | 23618.0 | 22580.0 | 16888.0 |
-| `shomate_cp_batch` | f32 | 100000 | 2653432.0 | 2536265.0 | 1889285.0 |
-| `dippr_100_batch` | f64 | 64 | 661.0 | 763.0 | 874.0 |
-| `dippr_100_batch` | f64 | 1000 | 11511.0 | 6653.0 | 13770.0 |
-| `dippr_100_batch` | f64 | 100000 | 1228952.0 | 974540.0 | 1074802.0 |
-| `nasa7_cp_r_batch` | f64 | 64 | 798.0 | 937.0 | 2856.0 |
-| `nasa7_cp_r_batch` | f64 | 1000 | 10580.0 | 7838.0 | 11280.0 |
-| `nasa7_cp_r_batch` | f64 | 100000 | 1093744.0 | 819496.0 | 1892648.0 |
-| `shomate_cp_batch` | f64 | 64 | 1174.0 | 909.0 | 745.0 |
-| `shomate_cp_batch` | f64 | 1000 | 24885.0 | 8717.0 | 12364.0 |
-| `shomate_cp_batch` | f64 | 100000 | 1797215.0 | 947021.0 | 1793818.0 |
+| `dippr_100_batch` | f32 | 64 | 1319.0 | 1299.0 | 1032.0 |
+| `dippr_100_batch` | f32 | 1000 | 25162.0 | 20442.0 | 30434.0 |
+| `dippr_100_batch` | f32 | 100000 | 2399436.0 | 2191563.0 | 1705951.0 |
+| `nasa7_cp_r_batch` | f32 | 64 | 1349.0 | 1497.0 | 1200.0 |
+| `nasa7_cp_r_batch` | f32 | 1000 | 19750.0 | 20865.0 | 17389.0 |
+| `nasa7_cp_r_batch` | f32 | 100000 | 2110477.0 | 2254335.0 | 1615898.0 |
+| `shomate_cp_batch` | f32 | 64 | 1421.0 | 1534.0 | 1179.0 |
+| `shomate_cp_batch` | f32 | 1000 | 24898.0 | 22618.0 | 16726.0 |
+| `shomate_cp_batch` | f32 | 100000 | 2347586.0 | 2769437.0 | 3046416.0 |
+| `dippr_100_batch` | f64 | 64 | 609.0 | 351.0 | 579.0 |
+| `dippr_100_batch` | f64 | 1000 | 7727.0 | 6473.0 | 10761.0 |
+| `dippr_100_batch` | f64 | 100000 | 2235824.0 | 734835.0 | 1005711.0 |
+| `nasa7_cp_r_batch` | f64 | 64 | 838.0 | 557.0 | 663.0 |
+| `nasa7_cp_r_batch` | f64 | 1000 | 9893.0 | 7238.0 | 9782.0 |
+| `nasa7_cp_r_batch` | f64 | 100000 | 964066.0 | 1234418.0 | 1238678.0 |
+| `shomate_cp_batch` | f64 | 64 | 915.0 | 565.0 | 747.0 |
+| `shomate_cp_batch` | f64 | 1000 | 14568.0 | 8948.0 | 10910.0 |
+| `shomate_cp_batch` | f64 | 100000 | 1572129.0 | 1206909.0 | 1200236.0 |
 
 SIMD gives a smaller gain than the lane count might suggest.
-At 1000 and 100000 elements, the `f32` SIMD batch is faster than the scalar batch.
-The `f64` SIMD batch is usually slower than the scalar batch in this run.
-Small batches show mixed results. SIMD does not guarantee a speed increase.
-These measurements overlapped with the repository gate, so load adds noise.
+Compare all three columns. A batch call can be slower than a scalar loop.
+The gain depends on the function, float type, and slice size. SIMD does not guarantee a speed increase.
+The repository gate had stopped before this measurement.
 Use the repeat command under your application load before you choose a route.
 
 The test `batch_benchmark_table_and_repeat_command` in `tests/fn_docs.rs`
