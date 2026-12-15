@@ -90,9 +90,8 @@ package body Vapor_Cs_Suite is
 
    procedure Replay_Single is new Replay (Float);
    procedure Replay_Double is new Replay (Long_Float);
-
-   --  Given the fixture rows of the eight functions, when they are replayed
-   --  in f32 and f64, then values are in bound and errors name the input.
+   --  Given the fixture rows of the eight functions, when replayed in f32
+   --  and f64, then values are in bound and errors name the input.
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -102,16 +101,12 @@ package body Vapor_Cs_Suite is
 
    overriding
    procedure Register_Tests (T : in out Test) is
-      use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine
+      AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Replay'Access, "Vapor_Cs and Vaporization fixture replay");
    end Register_Tests;
 
    overriding
-   function Name (T : Test) return AUnit.Message_String is
-      pragma Unreferenced (T);
-   begin
-      return AUnit.Format ("Vapor_Cs and Vaporization");
-   end Name;
+   function Name (T : Test) return AUnit.Message_String
+   is (AUnit.Format ("Vapor_Cs and Vaporization"));
 end Vapor_Cs_Suite;
