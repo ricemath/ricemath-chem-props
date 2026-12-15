@@ -113,11 +113,11 @@ fn lane_counts_and_special_lanes_and_length_errors_write_nothing() {
     #[cfg(feature = "simd")]
     {
         // Given the feature, when the kernel is forced to scalar, then the tests pass.
-        ricemath_chem_props::force_scalar_kernel(true);
+        ricemath_chem_props::simd_hook::force_scalar_kernel(true);
         assert_eq!(batch_kernel(), "scalar");
         check_functions::<f64>();
         check_functions::<f32>();
-        ricemath_chem_props::force_scalar_kernel(false);
+        ricemath_chem_props::simd_hook::force_scalar_kernel(false);
         if std::is_x86_feature_detected!("avx2") {
             assert_eq!(batch_kernel(), "avx2");
         }

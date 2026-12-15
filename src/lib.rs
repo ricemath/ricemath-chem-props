@@ -62,6 +62,13 @@ mod float;
 )]
 mod simd;
 
+/// Test hook of the feature `simd`: forces the scalar batch kernel.
+#[cfg(feature = "simd")]
+#[doc(hidden)]
+pub mod simd_hook {
+    pub use crate::simd::force_scalar_kernel;
+}
+
 pub mod constantinou_gani;
 pub mod density;
 pub mod dippr;
@@ -77,22 +84,18 @@ pub mod vaporization;
 
 pub use batch::{BatchError, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch};
 pub use compound::{Compound, INCHIKEY_LEN, is_inchikey};
-pub use error::Error;
-pub use float::Float;
 /// Numerical accuracy: batch lanes match the scalar results bit for bit on invented inputs.
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
 /// it depends on the caller's inputs and the scalar correlation's applicability and range.
 #[doc(inline)]
-#[cfg(feature = "simd")]
-#[doc(hidden)]
-pub use simd::force_scalar_kernel;
-
 // Correlation functions and loader types are also available at the crate root.
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
 pub use constantinou_gani::{cg_omega, cg_pc, cg_tb, cg_tc, cg_tm, cg_vc};
+pub use error::Error;
+pub use float::Float;
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
