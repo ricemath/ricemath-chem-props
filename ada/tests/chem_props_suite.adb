@@ -480,8 +480,7 @@ package body Chem_Props_Suite is
                         if Wide /= null and then I /= group_sum then
                            declare
                               W : constant Numeric_Result :=
-                                Wide
-                                  (I, Row (2), Long_Float (T), Row (4), True);
+                                Wide (I, Row (2), Long_Float (T), Row (4));
                            begin
                               Assert
                                 (W.Ok
@@ -514,14 +513,42 @@ package body Chem_Props_Suite is
                end if;
             end loop;
          end loop;
+         --  Given the Rust row counts, when replayed, then no row is omitted.
          Assert
-           ((for all Count of Counts => Count > 0), "all functions replayed");
-         --  Given the Rust replay counts, when rows run, then none are omitted.
-         Assert
-           (Counts (group_sum .. lydersen_vc)
-            = Estimate_Counts'
-                (15, 9, 9, 12, 10, 9, 8, 8, 8, 8, 12, 15, 11, 10, 7),
-            "group and estimate fixture row counts");
+           (Counts
+            = Row_Counts'
+                [9,
+                 6,
+                 5,
+                 8,
+                 8,
+                 9,
+                 25,
+                 29,
+                 26,
+                 16,
+                 16,
+                 15,
+                 11,
+                 18,
+                 19,
+                 17,
+                 15,
+                 9,
+                 9,
+                 12,
+                 10,
+                 9,
+                 8,
+                 8,
+                 8,
+                 8,
+                 12,
+                 15,
+                 11,
+                 10,
+                 7],
+            "fixture row counts");
          declare
             Expected : Estimate_Counts :=
               [7, 3, 3, 7, 6, 3, 2, 2, 4, 2, 6, 10, 6, 6, 3];

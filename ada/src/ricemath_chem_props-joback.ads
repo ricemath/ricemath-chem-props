@@ -16,7 +16,6 @@ package Ricemath_Chem_Props.Joback with SPARK_Mode => Off is
    --  tb/((0.584+0.965*sum)-sum*sum), critical temperature in K; tb in K.
    function Joback_Tc (Tb, Sum : Real) return Result;
    --  1e5/d^2, d=(0.113+0.0032*atoms)-sum, Pa; atoms is unitless.
-   --  Invalid_Input: nonpositive/nonfinite atoms, then nonfinite sum.
    function Joback_Pc (Atoms, Sum : Real) return Result;
    --  (17.5+sum)*1e-6, critical molar volume in m^3/mol.
    function Joback_Vc (Sum : Real) return Result;
@@ -30,12 +29,8 @@ package Ricemath_Chem_Props.Joback with SPARK_Mode => Off is
    function Joback_Hfus (Sum : Real) return Result;
    --  a0+t*(a1+t*(a2+t*a3)), J/(mol K); t in K.
    --  a=[s0-37.93,s1+0.210,s2-3.91e-4,s3+2.06e-7].
-   --  Invalid_Input: nonfinite sums, then nonpositive/nonfinite t.
-   --  No_Value: unrepresentable result; negative values are accepted.
    function Joback_Cp (Sums : Heat_Sums; T : Real) return Result;
    --  mw*exp(((s0-597.82)/t+s1)-11.202), Pa s; mw in g/mol, t in K.
-   --  Invalid_Input: nonpositive/nonfinite mw, nonfinite sums, then invalid t.
-   --  t must be finite and positive. No_Value: negative or unrepresentable result.
    function Joback_Viscosity
      (Mw : Real; Sums : Viscosity_Sums; T : Real) return Result;
 end Ricemath_Chem_Props.Joback;
