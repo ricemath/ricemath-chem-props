@@ -337,6 +337,81 @@ if command -v go >/dev/null 2>&1; then
   rm -rf "$tmp"
 fi
 
+export RICEMATH_ADA_BUILD="$PWD/target/ada"
+step "Ada: gate regression tests"
+node --input-type=module <<'ADA_GATE_TEST'
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+const gate = readFileSync('tools/gate.sh', 'utf8');
+const start = gate.indexOf('\nada_tool()');
+const end = gate.indexOf('step "C library: header is generated"', start);
+assert.ok(start >= 0 && end > start, 'Ada gate steps must exist');
+const steps = gate.slice(start, end);
+
+test('Given no gprbuild, when Ada gate steps run, then all five steps skip', () => {
+  const bin = mkdtempSync(join(tmpdir(), 'chemprops-ada-gate-'));
+  // Other Ada tools must not run when the project builder is absent.
+  for (const tool of ['gnatformat', 'gnatcheck', 'gnatprove', 'gprls']) {
+    writeFileSync(join(bin, tool), '#!/bin/bash\nexit 79\n', { mode: 0o755 });
+  }
+  const result = spawnSync('/bin/bash', ['-c',
+    `set -euo pipefail\nstep() { :; }\n${steps}\necho 'GATE GREEN'\n`,
+  ], { env: { PATH: bin }, encoding: 'utf8', timeout: 1000 });
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(result.stdout, [
+    'SKIPPED: gprbuild', 'SKIPPED: gnatformat', 'SKIPPED: gnatcheck',
+    'SKIPPED: gnatprove', 'SKIPPED: aunit', 'GATE GREEN', '',
+  ].join('\n'));
+});
+ADA_GATE_TEST
+
+ada_tool() { command -v "$1" >/dev/null 2>&1; }
+ada_aunit() {
+  gprls -P aunit >/dev/null 2>&1 || gprls -aP/usr/share/gpr -P aunit >/dev/null 2>&1
+}
+
+step "Ada: build with warnings as errors (ada/)"
+if ada_tool gprbuild; then
+  gprbuild -j2 -p -q -P ada/ricemath_chem_props.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+
+step "Ada: gnatformat --check"
+if ada_tool gprbuild && ada_tool gnatformat; then
+  (cd ada && gnatformat --check -P ricemath_chem_props.gpr)
+else
+  echo "SKIPPED: gnatformat"
+fi
+
+step "Ada: gnatcheck"
+if ada_tool gprbuild && ada_tool gnatcheck; then
+  (cd ada && gnatcheck -q -P ricemath_chem_props.gpr --subdirs=gnatcheck-out -rules -from=gnatcheck.rules)
+else
+  echo "SKIPPED: gnatcheck"
+fi
+
+step "Ada: gnatprove level 2 (silver) on the SPARK units"
+if ada_tool gprbuild && ada_tool gnatprove; then
+  (cd ada && gnatprove -P ricemath_chem_props.gpr --level=2 --mode=silver --report=fail --checks-as-errors=on --warnings=error -j2)
+else
+  echo "SKIPPED: gnatprove"
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+if ada_tool gprbuild && ada_aunit; then
+  gprbuild -j2 -p -q -P ada/ricemath_chem_props.gpr -XRICEMATH_ADA_MODE=tests --implicit-with=aunit
+  RICEMATH_CARGO_TOML="$PWD/Cargo.toml" "$RICEMATH_ADA_BUILD/tests-bin/test_runner"
+else
+  echo "SKIPPED: aunit"
+fi
+
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 

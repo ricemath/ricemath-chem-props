@@ -101,6 +101,11 @@
 
 ## 7. Where things are
 
+Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`).
+Keep the Ada steps of `tools/gate.sh` green. A lint exception uses
+`pragma Annotate (GNATcheck, Exempt_On, "rule", "reason");` and a matching
+`pragma Annotate (GNATcheck, Exempt_Off, "rule");` around the smallest affected code.
+
 | Path | Content |
 |---|---|
 | `PLAN.md` | Scope, scope cuts, design points, ranges, routes, rows, later work |

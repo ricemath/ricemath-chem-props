@@ -59,6 +59,37 @@ is( $Math::RiceMath::ChemProps::VERSION, $version, '$VERSION equals Cargo.toml v
 ok( version::is_strict($Math::RiceMath::ChemProps::VERSION), '$VERSION is a strict version' );
 ok( Math::RiceMath::ChemProps->can('import'),                'the module loads' );
 
+# Given the repository checkout, when reading the CPAN workflow, then it has safe tag-only publishing rules.
+my $workflow = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
+if ( -f $cargo ) {
+    ok( -f $workflow, 'CPAN workflow exists' );
+}
+if ( -f $cargo && -f $workflow ) {
+    open my $wf, '<', $workflow or croak "$workflow: $!";
+    my $text = do { local $/ = undef; <$wf> };
+    close $wf or croak "close $workflow: $!";
+    like(
+        $text,
+        qr/tags:\s*\["v\*",\s*"perl-v\*"\]/msx,
+        'workflow triggers on v* and perl-v* tags'
+    );
+    like( $text, qr/^\s{2}workflow_dispatch:\s*$/msx,  'workflow supports manual test runs' );
+    like( $text, qr/^\s{4}environment:\s+cpan\s*$/msx, 'publish uses the cpan environment' );
+    like(
+        $text,
+        qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-ChemProps-}x,
+        'workflow checks MetaCPAN for duplicates'
+    );
+    like( $text, qr/github\.event_name/x, 'publish checks the event name' );
+    like( $text, qr{refs/tags/v}x,        'publish requires a v tag' );
+    like( $text, qr{refs/tags/perl-v}x,   'publish requires a perl-v tag' );
+    like(
+        $text,
+        qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/x,
+        'workflow uploads with cpan-upload'
+    );
+}
+
 done_testing;
 
 1;

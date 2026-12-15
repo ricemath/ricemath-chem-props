@@ -77,7 +77,7 @@ impl Float for f32 {
         } else {
             // Normal results discard 29 bits. Subnormals discard additional bits
             // so that their integer significand is measured in units of 2^-149.
-            let shift = if exponent <= 897 { 926 - exponent } else { 29 };
+            let shift = if exponent < 897 { 926 - exponent } else { 29 };
             let significand = fraction | (1_u64 << 52);
             let retained = significand >> shift;
             let remainder = significand & ((1_u64 << shift) - 1);
