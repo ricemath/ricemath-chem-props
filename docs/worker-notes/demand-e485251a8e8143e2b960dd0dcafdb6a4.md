@@ -12,3 +12,5 @@ Go cross builds, C smoke checks, wasm equal-bit fixture replay, and Python ctype
 - 2026-12-15T00:35:28Z launcher: no commit for 60 s; 434 s elapsed. Files changed so far: docs/worker-notes/demand-e485251a8e8143e2b960dd0dcafdb6a4.md.
 Pyo3 lint/build and all 159 tests passed. Gate continues with wheel packaging and the remaining bindings; scope question is ready for owner review.
 Wheel installation/replay and Perl syntax/lint checks passed. Gate is running Perl tests; no source or task-plan changes made.
+Perl, MATLAB (2228 equal-bit replay rows), and Excel checks passed. Gate is at XLL checks; requested scope expansion remains the only implementation blocker.
+Stopped: baseline gate exited 1 at the XLL Wine harness because wineserver cannot create /run/user/1000/wine/server-fc02-13911b8d on the read-only filesystem; GATE GREEN was not reached. No source changes made. Await owner scope authorization recorded in NEEDS_OWNER.json before implementing AVX2 dispatch.
