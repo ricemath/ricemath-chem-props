@@ -178,58 +178,40 @@ package body Chem_Props_Suite is
                end loop;
             end;
          end if;
-         return (case Index is
-            when 1 => Pack (Cg.Cg_Tc (S)),
-
-            when 2 => Pack (Cg.Cg_Pc (S)),
-
-            when 3 => Pack (Cg.Cg_Vc (S)),
-
-            when 4 => Pack (Cg.Cg_Tb (S)),
-
-            when 5 => Pack (Cg.Cg_Tm (S)),
-
-            when 6 => Pack (Cg.Cg_Omega (S)),
-
-            when 7      =>
-               return
-                 Pack
-                   (Dn.Rackett_Volume
-                      (One (Id, "tc"), One (Id, "pc"), One (Id, "zra"), T)),
-
-            when 8      =>
-               return
-                 Pack
-                   (Dn.Rackett_Volume_Ref
-                      (One (Id, "tc"),
-                       One (Id, "zra"),
-                       One (Id, "t_ref"),
-                       One (Id, "v_ref"),
-                       T)),
-
-            when 9      =>
-               return
-                 Pack
-                   (Dn.Costald_Volume
-                      (One (Id, "tc"),
-                       One (Id, "v_star"),
-                       One (Id, "omega"),
-                       T)),
-
-            when 10 => Pack (Dp.Dippr_100 (C, T)),
-
-            when 11 => Pack (Dp.Dippr_101 (C, T)),
-
-            when 12 => Pack (Dp.Dippr_102 (C (1 .. 4), T)),
-
-            when 13 => Pack (Dp.Dippr_104 (C, T)),
-
-            when 14 => Pack (Dp.Dippr_105 (C (1 .. 4), T)),
-
-            when 15 => Pack (Dp.Dippr_106 (C, One (Id, "tc"), T)),
-
-            when others => Pack (Dp.Dippr_107 (C, T)),
-);
+         return
+           (case Index is
+              when 1      => Pack (Cg.Cg_Tc (S)),
+              when 2      => Pack (Cg.Cg_Pc (S)),
+              when 3      => Pack (Cg.Cg_Vc (S)),
+              when 4      => Pack (Cg.Cg_Tb (S)),
+              when 5      => Pack (Cg.Cg_Tm (S)),
+              when 6      => Pack (Cg.Cg_Omega (S)),
+              when 7      =>
+                Pack
+                  (Dn.Rackett_Volume
+                     (One (Id, "tc"), One (Id, "pc"), One (Id, "zra"), T)),
+              when 8      =>
+                Pack
+                  (Dn.Rackett_Volume_Ref
+                     (One (Id, "tc"),
+                      One (Id, "zra"),
+                      One (Id, "t_ref"),
+                      One (Id, "v_ref"),
+                      T)),
+              when 9      =>
+                Pack
+                  (Dn.Costald_Volume
+                     (One (Id, "tc"),
+                      One (Id, "v_star"),
+                      One (Id, "omega"),
+                      T)),
+              when 10     => Pack (Dp.Dippr_100 (C, T)),
+              when 11     => Pack (Dp.Dippr_101 (C, T)),
+              when 12     => Pack (Dp.Dippr_102 (C (1 .. 4), T)),
+              when 13     => Pack (Dp.Dippr_104 (C, T)),
+              when 14     => Pack (Dp.Dippr_105 (C (1 .. 4), T)),
+              when 15     => Pack (Dp.Dippr_106 (C, One (Id, "tc"), T)),
+              when others => Pack (Dp.Dippr_107 (C, T)));
       end Evaluate;
       --  Given invented inputs, when evaluated, then the Rust properties hold.
       procedure Correlation_Properties is

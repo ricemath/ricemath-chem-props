@@ -66,7 +66,6 @@ is
       Shomate);
 
    --  Shared transport of a widened value or its complete error detail.
-   --  SPARK_Mode is Off: the result carries float arithmetic.
    type Numeric_Result
      (Ok                         : Boolean;
       Kind                       : Error_Kind;
