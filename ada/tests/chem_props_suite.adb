@@ -161,6 +161,7 @@ package body Chem_Props_Suite is
       Cases  : constant Table := Read ("tests/fixtures/cases.tsv");
       type Row_Counts is array (Model) of Natural;
       Counts : Row_Counts := [others => 0];
+      Errors : Row_Counts := [others => 0];
       function Field (Id, Name : String) return Float_Array is
       begin
          for Row of Cases.Rows loop
@@ -493,8 +494,10 @@ package body Chem_Props_Suite is
                               * To_Float (Row (8)),
                            Label & " tolerance");
                      elsif E = "NoValue" then
+                        Errors (I) := Errors (I) + 1;
                         Assert (not R.Ok and then R.Kind = No_Value, Label);
                      else
+                        Errors (I) := Errors (I) + 1;
                         Assert
                           (not R.Ok
                            and then R.Kind = Invalid_Input
@@ -507,6 +510,18 @@ package body Chem_Props_Suite is
          end loop;
          Assert
            ((for all Count of Counts => Count > 0), "all functions replayed");
+         --  Given the Rust replay counts, when rows run, then none are omitted.
+         Assert
+           (Counts (group_sum .. lydersen_vc)
+            = Row_Counts'(15, 9, 9, 12, 10, 9, 8, 8, 8, 8, 12, 15, 11, 10, 7),
+            "group and estimate fixture row counts");
+         Assert
+           (Errors (group_sum .. lydersen_vc)
+            = Row_Counts'
+                ((if Real'Digits = Float'Digits then 8 else 7),
+                 3, 3, 7, 6, 3, 2, 2, 4, 2, 6,
+                 (if Real'Digits = Float'Digits then 11 else 10), 6, 6, 3),
+            "group and estimate error row counts");
       end Replay;
    end Model_Tests;
 
@@ -519,10 +534,69 @@ package body Chem_Props_Suite is
       Double.Replay ("tests/fixtures/values.tsv");
    end Test_Models;
 
+   --  Given Float inputs, when estimates run, then only the result is rounded.
+   procedure Test_Rounded_Estimates
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      package J is new Ricemath_Chem_Props.Joback (Float);
+      package W is new Ricemath_Chem_Props.Joback (Long_Float);
+      package L is new Ricemath_Chem_Props.Lydersen (Float);
+      package V is new Ricemath_Chem_Props.Lydersen (Long_Float);
+      type Samples is array (Positive range <>) of Float;
+      Heat : constant J.Heat_Sums := [40.1, 0.125, 0.001, 0.000_001];
+      Visc : constant J.Viscosity_Sums := [650.1, 1.25];
+      Wide_Heat : constant W.Heat_Sums := [for S of Heat => Long_Float (S)];
+      Wide_Visc : constant W.Viscosity_Sums := [for S of Visc => Long_Float (S)];
+      procedure Rounded (A : Float; B : Long_Float) is
+      begin
+         Assert
+           (A = Float'Machine (Float (B))
+            and then Float'Copy_Sign (1.0, A)
+                     = Float'Copy_Sign (1.0, Float (B)),
+            "estimate must round the f64 result once");
+      end Rounded;
+   begin
+      for S of Samples'[0.125, 0.25, 0.375] loop
+         declare
+            D : constant Long_Float := Long_Float (S);
+         begin
+            Rounded (J.Joback_Tb (S).Item, W.Joback_Tb (D).Item);
+            Rounded (J.Joback_Tm (S).Item, W.Joback_Tm (D).Item);
+            Rounded (J.Joback_Tc (345.0, S).Item, W.Joback_Tc (345.0, D).Item);
+            Rounded (J.Joback_Pc (12.0, S).Item, W.Joback_Pc (12.0, D).Item);
+            Rounded (J.Joback_Vc (S).Item, W.Joback_Vc (D).Item);
+            Rounded (J.Joback_Hf (S).Item, W.Joback_Hf (D).Item);
+            Rounded (J.Joback_Gf (S).Item, W.Joback_Gf (D).Item);
+            Rounded (J.Joback_Hvap (S).Item, W.Joback_Hvap (D).Item);
+            Rounded (J.Joback_Hfus (S).Item, W.Joback_Hfus (D).Item);
+         end;
+      end loop;
+      for Temp of Samples'[100.5, 300.25, 500.0] loop
+         Rounded
+           (J.Joback_Cp (Heat, Temp).Item,
+            W.Joback_Cp (Wide_Heat, Long_Float (Temp)).Item);
+         Rounded
+           (J.Joback_Viscosity (80.5, Visc, Temp).Item,
+            W.Joback_Viscosity (80.5, Wide_Visc, Long_Float (Temp)).Item);
+      end loop;
+      for S of Samples'[-0.1, 0.0, 0.2, 0.75] loop
+         declare
+            D : constant Long_Float := Long_Float (S);
+         begin
+            Rounded (L.Lydersen_Tc (301.25, S).Item, V.Lydersen_Tc (301.25, D).Item);
+            Rounded (L.Lydersen_Pc (50.5, S).Item, V.Lydersen_Pc (50.5, D).Item);
+            Rounded (L.Lydersen_Vc (S).Item, V.Lydersen_Vc (D).Item);
+         end;
+      end loop;
+   end Test_Rounded_Estimates;
+
    overriding
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine
+        (T, Test_Rounded_Estimates'Access, "Joback and Lydersen round f64 once");
       Register_Routine
         (T, Test_Models'Access, "Correlation fixture replay, both precisions");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
