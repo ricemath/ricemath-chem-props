@@ -54,23 +54,20 @@ is
          X        : Long_Float;
          Positive : Boolean := True;
          Limit    : Long_Float := Long_Float'Last) return Numeric_Result
-      is
-         Reason : constant String :=
-           (if Positive
-            then "must be finite and greater than 0"
-            else "must be finite");
-      begin
-         if not (X >= -Long_Float'Last and X <= Long_Float'Last)
-           or else (Positive and then X <= 0.0)
-         then
-            return Rejected (Invalid (Name, Reason));
-         elsif X > Limit then
-            return
-              Rejected
-                (Invalid (Name, "must not exceed the critical temperature"));
-         end if;
-         return (True, Invalid_Input, 0, 0, X);
-      end Check;
+      is (if not (X >= -Long_Float'Last and X <= Long_Float'Last)
+            or else (Positive and then X <= 0.0)
+          then
+            Rejected
+              (Invalid
+                 (Name,
+                  (if Positive
+                   then "must be finite and greater than 0"
+                   else "must be finite")))
+          elsif X > Limit
+          then
+            Rejected
+              (Invalid (Name, "must not exceed the critical temperature"))
+          else (True, Invalid_Input, 0, 0, X));
       function Bad (Reason : String) return Result
       is (Fail (Absent (Reason)));
       function Finish

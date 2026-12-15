@@ -65,10 +65,10 @@ is
       Nasa7,
       Shomate);
 
-   --  SPARK_Mode is Off: result values use float arithmetic.
+   --  One result record for each output type; this unit has no arithmetic.
    generic
       type Real is digits <>;
-   package Outcomes with SPARK_Mode => Off is
+   package Outcomes with SPARK_Mode => On is
       type Result
         (Ok                         : Boolean;
          Kind                       : Error_Kind;
