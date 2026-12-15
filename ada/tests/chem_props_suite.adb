@@ -262,29 +262,35 @@ package body Chem_Props_Suite is
          begin
             return
               (case Index is
-                 when antoine_pressure =>
-                 P (Vp.Antoine_Pressure (V ("a"), V ("b"), V ("c"), T)),
-               when antoine_temperature =>
-                 P (Vp.Antoine_Temperature (V ("a"), V ("b"), V ("c"), A (1))),
-               when wagner_pressure | wagner36_pressure =>
-                 (declare
-                    Cs : constant Float_Array := Field (Id, "coef");
-                    C4 : constant Vp.Coefficients_4 :=
-                      [for Value of Cs => F (Value)];
-                  begin
-                    P ((if Index = wagner_pressure
-                        then Vp.Wagner_Pressure (C4, V ("tc"), V ("pc"), T)
-                        else Vp.Wagner36_Pressure (C4, V ("tc"), V ("pc"), T)))),
-               when nasa7_cp_r .. shomate_entropy => Poly (Index, Coeff, T),
-                 when letsou_stiel_viscosity        =>
+                 when antoine_pressure                    =>
+                   P (Vp.Antoine_Pressure (V ("a"), V ("b"), V ("c"), T)),
+                 when antoine_temperature                 =>
+                   P
+                     (Vp.Antoine_Temperature
+                        (V ("a"), V ("b"), V ("c"), A (1))),
+                 when wagner_pressure | wagner36_pressure =>
+                   (declare
+                      Cs : constant Float_Array := Field (Id, "coef");
+                      C4 : constant Vp.Coefficients_4 :=
+                        [for Value of Cs => F (Value)];
+                    begin
+                      P
+                        ((if Index = wagner_pressure
+                          then Vp.Wagner_Pressure (C4, V ("tc"), V ("pc"), T)
+                          else
+                            Vp.Wagner36_Pressure
+                              (C4, V ("tc"), V ("pc"), T)))),
+                 when nasa7_cp_r .. shomate_entropy       =>
+                   Poly (Index, Coeff, T),
+                 when letsou_stiel_viscosity              =>
                    L (V ("tc"), V ("pc"), V ("omega"), V ("mw"), T),
-                 when chapman_enskog_viscosity      =>
+                 when chapman_enskog_viscosity            =>
                    Ce (V ("mw"), V ("sigma"), V ("eps_k"), T),
-                 when sato_riedel_conductivity      =>
+                 when sato_riedel_conductivity            =>
                    Sa (V ("tc"), V ("tb"), V ("mw"), T),
-                 when eucken_conductivity           =>
+                 when eucken_conductivity                 =>
                    E (V ("mw"), A (1), A (2)),
-                 when others                        =>
+                 when others                              =>
                    M (V ("mw"), A (1), A (2)));
          end Extra;
       begin
@@ -389,20 +395,26 @@ package body Chem_Props_Suite is
       end Equal;
       --  Given the Rust test inputs, when evaluated, then inverse and order hold.
       procedure Vapor_Properties is
-         C : constant Vp.Coefficients_4 :=
-           [Real (Long_Float'(-7.8)), Real (Long_Float'(1.6)),
-            Real (Long_Float'(-2.1)), Real (Long_Float'(-2.9))];
+         C    : constant Vp.Coefficients_4 :=
+           [Real (Long_Float'(-7.8)),
+            Real (Long_Float'(1.6)),
+            Real (Long_Float'(-2.1)),
+            Real (Long_Float'(-2.9))];
          Last : Real := 0.0;
-         Nan : constant Real := Real (To_Float ("nan"));
-         Inf : constant Real := Real (To_Float ("inf"));
+         Nan  : constant Real := Real (To_Float ("nan"));
+         Inf  : constant Real := Real (To_Float ("inf"));
          function Ap (A, B, C, T : Real) return Numeric_Result
          is (P (Vp.Antoine_Pressure (A, B, C, T)));
       begin
          for T of Samples'[250.0, 300.0, 350.0, 400.0, 600.0] loop
             declare
-               Pr : constant Real := Vp.Antoine_Pressure (4.5, 1500.0, -60.0, T).Item;
+               Pr : constant Real :=
+                 Vp.Antoine_Pressure (4.5, 1500.0, -60.0, T).Item;
             begin
-               Near (Vp.Antoine_Temperature (4.5, 1500.0, -60.0, Pr).Item, T, 64.0);
+               Near
+                 (Vp.Antoine_Temperature (4.5, 1500.0, -60.0, Pr).Item,
+                  T,
+                  64.0);
                Assert (Pr > Last, "Antoine rises");
                Last := Pr;
             end;
@@ -412,30 +424,40 @@ package body Chem_Props_Suite is
          Last := 0.0;
          for T of Samples'[100.0, 200.0, 300.0, 400.0, 500.0, 559.0] loop
             declare
-               Pr : constant Real := Vp.Wagner_Pressure (C, 560.0, 4.5e6, T).Item;
+               Pr : constant Real :=
+                 Vp.Wagner_Pressure (C, 560.0, 4.5e6, T).Item;
             begin
                Assert (Pr > Last, "Wagner rises");
                Last := Pr;
             end;
          end loop;
          if Real'Digits = Long_Float'Digits then
-            Near (Vp.Wagner_Pressure (C, 560.0, 4.5e6, 559.999).Item,
-                  Vp.Wagner36_Pressure (C, 560.0, 4.5e6, 559.999).Item, 4.5e6);
+            Near
+              (Vp.Wagner_Pressure (C, 560.0, 4.5e6, 559.999).Item,
+               Vp.Wagner36_Pressure (C, 560.0, 4.5e6, 559.999).Item,
+               4.5e6);
          end if;
          Invalid_Name (Ap (Nan, Nan, 0.0, 0.0), "a", "must be finite");
          Invalid_Name (Ap (4.5, Nan, Nan, 0.0), "b", "must be finite");
          Invalid_Name (Ap (4.5, 1.0, Inf, Nan), "c", "must be finite");
          Invalid_Name (Ap (4.5, 1.0, 0.0, Nan), "t", "must be finite");
-         Invalid_Name (Ap (4.5, 1.0, -60.0, 60.0), "t", "t + c must be greater than 0");
+         Invalid_Name
+           (Ap (4.5, 1.0, -60.0, 60.0), "t", "t + c must be greater than 0");
          Invalid_Name (P (Vp.Antoine_Temperature (4.5, 1.0, 0.0, -1.0)), "p");
-         Assert (not Vp.Antoine_Temperature (4.5, 1500.0, 0.0, 1.0e6).Ok, "no inverse");
-         Invalid_Name (P (Vp.Wagner_Pressure ([Nan, 1.6, -2.1, -2.9], 0.0, 0.0, 0.0)),
-                       "coef", "must be finite");
+         Assert
+           (not Vp.Antoine_Temperature (4.5, 1500.0, 0.0, 1.0e6).Ok,
+            "no inverse");
+         Invalid_Name
+           (P (Vp.Wagner_Pressure ([Nan, 1.6, -2.1, -2.9], 0.0, 0.0, 0.0)),
+            "coef",
+            "must be finite");
          Invalid_Name (P (Vp.Wagner_Pressure (C, 0.0, 0.0, 0.0)), "tc");
          Invalid_Name (P (Vp.Wagner_Pressure (C, 560.0, -1.0, 0.0)), "pc");
          Invalid_Name (P (Vp.Wagner_Pressure (C, 560.0, 4.5e6, 0.0)), "t");
-         Invalid_Name (P (Vp.Wagner36_Pressure (C, 560.0, 4.5e6, 560.5)), "t",
-                       "must not exceed the critical temperature");
+         Invalid_Name
+           (P (Vp.Wagner36_Pressure (C, 560.0, 4.5e6, 560.5)),
+            "t",
+            "must not exceed the critical temperature");
       end Vapor_Properties;
       procedure Group_Properties is
          Nan : constant Real := Real (To_Float ("nan"));
@@ -729,7 +751,10 @@ package body Chem_Props_Suite is
                      elsif E = "NoValue" then
                         Assert
                           (not R.Ok and then R.Kind = No_Value,
-                           Label & (if R.Ok then " value " & R.Item'Image else Message (R.Err)));
+                           Label
+                           & (if R.Ok
+                              then " value " & R.Item'Image
+                              else Message (R.Err)));
                      else
                         Assert
                           (not R.Ok
