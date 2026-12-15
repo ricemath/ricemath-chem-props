@@ -181,6 +181,11 @@ package body Chem_Props_Suite is
       type Row_Counts is array (Model range <>) of Natural;
       subtype Estimate_Counts is Row_Counts (group_sum .. lydersen_vc);
       Counts : Row_Counts (Model) := [others => 0];
+      --  Round every input before the wide evaluation of the f32 replay.
+      function F (V : Long_Float) return Real
+      is (if Narrow
+          then Real (Float'Machine (Float (V)))
+          else Real'Machine (Real (V)));
       function Field (Id, Name : String) return Float_Array is
       begin
          for Row of Cases.Rows loop
@@ -230,43 +235,10 @@ package body Chem_Props_Suite is
       is (Tr.N.Pack (Tr.Eucken_Conductivity (A, B, C)));
       function M (A, B, C : Real) return NR
       is (Tr.N.Pack (Tr.Eucken_Modified_Conductivity (A, B, C)));
-      function Extra
-        (Index : Model; Id : String; T : Real; X : String) return NR
-      is
-         function F (V : Long_Float) return Real
-         is (if Narrow
-             then Real (Float'Machine (Float (V)))
-             else Real'Machine (Real (V)));
-         function V (Name : String) return Real
-         is (F (Field (Id, Name) (1)));
-         Source : constant Float_Array :=
-           Field (Id, (if Index <= nasa9_s_r then "a" else "c"));
-         A      : constant Ns.Coefficients := [for V of Source => F (V)];
-         Args   : constant Float_Array := To_List (X);
-      begin
-         return
-           (case Index is
-              when nasa7_cp_r .. shomate_entropy => Poly (Index, A, T),
-              when letsou_stiel_viscosity        =>
-                L (V ("tc"), V ("pc"), V ("omega"), V ("mw"), T),
-              when chapman_enskog_viscosity      =>
-                C (V ("mw"), V ("sigma"), V ("eps_k"), T),
-              when sato_riedel_conductivity      =>
-                S (V ("tc"), V ("tb"), V ("mw"), T),
-              when eucken_conductivity           =>
-                E (V ("mw"), F (Args (1)), F (Args (2))),
-              when others                        =>
-                M (V ("mw"), F (Args (1)), F (Args (2))));
-      end Extra;
       function Evaluate
         (Index : Model; Id : String; T : Real; X : String)
          return Numeric_Result
       is
-         --  Round every input before the wide evaluation of the f32 replay.
-         function F (V : Long_Float) return Real
-         is (if Narrow
-             then Real (Float'Machine (Float (V)))
-             else Real'Machine (Real (V)));
          function Convert (A : Float_Array) return Gr.Contributions
          is ([for V of A => F (V)]);
          A      : constant Gr.Contributions := Convert (To_List (X));
@@ -276,54 +248,73 @@ package body Chem_Props_Suite is
          Values : constant Float_Array := Field (Id, "c");
          C      : constant Dp.Coefficients :=
            [for I in Values'Range => F (Values (I))];
+         Source : constant Float_Array :=
+           Field (Id, (if Index <= nasa9_s_r then "a" else "c"));
+         Coeff  : constant Ns.Coefficients := [for V of Source => F (V)];
          S      : constant Real :=
            (if Index <= cg_omega then F (To_List (X) (1)) else 0.0);
       begin
          return
            (case Index is
-              when cg_tc              => P (Cg.Cg_Tc (S)),
-              when cg_pc              => P (Cg.Cg_Pc (S)),
-              when cg_vc              => P (Cg.Cg_Vc (S)),
-              when cg_tb              => P (Cg.Cg_Tb (S)),
-              when cg_tm              => P (Cg.Cg_Tm (S)),
-              when cg_omega           => P (Cg.Cg_Omega (S)),
-              when rackett_volume     =>
+              when cg_tc                         => P (Cg.Cg_Tc (S)),
+              when cg_pc                         => P (Cg.Cg_Pc (S)),
+              when cg_vc                         => P (Cg.Cg_Vc (S)),
+              when cg_tb                         => P (Cg.Cg_Tb (S)),
+              when cg_tm                         => P (Cg.Cg_Tm (S)),
+              when cg_omega                      => P (Cg.Cg_Omega (S)),
+              when rackett_volume                =>
                 P (Dn.Rackett_Volume (V ("tc"), V ("pc"), V ("zra"), T)),
-              when rackett_volume_ref =>
+              when rackett_volume_ref            =>
                 P
                   (Dn.Rackett_Volume_Ref
                      (V ("tc"), V ("zra"), V ("t_ref"), V ("v_ref"), T)),
-              when costald_volume     =>
+              when costald_volume                =>
                 P (Dn.Costald_Volume (V ("tc"), V ("v_star"), V ("omega"), T)),
-              when dippr_100          => P (Dp.Dippr_100 (C, T)),
-              when dippr_101          => P (Dp.Dippr_101 (C, T)),
-              when dippr_102          => P (Dp.Dippr_102 (C (1 .. 4), T)),
-              when dippr_104          => P (Dp.Dippr_104 (C, T)),
-              when dippr_105          => P (Dp.Dippr_105 (C (1 .. 4), T)),
-              when dippr_106          => P (Dp.Dippr_106 (C, V ("tc"), T)),
-              when dippr_107          => P (Dp.Dippr_107 (C, T)),
-              when group_sum          =>
+              when dippr_100                     => P (Dp.Dippr_100 (C, T)),
+              when dippr_101                     => P (Dp.Dippr_101 (C, T)),
+              when dippr_102                     =>
+                P (Dp.Dippr_102 (C (1 .. 4), T)),
+              when dippr_104                     => P (Dp.Dippr_104 (C, T)),
+              when dippr_105                     =>
+                P (Dp.Dippr_105 (C (1 .. 4), T)),
+              when dippr_106                     =>
+                P (Dp.Dippr_106 (C, V ("tc"), T)),
+              when dippr_107                     => P (Dp.Dippr_107 (C, T)),
+              when group_sum                     =>
                 P
                   (Gr.Group_Sum
                      (Convert (Field (Id, "counts")),
                       Convert (Field (Id, "values")))),
-              when joback_tb          => P (Jb.Joback_Tb (A (1))),
-              when joback_tm          => P (Jb.Joback_Tm (A (1))),
-              when joback_tc          => P (Jb.Joback_Tc (A (1), A (2))),
-              when joback_pc          => P (Jb.Joback_Pc (A (1), A (2))),
-              when joback_vc          => P (Jb.Joback_Vc (A (1))),
-              when joback_hf          => P (Jb.Joback_Hf (A (1))),
-              when joback_gf          => P (Jb.Joback_Gf (A (1))),
-              when joback_hvap        => P (Jb.Joback_Hvap (A (1))),
-              when joback_hfus        => P (Jb.Joback_Hfus (A (1))),
-              when joback_cp          =>
+              when joback_tb                     => P (Jb.Joback_Tb (A (1))),
+              when joback_tm                     => P (Jb.Joback_Tm (A (1))),
+              when joback_tc                     =>
+                P (Jb.Joback_Tc (A (1), A (2))),
+              when joback_pc                     =>
+                P (Jb.Joback_Pc (A (1), A (2))),
+              when joback_vc                     => P (Jb.Joback_Vc (A (1))),
+              when joback_hf                     => P (Jb.Joback_Hf (A (1))),
+              when joback_gf                     => P (Jb.Joback_Gf (A (1))),
+              when joback_hvap                   => P (Jb.Joback_Hvap (A (1))),
+              when joback_hfus                   => P (Jb.Joback_Hfus (A (1))),
+              when joback_cp                     =>
                 P (Jb.Joback_Cp ([Sums (1), Sums (2), Sums (3), Sums (4)], T)),
-              when joback_viscosity   =>
+              when joback_viscosity              =>
                 P (Jb.Joback_Viscosity (V ("mw"), [Sums (1), Sums (2)], T)),
-              when lydersen_tc        => P (Ly.Lydersen_Tc (A (1), A (2))),
-              when lydersen_pc        => P (Ly.Lydersen_Pc (A (1), A (2))),
-              when lydersen_vc        => P (Ly.Lydersen_Vc (A (1))),
-              when others             => Extra (Index, Id, T, X));
+              when lydersen_tc                   =>
+                P (Ly.Lydersen_Tc (A (1), A (2))),
+              when lydersen_pc                   =>
+                P (Ly.Lydersen_Pc (A (1), A (2))),
+              when lydersen_vc                   => P (Ly.Lydersen_Vc (A (1))),
+              when nasa7_cp_r .. shomate_entropy => Poly (Index, Coeff, T),
+              when letsou_stiel_viscosity        =>
+                L (V ("tc"), V ("pc"), V ("omega"), V ("mw"), T),
+              when chapman_enskog_viscosity      =>
+                C (V ("mw"), V ("sigma"), V ("eps_k"), T),
+              when sato_riedel_conductivity      =>
+                S (V ("tc"), V ("tb"), V ("mw"), T),
+              when eucken_conductivity           => E (V ("mw"), A (1), A (2)),
+              when eucken_modified_conductivity  =>
+                M (V ("mw"), A (1), A (2)));
       end Evaluate;
       type Samples is array (Positive range <>) of Real;
       procedure Near (A, B : Real; Factor : Long_Float := 16.0) is
