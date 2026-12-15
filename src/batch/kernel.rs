@@ -28,7 +28,7 @@ pub(crate) fn run<T: Float>(
 }
 
 /// [`run`] for a fixed polynomial form (`shomate`: the Shomate form, else the plain Horner form
-/// of the first five coefficients). When the AVX2 kernel is selected, each lane is the scalar
+/// of the first five coefficients). When a SIMD kernel is selected, each lane is the scalar
 /// function: `finite_array`, `positive`, `value`, in that order.
 #[cfg(feature = "simd")]
 pub(crate) fn run_poly<T: Float, const N: usize>(
@@ -40,7 +40,7 @@ pub(crate) fn run_poly<T: Float, const N: usize>(
     f: impl Fn(T) -> Result<T, Error>,
 ) -> Result<(), BatchError> {
     use crate::error::{finite_array, positive, value};
-    if !crate::simd::avx2() {
+    if !crate::simd::enabled() {
         return run(t, out, f);
     }
     if t.len() != out.len() {
