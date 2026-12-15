@@ -1,5 +1,8 @@
 --  SPARK_Mode is Off: correlations compute in Long_Float.
-package body Ricemath_Chem_Props.Joback with SPARK_Mode => Off is
+
+package body Ricemath_Chem_Props.Joback
+  with SPARK_Mode => Off
+is
    function Affine
      (Sum : Real; Offset, Scale : Long_Float; Positive : Boolean := True)
       return Result
@@ -11,9 +14,12 @@ package body Ricemath_Chem_Props.Joback with SPARK_Mode => Off is
       end if;
       return N.Finish ((Offset + S.Item) * Scale, Positive);
    end Affine;
-   function Joback_Tb (Sum : Real) return Result is (Affine (Sum, 198.0, 1.0));
-   function Joback_Tm (Sum : Real) return Result is (Affine (Sum, 122.5, 1.0));
-   function Joback_Vc (Sum : Real) return Result is (Affine (Sum, 17.5, 1.0e-6));
+   function Joback_Tb (Sum : Real) return Result
+   is (Affine (Sum, 198.0, 1.0));
+   function Joback_Tm (Sum : Real) return Result
+   is (Affine (Sum, 122.5, 1.0));
+   function Joback_Vc (Sum : Real) return Result
+   is (Affine (Sum, 17.5, 1.0e-6));
    function Joback_Hf (Sum : Real) return Result
    is (Affine (Sum, 68.29, 1.0e3, False));
    function Joback_Gf (Sum : Real) return Result
@@ -61,7 +67,7 @@ package body Ricemath_Chem_Props.Joback with SPARK_Mode => Off is
       return N.Check ("t", Long_Float (T));
    end Inputs;
    function Joback_Cp (Sums : Heat_Sums; T : Real) return Result is
-      C : constant Numeric_Result :=
+      C              : constant Numeric_Result :=
         Inputs ([for S of Sums => Long_Float (S)], T);
       A0, A1, A2, A3 : Long_Float;
    begin
@@ -72,8 +78,8 @@ package body Ricemath_Chem_Props.Joback with SPARK_Mode => Off is
       A1 := Long_Float (Sums (2)) + 0.210;
       A2 := Long_Float (Sums (3)) - 3.91e-4;
       A3 := Long_Float (Sums (4)) + 2.06e-7;
-      return N.Finish
-        (A0 + C.Item * (A1 + C.Item * (A2 + C.Item * A3)), False);
+      return
+        N.Finish (A0 + C.Item * (A1 + C.Item * (A2 + C.Item * A3)), False);
    end Joback_Cp;
    function Joback_Viscosity
      (Mw : Real; Sums : Viscosity_Sums; T : Real) return Result
@@ -90,10 +96,14 @@ package body Ricemath_Chem_Props.Joback with SPARK_Mode => Off is
          if not C.Ok then
             return N.Fail (C.Err);
          end if;
-         return N.Finish
-           (M.Item * N.Exponential
-              (((Long_Float (Sums (1)) - 597.82) / C.Item
-                 + Long_Float (Sums (2))) - 11.202));
+         return
+           N.Finish
+             (M.Item
+              * N.Exponential
+                  (((Long_Float (Sums (1)) - 597.82)
+                    / C.Item
+                    + Long_Float (Sums (2)))
+                   - 11.202));
       end;
    end Joback_Viscosity;
 end Ricemath_Chem_Props.Joback;

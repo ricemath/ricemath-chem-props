@@ -1,5 +1,8 @@
 --  SPARK_Mode is Off: correlations compute in Long_Float.
-package body Ricemath_Chem_Props.Lydersen with SPARK_Mode => Off is
+
+package body Ricemath_Chem_Props.Lydersen
+  with SPARK_Mode => Off
+is
    function Lydersen_Tc (Tb, Sum : Real) return Result is
       B : constant Numeric_Result := N.Check ("tb", Long_Float (Tb));
       S : constant Numeric_Result := N.Check ("sum", Long_Float (Sum), False);
