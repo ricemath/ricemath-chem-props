@@ -808,3 +808,31 @@ You make each sum with `group_sum`, with the contributions from the paper of the
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### batch_kernel
+**In plain words:** Tells you the name of the batch code.
+**Inputs:** None.
+**Result:** The text `scalar`.
+**It fails when:** It does not fail.
+**Method:** It returns a fixed name.
+
+### dippr_100_batch
+**In plain words:** Runs `dippr_100` for many temperatures in one call.
+**Inputs:** The coefficients, the temperatures `t` and `out`, as long as `t`.
+**Result:** One result for each temperature, as `dippr_100` gives.
+**It fails when:** `out` and `t` differ in length. Nothing is written.
+**Method:** It calls `dippr_100` for each lane.
+
+### nasa7_cp_r_batch
+**In plain words:** Runs `nasa7_cp_r` for many temperatures in one call.
+**Inputs:** The coefficients, the temperatures `t` and `out`, as long as `t`.
+**Result:** One result for each temperature, as `nasa7_cp_r` gives.
+**It fails when:** `out` and `t` differ in length. Nothing is written.
+**Method:** It calls `nasa7_cp_r` for each lane.
+
+### shomate_cp_batch
+**In plain words:** Runs `shomate_cp` for many temperatures in one call.
+**Inputs:** The coefficients, the temperatures `t` and `out`, as long as `t`.
+**Result:** One result for each temperature, as `shomate_cp` gives.
+**It fails when:** `out` and `t` differ in length. Nothing is written.
+**Method:** It calls `shomate_cp` for each lane.
