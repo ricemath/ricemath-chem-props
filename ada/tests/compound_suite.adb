@@ -135,6 +135,54 @@ package body Compound_Suite is
       end loop;
    end Test_Unicode_Blanks;
 
+   --  Given any byte at each position, only ASCII letters and dashes pass.
+   procedure Test_Key_Bytes (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Candidate : String := Key;
+   begin
+      for Position in Candidate'Range loop
+         for Byte in Character loop
+            Candidate := Key;
+            Candidate (Position) := Byte;
+            Assert
+              (C.Is_Inchikey (Candidate)
+               = (if Position in 15 | 26 then Byte = '-'
+                  else Byte in 'A' .. 'Z'),
+               "key byte" & Position'Image & Character'Pos (Byte)'Image);
+         end loop;
+      end loop;
+   end Test_Key_Bytes;
+
+   --  Given nonblank text and absent fields, then values retain their meaning.
+   procedure Test_Bounds_And_Options
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Text : constant String (5 .. 7) := " x ";
+      Shifted_Key : constant String (10 .. 36) := Key;
+      Empty : constant String (4 .. 3) := "";
+      R : constant C.Result :=
+        C.New_Compound (Text, Shifted_Key, True,
+                        (True, Interfaces.Unsigned_64'Last));
+      Missing : constant C.Result :=
+        C.New_Compound ("x", "ignored", False, C.No_Cid);
+   begin
+      Assert (C.Is_Inchikey (Shifted_Key), "shifted key bounds");
+      Assert (C.Is_Ok (R), "shifted constructor bounds");
+      Assert (C.Name (C.Value (R)) = Text, "shifted name preserved");
+      Assert (C.Inchikey (C.Value (R)) = Key, "shifted key preserved");
+      Assert
+        (C.Cid (C.Value (R)) = (True, Interfaces.Unsigned_64'Last),
+         "full u64 CID range");
+      Assert (C.Is_Ok (Missing), "absent identifiers");
+      Assert (not C.Has_Key (C.Value (Missing)), "absent key flag");
+      Assert (C.Inchikey (C.Value (Missing)) = "", "absent key text");
+      Assert (C.Cid (C.Value (Missing)) = C.No_Cid, "absent CID");
+      Assert
+        (Failed (C.New_Compound (Empty, Empty, False, C.No_Cid)) = "name",
+         "empty shifted name");
+   end Test_Bounds_And_Options;
+
    overriding
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
@@ -147,6 +195,9 @@ package body Compound_Suite is
       Register_Routine (T, Test_Accessors'Access, "Compound accessors");
       Register_Routine
         (T, Test_Unicode_Blanks'Access, "Rust Unicode blank names");
+      Register_Routine (T, Test_Key_Bytes'Access, "All key bytes and positions");
+      Register_Routine
+        (T, Test_Bounds_And_Options'Access, "String bounds and optional fields");
    end Register_Tests;
 
    overriding
