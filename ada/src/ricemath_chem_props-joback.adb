@@ -1,18 +1,14 @@
---  SPARK_Mode is Off: correlations compute in Long_Float.
-
-package body Ricemath_Chem_Props.Joback
-  with SPARK_Mode => Off
-is
+package body Ricemath_Chem_Props.Joback is
    function Affine
      (Sum : Real; Offset, Scale : Long_Float; Positive : Boolean := True)
       return Result
    is
       S : constant Numeric_Result := N.Check ("sum", Long_Float (Sum), False);
    begin
-      return
-        (if not S.Ok
-         then N.Fail (S.Err)
-         else N.Finish ((Offset + S.Item) * Scale, Positive));
+      if not S.Ok then
+         return N.Fail (S.Err);
+      end if;
+      return N.Finish ((Offset + S.Item) * Scale, Positive);
    end Affine;
    function Joback_Tb (Sum : Real) return Result
    is (Affine (Sum, 198.0, 1.0));
@@ -32,26 +28,25 @@ is
       B : constant Numeric_Result := N.Check ("tb", Long_Float (Tb));
       S : constant Numeric_Result := N.Check ("sum", Long_Float (Sum), False);
    begin
-      return
-        (if not B.Ok
-         then N.Fail (B.Err)
-         elsif not S.Ok
-         then N.Fail (S.Err)
-         else
-           N.Finish (B.Item / ((0.584 + 0.965 * S.Item) - S.Item * S.Item)));
+      if not B.Ok then
+         return N.Fail (B.Err);
+      elsif not S.Ok then
+         return N.Fail (S.Err);
+      end if;
+      return N.Finish (B.Item / ((0.584 + 0.965 * S.Item) - S.Item * S.Item));
    end Joback_Tc;
    function Joback_Pc (Atoms, Sum : Real) return Result is
       A : constant Numeric_Result := N.Check ("atoms", Long_Float (Atoms));
       S : constant Numeric_Result := N.Check ("sum", Long_Float (Sum), False);
       D : Long_Float;
    begin
+      if not A.Ok then
+         return N.Fail (A.Err);
+      elsif not S.Ok then
+         return N.Fail (S.Err);
+      end if;
       D := (0.113 + 0.0032 * A.Item) - S.Item;
-      return
-        (if not A.Ok
-         then N.Fail (A.Err)
-         elsif not S.Ok
-         then N.Fail (S.Err)
-         else N.Finish (1.0e5 / (D * D)));
+      return N.Finish (1.0e5 / (D * D));
    end Joback_Pc;
    type Wide_Sums is array (Positive range <>) of Long_Float;
    function Inputs (Sums : Wide_Sums; T : Real) return Numeric_Result is
@@ -86,21 +81,25 @@ is
      (Mw : Real; Sums : Viscosity_Sums; T : Real) return Result
    is
       M : constant Numeric_Result := N.Check ("mw", Long_Float (Mw));
-      C : constant Numeric_Result :=
-        Inputs ([for S of Sums => Long_Float (S)], T);
    begin
       if not M.Ok then
          return N.Fail (M.Err);
-      elsif not C.Ok then
-         return N.Fail (C.Err);
       end if;
-      return
-        N.Finish
-          (M.Item
-           * N.Exponential
-               (((Long_Float (Sums (1)) - 597.82)
-                 / C.Item
-                 + Long_Float (Sums (2)))
-                - 11.202));
+      declare
+         C : constant Numeric_Result :=
+           Inputs ([for S of Sums => Long_Float (S)], T);
+      begin
+         if not C.Ok then
+            return N.Fail (C.Err);
+         end if;
+         return
+           N.Finish
+             (M.Item
+              * N.Exponential
+                  (((Long_Float (Sums (1)) - 597.82)
+                    / C.Item
+                    + Long_Float (Sums (2)))
+                   - 11.202));
+      end;
    end Joback_Viscosity;
 end Ricemath_Chem_Props.Joback;

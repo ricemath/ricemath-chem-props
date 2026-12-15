@@ -1,4 +1,3 @@
---  Joback estimates from caller sums. No parameter table is included.
 --  SPARK_Mode is Off: correlations use float arithmetic.
 
 generic
@@ -8,10 +7,8 @@ package Ricemath_Chem_Props.Joback with SPARK_Mode => Off is
    subtype Result is N.Result;
    type Heat_Sums is array (Positive range 1 .. 4) of Real;
    type Viscosity_Sums is array (Positive range 1 .. 2) of Real;
-   --  Errors for all functions: Invalid_Input in signature order for
-   --  nonfinite sums or nonpositive/nonfinite tb, atoms, mw or t.
-   --  No_Value for nonfinite or nonzero subnormal results in Real;
-   --  also for negative results except Hf, Gf, Hfus and Cp.
+   --  Invalid_Input: nonfinite sums or nonpositive tb, atoms, mw, t, in argument order.
+   --  No_Value: nonfinite/subnormal results; negative except Hf, Gf, Hfus, Cp.
    --  198+sum, boiling temperature in K.
    function Joback_Tb (Sum : Real) return Result;
    --  122.5+sum, melting temperature in K.

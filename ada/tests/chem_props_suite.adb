@@ -413,7 +413,11 @@ package body Chem_Props_Suite is
       end Estimate_Properties;
       procedure Invalid_Name (R : Dn.Result; Name : String) is
       begin
-         Invalid_Name (Dn.N.Pack (R), Name, R.Err.Reason);
+         Assert
+           (not R.Ok
+            and then R.Err.Kind = Invalid_Input
+            and then R.Err.Name = Name,
+            "input check order: " & Name);
       end Invalid_Name;
       procedure Volumes is
          function Rv (Tc, Pc, Zra, T : Real) return Dn.Result

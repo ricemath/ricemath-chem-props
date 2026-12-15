@@ -1,4 +1,3 @@
---  Lydersen estimates from caller sums. No parameter table is included.
 --  SPARK_Mode is Off: correlations use float arithmetic.
 
 generic

@@ -1,8 +1,4 @@
---  SPARK_Mode is Off: products and additions round in Real.
-
-package body Ricemath_Chem_Props.Groups
-  with SPARK_Mode => Off
-is
+package body Ricemath_Chem_Props.Groups is
    function Group_Sum (Counts, Values : Contributions) return Result is
       Acc     : Real := 0.0;
       Product : Real;

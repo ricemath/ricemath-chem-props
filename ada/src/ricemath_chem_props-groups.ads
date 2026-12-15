@@ -1,4 +1,3 @@
---  Caller-owned group contributions. No parameter table is included.
 --  SPARK_Mode is Off: each arithmetic step rounds in the caller type.
 
 generic
