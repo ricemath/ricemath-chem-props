@@ -55,14 +55,14 @@ is
         [for I in 0 .. 8 => (if I < C'Length then F64 (C (I + 1)) else 0.0)];
       R : constant Numeric_Result := N.Check ("t", F64 (T));
    begin
-      if (for some V of A => not (abs V <= F64'Last)) then
-         return
+      return
+        (if (for some V of A => not (abs V <= F64'Last))
+         then
            N.Fail
-             (Invalid ((if Form <= 6 then "a" else "c"), "must be finite"));
-      elsif not R.Ok then
-         return N.Fail (R.Err);
-      end if;
-      return N.Finish (Formula (A, F64 (T), Form), False);
+             (Invalid ((if Form <= 6 then "a" else "c"), "must be finite"))
+         elsif not R.Ok
+         then N.Fail (R.Err)
+         else N.Finish (Formula (A, F64 (T), Form), False));
    end Evaluate;
    function Nasa7_Cp_R (A : Coefficients_7; T : Real) return Result
    is (Evaluate (A, T, 1));

@@ -507,18 +507,14 @@ package body Chem_Props_Suite is
       end Volumes;
       --  Given each bad coefficient and t, when checked, then the array wins.
       procedure Input_Checks is
-         A   : Ns.Coefficients_9 := [others => 0.0];
-         Nan : constant Real := Real (To_Float ("nan"));
+         A       : Ns.Coefficients_9 := [others => 0.0];
+         Lengths :
+           constant array (nasa7_cp_r .. shomate_entropy) of Positive :=
+             [7, 7, 7, 9, 9, 9, 8, 8, 8];
+         Nan     : constant Real := Real (To_Float ("nan"));
       begin
          for Index in nasa7_cp_r .. shomate_entropy loop
-            for I in
-              1
-              .. (if Index <= nasa7_s_r
-                  then 7
-                  elsif Index <= nasa9_s_r
-                  then 9
-                  else 8)
-            loop
+            for I in 1 .. Lengths (Index) loop
                A (I) := Nan;
                Invalid_Name
                  (Poly (Index, A, 0.0),
@@ -545,11 +541,12 @@ package body Chem_Props_Suite is
       end Input_Checks;
       --  Given invented coefficients, when h and s are differentiated, then cp agrees.
       procedure Derivatives is
-         type Coefficient_Table is array (1 .. 3) of Ns.Coefficients_9;
-         Coeff : constant Coefficient_Table :=
-           [[2.5, 0.002, -3.0e-7, 4.0e-11, -2.0e-15, 17.0, -3.0, 0.0, 0.0],
-            [125.0, -0.3, 2.5, 0.002, -3.0e-7, 4.0e-11, -2.0e-15, 17.0, -3.0],
-            [21.0, 3.0, -0.5, 0.2, 0.1, -7.0, 4.0, 2.0, 0.0]];
+         A7   : constant Ns.Coefficients_9 :=
+           [2.5, 0.002, -3.0e-7, 4.0e-11, -2.0e-15, 17.0, -3.0, 0.0, 0.0];
+         A9   : constant Ns.Coefficients_9 :=
+           [125.0, -0.3, 2.5, 0.002, -3.0e-7, 4.0e-11, -2.0e-15, 17.0, -3.0];
+         Sc   : constant Ns.Coefficients_9 :=
+           [21.0, 3.0, -0.5, 0.2, 0.1, -7.0, 4.0, 2.0, 0.0];
          procedure Check (Cp : Model; A : Ns.Coefficients_9; T : Real) is
             H       : constant Real := 0.001;
             H_Index : constant Model := Model'Succ (Cp);
@@ -572,15 +569,12 @@ package body Chem_Props_Suite is
                end loop;
             end if;
          end Check;
-         A, B  : Real;
+         A, B : Real;
       begin
          for T of Samples'[250.0, 700.0, 1800.0] loop
-            for I in Coeff'Range loop
-               Check
-                 (Model'Val (Model'Pos (nasa7_cp_r) + 3 * (I - 1)),
-                  Coeff (I),
-                  T);
-            end loop;
+            Check (nasa7_cp_r, A7, T);
+            Check (nasa9_cp_r, A9, T);
+            Check (shomate_cp, Sc, T);
          end loop;
          for T of Samples'[1.0, 300.0, 2000.0] loop
             Near
