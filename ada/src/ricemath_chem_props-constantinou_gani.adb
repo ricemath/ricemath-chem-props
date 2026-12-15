@@ -11,27 +11,19 @@ is
       S : constant Long_Float := Long_Float (Sum);
       C : constant Numeric_Result :=
         N.Check ("sum", S, Form /= 2 and Form /= 3);
-      D : Long_Float;
+      D : constant Long_Float := S + 0.10022;
    begin
       if not C.Ok then
          return N.Fail (C.Err);
       end if;
-      case Form is
-         when 1      =>
-            return N.Finish (Factor * Math.Log (S));
-
-         when 2      =>
-            D := S + 0.10022;
-            return N.Finish ((1.0 / (D * D) + 1.3705) * 1.0e5);
-
-         when 3      =>
-            return N.Finish ((S - 0.00435) * 1.0e-3);
-
-         when others =>
-            return
-              N.Finish
-                (0.4085 * N.Power (Math.Log (S + 1.1507), 1.0 / 0.5050));
-      end case;
+      return
+        N.Finish
+          (case Form is
+             when 1      => Factor * Math.Log (S),
+             when 2      => (1.0 / (D * D) + 1.3705) * 1.0e5,
+             when 3      => (S - 0.00435) * 1.0e-3,
+             when others =>
+               0.4085 * N.Power (Math.Log (S + 1.1507), 1.0 / 0.5050));
    end Estimate;
    function Cg_Tc (Sum : Real) return Result
    is (Estimate (Sum, 1, 181.128));

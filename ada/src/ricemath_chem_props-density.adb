@@ -10,20 +10,16 @@ is
       C                         : constant Long_Float := V (3);
       T                         : constant Long_Float := V (V'Last);
       W, Wr, Tr, Q, Tr2, V0, Vd : Long_Float;
-      function Name (I : Positive) return String is
-      begin
-         if I = 1 then
-            return "tc";
-         elsif I = V'Last then
-            return "t";
-         elsif Form = 1 then
-            return (if I = 2 then "pc" else "zra");
-         elsif Form = 2 then
-            return (if I = 2 then "zra" elsif I = 3 then "t_ref" else "v_ref");
-         else
-            return (if I = 2 then "v_star" else "omega");
-         end if;
-      end Name;
+      function Name (I : Positive) return String
+      is (if I = 1
+          then "tc"
+          elsif I = V'Last
+          then "t"
+          elsif Form = 1
+          then (if I = 2 then "pc" else "zra")
+          elsif Form = 2
+          then (if I = 2 then "zra" elsif I = 3 then "t_ref" else "v_ref")
+          else (if I = 2 then "v_star" else "omega"));
    begin
       for I in V'Range loop
          declare

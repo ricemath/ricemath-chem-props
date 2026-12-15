@@ -43,13 +43,10 @@ is
         Long_Float'Last * Long_Float'Value ("2.0");
       function Fail (E : Error) return Result
       is ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
-      function Pack (R : Result) return Numeric_Result is
-      begin
-         if R.Ok then
-            return (True, Invalid_Input, 0, 0, Long_Float (R.Item));
-         end if;
-         return (False, R.Kind, R.Name_Length, R.Reason_Length, R.Err);
-      end Pack;
+      function Pack (R : Result) return Numeric_Result
+      is (if R.Ok
+          then (True, Invalid_Input, 0, 0, Long_Float (R.Item))
+          else (False, R.Kind, R.Name_Length, R.Reason_Length, R.Err));
       function Rejected (E : Error) return Numeric_Result
       is ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
       function Check
@@ -57,25 +54,20 @@ is
          X        : Long_Float;
          Positive : Boolean := True;
          Limit    : Long_Float := Long_Float'Last) return Numeric_Result
-      is
-         Finite : constant Boolean :=
-           X >= -Long_Float'Last and X <= Long_Float'Last;
-      begin
-         if not Finite or else (Positive and then X <= 0.0) then
-            return
-              Rejected
-                (Invalid
-                   (Name,
-                    (if Positive
-                     then "must be finite and greater than 0"
-                     else "must be finite")));
-         elsif X > Limit then
-            return
-              Rejected
-                (Invalid (Name, "must not exceed the critical temperature"));
-         end if;
-         return (True, Invalid_Input, 0, 0, X);
-      end Check;
+      is (if not (X >= -Long_Float'Last and X <= Long_Float'Last)
+            or else (Positive and then X <= 0.0)
+          then
+            Rejected
+              (Invalid
+                 (Name,
+                  (if Positive
+                   then "must be finite and greater than 0"
+                   else "must be finite")))
+          elsif X > Limit
+          then
+            Rejected
+              (Invalid (Name, "must not exceed the critical temperature"))
+          else (True, Invalid_Input, 0, 0, X));
       function Bad (Reason : String) return Result
       is (Fail (Absent (Reason)));
       function Finish
