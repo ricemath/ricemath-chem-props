@@ -102,11 +102,7 @@ package body Chem_Props_Suite is
 
    type Model is
      (cg_tc,
-      cg_pc,
-      cg_vc,
-      cg_tb,
-      cg_tm,
-      cg_omega,
+      cg_pc, cg_vc, cg_tb, cg_tm, cg_omega,
       rackett_volume,
       rackett_volume_ref,
       costald_volume,
@@ -245,9 +241,9 @@ package body Chem_Props_Suite is
          renames Dn.Rackett_Volume_Ref;
          function Cv (Tc, V_Star, Omega, T : Real) return Dn.Result
          renames Dn.Costald_Volume;
-         Temps                 : constant Samples :=
+         Temps                       : constant Samples :=
            [80.0, 160.0, 320.0, 480.0, 639.0, 640.0];
-         V                     : constant Real :=
+         V                           : constant Real :=
            Rv (640.0, 3.2e6, 0.27, 320.0).Item;
          Last_Direct, Last_Ref : Real := 0.0;
       begin
@@ -303,13 +299,13 @@ package body Chem_Props_Suite is
                if Row.Element (1) = Ada.Characters.Handling.To_Lower (I'Image)
                then
                   declare
-                     T     : constant Real :=
+                     T          : constant Real :=
                        (if Is_Absent (Row (3))
                         then 1.0
                         else Real (To_Float (Row (3))));
-                     R     : constant Numeric_Result :=
+                     R          : constant Numeric_Result :=
                        Evaluate (I, Row (2), T, Row (4));
-                     E     : constant String := Row (6);
+                     E          : constant String := Row (6);
                      Label : constant String :=
                        Path & " " & Row (1) & " case " & Row (2);
                   begin
@@ -338,7 +334,8 @@ package body Chem_Props_Suite is
                               * To_Float (Row (8)),
                            Label & " tolerance");
                      elsif E = "NoValue" then
-                        Assert (not R.Ok and then R.Kind = No_Value, Label);
+                        Assert
+                          (not R.Ok and then R.Kind = No_Value, Label);
                      else
                         Assert
                           (not R.Ok
