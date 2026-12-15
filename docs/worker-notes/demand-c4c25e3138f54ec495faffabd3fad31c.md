@@ -3,3 +3,4 @@ I will preserve the vapor and loader implementation and acceptance tests.
 I will read the repository rules, run focused Ada checks, and run tools/gate.sh.
 Only task changes and this required work record will be written.
 Reproduced the loader formatting failure; applied gnatformat to that body only, and the project formatting check now passes.
+Focused Ada build found two invalid anonymous aggregates in loader tests. Replaced the string aggregate with case-selected inputs and qualified the Real sample aggregate; rebuilding before full validation.

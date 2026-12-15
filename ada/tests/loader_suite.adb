@@ -41,6 +41,8 @@ package body Loader_Suite is
    package body Checks is
       package L is new Ricemath_Chem_Props.Loader (Real);
       package Wide is new Ricemath_Chem_Props.Loader (Long_Float);
+      use type L.Parse_Status;
+      use type L.Coefficients;
       Cases : constant Table := Read ("tests/fixtures/cases.tsv");
 
       function Within (Y, O, K, Scale : Long_Float) return Boolean
@@ -134,19 +136,23 @@ package body Loader_Suite is
       --  The Rust tests: blank lines, padding, error order, t bounds, and
       --  one rounding of the f64 result to the type.
       procedure Properties is
-         use type L.Parse_Status;
+         type Samples is array (Positive range <>) of Real;
          R   : constant L.Parse_Result :=
            L.Parse_Record ("invented;;;p;antoine;1;2;1 2 3");
          Pad : constant String :=
            " " & ASCII.HT & "invented " & ASCII.HT & ";;; p ;antoine; 1 ;2 ;";
       begin
-         for S of
-           [1 => "",
-            2 => "   " & ASCII.HT & " ",
-            3 => "# comment",
-            4 => " " & ASCII.HT & " # comment"]
-         loop
-            Assert (L.Parse_Record (S).Status = L.Blank, "blank line");
+         for I in 1 .. 4 loop
+            Assert
+              (L.Parse_Record
+                 (case I is
+                    when 1      => "",
+                    when 2      => "   " & ASCII.HT & " ",
+                    when 3      => "# comment",
+                    when others => " " & ASCII.HT & " # comment")
+                 .Status
+               = L.Blank,
+               "blank line");
          end loop;
          Assert (Name_Of (";bad;bad;p;bad;bad;bad;bad") = "name", "name");
          Assert (Name_Of ("x;bad;bad;p;bad;bad;bad;bad") = "inchikey", "key");
@@ -164,12 +170,13 @@ package body Loader_Suite is
          Assert (Name_Of ("a;b") = "fields", "fields");
          Assert (R.Status = L.Parsed, "parsed");
          for T of
-           [Real (To_Float ("nan")),
-            Real (To_Float ("inf")),
-            0.0,
-            -1.0,
-            0.5,
-            2.5]
+           Samples'
+             [Real (To_Float ("nan")),
+              Real (To_Float ("inf")),
+              0.0,
+              -1.0,
+              0.5,
+              2.5]
          loop
             declare
                E : constant L.Result := L.Record_Eval (R.Line, T);
