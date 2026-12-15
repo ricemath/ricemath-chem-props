@@ -118,8 +118,11 @@ fn lane_counts_and_special_lanes_and_length_errors_write_nothing() {
         check_functions::<f64>();
         check_functions::<f32>();
         ricemath_chem_props::simd_hook::force_scalar_kernel(false);
+        #[cfg(all(target_arch = "x86_64", feature = "std"))]
         if std::is_x86_feature_detected!("avx2") {
             assert_eq!(batch_kernel(), "avx2");
         }
+        #[cfg(target_arch = "aarch64")]
+        assert_eq!(batch_kernel(), "neon");
     }
 }
