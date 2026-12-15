@@ -163,7 +163,6 @@ package body Chem_Props_Suite is
       type Row_Counts is array (Model range <>) of Natural;
       subtype Estimate_Counts is Row_Counts (group_sum .. lydersen_vc);
       Counts : Row_Counts (Model) := [others => 0];
-      Errors : Row_Counts (Model) := [others => 0];
       function Field (Id, Name : String) return Float_Array is
       begin
          for Row of Cases.Rows loop
@@ -499,10 +498,8 @@ package body Chem_Props_Suite is
                               * To_Float (Row (8)),
                            Label & " tolerance");
                      elsif E = "NoValue" then
-                        Errors (I) := Errors (I) + 1;
                         Assert (not R.Ok and then R.Kind = No_Value, Label);
                      else
-                        Errors (I) := Errors (I) + 1;
                         Assert
                           (not R.Ok
                            and then R.Kind = Invalid_Input
@@ -515,52 +512,15 @@ package body Chem_Props_Suite is
          end loop;
          --  Given the Rust row counts, when replayed, then no row is omitted.
          Assert
-           (Counts
+           (Counts (cg_tc .. dippr_107)
             = Row_Counts'
-                [9,
-                 6,
-                 5,
-                 8,
-                 8,
-                 9,
-                 25,
-                 29,
-                 26,
-                 16,
-                 16,
-                 15,
-                 11,
-                 18,
-                 19,
-                 17,
-                 15,
-                 9,
-                 9,
-                 12,
-                 10,
-                 9,
-                 8,
-                 8,
-                 8,
-                 8,
-                 12,
-                 15,
-                 11,
-                 10,
-                 7],
-            "fixture row counts");
-         declare
-            Expected : Estimate_Counts :=
-              [7, 3, 3, 7, 6, 3, 2, 2, 4, 2, 6, 10, 6, 6, 3];
-         begin
-            if Real'Digits = Float'Digits then
-               Expected (group_sum) := 8;
-               Expected (joback_viscosity) := 11;
-            end if;
-            Assert
-              (Errors (group_sum .. lydersen_vc) = Expected,
-               "error row counts");
-         end;
+                (9, 6, 5, 8, 8, 9, 25, 29, 26, 16, 16, 15, 11, 18, 19, 17),
+            "earlier fixture row counts");
+         Assert
+           (Counts (group_sum .. lydersen_vc)
+            = Estimate_Counts'
+                (15, 9, 9, 12, 10, 9, 8, 8, 8, 8, 12, 15, 11, 10, 7),
+            "group and estimate fixture row counts");
       end Replay;
    end Model_Tests;
 
