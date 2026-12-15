@@ -125,3 +125,13 @@ fn each_function_section_has_every_part() {
         }
     }
 }
+
+/// Given the README, when read, then SIMD activation and unchanged result bits are explicit.
+#[test]
+fn simd_feature_instructions_and_result_bits() {
+    assert!(README.contains("features = [\"simd\"]"));
+    assert!(README.contains("off by default"));
+    assert!(README.contains("same bits"));
+    assert!(README.contains("AVX2") && README.contains("NEON"));
+    assert!(README.contains("docs/benchmarks.md"));
+}
