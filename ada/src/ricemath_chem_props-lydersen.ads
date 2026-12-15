@@ -5,9 +5,8 @@ generic
 package Ricemath_Chem_Props.Lydersen with SPARK_Mode => Off is
    package N is new Numbers (Real);
    subtype Result is N.Result;
-   --  Errors: Invalid_Input in signature order for nonpositive/nonfinite
-   --  tb or mw, then nonfinite sum. No_Value for negative, nonfinite or
-   --  nonzero subnormal results in Real.
+   --  Invalid_Input: nonpositive/nonfinite tb or mw, then nonfinite sum.
+   --  No_Value: negative, nonfinite or nonzero subnormal results in Real.
    --  tb/((0.567+sum)-sum*sum), critical temperature in K; tb in K.
    function Lydersen_Tc (Tb, Sum : Real) return Result;
    --  (101325*mw)/(0.34+sum)^2, critical pressure in Pa; mw in g/mol.
