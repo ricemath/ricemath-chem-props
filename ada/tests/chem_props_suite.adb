@@ -7,16 +7,12 @@ with Interfaces;
 with Ricemath_Chem_Props.Floats;
 with Ricemath_Chem_Props.Libm;
 with Ricemath_Chem_Props;
-
 package body Chem_Props_Suite is
-
    use AUnit.Assertions;
    use type Interfaces.Unsigned_64;
-
    package Float_Constants is new Ricemath_Chem_Props.Real_Constants (Float);
    package Long_Constants is new
      Ricemath_Chem_Props.Real_Constants (Long_Float);
-
    --  The version line of Cargo.toml, read from the path in the variable.
    function Cargo_Version return String is
       Var  : constant String := "RICEMATH_CARGO_TOML";
@@ -42,7 +38,6 @@ package body Chem_Props_Suite is
       Ada.Text_IO.Close (File);
       return "";
    end Cargo_Version;
-
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -50,7 +45,6 @@ package body Chem_Props_Suite is
         (Ricemath_Chem_Props.Version = Cargo_Version,
          "Version differs from Cargo.toml: " & Cargo_Version);
    end Test_Version;
-
    procedure Test_Invalid_Text (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       E : constant Ricemath_Chem_Props.Error :=
@@ -60,7 +54,6 @@ package body Chem_Props_Suite is
         (Ricemath_Chem_Props.Message (E) = "invalid input t: must be finite",
          "wrong text: " & Ricemath_Chem_Props.Message (E));
    end Test_Invalid_Text;
-
    procedure Test_No_Value_Text (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
@@ -71,7 +64,6 @@ package body Chem_Props_Suite is
         (Ricemath_Chem_Props.Message (E) = "no value: overflow",
          "wrong text: " & Ricemath_Chem_Props.Message (E));
    end Test_No_Value_Text;
-
    procedure Same (Actual, Expected : Long_Float; Name : String) is
    begin
       Assert
@@ -82,7 +74,6 @@ package body Chem_Props_Suite is
          & " /= "
          & Expected'Image);
    end Same;
-
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Rust_R : constant Long_Float := 8.314_462_618_153_24;
@@ -99,7 +90,6 @@ package body Chem_Props_Suite is
         (Ricemath_Chem_Props.Form'Pos (Ricemath_Chem_Props.Shomate) = 11,
          "Form has 12 values");
    end Test_Constants;
-
    procedure Count
      (File : String; Expected : Natural; Columns : Natural)
    is
@@ -112,7 +102,6 @@ package body Chem_Props_Suite is
         (Natural (Table.Columns.Length) = Columns,
          File & ": columns" & Table.Columns.Length'Image);
    end Count;
-
    --  The row counts of the Go reader: the lines that do not start with "#", less the header.
    procedure Test_Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -122,7 +111,6 @@ package body Chem_Props_Suite is
       Count ("tests/fixtures/values.tsv", 1114, 9);
       Count ("tests/fixtures/values_f32.tsv", 1114, 9);
    end Test_Row_Counts;
-
    procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Path : constant String := "ada/tests/data/bad_row.tsv";
@@ -139,7 +127,6 @@ package body Chem_Props_Suite is
             = Path & ":4: got 2 fields, want 3",
             Ada.Exceptions.Exception_Message (E));
    end Test_Bad_Row;
-
    procedure Test_Parse_And_Replay_Rules
      (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
@@ -165,10 +152,8 @@ package body Chem_Props_Suite is
       Assert (not Fixture.Error_Matches ("InvalidInput:t", True, "p"), "other");
       Assert (Fixture.Error_Matches ("NoValue", False, ""), "no value");
    end Test_Parse_And_Replay_Rules;
-
    function Hex (S : String) return Interfaces.Unsigned_64
    is (Interfaces.Unsigned_64'Value ("16#" & S & "#"));
-
    --  Each line of the table is the bits that the Rust libm crate gave.
    procedure Test_Libm_Bits (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -196,7 +181,6 @@ package body Chem_Props_Suite is
       end loop;
       Assert (Seen > 500, "rows" & Seen'Image);
    end Test_Libm_Bits;
-
    procedure Test_Float_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
@@ -213,7 +197,6 @@ package body Chem_Props_Suite is
          and then Fixture.Same_Bits (F32.To_F64 (F32.Epsilon), 2.0**(-23)),
          "epsilon");
    end Test_Float_Helpers;
-
    overriding
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
@@ -232,12 +215,10 @@ package body Chem_Props_Suite is
       Register_Routine
         (T, Test_Constants'Access, "Constants equal Rust, both float types");
    end Register_Tests;
-
    overriding
    function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
       return AUnit.Format ("Ricemath_Chem_Props");
    end Name;
-
 end Chem_Props_Suite;

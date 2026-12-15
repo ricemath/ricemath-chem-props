@@ -6,21 +6,16 @@ with Interfaces.C;
 with Interfaces.C.Strings;
 with System;
 with Ricemath_Chem_Props.Libm;
-
 package body Fixture is
-
    use type Ada.Containers.Count_Type;
    use type Interfaces.C.size_t;
    use type Interfaces.Unsigned_64;
-
    function C_Strtod
      (S : Interfaces.C.Strings.chars_ptr; Last : System.Address)
       return Interfaces.C.double
    with Import, Convention => C, External_Name => "strtod";
-
    function Image (N : Natural) return String
    is (Ada.Strings.Fixed.Trim (N'Image, Ada.Strings.Left));
-
    procedure Split (Line : String; Fields : in out String_Vectors.Vector) is
       Start : Positive := Line'First;
    begin
@@ -32,7 +27,6 @@ package body Fixture is
       end loop;
       Fields.Append (Line (Start .. Line'Last));
    end Split;
-
    function Read (Path : String) return Table is
       File   : Ada.Text_IO.File_Type;
       Result : Table;
@@ -73,17 +67,6 @@ package body Fixture is
       end if;
       return Result;
    end Read;
-
-   function Col (T : Table; Name : String) return Natural is
-   begin
-      for I in 1 .. Natural (T.Columns.Length) loop
-         if T.Columns (I) = Name then
-            return I;
-         end if;
-      end loop;
-      return 0;
-   end Col;
-
    procedure Parse_Float
      (Field : String; Value : out Long_Float; Present : out Boolean)
    is
@@ -105,17 +88,14 @@ package body Fixture is
       end if;
       Present := True;
    end Parse_Float;
-
    function Within (Y, O, K, Eps, Scale : Long_Float) return Boolean is
       Err : constant Long_Float := abs (Y - O);
    begin
       return Err <= K * Eps * Scale;
    end Within;
-
    function Same_Bits (A, B : Long_Float) return Boolean
    is (Ricemath_Chem_Props.Libm.To_Bits (A)
        = Ricemath_Chem_Props.Libm.To_Bits (B));
-
    function Error_Matches
      (Want : String; Got_Invalid : Boolean; Got_Name : String) return Boolean
    is
@@ -130,5 +110,4 @@ package body Fixture is
       end if;
       return not Got_Invalid;
    end Error_Matches;
-
 end Fixture;
