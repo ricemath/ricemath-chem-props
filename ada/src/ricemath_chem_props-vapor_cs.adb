@@ -51,24 +51,21 @@ is
       Check : constant Numeric_Result := Pressure_Checks (Tc, Pc, Omega, T);
       Tr    : constant Long_Float := F64 (T) / F64 (Tc);
       Tau   : constant Long_Float := (F64 (Tc) - F64 (T)) / F64 (Tc);
-      P15   : constant Long_Float := N.Power (Tau, 1.5);
-      P25   : constant Long_Float := N.Power (Tau, 2.5);
-      P5    : constant Long_Float := N.Power (Tau, 5.0);
       W     : constant Long_Float := F64 (Omega);
       function G (Q0, Q1, Q2, Q3 : Long_Float) return Long_Float
-      is ((((Q0 * Tau + Q1 * P15) + Q2 * P25) + Q3 * P5) / Tr);
+      is ((((Q0 * Tau + Q1 * N.Power (Tau, 1.5)) + Q2 * N.Power (Tau, 2.5))
+           + Q3 * N.Power (Tau, 5.0)) / Tr);
    begin
       if not Check.Ok then
          return N.Fail (Check.Err);
       end if;
-      declare
-         G0 : constant Long_Float := G (-5.97616, 1.29874, -0.60394, -1.06841);
-         G1 : constant Long_Float := G (-5.03365, 1.11505, -5.41217, -7.46628);
-         G2 : constant Long_Float := G (-0.64771, 2.41539, -4.26979, 3.25259);
-      begin
-         return
-           N.Finish (F64 (Pc) * N.Exponential ((G0 + W * G1) + (W * W) * G2));
-      end;
+      return
+        N.Finish
+          (F64 (Pc)
+           * N.Exponential
+               ((G (-5.97616, 1.29874, -0.60394, -1.06841)
+                 + W * G (-5.03365, 1.11505, -5.41217, -7.46628))
+                + (W * W) * G (-0.64771, 2.41539, -4.26979, 3.25259)));
    end Ambrose_Walton_Pressure;
 
    function Acentric_Factor (Pc, Psat : Real) return Result is

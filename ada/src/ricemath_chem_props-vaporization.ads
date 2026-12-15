@@ -1,6 +1,4 @@
---  Caller inputs only. No property data is included.
 --  SPARK_Mode is Off: correlations use float arithmetic.
-
 generic
    type Real is digits <>;
 package Ricemath_Chem_Props.Vaporization with SPARK_Mode => Off is
