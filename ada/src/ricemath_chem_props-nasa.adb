@@ -15,8 +15,8 @@ is
      (A : Wide_Array; T : Long_Float; Form : Positive) return Long_Float
    is
       S : constant Long_Float := T / 1000.0;
-      function Left (B, C, D, E, F : Long_Float) return Long_Float
-      is ((((B * T + C) * T + D) * T + E) * T + F);
+      function Left (V4, V3, V2, V1, V0 : Long_Float) return Long_Float
+      is ((((V4 * T + V3) * T + V2) * T + V1) * T + V0);
       function Right (B, C, D, E, X : Long_Float) return Long_Float
       is (X * (B + X * (C + X * (D + X * E))));
       function Q (B, C, D, E : Long_Float) return Long_Float
@@ -27,45 +27,29 @@ is
       E : constant Long_Float := A (3);
       F : constant Long_Float := A (4);
    begin
-      case Form is
-         when 1      =>
-            return Left (F, E, D, C, B);
-
-         when 2      =>
-            return Left (F / 5.0, E / 4.0, D / 3.0, C / 2.0, B) + A (5) / T;
-
-         when 3      =>
-            return
-              (B * Log (T) + Left (F / 4.0, E / 3.0, D / 2.0, C, 0.0)) + A (6);
-
-         when 4      =>
-            return ((B / T + C) / T + D) + Q (1.0, 1.0, 1.0, 1.0);
-
-         when 5      =>
-            return
-              (((-B / T + C * Log (T)) / T + D) + Q (2.0, 3.0, 4.0, 5.0))
-              + A (7) / T;
-
-         when 6      =>
-            return
-              (((-B / (2.0 * T) - C) / T + D * Log (T))
-               + Q (1.0, 2.0, 3.0, 4.0))
-              + A (8);
-
-         when 7      =>
-            return (B + S * (C + S * (D + S * E))) + F / (S * S);
-
-         when 8      =>
-            return
-              ((Right (B, C / 2.0, D / 3.0, E / 4.0, S) - F / S) + A (5))
-              - A (7);
-
-         when others =>
-            return
-              ((B * Log (S) + S * (C + S * (D / 2.0 + S * (E / 3.0))))
-               - F / (2.0 * (S * S)))
-              + A (6);
-      end case;
+      return
+        (case Form is
+           when 1      => Left (F, E, D, C, B),
+           when 2      =>
+             Left (F / 5.0, E / 4.0, D / 3.0, C / 2.0, B) + A (5) / T,
+           when 3      =>
+             (B * Log (T) + Left (F / 4.0, E / 3.0, D / 2.0, C, 0.0)) + A (6),
+           when 4      => ((B / T + C) / T + D) + Q (1.0, 1.0, 1.0, 1.0),
+           when 5      =>
+             (((-B / T + C * Log (T)) / T + D) + Q (2.0, 3.0, 4.0, 5.0))
+             + A (7) / T,
+           when 6      =>
+             (((-B / (2.0 * T) - C) / T + D * Log (T))
+              + Q (1.0, 2.0, 3.0, 4.0))
+             + A (8),
+           when 7      => (B + S * (C + S * (D + S * E))) + F / (S * S),
+           when 8      =>
+             ((Right (B, C / 2.0, D / 3.0, E / 4.0, S) - F / S) + A (5))
+             - A (7),
+           when others =>
+             ((B * Log (S) + S * (C + S * (D / 2.0 + S * (E / 3.0))))
+              - F / (2.0 * (S * S)))
+             + A (6));
    end Formula;
    function Evaluate
      (C : Coefficients; T : Real; Form : Positive) return Result
@@ -73,16 +57,12 @@ is
       A : Wide_Array := [others => 0.0];
    begin
       for I in C'Range loop
-         declare
-            R : constant Numeric_Result :=
-              N.Check
-                ((if Form <= 6 then "a" else "c"), Long_Float (C (I)), False);
-         begin
-            if not R.Ok then
-               return N.Fail (R.Err);
-            end if;
-            A (I - 1) := R.Item;
-         end;
+         A (I - 1) := Long_Float (C (I));
+         if not (abs A (I - 1) <= Long_Float'Last) then
+            return
+              N.Fail
+                (Invalid ((if Form <= 6 then "a" else "c"), "must be finite"));
+         end if;
       end loop;
       declare
          R : constant Numeric_Result := N.Check ("t", Long_Float (T));
