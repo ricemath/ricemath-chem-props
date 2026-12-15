@@ -1,3 +1,6 @@
 Read the plan and batch implementation before selecting SIMD work.
 Check the part 1 outcome and preserve scalar bit identity and default unsafe prohibition.
 Implement only kernels supported by that outcome, then run focused tests and the project gate.
+Found three selected polynomial batch functions; no no-gain outcome was recorded in their module.
+Dispatch needs src/batch.rs and the crate-level forbid change needs src/lib.rs; both paths are absent from packet scope, and AGENTS.md protects src/lib.rs.
+Run the current batch tests and gate to establish the baseline; request the minimum scope decision before changing protected code.
