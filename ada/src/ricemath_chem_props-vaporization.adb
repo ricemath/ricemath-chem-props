@@ -37,8 +37,12 @@ is
    function Below
      (Name, Reason : String; X, Limit : Long_Float) return Numeric_Result
    is (if X >= Limit
-       then (False, Invalid_Input, Name'Length, Reason'Length,
-             Invalid (Name, Reason))
+       then
+         (False,
+          Invalid_Input,
+          Name'Length,
+          Reason'Length,
+          Invalid (Name, Reason))
        else (True, Invalid_Input, 0, 0, X));
 
    function Watson_Enthalpy
@@ -85,7 +89,8 @@ is
       declare
          W : constant Long_Float := (F64 (Tc) - F64 (T)) / F64 (Tc);
          S : constant Long_Float :=
-           7.08 * N.Power (W, 0.354)
+           7.08
+           * N.Power (W, 0.354)
            + (10.95 * F64 (Omega)) * N.Power (W, 0.456);
       begin
          return N.Finish ((R * F64 (Tc)) * S);
@@ -111,8 +116,7 @@ is
          Kf  : constant Long_Float := ((1.093 * R) * F64 (Tc)) * Tbr;
       begin
          return
-           N.Finish
-             (Kf * ((Ln (F64 (Pc) / 1.0e5) - 1.013) / (0.930 - Tbr)));
+           N.Finish (Kf * ((Ln (F64 (Pc) / 1.0e5) - 1.013) / (0.930 - Tbr)));
       end;
    end Riedel_Enthalpy;
 

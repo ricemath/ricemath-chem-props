@@ -62,9 +62,7 @@ is
          return N.Fail (Check.Err);
       end if;
       return
-        N.Finish
-          (F64 (Pc)
-           * N.Exponential (F0 (Tr) + F64 (Omega) * F1 (Tr)));
+        N.Finish (F64 (Pc) * N.Exponential (F0 (Tr) + F64 (Omega) * F1 (Tr)));
    end Lee_Kesler_Pressure;
 
    function Ambrose_Walton_Pressure (Tc, Pc, Omega, T : Real) return Result is
@@ -87,8 +85,7 @@ is
          G2 : constant Long_Float := G (-0.64771, 2.41539, -4.26979, 3.25259);
       begin
          return
-           N.Finish
-             (F64 (Pc) * N.Exponential ((G0 + W * G1) + (W * W) * G2));
+           N.Finish (F64 (Pc) * N.Exponential ((G0 + W * G1) + (W * W) * G2));
       end;
    end Ambrose_Walton_Pressure;
 
@@ -124,8 +121,7 @@ is
       declare
          Th : constant Long_Float := F64 (Tb) / F64 (Tc);
       begin
-         return
-           N.Finish ((Ln (Atm / F64 (Pc)) - F0 (Th)) / F1 (Th), False);
+         return N.Finish ((Ln (Atm / F64 (Pc)) - F0 (Th)) / F1 (Th), False);
       end;
    end Lee_Kesler_Acentric;
 end Ricemath_Chem_Props.Vapor_Cs;
