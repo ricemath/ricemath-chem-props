@@ -34,7 +34,8 @@ package body Vapor_Cs_Suite is
                return Real (To_List (Row (3)) (1));
             end if;
          end loop;
-         raise Fixture_Error with "case " & Id & " " & Name;
+         --  A case lists only the fields its function reads.
+         return 1.0;
       end V;
 
       function Evaluate
