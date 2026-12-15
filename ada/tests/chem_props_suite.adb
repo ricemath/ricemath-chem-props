@@ -727,7 +727,9 @@ package body Chem_Props_Suite is
                               * To_Float (Row (8)),
                            Label & " tolerance");
                      elsif E = "NoValue" then
-                        Assert (not R.Ok and then R.Kind = No_Value, Label);
+                        Assert
+                          (not R.Ok and then R.Kind = No_Value,
+                           Label & (if R.Ok then " value " & R.Item'Image else Message (R.Err)));
                      else
                         Assert
                           (not R.Ok
