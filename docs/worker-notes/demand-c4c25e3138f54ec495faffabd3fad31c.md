@@ -18,3 +18,6 @@ Full gate passed Ada build, formatting, proof and AUnit steps; verification of t
 Full gate passed Ada build, formatting, proof and AUnit steps; verification of the remaining bindings continues.
 Full gate passed Ada build, formatting, proof and AUnit steps; verification of the remaining bindings continues.
 Full gate reached the XLL Wine harness, then failed because Wine tried to create its server directory under read-only /run/user/1000. Will use a writable runtime directory for verification without changing project code.
+Gate exited 1 only at the final XLL Wine harness: wineserver cannot create /run/user/1000/wine/server-802-1601ddd on the read-only filesystem.
+A retry with writable XDG_RUNTIME_DIR and TMPDIR failed at the same path. The sandbox also rejects a private mount namespace. No gate or XLL code was changed.
+Finished: loader formatting corrected; existing loader tests compile and all 15 Ada tests pass. Full gate passed through Ada and other binding checks but cannot finish the Wine harness in this sandbox.
