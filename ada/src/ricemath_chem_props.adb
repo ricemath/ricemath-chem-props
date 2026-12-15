@@ -36,7 +36,7 @@ is
    package body Numbers with SPARK_Mode => Off is
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
       Zero : constant Long_Float := Long_Float'Value ("0.0");
-      Infinity : constant Long_Float := Long_Float'Last * 2.0;
+      Infinity : constant Long_Float := Long_Float'Last * Long_Float'Value ("2.0");
       function Fail (E : Error) return Result is
         ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
       function Pack (R : Result) return Numeric_Result is

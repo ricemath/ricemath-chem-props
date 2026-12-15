@@ -10,6 +10,7 @@ with Fixture_Reader;
 package body Chem_Props_Suite is
 
    use AUnit.Assertions;
+   use Ricemath_Chem_Props;
 
    package Float_Constants is new Ricemath_Chem_Props.Real_Constants (Float);
    package Long_Constants is new
@@ -112,8 +113,9 @@ package body Chem_Props_Suite is
       Cases : constant Table := Read ("tests/fixtures/cases.tsv");
       Rows : constant Table := Read (Path);
       Count : Natural := 0;
-      Counts : array (1 .. 16) of Natural := [others => 0];
-      Expected : constant array (1 .. 16) of Natural :=
+      type Row_Counts is array (1 .. 16) of Natural;
+      Counts : Row_Counts := [others => 0];
+      Expected : constant Row_Counts :=
         [9, 6, 5, 8, 8, 9, 25, 29, 26, 16, 16, 15, 11, 13, 25, 17];
       Names : constant String_Vectors.Vector :=
         String_Vectors.To_Vector ("cg_tc", 1) & "cg_pc" & "cg_vc" & "cg_tb" & "cg_tm"
@@ -127,7 +129,7 @@ package body Chem_Props_Suite is
                return To_List (Row (3));
             end if;
          end loop;
-         return (1 .. 0 => 0.0);
+         return [1 .. 0 => 0.0];
       end Field;
       function One (Id, Name : String) return Real is
         (Real (Field (Id, Name) (1)));
@@ -180,19 +182,19 @@ package body Chem_Props_Suite is
    begin
       for Row of Rows.Rows loop
          for I in Counts'Range loop
-            if Row (1) = Names (I) then
+            if Row.Element (1) = Names.Element (I) then
                declare
                   T : constant Real :=
                     (if Is_Absent (Row (3)) then 1.0 else Real (To_Float (Row (3))));
                   R : constant Numeric_Result := Evaluate (Row (1), Row (2), T, Row (4));
-                  E : constant String := Row (10);
+                  E : constant String := Row (6);
                   Label_Text : constant String := Path & " " & Row (1) & " case " & Row (2);
                begin
                   Count := Count + 1;
                   Counts (I) := Counts (I) + 1;
                   if E = "-" then
                      Assert (R.Ok, Label_Text & " unexpected error");
-                     Assert (abs (R.Item - To_Float (Row (6))) <=
+                     Assert (abs (R.Item - To_Float (Row (7))) <=
                        To_Float (Row (9)) * Long_Float (Real'Model_Epsilon)
                        * To_Float (Row (8)), Label_Text & " tolerance");
                   elsif E = "NoValue" then
