@@ -52,13 +52,9 @@ package body Ricemath_Chem_Props.Joback is
    function Inputs (Sums : Wide_Sums; T : Real) return Numeric_Result is
    begin
       for S of Sums loop
-         declare
-            C : constant Numeric_Result := N.Check ("sums", S, False);
-         begin
-            if not C.Ok then
-               return C;
-            end if;
-         end;
+         if not (S >= -Long_Float'Last and S <= Long_Float'Last) then
+            return N.Check ("sums", S, False);
+         end if;
       end loop;
       return N.Check ("t", Long_Float (T));
    end Inputs;
