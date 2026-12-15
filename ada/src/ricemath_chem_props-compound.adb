@@ -28,7 +28,10 @@ is
    --  Rust strings use UTF-8. Match the Unicode White_Space encodings.
    --  A different or incomplete encoding consumes no bytes.
    function Blank_Width (Text : String) return Natural
-   with Pre => Text'Length > 0
+   with
+     Pre    => Text'Length > 0,
+     Post   => Blank_Width'Result <= Text'Length,
+     Global => null
    is
       First : constant Positive := Text'First;
       B1    : constant Natural := Character'Pos (Text (First));
@@ -66,10 +69,12 @@ is
       return 0;
    end Blank_Width;
 
-   function Is_Blank (Text : String) return Boolean is
+   function Is_Blank (Text : String) return Boolean with Global => null is
       Offset : Natural := 0;
    begin
       while Offset < Text'Length loop
+         pragma Loop_Invariant (Offset <= Text'Length);
+         pragma Loop_Variant (Decreases => Text'Length - Offset);
          declare
             Width : constant Natural :=
               Blank_Width (Text (Text'First + Offset .. Text'Last));
