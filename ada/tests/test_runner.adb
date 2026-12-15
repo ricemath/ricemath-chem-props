@@ -4,6 +4,7 @@ with AUnit.Test_Suites;
 with AUnit.Test_Cases;
 with Chem_Props_Suite;
 with Compound_Suite;
+with Doc_Suite;
 with Loader_Suite;
 with Vapor_Cs_Suite;
 
@@ -23,6 +24,9 @@ procedure Test_Runner is
    Vapor_Cs_Test : constant AUnit.Test_Cases.Test_Case_Access :=
      new Vapor_Cs_Suite.Test;
 
+   Doc_Test : constant AUnit.Test_Cases.Test_Case_Access :=
+     new Doc_Suite.Test;
+
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
@@ -31,6 +35,7 @@ procedure Test_Runner is
       Result.Add_Test (Compound_Test);
       Result.Add_Test (Loader_Test);
       Result.Add_Test (Vapor_Cs_Test);
+      Result.Add_Test (Doc_Test);
       return Result;
    end Suite;
 

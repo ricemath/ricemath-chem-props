@@ -72,8 +72,6 @@ package body Doc_Suite is
    function First_Difference (Expected, Actual : String) return Natural is
       E_Start : Positive := Expected'First;
       A_Start : Positive := Actual'First;
-      E_Last  : Natural;
-      A_Last  : Natural;
       Count   : Natural := 0;
    begin
       while E_Start <= Expected'Last or else A_Start <= Actual'Last loop
@@ -81,13 +79,20 @@ package body Doc_Suite is
          if E_Start > Expected'Last or else A_Start > Actual'Last then
             return Count;
          end if;
-         Next_Line (Expected, E_Start, E_Last, E_Start);
-         Next_Line (Actual, A_Start, A_Last, A_Start);
-         if Expected (E_Start - (E_Last + 2 - E_Start + 1) .. E_Last)
-           /= Actual (A_Start - (A_Last + 2 - A_Start + 1) .. A_Last)
-         then
-            return Count;
-         end if;
+         declare
+            E_Last : Natural;
+            A_Last : Natural;
+            E_Next : Positive;
+            A_Next : Positive;
+         begin
+            Next_Line (Expected, E_Start, E_Last, E_Next);
+            Next_Line (Actual, A_Start, A_Last, A_Next);
+            if Expected (E_Start .. E_Last) /= Actual (A_Start .. A_Last) then
+               return Count;
+            end if;
+            E_Start := E_Next;
+            A_Start := A_Next;
+         end;
       end loop;
       return 0;
    end First_Difference;
@@ -149,6 +154,13 @@ package body Doc_Suite is
       return Line (Line'First + Prefix'Length .. Stop - 1);
    end Declared;
 
+   procedure Check_Part (Text, Name, Part : String) is
+   begin
+      Assert
+        (Ada.Strings.Fixed.Index (Text, Part) > 0,
+         Doc_Path & ": section " & Name & " has no " & Part);
+   end Check_Part;
+
    --  A section of the page: its header line has the name, and the text up
    --  to the next header has the four parts.
    procedure Check_Section (Doc, Name : String) is
@@ -158,21 +170,17 @@ package body Doc_Suite is
    begin
       Assert (Start > 0, Doc_Path & ": no section for " & Name);
       Stop :=
-        Ada.Strings.Fixed.Index (Doc (Start + 1 .. Doc'Last), LF & "## ");
+        Ada.Strings.Fixed.Index (Doc (Start + 1 .. Doc'Last), LF & "##");
       if Stop = 0 then
          Stop := Doc'Last;
       end if;
       declare
          Body_Text : constant String := Doc (Start .. Stop);
       begin
-         for Part of
-           [new String'("**Call:**"), new String'("**Units:**"),
-            new String'("**Errors:**"), new String'("**Example:**")]
-         loop
-            Assert
-              (Ada.Strings.Fixed.Index (Body_Text, Part.all) > 0,
-               Doc_Path & ": section " & Name & " has no " & Part.all);
-         end loop;
+         Check_Part (Body_Text, Name, "**Call:**");
+         Check_Part (Body_Text, Name, "**Units:**");
+         Check_Part (Body_Text, Name, "**Errors:**");
+         Check_Part (Body_Text, Name, "**Example:**");
       end;
    end Check_Section;
 
