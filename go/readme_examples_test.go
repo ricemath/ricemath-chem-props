@@ -24,19 +24,23 @@ func readmeExamples(readme string) []readmeExample {
 }
 
 // readmeRun runs one main package in a temporary folder of this module and returns its output.
-func readmeRun(source string) (string, error) {
+func readmeRun(source string) (output string, err error) {
 	dir, err := os.MkdirTemp(".", "readmerun")
 	if err != nil {
 		return "", err
 	}
-	defer func() { _ = os.RemoveAll(dir) }()
-	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600); err != nil {
-		return "", err
+	defer func() {
+		if rmErr := os.RemoveAll(dir); rmErr != nil && err == nil {
+			err = rmErr
+		}
+	}()
+	if writeErr := os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600); writeErr != nil {
+		return "", writeErr
 	}
 	cmd := exec.Command("go", "run", ".")
 	cmd.Dir = dir
-	out, err := cmd.CombinedOutput()
-	return strings.TrimRight(string(out), "\n"), err
+	out, runErr := cmd.CombinedOutput()
+	return strings.TrimRight(string(out), "\n"), runErr
 }
 
 // readmeMismatch runs every example block of the page and compares its output with the block after it.
