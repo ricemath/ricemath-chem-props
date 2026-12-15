@@ -1,4 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+with Ada.Characters.Handling;
 --  SPARK_Mode is Off: correlations use float arithmetic.
 
 package body Ricemath_Chem_Props.Transport
@@ -50,38 +51,20 @@ is
       end case;
    end Formula;
    function Evaluate (V : Inputs; Form : Positive) return Result is
-      function Name (I : Positive) return String
-      is (if Form = 1
-          then
-            (case I is
-               when 1      => "tc",
-               when 2      => "pc",
-               when 3      => "omega",
-               when 4      => "mw",
-               when others => "t")
-          elsif Form = 2
-          then
-            (case I is
-               when 1      => "mw",
-               when 2      => "sigma",
-               when 3      => "eps_k",
-               when others => "t")
-          elsif Form = 3
-          then
-            (case I is
-               when 1      => "tc",
-               when 2      => "tb",
-               when 3      => "mw",
-               when others => "t")
-          else
-            (case I is
-               when 1      => "mw",
-               when 2      => "cv",
-               when others => "eta"));
+      type Key is (tc, pc, omega, mw, t, sigma, eps_k, tb, cv, eta);
+      type Keys is array (1 .. 5) of Key;
+      type Key_Table is array (1 .. 5) of Keys;
+      Names : constant Key_Table :=
+        [[tc, pc, omega, mw, t],
+         [mw, sigma, eps_k, t, t],
+         [tc, tb, mw, t, t],
+         [mw, cv, eta, eta, eta],
+         [mw, cv, eta, eta, eta]];
    begin
       for I in V'Range loop
          declare
-            Key : constant String := Name (I);
+            Key : constant String :=
+              Ada.Characters.Handling.To_Lower (Names (Form) (I)'Image);
             R   : constant Numeric_Result :=
               N.Check
                 (Key,

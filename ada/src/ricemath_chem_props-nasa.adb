@@ -15,48 +15,47 @@ is
      (A : Wide_Array; T : Long_Float; Form : Positive) return Long_Float
    is
       S : constant Long_Float := T / 1000.0;
-      function Q (D0, D1, D2, D3 : Long_Float) return Long_Float
+      Q : Long_Float;
+      function Tail (D0, D1, D2, D3 : Long_Float) return Long_Float
       is (T
           * (A (3)
              / D0
              + T * (A (4) / D1 + T * (A (5) / D2 + T * (A (6) / D3)))));
+      function Divisor (I : Positive) return Long_Float
+      is (if Form = 1
+          then 1.0
+          elsif Form = 2
+          then Long_Float (I + 1)
+          else Long_Float (I));
    begin
       case Form is
-         when 1      =>
-            return (((A (4) * T + A (3)) * T + A (2)) * T + A (1)) * T + A (0);
-
-         when 2      =>
-            return
-              ((((A (4) / 5.0 * T + A (3) / 4.0) * T + A (2) / 3.0)
-                * T
-                + A (1) / 2.0)
-               * T
-               + A (0))
-              + A (5) / T;
-
-         when 3      =>
-            return
-              (A (0)
-               * Log (T)
-               + (((A (4) / 4.0 * T + A (3) / 3.0) * T + A (2) / 2.0)
-                  * T
-                  + A (1))
-                 * T)
-              + A (6);
+         when 1 .. 3 =>
+            Q := A (4) / Divisor (4);
+            for I in reverse 1 .. 3 loop
+               Q := Q * T + A (I) / Divisor (I);
+            end loop;
+            if Form = 1 then
+               return Q * T + A (0);
+            elsif Form = 2 then
+               return (Q * T + A (0)) + A (5) / T;
+            else
+               return (A (0) * Log (T) + Q * T) + A (6);
+            end if;
 
          when 4      =>
-            return ((A (0) / T + A (1)) / T + A (2)) + Q (1.0, 1.0, 1.0, 1.0);
+            return
+              ((A (0) / T + A (1)) / T + A (2)) + Tail (1.0, 1.0, 1.0, 1.0);
 
          when 5      =>
             return
               (((-A (0) / T + A (1) * Log (T)) / T + A (2))
-               + Q (2.0, 3.0, 4.0, 5.0))
+               + Tail (2.0, 3.0, 4.0, 5.0))
               + A (7) / T;
 
          when 6      =>
             return
               (((-A (0) / (2.0 * T) - A (1)) / T + A (2) * Log (T))
-               + Q (1.0, 2.0, 3.0, 4.0))
+               + Tail (1.0, 2.0, 3.0, 4.0))
               + A (8);
 
          when 7      =>
