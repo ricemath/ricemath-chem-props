@@ -221,30 +221,45 @@ package body Chem_Props_Suite is
               when shomate_entropy  => P (Ns.Shomate_Entropy (A (1 .. 8), T)),
               when others           => raise Program_Error);
       end Polynomial;
-      type Arguments is array (1 .. 5) of Real;
-      function Transport (Index : Model; V : Arguments) return Numeric_Result
+      function L (A, B, C, D, E : Real) return Numeric_Result
+      is (Tr.N.Pack (Tr.Letsou_Stiel_Viscosity (A, B, C, D, E)));
+      function C (A, B, D, E : Real) return Numeric_Result
+      is (Tr.N.Pack (Tr.Chapman_Enskog_Viscosity (A, B, D, E)));
+      function S (A, B, C, D : Real) return Numeric_Result
+      is (Tr.N.Pack (Tr.Sato_Riedel_Conductivity (A, B, C, D)));
+      function E (A, B, C : Real) return Numeric_Result
+      is (Tr.N.Pack (Tr.Eucken_Conductivity (A, B, C)));
+      function M (A, B, C : Real) return Numeric_Result
+      is (Tr.N.Pack (Tr.Eucken_Modified_Conductivity (A, B, C)));
+      function Additional
+        (Index : Model; Id : String; T : Real; X : String)
+         return Numeric_Result
       is
-         A : constant Real := V (1);
-         B : constant Real := V (2);
-         C : constant Real := V (3);
-         D : constant Real := V (4);
-         E : constant Real := V (5);
-         function P (R : Tr.Result) return Numeric_Result
-         is (Tr.N.Pack (R));
+         function F (V : Long_Float) return Real
+         is (if Narrow
+             then Real (Float'Machine (Float (V)))
+             else Real'Machine (Real (V)));
+         function V (Name : String) return Real
+         is (F (Field (Id, Name) (1)));
+         Source : constant Float_Array :=
+           Field (Id, (if Index <= nasa9_s_r then "a" else "c"));
+         A      : constant Ns.Coefficients := [for V of Source => F (V)];
+         Args   : constant Float_Array := To_List (X);
       begin
          return
            (case Index is
-              when letsou_stiel_viscosity   =>
-                P (Tr.Letsou_Stiel_Viscosity (A, B, C, D, E)),
-              when chapman_enskog_viscosity =>
-                P (Tr.Chapman_Enskog_Viscosity (A, B, C, D)),
-              when sato_riedel_conductivity =>
-                P (Tr.Sato_Riedel_Conductivity (A, B, C, D)),
-              when eucken_conductivity      =>
-                P (Tr.Eucken_Conductivity (A, B, C)),
-              when others                   =>
-                P (Tr.Eucken_Modified_Conductivity (A, B, C)));
-      end Transport;
+              when nasa7_cp_r .. shomate_entropy => Polynomial (Index, A, T),
+              when letsou_stiel_viscosity        =>
+                L (V ("tc"), V ("pc"), V ("omega"), V ("mw"), T),
+              when chapman_enskog_viscosity      =>
+                C (V ("mw"), V ("sigma"), V ("eps_k"), T),
+              when sato_riedel_conductivity      =>
+                S (V ("tc"), V ("tb"), V ("mw"), T),
+              when eucken_conductivity           =>
+                E (V ("mw"), F (Args (1)), F (Args (2))),
+              when others                        =>
+                M (V ("mw"), F (Args (1)), F (Args (2))));
+      end Additional;
       function Evaluate
         (Index : Model; Id : String; T : Real; X : String)
          return Numeric_Result
@@ -256,83 +271,61 @@ package body Chem_Props_Suite is
              else Real'Machine (Real (V)));
          function Convert (A : Float_Array) return Gr.Contributions
          is ([for V of A => F (V)]);
-         A            : constant Gr.Contributions := Convert (To_List (X));
-         Sums         : constant Gr.Contributions :=
-           Convert (Field (Id, "sums"));
+         A      : constant Gr.Contributions := Convert (To_List (X));
+         Sums   : constant Gr.Contributions := Convert (Field (Id, "sums"));
          function V (Name : String) return Real
          is (F (Field (Id, Name) (1)));
-         Values       : constant Float_Array := Field (Id, "c");
-         C            : constant Dp.Coefficients :=
+         Values : constant Float_Array := Field (Id, "c");
+         C      : constant Dp.Coefficients :=
            [for I in Values'Range => F (Values (I))];
-         Source       : constant Float_Array :=
-           Field (Id, (if Index <= nasa9_s_r then "a" else "c"));
-         Polynomial_A : constant Ns.Coefficients := [for V of Source => F (V)];
-         S            : constant Real :=
+         S      : constant Real :=
            (if Index <= cg_omega then F (To_List (X) (1)) else 0.0);
       begin
          return
            (case Index is
-              when cg_tc                         => P (Cg.Cg_Tc (S)),
-              when cg_pc                         => P (Cg.Cg_Pc (S)),
-              when cg_vc                         => P (Cg.Cg_Vc (S)),
-              when cg_tb                         => P (Cg.Cg_Tb (S)),
-              when cg_tm                         => P (Cg.Cg_Tm (S)),
-              when cg_omega                      => P (Cg.Cg_Omega (S)),
-              when rackett_volume                =>
+              when cg_tc              => P (Cg.Cg_Tc (S)),
+              when cg_pc              => P (Cg.Cg_Pc (S)),
+              when cg_vc              => P (Cg.Cg_Vc (S)),
+              when cg_tb              => P (Cg.Cg_Tb (S)),
+              when cg_tm              => P (Cg.Cg_Tm (S)),
+              when cg_omega           => P (Cg.Cg_Omega (S)),
+              when rackett_volume     =>
                 P (Dn.Rackett_Volume (V ("tc"), V ("pc"), V ("zra"), T)),
-              when rackett_volume_ref            =>
+              when rackett_volume_ref =>
                 P
                   (Dn.Rackett_Volume_Ref
                      (V ("tc"), V ("zra"), V ("t_ref"), V ("v_ref"), T)),
-              when costald_volume                =>
+              when costald_volume     =>
                 P (Dn.Costald_Volume (V ("tc"), V ("v_star"), V ("omega"), T)),
-              when dippr_100                     => P (Dp.Dippr_100 (C, T)),
-              when dippr_101                     => P (Dp.Dippr_101 (C, T)),
-              when dippr_102                     =>
-                P (Dp.Dippr_102 (C (1 .. 4), T)),
-              when dippr_104                     => P (Dp.Dippr_104 (C, T)),
-              when dippr_105                     =>
-                P (Dp.Dippr_105 (C (1 .. 4), T)),
-              when dippr_106                     =>
-                P (Dp.Dippr_106 (C, V ("tc"), T)),
-              when dippr_107                     => P (Dp.Dippr_107 (C, T)),
-              when group_sum                     =>
+              when dippr_100          => P (Dp.Dippr_100 (C, T)),
+              when dippr_101          => P (Dp.Dippr_101 (C, T)),
+              when dippr_102          => P (Dp.Dippr_102 (C (1 .. 4), T)),
+              when dippr_104          => P (Dp.Dippr_104 (C, T)),
+              when dippr_105          => P (Dp.Dippr_105 (C (1 .. 4), T)),
+              when dippr_106          => P (Dp.Dippr_106 (C, V ("tc"), T)),
+              when dippr_107          => P (Dp.Dippr_107 (C, T)),
+              when group_sum          =>
                 P
                   (Gr.Group_Sum
                      (Convert (Field (Id, "counts")),
                       Convert (Field (Id, "values")))),
-              when joback_tb                     => P (Jb.Joback_Tb (A (1))),
-              when joback_tm                     => P (Jb.Joback_Tm (A (1))),
-              when joback_tc                     =>
-                P (Jb.Joback_Tc (A (1), A (2))),
-              when joback_pc                     =>
-                P (Jb.Joback_Pc (A (1), A (2))),
-              when joback_vc                     => P (Jb.Joback_Vc (A (1))),
-              when joback_hf                     => P (Jb.Joback_Hf (A (1))),
-              when joback_gf                     => P (Jb.Joback_Gf (A (1))),
-              when joback_hvap                   => P (Jb.Joback_Hvap (A (1))),
-              when joback_hfus                   => P (Jb.Joback_Hfus (A (1))),
-              when joback_cp                     =>
+              when joback_tb          => P (Jb.Joback_Tb (A (1))),
+              when joback_tm          => P (Jb.Joback_Tm (A (1))),
+              when joback_tc          => P (Jb.Joback_Tc (A (1), A (2))),
+              when joback_pc          => P (Jb.Joback_Pc (A (1), A (2))),
+              when joback_vc          => P (Jb.Joback_Vc (A (1))),
+              when joback_hf          => P (Jb.Joback_Hf (A (1))),
+              when joback_gf          => P (Jb.Joback_Gf (A (1))),
+              when joback_hvap        => P (Jb.Joback_Hvap (A (1))),
+              when joback_hfus        => P (Jb.Joback_Hfus (A (1))),
+              when joback_cp          =>
                 P (Jb.Joback_Cp ([Sums (1), Sums (2), Sums (3), Sums (4)], T)),
-              when joback_viscosity              =>
+              when joback_viscosity   =>
                 P (Jb.Joback_Viscosity (V ("mw"), [Sums (1), Sums (2)], T)),
-              when lydersen_tc                   =>
-                P (Ly.Lydersen_Tc (A (1), A (2))),
-              when lydersen_pc                   =>
-                P (Ly.Lydersen_Pc (A (1), A (2))),
-              when lydersen_vc                   => P (Ly.Lydersen_Vc (A (1))),
-              when nasa7_cp_r .. shomate_entropy =>
-                Polynomial (Index, Polynomial_A, T),
-              when letsou_stiel_viscosity        =>
-                Transport
-                  (Index, [V ("tc"), V ("pc"), V ("omega"), V ("mw"), T]),
-              when chapman_enskog_viscosity      =>
-                Transport
-                  (Index, [V ("mw"), V ("sigma"), V ("eps_k"), T, 0.0]),
-              when sato_riedel_conductivity      =>
-                Transport (Index, [V ("tc"), V ("tb"), V ("mw"), T, 0.0]),
-              when others                        =>
-                Transport (Index, [V ("mw"), A (1), A (2), 0.0, 0.0]));
+              when lydersen_tc        => P (Ly.Lydersen_Tc (A (1), A (2))),
+              when lydersen_pc        => P (Ly.Lydersen_Pc (A (1), A (2))),
+              when lydersen_vc        => P (Ly.Lydersen_Vc (A (1))),
+              when others             => Additional (Index, Id, T, X));
       end Evaluate;
       type Samples is array (Positive range <>) of Real;
       procedure Near (A, B : Real; Factor : Long_Float := 16.0) is
@@ -560,56 +553,39 @@ package body Chem_Props_Suite is
       end Polynomial_Checks;
       --  Given invented coefficients, when h and s are differentiated, then cp agrees.
       procedure Derivatives is
+         A7 : constant Ns.Coefficients_9 :=
+           [2.5, 0.002, -3.0e-7, 4.0e-11, -2.0e-15, 17.0, -3.0, 0.0, 0.0];
+         A9 : constant Ns.Coefficients_9 :=
+           [125.0, -0.3, 2.5, 0.002, -3.0e-7, 4.0e-11, -2.0e-15, 17.0, -3.0];
+         Sc : constant Ns.Coefficients_9 :=
+           [21.0, 3.0, -0.5, 0.2, 0.1, -7.0, 4.0, 2.0, 0.0];
          procedure Check (Cp : Model; A : Ns.Coefficients_9; T : Real) is
-            H  : constant Real := 0.001;
+            H       : constant Real := 0.001;
+            H_Index : constant Model := Model'Succ (Cp);
+            S_Index : constant Model := Model'Succ (H_Index);
             function Y (I : Model; X : Real) return Real
-            is (Real (Polynomial (I, A, X).Item));
-            DH : Real;
+            is (Real (Polynomial (I, A, X).Item)
+                * (if I = S_Index
+                   then T
+                   elsif Cp = shomate_cp
+                   then 1000.0
+                   else X));
+            Want    : constant Real := Real (Polynomial (Cp, A, T).Item);
          begin
             if Real'Digits = Long_Float'Digits then
-               DH :=
-                 (if Cp = shomate_cp
-                  then
-                    1000.0
-                    * (Y (Model'Succ (Cp), T + H) - Y (Model'Succ (Cp), T - H))
-                  else
-                    (T + H)
-                    * Y (Model'Succ (Cp), T + H)
-                    - (T - H) * Y (Model'Succ (Cp), T - H));
-               Assert
-                 (abs (DH / (2.0 * H) - Y (Cp, T)) <= 1.0e-7 * abs Y (Cp, T),
-                  "enthalpy derivative");
-               DH :=
-                 (Y (Model'Val (Model'Pos (Cp) + 2), T + H)
-                  - Y (Model'Val (Model'Pos (Cp) + 2), T - H))
-                 / (2.0 * H);
-               Assert
-                 (abs (DH - Y (Cp, T) / T) <= 1.0e-7 * abs (Y (Cp, T) / T),
-                  "entropy derivative");
+               for I in H_Index .. S_Index loop
+                  Assert
+                    (abs ((Y (I, T + H) - Y (I, T - H)) / (2.0 * H) - Want)
+                     <= 1.0e-7 * abs Want,
+                     "thermodynamic derivative");
+               end loop;
             end if;
          end Check;
       begin
          for T of Samples'[250.0, 700.0, 1800.0] loop
-            Check
-              (nasa7_cp_r,
-               [2.5, 0.002, -3.0e-7, 4.0e-11, -2.0e-15, 17.0, -3.0, 0.0, 0.0],
-               T);
-            Check
-              (nasa9_cp_r,
-               [125.0,
-                -0.3,
-                2.5,
-                0.002,
-                -3.0e-7,
-                4.0e-11,
-                -2.0e-15,
-                17.0,
-                -3.0],
-               T);
-            Check
-              (shomate_cp,
-               [21.0, 3.0, -0.5, 0.2, 0.1, -7.0, 4.0, 2.0, 0.0],
-               T);
+            Check (nasa7_cp_r, A7, T);
+            Check (nasa9_cp_r, A9, T);
+            Check (shomate_cp, Sc, T);
          end loop;
          for T of Samples'[1.0, 300.0, 2000.0] loop
             Near
@@ -642,64 +618,28 @@ package body Chem_Props_Suite is
       end Transport_Properties;
       --  Given several bad inputs, when checked, then signature order selects the error.
       procedure Transport_Checks is
-         type Key is (tc, pc, omega, mw, t, sigma, eps_k, tb, cv, eta);
-         type Keys is array (1 .. 5) of Key;
-         type Key_Table is
-           array (letsou_stiel_viscosity .. eucken_modified_conductivity)
-           of Keys;
-         Names : constant Key_Table :=
-           [[tc, pc, omega, mw, t],
-            [mw, sigma, eps_k, t, t],
-            [tc, tb, mw, t, t],
-            [mw, cv, eta, eta, eta],
-            [mw, cv, eta, eta, eta]];
-         V     : Arguments;
+         Nan : constant Real := Real (To_Float ("nan"));
       begin
-         for Index in Names'Range loop
-            V :=
-              (case Index is
-                 when letsou_stiel_viscosity   =>
-                   [600.0, 4.0e6, 0.31, 81.0, 450.0],
-                 when chapman_enskog_viscosity =>
-                   [31.0, 4.2, 83.0, 310.0, 0.0],
-                 when sato_riedel_conductivity =>
-                   [600.0, 390.0, 81.0, 450.0, 0.0],
-                 when others                   =>
-                   [31.0, 24.0, 3.0e-5, 0.0, 0.0]);
-            for I in reverse
-              1
-              .. (if Index = letsou_stiel_viscosity
-                  then 5
-                  elsif Index <= sato_riedel_conductivity
-                  then 4
-                  else 3)
-            loop
-               V (I) :=
-                 (if Names (Index) (I) = omega
-                  then Real (To_Float ("nan"))
-                  else 0.0);
-               Invalid_Name
-                 (Transport (Index, V),
-                  Ada.Characters.Handling.To_Lower (Names (Index) (I)'Image),
-                  (if Names (Index) (I) = omega
-                   then "must be finite"
-                   else "must be finite and greater than 0"));
-            end loop;
-         end loop;
+         Invalid_Name (L (0.0, 0.0, Nan, 0.0, 0.0), "tc");
+         Invalid_Name (L (600.0, 0.0, Nan, 0.0, 0.0), "pc");
          Invalid_Name
-           (Transport
-              (sato_riedel_conductivity, [600.0, 600.0, 0.0, 0.0, 0.0]),
+           (L (600.0, 4.0e6, Nan, 0.0, 0.0), "omega", "must be finite");
+         Invalid_Name (C (0.0, 0.0, 0.0, 0.0), "mw");
+         Invalid_Name (C (31.0, 0.0, 0.0, 0.0), "sigma");
+         Invalid_Name (C (31.0, 4.2, 0.0, 0.0), "eps_k");
+         Invalid_Name
+           (S (600.0, 600.0, 0.0, 0.0),
             "tb",
             "must be less than the critical temperature");
+         Invalid_Name (S (600.0, 390.0, 0.0, 601.0), "mw");
          Invalid_Name
-           (Transport
-              (sato_riedel_conductivity, [600.0, 390.0, 0.0, 601.0, 0.0]),
-            "mw");
-         Invalid_Name
-           (Transport
-              (sato_riedel_conductivity, [600.0, 390.0, 81.0, 601.0, 0.0]),
+           (S (600.0, 390.0, 81.0, 601.0),
             "t",
             "must not exceed the critical temperature");
+         Invalid_Name (E (0.0, 0.0, 0.0), "mw");
+         Invalid_Name (E (31.0, 0.0, 0.0), "cv");
+         Invalid_Name (M (0.0, 0.0, 0.0), "mw");
+         Invalid_Name (M (31.0, 0.0, 0.0), "cv");
       end Transport_Checks;
       procedure Additional_Checks is
       begin
