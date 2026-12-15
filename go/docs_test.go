@@ -148,13 +148,13 @@ func docsLocal(t *testing.T, name string) string {
 
 // docsReadmeMismatch checks the sections, the go block and the text block of a README.
 func docsReadmeMismatch(readme, source string) error {
-	if !strings.HasPrefix(readme, "# chemprops\n") {
+	if !strings.HasPrefix(readme, "# chemprops, for Go\n") {
 		return fmt.Errorf("README.md: missing title")
 	}
 	last := 0
 	for _, heading := range []string{
-		"## Install", "## Example", "## Functions", "## Errors",
-		"## Accuracy", "## Versions", "## Documentation", "## Licence",
+		"## Install", "## Quick start", "## Functions", "## Errors", "## Number types",
+		"## Accuracy", "## Release notes", "## Help", "## Technical notes",
 	} {
 		at := strings.Index(readme, "\n"+heading+"\n")
 		if at < 0 || at <= last {
@@ -224,9 +224,10 @@ func TestDocsGoReadmeRejectsChangedOutput(t *testing.T) {
 func TestDocsGoLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(docsLocal(t, name), -1) {
+		text := regexp.MustCompile("(?s)```.*?```|`[^`\n]*`").ReplaceAllString(docsLocal(t, name), "")
+		for _, m := range link.FindAllStringSubmatch(text, -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
@@ -244,7 +245,7 @@ func TestDocsGoLinks(t *testing.T) {
 func TestDocsGoChangelogVersion(t *testing.T) {
 	text := docsLocal(t, "CHANGELOG.md")
 	top := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
-	if top == nil || top[1] != Version {
+	if len(top) < 2 || top[1] != Version {
 		t.Fatalf("top version %v, want %s", top, Version)
 	}
 	if !strings.Contains(text, "`go/v<version>`") {

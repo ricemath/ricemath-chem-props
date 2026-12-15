@@ -230,6 +230,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: functions page, languages line, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -317,11 +321,13 @@ done
 step "Go: the module alone (a copy of go/ outside the repository)"
 if command -v go >/dev/null 2>&1; then
   tmp=$(mktemp -d)
-  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  git archive --format=tar --output="$tmp/go.tar" HEAD go
+  tar -xf "$tmp/go.tar" -C "$tmp"
   (
     cd "$tmp/go"
     unset RICEMATH_REPO_TESTS
     export CGO_ENABLED=0
+    export GOFLAGS="${GOFLAGS:+$GOFLAGS }-buildvcs=false"
     test "$(go list -m)" = ricemath.com/chem-props
     go build ./...
     go vet ./...
@@ -329,6 +335,81 @@ if command -v go >/dev/null 2>&1; then
     go mod tidy -diff
   )
   rm -rf "$tmp"
+fi
+
+export RICEMATH_ADA_BUILD="$PWD/target/ada"
+step "Ada: gate regression tests"
+node --input-type=module <<'ADA_GATE_TEST'
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+const gate = readFileSync('tools/gate.sh', 'utf8');
+const start = gate.indexOf('\nada_tool()');
+const end = gate.indexOf('step "C library: header is generated"', start);
+assert.ok(start >= 0 && end > start, 'Ada gate steps must exist');
+const steps = gate.slice(start, end);
+
+test('Given no gprbuild, when Ada gate steps run, then all five steps skip', () => {
+  const bin = mkdtempSync(join(tmpdir(), 'chemprops-ada-gate-'));
+  // Other Ada tools must not run when the project builder is absent.
+  for (const tool of ['gnatformat', 'gnatcheck', 'gnatprove', 'gprls']) {
+    writeFileSync(join(bin, tool), '#!/bin/bash\nexit 79\n', { mode: 0o755 });
+  }
+  const result = spawnSync('/bin/bash', ['-c',
+    `set -euo pipefail\nstep() { :; }\n${steps}\necho 'GATE GREEN'\n`,
+  ], { env: { PATH: bin }, encoding: 'utf8', timeout: 1000 });
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(result.stdout, [
+    'SKIPPED: gprbuild', 'SKIPPED: gnatformat', 'SKIPPED: gnatcheck',
+    'SKIPPED: gnatprove', 'SKIPPED: aunit', 'GATE GREEN', '',
+  ].join('\n'));
+});
+ADA_GATE_TEST
+
+ada_tool() { command -v "$1" >/dev/null 2>&1; }
+ada_aunit() {
+  gprls -P aunit >/dev/null 2>&1 || gprls -aP/usr/share/gpr -P aunit >/dev/null 2>&1
+}
+
+step "Ada: build with warnings as errors (ada/)"
+if ada_tool gprbuild; then
+  gprbuild -j2 -p -q -P ada/ricemath_chem_props.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+
+step "Ada: gnatformat --check"
+if ada_tool gprbuild && ada_tool gnatformat; then
+  (cd ada && gnatformat --check -P ricemath_chem_props.gpr)
+else
+  echo "SKIPPED: gnatformat"
+fi
+
+step "Ada: gnatcheck"
+if ada_tool gprbuild && ada_tool gnatcheck; then
+  (cd ada && gnatcheck -q -P ricemath_chem_props.gpr --subdirs=gnatcheck-out -rules -from=gnatcheck.rules)
+else
+  echo "SKIPPED: gnatcheck"
+fi
+
+step "Ada: gnatprove level 2 (silver) on the SPARK units"
+if ada_tool gprbuild && ada_tool gnatprove; then
+  (cd ada && gnatprove -P ricemath_chem_props.gpr --level=2 --mode=silver --report=fail --checks-as-errors=on --warnings=error -j2)
+else
+  echo "SKIPPED: gnatprove"
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+if ada_tool gprbuild && ada_aunit; then
+  gprbuild -j2 -p -q -P ada/ricemath_chem_props.gpr -XRICEMATH_ADA_MODE=tests --implicit-with=aunit
+  RICEMATH_CARGO_TOML="$PWD/Cargo.toml" "$RICEMATH_ADA_BUILD/tests-bin/test_runner"
+else
+  echo "SKIPPED: aunit"
 fi
 
 step "C library: header is generated"
@@ -413,7 +494,7 @@ step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
 python3 -I -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
 REPO=$PWD
 (cd python && CARGO_TARGET_DIR="$REPO/target/pyo3" maturin build --release --offline --locked -q -o "$REPO/target/wheels")
-WHEELS=$(find target/wheels -name 'pyrmathchemprops-0.1.1-cp311-abi3-*.whl')
+WHEELS=$(find target/wheels -name 'pyrmathchemprops-0.1.2-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathchemprops abi3 wheel: $WHEELS"
 # List to a file first: `grep -q` stops reading at the first match, which gives the
 # lister a broken pipe, and `set -o pipefail` then fails the check.
@@ -456,6 +537,16 @@ cargo build --offline --locked $J --release -p ricemath-chem-props-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone tarball smoke (copy, dist, unpack outside the repository, make test)"
+PERL_LIB_FILE="$PWD/target/release/libricemath_chem_props_capi.so"
+PERL_SRC_TMP=$(mktemp -d)
+PERL_UNPACK_TMP=$(mktemp -d)
+cp -R perl/. "$PERL_SRC_TMP/"
+(cd "$PERL_SRC_TMP" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$PERL_SRC_TMP/Math-RiceMath-ChemProps-v0.1.2.tar.gz" -C "$PERL_UNPACK_TMP"
+(cd "$PERL_UNPACK_TMP/Math-RiceMath-ChemProps-v0.1.2" && perl Makefile.PL && RICEMATH_CHEM_PROPS_LIB="$PERL_LIB_FILE" make test)
+rm -rf "$PERL_SRC_TMP" "$PERL_UNPACK_TMP"
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

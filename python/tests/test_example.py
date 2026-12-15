@@ -90,24 +90,21 @@ def test_document_sections_and_api() -> None:
 def test_project_document_entries() -> None:
     """Given project documents, when checked, then the Python entries have the required scope."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    _require(readme.count("\n### Python\n") == 1)
-    before, python = readme.split("\n### Python\n", 1)
-    python = python.split("\n## ", 1)[0].split("\n### ", 1)[0]
-    _require(before.rsplit("\n## ", 1)[1].startswith("Other languages\n"))
+    _require("\n### Other languages\n" not in readme)
+    lines = [line for line in readme.splitlines() if line.startswith("- Python: package")]
+    _require(len(lines) == 1)
+    python = lines[0]
     for text in (
         "pyrmathchemprops",
-        "ctypes",
-        "Status: complete, not yet published.",
-        "[docs/python.md](docs/python.md)",
+        "PyPI",
+        "docs/python.md",
     ):
         _require(text in python, f"Missing Python README text: {text}")
 
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    unreleased = changelog.split("\n## Unreleased\n", 1)[1].split("\n## ", 1)[0]
-    entries = [line for line in unreleased.splitlines() if line.startswith("- `python/`:")]
-    _require(len(entries) == 1)
-    for text in ("ctypes", "thread tests", "example"):
-        _require(text in entries[0])
+    python_notes = changelog.split("\n## Python 0.1.1 (2026-12-11)\n", 1)[1].split("\n## ", 1)[0]
+    for text in ("pyrmathchemprops", "PyPI", "example"):
+        _require(text in python_notes, f"Missing Python release note: {text}")
 
     plan = (ROOT / "PLAN.md").read_text(encoding="utf-8")
     rows = plan.split("\n## Rows\n", 1)[1].split("\n## ", 1)[0]
