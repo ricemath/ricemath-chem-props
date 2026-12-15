@@ -9,10 +9,10 @@ is
    is
       S : constant Numeric_Result := N.Check ("sum", Long_Float (Sum), False);
    begin
-      if not S.Ok then
-         return N.Fail (S.Err);
-      end if;
-      return N.Finish ((Offset + S.Item) * Scale, Positive);
+      return
+        (if not S.Ok
+         then N.Fail (S.Err)
+         else N.Finish ((Offset + S.Item) * Scale, Positive));
    end Affine;
    function Joback_Tb (Sum : Real) return Result
    is (Affine (Sum, 198.0, 1.0));
@@ -32,25 +32,26 @@ is
       B : constant Numeric_Result := N.Check ("tb", Long_Float (Tb));
       S : constant Numeric_Result := N.Check ("sum", Long_Float (Sum), False);
    begin
-      if not B.Ok then
-         return N.Fail (B.Err);
-      elsif not S.Ok then
-         return N.Fail (S.Err);
-      end if;
-      return N.Finish (B.Item / ((0.584 + 0.965 * S.Item) - S.Item * S.Item));
+      return
+        (if not B.Ok
+         then N.Fail (B.Err)
+         elsif not S.Ok
+         then N.Fail (S.Err)
+         else
+           N.Finish (B.Item / ((0.584 + 0.965 * S.Item) - S.Item * S.Item)));
    end Joback_Tc;
    function Joback_Pc (Atoms, Sum : Real) return Result is
       A : constant Numeric_Result := N.Check ("atoms", Long_Float (Atoms));
       S : constant Numeric_Result := N.Check ("sum", Long_Float (Sum), False);
       D : Long_Float;
    begin
-      if not A.Ok then
-         return N.Fail (A.Err);
-      elsif not S.Ok then
-         return N.Fail (S.Err);
-      end if;
       D := (0.113 + 0.0032 * A.Item) - S.Item;
-      return N.Finish (1.0e5 / (D * D));
+      return
+        (if not A.Ok
+         then N.Fail (A.Err)
+         elsif not S.Ok
+         then N.Fail (S.Err)
+         else N.Finish (1.0e5 / (D * D)));
    end Joback_Pc;
    type Wide_Sums is array (Positive range <>) of Long_Float;
    function Inputs (Sums : Wide_Sums; T : Real) return Numeric_Result is

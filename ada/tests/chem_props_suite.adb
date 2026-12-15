@@ -178,7 +178,6 @@ package body Chem_Props_Suite is
          joback_tc | joback_cp                                => 12,
          joback_pc | lydersen_pc                              => 10,
          lydersen_vc                                          => 7];
-      subtype Group_Model is Model range group_sum .. lydersen_vc;
       function Field (Id, Name : String) return Float_Array is
       begin
          for Row of Cases.Rows loop
@@ -188,26 +187,26 @@ package body Chem_Props_Suite is
          end loop;
          return [1 .. 0 => 0.0];
       end Field;
+      function P (R : Cg.N.Result) return Numeric_Result
+      is (Cg.N.Pack (R));
+      function P (R : Dn.N.Result) return Numeric_Result
+      is (Dn.N.Pack (R));
+      function P (R : Dp.N.Result) return Numeric_Result
+      is (Dp.N.Pack (R));
+      function P (R : Gr.Result) return Numeric_Result
+      is (Gr.N.Pack (R));
+      function P (R : Jb.Result) return Numeric_Result
+      is (Jb.N.Pack (R));
+      function P (R : Ly.Result) return Numeric_Result
+      is (Ly.N.Pack (R));
       function Evaluate
         (Index : Model; Id : String; T : Real; X : String)
          return Numeric_Result
       is
-         function P (R : Cg.N.Result) return Numeric_Result
-         is (Cg.N.Pack (R));
-         function P (R : Dn.N.Result) return Numeric_Result
-         is (Dn.N.Pack (R));
-         function P (R : Dp.N.Result) return Numeric_Result
-         is (Dp.N.Pack (R));
          function Convert (A : Float_Array) return Gr.Contributions
          is ([for V of A => Real'Machine (Real (V))]);
          A      : constant Gr.Contributions := Convert (To_List (X));
          Sums   : constant Gr.Contributions := Convert (Field (Id, "sums"));
-         function P (R : Gr.Result) return Numeric_Result
-         is (Gr.N.Pack (R));
-         function P (R : Jb.Result) return Numeric_Result
-         is (Jb.N.Pack (R));
-         function P (R : Ly.Result) return Numeric_Result
-         is (Ly.N.Pack (R));
          function V (Name : String) return Real
          is (Real (Field (Id, Name) (1)));
          Values : constant Float_Array := Field (Id, "c");
@@ -318,8 +317,6 @@ package body Chem_Props_Suite is
       end Equal;
       --  Given exact groups, when reordered or scaled, then sums agree.
       procedure Group_Properties is
-         function P (R : Gr.Result) return Numeric_Result
-         is (Gr.N.Pack (R));
          Nan : constant Real := Real (To_Float ("nan"));
          Big : constant Real := Real'Machine (Real (Long_Float'(3.0e38)));
          S   : constant Real :=
@@ -360,10 +357,6 @@ package body Chem_Props_Suite is
       --  Given bad inputs, when estimates run, then the first input is named.
       procedure Estimate_Errors is
          Nan : constant Real := Real (To_Float ("nan"));
-         function P (R : Jb.Result) return Numeric_Result
-         is (Jb.N.Pack (R));
-         function P (R : Ly.Result) return Numeric_Result
-         is (Ly.N.Pack (R));
       begin
          Invalid_Name (P (Jb.Joback_Tc (0.0, Nan)), "tb");
          Invalid_Name (P (Jb.Joback_Pc (0.0, Nan)), "atoms");
@@ -420,11 +413,7 @@ package body Chem_Props_Suite is
       end Estimate_Properties;
       procedure Invalid_Name (R : Dn.Result; Name : String) is
       begin
-         Assert
-           (not R.Ok
-            and then R.Err.Kind = Invalid_Input
-            and then R.Err.Name = Name,
-            "input check order: " & Name);
+         Invalid_Name (Dn.N.Pack (R), Name, R.Err.Reason);
       end Invalid_Name;
       procedure Volumes is
          function Rv (Tc, Pc, Zra, T : Real) return Dn.Result
