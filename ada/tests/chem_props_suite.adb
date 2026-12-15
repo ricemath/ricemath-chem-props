@@ -214,8 +214,9 @@ package body Chem_Props_Suite is
          is (F (Field (Id, Name) (1)));
          Source : constant Float_Array :=
            Field (Id, (if Index <= nasa9_s_r then "a" else "c"));
-         A : constant Ns.Coefficients := [for Entry_Value of Source => F (Entry_Value)];
-         Args : constant Float_Array := To_List (X);
+         A      : constant Ns.Coefficients :=
+           [for Entry_Value of Source => F (Entry_Value)];
+         Args   : constant Float_Array := To_List (X);
          function P (R : Ns.Result) return Numeric_Result
          is (Ns.N.Pack (R));
          function P (R : Tr.Result) return Numeric_Result
@@ -516,6 +517,189 @@ package body Chem_Props_Suite is
          Invalid_Name (Cv (640.0, 0.00021, 0.18, 0.0), "t");
       end Volumes;
       --  Given fixture inputs, when evaluated, then values and errors match.
+      function Polynomial
+        (Index : Model; A : Ns.Coefficients; T : Real) return Numeric_Result
+      is
+         function P (R : Ns.Result) return Numeric_Result
+         is (Ns.N.Pack (R));
+      begin
+         return
+           (case Index is
+              when nasa7_cp_r       => P (Ns.Nasa7_Cp_R (A (1 .. 7), T)),
+              when nasa7_h_rt       => P (Ns.Nasa7_H_Rt (A (1 .. 7), T)),
+              when nasa7_s_r        => P (Ns.Nasa7_S_R (A (1 .. 7), T)),
+              when nasa9_cp_r       => P (Ns.Nasa9_Cp_R (A, T)),
+              when nasa9_h_rt       => P (Ns.Nasa9_H_Rt (A, T)),
+              when nasa9_s_r        => P (Ns.Nasa9_S_R (A, T)),
+              when shomate_cp       => P (Ns.Shomate_Cp (A (1 .. 8), T)),
+              when shomate_enthalpy => P (Ns.Shomate_Enthalpy (A (1 .. 8), T)),
+              when shomate_entropy  => P (Ns.Shomate_Entropy (A (1 .. 8), T)),
+              when others           => raise Program_Error);
+      end Polynomial;
+      --  Given each bad coefficient and t, when checked, then the array wins.
+      procedure Polynomial_Checks is
+         A   : Ns.Coefficients_9 := [others => 0.0];
+         Nan : constant Real := Real (To_Float ("nan"));
+      begin
+         for Index in nasa7_cp_r .. shomate_entropy loop
+            for I in
+              1
+              .. (if Index <= nasa7_s_r
+                  then 7
+                  elsif Index <= nasa9_s_r
+                  then 9
+                  else 8)
+            loop
+               for Bad of
+                 Samples'
+                   [Nan, Real (To_Float ("inf")), Real (To_Float ("-inf"))]
+               loop
+                  A (I) := Bad;
+                  Invalid_Name
+                    (Polynomial (Index, A, 0.0),
+                     (if Index <= nasa9_s_r then "a" else "c"),
+                     "must be finite");
+               end loop;
+               A (I) := 0.0;
+            end loop;
+            for Bad of Samples'[0.0, -1.0, Nan, Real (To_Float ("inf"))] loop
+               Invalid_Name (Polynomial (Index, A, Bad), "t");
+            end loop;
+         end loop;
+      end Polynomial_Checks;
+      --  Given invented coefficients, when h and s are differentiated, then cp agrees.
+      procedure Derivatives is
+         A7        : constant Ns.Coefficients_9 :=
+           [2.5, 0.002, -3.0e-7, 4.0e-11, -2.0e-15, 17.0, -3.0, 0.0, 0.0];
+         A9        : constant Ns.Coefficients_9 :=
+           [125.0, -0.3, 2.5, 0.002, -3.0e-7, 4.0e-11, -2.0e-15, 17.0, -3.0];
+         C         : constant Ns.Coefficients_9 :=
+           [21.0, 3.0, -0.5, 0.2, 0.1, -7.0, 4.0, 2.0, 0.0];
+         function Integral
+           (Index : Model; A : Ns.Coefficients; T : Real) return Real
+         is (Real (Polynomial (Index, A, T).Item)
+             * (if Index = nasa7_h_rt or Index = nasa9_h_rt then T else 1.0));
+         H         : constant Real := 0.001;
+         Got, Want : Real;
+      begin
+         --  Rust uses a 0.001 K step and 1e-7 relative bound in f64.
+         if Real'Digits /= Long_Float'Digits then
+            return;
+         end if;
+         for T of Samples'[250.0, 700.0, 1800.0] loop
+            for Index in nasa7_h_rt .. shomate_entropy loop
+               if Index /= nasa9_cp_r and Index /= shomate_cp then
+                  declare
+                     A        : constant Ns.Coefficients :=
+                       (if Index <= nasa7_s_r
+                        then A7
+                        elsif Index <= nasa9_s_r
+                        then A9
+                        else C);
+                     Cp_Index : constant Model :=
+                       (if Index <= nasa7_s_r
+                        then nasa7_cp_r
+                        elsif Index <= nasa9_s_r
+                        then nasa9_cp_r
+                        else shomate_cp);
+                  begin
+                     Got :=
+                       (Integral (Index, A, T + H)
+                        - Integral (Index, A, T - H))
+                       / (2.0 * H);
+                     Want := Real (Polynomial (Cp_Index, A, T).Item);
+                     if Index = shomate_enthalpy then
+                        Got := 1000.0 * Got;
+                     elsif Index = nasa7_s_r
+                       or Index = nasa9_s_r
+                       or Index = shomate_entropy
+                     then
+                        Want := Want / T;
+                     end if;
+                     Assert
+                       (abs (Got - Want) <= 1.0e-7 * abs Want,
+                        "thermodynamic derivative " & Index'Image);
+                  end;
+               end if;
+            end loop;
+         end loop;
+         for T of Samples'[1.0, 300.0, 2000.0] loop
+            Got :=
+              Ns.Nasa7_H_Rt ([3.0, 0.0, 0.0, 0.0, 0.0, -12.0, 7.0], T).Item
+              * T;
+            Assert (abs (Got - (3.0 * T - 12.0)) < 1.0e-10, "constant cp");
+         end loop;
+      end Derivatives;
+      --  Given invented inputs, when mass or eta scales, then transport scales.
+      procedure Transport_Properties is
+         A, B : Real;
+      begin
+         for T of Samples'[20.0, 310.0, 9000.0] loop
+            A := Tr.Chapman_Enskog_Viscosity (31.0, 4.2, 83.0, T).Item;
+            B := Tr.Chapman_Enskog_Viscosity (124.0, 4.2, 83.0, T).Item;
+            Near (B, 2.0 * A, 2.0);
+         end loop;
+         for Eta of Samples'[1.0e-6, 3.0e-5, 2.0e-4] loop
+            A := Tr.Eucken_Conductivity (31.0, 24.0, Eta).Item;
+            B := Tr.Eucken_Conductivity (31.0, 24.0, 2.0 * Eta).Item;
+            Equal (B, 2.0 * A);
+            A := Tr.Eucken_Modified_Conductivity (31.0, 24.0, Eta).Item;
+            B := Tr.Eucken_Modified_Conductivity (31.0, 24.0, 2.0 * Eta).Item;
+            Equal (B, 2.0 * A);
+         end loop;
+         for Tb of Samples'[1.0, 390.0, 599.999] loop
+            A := Tr.Sato_Riedel_Conductivity (600.0, Tb, 81.0, Tb).Item;
+            Near (A, Real (Long_Float'(1.11 / 9.0)), 4.0);
+         end loop;
+      end Transport_Properties;
+      --  Given several bad inputs, when checked, then signature order selects the error.
+      procedure Transport_Checks is
+         Nan : constant Real := Real (To_Float ("nan"));
+         function P (R : Tr.Result) return Numeric_Result
+         is (Tr.N.Pack (R));
+      begin
+         Invalid_Name
+           (P (Tr.Letsou_Stiel_Viscosity (0.0, 0.0, Nan, 0.0, 0.0)), "tc");
+         Invalid_Name
+           (P (Tr.Letsou_Stiel_Viscosity (600.0, 0.0, Nan, 0.0, 0.0)), "pc");
+         Invalid_Name
+           (P (Tr.Letsou_Stiel_Viscosity (600.0, 4.0e6, Nan, 0.0, 0.0)),
+            "omega",
+            "must be finite");
+         Invalid_Name
+           (P (Tr.Letsou_Stiel_Viscosity (600.0, 4.0e6, 0.31, 0.0, 0.0)),
+            "mw");
+         Invalid_Name
+           (P (Tr.Letsou_Stiel_Viscosity (600.0, 4.0e6, 0.31, 81.0, 0.0)),
+            "t");
+         Invalid_Name
+           (P (Tr.Chapman_Enskog_Viscosity (0.0, 0.0, 0.0, 0.0)), "mw");
+         Invalid_Name
+           (P (Tr.Chapman_Enskog_Viscosity (31.0, 0.0, 0.0, 0.0)), "sigma");
+         Invalid_Name
+           (P (Tr.Chapman_Enskog_Viscosity (31.0, 4.2, 0.0, 0.0)), "eps_k");
+         Invalid_Name
+           (P (Tr.Chapman_Enskog_Viscosity (31.0, 4.2, 83.0, 0.0)), "t");
+         Invalid_Name
+           (P (Tr.Sato_Riedel_Conductivity (600.0, 600.0, 0.0, 0.0)),
+            "tb",
+            "must be less than the critical temperature");
+         Invalid_Name
+           (P (Tr.Sato_Riedel_Conductivity (600.0, 390.0, 0.0, 601.0)), "mw");
+         Invalid_Name
+           (P (Tr.Sato_Riedel_Conductivity (600.0, 390.0, 81.0, 601.0)),
+            "t",
+            "must not exceed the critical temperature");
+         Invalid_Name (P (Tr.Eucken_Conductivity (0.0, 0.0, 0.0)), "mw");
+         Invalid_Name (P (Tr.Eucken_Conductivity (31.0, 0.0, 0.0)), "cv");
+         Invalid_Name (P (Tr.Eucken_Conductivity (31.0, 24.0, 0.0)), "eta");
+         Invalid_Name
+           (P (Tr.Eucken_Modified_Conductivity (0.0, 0.0, 0.0)), "mw");
+         Invalid_Name
+           (P (Tr.Eucken_Modified_Conductivity (31.0, 0.0, 0.0)), "cv");
+         Invalid_Name
+           (P (Tr.Eucken_Modified_Conductivity (31.0, 24.0, 0.0)), "eta");
+      end Transport_Checks;
       procedure Replay
         (Path : String;
          Wide :
@@ -529,6 +713,10 @@ package body Chem_Props_Suite is
          Volumes;
          Group_Properties;
          Estimate_Properties;
+         Polynomial_Checks;
+         Derivatives;
+         Transport_Properties;
+         Transport_Checks;
          for Row of Rows.Rows loop
             for I in Counts'Range loop
                if Row.Element (1) = Ada.Characters.Handling.To_Lower (I'Image)
