@@ -102,11 +102,7 @@ package body Chem_Props_Suite is
 
    type Model is
      (cg_tc,
-      cg_pc,
-      cg_vc,
-      cg_tb,
-      cg_tm,
-      cg_omega,
+      cg_pc, cg_vc, cg_tb, cg_tm, cg_omega,
       rackett_volume,
       rackett_volume_ref,
       costald_volume,
@@ -202,7 +198,7 @@ package body Chem_Props_Suite is
             "property tolerance");
       end Near;
       --  Given invented inputs, when evaluated, then Rust properties hold.
-      procedure Correlation_Properties is
+      procedure Correlations is
       begin
          Assert
            (Cg.Cg_Tc (1.0).Item = 0.0 and then not Cg.Cg_Tc (0.5).Ok,
@@ -229,7 +225,7 @@ package body Chem_Props_Suite is
            (Dp.Dippr_106 ([12.0, 0.5, 0.2, 0.1, 0.3], 640.0, 640.0).Item = 0.0,
             "critical endpoint");
          Near (Dp.Dippr_105 ([9.0, 1.5, 640.0, 0.4], 640.0).Item, 6.0, 2.0);
-      end Correlation_Properties;
+      end Correlations;
       procedure Invalid_Name (R : Dn.Result; Name : String) is
       begin
          Assert
@@ -238,7 +234,7 @@ package body Chem_Props_Suite is
             and then R.Err.Name = Name,
             "input check order: " & Name);
       end Invalid_Name;
-      procedure Density_Properties is
+      procedure Volumes is
          function Rv (Tc, Pc, Zra, T : Real) return Dn.Result
          renames Dn.Rackett_Volume;
          function Rr (Tc, Zra, T_Ref, V_Ref, T : Real) return Dn.Result
@@ -249,7 +245,7 @@ package body Chem_Props_Suite is
            [80.0, 160.0, 320.0, 480.0, 639.0, 640.0];
          V                           : constant Real :=
            Rv (640.0, 3.2e6, 0.27, 320.0).Item;
-         Last_Direct, Last_Reference : Real := 0.0;
+         Last_Direct, Last_Ref : Real := 0.0;
       begin
          for T of Temps loop
             declare
@@ -257,9 +253,9 @@ package body Chem_Props_Suite is
                B : constant Real := Rr (640.0, 0.27, 320.0, V, T).Item;
             begin
                Near (B, A);
-               Assert (A > Last_Direct and B > Last_Reference, "volumes rise");
+               Assert (A > Last_Direct and B > Last_Ref, "volumes rise");
                Last_Direct := A;
-               Last_Reference := B;
+               Last_Ref := B;
             end;
          end loop;
          Assert
@@ -285,7 +281,7 @@ package body Chem_Props_Suite is
          Invalid_Name
            (Cv (640.0, 0.00021, Real (To_Float ("nan")), 0.0), "omega");
          Invalid_Name (Cv (640.0, 0.00021, 0.18, 0.0), "t");
-      end Density_Properties;
+      end Volumes;
       --  Given fixture inputs, when evaluated, then values and errors match.
       procedure Replay
         (Path : String;
@@ -296,8 +292,8 @@ package body Chem_Props_Suite is
       is
          Rows : constant Table := Read (Path);
       begin
-         Correlation_Properties;
-         Density_Properties;
+         Correlations;
+         Volumes;
          for Row of Rows.Rows loop
             for I in Counts'Range loop
                if Row.Element (1) = Ada.Characters.Handling.To_Lower (I'Image)
@@ -310,12 +306,12 @@ package body Chem_Props_Suite is
                      R          : constant Numeric_Result :=
                        Evaluate (I, Row (2), T, Row (4));
                      E          : constant String := Row (6);
-                     Label_Text : constant String :=
+                     Label : constant String :=
                        Path & " " & Row (1) & " case " & Row (2);
                   begin
                      Counts (I) := Counts (I) + 1;
                      if E = "-" then
-                        Assert (R.Ok, Label_Text & " unexpected error");
+                        Assert (R.Ok, Label & " unexpected error");
                         if Wide /= null then
                            declare
                               W : constant Numeric_Result :=
@@ -328,7 +324,7 @@ package body Chem_Props_Suite is
                                  and then R.Item
                                           = Long_Float
                                               (Real'Machine (Real (W.Item))),
-                                 Label_Text & " rounded f64");
+                                 Label & " rounded f64");
                            end;
                         end if;
                         Assert
@@ -336,16 +332,16 @@ package body Chem_Props_Suite is
                            <= To_Float (Row (9))
                               * Long_Float (Real'Model_Epsilon)
                               * To_Float (Row (8)),
-                           Label_Text & " tolerance");
+                           Label & " tolerance");
                      elsif E = "NoValue" then
                         Assert
-                          (not R.Ok and then R.Kind = No_Value, Label_Text);
+                          (not R.Ok and then R.Kind = No_Value, Label);
                      else
                         Assert
                           (not R.Ok
                            and then R.Kind = Invalid_Input
                            and then R.Err.Name = E (E'First + 13 .. E'Last),
-                           Label_Text & " error name");
+                           Label & " error name");
                      end if;
                   end;
                end if;
