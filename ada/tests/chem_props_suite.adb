@@ -204,21 +204,20 @@ package body Chem_Props_Suite is
       is (Ly.N.Pack (R));
       subtype NR is Numeric_Result;
       function Poly (Index : Model; A : Ns.Coefficients; T : Real) return NR is
-         function P (R : Ns.Result) return NR
-         is (Ns.N.Pack (R));
       begin
          return
-           (case Index is
-              when nasa7_cp_r       => P (Ns.Nasa7_Cp_R (A (1 .. 7), T)),
-              when nasa7_h_rt       => P (Ns.Nasa7_H_Rt (A (1 .. 7), T)),
-              when nasa7_s_r        => P (Ns.Nasa7_S_R (A (1 .. 7), T)),
-              when nasa9_cp_r       => P (Ns.Nasa9_Cp_R (A (1 .. 9), T)),
-              when nasa9_h_rt       => P (Ns.Nasa9_H_Rt (A (1 .. 9), T)),
-              when nasa9_s_r        => P (Ns.Nasa9_S_R (A (1 .. 9), T)),
-              when shomate_cp       => P (Ns.Shomate_Cp (A (1 .. 8), T)),
-              when shomate_enthalpy => P (Ns.Shomate_Enthalpy (A (1 .. 8), T)),
-              when shomate_entropy  => P (Ns.Shomate_Entropy (A (1 .. 8), T)),
-              when others           => raise Program_Error);
+           Ns.N.Pack
+             (case Index is
+                when nasa7_cp_r       => Ns.Nasa7_Cp_R (A (1 .. 7), T),
+                when nasa7_h_rt       => Ns.Nasa7_H_Rt (A (1 .. 7), T),
+                when nasa7_s_r        => Ns.Nasa7_S_R (A (1 .. 7), T),
+                when nasa9_cp_r       => Ns.Nasa9_Cp_R (A (1 .. 9), T),
+                when nasa9_h_rt       => Ns.Nasa9_H_Rt (A (1 .. 9), T),
+                when nasa9_s_r        => Ns.Nasa9_S_R (A (1 .. 9), T),
+                when shomate_cp       => Ns.Shomate_Cp (A (1 .. 8), T),
+                when shomate_enthalpy => Ns.Shomate_Enthalpy (A (1 .. 8), T),
+                when shomate_entropy  => Ns.Shomate_Entropy (A (1 .. 8), T),
+                when others           => raise Program_Error);
       end Poly;
       function L (A, B, C, D, E : Real) return NR
       is (Tr.N.Pack (Tr.Letsou_Stiel_Viscosity (A, B, C, D, E)));
@@ -250,9 +249,7 @@ package body Chem_Props_Suite is
            [for I in Values'Range => F (Values (I))];
          S      : constant Real :=
            (if Index <= cg_omega then F (To_List (X) (1)) else 0.0);
-         function Extra
-           (Index : Model; Id : String; T : Real; X : String) return NR
-         is
+         function Extra return NR is
             Source : constant Float_Array :=
               Field (Id, (if Index <= nasa9_s_r then "a" else "c"));
             A      : constant Ns.Coefficients := [for V of Source => F (V)];
@@ -317,7 +314,7 @@ package body Chem_Props_Suite is
               when lydersen_tc        => P (Ly.Lydersen_Tc (A (1), A (2))),
               when lydersen_pc        => P (Ly.Lydersen_Pc (A (1), A (2))),
               when lydersen_vc        => P (Ly.Lydersen_Vc (A (1))),
-              when others             => Extra (Index, Id, T, X));
+              when others             => Extra);
       end Evaluate;
       type Samples is array (Positive range <>) of Real;
       procedure Near (A, B : Real; Factor : Long_Float := 16.0) is
@@ -555,12 +552,11 @@ package body Chem_Props_Suite is
       end Input_Checks;
       --  Given invented coefficients, when h and s are differentiated, then cp agrees.
       procedure Derivatives is
-         A7 : constant Ns.Coefficients_9 :=
-           [2.5, 0.002, -3.0e-7, 4.0e-11, -2.0e-15, 17.0, -3.0, 0.0, 0.0];
-         A9 : constant Ns.Coefficients_9 :=
-           [125.0, -0.3, 2.5, 0.002, -3.0e-7, 4.0e-11, -2.0e-15, 17.0, -3.0];
-         Sc : constant Ns.Coefficients_9 :=
-           [21.0, 3.0, -0.5, 0.2, 0.1, -7.0, 4.0, 2.0, 0.0];
+         type Coefficient_Table is array (1 .. 3) of Ns.Coefficients_9;
+         Coeff : constant Coefficient_Table :=
+           [[2.5, 0.002, -3.0e-7, 4.0e-11, -2.0e-15, 17.0, -3.0, 0.0, 0.0],
+            [125.0, -0.3, 2.5, 0.002, -3.0e-7, 4.0e-11, -2.0e-15, 17.0, -3.0],
+            [21.0, 3.0, -0.5, 0.2, 0.1, -7.0, 4.0, 2.0, 0.0]];
          procedure Check (Cp : Model; A : Ns.Coefficients_9; T : Real) is
             H       : constant Real := 0.001;
             H_Index : constant Model := Model'Succ (Cp);
@@ -585,9 +581,12 @@ package body Chem_Props_Suite is
          end Check;
       begin
          for T of Samples'[250.0, 700.0, 1800.0] loop
-            Check (nasa7_cp_r, A7, T);
-            Check (nasa9_cp_r, A9, T);
-            Check (shomate_cp, Sc, T);
+            for I in Coeff'Range loop
+               Check
+                 (Model'Val (Model'Pos (nasa7_cp_r) + 3 * (I - 1)),
+                  Coeff (I),
+                  T);
+            end loop;
          end loop;
          for T of Samples'[1.0, 300.0, 2000.0] loop
             Near
@@ -618,17 +617,6 @@ package body Chem_Props_Suite is
             Near (A, Real (Long_Float'(1.11 / 9.0)), 4.0);
          end loop;
       end Transport_Properties;
-      procedure Additional_Checks is
-      begin
-         Input_Checks;
-         Derivatives;
-         Transport_Properties;
-         Assert
-           (Counts (nasa7_cp_r .. eucken_modified_conductivity)
-            = Row_Counts'
-                (18, 18, 18, 13, 13, 13, 13, 13, 13, 27, 25, 23, 17, 17),
-            "NASA and transport fixture row counts");
-      end Additional_Checks;
       procedure Replay
         (Path : String;
          Wide :
@@ -704,7 +692,14 @@ package body Chem_Props_Suite is
             = Estimate_Counts'
                 (15, 9, 9, 12, 10, 9, 8, 8, 8, 8, 12, 15, 11, 10, 7),
             "group and estimate fixture row counts");
-         Additional_Checks;
+         Input_Checks;
+         Derivatives;
+         Transport_Properties;
+         Assert
+           (Counts (nasa7_cp_r .. eucken_modified_conductivity)
+            = Row_Counts'
+                (18, 18, 18, 13, 13, 13, 13, 13, 13, 27, 25, 23, 17, 17),
+            "NASA and transport fixture row counts");
       end Replay;
    end Model_Tests;
 
