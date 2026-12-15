@@ -102,16 +102,17 @@ package body Chem_Props_Suite is
    --  Given generated rows, when replayed, then values and errors match.
    generic
       type Real is digits <>;
-   procedure Replay_Models (Path : String);
+   package Model_Tests is
+      procedure Replay (Path : String);
+   end Model_Tests;
 
-   procedure Replay_Models (Path : String) is
+   package body Model_Tests is
       package Cg is new Ricemath_Chem_Props.Constantinou_Gani (Real);
       package Dn is new Ricemath_Chem_Props.Density (Real);
       package Dp is new Ricemath_Chem_Props.Dippr (Real);
       use Fixture_Reader;
       use String_Vectors;
       Cases    : constant Table := Read ("tests/fixtures/cases.tsv");
-      Rows     : constant Table := Read (Path);
       Count    : Natural := 0;
       type Row_Counts is array (1 .. 16) of Natural;
       Counts   : Row_Counts := [others => 0];
@@ -145,80 +146,48 @@ package body Chem_Props_Suite is
       end Field;
       function One (Id, Name : String) return Real
       is (Real (Field (Id, Name) (1)));
-      function Evaluate
-        (Key, Id : String; T : Real; X : String)
-         return Ricemath_Chem_Props.Numeric_Result
+      function Evaluate (Index : Positive; Id : String; T : Real; X : String)
+        return Numeric_Result
       is
-         function Pack (R : Cg.N.Result) return Numeric_Result
-         is (Cg.N.Pack (R));
-         function Pack (R : Dn.N.Result) return Numeric_Result
-         is (Dn.N.Pack (R));
-         function Pack (R : Dp.N.Result) return Numeric_Result
-         is (Dp.N.Pack (R));
-         C : Dp.Coefficients (1 .. 5) := [others => 0.0];
+         function Pack (R : Cg.N.Result) return Numeric_Result is (Cg.N.Pack (R));
+         function Pack (R : Dn.N.Result) return Numeric_Result is (Dn.N.Pack (R));
+         function Pack (R : Dp.N.Result) return Numeric_Result is (Dp.N.Pack (R));
+         C : Dp.Coefficients_5 := [others => 0.0];
+         S : Real := 0.0;
       begin
-         if Key (Key'First .. Key'First + 2) = "cg_" then
+         if Index <= 6 then S := Real (To_List (X) (1));
+         elsif Index >= 10 then
             declare
-               S : constant Real := Real (To_List (X) (1));
+               Values : constant Float_Array := Field (Id, "c");
             begin
-               if Key = "cg_tc" then
-                  return Pack (Cg.Cg_Tc (S));
-               elsif Key = "cg_pc" then
-                  return Pack (Cg.Cg_Pc (S));
-               elsif Key = "cg_vc" then
-                  return Pack (Cg.Cg_Vc (S));
-               elsif Key = "cg_tb" then
-                  return Pack (Cg.Cg_Tb (S));
-               elsif Key = "cg_tm" then
-                  return Pack (Cg.Cg_Tm (S));
-               else
-                  return Pack (Cg.Cg_Omega (S));
-               end if;
+               for I in Values'Range loop C (I) := Real (Values (I)); end loop;
             end;
-         elsif Key = "rackett_volume" then
-            return
-              Pack
-                (Dn.Rackett_Volume
-                   (One (Id, "tc"), One (Id, "pc"), One (Id, "zra"), T));
-         elsif Key = "rackett_volume_ref" then
-            return
-              Pack
-                (Dn.Rackett_Volume_Ref
-                   (One (Id, "tc"),
-                    One (Id, "zra"),
-                    One (Id, "t_ref"),
-                    One (Id, "v_ref"),
-                    T));
-         elsif Key = "costald_volume" then
-            return
-              Pack
-                (Dn.Costald_Volume
-                   (One (Id, "tc"), One (Id, "v_star"), One (Id, "omega"), T));
          end if;
-         declare
-            Values : constant Float_Array := Field (Id, "c");
-         begin
-            for I in Values'Range loop
-               C (I) := Real (Values (I));
-            end loop;
-         end;
-         if Key = "dippr_100" then
-            return Pack (Dp.Dippr_100 (C, T));
-         elsif Key = "dippr_101" then
-            return Pack (Dp.Dippr_101 (C, T));
-         elsif Key = "dippr_102" then
-            return Pack (Dp.Dippr_102 (C (1 .. 4), T));
-         elsif Key = "dippr_104" then
-            return Pack (Dp.Dippr_104 (C, T));
-         elsif Key = "dippr_105" then
-            return Pack (Dp.Dippr_105 (C (1 .. 4), T));
-         elsif Key = "dippr_106" then
-            return Pack (Dp.Dippr_106 (C, One (Id, "tc"), T));
-         else
-            return Pack (Dp.Dippr_107 (C, T));
-         end if;
+         case Index is
+            when 1 => return Pack (Cg.Cg_Tc (S));
+            when 2 => return Pack (Cg.Cg_Pc (S));
+            when 3 => return Pack (Cg.Cg_Vc (S));
+            when 4 => return Pack (Cg.Cg_Tb (S));
+            when 5 => return Pack (Cg.Cg_Tm (S));
+            when 6 => return Pack (Cg.Cg_Omega (S));
+            when 7 => return Pack (Dn.Rackett_Volume
+              (One (Id, "tc"), One (Id, "pc"), One (Id, "zra"), T));
+            when 8 => return Pack (Dn.Rackett_Volume_Ref
+              (One (Id, "tc"), One (Id, "zra"), One (Id, "t_ref"), One (Id, "v_ref"), T));
+            when 9 => return Pack (Dn.Costald_Volume
+              (One (Id, "tc"), One (Id, "v_star"), One (Id, "omega"), T));
+            when 10 => return Pack (Dp.Dippr_100 (C, T));
+            when 11 => return Pack (Dp.Dippr_101 (C, T));
+            when 12 => return Pack (Dp.Dippr_102 (C (1 .. 4), T));
+            when 13 => return Pack (Dp.Dippr_104 (C, T));
+            when 14 => return Pack (Dp.Dippr_105 (C (1 .. 4), T));
+            when 15 => return Pack (Dp.Dippr_106 (C, One (Id, "tc"), T));
+            when others => return Pack (Dp.Dippr_107 (C, T));
+         end case;
       end Evaluate;
-   begin
+      procedure Replay (Path : String) is
+         Rows : constant Table := Read (Path);
+      begin
       for Row of Rows.Rows loop
          for I in Counts'Range loop
             if Row.Element (1) = Names.Element (I) then
@@ -228,7 +197,7 @@ package body Chem_Props_Suite is
                      then 1.0
                      else Real (To_Float (Row (3))));
                   R          : constant Numeric_Result :=
-                    Evaluate (Row (1), Row (2), T, Row (4));
+                    Evaluate (I, Row (2), T, Row (4));
                   E          : constant String := Row (6);
                   Label_Text : constant String :=
                     Path & " " & Row (1) & " case " & Row (2);
@@ -257,15 +226,16 @@ package body Chem_Props_Suite is
          end loop;
       end loop;
       Assert (Counts = Expected and Count > 0, "all fixture rows replayed");
-   end Replay_Models;
+      end Replay;
+   end Model_Tests;
 
    procedure Test_Models (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      procedure Single is new Replay_Models (Float);
-      procedure Double is new Replay_Models (Long_Float);
+      package Single is new Model_Tests (Float);
+      package Double is new Model_Tests (Long_Float);
    begin
-      Single ("tests/fixtures/values_f32.tsv");
-      Double ("tests/fixtures/values.tsv");
+      Single.Replay ("tests/fixtures/values_f32.tsv");
+      Double.Replay ("tests/fixtures/values.tsv");
    end Test_Models;
 
    overriding
