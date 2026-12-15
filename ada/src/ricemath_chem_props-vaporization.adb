@@ -7,58 +7,39 @@ package body Ricemath_Chem_Props.Vaporization
 is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
    package K is new Real_Constants (Real);
-   Zero     : constant Long_Float := Long_Float'Value ("0.0");
-   Infinity : constant Long_Float :=
-     Long_Float'Last * Long_Float'Value ("2.0");
-   --  The gas constant of the Rust crate, in J/(mol K).
-   R        : constant Long_Float := K.Gas_Constant_64;
+   Infinity : constant Long_Float := Long_Float'Last * Long_Float'Value ("2.0");
+   R        : constant Long_Float := K.Gas_Constant_64;  --  J/(mol K).
 
    function F64 (X : Real) return Long_Float
    is (Long_Float (X));
 
-   --  Natural log with the C rules: log 0 is -inf, log of a negative is NaN.
+   --  Log of a positive value, or +inf. Log 0 is -inf, as in C.
    function Ln (X : Long_Float) return Long_Float
-   is (if X /= X or else X < 0.0
-       then Zero / Zero
-       elsif X = 0.0 then -Infinity
-       elsif X > Long_Float'Last then X
+   is (if X = 0.0 then -Infinity elsif X > Long_Float'Last then X
        else Math.Log (X));
 
    --  The first failed check, else the last one.
    function Or_Else (A, B : Numeric_Result) return Numeric_Result
    is (if A.Ok then B else A);
 
-   --  A failed "must be less than tc" check, else an Ok value.
-   function Below
-     (Name, Reason : String; X, Limit : Long_Float) return Numeric_Result
+   --  A failed "X must be less than Limit" check, else an Ok value.
+   function Below (Name : String; X, Limit : Long_Float) return Numeric_Result
    is (if X >= Limit
-       then
-         (False,
-          Invalid_Input,
-          Name'Length,
-          Reason'Length,
-          Invalid (Name, Reason))
+       then (False, Invalid_Input, Name'Length, Name'Length + 21,
+             Invalid (Name, Name & " must be less than tc"))
        else (True, Invalid_Input, 0, 0, X));
 
    function Watson_Enthalpy
      (Tc, T_Ref, H_Ref, Exponent, T : Real) return Result
    is
+      C : constant Long_Float := F64 (Tc);
       Check : constant Numeric_Result :=
-        Or_Else
-          (Or_Else
-             (Or_Else
-                (Or_Else
-                   (Or_Else
-                      (N.Check ("tc", F64 (Tc)),
-                       N.Check ("t_ref", F64 (T_Ref))),
-                    Below
-                      ("t_ref",
-                       "t_ref must be less than tc",
-                       F64 (T_Ref),
-                       F64 (Tc))),
-                 N.Check ("h_ref", F64 (H_Ref))),
-              N.Check ("n", F64 (Exponent))),
-           N.Check ("t", F64 (T), True, F64 (Tc)));
+        Or_Else (Or_Else (Or_Else (Or_Else (Or_Else
+          (N.Check ("tc", C), N.Check ("t_ref", F64 (T_Ref))),
+           Below ("t_ref", F64 (T_Ref), C)),
+           N.Check ("h_ref", F64 (H_Ref))),
+           N.Check ("n", F64 (Exponent))),
+           N.Check ("t", F64 (T), True, C));
    begin
       if not Check.Ok then
          return N.Fail (Check.Err);
@@ -98,7 +79,7 @@ is
          (Or_Else
             (Or_Else (N.Check ("tc", F64 (Tc)), N.Check ("pc", F64 (Pc))),
              N.Check ("tb", F64 (Tb))),
-          Below ("tb", "tb must be less than tc", F64 (Tb), F64 (Tc))));
+          Below ("tb", F64 (Tb), F64 (Tc))));
 
    function Riedel_Enthalpy (Tc, Pc, Tb : Real) return Result is
       Check : constant Numeric_Result := Boiling_Checks (Tc, Pc, Tb);

@@ -6,21 +6,15 @@ package body Ricemath_Chem_Props.Vapor_Cs
   with SPARK_Mode => Off
 is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
-   Zero     : constant Long_Float := Long_Float'Value ("0.0");
-   Infinity : constant Long_Float :=
-     Long_Float'Last * Long_Float'Value ("2.0");
-   --  1 atm in Pa.
-   Atm      : constant Long_Float := 101_325.0;
+   Infinity : constant Long_Float := Long_Float'Last * Long_Float'Value ("2.0");
+   Atm      : constant Long_Float := 101_325.0;  --  1 atm in Pa.
 
    function F64 (X : Real) return Long_Float
    is (Long_Float (X));
 
-   --  Natural log with the C rules: log 0 is -inf, log of a negative is NaN.
+   --  Log of a positive value, or +inf. Log 0 is -inf, as in C.
    function Ln (X : Long_Float) return Long_Float
-   is (if X /= X or else X < 0.0
-       then Zero / Zero
-       elsif X = 0.0 then -Infinity
-       elsif X > Long_Float'Last then X
+   is (if X = 0.0 then -Infinity elsif X > Long_Float'Last then X
        else Math.Log (X));
 
    --  The first failed check, else the last one.
