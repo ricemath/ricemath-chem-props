@@ -42,7 +42,11 @@ pub(crate) fn kernel_name() -> &'static str {
     if !enabled() {
         return "scalar";
     }
-    if cfg!(target_arch = "aarch64") { "neon" } else { "avx2" }
+    if cfg!(target_arch = "aarch64") {
+        "neon"
+    } else {
+        "avx2"
+    }
 }
 
 /// True when a SIMD kernel runs.
@@ -60,7 +64,7 @@ const fn available() -> bool {
     true
 }
 
-#[cfg(not(any(target_arch = "aarch64", all(target_arch = "x86_64", feature = "std")))))]
+#[cfg(not(any(target_arch = "aarch64", all(target_arch = "x86_64", feature = "std"))))]
 const fn available() -> bool {
     false
 }
