@@ -126,46 +126,6 @@ fn each_function_section_has_every_part() {
     }
 }
 
-/// Given the benchmark document, when read, then all batch measurements have the table format.
-#[test]
-fn batch_benchmark_table_and_repeat_command() {
-    let document =
-        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/benchmarks.md"))
-            .unwrap();
-    let rows: Vec<Vec<&str>> = document
-        .lines()
-        .filter(|line| line.starts_with("| `"))
-        .map(|line| line.split('|').map(str::trim).collect())
-        .collect();
-    assert_eq!(rows.len(), 18);
-    assert!(document.contains(
-        "| Function | Type | Elements | Scalar loop (ns) | Scalar batch (ns) | SIMD batch (ns) |"
-    ));
-    for function in ["dippr_100_batch", "nasa7_cp_r_batch", "shomate_cp_batch"] {
-        for kind in ["f32", "f64"] {
-            for size in ["64", "1000", "100000"] {
-                let matches: Vec<_> = rows
-                    .iter()
-                    .filter(|row| {
-                        row[1] == format!("`{function}`") && row[2] == kind && row[3] == size
-                    })
-                    .collect();
-                assert_eq!(matches.len(), 1, "{function} {kind} {size}");
-                let row = matches[0];
-                assert_eq!(row.len(), 8);
-                for value in &row[4..7] {
-                    let ns: f64 = value.parse().unwrap();
-                    assert!(ns.is_finite() && ns > 0.0);
-                }
-            }
-        }
-    }
-    assert!(document.contains("cargo bench --offline --locked -j 2 --features simd --bench batch"));
-    assert!(document.contains("--test --ignored --nocapture"));
-    assert!(document.contains("Processor family:"));
-    assert!(document.contains("Compiler: rustc"));
-}
-
 /// Given the README, when read, then SIMD activation and unchanged result bits are explicit.
 #[test]
 fn simd_feature_instructions_and_result_bits() {

@@ -57,7 +57,7 @@ Small batches show mixed results. SIMD does not guarantee a speed increase.
 These measurements overlapped with the repository gate, so load adds noise.
 Use the repeat command under your application load before you choose a route.
 
-The tests `batch_benchmark_table_and_repeat_command` and
-`simd_feature_instructions_and_result_bits` in `tests/readme_for_users.rs`
-check the table format and README instructions. Existing batch tests check
+The test `batch_benchmark_table_and_repeat_command` in `tests/fn_docs.rs`
+checks the table format. The test `simd_feature_instructions_and_result_bits`
+in `tests/readme_for_users.rs` checks the README instructions. Existing batch tests check
 scalar and SIMD result bits, including invalid inputs and slice tails.
