@@ -25,7 +25,7 @@ pub(super) fn eval(shomate: bool, k: &[f64; 5], t: &[f64; LANES]) -> [f64; LANES
 /// Four lanes. The coefficients are the same in every lane; no fused multiply-add.
 #[target_feature(enable = "avx2")]
 fn four(shomate: bool, k: &[f64; 5], [t0, t1, t2, t3]: [f64; 4]) -> [f64; 4] {
-    let [a, b, c, d, e] = k.map(_mm256_set1_pd);
+    let [a, b, c, d, e] = k.map(|v| _mm256_set1_pd(v));
     let tv = _mm256_set_pd(t3, t2, t1, t0);
     let r = if shomate {
         let s = _mm256_div_pd(tv, _mm256_set1_pd(1000.0));

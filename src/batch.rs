@@ -6,7 +6,7 @@
 //! Chosen: `dippr_100`, `nasa7_cp_r` and `shomate_cp` (a fixed polynomial). Left out: the
 //! functions whose time is in `exp`, `log` or `pow`, and the group methods.
 
-mod kernel;
+pub(crate) mod kernel;
 
 use core::fmt;
 
@@ -40,7 +40,8 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-/// The name of the batch kernel in use: `"scalar"`.
+/// The name of the batch kernel in use: `"scalar"`, or `"avx2"` with the feature `simd`
+/// on a processor with AVX2.
 ///
 /// # Usage
 /// Log which kernel runs the batch functions.
@@ -53,7 +54,10 @@ impl core::error::Error for BatchError {}
 /// # See also
 /// [`dippr_100_batch`] for a batch function.
 #[must_use]
-pub const fn batch_kernel() -> &'static str {
+pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    return crate::simd::kernel_name();
+    #[cfg(not(feature = "simd"))]
     "scalar"
 }
 
@@ -81,7 +85,7 @@ pub fn dippr_100_batch<T: Float>(
     t: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run(t, out, |ti| dippr_100(c, ti))
+    kernel::run_poly("c", c, false, t, out, |ti| dippr_100(c, ti))
 }
 
 /// [`nasa7_cp_r`] for many temperatures `t` (K); `out[i]` is the result for `t[i]`.
@@ -107,7 +111,7 @@ pub fn nasa7_cp_r_batch<T: Float>(
     t: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run(t, out, |ti| nasa7_cp_r(a, ti))
+    kernel::run_poly("a", a, false, t, out, |ti| nasa7_cp_r(a, ti))
 }
 
 /// [`shomate_cp`] for many temperatures `t` (K); `out[i]` is the result for `t[i]`.
@@ -133,5 +137,5 @@ pub fn shomate_cp_batch<T: Float>(
     t: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run(t, out, |ti| shomate_cp(c, ti))
+    kernel::run_poly("c", c, true, t, out, |ti| shomate_cp(c, ti))
 }

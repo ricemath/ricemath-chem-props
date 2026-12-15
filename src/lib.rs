@@ -53,7 +53,13 @@ mod compound;
 mod error;
 mod float;
 #[cfg(feature = "simd")]
-#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"))]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
 mod simd;
 
 pub mod constantinou_gani;
@@ -69,14 +75,17 @@ pub mod vapor;
 pub mod vapor_cs;
 pub mod vaporization;
 
-/// Numerical accuracy: batch lanes match the scalar results bit for bit on invented inputs.
-/// Predictive accuracy: agreement with physical measurements is not guaranteed;
-/// it depends on the caller's inputs and the scalar correlation's applicability and range.
-#[doc(inline)]
 pub use batch::{BatchError, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch};
 pub use compound::{Compound, INCHIKEY_LEN, is_inchikey};
 pub use error::Error;
 pub use float::Float;
+/// Numerical accuracy: batch lanes match the scalar results bit for bit on invented inputs.
+/// Predictive accuracy: agreement with physical measurements is not guaranteed;
+/// it depends on the caller's inputs and the scalar correlation's applicability and range.
+#[doc(inline)]
+#[cfg(feature = "simd")]
+#[doc(hidden)]
+pub use simd::force_scalar_kernel;
 
 // Correlation functions and loader types are also available at the crate root.
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
