@@ -11,6 +11,7 @@ with Ricemath_Chem_Props;
 package body Chem_Props_Suite is
 
    use AUnit.Assertions;
+   use type Interfaces.Unsigned_64;
 
    package Float_Constants is new Ricemath_Chem_Props.Real_Constants (Float);
    package Long_Constants is new
@@ -201,11 +202,16 @@ package body Chem_Props_Suite is
       pragma Unreferenced (T);
       package F32 is new Ricemath_Chem_Props.Floats (Float);
       package F64 is new Ricemath_Chem_Props.Floats (Long_Float);
+      Digits_32 : constant String := F32.Mantissa_Digits'Image;
+      Digits_64 : constant String := F64.Mantissa_Digits'Image;
+      Half      : constant Long_Float := F32.To_F64 (F32.From_F64 (0.5));
    begin
-      Assert (F32.Mantissa_Digits = 24 and F64.Mantissa_Digits = 53, "digits");
-      Assert (Fixture.Same_Bits (F32.To_F64 (F32.From_F64 (0.5)), 0.5), "0.5");
-      Assert (F64.Epsilon = 2.0**(-52), "eps64");
-      Assert (F32.Epsilon = 2.0**(-23), "eps32");
+      Assert (Digits_32 = " 24" and then Digits_64 = " 53", "digits");
+      Assert (Fixture.Same_Bits (Half, 0.5), "0.5");
+      Assert
+        (Fixture.Same_Bits (F64.To_F64 (F64.Epsilon), 2.0**(-52))
+         and then Fixture.Same_Bits (F32.To_F64 (F32.Epsilon), 2.0**(-23)),
+         "epsilon");
    end Test_Float_Helpers;
 
    overriding

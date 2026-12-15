@@ -1,4 +1,6 @@
+with Ada.Containers;
 with Ada.Strings.Fixed;
+with Interfaces;
 with Ada.Text_IO;
 with Interfaces.C;
 with Interfaces.C.Strings;
@@ -7,8 +9,9 @@ with Ricemath_Chem_Props.Libm;
 
 package body Fixture is
 
-   use type Interfaces.C.ptrdiff_t;
-   use type Interfaces.C.Strings.chars_ptr;
+   use type Ada.Containers.Count_Type;
+   use type Interfaces.C.size_t;
+   use type Interfaces.Unsigned_64;
 
    function C_Strtod
      (S : Interfaces.C.Strings.chars_ptr; Last : System.Address)
@@ -86,7 +89,7 @@ package body Fixture is
    is
       Text  : Interfaces.C.Strings.chars_ptr;
       Last  : aliased Interfaces.C.Strings.chars_ptr;
-      Used  : Interfaces.C.ptrdiff_t;
+      Used  : Interfaces.C.size_t;
    begin
       Value := 0.0;
       Present := False;
@@ -95,9 +98,9 @@ package body Fixture is
       end if;
       Text := Interfaces.C.Strings.New_String (Field);
       Value := Long_Float (C_Strtod (Text, Last'Address));
-      Used := Last - Text;
+      Used := Interfaces.C.Strings.Strlen (Text) - Interfaces.C.Strings.Strlen (Last);
       Interfaces.C.Strings.Free (Text);
-      if Used /= Interfaces.C.ptrdiff_t (Field'Length) then
+      if Used /= Interfaces.C.size_t (Field'Length) then
          raise Fixture_Error with "bad number: " & Field;
       end if;
       Present := True;
