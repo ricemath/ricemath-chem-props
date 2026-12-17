@@ -23,3 +23,5 @@ Status on 2026-12-15: nothing built. A recorded decision in `PLAN.md` leaves the
 The owner must change `PLAN.md` to put the rows in scope, add the source papers to `PROVENANCE.md` and put them on disk. Then a row can write each function with a named test source.
 
 C and wasm/TypeScript part (2026-12-15): this file lists no function as built by this row (`antoine_temperature` predates it and is not part of it), so no C ABI or wasm export is added.
+
+Python part (2026-12-16): this file lists no function as built by this row, so no ctypes or pyo3 binding is added.
