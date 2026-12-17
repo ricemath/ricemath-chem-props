@@ -1,0 +1,6 @@
+# RICEMATH_CHEM_PROPS_LIBDIR: folder of libricemath_chem_props_capi (default: target/release of this repository).
+# RICEMATH_CHEM_PROPS_INCLUDE: folder of ricemath_chemprops.h (default: capi/include of this repository).
+RICEMATH_CHEM_PROPS_LIBDIR ?= $(CURDIR)/../../target/release
+RICEMATH_CHEM_PROPS_INCLUDE ?= $(CURDIR)/../../capi/include
+PKG_CPPFLAGS = -I"$(RICEMATH_CHEM_PROPS_INCLUDE)"
+PKG_LIBS = -L"$(RICEMATH_CHEM_PROPS_LIBDIR)" -Wl,-rpath,"$(RICEMATH_CHEM_PROPS_LIBDIR)" -lricemath_chem_props_capi

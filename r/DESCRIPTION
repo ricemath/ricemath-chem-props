@@ -1,0 +1,14 @@
+Package: ricemathchemprops
+Type: Package
+Title: Chemical Property Estimation Functions
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"))
+Description: Calls the ricemath-chem-props C library to estimate pure-compound
+    properties: group contributions, saturation pressure, liquid density,
+    heat capacity, enthalpy, viscosity and thermal conductivity.
+License: MIT + file LICENSE
+SystemRequirements: the ricemath-chem-props C library (libricemath_chem_props_capi)
+Encoding: UTF-8
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+URL: https://github.com/ricemath/ricemath-chem-props/tree/main/r
