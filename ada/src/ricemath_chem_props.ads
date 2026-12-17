@@ -5,7 +5,7 @@ package Ricemath_Chem_Props
   with SPARK_Mode => On
 is
 
-   Version : constant String := "0.1.2";
+   Version : constant String := "0.1.1";
 
    --  The length of a standard InChIKey.
    Inchikey_Len : constant := 27;
@@ -64,6 +64,47 @@ is
       Dippr107,
       Nasa7,
       Shomate);
+
+   --  One result record for each output type; this unit has no arithmetic.
+   generic
+      type Real is digits <>;
+   package Outcomes with SPARK_Mode => On is
+      type Result
+        (Ok                         : Boolean;
+         Kind                       : Error_Kind;
+         Name_Length, Reason_Length : Natural)
+      is record
+         case Ok is
+            when True =>
+               Item : Real;
+
+            when False =>
+               Err : Error (Kind, Name_Length, Reason_Length);
+         end case;
+      end record;
+   end Outcomes;
+   package Wide is new Outcomes (Long_Float);
+   subtype Numeric_Result is Wide.Result;
+   --  SPARK_Mode is Off: checks and conversions use float arithmetic.
+   generic
+      type Real is digits <>;
+   package Numbers with SPARK_Mode => Off is
+      package Values is new Outcomes (Real);
+      subtype Result is Values.Result;
+      function Fail (E : Error) return Result;
+      function Pack (R : Result) return Numeric_Result;
+      function Check
+        (Name     : String;
+         X        : Long_Float;
+         Positive : Boolean := True;
+         Limit    : Long_Float := Long_Float'Last) return Numeric_Result;
+      function Finish
+        (X : Long_Float; Positive : Boolean := True) return Result;
+      function Power (X, Y : Long_Float) return Long_Float;
+      function Exponential (X : Long_Float) return Long_Float;
+      function Ratio
+        (X : Long_Float; Hyperbolic_Sine : Boolean) return Long_Float;
+   end Numbers;
 
    --  SPARK_Mode is Off: the generic unit has float arithmetic.
    generic
