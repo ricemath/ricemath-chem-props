@@ -8,6 +8,8 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 - Rust: new batch functions `dippr_100_batch`, `nasa7_cp_r_batch` and `shomate_cp_batch`. Each one computes its function for many temperatures in one call. Each result has the same bits as the function for one temperature.
 - Rust: if the output slice and the temperature slice have different lengths, a batch call gives `BatchError::LengthMismatch` and writes nothing. `batch_kernel` gives the name of the code that the batch functions use.
 - No change to the other functions or their results. The Python package has no batch functions.
+- With the optional `simd` feature, batch polynomials use NEON on ARM64.
+- Results keep the scalar bits for both `f32` and `f64` inputs.
 
 ## Python 0.1.1 (2026-12-11)
 

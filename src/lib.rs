@@ -44,13 +44,47 @@
 //!     riedel_enthalpy, chen_enthalpy, Form, Record,
 //! };
 //! ```
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod batch;
 mod compound;
 mod error;
 mod float;
+#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
+
+/// Test hook of the feature `simd`: forces the scalar batch kernel.
+#[cfg(feature = "simd")]
+#[doc(hidden)]
+pub mod simd_hook {
+    /// Forces the scalar kernel (`true`) or lets the run-time check choose (`false`).
+    ///
+    /// # Usage
+    /// Compare the scalar kernel with the SIMD kernel in a test.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_chem_props::simd_hook::force_scalar_kernel;
+    /// force_scalar_kernel(true);
+    /// assert_eq!(ricemath_chem_props::batch_kernel(), "scalar");
+    /// force_scalar_kernel(false);
+    /// ```
+    ///
+    /// # See also
+    /// [`batch_kernel`](crate::batch_kernel) for the name of the kernel in use.
+    pub fn force_scalar_kernel(on: bool) {
+        crate::simd::force_scalar_kernel(on);
+    }
+}
 
 pub mod constantinou_gani;
 pub mod density;
@@ -65,21 +99,22 @@ pub mod vapor;
 pub mod vapor_cs;
 pub mod vaporization;
 
+// Correlation functions and loader types are also available at the crate root.
 /// Numerical accuracy: batch lanes match the scalar results bit for bit on invented inputs.
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
 /// it depends on the caller's inputs and the scalar correlation's applicability and range.
 #[doc(inline)]
 pub use batch::{BatchError, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch};
-pub use compound::{Compound, INCHIKEY_LEN, is_inchikey};
-pub use error::Error;
-pub use float::Float;
 
-// Correlation functions and loader types are also available at the crate root.
+pub use compound::{Compound, INCHIKEY_LEN, is_inchikey};
+
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
 pub use constantinou_gani::{cg_omega, cg_pc, cg_tb, cg_tc, cg_tm, cg_vc};
+pub use error::Error;
+pub use float::Float;
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;

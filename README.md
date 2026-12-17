@@ -1,6 +1,6 @@
 # ricemath-chem-props
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-chem-props/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-chem-props/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-chem-props/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-chem-props/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-chem-props/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-chem-props/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-chem-props/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-chem-props/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#vb)
 
 This library works out the properties of one pure chemical, such as how hard it pushes out of a liquid or how much heat it takes to warm it.
 A process engineer needs these numbers to size a pump, a boiler or a distillation column.
@@ -37,6 +37,14 @@ ricemath-chem-props = "0.1"
 - It works on every platform that Rust supports, because it has no system calls and no allocation.
 - For `no_std`, use `ricemath-chem-props = { version = "0.1", default-features = false }`.
 
+For the batch functions, enable `simd` with
+`ricemath-chem-props = { version = "0.1", features = ["simd"] }`.
+The feature is off by default. It selects AVX2 on supported x86-64 processors
+with `std`, or NEON on ARM64. Other targets use the scalar kernel.
+It can speed up `dippr_100_batch`, `nasa7_cp_r_batch`, and `shomate_cp_batch`.
+Each result has the same bits as the scalar function, for both `f32` and `f64`.
+See the [measured batch timings](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/benchmarks.md) for speed and limits.
+
 Import line:
 
 ```rust
@@ -56,12 +64,16 @@ The same functions exist in these other languages. The top of this page links to
 This program gets a result. It calculates an Antoine vapor pressure and then the saturation temperature. The pressure and temperature units are the units of the coefficients. The coefficients are invented test numbers and describe no fluid.
 
 ```rust
-use ricemath_chem_props::{Error, antoine_pressure, antoine_temperature};
+use ricemath_chem_props::{
+    Error, antoine_pressure, antoine_temperature,
+};
 
 fn main() -> Result<(), Error> {
-    // Invented test coefficients, not property data; choose consistent units.
+    // Invented test coefficients, not property data;
+    // choose consistent units.
     let pressure = antoine_pressure(4.5_f64, 1500.0, -60.0, 400.0)?;
-    let temperature = antoine_temperature(4.5_f64, 1500.0, -60.0, pressure)?;
+    let temperature =
+        antoine_temperature(4.5_f64, 1500.0, -60.0, pressure)?;
     println!("pressure = {pressure}");
     println!("temperature = {temperature}");
     Ok(())
@@ -84,7 +96,9 @@ fn main() {
     // t + c = 50 - 60 is below 0, so the call fails.
     match antoine_pressure(4.5_f64, 1500.0, -60.0, 50.0) {
         Ok(pressure) => println!("pressure = {pressure}"),
-        Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+        Err(Error::InvalidInput { name, reason }) => {
+            println!("bad input {name}: {reason}")
+        }
         Err(other) => println!("error: {other}"),
     }
 }
@@ -215,19 +229,22 @@ The shared root API also has `Compound`, `Form`, `Record`, `Float`, `Error`, `GA
 - **Call:**
 
 ```rust
-pub fn antoine_pressure<T: Float>(a: T, b: T, c: T, t: T) -> Result<T, Error>;
+pub fn antoine_pressure<T: Float>(
+    a: T,
+    b: T,
+    c: T,
+    t: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `T` | see meaning | the Antoine numbers | finite; their unit follows your source |
-| `b` | `T` | see meaning | the Antoine numbers | finite; their unit follows your source |
-| `c` | `T` | see meaning | the Antoine numbers | finite; their unit follows your source |
-| `t` | `T` | unit of your numbers | the temperature, in the unit of your numbers | finite, and `t + c` must be above 0 |
+  - `a`: type `T`; unit see meaning; meaning: the Antoine numbers; limits: finite; their unit follows your source.
+  - `b`: type `T`; unit see meaning; meaning: the Antoine numbers; limits: finite; their unit follows your source.
+  - `c`: type `T`; unit see meaning; meaning: the Antoine numbers; limits: finite; their unit follows your source.
+  - `t`: type `T`; unit unit of your numbers; meaning: the temperature, in the unit of your numbers; limits: finite, and `t + c` must be above 0.
 
 - **Result:** type `Result<T, Error>`. The vapor pressure, in the pressure unit of your numbers.
 
@@ -260,19 +277,22 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn antoine_temperature<T: Float>(a: T, b: T, c: T, p: T) -> Result<T, Error>;
+pub fn antoine_temperature<T: Float>(
+    a: T,
+    b: T,
+    c: T,
+    p: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `T` | see meaning | the Antoine numbers | finite |
-| `b` | `T` | see meaning | the Antoine numbers | finite |
-| `c` | `T` | see meaning | the Antoine numbers | finite |
-| `p` | `T` | unit of your numbers | the pressure, in the unit of your numbers | finite, above 0 |
+  - `a`: type `T`; unit see meaning; meaning: the Antoine numbers; limits: finite.
+  - `b`: type `T`; unit see meaning; meaning: the Antoine numbers; limits: finite.
+  - `c`: type `T`; unit see meaning; meaning: the Antoine numbers; limits: finite.
+  - `p`: type `T`; unit unit of your numbers; meaning: the pressure, in the unit of your numbers; limits: finite, above 0.
 
 - **Result:** type `Result<T, Error>`. The temperature, in the unit of your numbers.
 
@@ -305,19 +325,22 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn wagner_pressure<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T) -> Result<T, Error>;
+pub fn wagner_pressure<T: Float>(
+    coef: &[T; 4],
+    tc: T,
+    pc: T,
+    t: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `coef` | `&[T; 4]` | none | four Wagner numbers `[A, B, C, D]` | finite, no unit |
-| `tc` | `T` | K | critical temperature in K | finite, above 0 |
-| `pc` | `T` | see meaning | critical pressure | finite, above 0 |
-| `t` | `T` | K | temperature in K | finite, above 0, not above `tc` |
+  - `coef`: type `&[T; 4]`; unit none; meaning: four Wagner numbers `[A, B, C, D]`; limits: finite, no unit.
+  - `tc`: type `T`; unit K; meaning: critical temperature in K; limits: finite, above 0.
+  - `pc`: type `T`; unit see meaning; meaning: critical pressure; limits: finite, above 0.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: finite, above 0, not above `tc`.
 
 - **Result:** type `Result<T, Error>`. The vapor pressure, in the unit of `pc`. At `t = tc` the result is `pc`.
 
@@ -332,7 +355,12 @@ pub fn wagner_pressure<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T) -> Result<T,
 ```rust
 use ricemath_chem_props::wagner_pressure;
 
-let r = wagner_pressure(&[-7.8_f64, 1.8, -2.6, -2.2], 650.0, 2.2e7, 500.0)?;
+let r = wagner_pressure(
+    &[-7.8_f64, 1.8, -2.6, -2.2],
+    650.0,
+    2.2e7,
+    500.0,
+)?;
 println!("{r}");
 ```
 
@@ -350,19 +378,22 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn wagner36_pressure<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T) -> Result<T, Error>;
+pub fn wagner36_pressure<T: Float>(
+    coef: &[T; 4],
+    tc: T,
+    pc: T,
+    t: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `coef` | `&[T; 4]` | none | four Wagner numbers `[A, B, C, D]` | finite, no unit |
-| `tc` | `T` | K | critical temperature in K | finite, above 0 |
-| `pc` | `T` | see meaning | critical pressure | finite, above 0 |
-| `t` | `T` | K | temperature in K | finite, above 0, not above `tc` |
+  - `coef`: type `&[T; 4]`; unit none; meaning: four Wagner numbers `[A, B, C, D]`; limits: finite, no unit.
+  - `tc`: type `T`; unit K; meaning: critical temperature in K; limits: finite, above 0.
+  - `pc`: type `T`; unit see meaning; meaning: critical pressure; limits: finite, above 0.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: finite, above 0, not above `tc`.
 
 - **Result:** type `Result<T, Error>`. The vapor pressure, in the unit of `pc`.
 
@@ -377,7 +408,12 @@ pub fn wagner36_pressure<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T) -> Result<
 ```rust
 use ricemath_chem_props::wagner36_pressure;
 
-let r = wagner36_pressure(&[-7.8_f64, 1.8, -2.6, -2.2], 650.0, 2.2e7, 500.0)?;
+let r = wagner36_pressure(
+    &[-7.8_f64, 1.8, -2.6, -2.2],
+    650.0,
+    2.2e7,
+    500.0,
+)?;
 println!("{r}");
 ```
 
@@ -395,19 +431,22 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn lee_kesler_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<T, Error>;
+pub fn lee_kesler_pressure<T: Float>(
+    tc: T,
+    pc: T,
+    omega: T,
+    t: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tc` | `T` | K | critical temperature in K | above 0 |
-| `pc` | `T` | Pa | critical pressure in Pa | above 0 |
-| `omega` | `T` | see meaning | acentric factor | finite |
-| `t` | `T` | K | temperature in K | above 0, not above `tc` |
+  - `tc`: type `T`; unit K; meaning: critical temperature in K; limits: above 0.
+  - `pc`: type `T`; unit Pa; meaning: critical pressure in Pa; limits: above 0.
+  - `omega`: type `T`; unit see meaning; meaning: acentric factor; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0, not above `tc`.
 
 - **Result:** type `Result<T, Error>`. The vapor pressure in Pa.
 
@@ -440,19 +479,22 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn ambrose_walton_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<T, Error>;
+pub fn ambrose_walton_pressure<T: Float>(
+    tc: T,
+    pc: T,
+    omega: T,
+    t: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tc` | `T` | K | critical temperature in K | above 0 |
-| `pc` | `T` | Pa | critical pressure in Pa | above 0 |
-| `omega` | `T` | see meaning | acentric factor | finite |
-| `t` | `T` | K | temperature in K | above 0, not above `tc` |
+  - `tc`: type `T`; unit K; meaning: critical temperature in K; limits: above 0.
+  - `pc`: type `T`; unit Pa; meaning: critical pressure in Pa; limits: above 0.
+  - `omega`: type `T`; unit see meaning; meaning: acentric factor; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0, not above `tc`.
 
 - **Result:** type `Result<T, Error>`. The vapor pressure in Pa.
 
@@ -492,10 +534,8 @@ pub fn acentric_factor<T: Float>(pc: T, psat: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pc` | `T` | see meaning | critical pressure | above 0 |
-| `psat` | `T` | see meaning | vapor pressure at `t = 0.7 tc`, in the same unit as `pc` | above 0 |
+  - `pc`: type `T`; unit see meaning; meaning: critical pressure; limits: above 0.
+  - `psat`: type `T`; unit see meaning; meaning: vapor pressure at `t = 0.7 tc`, in the same unit as `pc`; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. The acentric factor. It has no unit.
 
@@ -528,18 +568,20 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn lee_kesler_acentric<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error>;
+pub fn lee_kesler_acentric<T: Float>(
+    tc: T,
+    pc: T,
+    tb: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tc` | `T` | K | critical temperature in K | above 0 |
-| `pc` | `T` | Pa | critical pressure in Pa | above 0 |
-| `tb` | `T` | K | normal boiling point in K | above 0, below `tc` |
+  - `tc`: type `T`; unit K; meaning: critical temperature in K; limits: above 0.
+  - `pc`: type `T`; unit Pa; meaning: critical pressure in Pa; limits: above 0.
+  - `tb`: type `T`; unit K; meaning: normal boiling point in K; limits: above 0, below `tc`.
 
 - **Result:** type `Result<T, Error>`. The acentric factor. It has no unit.
 
@@ -572,19 +614,22 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn rackett_volume<T: Float>(tc: T, pc: T, zra: T, t: T) -> Result<T, Error>;
+pub fn rackett_volume<T: Float>(
+    tc: T,
+    pc: T,
+    zra: T,
+    t: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tc` | `T` | K | critical temperature in K | above 0 |
-| `pc` | `T` | Pa | critical pressure in Pa | above 0 |
-| `zra` | `T` | none | the Rackett factor | above 0, no unit |
-| `t` | `T` | K | temperature in K | above 0, not above `tc` |
+  - `tc`: type `T`; unit K; meaning: critical temperature in K; limits: above 0.
+  - `pc`: type `T`; unit Pa; meaning: critical pressure in Pa; limits: above 0.
+  - `zra`: type `T`; unit none; meaning: the Rackett factor; limits: above 0, no unit.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0, not above `tc`.
 
 - **Result:** type `Result<T, Error>`. The molar volume in m³/mol.
 
@@ -617,20 +662,24 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn rackett_volume_ref<T: Float>(tc: T, zra: T, t_ref: T, v_ref: T, t: T) -> Result<T, Error>;
+pub fn rackett_volume_ref<T: Float>(
+    tc: T,
+    zra: T,
+    t_ref: T,
+    v_ref: T,
+    t: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tc` | `T` | K | critical temperature in K | above 0 |
-| `zra` | `T` | see meaning | the Rackett factor | above 0 |
-| `t_ref` | `T` | K | the known temperature in K | above 0, not above `tc` |
-| `v_ref` | `T` | m³/mol | the volume at `t_ref` in m³/mol | above 0 |
-| `t` | `T` | K | new temperature in K | above 0, not above `tc` |
+  - `tc`: type `T`; unit K; meaning: critical temperature in K; limits: above 0.
+  - `zra`: type `T`; unit see meaning; meaning: the Rackett factor; limits: above 0.
+  - `t_ref`: type `T`; unit K; meaning: the known temperature in K; limits: above 0, not above `tc`.
+  - `v_ref`: type `T`; unit m³/mol; meaning: the volume at `t_ref` in m³/mol; limits: above 0.
+  - `t`: type `T`; unit K; meaning: new temperature in K; limits: above 0, not above `tc`.
 
 - **Result:** type `Result<T, Error>`. The molar volume at `t` in m³/mol.
 
@@ -663,19 +712,22 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn costald_volume<T: Float>(tc: T, v_star: T, omega: T, t: T) -> Result<T, Error>;
+pub fn costald_volume<T: Float>(
+    tc: T,
+    v_star: T,
+    omega: T,
+    t: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tc` | `T` | K | critical temperature in K | above 0 |
-| `v_star` | `T` | m³/mol | the characteristic volume in m³/mol | above 0 |
-| `omega` | `T` | see meaning | acentric factor | finite |
-| `t` | `T` | K | temperature in K (above 0). The ratio `t / tc` must be from 0.25 to 0.95. | none stated |
+  - `tc`: type `T`; unit K; meaning: critical temperature in K; limits: above 0.
+  - `v_star`: type `T`; unit m³/mol; meaning: the characteristic volume in m³/mol; limits: above 0.
+  - `omega`: type `T`; unit see meaning; meaning: acentric factor; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K (above 0). The ratio `t / tc` must be from 0.25 to 0.95; limits: none stated.
 
 - **Result:** type `Result<T, Error>`. The molar volume in m³/mol.
 
@@ -708,20 +760,24 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn watson_enthalpy<T: Float>(tc: T, t_ref: T, h_ref: T, n: T, t: T) -> Result<T, Error>;
+pub fn watson_enthalpy<T: Float>(
+    tc: T,
+    t_ref: T,
+    h_ref: T,
+    n: T,
+    t: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tc` | `T` | K | critical temperature in K | above 0 |
-| `t_ref` | `T` | K | the known temperature in K | above 0, below `tc` |
-| `h_ref` | `T` | J/mol | the heat at `t_ref` in J/mol | above 0 |
-| `n` | `T` | see meaning | the Watson exponent | above 0; 0.38 is common |
-| `t` | `T` | K | new temperature in K | above 0, not above `tc` |
+  - `tc`: type `T`; unit K; meaning: critical temperature in K; limits: above 0.
+  - `t_ref`: type `T`; unit K; meaning: the known temperature in K; limits: above 0, below `tc`.
+  - `h_ref`: type `T`; unit J/mol; meaning: the heat at `t_ref` in J/mol; limits: above 0.
+  - `n`: type `T`; unit see meaning; meaning: the Watson exponent; limits: above 0; 0.38 is common.
+  - `t`: type `T`; unit K; meaning: new temperature in K; limits: above 0, not above `tc`.
 
 - **Result:** type `Result<T, Error>`. The enthalpy of vaporization at `t`, in the unit of `h_ref`.
 
@@ -754,18 +810,20 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn pitzer_enthalpy<T: Float>(tc: T, omega: T, t: T) -> Result<T, Error>;
+pub fn pitzer_enthalpy<T: Float>(
+    tc: T,
+    omega: T,
+    t: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tc` | `T` | K | critical temperature in K | above 0 |
-| `omega` | `T` | see meaning | acentric factor | finite |
-| `t` | `T` | K | temperature in K | above 0, not above `tc` |
+  - `tc`: type `T`; unit K; meaning: critical temperature in K; limits: above 0.
+  - `omega`: type `T`; unit see meaning; meaning: acentric factor; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0, not above `tc`.
 
 - **Result:** type `Result<T, Error>`. The enthalpy of vaporization in J/mol.
 
@@ -798,18 +856,20 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn riedel_enthalpy<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error>;
+pub fn riedel_enthalpy<T: Float>(
+    tc: T,
+    pc: T,
+    tb: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tc` | `T` | K | critical temperature in K | above 0 |
-| `pc` | `T` | Pa | critical pressure in Pa | above 0 |
-| `tb` | `T` | K | normal boiling point in K | above 0, below `tc` |
+  - `tc`: type `T`; unit K; meaning: critical temperature in K; limits: above 0.
+  - `pc`: type `T`; unit Pa; meaning: critical pressure in Pa; limits: above 0.
+  - `tb`: type `T`; unit K; meaning: normal boiling point in K; limits: above 0, below `tc`.
 
 - **Result:** type `Result<T, Error>`. The enthalpy of vaporization at `tb` in J/mol.
 
@@ -849,11 +909,9 @@ pub fn chen_enthalpy<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tc` | `T` | K | critical temperature in K | above 0 |
-| `pc` | `T` | Pa | critical pressure in Pa | above 0 |
-| `tb` | `T` | K | normal boiling point in K | above 0, below `tc` |
+  - `tc`: type `T`; unit K; meaning: critical temperature in K; limits: above 0.
+  - `pc`: type `T`; unit Pa; meaning: critical pressure in Pa; limits: above 0.
+  - `tb`: type `T`; unit K; meaning: normal boiling point in K; limits: above 0, below `tc`.
 
 - **Result:** type `Result<T, Error>`. The enthalpy of vaporization at `tb` in J/mol.
 
@@ -893,10 +951,8 @@ pub fn dippr_100<T: Float>(c: &[T; 5], t: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&[T; 5]` | see meaning | five coefficients `[A, B, C, D, E]` | finite |
-| `t` | `T` | K | temperature in K | above 0 |
+  - `c`: type `&[T; 5]`; unit see meaning; meaning: five coefficients `[A, B, C, D, E]`; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients.
 
@@ -936,10 +992,8 @@ pub fn dippr_101<T: Float>(c: &[T; 5], t: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&[T; 5]` | see meaning | five coefficients `[A, B, C, D, E]` | finite |
-| `t` | `T` | K | temperature in K | above 0 |
+  - `c`: type `&[T; 5]`; unit see meaning; meaning: five coefficients `[A, B, C, D, E]`; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients. It is always above 0.
 
@@ -979,10 +1033,8 @@ pub fn dippr_102<T: Float>(c: &[T; 4], t: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&[T; 4]` | see meaning | four coefficients `[A, B, C, D]` | finite |
-| `t` | `T` | K | temperature in K | above 0 |
+  - `c`: type `&[T; 4]`; unit see meaning; meaning: four coefficients `[A, B, C, D]`; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients.
 
@@ -1022,10 +1074,8 @@ pub fn dippr_104<T: Float>(c: &[T; 5], t: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&[T; 5]` | see meaning | five coefficients `[A, B, C, D, E]` | finite |
-| `t` | `T` | K | temperature in K | above 0 |
+  - `c`: type `&[T; 5]`; unit see meaning; meaning: five coefficients `[A, B, C, D, E]`; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients.
 
@@ -1065,10 +1115,8 @@ pub fn dippr_105<T: Float>(c: &[T; 4], t: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&[T; 4]` | see meaning | four coefficients `[A, B, C, D]` | finite; `B` and `C` above 0 |
-| `t` | `T` | K | temperature in K | above 0, not above `C` |
+  - `c`: type `&[T; 4]`; unit see meaning; meaning: four coefficients `[A, B, C, D]`; limits: finite; `B` and `C` above 0.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0, not above `C`.
 
 - **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients.
 
@@ -1108,11 +1156,9 @@ pub fn dippr_106<T: Float>(c: &[T; 5], tc: T, t: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&[T; 5]` | see meaning | five coefficients `[A, B, C, D, E]` | finite |
-| `tc` | `T` | K | critical temperature in K | finite, above 0 |
-| `t` | `T` | K | temperature in K | above 0, not above `tc` |
+  - `c`: type `&[T; 5]`; unit see meaning; meaning: five coefficients `[A, B, C, D, E]`; limits: finite.
+  - `tc`: type `T`; unit K; meaning: critical temperature in K; limits: finite, above 0.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0, not above `tc`.
 
 - **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients.
 
@@ -1152,10 +1198,8 @@ pub fn dippr_107<T: Float>(c: &[T; 5], t: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&[T; 5]` | see meaning | five coefficients `[A, B, C, D, E]` | finite; `C` and `E` above 0 |
-| `t` | `T` | K | temperature in K | above 0 |
+  - `c`: type `&[T; 5]`; unit see meaning; meaning: five coefficients `[A, B, C, D, E]`; limits: finite; `C` and `E` above 0.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. The property, in the unit of your coefficients.
 
@@ -1195,10 +1239,8 @@ pub fn nasa7_cp_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `&[T; 7]` | see meaning | seven coefficients | finite |
-| `t` | `T` | K | temperature in K | above 0 |
+  - `a`: type `&[T; 7]`; unit see meaning; meaning: seven coefficients; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. `cp / R`. It has no unit.
 
@@ -1213,7 +1255,10 @@ pub fn nasa7_cp_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error>;
 ```rust
 use ricemath_chem_props::nasa7_cp_r;
 
-let r = nasa7_cp_r(&[3.0_f64, 1.0e-3, -1.0e-7, 1.0e-11, -1.0e-15, -1000.0, 4.0], 500.0)?;
+let r = nasa7_cp_r(
+    &[3.0_f64, 1.0e-3, -1.0e-7, 1.0e-11, -1.0e-15, -1000.0, 4.0],
+    500.0,
+)?;
 println!("{r}");
 ```
 
@@ -1238,10 +1283,8 @@ pub fn nasa7_h_rt<T: Float>(a: &[T; 7], t: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `&[T; 7]` | see meaning | seven coefficients | finite |
-| `t` | `T` | K | temperature in K | above 0 |
+  - `a`: type `&[T; 7]`; unit see meaning; meaning: seven coefficients; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. `h / (R t)`. It has no unit.
 
@@ -1256,7 +1299,10 @@ pub fn nasa7_h_rt<T: Float>(a: &[T; 7], t: T) -> Result<T, Error>;
 ```rust
 use ricemath_chem_props::nasa7_h_rt;
 
-let r = nasa7_h_rt(&[3.0_f64, 1.0e-3, -1.0e-7, 1.0e-11, -1.0e-15, -1000.0, 4.0], 500.0)?;
+let r = nasa7_h_rt(
+    &[3.0_f64, 1.0e-3, -1.0e-7, 1.0e-11, -1.0e-15, -1000.0, 4.0],
+    500.0,
+)?;
 println!("{r}");
 ```
 
@@ -1281,10 +1327,8 @@ pub fn nasa7_s_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `&[T; 7]` | see meaning | seven coefficients | finite |
-| `t` | `T` | K | temperature in K | above 0 |
+  - `a`: type `&[T; 7]`; unit see meaning; meaning: seven coefficients; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. `s / R`. It has no unit.
 
@@ -1299,7 +1343,10 @@ pub fn nasa7_s_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error>;
 ```rust
 use ricemath_chem_props::nasa7_s_r;
 
-let r = nasa7_s_r(&[3.0_f64, 1.0e-3, -1.0e-7, 1.0e-11, -1.0e-15, -1000.0, 4.0], 500.0)?;
+let r = nasa7_s_r(
+    &[3.0_f64, 1.0e-3, -1.0e-7, 1.0e-11, -1.0e-15, -1000.0, 4.0],
+    500.0,
+)?;
 println!("{r}");
 ```
 
@@ -1324,10 +1371,8 @@ pub fn nasa9_cp_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `&[T; 9]` | see meaning | nine coefficients | finite |
-| `t` | `T` | K | temperature in K | above 0 |
+  - `a`: type `&[T; 9]`; unit see meaning; meaning: nine coefficients; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. `cp / R`. It has no unit.
 
@@ -1342,7 +1387,13 @@ pub fn nasa9_cp_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error>;
 ```rust
 use ricemath_chem_props::nasa9_cp_r;
 
-let r = nasa9_cp_r(&[0.0_f64, 0.0, 3.5, 1.0e-3, -1.0e-7, 1.0e-11, -1.0e-15, -1000.0, 4.0], 500.0)?;
+let r = nasa9_cp_r(
+    &[
+        0.0_f64, 0.0, 3.5, 1.0e-3, -1.0e-7, 1.0e-11, -1.0e-15,
+        -1000.0, 4.0,
+    ],
+    500.0,
+)?;
 println!("{r}");
 ```
 
@@ -1367,10 +1418,8 @@ pub fn nasa9_h_rt<T: Float>(a: &[T; 9], t: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `&[T; 9]` | see meaning | nine coefficients | finite |
-| `t` | `T` | K | temperature in K | above 0 |
+  - `a`: type `&[T; 9]`; unit see meaning; meaning: nine coefficients; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. `h / (R t)`. It has no unit.
 
@@ -1385,7 +1434,13 @@ pub fn nasa9_h_rt<T: Float>(a: &[T; 9], t: T) -> Result<T, Error>;
 ```rust
 use ricemath_chem_props::nasa9_h_rt;
 
-let r = nasa9_h_rt(&[0.0_f64, 0.0, 3.5, 1.0e-3, -1.0e-7, 1.0e-11, -1.0e-15, -1000.0, 4.0], 500.0)?;
+let r = nasa9_h_rt(
+    &[
+        0.0_f64, 0.0, 3.5, 1.0e-3, -1.0e-7, 1.0e-11, -1.0e-15,
+        -1000.0, 4.0,
+    ],
+    500.0,
+)?;
 println!("{r}");
 ```
 
@@ -1410,10 +1465,8 @@ pub fn nasa9_s_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `&[T; 9]` | see meaning | nine coefficients | finite |
-| `t` | `T` | K | temperature in K | above 0 |
+  - `a`: type `&[T; 9]`; unit see meaning; meaning: nine coefficients; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. `s / R`. It has no unit.
 
@@ -1428,7 +1481,13 @@ pub fn nasa9_s_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error>;
 ```rust
 use ricemath_chem_props::nasa9_s_r;
 
-let r = nasa9_s_r(&[0.0_f64, 0.0, 3.5, 1.0e-3, -1.0e-7, 1.0e-11, -1.0e-15, -1000.0, 4.0], 500.0)?;
+let r = nasa9_s_r(
+    &[
+        0.0_f64, 0.0, 3.5, 1.0e-3, -1.0e-7, 1.0e-11, -1.0e-15,
+        -1000.0, 4.0,
+    ],
+    500.0,
+)?;
 println!("{r}");
 ```
 
@@ -1453,10 +1512,8 @@ pub fn shomate_cp<T: Float>(c: &[T; 8], t: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&[T; 8]` | see meaning | eight coefficients `[A, B, C, D, E, F, G, H]` | finite |
-| `t` | `T` | K | temperature in K | above 0 |
+  - `c`: type `&[T; 8]`; unit see meaning; meaning: eight coefficients `[A, B, C, D, E, F, G, H]`; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. The heat capacity in J/(mol K).
 
@@ -1471,7 +1528,10 @@ pub fn shomate_cp<T: Float>(c: &[T; 8], t: T) -> Result<T, Error>;
 ```rust
 use ricemath_chem_props::shomate_cp;
 
-let r = shomate_cp(&[30.0_f64, 10.0, 5.0, -1.0, 0.1, -250.0, 200.0, -240.0], 500.0)?;
+let r = shomate_cp(
+    &[30.0_f64, 10.0, 5.0, -1.0, 0.1, -250.0, 200.0, -240.0],
+    500.0,
+)?;
 println!("{r}");
 ```
 
@@ -1496,10 +1556,8 @@ pub fn shomate_enthalpy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&[T; 8]` | see meaning | eight coefficients | finite |
-| `t` | `T` | K | temperature in K | above 0 |
+  - `c`: type `&[T; 8]`; unit see meaning; meaning: eight coefficients; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. The enthalpy change from 298.15 K, in kJ/mol.
 
@@ -1514,7 +1572,10 @@ pub fn shomate_enthalpy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error>;
 ```rust
 use ricemath_chem_props::shomate_enthalpy;
 
-let r = shomate_enthalpy(&[30.0_f64, 10.0, 5.0, -1.0, 0.1, -250.0, 200.0, -240.0], 500.0)?;
+let r = shomate_enthalpy(
+    &[30.0_f64, 10.0, 5.0, -1.0, 0.1, -250.0, 200.0, -240.0],
+    500.0,
+)?;
 println!("{r}");
 ```
 
@@ -1539,10 +1600,8 @@ pub fn shomate_entropy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&[T; 8]` | see meaning | eight coefficients | finite |
-| `t` | `T` | K | temperature in K | above 0 |
+  - `c`: type `&[T; 8]`; unit see meaning; meaning: eight coefficients; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. The entropy in J/(mol K).
 
@@ -1557,7 +1616,10 @@ pub fn shomate_entropy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error>;
 ```rust
 use ricemath_chem_props::shomate_entropy;
 
-let r = shomate_entropy(&[30.0_f64, 10.0, 5.0, -1.0, 0.1, -250.0, 200.0, -240.0], 500.0)?;
+let r = shomate_entropy(
+    &[30.0_f64, 10.0, 5.0, -1.0, 0.1, -250.0, 200.0, -240.0],
+    500.0,
+)?;
 println!("{r}");
 ```
 
@@ -1575,20 +1637,24 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn letsou_stiel_viscosity<T: Float>(tc: T, pc: T, omega: T, mw: T, t: T) -> Result<T, Error>;
+pub fn letsou_stiel_viscosity<T: Float>(
+    tc: T,
+    pc: T,
+    omega: T,
+    mw: T,
+    t: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tc` | `T` | K | critical temperature in K | above 0 |
-| `pc` | `T` | Pa | critical pressure in Pa | above 0 |
-| `omega` | `T` | see meaning | acentric factor | finite |
-| `mw` | `T` | g/mol | molar mass in g/mol | above 0 |
-| `t` | `T` | K | temperature in K | above 0 |
+  - `tc`: type `T`; unit K; meaning: critical temperature in K; limits: above 0.
+  - `pc`: type `T`; unit Pa; meaning: critical pressure in Pa; limits: above 0.
+  - `omega`: type `T`; unit see meaning; meaning: acentric factor; limits: finite.
+  - `mw`: type `T`; unit g/mol; meaning: molar mass in g/mol; limits: above 0.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. The viscosity in Pa s.
 
@@ -1621,19 +1687,22 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn chapman_enskog_viscosity<T: Float>(mw: T, sigma: T, eps_k: T, t: T) -> Result<T, Error>;
+pub fn chapman_enskog_viscosity<T: Float>(
+    mw: T,
+    sigma: T,
+    eps_k: T,
+    t: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `mw` | `T` | g/mol | molar mass in g/mol | above 0 |
-| `sigma` | `T` | see meaning | molecule diameter in angstrom | above 0 |
-| `eps_k` | `T` | K | energy ratio ε/k in K | above 0 |
-| `t` | `T` | K | temperature in K | above 0 |
+  - `mw`: type `T`; unit g/mol; meaning: molar mass in g/mol; limits: above 0.
+  - `sigma`: type `T`; unit see meaning; meaning: molecule diameter in angstrom; limits: above 0.
+  - `eps_k`: type `T`; unit K; meaning: energy ratio ε/k in K; limits: above 0.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. The viscosity in Pa s.
 
@@ -1666,19 +1735,22 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn sato_riedel_conductivity<T: Float>(tc: T, tb: T, mw: T, t: T) -> Result<T, Error>;
+pub fn sato_riedel_conductivity<T: Float>(
+    tc: T,
+    tb: T,
+    mw: T,
+    t: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tc` | `T` | K | critical temperature in K | above 0 |
-| `tb` | `T` | K | normal boiling point in K | above 0, below `tc` |
-| `mw` | `T` | g/mol | molar mass in g/mol | above 0 |
-| `t` | `T` | K | temperature in K | above 0, not above `tc` |
+  - `tc`: type `T`; unit K; meaning: critical temperature in K; limits: above 0.
+  - `tb`: type `T`; unit K; meaning: normal boiling point in K; limits: above 0, below `tc`.
+  - `mw`: type `T`; unit g/mol; meaning: molar mass in g/mol; limits: above 0.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0, not above `tc`.
 
 - **Result:** type `Result<T, Error>`. The thermal conductivity in W/(m K).
 
@@ -1711,18 +1783,20 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn eucken_conductivity<T: Float>(mw: T, cv: T, eta: T) -> Result<T, Error>;
+pub fn eucken_conductivity<T: Float>(
+    mw: T,
+    cv: T,
+    eta: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `mw` | `T` | g/mol | molar mass in g/mol | above 0 |
-| `cv` | `T` | J/(mol K) | heat capacity at constant volume in J/ | mol K) (above 0 |
-| `eta` | `T` | Pa s | viscosity in Pa s | above 0 |
+  - `mw`: type `T`; unit g/mol; meaning: molar mass in g/mol; limits: above 0.
+  - `cv`: type `T`; unit J/(mol K); meaning: heat capacity at constant volume in J/; limits: mol K) (above 0.
+  - `eta`: type `T`; unit Pa s; meaning: viscosity in Pa s; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. The thermal conductivity in W/(m K).
 
@@ -1755,18 +1829,20 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn eucken_modified_conductivity<T: Float>(mw: T, cv: T, eta: T) -> Result<T, Error>;
+pub fn eucken_modified_conductivity<T: Float>(
+    mw: T,
+    cv: T,
+    eta: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `mw` | `T` | g/mol | molar mass in g/mol | above 0 |
-| `cv` | `T` | J/(mol K) | heat capacity at constant volume in J/ | mol K) (above 0 |
-| `eta` | `T` | Pa s | viscosity in Pa s | above 0 |
+  - `mw`: type `T`; unit g/mol; meaning: molar mass in g/mol; limits: above 0.
+  - `cv`: type `T`; unit J/(mol K); meaning: heat capacity at constant volume in J/; limits: mol K) (above 0.
+  - `eta`: type `T`; unit Pa s; meaning: viscosity in Pa s; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. The thermal conductivity in W/(m K).
 
@@ -1799,17 +1875,18 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn group_sum<T: Float>(counts: &[T], values: &[T]) -> Result<T, Error>;
+pub fn group_sum<T: Float>(
+    counts: &[T],
+    values: &[T],
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `counts` | `&[T]` | see meaning | how many groups of each kind | finite, not below 0; fractions are allowed |
-| `values` | `&[T]` | see meaning | the amount of each kind | finite; the same length as `counts` |
+  - `counts`: type `&[T]`; unit see meaning; meaning: how many groups of each kind; limits: finite, not below 0; fractions are allowed.
+  - `values`: type `&[T]`; unit see meaning; meaning: the amount of each kind; limits: finite; the same length as `counts`.
 
 - **Result:** type `Result<T, Error>`. The sum of each count times its amount. An empty list gives 0.
 
@@ -1849,9 +1926,7 @@ pub fn joback_tb<T: Float>(sum: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sum` | `T` | see meaning | the Joback group sum for boiling point | finite |
+  - `sum`: type `T`; unit see meaning; meaning: the Joback group sum for boiling point; limits: finite.
 
 - **Result:** type `Result<T, Error>`. The normal boiling point in K.
 
@@ -1891,9 +1966,7 @@ pub fn joback_tm<T: Float>(sum: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sum` | `T` | see meaning | the Joback group sum for melting point | finite |
+  - `sum`: type `T`; unit see meaning; meaning: the Joback group sum for melting point; limits: finite.
 
 - **Result:** type `Result<T, Error>`. The melting point in K.
 
@@ -1933,10 +2006,8 @@ pub fn joback_tc<T: Float>(tb: T, sum: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tb` | `T` | K | normal boiling point in K | above 0 |
-| `sum` | `T` | see meaning | the Joback group sum for critical temperature | finite |
+  - `tb`: type `T`; unit K; meaning: normal boiling point in K; limits: above 0.
+  - `sum`: type `T`; unit see meaning; meaning: the Joback group sum for critical temperature; limits: finite.
 
 - **Result:** type `Result<T, Error>`. The critical temperature in K.
 
@@ -1976,10 +2047,8 @@ pub fn joback_pc<T: Float>(atoms: T, sum: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `atoms` | `T` | see meaning | the number of atoms in the molecule | finite, above 0 |
-| `sum` | `T` | see meaning | the Joback group sum for critical pressure | finite |
+  - `atoms`: type `T`; unit see meaning; meaning: the number of atoms in the molecule; limits: finite, above 0.
+  - `sum`: type `T`; unit see meaning; meaning: the Joback group sum for critical pressure; limits: finite.
 
 - **Result:** type `Result<T, Error>`. The critical pressure in Pa.
 
@@ -2019,9 +2088,7 @@ pub fn joback_vc<T: Float>(sum: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sum` | `T` | see meaning | the Joback group sum for critical volume | finite |
+  - `sum`: type `T`; unit see meaning; meaning: the Joback group sum for critical volume; limits: finite.
 
 - **Result:** type `Result<T, Error>`. The critical volume in m³/mol.
 
@@ -2061,9 +2128,7 @@ pub fn joback_hf<T: Float>(sum: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sum` | `T` | see meaning | the Joback group sum for enthalpy of formation | finite |
+  - `sum`: type `T`; unit see meaning; meaning: the Joback group sum for enthalpy of formation; limits: finite.
 
 - **Result:** type `Result<T, Error>`. The enthalpy of formation in J/mol. It can be negative.
 
@@ -2103,9 +2168,7 @@ pub fn joback_gf<T: Float>(sum: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sum` | `T` | see meaning | the Joback group sum for Gibbs energy | finite |
+  - `sum`: type `T`; unit see meaning; meaning: the Joback group sum for Gibbs energy; limits: finite.
 
 - **Result:** type `Result<T, Error>`. The Gibbs energy of formation in J/mol. It can be negative.
 
@@ -2145,9 +2208,7 @@ pub fn joback_hvap<T: Float>(sum: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sum` | `T` | see meaning | the Joback group sum for enthalpy of vaporization | finite |
+  - `sum`: type `T`; unit see meaning; meaning: the Joback group sum for enthalpy of vaporization; limits: finite.
 
 - **Result:** type `Result<T, Error>`. The enthalpy of vaporization in J/mol.
 
@@ -2187,9 +2248,7 @@ pub fn joback_hfus<T: Float>(sum: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sum` | `T` | see meaning | the Joback group sum for enthalpy of fusion | finite |
+  - `sum`: type `T`; unit see meaning; meaning: the Joback group sum for enthalpy of fusion; limits: finite.
 
 - **Result:** type `Result<T, Error>`. The enthalpy of fusion in J/mol.
 
@@ -2229,10 +2288,8 @@ pub fn joback_cp<T: Float>(sums: &[T; 4], t: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sums` | `&[T; 4]` | see meaning | four Joback group sums for the heat-capacity terms | finite |
-| `t` | `T` | K | temperature in K | above 0 |
+  - `sums`: type `&[T; 4]`; unit see meaning; meaning: four Joback group sums for the heat-capacity terms; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. The heat capacity in J/(mol K).
 
@@ -2265,18 +2322,20 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn joback_viscosity<T: Float>(mw: T, sums: &[T; 2], t: T) -> Result<T, Error>;
+pub fn joback_viscosity<T: Float>(
+    mw: T,
+    sums: &[T; 2],
+    t: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `mw` | `T` | g/mol | molar mass in g/mol | above 0 |
-| `sums` | `&[T; 2]` | see meaning | two Joback group sums for viscosity | finite |
-| `t` | `T` | K | temperature in K | above 0 |
+  - `mw`: type `T`; unit g/mol; meaning: molar mass in g/mol; limits: above 0.
+  - `sums`: type `&[T; 2]`; unit see meaning; meaning: two Joback group sums for viscosity; limits: finite.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0.
 
 - **Result:** type `Result<T, Error>`. The viscosity in Pa s.
 
@@ -2316,10 +2375,8 @@ pub fn lydersen_tc<T: Float>(tb: T, sum: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `tb` | `T` | K | normal boiling point in K | above 0 |
-| `sum` | `T` | see meaning | the Lydersen group sum | finite |
+  - `tb`: type `T`; unit K; meaning: normal boiling point in K; limits: above 0.
+  - `sum`: type `T`; unit see meaning; meaning: the Lydersen group sum; limits: finite.
 
 - **Result:** type `Result<T, Error>`. The critical temperature in K.
 
@@ -2359,10 +2416,8 @@ pub fn lydersen_pc<T: Float>(mw: T, sum: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `mw` | `T` | g/mol | molar mass in g/mol | above 0 |
-| `sum` | `T` | see meaning | the Lydersen group sum | finite |
+  - `mw`: type `T`; unit g/mol; meaning: molar mass in g/mol; limits: above 0.
+  - `sum`: type `T`; unit see meaning; meaning: the Lydersen group sum; limits: finite.
 
 - **Result:** type `Result<T, Error>`. The critical pressure in Pa.
 
@@ -2402,9 +2457,7 @@ pub fn lydersen_vc<T: Float>(sum: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sum` | `T` | see meaning | the Lydersen group sum | finite |
+  - `sum`: type `T`; unit see meaning; meaning: the Lydersen group sum; limits: finite.
 
 - **Result:** type `Result<T, Error>`. The critical volume in m³/mol.
 
@@ -2444,9 +2497,7 @@ pub fn cg_tc<T: Float>(sum: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sum` | `T` | see meaning | the group sum | finite, above 0 |
+  - `sum`: type `T`; unit see meaning; meaning: the group sum; limits: finite, above 0.
 
 - **Result:** type `Result<T, Error>`. The critical temperature in K.
 
@@ -2486,9 +2537,7 @@ pub fn cg_pc<T: Float>(sum: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sum` | `T` | see meaning | the group sum | finite |
+  - `sum`: type `T`; unit see meaning; meaning: the group sum; limits: finite.
 
 - **Result:** type `Result<T, Error>`. The critical pressure in Pa.
 
@@ -2528,9 +2577,7 @@ pub fn cg_vc<T: Float>(sum: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sum` | `T` | see meaning | the group sum | finite |
+  - `sum`: type `T`; unit see meaning; meaning: the group sum; limits: finite.
 
 - **Result:** type `Result<T, Error>`. The critical volume in m³/mol.
 
@@ -2570,9 +2617,7 @@ pub fn cg_tb<T: Float>(sum: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sum` | `T` | see meaning | the group sum | finite, above 0 |
+  - `sum`: type `T`; unit see meaning; meaning: the group sum; limits: finite, above 0.
 
 - **Result:** type `Result<T, Error>`. The normal boiling point in K.
 
@@ -2612,9 +2657,7 @@ pub fn cg_tm<T: Float>(sum: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sum` | `T` | see meaning | the group sum | finite, above 0 |
+  - `sum`: type `T`; unit see meaning; meaning: the group sum; limits: finite, above 0.
 
 - **Result:** type `Result<T, Error>`. The melting point in K.
 
@@ -2654,9 +2697,7 @@ pub fn cg_omega<T: Float>(sum: T) -> Result<T, Error>;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sum` | `T` | see meaning | the group sum | finite, above 0 |
+  - `sum`: type `T`; unit see meaning; meaning: the group sum; limits: finite, above 0.
 
 - **Result:** type `Result<T, Error>`. The acentric factor. It has no unit.
 
@@ -2689,14 +2730,14 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn parse_record<'a>(line: &'a str) -> Result<Option<Record<'a>>, Error>;
+pub fn parse_record<'a>(
+    line: &'a str,
+) -> Result<Option<Record<'a>>, Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `line` | `&str` | see meaning | text with 8 fields separated by `;`: name, InChIKey, PubChem CID, property, form, `tmin`, `tmax` and the coefficients. InChIKey and CID may be empty. `tmin` must be above 0 and `tmax` above `tmin`. | none stated |
+  - `line`: type `&str`; unit see meaning; meaning: text with 8 fields separated by `;`: name, InChIKey, PubChem CID, property, form, `tmin`, `tmax` and the coefficients. InChIKey and CID may be empty. `tmin` must be above 0 and `tmax` above `tmin`; limits: none stated.
 
 - **Result:** type `Result<Option<Record<'a>>, Error>`. A record, or nothing for an empty line or a line that starts with `#`.
 
@@ -2722,9 +2763,13 @@ The `Form` enum is `#[non_exhaustive]`. Its variants are `Antoine`, `Wagner25`, 
 ```rust
 use ricemath_chem_props::parse_record;
 
-let record = parse_record("example;;;cp;dippr100;200;400;2 0.5 0 0 0")?
-    .expect("the line is not blank");
-println!("{:?} {} {}", record.form, record.count, record.coefficients[0]);
+let record =
+    parse_record("example;;;cp;dippr100;200;400;2 0.5 0 0 0")?
+        .expect("the line is not blank");
+println!(
+    "{:?} {} {}",
+    record.form, record.count, record.coefficients[0]
+);
 ```
 
 Printed result:
@@ -2741,17 +2786,18 @@ Dippr100 5 2
 - **Call:**
 
 ```rust
-pub fn record_eval<T: Float>(record: &Record<'_>, t: T) -> Result<T, Error>;
+pub fn record_eval<T: Float>(
+    record: &Record<'_>,
+    t: T,
+) -> Result<T, Error>;
 ```
 
   `T` is `f32` or `f64`. The result has the type of the inputs.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `record` | `&Record<'_>` | see meaning | a record from `parse_record`. | none stated |
-| `t` | `T` | K | temperature in K | above 0, from `tmin` to `tmax` of the record |
+  - `record`: type `&Record<'_>`; unit see meaning; meaning: a record from `parse_record`; limits: none stated.
+  - `t`: type `T`; unit K; meaning: temperature in K; limits: above 0, from `tmin` to `tmax` of the record.
 
 - **Result:** type `Result<T, Error>`. The property, in the unit of the coefficients of the record.
 
@@ -2791,9 +2837,7 @@ pub fn is_inchikey(key: &str) -> bool;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `key` | `&str` | see meaning | the text to check. | none stated |
+  - `key`: type `&str`; unit see meaning; meaning: the text to check; limits: none stated.
 
 - **Result:** type `bool`. True when the text has the form of an InChIKey, false when it has not. It does not check that the chemical exists.
 
@@ -2825,16 +2869,18 @@ false
 - **Call:**
 
 ```rust
-pub fn new(name: &'a str, inchikey: Option<&'a str>, cid: Option<u64>) -> Result<Compound<'a>, Error>;
+pub fn new(
+    name: &'a str,
+    inchikey: Option<&'a str>,
+    cid: Option<u64>,
+) -> Result<Compound<'a>, Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `name` | `&str` | see meaning | the name of the chemical | not empty, not only white space |
-| `inchikey` | `Option<&str>` | see meaning | an InChIKey or nothing | must pass `is_inchikey` |
-| `cid` | `Option<u64>` | see meaning | a PubChem CID or nothing | above 0 |
+  - `name`: type `&str`; unit see meaning; meaning: the name of the chemical; limits: not empty, not only white space.
+  - `inchikey`: type `Option<&str>`; unit see meaning; meaning: an InChIKey or nothing; limits: must pass `is_inchikey`.
+  - `cid`: type `Option<u64>`; unit see meaning; meaning: a PubChem CID or nothing; limits: above 0.
 
 - **Result:** type `Result<Compound<'a>, Error>`. A key that holds the name and the identifiers.
 
