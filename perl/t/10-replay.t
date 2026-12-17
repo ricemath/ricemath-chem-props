@@ -9,9 +9,9 @@ use lib File::Spec->catdir( $FindBin::Bin, 'lib' );
 use lib File::Spec->catdir( $FindBin::Bin, File::Spec->updir, 'lib' );
 use Replay qw(read_results replay_row FUNCTION_NAMES);
 
-plan( skip_all => 'repository checkout or RICEMATH_CHEM_PROPS_RESULTS required' )
-    if !defined $ENV{RICEMATH_CHEM_PROPS_RESULTS}
-    && !-f File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir, 'Cargo.toml' );
+# Skip with the reason when the native results file is not named; the gate sets it.
+plan( skip_all => 'RICEMATH_CHEM_PROPS_RESULTS is not set: native replay skipped' )
+    if !defined $ENV{RICEMATH_CHEM_PROPS_RESULTS};
 
 # Given the native fixture results, when each R line is replayed through the
 # public subs, then status, result bits and detail field are equal.
