@@ -27,3 +27,5 @@ C and wasm/TypeScript part (2026-12-15): this file lists no function as built by
 Python part (2026-12-16): this file lists no function as built by this row, so no ctypes or pyo3 binding is added.
 
 Go part (2026-12-16): this file lists no function as built by this row (`antoine_temperature` predates it and is not part of it), so no Go port is added.
+
+Ada and Perl part (2026-12-16): this file lists no function as built by this row (`antoine_temperature` predates it and is not part of it), so no Ada port and no Perl binding is added.
