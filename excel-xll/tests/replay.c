@@ -1,6 +1,14 @@
-/* Included by the harness: fixture results are generated, never hand-authored. */
+/* Fixture replay and UDF coverage checks: fixture results are generated, never hand-authored. */
+#include "harness.h"
+#include "xll_abi.h"
+#include "ricemath_chemprops.h"
+#include <stddef.h>
+#include <stdint.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <stdio.h>
 #include <stdlib.h>
-#include <inttypes.h>
+#include <string.h>
 static const char *const functions[] = {
     "is_inchikey", "cg_tc", "cg_pc", "cg_vc", "cg_tb", "cg_tm", "cg_omega", "rackett_volume",
     "rackett_volume_ref", "costald_volume", "dippr_100", "dippr_101", "dippr_102", "dippr_104", "dippr_105", "dippr_106",
@@ -10,8 +18,9 @@ static const char *const functions[] = {
     "shomate_entropy", "letsou_stiel_viscosity", "chapman_enskog_viscosity", "sato_riedel_conductivity", "eucken_conductivity", "eucken_modified_conductivity", "antoine_pressure", "antoine_temperature",
     "wagner_pressure", "wagner36_pressure", "lee_kesler_pressure", "ambrose_walton_pressure", "acentric_factor", "lee_kesler_acentric", "watson_enthalpy", "pitzer_enthalpy", "riedel_enthalpy", "chen_enthalpy", "parse_record", "record_eval"
 };
-static void coverage(void) {
-    FILE *file = fopen("capi/include/ricemath_chemprops.h", "r"); check(file != NULL);
+void coverage(void) {
+    size_t row_count = 0; const UdfRow *rows = harness_rows(&row_count);
+    FILE *file = fopen("capi/include/ricemath_chemprops.h", "r"); harness_check(file != NULL);
     if (file == NULL) { return; }
     char line[2048]; unsigned count = 0;
     while (fgets(line, sizeof line, file) != NULL) {
@@ -19,10 +28,10 @@ static void coverage(void) {
         if (sscanf(line, "int32_t rm_chemprops_%127[^ (]", name) != 1 || strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
         char exported[160]; (void)snprintf(exported, sizeof exported, "xll_%s", name);
         int found = 0;
-        for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { if (strcmp(exported, rows[i].symbol) == 0) { found = 1; break; } }
-        if (!found) { printf("Missing UDF for rm_chemprops_%s\n", name); } check(found); ++count;
+        for (size_t i = 0; i < row_count; ++i) { if (strcmp(exported, rows[i].symbol) == 0) { found = 1; break; } }
+        if (!found) { printf("Missing UDF for rm_chemprops_%s\n", name); } harness_check(found); ++count;
     }
-    check(count == 60); check(fclose(file) == 0);
+    harness_check(count == 60); harness_check(fclose(file) == 0);
 }
 static size_t unhex(char *text, double *out, size_t capacity) {
     size_t n = 0;
@@ -131,23 +140,23 @@ static const XLOPER12 *invoke(HMODULE module, unsigned number, const double *a, 
 static int same(const XLOPER12 *got, const double *expected, size_t n, int status) {
     if (got == NULL) { return 0; }
     if (status != 0) { int kind = status & 255; return got->xltype == xltypeErr && got->val.err == ((kind == 1 || kind == 2) ? xlerrNum : xlerrValue); }
-    if (n == 1) { return got->xltype == xltypeNum && bits(got->val.num) == bits(expected[0]); }
+    if (n == 1) { return got->xltype == xltypeNum && harness_bits(got->val.num) == harness_bits(expected[0]); }
     if (got->xltype != xltypeMulti || got->val.array.rows != 1 || got->val.array.columns != (int32_t)n) { return 0; }
-    for (size_t i = 0; i < n; ++i) { const XLOPER12 *cell = &got->val.array.lparray[i]; if (cell->xltype != xltypeNum || bits(cell->val.num) != bits(expected[i])) { return 0; } }
+    for (size_t i = 0; i < n; ++i) { const XLOPER12 *cell = &got->val.array.lparray[i]; if (cell->xltype != xltypeNum || harness_bits(cell->val.num) != harness_bits(expected[i])) { return 0; } }
     return 1;
 }
 typedef struct { unsigned replayed, skipped, differences, samples[60]; } Replay;
 static void reference_bits(unsigned number, const double *args, size_t na, const double *expected, size_t ne) {
-    for (size_t i = 0; i < sizeof calls / sizeof calls[0]; ++i) { if (strcmp(functions[number], calls[i].name) != 0) { continue; } double native[16] = {0}; check(calls[i].reference(args, na, native) == 0); for (size_t j = 0; j < ne; ++j) { check(bits(native[j]) == bits(expected[j])); } }
+    for (size_t i = 0; i < sizeof calls / sizeof calls[0]; ++i) { if (strcmp(functions[number], calls[i].name) != 0) { continue; } double native[16] = {0}; harness_check(calls[i].reference(args, na, native) == 0); for (size_t j = 0; j < ne; ++j) { harness_check(harness_bits(native[j]) == harness_bits(expected[j])); } }
 }
 static void replay_row(HMODULE module, char **fields, Replay *state) {
         if (strcmp(fields[1], "f64") != 0) { return; }
         unsigned number = (unsigned)strtoul(fields[2], NULL, 10);
-        if (number >= 60) { check(0); return; }
+        if (number >= 60) { harness_check(0); return; }
         char exported[128]; (void)snprintf(exported, sizeof exported, "xll_%s", functions[number]);
         if (GetProcAddress(module, exported) == NULL) { ++state->skipped; return; }
         double args[4096]; double expected[16]; size_t na = unhex(fields[4], args, 4096); size_t ne = unhex(fields[5], expected, 16);
-        if (na > 4096 || ne > 16) { check(0); return; }
+        if (na > 4096 || ne > 16) { harness_check(0); return; }
         int status = (int)strtol(fields[6], NULL, 10); const XLOPER12 *got = invoke(module, number, args, na); ++state->replayed;
         if (!same(got, expected, ne, status)) { if (state->differences < 10) { printf("Replay differs: %s case %s status %d\n", functions[number], fields[3], status); } ++state->differences; }
         else if (status == 0) {
@@ -155,17 +164,17 @@ static void replay_row(HMODULE module, char **fields, Replay *state) {
             reference_bits(number, args, na, expected, ne);
         }
 }
-static void replay(HMODULE module, const char *path) {
-    FILE *file = fopen(path, "r"); check(file != NULL); if (file == NULL) { return; }
+void replay(HMODULE module, const char *path) {
+    FILE *file = fopen(path, "r"); harness_check(file != NULL); if (file == NULL) { return; }
     char line[65536]; unsigned total = 0; Replay state = {0}; unsigned ended = 0;
     while (fgets(line, sizeof line, file) != NULL) {
-        if (strncmp(line, "END ", 4) == 0) { check(strtoul(line + 4, NULL, 10) == total); ended = 1; break; }
+        if (strncmp(line, "END ", 4) == 0) { harness_check(strtoul(line + 4, NULL, 10) == total); ended = 1; break; }
         char *fields[8]; size_t nf = 0; char *token = strtok(line, "\t\r\n");
         while (token != NULL && nf < 8) { fields[nf++] = token; token = strtok(NULL, "\t\r\n"); }
-        if (nf != 8 || strcmp(fields[0], "R") != 0) { check(0); continue; } ++total;
+        if (nf != 8 || strcmp(fields[0], "R") != 0) { harness_check(0); continue; } ++total;
         replay_row(module, fields, &state);
     }
-    check(ended != 0); check(state.differences == 0); check(state.replayed != 0); check(fclose(file) == 0);
-    for (unsigned i = 1; i < 60; ++i) { if (state.samples[i] == 0) { printf("No valid replay: %s\n", functions[i]); check(0); } }
+    harness_check(ended != 0); harness_check(state.differences == 0); harness_check(state.replayed != 0); harness_check(fclose(file) == 0);
+    for (unsigned i = 1; i < 60; ++i) { if (state.samples[i] == 0) { printf("No valid replay: %s\n", functions[i]); harness_check(0); } }
     printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total rows)\n", state.replayed, state.skipped, state.differences, total);
 }
