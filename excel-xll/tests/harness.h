@@ -1,7 +1,6 @@
 #ifndef XLL_HARNESS_H
 #define XLL_HARNESS_H
 
-#include "xll_abi.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <minwindef.h>

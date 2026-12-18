@@ -1,6 +1,10 @@
 /* Fixture replay and UDF coverage checks: fixture results are generated, never hand-authored. */
 #include "harness.h"
+#include "xll_abi.h"
 #include "ricemath_chemprops.h"
+#include <stddef.h>
+#include <stdint.h>
+#include <minwindef.h>
 #include <libloaderapi.h>
 #include <stdio.h>
 #include <stdlib.h>

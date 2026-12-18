@@ -1,5 +1,8 @@
 /* Document check: the example lines are printed through the exported UDFs and compared with docs/excel-xll.md. */
 #include "harness.h"
+#include "xll_abi.h"
+#include <stddef.h>
+#include <minwindef.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
