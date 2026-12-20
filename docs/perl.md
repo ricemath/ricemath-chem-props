@@ -9,7 +9,7 @@ The library does not hold a table of chemicals. You bring your own numbers for t
 For example, you know the three Antoine numbers of a liquid and its temperature. You call `antoine_pressure`, and it tells you the pressure of the vapor above the liquid at that temperature.
 The library has the same functions in many languages, and the answers are the same.
 
-This page is for Perl. The module `Math::RiceMath::ChemProps` calls the library through FFI::Platypus. Version 0.1.1 is a source distribution in the `perl/` folder of the repository. It is not on CPAN.
+This page is for Perl. The module `Math::RiceMath::ChemProps` calls the library through FFI::Platypus. Version 0.1.2 is a source distribution in the `perl/` folder of the repository. It is not on CPAN.
 
 ## Install
 

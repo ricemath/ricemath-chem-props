@@ -32,7 +32,7 @@ Or put this line under `[dependencies]` in your Cargo.toml:
 ricemath-chem-props = "0.1"
 ```
 
-- Release 0.1.1 is the newest on crates.io. Release 0.1.0 came first.
+- Release 0.1.2 is the newest on crates.io. Releases 0.1.0 and 0.1.1 came first.
 - The crate needs Rust 1.85 or newer (edition 2024).
 - It works on every platform that Rust supports, because it has no system calls and no allocation.
 - For `no_std`, use `ricemath-chem-props = { version = "0.1", default-features = false }`.
@@ -3005,6 +3005,12 @@ The specs in [spec/](https://github.com/ricemath/ricemath-chem-props/blob/main/s
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](https://github.com/ricemath/ricemath-chem-props/blob/main/Cargo.toml). See [NOTICE](https://github.com/ricemath/ricemath-chem-props/blob/main/NOTICE).
 
 ## Release notes
+
+### Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New batch functions `dippr_100_batch`, `nasa7_cp_r_batch` and `shomate_cp_batch`: one call for many temperatures. Each result has the same bits as the function for one temperature. `batch_kernel` gives the name of the code that they use.
+- No change to the other functions or their results.
 
 ### Rust 0.1.1 (2026-12-08)
 

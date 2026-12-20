@@ -8,7 +8,7 @@ use Math::RiceMath::ChemProps::Error ();
 use Math::RiceMath::ChemProps::FFI   ();
 use Symbol                           qw(qualify_to_ref);
 
-our $VERSION   = 'v0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = ();
 our %SPEC;
 
@@ -75,7 +75,7 @@ Math::RiceMath::ChemProps - Chemical property calculations (vapor pressure, dens
 
 =head1 VERSION
 
-This document describes version v0.1.1.
+This document describes version v0.1.2.
 
 =head1 SYNOPSIS
 

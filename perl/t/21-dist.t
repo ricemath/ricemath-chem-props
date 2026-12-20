@@ -63,7 +63,7 @@ my ( $missing, $extra ) = ExtUtils::Manifest::fullcheck();
 is( $missing, [], 'distcheck has no missing files' );
 is( $extra,   [], 'distcheck has no unlisted files' );
 run_command( @make, '-j', '2', 'dist' );
-my @archives = glob 'Math-RiceMath-ChemProps-v0.1.1.tar.gz';
+my @archives = glob 'Math-RiceMath-ChemProps-v0.1.2.tar.gz';
 is( scalar @archives, 1, 'make dist produced one tarball' );
 ok( -s $archives[0], 'distribution tarball is nonempty' ) if @archives;
 chdir $source or croak "restore directory: $!";

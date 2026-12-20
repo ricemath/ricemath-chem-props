@@ -520,7 +520,7 @@ step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
 python3 -I -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
 REPO=$PWD
 (cd python && CARGO_TARGET_DIR="$REPO/target/pyo3" maturin build --release --offline --locked -q -o "$REPO/target/wheels")
-WHEELS=$(find target/wheels -name 'pyrmathchemprops-0.1.1-cp311-abi3-*.whl')
+WHEELS=$(find target/wheels -name 'pyrmathchemprops-0.1.2-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathchemprops abi3 wheel: $WHEELS"
 # List to a file first: `grep -q` stops reading at the first match, which gives the
 # lister a broken pipe, and `set -o pipefail` then fails the check.
@@ -570,8 +570,8 @@ PERL_SRC_TMP=$(mktemp -d)
 PERL_UNPACK_TMP=$(mktemp -d)
 cp -R perl/. "$PERL_SRC_TMP/"
 (cd "$PERL_SRC_TMP" && perl Makefile.PL && make distcheck && make dist)
-tar -xzf "$PERL_SRC_TMP/Math-RiceMath-ChemProps-v0.1.1.tar.gz" -C "$PERL_UNPACK_TMP"
-(cd "$PERL_UNPACK_TMP/Math-RiceMath-ChemProps-v0.1.1" && perl Makefile.PL && RICEMATH_CHEM_PROPS_LIB="$PERL_LIB_FILE" make test)
+tar -xzf "$PERL_SRC_TMP/Math-RiceMath-ChemProps-v0.1.2.tar.gz" -C "$PERL_UNPACK_TMP"
+(cd "$PERL_UNPACK_TMP/Math-RiceMath-ChemProps-v0.1.2" && perl Makefile.PL && RICEMATH_CHEM_PROPS_LIB="$PERL_LIB_FILE" make test)
 rm -rf "$PERL_SRC_TMP" "$PERL_UNPACK_TMP"
 
 step "MATLAB: generated files match the C header"
