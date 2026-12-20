@@ -1998,7 +1998,7 @@ Go results can differ from Rust results in the last bits. They are not guarantee
 
 Newest first. This list holds only what a Go user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-chem-props/blob/main/CHANGELOG.md).
 
-- **Go 0.1.1:** the first Go version. It is in this repository and has no release tag yet. It has all 60 functions of the Rust crate, `float32` and `float64` through the `Float` type set, and the error values `ErrInvalidInput` and `ErrNoValue`.
+- **Go 0.1.2:** the first Go version. It is in this repository and has no release tag yet. It has all 60 functions of the Rust crate, `float32` and `float64` through the `Float` type set, and the error values `ErrInvalidInput` and `ErrNoValue`.
 
 The Rust crate `ricemath-chem-props` has releases 0.1.1 (2026-12-08) and 0.1.0 (2026-12-07) on crates.io. The Go version number follows the version of the Rust crate. Each Go release will be a git tag of the form `go/vX.Y.Z`. Version v0 makes no stability promise.
 
