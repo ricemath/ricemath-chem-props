@@ -88,8 +88,10 @@ fn has_no_other_languages_section_or_progress_status() {
 #[test]
 fn release_notes_have_dates_and_changelog_link() {
     let notes = heading("## Release notes").map_or("", |start| &README[start..]);
+    assert!(notes.contains("### Rust 0.1.2 (2026-12-14)"));
     assert!(notes.contains("### Rust 0.1.1 (2026-12-08)"));
     assert!(notes.contains("### Rust 0.1.0 (2026-12-07)"));
+    assert!(notes.find("0.1.2") < notes.find("0.1.1"));
     assert!(notes.find("0.1.1") < notes.find("0.1.0"));
     assert!(notes.contains("/blob/main/CHANGELOG.md"));
 }
