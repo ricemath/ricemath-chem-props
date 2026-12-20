@@ -5,7 +5,7 @@ package Ricemath_Chem_Props
   with SPARK_Mode => On
 is
 
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
 
    --  The length of a standard InChIKey.
    Inchikey_Len : constant := 27;
