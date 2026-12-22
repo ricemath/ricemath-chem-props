@@ -34,7 +34,7 @@ require_target() {
 
 for tool in \
   c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  maturin mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
+  java javac javadoc maturin mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
 do
   require_tool "$tool"
@@ -471,6 +471,20 @@ target/capi/example-static > target/capi/example-static.txt
 target/capi/example-shared > target/capi/example-shared.txt
 diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
+
+step "Java: javac -Xlint:all -Werror, javadoc -Xdoclint:all with no warning (java/)"
+rm -rf target/java
+mkdir -p target/java/classes target/java/test-classes
+javac --release 22 -Xlint:all -Werror -d target/java/classes $(find java/src/main -name '*.java' | sort)
+javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/test-classes $(find java/src/test -name '*.java' | sort)
+javadoc -quiet -Xdoclint:all -Werror --release 22 -d target/java/doc -sourcepath java/src/main/java com.ricemath.chemprops > target/java/javadoc.log 2>&1 || { cat target/java/javadoc.log; exit 1; }
+if grep -qi 'warning' target/java/javadoc.log; then cat target/java/javadoc.log; exit 1; fi
+
+step "Java: tests (replay, header coverage, errors, 4 threads, page)"
+for t in ReplayTest CoverageTest ErrorTest ThreadTest ReadmeTest; do
+  java --enable-native-access=ALL-UNNAMED -Dricemath.chem-props.lib="$PWD/target/release/libricemath_chem_props_capi.so" \
+    -cp target/java/classes:target/java/test-classes "$t"
+done
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-chem-props-wasm
