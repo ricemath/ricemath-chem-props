@@ -2,6 +2,19 @@
 use std::io::Write;
 use std::process::{Command, Stdio};
 
+fn python_available() -> bool {
+    match Command::new("python3").arg("--version").output() {
+        Ok(output) => {
+            assert!(output.status.success(), "{output:?}");
+            true
+        }
+        Err(error) => {
+            eprintln!("SKIP: python3 cannot start: {error}");
+            false
+        }
+    }
+}
+
 fn check(source: &str) -> std::process::Output {
     let script = concat!(env!("CARGO_MANIFEST_DIR"), "/tools/lint/check_fn_docs.py");
     let mut child = Command::new("python3")
@@ -29,6 +42,9 @@ const DOCS: &str = "/// # Usage\n/// Call it.\n/// # Examples\n/// ```\n/// samp
 
 #[test]
 fn missing_sections_report_file_line_and_names() {
+    if !python_available() {
+        return;
+    }
     // Given a bare public function, when checked, then all missing sections are named.
     let result = check("pub fn sample() -> Result<(), Error> { Ok(()) }\n");
     assert_eq!(result.status.code(), Some(1));
@@ -47,6 +63,9 @@ fn missing_sections_report_file_line_and_names() {
 
 #[test]
 fn result_requires_errors_and_non_result_does_not() {
+    if !python_available() {
+        return;
+    }
     // Given the common sections, when return types differ, then only Result needs Errors.
     assert!(
         check(&format!("{DOCS}pub fn sample() -> bool {{ true }}"))
@@ -65,6 +84,9 @@ fn result_requires_errors_and_non_result_does_not() {
 
 #[test]
 fn attached_docs_attributes_and_lexical_decoys() {
+    if !python_available() {
+        return;
+    }
     // Given comments, strings and restricted functions, when checked, then only public items count.
     let source = format!(
         r##"
@@ -93,6 +115,9 @@ pub const fn sample() -> bool {{ true }}
 
 #[test]
 fn crate_and_gate_enforce_function_docs() {
+    if !python_available() {
+        return;
+    }
     // Given the crate, when checked, then docs pass and both doc checks are gate commands.
     let result = Command::new("python3")
         .args(["-I", "tools/lint/check_fn_docs.py"])
@@ -114,6 +139,9 @@ fn crate_and_gate_enforce_function_docs() {
 
 #[test]
 fn generic_bounds_and_each_required_section() {
+    if !python_available() {
+        return;
+    }
     // Given generic Fn bounds, when Result is returned, then Errors is still required.
     let result = check(&format!(
         "{DOCS}pub fn sample<F: Fn() -> bool>(f: F) -> Result<(), Error> {{ Ok(()) }}"

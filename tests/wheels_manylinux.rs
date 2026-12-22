@@ -41,7 +41,11 @@ fn workflows_use_local_jobs_and_portable_runners() {
         }
         let workflow = fs::read_to_string(&path).unwrap();
         for forbidden in ["macos-13", "macos-14", "-march=native", "target-cpu=native"] {
-            assert!(!workflow.contains(forbidden), "{}: {forbidden}", path.display());
+            assert!(
+                !workflow.contains(forbidden),
+                "{}: {forbidden}",
+                path.display()
+            );
         }
         for line in workflow.lines() {
             let line = line.trim().trim_start_matches("- ");
@@ -77,7 +81,12 @@ fn wheels_replay_uses_library_tests_on_every_platform() {
         assert!(workflow.contains(text), "missing {text}");
     }
     assert_eq!(workflow.matches("python/tests/test_replay.py").count(), 2);
-    assert_eq!(workflow.matches("RICEMATH_CHEM_PROPS_EXPECT_PYO3=1").count(), 2);
+    assert_eq!(
+        workflow
+            .matches("RICEMATH_CHEM_PROPS_EXPECT_PYO3=1")
+            .count(),
+        2
+    );
     assert!(!workflow.contains("catalog"));
     assert!(!workflow.contains("wheel_replay.py"));
     assert!(!workflow.contains("ricemath-roots"));
