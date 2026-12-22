@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Calls of the C functions. Each call uses its own confined arena. */
+@SuppressWarnings("restricted")
 final class Native {
   private static final Linker LINKER = Linker.nativeLinker();
   private static final Map<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
@@ -36,6 +37,23 @@ final class Native {
 
   static float f32(String function, Object... args) {
     return (Float) call(function, Out.F32, args);
+  }
+
+  static String versionText() {
+    MemorySegment symbol =
+        Library.lookup()
+            .find("rm_chemprops_version")
+            .orElseThrow(() -> new UnsatisfiedLinkError("symbol rm_chemprops_version is missing"));
+    MethodHandle handle =
+        LINKER.downcallHandle(symbol, FunctionDescriptor.of(ValueLayout.ADDRESS));
+    try {
+      MemorySegment text = (MemorySegment) handle.invokeExact();
+      return text.reinterpret(256).getString(0);
+    } catch (RuntimeException | Error e) {
+      throw e;
+    } catch (Throwable e) {
+      throw new IllegalStateException("native call failed: rm_chemprops_version", e);
+    }
   }
 
   private static MethodHandle handle(String function, Out out, Object[] args) {

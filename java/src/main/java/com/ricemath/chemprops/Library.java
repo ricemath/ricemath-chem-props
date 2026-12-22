@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** Finds and loads the C library once. */
+@SuppressWarnings("restricted")
 final class Library {
   static final String PROPERTY = "ricemath.chem-props.lib";
   static final String ENVIRONMENT = "RICEMATH_CHEM_PROPS_LIB";
