@@ -8,6 +8,7 @@ import java.util.OptionalLong;
  * error detail. A numeric status code is never given to the caller.
  */
 public final class ChempropsException extends RuntimeException {
+  /** Serial version. */
   private static final long serialVersionUID = 1L;
 
   /** The kind of an error. */
@@ -24,15 +25,25 @@ public final class ChempropsException extends RuntimeException {
     UNKNOWN_ERROR
   }
 
+  /** The error kind. */
   private final Kind kind;
+  /** The position of the failing parameter, or -1. */
   private final int position;
+  /** The name of the failing field. */
   private final String field;
+  /** The reason text. */
   private final String reason;
+  /** The presence bits of the numeric detail fields. */
   private final int set;
+  /** The expected integer. */
   private final long expected;
+  /** The found integer. */
   private final long found;
+  /** The index. */
   private final long index;
+  /** The expected real value. */
   private final double expectedValue;
+  /** The found real value. */
   private final double foundValue;
 
   ChempropsException(
