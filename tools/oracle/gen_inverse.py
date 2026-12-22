@@ -1,4 +1,6 @@
-"""Reference values for the inverse functions (src/inverse.rs): python3 -I tools/oracle/gen_inverse.py.
+"""Reference values for the inverse functions (src/inverse.rs).
+
+Run: python3 -I tools/oracle/gen_inverse.py.
 
 Standard library and mpmath only. It shares no code with the crate. For each case the generator
 picks a temperature, evaluates the forward form at 60 digits and writes the value; the crate must
@@ -8,64 +10,66 @@ Output: tests/data/inverse.tsv, columns: name, params, t, y, t_lo, t_hi.
 
 import pathlib
 import sys
+from collections.abc import Callable, Sequence
 
 import mpmath
 
 mpmath.mp.dps = 60
 mp = mpmath.mp
+Form = Callable[[Sequence[float], mpmath.mpf], mpmath.mpf]
 OUT = pathlib.Path(__file__).resolve().parent.parent.parent / "tests" / "data" / "inverse.tsv"
 
 
-def wagner(e3, e4):
+def wagner(e3: mpmath.mpf, e4: mpmath.mpf) -> Form:
     """Return the Wagner pressure in the form with the exponents e3 and e4."""
 
-    def f(p, t):
+    def f(p: Sequence[float], t: mpmath.mpf) -> mpmath.mpf:
         a, b, c, d, tc, pc = (mp.mpf(v) for v in p)
         tau = 1 - t / tc
-        s = a * tau + b * tau**mp.mpf("1.5") + c * tau**e3 + d * tau**e4
+        s = a * tau + b * tau ** mp.mpf("1.5") + c * tau**e3 + d * tau**e4
         return pc * mp.exp(tc / t * s)
 
     return f
 
 
-def d100(p, t):
+def d100(p: Sequence[float], t: mpmath.mpf) -> mpmath.mpf:
     """DIPPR 100."""
     a, b, c, d, e = (mp.mpf(v) for v in p)
     return a + b * t + c * t**2 + d * t**3 + e * t**4
 
 
-def d101(p, t):
+def d101(p: Sequence[float], t: mpmath.mpf) -> mpmath.mpf:
     """DIPPR 101."""
     a, b, c, d, e = (mp.mpf(v) for v in p)
     return mp.exp(a + b / t + c * mp.log(t) + d * t**e)
 
 
-def d102(p, t):
+def d102(p: Sequence[float], t: mpmath.mpf) -> mpmath.mpf:
     """DIPPR 102."""
     a, b, c, d = (mp.mpf(v) for v in p)
     return a * t**b / (1 + c / t + d / t**2)
 
 
-def d104(p, t):
+def d104(p: Sequence[float], t: mpmath.mpf) -> mpmath.mpf:
     """DIPPR 104."""
     a, b, c, d, e = (mp.mpf(v) for v in p)
     return a + b / t + c / t**3 + d / t**8 + e / t**9
 
 
-def d105(p, t):
+def d105(p: Sequence[float], t: mpmath.mpf) -> mpmath.mpf:
     """DIPPR 105."""
     a, b, c, d = (mp.mpf(v) for v in p)
     return a / b ** (1 + ((c - t) / c) ** d)
 
 
-def d106(p, t):
+def d106(p: Sequence[float], t: mpmath.mpf) -> mpmath.mpf:
     """DIPPR 106; the last parameter is tc."""
     a, b, c, d, e, tc = (mp.mpf(v) for v in p)
     tr = t / tc
     return a * ((tc - t) / tc) ** (b + c * tr + d * tr**2 + e * tr**3)
 
 
-def d107(p, t):
+def d107(p: Sequence[float], t: mpmath.mpf) -> mpmath.mpf:
     """DIPPR 107."""
     a, b, c, d, e = (mp.mpf(v) for v in p)
     u, v = c / t, e / t
@@ -94,7 +98,7 @@ def main() -> int:
     lines = [
         "# generator: tools/oracle/gen_inverse.py; mpmath " + mpmath.__version__ + "; 60 digits",
         "# rule: y = form(t) at 60 digits; the crate must find t within 1e-8 relative",
-        "# columns: name, params (coefficients, then tc and pc where the form has them), t, y, t_lo, t_hi",
+        "# columns: name, params (coefficients, then tc and pc where present), t, y, t_lo, t_hi",
     ]
     for name, form, params in CASES:
         for t in TEMPS:
