@@ -101,6 +101,20 @@ Temperatures are K, pressures Pa, molar volumes m³/mol, enthalpies J/mol, heat 
 | `Record<'a>` | `Record[T]`, with `Compound`, `Property`, `Form`, `Tmin`, `Tmax`, `Coefficients`, `Count` |
 | `Form` | `Form`, with `String()` for the parser name |
 | `Form::Antoine`, `Form::Wagner25`, `Form::Wagner36`, `Form::Dippr100`, `Form::Dippr101`, `Form::Dippr102`, `Form::Dippr104`, `Form::Dippr105`, `Form::Dippr106`, `Form::Dippr107`, `Form::Nasa7`, `Form::Shomate` | `FormAntoine`, `FormWagner25`, `FormWagner36`, `FormDippr100`, `FormDippr101`, `FormDippr102`, `FormDippr104`, `FormDippr105`, `FormDippr106`, `FormDippr107`, `FormNasa7`, `FormShomate` (respectively) |
+| `wagner_temperature` | `WagnerTemperature` | In `inverse` or `mixture` of the Rust crate; see the README of the Go folder |
+| `wagner36_temperature` | `Wagner36Temperature` | In `inverse` or `mixture` of the Rust crate; see the README of the Go folder |
+| `dippr_100_temperature` | `Dippr100Temperature` | In `inverse` or `mixture` of the Rust crate; see the README of the Go folder |
+| `dippr_101_temperature` | `Dippr101Temperature` | In `inverse` or `mixture` of the Rust crate; see the README of the Go folder |
+| `dippr_102_temperature` | `Dippr102Temperature` | In `inverse` or `mixture` of the Rust crate; see the README of the Go folder |
+| `dippr_104_temperature` | `Dippr104Temperature` | In `inverse` or `mixture` of the Rust crate; see the README of the Go folder |
+| `dippr_105_temperature` | `Dippr105Temperature` | In `inverse` or `mixture` of the Rust crate; see the README of the Go folder |
+| `dippr_106_temperature` | `Dippr106Temperature` | In `inverse` or `mixture` of the Rust crate; see the README of the Go folder |
+| `dippr_107_temperature` | `Dippr107Temperature` | In `inverse` or `mixture` of the Rust crate; see the README of the Go folder |
+| `kay_tc` | `KayTc` | In `inverse` or `mixture` of the Rust crate; see the README of the Go folder |
+| `kay_pc` | `KayPc` | In `inverse` or `mixture` of the Rust crate; see the README of the Go folder |
+| `kay_omega` | `KayOmega` | In `inverse` or `mixture` of the Rust crate; see the README of the Go folder |
+| `lorentz_sigma` | `LorentzSigma` | In `inverse` or `mixture` of the Rust crate; see the README of the Go folder |
+| `berthelot_epsilon` | `BerthelotEpsilon` | In `inverse` or `mixture` of the Rust crate; see the README of the Go folder |
 
 ## Errors
 
