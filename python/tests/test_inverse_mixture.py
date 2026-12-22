@@ -1,9 +1,12 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Replay the expansion references through the Python interfaces."""
 
+import importlib.util
+import os
 from collections.abc import Iterator
 from pathlib import Path
 
+import pyrmathchemprops as chem
 import pytest
 from pyrmathchemprops import _functions
 
@@ -42,6 +45,22 @@ def test_reference_and_error(
     name: str, args: list[object], expected: float, tolerance: float, bad: list[object]
 ) -> None:
     """Given each reference, when Python calls C, then its value and invalid error agree."""
+    interfaces = [_functions.FUNCTIONS, vars(chem)]
+    directory = os.environ.get("RICEMATH_CHEM_PROPS_PYO3_DIR")
+    if directory:
+        path = Path(directory) / "_native_pyo3.abi3.so"
+        spec = importlib.util.spec_from_file_location("pyrmathchemprops._native_pyo3", path)
+        if spec is None or spec.loader is None:
+            raise AssertionError("cannot load PyO3 interface")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        interfaces.append(vars(module))
+    for functions in interfaces:
+        got = functions[name](*args)
+        if abs(got - expected) > tolerance:
+            raise AssertionError((name, got, expected))
+        with pytest.raises(ValueError, match="invalid_input"):
+            functions[name](*bad)
     got = _functions.FUNCTIONS[name](*args)
     if abs(got - expected) > tolerance:
         raise AssertionError((name, got, expected))

@@ -129,3 +129,20 @@ CHEMPROPS.RACKETT_VOLUME(500, 4000000, 0.27, 300) = 1.02434777446e-04
 CHEMPROPS.ANTOINE_PRESSURE(10, 1500, 230, 350) = 2.59294379740e+07
 CHEMPROPS.CG_TC(NAN) = #NUM!
 ```
+
+## Inverse functions and mixture rules
+
+- `CHEMPROPS.WAGNER_TEMPERATURE(coef, tc, pc, p, t_lo, t_hi)`: returns temperature in K from a strictly monotone bracket. Invalid inputs or missing results give `#NUM!`; bad range shapes give `#VALUE!`.
+- `CHEMPROPS.WAGNER36_TEMPERATURE(coef, tc, pc, p, t_lo, t_hi)`: returns temperature in K from a strictly monotone bracket. Invalid inputs or missing results give `#NUM!`; bad range shapes give `#VALUE!`.
+- `CHEMPROPS.DIPPR_100_TEMPERATURE(c, y, t_lo, t_hi)`: returns temperature in K from a strictly monotone bracket. Invalid inputs or missing results give `#NUM!`; bad range shapes give `#VALUE!`.
+- `CHEMPROPS.DIPPR_101_TEMPERATURE(c, y, t_lo, t_hi)`: returns temperature in K from a strictly monotone bracket. Invalid inputs or missing results give `#NUM!`; bad range shapes give `#VALUE!`.
+- `CHEMPROPS.DIPPR_102_TEMPERATURE(c, y, t_lo, t_hi)`: returns temperature in K from a strictly monotone bracket. Invalid inputs or missing results give `#NUM!`; bad range shapes give `#VALUE!`.
+- `CHEMPROPS.DIPPR_104_TEMPERATURE(c, y, t_lo, t_hi)`: returns temperature in K from a strictly monotone bracket. Invalid inputs or missing results give `#NUM!`; bad range shapes give `#VALUE!`.
+- `CHEMPROPS.DIPPR_105_TEMPERATURE(c, y, t_lo, t_hi)`: returns temperature in K from a strictly monotone bracket. Invalid inputs or missing results give `#NUM!`; bad range shapes give `#VALUE!`.
+- `CHEMPROPS.DIPPR_106_TEMPERATURE(c, tc, y, t_lo, t_hi)`: returns temperature in K from a strictly monotone bracket. Invalid inputs or missing results give `#NUM!`; bad range shapes give `#VALUE!`.
+- `CHEMPROPS.DIPPR_107_TEMPERATURE(c, y, t_lo, t_hi)`: returns temperature in K from a strictly monotone bracket. Invalid inputs or missing results give `#NUM!`; bad range shapes give `#VALUE!`.
+- `CHEMPROPS.KAY_TC(x, tc)`: returns the mixture rule in the property input units. Invalid inputs or missing results give `#NUM!`; bad range shapes give `#VALUE!`.
+- `CHEMPROPS.KAY_PC(x, pc)`: returns the mixture rule in the property input units. Invalid inputs or missing results give `#NUM!`; bad range shapes give `#VALUE!`.
+- `CHEMPROPS.KAY_OMEGA(x, omega)`: returns the mixture rule in the property input units. Invalid inputs or missing results give `#NUM!`; bad range shapes give `#VALUE!`.
+- `CHEMPROPS.LORENTZ_SIGMA(sigma_i, sigma_j)`: returns the mixture rule in the property input units. Invalid inputs or missing results give `#NUM!`; bad range shapes give `#VALUE!`.
+- `CHEMPROPS.BERTHELOT_EPSILON(eps_i, eps_j, k_ij)`: returns the mixture rule in the property input units. Invalid inputs or missing results give `#NUM!`; bad range shapes give `#VALUE!`.

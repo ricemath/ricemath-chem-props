@@ -227,16 +227,13 @@ fn f32_wagner_temperature() {
                 &raw mut d,
             )
         };
-        match expected {
-            Ok(v) => {
-                assert_eq!(code, 0);
-                assert_eq!(out.to_bits(), v.to_bits());
-            }
-            Err(_) => {
-                assert_ne!(code, 0);
-                assert_eq!(out, -1.0);
-                assert_eq!(d.code, code);
-            }
+        if let Ok(v) = expected {
+            assert_eq!(code, 0);
+            assert_eq!(out.to_bits(), v.to_bits());
+        } else {
+            assert_ne!(code, 0);
+            assert_eq!(out, -1.0);
+            assert_eq!(d.code, code);
         }
     }
 }
@@ -272,16 +269,13 @@ fn f32_wagner36_temperature() {
                 &raw mut d,
             )
         };
-        match expected {
-            Ok(v) => {
-                assert_eq!(code, 0);
-                assert_eq!(out.to_bits(), v.to_bits());
-            }
-            Err(_) => {
-                assert_ne!(code, 0);
-                assert_eq!(out, -1.0);
-                assert_eq!(d.code, code);
-            }
+        if let Ok(v) = expected {
+            assert_eq!(code, 0);
+            assert_eq!(out.to_bits(), v.to_bits());
+        } else {
+            assert_ne!(code, 0);
+            assert_eq!(out, -1.0);
+            assert_eq!(d.code, code);
         }
     }
 }
@@ -313,16 +307,13 @@ fn f32_dippr_100_temperature() {
                 &raw mut d,
             )
         };
-        match expected {
-            Ok(v) => {
-                assert_eq!(code, 0);
-                assert_eq!(out.to_bits(), v.to_bits());
-            }
-            Err(_) => {
-                assert_ne!(code, 0);
-                assert_eq!(out, -1.0);
-                assert_eq!(d.code, code);
-            }
+        if let Ok(v) = expected {
+            assert_eq!(code, 0);
+            assert_eq!(out.to_bits(), v.to_bits());
+        } else {
+            assert_ne!(code, 0);
+            assert_eq!(out, -1.0);
+            assert_eq!(d.code, code);
         }
     }
 }
@@ -354,16 +345,13 @@ fn f32_dippr_101_temperature() {
                 &raw mut d,
             )
         };
-        match expected {
-            Ok(v) => {
-                assert_eq!(code, 0);
-                assert_eq!(out.to_bits(), v.to_bits());
-            }
-            Err(_) => {
-                assert_ne!(code, 0);
-                assert_eq!(out, -1.0);
-                assert_eq!(d.code, code);
-            }
+        if let Ok(v) = expected {
+            assert_eq!(code, 0);
+            assert_eq!(out.to_bits(), v.to_bits());
+        } else {
+            assert_ne!(code, 0);
+            assert_eq!(out, -1.0);
+            assert_eq!(d.code, code);
         }
     }
 }
@@ -395,16 +383,13 @@ fn f32_dippr_102_temperature() {
                 &raw mut d,
             )
         };
-        match expected {
-            Ok(v) => {
-                assert_eq!(code, 0);
-                assert_eq!(out.to_bits(), v.to_bits());
-            }
-            Err(_) => {
-                assert_ne!(code, 0);
-                assert_eq!(out, -1.0);
-                assert_eq!(d.code, code);
-            }
+        if let Ok(v) = expected {
+            assert_eq!(code, 0);
+            assert_eq!(out.to_bits(), v.to_bits());
+        } else {
+            assert_ne!(code, 0);
+            assert_eq!(out, -1.0);
+            assert_eq!(d.code, code);
         }
     }
 }
@@ -436,16 +421,13 @@ fn f32_dippr_104_temperature() {
                 &raw mut d,
             )
         };
-        match expected {
-            Ok(v) => {
-                assert_eq!(code, 0);
-                assert_eq!(out.to_bits(), v.to_bits());
-            }
-            Err(_) => {
-                assert_ne!(code, 0);
-                assert_eq!(out, -1.0);
-                assert_eq!(d.code, code);
-            }
+        if let Ok(v) = expected {
+            assert_eq!(code, 0);
+            assert_eq!(out.to_bits(), v.to_bits());
+        } else {
+            assert_ne!(code, 0);
+            assert_eq!(out, -1.0);
+            assert_eq!(d.code, code);
         }
     }
 }
@@ -477,16 +459,13 @@ fn f32_dippr_105_temperature() {
                 &raw mut d,
             )
         };
-        match expected {
-            Ok(v) => {
-                assert_eq!(code, 0);
-                assert_eq!(out.to_bits(), v.to_bits());
-            }
-            Err(_) => {
-                assert_ne!(code, 0);
-                assert_eq!(out, -1.0);
-                assert_eq!(d.code, code);
-            }
+        if let Ok(v) = expected {
+            assert_eq!(code, 0);
+            assert_eq!(out.to_bits(), v.to_bits());
+        } else {
+            assert_ne!(code, 0);
+            assert_eq!(out, -1.0);
+            assert_eq!(d.code, code);
         }
     }
 }
@@ -520,16 +499,13 @@ fn f32_dippr_106_temperature() {
                 &raw mut d,
             )
         };
-        match expected {
-            Ok(v) => {
-                assert_eq!(code, 0);
-                assert_eq!(out.to_bits(), v.to_bits());
-            }
-            Err(_) => {
-                assert_ne!(code, 0);
-                assert_eq!(out, -1.0);
-                assert_eq!(d.code, code);
-            }
+        if let Ok(v) = expected {
+            assert_eq!(code, 0);
+            assert_eq!(out.to_bits(), v.to_bits());
+        } else {
+            assert_ne!(code, 0);
+            assert_eq!(out, -1.0);
+            assert_eq!(d.code, code);
         }
     }
 }
@@ -561,16 +537,13 @@ fn f32_dippr_107_temperature() {
                 &raw mut d,
             )
         };
-        match expected {
-            Ok(v) => {
-                assert_eq!(code, 0);
-                assert_eq!(out.to_bits(), v.to_bits());
-            }
-            Err(_) => {
-                assert_ne!(code, 0);
-                assert_eq!(out, -1.0);
-                assert_eq!(d.code, code);
-            }
+        if let Ok(v) = expected {
+            assert_eq!(code, 0);
+            assert_eq!(out.to_bits(), v.to_bits());
+        } else {
+            assert_ne!(code, 0);
+            assert_eq!(out, -1.0);
+            assert_eq!(d.code, code);
         }
     }
 }
@@ -597,16 +570,13 @@ fn f32_kay_tc() {
                 &raw mut d,
             )
         };
-        match expected {
-            Ok(v) => {
-                assert_eq!(code, 0);
-                assert_eq!(out.to_bits(), v.to_bits());
-            }
-            Err(_) => {
-                assert_ne!(code, 0);
-                assert_eq!(out, -1.0);
-                assert_eq!(d.code, code);
-            }
+        if let Ok(v) = expected {
+            assert_eq!(code, 0);
+            assert_eq!(out.to_bits(), v.to_bits());
+        } else {
+            assert_ne!(code, 0);
+            assert_eq!(out, -1.0);
+            assert_eq!(d.code, code);
         }
     }
 }
@@ -633,16 +603,13 @@ fn f32_kay_pc() {
                 &raw mut d,
             )
         };
-        match expected {
-            Ok(v) => {
-                assert_eq!(code, 0);
-                assert_eq!(out.to_bits(), v.to_bits());
-            }
-            Err(_) => {
-                assert_ne!(code, 0);
-                assert_eq!(out, -1.0);
-                assert_eq!(d.code, code);
-            }
+        if let Ok(v) = expected {
+            assert_eq!(code, 0);
+            assert_eq!(out.to_bits(), v.to_bits());
+        } else {
+            assert_ne!(code, 0);
+            assert_eq!(out, -1.0);
+            assert_eq!(d.code, code);
         }
     }
 }
@@ -669,16 +636,13 @@ fn f32_kay_omega() {
                 &raw mut d,
             )
         };
-        match expected {
-            Ok(v) => {
-                assert_eq!(code, 0);
-                assert_eq!(out.to_bits(), v.to_bits());
-            }
-            Err(_) => {
-                assert_ne!(code, 0);
-                assert_eq!(out, -1.0);
-                assert_eq!(d.code, code);
-            }
+        if let Ok(v) = expected {
+            assert_eq!(code, 0);
+            assert_eq!(out.to_bits(), v.to_bits());
+        } else {
+            assert_ne!(code, 0);
+            assert_eq!(out, -1.0);
+            assert_eq!(d.code, code);
         }
     }
 }
@@ -704,16 +668,13 @@ fn f32_lorentz_sigma() {
                 &raw mut d,
             )
         };
-        match expected {
-            Ok(v) => {
-                assert_eq!(code, 0);
-                assert_eq!(out.to_bits(), v.to_bits());
-            }
-            Err(_) => {
-                assert_ne!(code, 0);
-                assert_eq!(out, -1.0);
-                assert_eq!(d.code, code);
-            }
+        if let Ok(v) = expected {
+            assert_eq!(code, 0);
+            assert_eq!(out.to_bits(), v.to_bits());
+        } else {
+            assert_ne!(code, 0);
+            assert_eq!(out, -1.0);
+            assert_eq!(d.code, code);
         }
     }
 }
@@ -741,16 +702,13 @@ fn f32_berthelot_epsilon() {
                 &raw mut d,
             )
         };
-        match expected {
-            Ok(v) => {
-                assert_eq!(code, 0);
-                assert_eq!(out.to_bits(), v.to_bits());
-            }
-            Err(_) => {
-                assert_ne!(code, 0);
-                assert_eq!(out, -1.0);
-                assert_eq!(d.code, code);
-            }
+        if let Ok(v) = expected {
+            assert_eq!(code, 0);
+            assert_eq!(out.to_bits(), v.to_bits());
+        } else {
+            assert_ne!(code, 0);
+            assert_eq!(out, -1.0);
+            assert_eq!(d.code, code);
         }
     }
 }

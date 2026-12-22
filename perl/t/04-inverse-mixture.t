@@ -15,7 +15,9 @@ for my $group (qw(inverse mixture)) {
         'data', "$group.tsv" );
     next if !-f $path;
     open my $fh, '<', $path or croak "$path: $!";
-    while ( my $line = <$fh> ) {
+    my @lines = <$fh>;
+    close $fh or croak "close $path: $!";
+    for my $line (@lines) {
         next if $line =~ /\A\#/msx;
         chomp $line;
         my @f = split /\t/msx, $line;
@@ -48,7 +50,6 @@ for my $group (qw(inverse mixture)) {
         my $error = dies { $function->(@args) };
         isa_ok( $error, ['Math::RiceMath::ChemProps::Error::InvalidInput'], "$name invalid input" );
     }
-    close $fh or croak "close $path: $!";
 }
 done_testing;
 1;
