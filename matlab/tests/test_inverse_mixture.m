@@ -14,7 +14,8 @@ function test_inverse_mixture()
             if strcmp(group{1}, 'inverse')
                 p = sscanf(f{2}, '%f')';
                 n = 5;
-                if strncmp(name, 'wagner', 6) || strncmp(name, 'dippr_102', 9) || strncmp(name, 'dippr_105', 9)
+                if strncmp(name, 'wagner', 6) || strncmp(name, 'dippr_102', 9) || ...
+                        strncmp(name, 'dippr_105', 9)
                     n = 4;
                 end
                 args = [{p(1:n)}, num2cell(p(n + 1:end)), num2cell(cellfun(@str2double, f(4:6)))];
