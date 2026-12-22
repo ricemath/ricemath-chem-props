@@ -108,6 +108,6 @@ int main(int argc, char **argv) {
     unsigned before = frees; reject_registration = 1; if (open != NULL) { harness_check(open() == 0); } harness_check(frees == before + 1);
     if (close != NULL) { harness_check(close() == 1); }
     docs_check(module);
-    harness_check(FreeLibrary(module) != 0); printf("XLL: %u registrations, 60 UDFs, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
+    harness_check(FreeLibrary(module) != 0); printf("XLL: %u registrations, 74 UDFs, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }
