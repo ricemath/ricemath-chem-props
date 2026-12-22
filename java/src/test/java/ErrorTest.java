@@ -66,9 +66,9 @@ public final class ErrorTest {
   }
 
   private static void loaderMessage() throws IOException, InterruptedException {
-    String java = ProcessHandle.current().info().command().orElse("java");
+    String javaBin = ProcessHandle.current().info().command().orElse("java");
     ArrayList<String> cmd = new ArrayList<>();
-    cmd.add(java);
+    cmd.add(javaBin);
     cmd.add("--enable-native-access=ALL-UNNAMED");
     cmd.add("-Dricemath.chem-props.lib=/nonexistent/none.so");
     cmd.add("-cp");
