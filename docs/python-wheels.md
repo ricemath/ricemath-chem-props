@@ -17,7 +17,7 @@ The workflow [`wheels.yml`](../.github/workflows/wheels.yml) builds these wheels
 | Windows | arm64 | `win_arm64` | `cp311-abi3` |
 
 The tag `cp311-abi3` means that one wheel serves CPython 3.11 and later.
-The workflow sets `manylinux: auto` for the Linux builds.
+The Linux wheels build inside the manylinux and musllinux images of the workflow.
 The workflow and `pyproject.toml` set no minimum glibc or macOS version.
 The workflow builds no `musllinux` wheel.
 

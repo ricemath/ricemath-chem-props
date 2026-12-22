@@ -32,7 +32,14 @@ def test_wheels_workflow_uses_maturin_and_publishes_on_py_tag() -> None:
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     _require("python -m maturin build" in text, "maturin does not build the wheels")
     _require("cibuildwheel" not in text, "cibuildwheel is still used")
-    runners = ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2025", "windows-11-arm")
+    runners = (
+        "ubuntu-24.04",
+        "ubuntu-24.04-arm",
+        "macos-15-intel",
+        "macos-15",
+        "windows-2025",
+        "windows-11-arm",
+    )
     for runner in runners:
         _require(f"os: {runner}," in text, f"platform {runner} is missing")
     _require('tags: ["py-v*"]' in text, "the trigger is not the py-v* tag")
