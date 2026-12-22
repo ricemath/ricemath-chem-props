@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: inverse
+module: inverse
+status: implemented
+row: CHEMPROPS-INVERSES-MIXTURES-RS
+functions: [wagner_temperature, wagner36_temperature, dippr_100_temperature, dippr_101_temperature, dippr_102_temperature, dippr_104_temperature, dippr_105_temperature, dippr_106_temperature, dippr_107_temperature]
+signatures: |
+  pub fn wagner_temperature<T: Float>(coef: &[T; 4], tc: T, pc: T, p: T, t_lo: T, t_hi: T) -> Result<T, Error>
+  pub fn wagner36_temperature<T: Float>(coef: &[T; 4], tc: T, pc: T, p: T, t_lo: T, t_hi: T) -> Result<T, Error>
+  pub fn dippr_100_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Result<T, Error>
+  pub fn dippr_101_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Result<T, Error>
+  pub fn dippr_102_temperature<T: Float>(c: &[T; 4], y: T, t_lo: T, t_hi: T) -> Result<T, Error>
+  pub fn dippr_104_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Result<T, Error>
+  pub fn dippr_105_temperature<T: Float>(c: &[T; 4], y: T, t_lo: T, t_hi: T) -> Result<T, Error>
+  pub fn dippr_106_temperature<T: Float>(c: &[T; 5], tc: T, y: T, t_lo: T, t_hi: T) -> Result<T, Error>
+  pub fn dippr_107_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Result<T, Error>
+summary: "the temperature for a given value: bracketed root search on the Wagner and DIPPR forms, with a monotone check"
+fixture: inverse.tsv wagner_temperature
+formula: "t such that f(t) = y on [t_lo, t_hi]; f continuous and strictly monotone on a grid of 64 intervals; bisection"
+range_note: "0 < t_lo < t_hi (Wagner and form 106: t_hi <= tc); NoValue when the range holds no root or the form is not monotone"
+citations:
+  - source: "Intermediate value theorem and bisection; derived, no paper read; the name of the method is root bracketing"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (or exact rational arithmetic) in tools/oracle/gen_inverse.py, written to tests/data/inverse.tsv; the crate replays the rows; error rows name the argument"
+    test: tests/inverse.rs
+  - route: S
+    what: "round trip through the present forward function of the crate, and the f32 rounded result"
+    test: tests/inverse.rs
+  - route: P
+    what: "invalid input per limited argument; NoValue for no root and for a form that is not monotone"
+    test: tests/inverse.rs
+types: [f32, f64]

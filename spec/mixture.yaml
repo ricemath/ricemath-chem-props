@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: mixture
+module: mixture
+status: implemented
+row: CHEMPROPS-INVERSES-MIXTURES-RS
+functions: [kay_tc, kay_pc, kay_omega, lorentz_sigma, berthelot_epsilon]
+signatures: |
+  pub fn kay_tc<T: Float>(x: &[T], tc: &[T]) -> Result<T, Error>
+  pub fn kay_pc<T: Float>(x: &[T], pc: &[T]) -> Result<T, Error>
+  pub fn kay_omega<T: Float>(x: &[T], omega: &[T]) -> Result<T, Error>
+  pub fn lorentz_sigma<T: Float>(sigma_i: T, sigma_j: T) -> Result<T, Error>
+  pub fn berthelot_epsilon<T: Float>(eps_i: T, eps_j: T, k_ij: T) -> Result<T, Error>
+summary: "mole-fraction average (Kay) rules for tc, pc and omega; Lorentz-Berthelot combining rules with an interaction parameter"
+fixture: mixture.tsv kay_tc
+formula: "y = sum x_i v_i; sigma_ij = (sigma_i + sigma_j)/2; eps_ij = (1 - k_ij) sqrt(eps_i eps_j)"
+range_note: "x finite, at least 0, sum 1 within 1e-9; k_ij < 1"
+citations:
+  - source: "Kay mole-fraction average and Lorentz-Berthelot combining rules; definitions, derived, no paper read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (or exact rational arithmetic) in tools/oracle/gen_mixture.py, written to tests/data/mixture.tsv; the crate replays the rows; error rows name the argument"
+    test: tests/mixture.rs
+  - route: S
+    what: "round trip through the present forward function of the crate, and the f32 rounded result"
+    test: tests/mixture.rs
+  - route: P
+    what: "invalid input per limited argument; NoValue for no root and for a form that is not monotone"
+    test: tests/mixture.rs
+types: [f32, f64]
