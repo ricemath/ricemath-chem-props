@@ -129,7 +129,7 @@ static const XLOPER12 *call_qbbbbb4(FARPROC address, const double *a, size_t n) 
     typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double, double, double); Udf udf;
     if (n != 9) { return NULL; }
     memcpy((void *)&udf, (const void *)&address, sizeof udf);
-    XLOPER12 cells[4]; XLOPER12 input = multi(a, 4, cells);
+    static _Thread_local XLOPER12 cells[4]; static _Thread_local XLOPER12 input; input = multi(a, 4, cells);
     return udf(&input, a[4], a[5], a[6], a[7], a[8]);
 }
 #define REF_qbbb5(f, a, n, o) ((n) == 8 ? (f)((a), (a)[5], (a)[6], (a)[7], (o), NULL) : RM_CHEMPROPS_INVALID_INPUT)
@@ -137,7 +137,7 @@ static const XLOPER12 *call_qbbb5(FARPROC address, const double *a, size_t n) {
     typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf;
     if (n != 8) { return NULL; }
     memcpy((void *)&udf, (const void *)&address, sizeof udf);
-    XLOPER12 cells[5]; XLOPER12 input = multi(a, 5, cells);
+    static _Thread_local XLOPER12 cells[5]; static _Thread_local XLOPER12 input; input = multi(a, 5, cells);
     return udf(&input, a[5], a[6], a[7]);
 }
 #define REF_qbbbb5(f, a, n, o) ((n) == 9 ? (f)((a), (a)[5], (a)[6], (a)[7], (a)[8], (o), NULL) : RM_CHEMPROPS_INVALID_INPUT)
@@ -145,7 +145,7 @@ static const XLOPER12 *call_qbbbb5(FARPROC address, const double *a, size_t n) {
     typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double, double); Udf udf;
     if (n != 9) { return NULL; }
     memcpy((void *)&udf, (const void *)&address, sizeof udf);
-    XLOPER12 cells[5]; XLOPER12 input = multi(a, 5, cells);
+    static _Thread_local XLOPER12 cells[5]; static _Thread_local XLOPER12 input; input = multi(a, 5, cells);
     return udf(&input, a[5], a[6], a[7], a[8]);
 }
 #define UDF(name, id, shape, help) static int32_t ref_##name(const double *a, size_t n, double *out) { (void)a; (void)n; (void)out; return REF_##shape(rm_chemprops_##name, a, n, out); }
@@ -220,8 +220,8 @@ static const XLOPER12 *expansion_call(HMODULE module, const char *name, double *
     char symbol[128]; (void)snprintf(symbol, sizeof symbol, "xll_%s", name);
     FARPROC address = GetProcAddress(module, symbol);
     if (address == NULL) { harness_check(0); return NULL; }
-    XLOPER12 cells[16]; XLOPER12 first = multi(p, np, cells);
-    XLOPER12 other[16]; XLOPER12 second = multi(b, nb, other);
+    static _Thread_local XLOPER12 cells[16]; static _Thread_local XLOPER12 first; first = multi(p, np, cells);
+    static _Thread_local XLOPER12 other[16]; static _Thread_local XLOPER12 second; second = multi(b, nb, other);
     if (strcmp(name, "wagner_temperature") == 0) { typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); first.val.array.columns = 4; return udf(&first, p[4], p[5], v[0], v[1], v[2]); }
     if (strcmp(name, "wagner36_temperature") == 0) { typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); first.val.array.columns = 4; return udf(&first, p[4], p[5], v[0], v[1], v[2]); }
     if (strcmp(name, "dippr_100_temperature") == 0) { typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); first.val.array.columns = 5; return udf(&first, v[0], v[1], v[2]); }
