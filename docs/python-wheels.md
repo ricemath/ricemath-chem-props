@@ -8,9 +8,13 @@ The workflow [`wheels.yml`](../.github/workflows/wheels.yml) builds these wheels
 |---|---|---|---|
 | Linux | x86_64 | `manylinux*_x86_64` | `cp311-abi3` |
 | Linux | aarch64 | `manylinux*_aarch64` | `cp311-abi3` |
+| Linux | i686 | `manylinux*_i686` | `cp311-abi3` |
+| Linux | x86_64 | `musllinux*_x86_64` | `cp311-abi3` |
+| Linux | aarch64 | `musllinux*_aarch64` | `cp311-abi3` |
 | macOS | x86_64 | `macosx_*_x86_64` | `cp311-abi3` |
 | macOS | arm64 | `macosx_*_arm64` | `cp311-abi3` |
 | Windows | x64 | `win_amd64` | `cp311-abi3` |
+| Windows | arm64 | `win_arm64` | `cp311-abi3` |
 
 The tag `cp311-abi3` means that one wheel serves CPython 3.11 and later.
 The workflow sets `manylinux: auto` for the Linux builds.

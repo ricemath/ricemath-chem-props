@@ -80,14 +80,11 @@ def test_install_document_content() -> None:
 def test_wheel_table_matches_the_workflow() -> None:
     """Given wheels.yml, when compared, then the table has one row for each build."""
     workflow = _read(".github/workflows/wheels.yml")
-    builds = re.findall(r"- os: (\S+)\n\s+target: (\S+)", workflow)
+    builds = re.findall(r"\{ name: (\S+), os: ", workflow)
     text = _read(DOCS[1])
     rows = re.findall(r"^\| (Linux|macOS|Windows) \| (\S+) \|", text, re.MULTILINE)
-    systems = {"ubuntu": "Linux", "macos": "macOS", "windows": "Windows"}
-    expected = [
-        (systems[image.split("-")[0]], "arm64" if image == "macos-15" else cpu)
-        for image, cpu in builds
-    ]
+    systems = {"linux": "Linux", "musllinux": "Linux", "macos": "macOS", "windows": "Windows"}
+    expected = [(systems[name.split("-")[0]], name.split("-")[1]) for name in builds]
     _require(builds, "the workflow has no build")
     _require(sorted(rows) == sorted(expected), f"rows: {rows}")
     for part in ("_native_pyo3", "py.typed", ".pyi", "ctypes"):
