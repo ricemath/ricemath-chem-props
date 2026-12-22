@@ -9,3 +9,4 @@ The full gate has passed prerequisites, page checks, lint, default Rust tests an
 - 2026-12-22T18:02:42Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-70f3292bf72f4f4eacebdfcc29dc1ab5.md.
 SIMD and no_std Rust tests, Rust documentation, and the microcontroller build passed. The gate is now checking Go; no further source change is needed so far.
 Go lint and race tests passed; cross builds and remaining bindings are running. Retained language links remain unchanged because revision 3 allows them and the page checker requires a consistent Languages line.
+Go cross builds and standalone-module tests passed. Ada verification proved all 83 checks; the gate continues through binding tests with no new failure.
