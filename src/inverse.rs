@@ -129,7 +129,7 @@ fn wagner_inv<T: Float>(
     let tcv = positive("tc", tc)?;
     let pcv = positive("pc", pc)?;
     let pv = positive("p", p)?;
-    let (_, lo, hi) = range(pv, t_lo, t_hi)?;
+    let (_, lo, hi) = range(p, t_lo, t_hi)?;
     if hi > tcv {
         return Err(invalid("t_hi", "must not exceed the critical temperature"));
     }
@@ -218,54 +218,221 @@ pub fn wagner36_temperature<T: Float>(
     })
 }
 
-/// Declares the inverse of one DIPPR form that takes `c` only.
-macro_rules! dippr_inverse {
-    ($name:ident, $fwd:ident, $n:literal, $form:literal, $coef:literal) => {
-        #[doc = concat!("The temperature at which DIPPR form ", $form, " has the value `y`.")]
-        ///
-        /// # Usage
-        ///
-        /// `c` holds the caller coefficients of the form; `y` is a value in the units of the
-        /// form; `t_lo` and `t_hi` (K, `0 < t_lo < t_hi`) bound the search. The form must be
-        /// strictly monotone in `t` on the range (checked on a grid of 64 intervals) and `y`
-        /// must lie between its values at the two ends.
-        ///
-        /// # Errors
-        ///
-        /// [`Error::InvalidInput`], in this order: `c`, `y` (not finite), `t_lo`, `t_hi`
-        /// (not finite or not greater than 0), `t_hi <= t_lo`; also the input errors of the
-        /// forward function. [`Error::NoValue`] when the form is not monotone on the range or
-        /// the range holds no root.
-        ///
-        /// # Examples
-        ///
-        /// ```
-        #[doc = concat!("use ricemath_chem_props::inverse::", stringify!($name), ";")]
-        #[doc = concat!("use ricemath_chem_props::dippr::", stringify!($fwd), ";")]
-        /// // invented test coefficients, not property data
-        #[doc = concat!("let c: [f64; ", $n, "] = ", $coef, ";")]
-        #[doc = concat!("let y = ", stringify!($fwd), "(&c, 300.0).unwrap();")]
-        #[doc = concat!("let t = ", stringify!($name), "(&c, y, 200.0, 400.0).unwrap();")]
-        /// assert!((t - 300.0).abs() < 1e-6);
-        /// ```
-        ///
-        /// # See also
-        ///
-        #[doc = concat!("- [`", stringify!($fwd), "`]: the forward function.")]
-        pub fn $name<T: Float>(c: &[T; $n], y: T, t_lo: T, t_hi: T) -> Result<T, Error> {
-            let k = crate::error::finite_array("c", c)?;
-            let (y, lo, hi) = range(y, t_lo, t_hi)?;
-            value(solve(|t| to64($fwd::<f64>(&k, t)), y, lo, hi)?)
-        }
-    };
+/// The temperature at which DIPPR form 100 has the value `y`.
+///
+/// # Usage
+///
+/// `c` holds the caller coefficients of the form; `y` is a value in the units of the form;
+/// `t_lo` and `t_hi` (K, `0 < t_lo < t_hi`) bound the search. The form must be strictly
+/// monotone in `t` on the range (checked on a grid of 64 intervals) and `y` must lie between
+/// its values at the two ends.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `c`, `y` (not finite), `t_lo`, `t_hi` (not finite or
+/// not greater than 0), `t_hi <= t_lo`; also the input errors of the forward function.
+/// [`Error::NoValue`] when the form is not monotone on the range or the range holds no root.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::inverse::dippr_100_temperature;
+/// use ricemath_chem_props::dippr::dippr_100;
+/// // invented test coefficients, not property data
+/// let c: [f64; 5] = [2.0, 0.5, 0.0, 0.0, 0.0];
+/// let y = dippr_100(&c, 300.0).unwrap();
+/// let t = dippr_100_temperature(&c, y, 200.0, 400.0).unwrap();
+/// assert!((t - 300.0).abs() < 1e-6);
+/// ```
+///
+/// # See also
+///
+/// - [`dippr_100`]: the forward function.
+pub fn dippr_100_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Result<T, Error> {
+    let k = crate::error::finite_array("c", c)?;
+    let (y, lo, hi) = range(y, t_lo, t_hi)?;
+    value(solve(|t| to64(dippr_100::<f64>(&k, t)), y, lo, hi)?)
 }
 
-dippr_inverse!(dippr_100_temperature, dippr_100, 5, "100", "[2.0, 0.5, 0.0, 0.0, 0.0]");
-dippr_inverse!(dippr_101_temperature, dippr_101, 5, "101", "[1.0, -100.0, 0.0, 0.0, 0.0]");
-dippr_inverse!(dippr_102_temperature, dippr_102, 4, "102", "[1.0, 1.0, 0.0, 0.0]");
-dippr_inverse!(dippr_104_temperature, dippr_104, 5, "104", "[1.0, 100.0, 0.0, 0.0, 0.0]");
-dippr_inverse!(dippr_105_temperature, dippr_105, 4, "105", "[1.0, 0.25, 600.0, 0.3]");
-dippr_inverse!(dippr_107_temperature, dippr_107, 5, "107", "[1.0, 100.0, 500.0, 0.0, 300.0]");
+/// The temperature at which DIPPR form 101 has the value `y`.
+///
+/// # Usage
+///
+/// `c` holds the caller coefficients of the form; `y` is a value in the units of the form;
+/// `t_lo` and `t_hi` (K, `0 < t_lo < t_hi`) bound the search. The form must be strictly
+/// monotone in `t` on the range (checked on a grid of 64 intervals) and `y` must lie between
+/// its values at the two ends.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `c`, `y` (not finite), `t_lo`, `t_hi` (not finite or
+/// not greater than 0), `t_hi <= t_lo`; also the input errors of the forward function.
+/// [`Error::NoValue`] when the form is not monotone on the range or the range holds no root.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::inverse::dippr_101_temperature;
+/// use ricemath_chem_props::dippr::dippr_101;
+/// // invented test coefficients, not property data
+/// let c: [f64; 5] = [1.0, -100.0, 0.0, 0.0, 0.0];
+/// let y = dippr_101(&c, 300.0).unwrap();
+/// let t = dippr_101_temperature(&c, y, 200.0, 400.0).unwrap();
+/// assert!((t - 300.0).abs() < 1e-6);
+/// ```
+///
+/// # See also
+///
+/// - [`dippr_101`]: the forward function.
+pub fn dippr_101_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Result<T, Error> {
+    let k = crate::error::finite_array("c", c)?;
+    let (y, lo, hi) = range(y, t_lo, t_hi)?;
+    value(solve(|t| to64(dippr_101::<f64>(&k, t)), y, lo, hi)?)
+}
+
+/// The temperature at which DIPPR form 102 has the value `y`.
+///
+/// # Usage
+///
+/// `c` holds the caller coefficients of the form; `y` is a value in the units of the form;
+/// `t_lo` and `t_hi` (K, `0 < t_lo < t_hi`) bound the search. The form must be strictly
+/// monotone in `t` on the range (checked on a grid of 64 intervals) and `y` must lie between
+/// its values at the two ends.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `c`, `y` (not finite), `t_lo`, `t_hi` (not finite or
+/// not greater than 0), `t_hi <= t_lo`; also the input errors of the forward function.
+/// [`Error::NoValue`] when the form is not monotone on the range or the range holds no root.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::inverse::dippr_102_temperature;
+/// use ricemath_chem_props::dippr::dippr_102;
+/// // invented test coefficients, not property data
+/// let c: [f64; 4] = [1.0, 1.0, 0.0, 0.0];
+/// let y = dippr_102(&c, 300.0).unwrap();
+/// let t = dippr_102_temperature(&c, y, 200.0, 400.0).unwrap();
+/// assert!((t - 300.0).abs() < 1e-6);
+/// ```
+///
+/// # See also
+///
+/// - [`dippr_102`]: the forward function.
+pub fn dippr_102_temperature<T: Float>(c: &[T; 4], y: T, t_lo: T, t_hi: T) -> Result<T, Error> {
+    let k = crate::error::finite_array("c", c)?;
+    let (y, lo, hi) = range(y, t_lo, t_hi)?;
+    value(solve(|t| to64(dippr_102::<f64>(&k, t)), y, lo, hi)?)
+}
+
+/// The temperature at which DIPPR form 104 has the value `y`.
+///
+/// # Usage
+///
+/// `c` holds the caller coefficients of the form; `y` is a value in the units of the form;
+/// `t_lo` and `t_hi` (K, `0 < t_lo < t_hi`) bound the search. The form must be strictly
+/// monotone in `t` on the range (checked on a grid of 64 intervals) and `y` must lie between
+/// its values at the two ends.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `c`, `y` (not finite), `t_lo`, `t_hi` (not finite or
+/// not greater than 0), `t_hi <= t_lo`; also the input errors of the forward function.
+/// [`Error::NoValue`] when the form is not monotone on the range or the range holds no root.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::inverse::dippr_104_temperature;
+/// use ricemath_chem_props::dippr::dippr_104;
+/// // invented test coefficients, not property data
+/// let c: [f64; 5] = [1.0, 100.0, 0.0, 0.0, 0.0];
+/// let y = dippr_104(&c, 300.0).unwrap();
+/// let t = dippr_104_temperature(&c, y, 200.0, 400.0).unwrap();
+/// assert!((t - 300.0).abs() < 1e-6);
+/// ```
+///
+/// # See also
+///
+/// - [`dippr_104`]: the forward function.
+pub fn dippr_104_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Result<T, Error> {
+    let k = crate::error::finite_array("c", c)?;
+    let (y, lo, hi) = range(y, t_lo, t_hi)?;
+    value(solve(|t| to64(dippr_104::<f64>(&k, t)), y, lo, hi)?)
+}
+
+/// The temperature at which DIPPR form 105 has the value `y`.
+///
+/// # Usage
+///
+/// `c` holds the caller coefficients of the form; `y` is a value in the units of the form;
+/// `t_lo` and `t_hi` (K, `0 < t_lo < t_hi`) bound the search. The form must be strictly
+/// monotone in `t` on the range (checked on a grid of 64 intervals) and `y` must lie between
+/// its values at the two ends.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `c`, `y` (not finite), `t_lo`, `t_hi` (not finite or
+/// not greater than 0), `t_hi <= t_lo`; also the input errors of the forward function.
+/// [`Error::NoValue`] when the form is not monotone on the range or the range holds no root.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::inverse::dippr_105_temperature;
+/// use ricemath_chem_props::dippr::dippr_105;
+/// // invented test coefficients, not property data
+/// let c: [f64; 4] = [1.0, 0.25, 600.0, 0.3];
+/// let y = dippr_105(&c, 300.0).unwrap();
+/// let t = dippr_105_temperature(&c, y, 200.0, 400.0).unwrap();
+/// assert!((t - 300.0).abs() < 1e-6);
+/// ```
+///
+/// # See also
+///
+/// - [`dippr_105`]: the forward function.
+pub fn dippr_105_temperature<T: Float>(c: &[T; 4], y: T, t_lo: T, t_hi: T) -> Result<T, Error> {
+    let k = crate::error::finite_array("c", c)?;
+    let (y, lo, hi) = range(y, t_lo, t_hi)?;
+    value(solve(|t| to64(dippr_105::<f64>(&k, t)), y, lo, hi)?)
+}
+
+/// The temperature at which DIPPR form 107 has the value `y`.
+///
+/// # Usage
+///
+/// `c` holds the caller coefficients of the form; `y` is a value in the units of the form;
+/// `t_lo` and `t_hi` (K, `0 < t_lo < t_hi`) bound the search. The form must be strictly
+/// monotone in `t` on the range (checked on a grid of 64 intervals) and `y` must lie between
+/// its values at the two ends.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `c`, `y` (not finite), `t_lo`, `t_hi` (not finite or
+/// not greater than 0), `t_hi <= t_lo`; also the input errors of the forward function.
+/// [`Error::NoValue`] when the form is not monotone on the range or the range holds no root.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::inverse::dippr_107_temperature;
+/// use ricemath_chem_props::dippr::dippr_107;
+/// // invented test coefficients, not property data
+/// let c: [f64; 5] = [1.0, 100.0, 500.0, 0.0, 300.0];
+/// let y = dippr_107(&c, 300.0).unwrap();
+/// let t = dippr_107_temperature(&c, y, 200.0, 400.0).unwrap();
+/// assert!((t - 300.0).abs() < 1e-6);
+/// ```
+///
+/// # See also
+///
+/// - [`dippr_107`]: the forward function.
+pub fn dippr_107_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Result<T, Error> {
+    let k = crate::error::finite_array("c", c)?;
+    let (y, lo, hi) = range(y, t_lo, t_hi)?;
+    value(solve(|t| to64(dippr_107::<f64>(&k, t)), y, lo, hi)?)
+}
 
 /// The temperature at which DIPPR form 106 has the value `y`.
 ///
