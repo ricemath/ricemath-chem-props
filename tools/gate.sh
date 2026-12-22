@@ -481,7 +481,7 @@ javadoc -quiet -Xdoclint:all -Werror --release 22 -d target/java/doc -sourcepath
 if grep -qi 'warning' target/java/javadoc.log; then cat target/java/javadoc.log; exit 1; fi
 
 step "Java: tests (replay, header coverage, errors, 4 threads, page)"
-for t in ReplayTest CoverageTest ErrorTest ThreadTest ReadmeTest; do
+for t in ReplayTest CoverageTest ErrorTest ThreadTest ReadmeTest InverseMixtureTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.chem-props.lib="$PWD/target/release/libricemath_chem_props_capi.so" \
     -cp target/java/classes:target/java/test-classes "$t"
 done

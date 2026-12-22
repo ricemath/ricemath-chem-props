@@ -15,35 +15,43 @@ fn call(
 ) -> i32 {
     // SAFETY: the rows supply correctly sized arrays; output and detail are disjoint and writable.
     match name {
-            "wagner_temperature" => {
-                unsafe { rm_chemprops_wagner_temperature(p.as_ptr(), p[4], p[5], y, lo, hi, out, detail) }
-            }
-            "wagner36_temperature" => {
-                unsafe { rm_chemprops_wagner36_temperature(p.as_ptr(), p[4], p[5], y, lo, hi, out, detail) }
-            }
-            "dippr_100_temperature" => {
-                unsafe { rm_chemprops_dippr_100_temperature(p.as_ptr(), y, lo, hi, out, detail) }
-            }
-            "dippr_101_temperature" => {
-                unsafe { rm_chemprops_dippr_101_temperature(p.as_ptr(), y, lo, hi, out, detail) }
-            }
-            "dippr_102_temperature" => {
-                unsafe { rm_chemprops_dippr_102_temperature(p.as_ptr(), y, lo, hi, out, detail) }
-            }
-            "dippr_104_temperature" => {
-                unsafe { rm_chemprops_dippr_104_temperature(p.as_ptr(), y, lo, hi, out, detail) }
-            }
-            "dippr_105_temperature" => {
-                unsafe { rm_chemprops_dippr_105_temperature(p.as_ptr(), y, lo, hi, out, detail) }
-            }
-            "dippr_106_temperature" => {
-                unsafe { rm_chemprops_dippr_106_temperature(p.as_ptr(), p[5], y, lo, hi, out, detail) }
-            }
-            "dippr_107_temperature" => {
-                unsafe { rm_chemprops_dippr_107_temperature(p.as_ptr(), y, lo, hi, out, detail) }
-            }
-            _ => panic!("unknown inverse {name}"),
-        }
+        // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+        "wagner_temperature" => unsafe {
+            rm_chemprops_wagner_temperature(p.as_ptr(), p[4], p[5], y, lo, hi, out, detail)
+        },
+        // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+        "wagner36_temperature" => unsafe {
+            rm_chemprops_wagner36_temperature(p.as_ptr(), p[4], p[5], y, lo, hi, out, detail)
+        },
+        // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+        "dippr_100_temperature" => unsafe {
+            rm_chemprops_dippr_100_temperature(p.as_ptr(), y, lo, hi, out, detail)
+        },
+        // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+        "dippr_101_temperature" => unsafe {
+            rm_chemprops_dippr_101_temperature(p.as_ptr(), y, lo, hi, out, detail)
+        },
+        // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+        "dippr_102_temperature" => unsafe {
+            rm_chemprops_dippr_102_temperature(p.as_ptr(), y, lo, hi, out, detail)
+        },
+        // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+        "dippr_104_temperature" => unsafe {
+            rm_chemprops_dippr_104_temperature(p.as_ptr(), y, lo, hi, out, detail)
+        },
+        // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+        "dippr_105_temperature" => unsafe {
+            rm_chemprops_dippr_105_temperature(p.as_ptr(), y, lo, hi, out, detail)
+        },
+        // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+        "dippr_106_temperature" => unsafe {
+            rm_chemprops_dippr_106_temperature(p.as_ptr(), p[5], y, lo, hi, out, detail)
+        },
+        // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+        "dippr_107_temperature" => unsafe {
+            rm_chemprops_dippr_107_temperature(p.as_ptr(), y, lo, hi, out, detail)
+        },
+        _ => panic!("unknown inverse {name}"),
     }
 }
 #[test]
@@ -87,28 +95,53 @@ fn mixture_references_and_invalid_inputs() {
         // SAFETY: input arrays are live and readable; output and detail are disjoint and writable.
         let code = {
             match f[0] {
-                "kay_tc" => {
-                    unsafe { rm_chemprops_kay_tc(a.as_ptr(), a.len(), b.as_ptr(), b.len(), &raw mut out, &raw mut d) }
-                }
-                "kay_pc" => {
-                    unsafe { rm_chemprops_kay_pc(a.as_ptr(), a.len(), b.as_ptr(), b.len(), &raw mut out, &raw mut d) }
-                }
-                "kay_omega" => unsafe { rm_chemprops_kay_omega(
-                    a.as_ptr(),
-                    a.len(),
-                    b.as_ptr(),
-                    b.len(),
-                    &raw mut out,
-                    &raw mut d,
-                ) },
-                "lorentz_sigma" => unsafe { rm_chemprops_lorentz_sigma(a[0], b[0], &raw mut out, &raw mut d) },
-                "berthelot_epsilon" => unsafe { rm_chemprops_berthelot_epsilon(
-                    a[0],
-                    b[0],
-                    f[3].parse().unwrap(),
-                    &raw mut out,
-                    &raw mut d,
-                ) },
+                // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+                "kay_tc" => unsafe {
+                    rm_chemprops_kay_tc(
+                        a.as_ptr(),
+                        a.len(),
+                        b.as_ptr(),
+                        b.len(),
+                        &raw mut out,
+                        &raw mut d,
+                    )
+                },
+                // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+                "kay_pc" => unsafe {
+                    rm_chemprops_kay_pc(
+                        a.as_ptr(),
+                        a.len(),
+                        b.as_ptr(),
+                        b.len(),
+                        &raw mut out,
+                        &raw mut d,
+                    )
+                },
+                // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+                "kay_omega" => unsafe {
+                    rm_chemprops_kay_omega(
+                        a.as_ptr(),
+                        a.len(),
+                        b.as_ptr(),
+                        b.len(),
+                        &raw mut out,
+                        &raw mut d,
+                    )
+                },
+                // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+                "lorentz_sigma" => unsafe {
+                    rm_chemprops_lorentz_sigma(a[0], b[0], &raw mut out, &raw mut d)
+                },
+                // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+                "berthelot_epsilon" => unsafe {
+                    rm_chemprops_berthelot_epsilon(
+                        a[0],
+                        b[0],
+                        f[3].parse().unwrap(),
+                        &raw mut out,
+                        &raw mut d,
+                    )
+                },
                 _ => panic!("unknown mixture {}", f[0]),
             }
         };
@@ -120,29 +153,42 @@ fn mixture_references_and_invalid_inputs() {
         count += 1;
     }
     assert_eq!(count, 19);
+}
+#[test]
+fn invalid_mixture_inputs() {
     let a = [0.5_f64, 0.5];
     let mut out = -1.0;
     let mut d = RmChempropsErrorDetail::default();
     // SAFETY: arrays, output and detail satisfy each export's contract.
     {
         assert_eq!(
-            unsafe { rm_chemprops_kay_tc(a.as_ptr(), 0, a.as_ptr(), 2, &raw mut out, &raw mut d) } & 255,
+            // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+            unsafe { rm_chemprops_kay_tc(a.as_ptr(), 0, a.as_ptr(), 2, &raw mut out, &raw mut d) }
+                & 255,
             1
         );
         assert_eq!(
-            unsafe { rm_chemprops_kay_pc(a.as_ptr(), 0, a.as_ptr(), 2, &raw mut out, &raw mut d) } & 255,
+            // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+            unsafe { rm_chemprops_kay_pc(a.as_ptr(), 0, a.as_ptr(), 2, &raw mut out, &raw mut d) }
+                & 255,
             1
         );
         assert_eq!(
-            unsafe { rm_chemprops_kay_omega(a.as_ptr(), 0, a.as_ptr(), 2, &raw mut out, &raw mut d) } & 255,
+            // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+            unsafe {
+                rm_chemprops_kay_omega(a.as_ptr(), 0, a.as_ptr(), 2, &raw mut out, &raw mut d)
+            } & 255,
             1
         );
         assert_eq!(
+            // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
             unsafe { rm_chemprops_lorentz_sigma(0.0, 1.0, &raw mut out, &raw mut d) } & 255,
             1
         );
         assert_eq!(
-            unsafe { rm_chemprops_berthelot_epsilon(1.0, 1.0, 1.0, &raw mut out, &raw mut d) } & 255,
+            // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+            unsafe { rm_chemprops_berthelot_epsilon(1.0, 1.0, 1.0, &raw mut out, &raw mut d) }
+                & 255,
             1
         );
     }
