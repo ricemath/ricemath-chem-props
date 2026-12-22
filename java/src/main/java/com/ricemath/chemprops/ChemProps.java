@@ -1,0 +1,1583 @@
+package com.ricemath.chemprops;
+
+import java.util.Objects;
+import java.util.Optional;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * Chemical property functions. Each method calls the C library through the Foreign Function and
+ * Memory API. A method with {@code double} arguments is the f64 form; the overload with
+ * {@code float} arguments is the f32 form. A failure throws {@link ChempropsException}.
+ */
+public final class ChemProps {
+  private ChemProps() {}
+
+  private static void require(Object array, int length, String name) {
+    Objects.requireNonNull(array, name);
+    int actual = array instanceof double[] d ? d.length : ((float[]) array).length;
+    if (actual != length) {
+      throw new IllegalArgumentException(name + " needs " + length + " numbers, got " + actual);
+    }
+  }
+
+  /**
+   * Returns the version of the C library.
+   *
+   * @return the crate version text
+   */
+  public static String version() {
+    return VersionHolder.TEXT;
+  }
+
+  /**
+   * Checks the syntax of an InChIKey.
+   *
+   * @param key the text to check
+   * @return true when the text has the form of an InChIKey
+   */
+  public static boolean isInchikey(String key) {
+    byte[] bytes = Objects.requireNonNull(key, "key").getBytes(StandardCharsets.UTF_8);
+    return (Integer) Native.call("rm_chemprops_is_inchikey", Native.Out.I32, bytes, (long) bytes.length) != 0;
+  }
+
+  /**
+   * Reads one line of text with the coefficients of one chemical and one property.
+   *
+   * @param line the text line
+   * @return the record, or empty for an empty line or a line that starts with {@code #}
+   */
+  @SuppressWarnings("unchecked")
+  public static Optional<ChempropsRecord> parseRecord(String line) {
+    byte[] bytes = Objects.requireNonNull(line, "line").getBytes(StandardCharsets.UTF_8);
+    return (Optional<ChempropsRecord>)
+        Native.call("rm_chemprops_parse_record", Native.Out.RECORD, bytes, (long) bytes.length);
+  }
+
+  /**
+   * Works out the property of a record at a temperature (f64 form).
+   *
+   * @param record a record from {@link #parseRecord(String)}
+   * @param t the temperature in K
+   * @return the property, in the unit of the coefficients of the record
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static double recordEval(ChempropsRecord record, double t) {
+    return Native.f64("rm_chemprops_record_eval", Objects.requireNonNull(record, "record"), t);
+  }
+
+  /**
+   * Works out the property of a record at a temperature (f32 form).
+   *
+   * @param record a record from {@link #parseRecord(String)}
+   * @param t the temperature in K
+   * @return the property, in the unit of the coefficients of the record
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static float recordEval(ChempropsRecord record, float t) {
+    return Native.f32("rm_chemprops_record_eval_f32", Objects.requireNonNull(record, "record"), t);
+  }
+
+  /**
+   * Calls the C function for Core {@code cg_tc}; result in K.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double cgTc(double sum) {
+    return Native.f64("rm_chemprops_cg_tc", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code cg_tc}; result in K.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float cgTc(float sum) {
+    return Native.f32("rm_chemprops_cg_tc_f32", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code cg_pc}; result in Pa.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double cgPc(double sum) {
+    return Native.f64("rm_chemprops_cg_pc", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code cg_pc}; result in Pa.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float cgPc(float sum) {
+    return Native.f32("rm_chemprops_cg_pc_f32", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code cg_vc}; result in m^3/mol.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double cgVc(double sum) {
+    return Native.f64("rm_chemprops_cg_vc", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code cg_vc}; result in m^3/mol.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float cgVc(float sum) {
+    return Native.f32("rm_chemprops_cg_vc_f32", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code cg_tb}; result in K.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double cgTb(double sum) {
+    return Native.f64("rm_chemprops_cg_tb", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code cg_tb}; result in K.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float cgTb(float sum) {
+    return Native.f32("rm_chemprops_cg_tb_f32", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code cg_tm}; result in K.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double cgTm(double sum) {
+    return Native.f64("rm_chemprops_cg_tm", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code cg_tm}; result in K.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float cgTm(float sum) {
+    return Native.f32("rm_chemprops_cg_tm_f32", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code cg_omega}; result in dimensionless.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double cgOmega(double sum) {
+    return Native.f64("rm_chemprops_cg_omega", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code cg_omega}; result in dimensionless.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float cgOmega(float sum) {
+    return Native.f32("rm_chemprops_cg_omega_f32", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code rackett_volume}; result in m^3/mol.
+   *
+   * @param tc the input {@code tc}
+   * @param pc the input {@code pc}
+   * @param zra the input {@code zra}
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double rackettVolume(double tc, double pc, double zra, double t) {
+    return Native.f64("rm_chemprops_rackett_volume", tc, pc, zra, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code rackett_volume}; result in m^3/mol.
+   *
+   * @param tc the input {@code tc}
+   * @param pc the input {@code pc}
+   * @param zra the input {@code zra}
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float rackettVolume(float tc, float pc, float zra, float t) {
+    return Native.f32("rm_chemprops_rackett_volume_f32", tc, pc, zra, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code rackett_volume_ref}; result in m^3/mol.
+   *
+   * @param tc the input {@code tc}
+   * @param zra the input {@code zra}
+   * @param tRef the input {@code t_ref}
+   * @param vRef the input {@code v_ref}
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double rackettVolumeRef(double tc, double zra, double tRef, double vRef, double t) {
+    return Native.f64("rm_chemprops_rackett_volume_ref", tc, zra, tRef, vRef, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code rackett_volume_ref}; result in m^3/mol.
+   *
+   * @param tc the input {@code tc}
+   * @param zra the input {@code zra}
+   * @param tRef the input {@code t_ref}
+   * @param vRef the input {@code v_ref}
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float rackettVolumeRef(float tc, float zra, float tRef, float vRef, float t) {
+    return Native.f32("rm_chemprops_rackett_volume_ref_f32", tc, zra, tRef, vRef, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code costald_volume}; result in m^3/mol.
+   *
+   * @param tc the input {@code tc}
+   * @param vStar the input {@code v_star}
+   * @param omega the input {@code omega}
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double costaldVolume(double tc, double vStar, double omega, double t) {
+    return Native.f64("rm_chemprops_costald_volume", tc, vStar, omega, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code costald_volume}; result in m^3/mol.
+   *
+   * @param tc the input {@code tc}
+   * @param vStar the input {@code v_star}
+   * @param omega the input {@code omega}
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float costaldVolume(float tc, float vStar, float omega, float t) {
+    return Native.f32("rm_chemprops_costald_volume_f32", tc, vStar, omega, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code dippr_100}; result in caller coefficient units.
+   *
+   * @param c the input {@code c} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double dippr100(double[] c, double t) {
+    require(c, 5, "c");
+    return Native.f64("rm_chemprops_dippr_100", c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code dippr_100}; result in caller coefficient units.
+   *
+   * @param c the input {@code c} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float dippr100(float[] c, float t) {
+    require(c, 5, "c");
+    return Native.f32("rm_chemprops_dippr_100_f32", c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code dippr_101}; result in caller coefficient units.
+   *
+   * @param c the input {@code c} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double dippr101(double[] c, double t) {
+    require(c, 5, "c");
+    return Native.f64("rm_chemprops_dippr_101", c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code dippr_101}; result in caller coefficient units.
+   *
+   * @param c the input {@code c} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float dippr101(float[] c, float t) {
+    require(c, 5, "c");
+    return Native.f32("rm_chemprops_dippr_101_f32", c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code dippr_102}; result in caller coefficient units.
+   *
+   * @param c the input {@code c} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double dippr102(double[] c, double t) {
+    require(c, 4, "c");
+    return Native.f64("rm_chemprops_dippr_102", c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code dippr_102}; result in caller coefficient units.
+   *
+   * @param c the input {@code c} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float dippr102(float[] c, float t) {
+    require(c, 4, "c");
+    return Native.f32("rm_chemprops_dippr_102_f32", c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code dippr_104}; result in caller coefficient units.
+   *
+   * @param c the input {@code c} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double dippr104(double[] c, double t) {
+    require(c, 5, "c");
+    return Native.f64("rm_chemprops_dippr_104", c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code dippr_104}; result in caller coefficient units.
+   *
+   * @param c the input {@code c} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float dippr104(float[] c, float t) {
+    require(c, 5, "c");
+    return Native.f32("rm_chemprops_dippr_104_f32", c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code dippr_105}; result in caller coefficient units.
+   *
+   * @param c the input {@code c} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double dippr105(double[] c, double t) {
+    require(c, 4, "c");
+    return Native.f64("rm_chemprops_dippr_105", c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code dippr_105}; result in caller coefficient units.
+   *
+   * @param c the input {@code c} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float dippr105(float[] c, float t) {
+    require(c, 4, "c");
+    return Native.f32("rm_chemprops_dippr_105_f32", c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code dippr_106}; result in caller coefficient units.
+   *
+   * @param c the input {@code c} (an array)
+   * @param tc the input {@code tc}
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double dippr106(double[] c, double tc, double t) {
+    require(c, 5, "c");
+    return Native.f64("rm_chemprops_dippr_106", c, tc, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code dippr_106}; result in caller coefficient units.
+   *
+   * @param c the input {@code c} (an array)
+   * @param tc the input {@code tc}
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float dippr106(float[] c, float tc, float t) {
+    require(c, 5, "c");
+    return Native.f32("rm_chemprops_dippr_106_f32", c, tc, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code dippr_107}; result in caller coefficient units.
+   *
+   * @param c the input {@code c} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double dippr107(double[] c, double t) {
+    require(c, 5, "c");
+    return Native.f64("rm_chemprops_dippr_107", c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code dippr_107}; result in caller coefficient units.
+   *
+   * @param c the input {@code c} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float dippr107(float[] c, float t) {
+    require(c, 5, "c");
+    return Native.f32("rm_chemprops_dippr_107_f32", c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_tb}; result in K.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double jobackTb(double sum) {
+    return Native.f64("rm_chemprops_joback_tb", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_tb}; result in K.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float jobackTb(float sum) {
+    return Native.f32("rm_chemprops_joback_tb_f32", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_tm}; result in K.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double jobackTm(double sum) {
+    return Native.f64("rm_chemprops_joback_tm", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_tm}; result in K.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float jobackTm(float sum) {
+    return Native.f32("rm_chemprops_joback_tm_f32", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_tc}; result in K.
+   *
+   * @param tb the input {@code tb}
+   * @param sum the input {@code sum}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double jobackTc(double tb, double sum) {
+    return Native.f64("rm_chemprops_joback_tc", tb, sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_tc}; result in K.
+   *
+   * @param tb the input {@code tb}
+   * @param sum the input {@code sum}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float jobackTc(float tb, float sum) {
+    return Native.f32("rm_chemprops_joback_tc_f32", tb, sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_pc}; result in Pa.
+   *
+   * @param atoms the input {@code atoms}
+   * @param sum the input {@code sum}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double jobackPc(double atoms, double sum) {
+    return Native.f64("rm_chemprops_joback_pc", atoms, sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_pc}; result in Pa.
+   *
+   * @param atoms the input {@code atoms}
+   * @param sum the input {@code sum}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float jobackPc(float atoms, float sum) {
+    return Native.f32("rm_chemprops_joback_pc_f32", atoms, sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_vc}; result in m^3/mol.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double jobackVc(double sum) {
+    return Native.f64("rm_chemprops_joback_vc", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_vc}; result in m^3/mol.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float jobackVc(float sum) {
+    return Native.f32("rm_chemprops_joback_vc_f32", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_hf}; result in J/mol.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double jobackHf(double sum) {
+    return Native.f64("rm_chemprops_joback_hf", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_hf}; result in J/mol.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float jobackHf(float sum) {
+    return Native.f32("rm_chemprops_joback_hf_f32", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_gf}; result in J/mol.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double jobackGf(double sum) {
+    return Native.f64("rm_chemprops_joback_gf", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_gf}; result in J/mol.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float jobackGf(float sum) {
+    return Native.f32("rm_chemprops_joback_gf_f32", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_hvap}; result in J/mol.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double jobackHvap(double sum) {
+    return Native.f64("rm_chemprops_joback_hvap", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_hvap}; result in J/mol.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float jobackHvap(float sum) {
+    return Native.f32("rm_chemprops_joback_hvap_f32", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_hfus}; result in J/mol.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double jobackHfus(double sum) {
+    return Native.f64("rm_chemprops_joback_hfus", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_hfus}; result in J/mol.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float jobackHfus(float sum) {
+    return Native.f32("rm_chemprops_joback_hfus_f32", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_cp}; result in J/(mol K).
+   *
+   * @param sums the input {@code sums} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double jobackCp(double[] sums, double t) {
+    require(sums, 4, "sums");
+    return Native.f64("rm_chemprops_joback_cp", sums, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_cp}; result in J/(mol K).
+   *
+   * @param sums the input {@code sums} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float jobackCp(float[] sums, float t) {
+    require(sums, 4, "sums");
+    return Native.f32("rm_chemprops_joback_cp_f32", sums, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_viscosity}; result in Pa s.
+   *
+   * @param mw the input {@code mw}
+   * @param sums the input {@code sums} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double jobackViscosity(double mw, double[] sums, double t) {
+    require(sums, 2, "sums");
+    return Native.f64("rm_chemprops_joback_viscosity", mw, sums, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code joback_viscosity}; result in Pa s.
+   *
+   * @param mw the input {@code mw}
+   * @param sums the input {@code sums} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float jobackViscosity(float mw, float[] sums, float t) {
+    require(sums, 2, "sums");
+    return Native.f32("rm_chemprops_joback_viscosity_f32", mw, sums, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code lydersen_tc}; result in K.
+   *
+   * @param tb the input {@code tb}
+   * @param sum the input {@code sum}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double lydersenTc(double tb, double sum) {
+    return Native.f64("rm_chemprops_lydersen_tc", tb, sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code lydersen_tc}; result in K.
+   *
+   * @param tb the input {@code tb}
+   * @param sum the input {@code sum}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float lydersenTc(float tb, float sum) {
+    return Native.f32("rm_chemprops_lydersen_tc_f32", tb, sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code lydersen_pc}; result in Pa.
+   *
+   * @param mw the input {@code mw}
+   * @param sum the input {@code sum}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double lydersenPc(double mw, double sum) {
+    return Native.f64("rm_chemprops_lydersen_pc", mw, sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code lydersen_pc}; result in Pa.
+   *
+   * @param mw the input {@code mw}
+   * @param sum the input {@code sum}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float lydersenPc(float mw, float sum) {
+    return Native.f32("rm_chemprops_lydersen_pc_f32", mw, sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code lydersen_vc}; result in m^3/mol.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double lydersenVc(double sum) {
+    return Native.f64("rm_chemprops_lydersen_vc", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code lydersen_vc}; result in m^3/mol.
+   *
+   * @param sum the input {@code sum}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float lydersenVc(float sum) {
+    return Native.f32("rm_chemprops_lydersen_vc_f32", sum);
+  }
+
+  /**
+   * Calls the C function for Core {@code nasa7_cp_r}; result dimensionless.
+   *
+   * @param a the input {@code a} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double nasa7CpR(double[] a, double t) {
+    require(a, 7, "a");
+    return Native.f64("rm_chemprops_nasa7_cp_r", a, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code nasa7_cp_r}; result dimensionless.
+   *
+   * @param a the input {@code a} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float nasa7CpR(float[] a, float t) {
+    require(a, 7, "a");
+    return Native.f32("rm_chemprops_nasa7_cp_r_f32", a, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code nasa7_h_rt}; result dimensionless.
+   *
+   * @param a the input {@code a} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double nasa7HRt(double[] a, double t) {
+    require(a, 7, "a");
+    return Native.f64("rm_chemprops_nasa7_h_rt", a, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code nasa7_h_rt}; result dimensionless.
+   *
+   * @param a the input {@code a} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float nasa7HRt(float[] a, float t) {
+    require(a, 7, "a");
+    return Native.f32("rm_chemprops_nasa7_h_rt_f32", a, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code nasa7_s_r}; result dimensionless.
+   *
+   * @param a the input {@code a} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double nasa7SR(double[] a, double t) {
+    require(a, 7, "a");
+    return Native.f64("rm_chemprops_nasa7_s_r", a, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code nasa7_s_r}; result dimensionless.
+   *
+   * @param a the input {@code a} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float nasa7SR(float[] a, float t) {
+    require(a, 7, "a");
+    return Native.f32("rm_chemprops_nasa7_s_r_f32", a, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code nasa9_cp_r}; result dimensionless.
+   *
+   * @param a the input {@code a} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double nasa9CpR(double[] a, double t) {
+    require(a, 9, "a");
+    return Native.f64("rm_chemprops_nasa9_cp_r", a, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code nasa9_cp_r}; result dimensionless.
+   *
+   * @param a the input {@code a} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float nasa9CpR(float[] a, float t) {
+    require(a, 9, "a");
+    return Native.f32("rm_chemprops_nasa9_cp_r_f32", a, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code nasa9_h_rt}; result dimensionless.
+   *
+   * @param a the input {@code a} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double nasa9HRt(double[] a, double t) {
+    require(a, 9, "a");
+    return Native.f64("rm_chemprops_nasa9_h_rt", a, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code nasa9_h_rt}; result dimensionless.
+   *
+   * @param a the input {@code a} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float nasa9HRt(float[] a, float t) {
+    require(a, 9, "a");
+    return Native.f32("rm_chemprops_nasa9_h_rt_f32", a, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code nasa9_s_r}; result dimensionless.
+   *
+   * @param a the input {@code a} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double nasa9SR(double[] a, double t) {
+    require(a, 9, "a");
+    return Native.f64("rm_chemprops_nasa9_s_r", a, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code nasa9_s_r}; result dimensionless.
+   *
+   * @param a the input {@code a} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float nasa9SR(float[] a, float t) {
+    require(a, 9, "a");
+    return Native.f32("rm_chemprops_nasa9_s_r_f32", a, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code shomate_cp}; result in J/(mol K).
+   *
+   * @param c the input {@code c} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double shomateCp(double[] c, double t) {
+    require(c, 8, "c");
+    return Native.f64("rm_chemprops_shomate_cp", c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code shomate_cp}; result in J/(mol K).
+   *
+   * @param c the input {@code c} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float shomateCp(float[] c, float t) {
+    require(c, 8, "c");
+    return Native.f32("rm_chemprops_shomate_cp_f32", c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code shomate_enthalpy}; result in kJ/mol.
+   *
+   * @param c the input {@code c} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double shomateEnthalpy(double[] c, double t) {
+    require(c, 8, "c");
+    return Native.f64("rm_chemprops_shomate_enthalpy", c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code shomate_enthalpy}; result in kJ/mol.
+   *
+   * @param c the input {@code c} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float shomateEnthalpy(float[] c, float t) {
+    require(c, 8, "c");
+    return Native.f32("rm_chemprops_shomate_enthalpy_f32", c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code shomate_entropy}; result in J/(mol K).
+   *
+   * @param c the input {@code c} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double shomateEntropy(double[] c, double t) {
+    require(c, 8, "c");
+    return Native.f64("rm_chemprops_shomate_entropy", c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code shomate_entropy}; result in J/(mol K).
+   *
+   * @param c the input {@code c} (an array)
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float shomateEntropy(float[] c, float t) {
+    require(c, 8, "c");
+    return Native.f32("rm_chemprops_shomate_entropy_f32", c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code letsou_stiel_viscosity}; result in Pa s.
+   *
+   * @param tc the input {@code tc}
+   * @param pc the input {@code pc}
+   * @param omega the input {@code omega}
+   * @param mw the input {@code mw}
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double letsouStielViscosity(double tc, double pc, double omega, double mw, double t) {
+    return Native.f64("rm_chemprops_letsou_stiel_viscosity", tc, pc, omega, mw, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code letsou_stiel_viscosity}; result in Pa s.
+   *
+   * @param tc the input {@code tc}
+   * @param pc the input {@code pc}
+   * @param omega the input {@code omega}
+   * @param mw the input {@code mw}
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float letsouStielViscosity(float tc, float pc, float omega, float mw, float t) {
+    return Native.f32("rm_chemprops_letsou_stiel_viscosity_f32", tc, pc, omega, mw, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code chapman_enskog_viscosity}; result in Pa s.
+   *
+   * @param mw the input {@code mw}
+   * @param sigma the input {@code sigma}
+   * @param epsK the input {@code eps_k}
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double chapmanEnskogViscosity(double mw, double sigma, double epsK, double t) {
+    return Native.f64("rm_chemprops_chapman_enskog_viscosity", mw, sigma, epsK, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code chapman_enskog_viscosity}; result in Pa s.
+   *
+   * @param mw the input {@code mw}
+   * @param sigma the input {@code sigma}
+   * @param epsK the input {@code eps_k}
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float chapmanEnskogViscosity(float mw, float sigma, float epsK, float t) {
+    return Native.f32("rm_chemprops_chapman_enskog_viscosity_f32", mw, sigma, epsK, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code sato_riedel_conductivity}; result in W/(m K).
+   *
+   * @param tc the input {@code tc}
+   * @param tb the input {@code tb}
+   * @param mw the input {@code mw}
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double satoRiedelConductivity(double tc, double tb, double mw, double t) {
+    return Native.f64("rm_chemprops_sato_riedel_conductivity", tc, tb, mw, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code sato_riedel_conductivity}; result in W/(m K).
+   *
+   * @param tc the input {@code tc}
+   * @param tb the input {@code tb}
+   * @param mw the input {@code mw}
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float satoRiedelConductivity(float tc, float tb, float mw, float t) {
+    return Native.f32("rm_chemprops_sato_riedel_conductivity_f32", tc, tb, mw, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code eucken_conductivity}; result in W/(m K).
+   *
+   * @param mw the input {@code mw}
+   * @param cv the input {@code cv}
+   * @param eta the input {@code eta}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double euckenConductivity(double mw, double cv, double eta) {
+    return Native.f64("rm_chemprops_eucken_conductivity", mw, cv, eta);
+  }
+
+  /**
+   * Calls the C function for Core {@code eucken_conductivity}; result in W/(m K).
+   *
+   * @param mw the input {@code mw}
+   * @param cv the input {@code cv}
+   * @param eta the input {@code eta}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float euckenConductivity(float mw, float cv, float eta) {
+    return Native.f32("rm_chemprops_eucken_conductivity_f32", mw, cv, eta);
+  }
+
+  /**
+   * Calls the C function for Core {@code eucken_modified_conductivity}; result in W/(m K).
+   *
+   * @param mw the input {@code mw}
+   * @param cv the input {@code cv}
+   * @param eta the input {@code eta}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double euckenModifiedConductivity(double mw, double cv, double eta) {
+    return Native.f64("rm_chemprops_eucken_modified_conductivity", mw, cv, eta);
+  }
+
+  /**
+   * Calls the C function for Core {@code eucken_modified_conductivity}; result in W/(m K).
+   *
+   * @param mw the input {@code mw}
+   * @param cv the input {@code cv}
+   * @param eta the input {@code eta}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float euckenModifiedConductivity(float mw, float cv, float eta) {
+    return Native.f32("rm_chemprops_eucken_modified_conductivity_f32", mw, cv, eta);
+  }
+
+  /**
+   * Calls the C function for Core {@code antoine_pressure}; result in Pa.
+   *
+   * @param a the input {@code a}
+   * @param b the input {@code b}
+   * @param c the input {@code c}
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double antoinePressure(double a, double b, double c, double t) {
+    return Native.f64("rm_chemprops_antoine_pressure", a, b, c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code antoine_pressure}; result in Pa.
+   *
+   * @param a the input {@code a}
+   * @param b the input {@code b}
+   * @param c the input {@code c}
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float antoinePressure(float a, float b, float c, float t) {
+    return Native.f32("rm_chemprops_antoine_pressure_f32", a, b, c, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code antoine_temperature}; result in K.
+   *
+   * @param a the input {@code a}
+   * @param b the input {@code b}
+   * @param c the input {@code c}
+   * @param p the input {@code p}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double antoineTemperature(double a, double b, double c, double p) {
+    return Native.f64("rm_chemprops_antoine_temperature", a, b, c, p);
+  }
+
+  /**
+   * Calls the C function for Core {@code antoine_temperature}; result in K.
+   *
+   * @param a the input {@code a}
+   * @param b the input {@code b}
+   * @param c the input {@code c}
+   * @param p the input {@code p}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float antoineTemperature(float a, float b, float c, float p) {
+    return Native.f32("rm_chemprops_antoine_temperature_f32", a, b, c, p);
+  }
+
+  /**
+   * Calls the C function for Core {@code wagner_pressure}; result in Pa.
+   *
+   * @param coef the input {@code coef} (an array)
+   * @param tc the input {@code tc}
+   * @param pc the input {@code pc}
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double wagnerPressure(double[] coef, double tc, double pc, double t) {
+    require(coef, 4, "coef");
+    return Native.f64("rm_chemprops_wagner_pressure", coef, tc, pc, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code wagner_pressure}; result in Pa.
+   *
+   * @param coef the input {@code coef} (an array)
+   * @param tc the input {@code tc}
+   * @param pc the input {@code pc}
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float wagnerPressure(float[] coef, float tc, float pc, float t) {
+    require(coef, 4, "coef");
+    return Native.f32("rm_chemprops_wagner_pressure_f32", coef, tc, pc, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code wagner36_pressure}; result in Pa.
+   *
+   * @param coef the input {@code coef} (an array)
+   * @param tc the input {@code tc}
+   * @param pc the input {@code pc}
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double wagner36Pressure(double[] coef, double tc, double pc, double t) {
+    require(coef, 4, "coef");
+    return Native.f64("rm_chemprops_wagner36_pressure", coef, tc, pc, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code wagner36_pressure}; result in Pa.
+   *
+   * @param coef the input {@code coef} (an array)
+   * @param tc the input {@code tc}
+   * @param pc the input {@code pc}
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float wagner36Pressure(float[] coef, float tc, float pc, float t) {
+    require(coef, 4, "coef");
+    return Native.f32("rm_chemprops_wagner36_pressure_f32", coef, tc, pc, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code lee_kesler_pressure}; result in Pa.
+   *
+   * @param tc the input {@code tc}
+   * @param pc the input {@code pc}
+   * @param omega the input {@code omega}
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double leeKeslerPressure(double tc, double pc, double omega, double t) {
+    return Native.f64("rm_chemprops_lee_kesler_pressure", tc, pc, omega, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code lee_kesler_pressure}; result in Pa.
+   *
+   * @param tc the input {@code tc}
+   * @param pc the input {@code pc}
+   * @param omega the input {@code omega}
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float leeKeslerPressure(float tc, float pc, float omega, float t) {
+    return Native.f32("rm_chemprops_lee_kesler_pressure_f32", tc, pc, omega, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code ambrose_walton_pressure}; result in Pa.
+   *
+   * @param tc the input {@code tc}
+   * @param pc the input {@code pc}
+   * @param omega the input {@code omega}
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double ambroseWaltonPressure(double tc, double pc, double omega, double t) {
+    return Native.f64("rm_chemprops_ambrose_walton_pressure", tc, pc, omega, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code ambrose_walton_pressure}; result in Pa.
+   *
+   * @param tc the input {@code tc}
+   * @param pc the input {@code pc}
+   * @param omega the input {@code omega}
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float ambroseWaltonPressure(float tc, float pc, float omega, float t) {
+    return Native.f32("rm_chemprops_ambrose_walton_pressure_f32", tc, pc, omega, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code acentric_factor}; result dimensionless.
+   *
+   * @param pc the input {@code pc}
+   * @param psat the input {@code psat}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double acentricFactor(double pc, double psat) {
+    return Native.f64("rm_chemprops_acentric_factor", pc, psat);
+  }
+
+  /**
+   * Calls the C function for Core {@code acentric_factor}; result dimensionless.
+   *
+   * @param pc the input {@code pc}
+   * @param psat the input {@code psat}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float acentricFactor(float pc, float psat) {
+    return Native.f32("rm_chemprops_acentric_factor_f32", pc, psat);
+  }
+
+  /**
+   * Calls the C function for Core {@code lee_kesler_acentric}; result dimensionless.
+   *
+   * @param tc the input {@code tc}
+   * @param pc the input {@code pc}
+   * @param tb the input {@code tb}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double leeKeslerAcentric(double tc, double pc, double tb) {
+    return Native.f64("rm_chemprops_lee_kesler_acentric", tc, pc, tb);
+  }
+
+  /**
+   * Calls the C function for Core {@code lee_kesler_acentric}; result dimensionless.
+   *
+   * @param tc the input {@code tc}
+   * @param pc the input {@code pc}
+   * @param tb the input {@code tb}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float leeKeslerAcentric(float tc, float pc, float tb) {
+    return Native.f32("rm_chemprops_lee_kesler_acentric_f32", tc, pc, tb);
+  }
+
+  /**
+   * Calls the C function for Core {@code watson_enthalpy}; result in the unit of {@code h_ref}.
+   *
+   * @param tc the input {@code tc}
+   * @param tRef the input {@code t_ref}
+   * @param hRef the input {@code h_ref}
+   * @param n the input {@code n}
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double watsonEnthalpy(double tc, double tRef, double hRef, double n, double t) {
+    return Native.f64("rm_chemprops_watson_enthalpy", tc, tRef, hRef, n, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code watson_enthalpy}; result in the unit of {@code h_ref}.
+   *
+   * @param tc the input {@code tc}
+   * @param tRef the input {@code t_ref}
+   * @param hRef the input {@code h_ref}
+   * @param n the input {@code n}
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float watsonEnthalpy(float tc, float tRef, float hRef, float n, float t) {
+    return Native.f32("rm_chemprops_watson_enthalpy_f32", tc, tRef, hRef, n, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code pitzer_enthalpy}; result in J/mol.
+   *
+   * @param tc the input {@code tc}
+   * @param omega the input {@code omega}
+   * @param t the input {@code t}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double pitzerEnthalpy(double tc, double omega, double t) {
+    return Native.f64("rm_chemprops_pitzer_enthalpy", tc, omega, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code pitzer_enthalpy}; result in J/mol.
+   *
+   * @param tc the input {@code tc}
+   * @param omega the input {@code omega}
+   * @param t the input {@code t}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float pitzerEnthalpy(float tc, float omega, float t) {
+    return Native.f32("rm_chemprops_pitzer_enthalpy_f32", tc, omega, t);
+  }
+
+  /**
+   * Calls the C function for Core {@code riedel_enthalpy}; result in J/mol.
+   *
+   * @param tc the input {@code tc}
+   * @param pc the input {@code pc}
+   * @param tb the input {@code tb}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double riedelEnthalpy(double tc, double pc, double tb) {
+    return Native.f64("rm_chemprops_riedel_enthalpy", tc, pc, tb);
+  }
+
+  /**
+   * Calls the C function for Core {@code riedel_enthalpy}; result in J/mol.
+   *
+   * @param tc the input {@code tc}
+   * @param pc the input {@code pc}
+   * @param tb the input {@code tb}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float riedelEnthalpy(float tc, float pc, float tb) {
+    return Native.f32("rm_chemprops_riedel_enthalpy_f32", tc, pc, tb);
+  }
+
+  /**
+   * Calls the C function for Core {@code chen_enthalpy}; result in J/mol.
+   *
+   * @param tc the input {@code tc}
+   * @param pc the input {@code pc}
+   * @param tb the input {@code tb}
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static double chenEnthalpy(double tc, double pc, double tb) {
+    return Native.f64("rm_chemprops_chen_enthalpy", tc, pc, tb);
+  }
+
+  /**
+   * Calls the C function for Core {@code chen_enthalpy}; result in J/mol.
+   *
+   * @param tc the input {@code tc}
+   * @param pc the input {@code pc}
+   * @param tb the input {@code tb}
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   */
+  public static float chenEnthalpy(float tc, float pc, float tb) {
+    return Native.f32("rm_chemprops_chen_enthalpy_f32", tc, pc, tb);
+  }
+
+  /**
+   * Calls the C function for Core {@code group_sum}; result in caller contribution units.
+   *
+   * @param counts the input {@code counts} (an array)
+   * @param values the input {@code values} (an array)
+   * @return the result as {@code double}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static double groupSum(double[] counts, double[] values) {
+    Objects.requireNonNull(counts, "counts");
+    Objects.requireNonNull(values, "values");
+    return Native.f64("rm_chemprops_group_sum", counts, (long) counts.length, values, (long) values.length);
+  }
+
+  /**
+   * Calls the C function for Core {@code group_sum}; result in caller contribution units.
+   *
+   * @param counts the input {@code counts} (an array)
+   * @param values the input {@code values} (an array)
+   * @return the result as {@code float}
+   * @throws ChempropsException when the C library rejects an input or has no value
+   * @throws IllegalArgumentException when an array has the wrong length
+   */
+  public static float groupSum(float[] counts, float[] values) {
+    Objects.requireNonNull(counts, "counts");
+    Objects.requireNonNull(values, "values");
+    return Native.f32("rm_chemprops_group_sum_f32", counts, (long) counts.length, values, (long) values.length);
+  }
+
+  private static final class VersionHolder {
+    static final String TEXT = Native.versionText();
+  }
+}

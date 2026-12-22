@@ -1,0 +1,163 @@
+import com.ricemath.chemprops.ChemProps;
+import com.ricemath.chemprops.ChempropsException;
+import com.ricemath.chemprops.ChempropsRecord;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Given the repository test files, when each row is replayed through Java, then it agrees. */
+public final class ReplayTest {
+  private ReplayTest() {}
+
+  /** The outcome of one row. */
+  record Outcome(boolean ok, double[] values, ChempropsException error) {}
+
+  /** Runs one row; returns the output values or the error. */
+  static Outcome run(Fixtures fx, Map<String, Fixtures.CFunction> header, String[] row, boolean f32)
+      throws ReflectiveOperationException {
+    String key = row[0];
+    Map<String, String> c = fx.cases.get(row[1]);
+    double t = Fixtures.number(row[2]);
+    double[] x = Fixtures.list(row[3]);
+    Class<?> scalar = f32 ? float.class : double.class;
+    try {
+      if (key.equals("parse_record")) {
+        ChempropsRecord rec = ChemProps.parseRecord(fx.records.get(c.get("record"))).orElseThrow();
+        double[] v = new double[10];
+        v[0] = rec.tmin();
+        v[1] = rec.tmax();
+        System.arraycopy(rec.coefficients(), 0, v, 2, 8);
+        return new Outcome(true, v, null);
+      }
+      if (key.equals("record_eval")) {
+        ChempropsRecord rec = ChemProps.parseRecord(fx.records.get(c.get("record"))).orElseThrow();
+        double y = f32 ? ChemProps.recordEval(rec, (float) t) : ChemProps.recordEval(rec, t);
+        return new Outcome(true, new double[] {y}, null);
+      }
+      List<Object> args = new ArrayList<>();
+      List<Class<?>> types = new ArrayList<>();
+      if (key.equals("group_sum")) {
+        args.add(shape(Fixtures.list(c.get("counts")), f32));
+        args.add(shape(Fixtures.list(c.get("values")), f32));
+        types.add(scalar.arrayType());
+        types.add(scalar.arrayType());
+      } else {
+        int xi = 0;
+        for (Fixtures.Param p : header.get(key).params()) {
+          if (p.name().equals("out") || p.name().equals("detail")) {
+            continue;
+          }
+          if (p.pointer()) {
+            args.add(shape(Fixtures.list(c.get(p.name())), f32));
+            types.add(scalar.arrayType());
+            continue;
+          }
+          double v;
+          if (p.name().equals("t")) {
+            v = t;
+          } else if (c.containsKey(p.name())) {
+            v = Fixtures.list(c.get(p.name()))[0];
+          } else {
+            v = x[xi++];
+          }
+          args.add(f32 ? (Object) (float) v : (Object) v);
+          types.add(scalar);
+        }
+      }
+      Method m = ChemProps.class.getMethod(Fixtures.camel(key), types.toArray(new Class<?>[0]));
+      Number y = (Number) m.invoke(null, args.toArray());
+      return new Outcome(true, new double[] {y.doubleValue()}, null);
+    } catch (InvocationTargetException e) {
+      if (e.getCause() instanceof ChempropsException ce) {
+        return new Outcome(false, null, ce);
+      }
+      throw e;
+    } catch (ChempropsException ce) {
+      return new Outcome(false, null, ce);
+    }
+  }
+
+  private static Object shape(double[] v, boolean f32) {
+    if (!f32) {
+      return v;
+    }
+    float[] out = new float[v.length];
+    for (int i = 0; i < v.length; i++) {
+      out[i] = (float) v[i];
+    }
+    return out;
+  }
+
+  static Map<String, Fixtures.CFunction> headerMap(Fixtures fx, boolean f32) throws java.io.IOException {
+    Map<String, Fixtures.CFunction> map = new HashMap<>();
+    for (Fixtures.CFunction f : Fixtures.header(fx.root)) {
+      String base = f.name().substring("rm_chemprops_".length());
+      if (f32 == base.endsWith("_f32")) {
+        map.put(f32 ? base.substring(0, base.length() - 4) : base, f);
+      }
+    }
+    return map;
+  }
+
+  /** Replays one table; returns the failure messages. */
+  static List<String> replay(Fixtures fx, String file, boolean f32, int[] counts) throws Exception {
+    Map<String, Fixtures.CFunction> header = headerMap(fx, f32);
+    double eps = Math.scalb(1.0, f32 ? -23 : -52);
+    List<String> failures = new ArrayList<>();
+    for (String[] row : fx.table(file)) {
+      Outcome o = run(fx, header, row, f32);
+      counts[0]++;
+      String at = file + " " + row[0] + " case " + row[1] + " t " + row[2] + " x " + row[3] + " i " + row[4];
+      if (!row[5].equals("-")) {
+        counts[1]++;
+        if (o.ok()) {
+          failures.add(at + ": expected error " + row[5] + ", got a value");
+        } else if (row[5].startsWith("InvalidInput:")) {
+          String field = row[5].substring("InvalidInput:".length());
+          if (o.error().kind() != ChempropsException.Kind.INVALID_INPUT || !o.error().field().equals(field)) {
+            failures.add(at + ": expected " + row[5] + ", got " + o.error().getMessage());
+          }
+        } else if (o.error().kind() != ChempropsException.Kind.NO_VALUE) {
+          failures.add(at + ": expected NoValue, got " + o.error().getMessage());
+        }
+        continue;
+      }
+      if (!o.ok()) {
+        failures.add(at + ": unexpected " + o.error().getMessage());
+        continue;
+      }
+      int i = row[4].equals("-") ? 0 : Integer.parseInt(row[4]);
+      double want = Fixtures.number(row[6]);
+      double scale = Fixtures.number(row[7]);
+      double k = Fixtures.number(row[8]);
+      double y = o.values()[i];
+      if (!(Math.abs(y - want) <= k * eps * scale)) {
+        failures.add(at + ": got " + y + " oracle " + want + " bound " + k * eps * scale);
+      }
+    }
+    return failures;
+  }
+
+  public static void main(String[] args) throws Exception {
+    Fixtures fx = new Fixtures();
+    List<String> failures = new ArrayList<>();
+    int[] c64 = new int[2];
+    int[] c32 = new int[2];
+    failures.addAll(replay(fx, "values.tsv", false, c64));
+    failures.addAll(replay(fx, "values_f32.tsv", true, c32));
+    System.out.println("replay f64 rows " + c64[0] + " error rows " + c64[1]);
+    System.out.println("replay f32 rows " + c32[0] + " error rows " + c32[1]);
+    if (c64[0] < 1000 || c32[0] < 1000 || c64[1] == 0) {
+      failures.add("too few rows replayed");
+    }
+    if (!failures.isEmpty()) {
+      failures.stream().limit(20).forEach(System.err::println);
+      System.err.println("ReplayTest FAILED: " + failures.size() + " rows");
+      System.exit(1);
+    }
+    System.out.println("ReplayTest OK");
+  }
+}
