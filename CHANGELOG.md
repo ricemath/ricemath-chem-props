@@ -2,6 +2,10 @@
 
 This file lists what is new for a user in each release of `ricemath-chem-props`.
 
+## Unreleased
+
+- New in the Rust crate: the temperature for a given value of the Wagner and DIPPR forms (`inverse` module), and the Kay and Lorentz-Berthelot mixture rules (`mixture` module).
+
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 
 - With the optional `simd` feature, batch polynomials use NEON on ARM64.
