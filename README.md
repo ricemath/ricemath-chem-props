@@ -3004,6 +3004,10 @@ The specs in [spec/](https://github.com/ricemath/ricemath-chem-props/blob/main/s
 
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](https://github.com/ricemath/ricemath-chem-props/blob/main/Cargo.toml). See [NOTICE](https://github.com/ricemath/ricemath-chem-props/blob/main/NOTICE).
 
+## Inverse functions and simple mixture rules
+
+The inverse and mixture modules provide bracketed Wagner and DIPPR inverses, Kay averages, and the Lorentz and Berthelot pair rules. See [all functions](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/functions.md#inverse-functions-and-simple-mixture-rules) for the calls and units.
+
 ## Release notes
 
 ### Rust 0.1.2 (2026-12-14)

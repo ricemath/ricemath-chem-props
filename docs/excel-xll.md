@@ -146,3 +146,34 @@ CHEMPROPS.CG_TC(NAN) = #NUM!
 - `CHEMPROPS.KAY_OMEGA(x, omega)`: returns the mixture rule in the property input units. Invalid inputs or missing results give `#NUM!`; bad range shapes give `#VALUE!`.
 - `CHEMPROPS.LORENTZ_SIGMA(sigma_i, sigma_j)`: returns the mixture rule in the property input units. Invalid inputs or missing results give `#NUM!`; bad range shapes give `#VALUE!`.
 - `CHEMPROPS.BERTHELOT_EPSILON(eps_i, eps_j, k_ij)`: returns the mixture rule in the property input units. Invalid inputs or missing results give `#NUM!`; bad range shapes give `#VALUE!`.
+
+### Examples
+
+`=CHEMPROPS.WAGNER_TEMPERATURE({-7.8,1.6,-2.1,-2.9},560.0,4500000.0,302.9397268897334,200.0,450.0)` returns `250.000000` (shown to six decimal places).
+
+`=CHEMPROPS.WAGNER36_TEMPERATURE({-7.8,1.6,-2.1,-2.9},560.0,4500000.0,463.5082105653022,200.0,450.0)` returns `250.000000` (shown to six decimal places).
+
+`=CHEMPROPS.DIPPR_100_TEMPERATURE({2.0,0.5,0.0,0.0,0.0},127.0,200.0,450.0)` returns `250.000000` (shown to six decimal places).
+
+`=CHEMPROPS.DIPPR_101_TEMPERATURE({1.0,-100.0,0.0,0.0,0.0},1.8221188003905089,200.0,450.0)` returns `250.000000` (shown to six decimal places).
+
+`=CHEMPROPS.DIPPR_102_TEMPERATURE({1.0,1.0,0.0,0.0},250.0,200.0,450.0)` returns `250.000000` (shown to six decimal places).
+
+`=CHEMPROPS.DIPPR_104_TEMPERATURE({1.0,100.0,0.0,0.0,0.0},1.4,200.0,450.0)` returns `250.000000` (shown to six decimal places).
+
+`=CHEMPROPS.DIPPR_105_TEMPERATURE({1.0,0.25,600.0,0.3},13.008606632701007,200.0,450.0)` returns `250.000000` (shown to six decimal places).
+
+`=CHEMPROPS.DIPPR_106_TEMPERATURE({0.5,0.3,0.0,0.0,0.0},600.0,0.4253486341099755,200.0,450.0)` returns `250.000000` (shown to six decimal places).
+
+`=CHEMPROPS.DIPPR_107_TEMPERATURE({1.0,100.0,500.0,0.0,300.0},31.408731935228438,200.0,450.0)` returns `250.000000` (shown to six decimal places).
+
+`=CHEMPROPS.KAY_TC({0.25,0.75},{400.0,520.0})` returns `490.000000` (shown to six decimal places).
+
+`=CHEMPROPS.KAY_PC({0.25,0.75},{4000000.0,3100000.0})` returns `3325000.000000` (shown to six decimal places).
+
+`=CHEMPROPS.KAY_OMEGA({0.25,0.75},{0.1,0.3})` returns `0.250000` (shown to six decimal places).
+
+`=CHEMPROPS.LORENTZ_SIGMA(3.0,4.0)` returns `3.500000` (shown to six decimal places).
+
+`=CHEMPROPS.BERTHELOT_EPSILON(100.0,400.0,0.0)` returns `200.000000` (shown to six decimal places).
+

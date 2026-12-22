@@ -802,6 +802,177 @@ You make each sum with `group_sum`, with the contributions from the paper of the
 
 **Method:** The function checks the name, then the InChIKey, then the CID, and keeps them without a copy.
 
+## Inverse functions and simple mixture rules
+
+### wagner_temperature
+
+**In plain words:** Finds temperature from a property value.
+
+**Inputs:** `coef, tc, pc, p, t_lo, t_hi`, as documented in the C and language pages.
+
+**Result:** Temperature in K.
+
+**It fails when:** Inputs break the documented bounds, no root exists, the range is not strictly monotone, or the result cannot be represented.
+
+**Method:** Calls the Rust inverse or mixture module.
+
+### wagner36_temperature
+
+**In plain words:** Finds temperature from a property value.
+
+**Inputs:** `coef, tc, pc, p, t_lo, t_hi`, as documented in the C and language pages.
+
+**Result:** Temperature in K.
+
+**It fails when:** Inputs break the documented bounds, no root exists, the range is not strictly monotone, or the result cannot be represented.
+
+**Method:** Calls the Rust inverse or mixture module.
+
+### dippr_100_temperature
+
+**In plain words:** Finds temperature from a property value.
+
+**Inputs:** `c, y, t_lo, t_hi`, as documented in the C and language pages.
+
+**Result:** Temperature in K.
+
+**It fails when:** Inputs break the documented bounds, no root exists, the range is not strictly monotone, or the result cannot be represented.
+
+**Method:** Calls the Rust inverse or mixture module.
+
+### dippr_101_temperature
+
+**In plain words:** Finds temperature from a property value.
+
+**Inputs:** `c, y, t_lo, t_hi`, as documented in the C and language pages.
+
+**Result:** Temperature in K.
+
+**It fails when:** Inputs break the documented bounds, no root exists, the range is not strictly monotone, or the result cannot be represented.
+
+**Method:** Calls the Rust inverse or mixture module.
+
+### dippr_102_temperature
+
+**In plain words:** Finds temperature from a property value.
+
+**Inputs:** `c, y, t_lo, t_hi`, as documented in the C and language pages.
+
+**Result:** Temperature in K.
+
+**It fails when:** Inputs break the documented bounds, no root exists, the range is not strictly monotone, or the result cannot be represented.
+
+**Method:** Calls the Rust inverse or mixture module.
+
+### dippr_104_temperature
+
+**In plain words:** Finds temperature from a property value.
+
+**Inputs:** `c, y, t_lo, t_hi`, as documented in the C and language pages.
+
+**Result:** Temperature in K.
+
+**It fails when:** Inputs break the documented bounds, no root exists, the range is not strictly monotone, or the result cannot be represented.
+
+**Method:** Calls the Rust inverse or mixture module.
+
+### dippr_105_temperature
+
+**In plain words:** Finds temperature from a property value.
+
+**Inputs:** `c, y, t_lo, t_hi`, as documented in the C and language pages.
+
+**Result:** Temperature in K.
+
+**It fails when:** Inputs break the documented bounds, no root exists, the range is not strictly monotone, or the result cannot be represented.
+
+**Method:** Calls the Rust inverse or mixture module.
+
+### dippr_106_temperature
+
+**In plain words:** Finds temperature from a property value.
+
+**Inputs:** `c, tc, y, t_lo, t_hi`, as documented in the C and language pages.
+
+**Result:** Temperature in K.
+
+**It fails when:** Inputs break the documented bounds, no root exists, the range is not strictly monotone, or the result cannot be represented.
+
+**Method:** Calls the Rust inverse or mixture module.
+
+### dippr_107_temperature
+
+**In plain words:** Finds temperature from a property value.
+
+**Inputs:** `c, y, t_lo, t_hi`, as documented in the C and language pages.
+
+**Result:** Temperature in K.
+
+**It fails when:** Inputs break the documented bounds, no root exists, the range is not strictly monotone, or the result cannot be represented.
+
+**Method:** Calls the Rust inverse or mixture module.
+
+### kay_tc
+
+**In plain words:** Combines caller parameters with a simple mixture rule.
+
+**Inputs:** `x, tc`, as documented in the C and language pages.
+
+**Result:** Temperature in K.
+
+**It fails when:** Inputs break the documented bounds, no root exists, the range is not strictly monotone, or the result cannot be represented.
+
+**Method:** Calls the Rust inverse or mixture module.
+
+### kay_pc
+
+**In plain words:** Combines caller parameters with a simple mixture rule.
+
+**Inputs:** `x, pc`, as documented in the C and language pages.
+
+**Result:** A scalar in the property input units; the acentric factor is dimensionless.
+
+**It fails when:** Inputs break the documented bounds, no root exists, the range is not strictly monotone, or the result cannot be represented.
+
+**Method:** Calls the Rust inverse or mixture module.
+
+### kay_omega
+
+**In plain words:** Combines caller parameters with a simple mixture rule.
+
+**Inputs:** `x, omega`, as documented in the C and language pages.
+
+**Result:** A scalar in the property input units; the acentric factor is dimensionless.
+
+**It fails when:** Inputs break the documented bounds, no root exists, the range is not strictly monotone, or the result cannot be represented.
+
+**Method:** Calls the Rust inverse or mixture module.
+
+### lorentz_sigma
+
+**In plain words:** Combines caller parameters with a simple mixture rule.
+
+**Inputs:** `sigma_i, sigma_j`, as documented in the C and language pages.
+
+**Result:** A scalar in the property input units; the acentric factor is dimensionless.
+
+**It fails when:** Inputs break the documented bounds, no root exists, the range is not strictly monotone, or the result cannot be represented.
+
+**Method:** Calls the Rust inverse or mixture module.
+
+### berthelot_epsilon
+
+**In plain words:** Combines caller parameters with a simple mixture rule.
+
+**Inputs:** `eps_i, eps_j, k_ij`, as documented in the C and language pages.
+
+**Result:** A scalar in the property input units; the acentric factor is dimensionless.
+
+**It fails when:** Inputs break the documented bounds, no root exists, the range is not strictly monotone, or the result cannot be represented.
+
+**Method:** Calls the Rust inverse or mixture module.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

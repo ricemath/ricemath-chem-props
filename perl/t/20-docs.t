@@ -54,7 +54,7 @@ for my $index ( 0 .. $count - 1 ) {
 }
 
 # Given each marked example of a function, when its code runs, then it prints the block after it.
-my $mark     = qr/<!--[ ]example:[ ]([^ ]+)[ ]-->\n\n/msx;
+my $mark     = qr/<!--[ ](?:example|expansion-example):[ ]([^ ]+)[ ]-->\n\n/msx;
 my $code     = qr/[ ]*```perl[ ]example\n(.*?)^[ ]*```\n\n/msx;
 my $shown    = qr/[ ]*Printed[ ]result:\n\n[ ]*```text\n(.*?)^[ ]*```/msx;
 my @examples = $doc =~ /$mark$code$shown/gmsx;
