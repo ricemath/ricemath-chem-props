@@ -14,8 +14,8 @@ our %SPEC;
 
 # Names (C function rm_chemprops_<name>[_f32]) and arguments: name:N array of N, name* list, name$ text.
 my @TABLE = (
-    [ 'wagner_temperature', 'coef:4 tc pc p t_lo t_hi' ],
-    [ 'wagner36_temperature', 'coef:4 tc pc p t_lo t_hi' ],
+    [ 'wagner_temperature',    'coef:4 tc pc p t_lo t_hi' ],
+    [ 'wagner36_temperature',  'coef:4 tc pc p t_lo t_hi' ],
     [ 'dippr_100_temperature', 'c:5 y t_lo t_hi' ],
     [ 'dippr_101_temperature', 'c:5 y t_lo t_hi' ],
     [ 'dippr_102_temperature', 'c:4 y t_lo t_hi' ],
@@ -23,11 +23,11 @@ my @TABLE = (
     [ 'dippr_105_temperature', 'c:4 y t_lo t_hi' ],
     [ 'dippr_106_temperature', 'c:5 tc y t_lo t_hi' ],
     [ 'dippr_107_temperature', 'c:5 y t_lo t_hi' ],
-    [ 'kay_tc', 'x* tc*' ],
-    [ 'kay_pc', 'x* pc*' ],
-    [ 'kay_omega', 'x* omega*' ],
-    [ 'lorentz_sigma', 'sigma_i sigma_j' ],
-    [ 'berthelot_epsilon', 'eps_i eps_j k_ij' ],
+    [ 'kay_tc',                'x* tc*' ],
+    [ 'kay_pc',                'x* pc*' ],
+    [ 'kay_omega',             'x* omega*' ],
+    [ 'lorentz_sigma',         'sigma_i sigma_j' ],
+    [ 'berthelot_epsilon',     'eps_i eps_j k_ij' ],
 
     [ 'is_inchikey',                             'key$' ],
     [ 'cg_tc cg_pc cg_vc cg_tb cg_tm cg_omega',  'sum' ],
@@ -1955,6 +1955,244 @@ Printed result:
 =head2 watson_enthalpy_f32
 
 The single-precision twin of L</watson_enthalpy>. It takes the same arguments, rounds each real input to a C C<float>, and returns the result as a Perl number.
+
+=head2 wagner_temperature
+
+Call C<wagner_temperature(coef, tc, pc, p, t_lo, t_hi)>. Finds the temperature for the requested property value. Result: K.
+
+coef: 4 finite coefficients; tc: a finite scalar; pc: a finite scalar; p: a finite scalar; t_lo: a finite scalar; t_hi: a finite scalar. Temperatures and bounds are in K. Use 0 < t_lo < t_hi, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and t_hi <= tc; DIPPR 106 also requires t_hi <= tc.
+
+Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+
+    use Math::RiceMath::ChemProps qw(wagner_temperature);
+    printf "%.6f\n", wagner_temperature( [-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0 );
+
+Prints C<250.000000>.
+
+=head2 wagner_temperature_f32
+
+The float-input twin of L</wagner_temperature>.
+
+=head2 wagner36_temperature
+
+Call C<wagner36_temperature(coef, tc, pc, p, t_lo, t_hi)>. Finds the temperature for the requested property value. Result: K.
+
+coef: 4 finite coefficients; tc: a finite scalar; pc: a finite scalar; p: a finite scalar; t_lo: a finite scalar; t_hi: a finite scalar. Temperatures and bounds are in K. Use 0 < t_lo < t_hi, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and t_hi <= tc; DIPPR 106 also requires t_hi <= tc.
+
+Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+
+    use Math::RiceMath::ChemProps qw(wagner36_temperature);
+    printf "%.6f\n", wagner36_temperature( [-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0 );
+
+Prints C<250.000000>.
+
+=head2 wagner36_temperature_f32
+
+The float-input twin of L</wagner36_temperature>.
+
+=head2 dippr_100_temperature
+
+Call C<dippr_100_temperature(c, y, t_lo, t_hi)>. Finds the temperature for the requested property value. Result: K.
+
+c: 5 finite coefficients; y: a finite scalar; t_lo: a finite scalar; t_hi: a finite scalar. Temperatures and bounds are in K. Use 0 < t_lo < t_hi, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and t_hi <= tc; DIPPR 106 also requires t_hi <= tc.
+
+Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+
+    use Math::RiceMath::ChemProps qw(dippr_100_temperature);
+    printf "%.6f\n", dippr_100_temperature( [2.0, 0.5, 0.0, 0.0, 0.0], 127.0, 200.0, 450.0 );
+
+Prints C<250.000000>.
+
+=head2 dippr_100_temperature_f32
+
+The float-input twin of L</dippr_100_temperature>.
+
+=head2 dippr_101_temperature
+
+Call C<dippr_101_temperature(c, y, t_lo, t_hi)>. Finds the temperature for the requested property value. Result: K.
+
+c: 5 finite coefficients; y: a finite scalar; t_lo: a finite scalar; t_hi: a finite scalar. Temperatures and bounds are in K. Use 0 < t_lo < t_hi, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and t_hi <= tc; DIPPR 106 also requires t_hi <= tc.
+
+Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+
+    use Math::RiceMath::ChemProps qw(dippr_101_temperature);
+    printf "%.6f\n", dippr_101_temperature( [1.0, -100.0, 0.0, 0.0, 0.0], 1.8221188003905089, 200.0, 450.0 );
+
+Prints C<250.000000>.
+
+=head2 dippr_101_temperature_f32
+
+The float-input twin of L</dippr_101_temperature>.
+
+=head2 dippr_102_temperature
+
+Call C<dippr_102_temperature(c, y, t_lo, t_hi)>. Finds the temperature for the requested property value. Result: K.
+
+c: 4 finite coefficients; y: a finite scalar; t_lo: a finite scalar; t_hi: a finite scalar. Temperatures and bounds are in K. Use 0 < t_lo < t_hi, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and t_hi <= tc; DIPPR 106 also requires t_hi <= tc.
+
+Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+
+    use Math::RiceMath::ChemProps qw(dippr_102_temperature);
+    printf "%.6f\n", dippr_102_temperature( [1.0, 1.0, 0.0, 0.0], 250.0, 200.0, 450.0 );
+
+Prints C<250.000000>.
+
+=head2 dippr_102_temperature_f32
+
+The float-input twin of L</dippr_102_temperature>.
+
+=head2 dippr_104_temperature
+
+Call C<dippr_104_temperature(c, y, t_lo, t_hi)>. Finds the temperature for the requested property value. Result: K.
+
+c: 5 finite coefficients; y: a finite scalar; t_lo: a finite scalar; t_hi: a finite scalar. Temperatures and bounds are in K. Use 0 < t_lo < t_hi, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and t_hi <= tc; DIPPR 106 also requires t_hi <= tc.
+
+Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+
+    use Math::RiceMath::ChemProps qw(dippr_104_temperature);
+    printf "%.6f\n", dippr_104_temperature( [1.0, 100.0, 0.0, 0.0, 0.0], 1.4, 200.0, 450.0 );
+
+Prints C<250.000000>.
+
+=head2 dippr_104_temperature_f32
+
+The float-input twin of L</dippr_104_temperature>.
+
+=head2 dippr_105_temperature
+
+Call C<dippr_105_temperature(c, y, t_lo, t_hi)>. Finds the temperature for the requested property value. Result: K.
+
+c: 4 finite coefficients; y: a finite scalar; t_lo: a finite scalar; t_hi: a finite scalar. Temperatures and bounds are in K. Use 0 < t_lo < t_hi, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and t_hi <= tc; DIPPR 106 also requires t_hi <= tc.
+
+Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+
+    use Math::RiceMath::ChemProps qw(dippr_105_temperature);
+    printf "%.6f\n", dippr_105_temperature( [1.0, 0.25, 600.0, 0.3], 13.008606632701007, 200.0, 450.0 );
+
+Prints C<250.000000>.
+
+=head2 dippr_105_temperature_f32
+
+The float-input twin of L</dippr_105_temperature>.
+
+=head2 dippr_106_temperature
+
+Call C<dippr_106_temperature(c, tc, y, t_lo, t_hi)>. Finds the temperature for the requested property value. Result: K.
+
+c: 5 finite coefficients; tc: a finite scalar; y: a finite scalar; t_lo: a finite scalar; t_hi: a finite scalar. Temperatures and bounds are in K. Use 0 < t_lo < t_hi, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and t_hi <= tc; DIPPR 106 also requires t_hi <= tc.
+
+Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+
+    use Math::RiceMath::ChemProps qw(dippr_106_temperature);
+    printf "%.6f\n", dippr_106_temperature( [0.5, 0.3, 0.0, 0.0, 0.0], 600.0, 0.4253486341099755, 200.0, 450.0 );
+
+Prints C<250.000000>.
+
+=head2 dippr_106_temperature_f32
+
+The float-input twin of L</dippr_106_temperature>.
+
+=head2 dippr_107_temperature
+
+Call C<dippr_107_temperature(c, y, t_lo, t_hi)>. Finds the temperature for the requested property value. Result: K.
+
+c: 5 finite coefficients; y: a finite scalar; t_lo: a finite scalar; t_hi: a finite scalar. Temperatures and bounds are in K. Use 0 < t_lo < t_hi, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and t_hi <= tc; DIPPR 106 also requires t_hi <= tc.
+
+Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+
+    use Math::RiceMath::ChemProps qw(dippr_107_temperature);
+    printf "%.6f\n", dippr_107_temperature( [1.0, 100.0, 500.0, 0.0, 300.0], 31.408731935228438, 200.0, 450.0 );
+
+Prints C<250.000000>.
+
+=head2 dippr_107_temperature_f32
+
+The float-input twin of L</dippr_107_temperature>.
+
+=head2 kay_tc
+
+Call C<kay_tc(x, tc)>. Computes the mixture average. Result: K.
+
+x: a vector in component order; tc: a vector in component order. Vectors have the same nonzero length. Mole fractions are nonnegative and sum to 1 within 1e-9. Critical temperatures and pressures are positive; acentric factors are finite.
+
+Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+
+    use Math::RiceMath::ChemProps qw(kay_tc);
+    printf "%.6f\n", kay_tc( [0.25, 0.75], [400.0, 520.0] );
+
+Prints C<490.000000>.
+
+=head2 kay_tc_f32
+
+The float-input twin of L</kay_tc>.
+
+=head2 kay_pc
+
+Call C<kay_pc(x, pc)>. Computes the mixture average. Result: the caller pressure unit.
+
+x: a vector in component order; pc: a vector in component order. Vectors have the same nonzero length. Mole fractions are nonnegative and sum to 1 within 1e-9. Critical temperatures and pressures are positive; acentric factors are finite.
+
+Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+
+    use Math::RiceMath::ChemProps qw(kay_pc);
+    printf "%.6f\n", kay_pc( [0.25, 0.75], [4000000.0, 3100000.0] );
+
+Prints C<3325000.000000>.
+
+=head2 kay_pc_f32
+
+The float-input twin of L</kay_pc>.
+
+=head2 kay_omega
+
+Call C<kay_omega(x, omega)>. Computes the mixture average. Result: dimensionless.
+
+x: a vector in component order; omega: a vector in component order. Vectors have the same nonzero length. Mole fractions are nonnegative and sum to 1 within 1e-9. Critical temperatures and pressures are positive; acentric factors are finite.
+
+Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+
+    use Math::RiceMath::ChemProps qw(kay_omega);
+    printf "%.6f\n", kay_omega( [0.25, 0.75], [0.1, 0.3] );
+
+Prints C<0.250000>.
+
+=head2 kay_omega_f32
+
+The float-input twin of L</kay_omega>.
+
+=head2 lorentz_sigma
+
+Call C<lorentz_sigma(sigma_i, sigma_j)>. Combines the parameters of two unlike molecules. Result: the input length unit.
+
+sigma_i: a finite scalar; sigma_j: a finite scalar. Diameters are positive and use the same unit.
+
+Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+
+    use Math::RiceMath::ChemProps qw(lorentz_sigma);
+    printf "%.6f\n", lorentz_sigma( 3.0, 4.0 );
+
+Prints C<3.500000>.
+
+=head2 lorentz_sigma_f32
+
+The float-input twin of L</lorentz_sigma>.
+
+=head2 berthelot_epsilon
+
+Call C<berthelot_epsilon(eps_i, eps_j, k_ij)>. Combines the parameters of two unlike molecules. Result: the input energy unit.
+
+eps_i: a finite scalar; eps_j: a finite scalar; k_ij: a finite scalar. Energies are nonnegative and use the same unit. The dimensionless k_ij is less than 1.
+
+Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+
+    use Math::RiceMath::ChemProps qw(berthelot_epsilon);
+    printf "%.6f\n", berthelot_epsilon( 100.0, 400.0, 0.0 );
+
+Prints C<200.000000>.
+
+=head2 berthelot_epsilon_f32
+
+The float-input twin of L</berthelot_epsilon>.
 
 =head1 ERRORS
 

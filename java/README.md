@@ -814,6 +814,287 @@ Not in this language: batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_c
 
 **It fails when:** `t` is not finite, is 0 or less or is outside the range of the record, or the equation of the form fails.
 
+### wagnerTemperature
+
+`ChemProps.wagnerTemperature(coef, tc, pc, p, tLo, tHi)`
+
+Finds the temperature for the requested property value.
+
+**Inputs:** `coef`: 4 finite coefficients; `tc`: a finite scalar; `pc`: a finite scalar; `p`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`.
+
+**Result:** K. **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. The float overload rounds inputs to float.
+
+```java
+System.out.printf("%.6f%n", ChemProps.wagnerTemperature(new double[] {-7.8, 1.6, -2.1, -2.9}, 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0));
+```
+
+```text
+250.000000
+```
+
+<!-- expansion: wagner_temperature 250.000000 -->
+
+### wagner36Temperature
+
+`ChemProps.wagner36Temperature(coef, tc, pc, p, tLo, tHi)`
+
+Finds the temperature for the requested property value.
+
+**Inputs:** `coef`: 4 finite coefficients; `tc`: a finite scalar; `pc`: a finite scalar; `p`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`.
+
+**Result:** K. **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. The float overload rounds inputs to float.
+
+```java
+System.out.printf("%.6f%n", ChemProps.wagner36Temperature(new double[] {-7.8, 1.6, -2.1, -2.9}, 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0));
+```
+
+```text
+250.000000
+```
+
+<!-- expansion: wagner36_temperature 250.000000 -->
+
+### dippr100Temperature
+
+`ChemProps.dippr100Temperature(c, y, tLo, tHi)`
+
+Finds the temperature for the requested property value.
+
+**Inputs:** `c`: 5 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`.
+
+**Result:** K. **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. The float overload rounds inputs to float.
+
+```java
+System.out.printf("%.6f%n", ChemProps.dippr100Temperature(new double[] {2.0, 0.5, 0.0, 0.0, 0.0}, 127.0, 200.0, 450.0));
+```
+
+```text
+250.000000
+```
+
+<!-- expansion: dippr_100_temperature 250.000000 -->
+
+### dippr101Temperature
+
+`ChemProps.dippr101Temperature(c, y, tLo, tHi)`
+
+Finds the temperature for the requested property value.
+
+**Inputs:** `c`: 5 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`.
+
+**Result:** K. **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. The float overload rounds inputs to float.
+
+```java
+System.out.printf("%.6f%n", ChemProps.dippr101Temperature(new double[] {1.0, -100.0, 0.0, 0.0, 0.0}, 1.8221188003905089, 200.0, 450.0));
+```
+
+```text
+250.000000
+```
+
+<!-- expansion: dippr_101_temperature 250.000000 -->
+
+### dippr102Temperature
+
+`ChemProps.dippr102Temperature(c, y, tLo, tHi)`
+
+Finds the temperature for the requested property value.
+
+**Inputs:** `c`: 4 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`.
+
+**Result:** K. **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. The float overload rounds inputs to float.
+
+```java
+System.out.printf("%.6f%n", ChemProps.dippr102Temperature(new double[] {1.0, 1.0, 0.0, 0.0}, 250.0, 200.0, 450.0));
+```
+
+```text
+250.000000
+```
+
+<!-- expansion: dippr_102_temperature 250.000000 -->
+
+### dippr104Temperature
+
+`ChemProps.dippr104Temperature(c, y, tLo, tHi)`
+
+Finds the temperature for the requested property value.
+
+**Inputs:** `c`: 5 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`.
+
+**Result:** K. **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. The float overload rounds inputs to float.
+
+```java
+System.out.printf("%.6f%n", ChemProps.dippr104Temperature(new double[] {1.0, 100.0, 0.0, 0.0, 0.0}, 1.4, 200.0, 450.0));
+```
+
+```text
+250.000000
+```
+
+<!-- expansion: dippr_104_temperature 250.000000 -->
+
+### dippr105Temperature
+
+`ChemProps.dippr105Temperature(c, y, tLo, tHi)`
+
+Finds the temperature for the requested property value.
+
+**Inputs:** `c`: 4 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`.
+
+**Result:** K. **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. The float overload rounds inputs to float.
+
+```java
+System.out.printf("%.6f%n", ChemProps.dippr105Temperature(new double[] {1.0, 0.25, 600.0, 0.3}, 13.008606632701007, 200.0, 450.0));
+```
+
+```text
+250.000000
+```
+
+<!-- expansion: dippr_105_temperature 250.000000 -->
+
+### dippr106Temperature
+
+`ChemProps.dippr106Temperature(c, tc, y, tLo, tHi)`
+
+Finds the temperature for the requested property value.
+
+**Inputs:** `c`: 5 finite coefficients; `tc`: a finite scalar; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`.
+
+**Result:** K. **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. The float overload rounds inputs to float.
+
+```java
+System.out.printf("%.6f%n", ChemProps.dippr106Temperature(new double[] {0.5, 0.3, 0.0, 0.0, 0.0}, 600.0, 0.4253486341099755, 200.0, 450.0));
+```
+
+```text
+250.000000
+```
+
+<!-- expansion: dippr_106_temperature 250.000000 -->
+
+### dippr107Temperature
+
+`ChemProps.dippr107Temperature(c, y, tLo, tHi)`
+
+Finds the temperature for the requested property value.
+
+**Inputs:** `c`: 5 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`.
+
+**Result:** K. **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. The float overload rounds inputs to float.
+
+```java
+System.out.printf("%.6f%n", ChemProps.dippr107Temperature(new double[] {1.0, 100.0, 500.0, 0.0, 300.0}, 31.408731935228438, 200.0, 450.0));
+```
+
+```text
+250.000000
+```
+
+<!-- expansion: dippr_107_temperature 250.000000 -->
+
+### kayTc
+
+`ChemProps.kayTc(x, tc)`
+
+Computes the mixture average.
+
+**Inputs:** `x`: a vector in component order; `tc`: a vector in component order. Vectors have the same nonzero length. Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical temperatures and pressures are positive; acentric factors are finite.
+
+**Result:** K. **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. The float overload rounds inputs to float.
+
+```java
+System.out.printf("%.6f%n", ChemProps.kayTc(new double[] {0.25, 0.75}, new double[] {400.0, 520.0}));
+```
+
+```text
+490.000000
+```
+
+<!-- expansion: kay_tc 490.000000 -->
+
+### kayPc
+
+`ChemProps.kayPc(x, pc)`
+
+Computes the mixture average.
+
+**Inputs:** `x`: a vector in component order; `pc`: a vector in component order. Vectors have the same nonzero length. Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical temperatures and pressures are positive; acentric factors are finite.
+
+**Result:** the caller pressure unit. **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. The float overload rounds inputs to float.
+
+```java
+System.out.printf("%.6f%n", ChemProps.kayPc(new double[] {0.25, 0.75}, new double[] {4000000.0, 3100000.0}));
+```
+
+```text
+3325000.000000
+```
+
+<!-- expansion: kay_pc 3325000.000000 -->
+
+### kayOmega
+
+`ChemProps.kayOmega(x, omega)`
+
+Computes the mixture average.
+
+**Inputs:** `x`: a vector in component order; `omega`: a vector in component order. Vectors have the same nonzero length. Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical temperatures and pressures are positive; acentric factors are finite.
+
+**Result:** dimensionless. **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. The float overload rounds inputs to float.
+
+```java
+System.out.printf("%.6f%n", ChemProps.kayOmega(new double[] {0.25, 0.75}, new double[] {0.1, 0.3}));
+```
+
+```text
+0.250000
+```
+
+<!-- expansion: kay_omega 0.250000 -->
+
+### lorentzSigma
+
+`ChemProps.lorentzSigma(sigmaI, sigmaJ)`
+
+Combines the parameters of two unlike molecules.
+
+**Inputs:** `sigma_i`: a finite scalar; `sigma_j`: a finite scalar. Diameters are positive and use the same unit.
+
+**Result:** the input length unit. **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. The float overload rounds inputs to float.
+
+```java
+System.out.printf("%.6f%n", ChemProps.lorentzSigma(3.0, 4.0));
+```
+
+```text
+3.500000
+```
+
+<!-- expansion: lorentz_sigma 3.500000 -->
+
+### berthelotEpsilon
+
+`ChemProps.berthelotEpsilon(epsI, epsJ, kIj)`
+
+Combines the parameters of two unlike molecules.
+
+**Inputs:** `eps_i`: a finite scalar; `eps_j`: a finite scalar; `k_ij`: a finite scalar. Energies are nonnegative and use the same unit. The dimensionless `k_ij` is less than 1.
+
+**Result:** the input energy unit. **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. The float overload rounds inputs to float.
+
+```java
+System.out.printf("%.6f%n", ChemProps.berthelotEpsilon(100.0, 400.0, 0.0));
+```
+
+```text
+200.000000
+```
+
+<!-- expansion: berthelot_epsilon 200.000000 -->
+
+
 ## Release notes
 
 - 0.1.2: first release of the Java package. It has a method for every function of the C library, except those named above.

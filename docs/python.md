@@ -273,3 +273,270 @@ joback_tb_f32 = 298
 eucken_conductivity = 0.0129025136302816
 error code=1025 kind=1 name=invalid_input position=3 field=t reason=must be finite and greater than 0
 ```
+### `wagner_temperature`
+
+- **Call:** `wagner_temperature(coef, tc, pc, p, t_lo, t_hi)`.
+- **In plain words:** Finds the temperature for the requested property value.
+- **Inputs:** `coef`: 4 finite coefficients; `tc`: a finite scalar; `pc`: a finite scalar; `p`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`.
+- **Result:** A number in K.
+- **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+- **Method:** Calls the Rust core. `wagner_temperature_f32` rounds inputs to float first.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+print(f"{chem.wagner_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0):.6f}")
+```
+
+```text
+250.000000
+```
+
+### `wagner36_temperature`
+
+- **Call:** `wagner36_temperature(coef, tc, pc, p, t_lo, t_hi)`.
+- **In plain words:** Finds the temperature for the requested property value.
+- **Inputs:** `coef`: 4 finite coefficients; `tc`: a finite scalar; `pc`: a finite scalar; `p`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`.
+- **Result:** A number in K.
+- **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+- **Method:** Calls the Rust core. `wagner36_temperature_f32` rounds inputs to float first.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+print(f"{chem.wagner36_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0):.6f}")
+```
+
+```text
+250.000000
+```
+
+### `dippr_100_temperature`
+
+- **Call:** `dippr_100_temperature(c, y, t_lo, t_hi)`.
+- **In plain words:** Finds the temperature for the requested property value.
+- **Inputs:** `c`: 5 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`.
+- **Result:** A number in K.
+- **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+- **Method:** Calls the Rust core. `dippr_100_temperature_f32` rounds inputs to float first.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+print(f"{chem.dippr_100_temperature([2.0, 0.5, 0.0, 0.0, 0.0], 127.0, 200.0, 450.0):.6f}")
+```
+
+```text
+250.000000
+```
+
+### `dippr_101_temperature`
+
+- **Call:** `dippr_101_temperature(c, y, t_lo, t_hi)`.
+- **In plain words:** Finds the temperature for the requested property value.
+- **Inputs:** `c`: 5 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`.
+- **Result:** A number in K.
+- **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+- **Method:** Calls the Rust core. `dippr_101_temperature_f32` rounds inputs to float first.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+print(f"{chem.dippr_101_temperature([1.0, -100.0, 0.0, 0.0, 0.0], 1.8221188003905089, 200.0, 450.0):.6f}")
+```
+
+```text
+250.000000
+```
+
+### `dippr_102_temperature`
+
+- **Call:** `dippr_102_temperature(c, y, t_lo, t_hi)`.
+- **In plain words:** Finds the temperature for the requested property value.
+- **Inputs:** `c`: 4 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`.
+- **Result:** A number in K.
+- **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+- **Method:** Calls the Rust core. `dippr_102_temperature_f32` rounds inputs to float first.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+print(f"{chem.dippr_102_temperature([1.0, 1.0, 0.0, 0.0], 250.0, 200.0, 450.0):.6f}")
+```
+
+```text
+250.000000
+```
+
+### `dippr_104_temperature`
+
+- **Call:** `dippr_104_temperature(c, y, t_lo, t_hi)`.
+- **In plain words:** Finds the temperature for the requested property value.
+- **Inputs:** `c`: 5 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`.
+- **Result:** A number in K.
+- **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+- **Method:** Calls the Rust core. `dippr_104_temperature_f32` rounds inputs to float first.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+print(f"{chem.dippr_104_temperature([1.0, 100.0, 0.0, 0.0, 0.0], 1.4, 200.0, 450.0):.6f}")
+```
+
+```text
+250.000000
+```
+
+### `dippr_105_temperature`
+
+- **Call:** `dippr_105_temperature(c, y, t_lo, t_hi)`.
+- **In plain words:** Finds the temperature for the requested property value.
+- **Inputs:** `c`: 4 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`.
+- **Result:** A number in K.
+- **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+- **Method:** Calls the Rust core. `dippr_105_temperature_f32` rounds inputs to float first.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+print(f"{chem.dippr_105_temperature([1.0, 0.25, 600.0, 0.3], 13.008606632701007, 200.0, 450.0):.6f}")
+```
+
+```text
+250.000000
+```
+
+### `dippr_106_temperature`
+
+- **Call:** `dippr_106_temperature(c, tc, y, t_lo, t_hi)`.
+- **In plain words:** Finds the temperature for the requested property value.
+- **Inputs:** `c`: 5 finite coefficients; `tc`: a finite scalar; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`.
+- **Result:** A number in K.
+- **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+- **Method:** Calls the Rust core. `dippr_106_temperature_f32` rounds inputs to float first.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+print(f"{chem.dippr_106_temperature([0.5, 0.3, 0.0, 0.0, 0.0], 600.0, 0.4253486341099755, 200.0, 450.0):.6f}")
+```
+
+```text
+250.000000
+```
+
+### `dippr_107_temperature`
+
+- **Call:** `dippr_107_temperature(c, y, t_lo, t_hi)`.
+- **In plain words:** Finds the temperature for the requested property value.
+- **Inputs:** `c`: 5 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`.
+- **Result:** A number in K.
+- **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+- **Method:** Calls the Rust core. `dippr_107_temperature_f32` rounds inputs to float first.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+print(f"{chem.dippr_107_temperature([1.0, 100.0, 500.0, 0.0, 300.0], 31.408731935228438, 200.0, 450.0):.6f}")
+```
+
+```text
+250.000000
+```
+
+### `kay_tc`
+
+- **Call:** `kay_tc(x, tc)`.
+- **In plain words:** Computes the mixture average.
+- **Inputs:** `x`: a vector in component order; `tc`: a vector in component order. Vectors have the same nonzero length. Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical temperatures and pressures are positive; acentric factors are finite.
+- **Result:** A number in K.
+- **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+- **Method:** Calls the Rust core. `kay_tc_f32` rounds inputs to float first.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+print(f"{chem.kay_tc([0.25, 0.75], [400.0, 520.0]):.6f}")
+```
+
+```text
+490.000000
+```
+
+### `kay_pc`
+
+- **Call:** `kay_pc(x, pc)`.
+- **In plain words:** Computes the mixture average.
+- **Inputs:** `x`: a vector in component order; `pc`: a vector in component order. Vectors have the same nonzero length. Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical temperatures and pressures are positive; acentric factors are finite.
+- **Result:** A number in the caller pressure unit.
+- **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+- **Method:** Calls the Rust core. `kay_pc_f32` rounds inputs to float first.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+print(f"{chem.kay_pc([0.25, 0.75], [4000000.0, 3100000.0]):.6f}")
+```
+
+```text
+3325000.000000
+```
+
+### `kay_omega`
+
+- **Call:** `kay_omega(x, omega)`.
+- **In plain words:** Computes the mixture average.
+- **Inputs:** `x`: a vector in component order; `omega`: a vector in component order. Vectors have the same nonzero length. Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical temperatures and pressures are positive; acentric factors are finite.
+- **Result:** A number in dimensionless.
+- **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+- **Method:** Calls the Rust core. `kay_omega_f32` rounds inputs to float first.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+print(f"{chem.kay_omega([0.25, 0.75], [0.1, 0.3]):.6f}")
+```
+
+```text
+0.250000
+```
+
+### `lorentz_sigma`
+
+- **Call:** `lorentz_sigma(sigma_i, sigma_j)`.
+- **In plain words:** Combines the parameters of two unlike molecules.
+- **Inputs:** `sigma_i`: a finite scalar; `sigma_j`: a finite scalar. Diameters are positive and use the same unit.
+- **Result:** A number in the input length unit.
+- **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+- **Method:** Calls the Rust core. `lorentz_sigma_f32` rounds inputs to float first.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+print(f"{chem.lorentz_sigma(3.0, 4.0):.6f}")
+```
+
+```text
+3.500000
+```
+
+### `berthelot_epsilon`
+
+- **Call:** `berthelot_epsilon(eps_i, eps_j, k_ij)`.
+- **In plain words:** Combines the parameters of two unlike molecules.
+- **Inputs:** `eps_i`: a finite scalar; `eps_j`: a finite scalar; `k_ij`: a finite scalar. Energies are nonnegative and use the same unit. The dimensionless `k_ij` is less than 1.
+- **Result:** A number in the input energy unit.
+- **Errors:** Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
+- **Method:** Calls the Rust core. `berthelot_epsilon_f32` rounds inputs to float first.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+print(f"{chem.berthelot_epsilon(100.0, 400.0, 0.0):.6f}")
+```
+
+```text
+200.000000
+```
+
+

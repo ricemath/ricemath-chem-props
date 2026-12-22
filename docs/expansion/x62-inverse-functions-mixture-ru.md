@@ -54,3 +54,7 @@ pub fn kay_omega<T: Float>(x: &[T], omega: &[T])
 pub fn lorentz_sigma<T: Float>(sigma_i: T, sigma_j: T)
 pub fn berthelot_epsilon<T: Float>(eps_i: T, eps_j: T, k_ij: T)
 ```
+
+## Binding update (2026-12-22)
+
+All nine inverse functions and five mixture rules have C double/float exports, Java overloads, Python interfaces (ctypes and PyO3), Perl functions, and MATLAB/Octave wrappers. Their tests read the reference files in place. R, Fortran, COBOL and Excel XLL coverage remain to be completed.

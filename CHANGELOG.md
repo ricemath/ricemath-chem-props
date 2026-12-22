@@ -1,5 +1,7 @@
 # Release notes
 
+- Add C, Java, Python, Perl and MATLAB/Octave access to the inverse functions and simple mixture rules.
+
 This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased

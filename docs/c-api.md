@@ -3163,6 +3163,234 @@ Both diameters must be positive and use the same length unit.
 
 Energies are nonnegative and use the same unit. The dimensionless interaction parameter `k_ij` must be less than 1.
 
+### Example for rm_chemprops_wagner_temperature
+
+```c
+double coef[] = {-7.8, 1.6, -2.1, -2.9};
+double out = 0;
+RmChempropsErrorDetail detail;
+int32_t status = rm_chemprops_wagner_temperature(coef, 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0, &out, &detail);
+if (status == 0) printf("%.6f\n", out);
+```
+
+```text
+250.000000
+```
+
+<!-- expansion: wagner_temperature 250.000000 -->
+
+### Example for rm_chemprops_wagner36_temperature
+
+```c
+double coef[] = {-7.8, 1.6, -2.1, -2.9};
+double out = 0;
+RmChempropsErrorDetail detail;
+int32_t status = rm_chemprops_wagner36_temperature(coef, 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0, &out, &detail);
+if (status == 0) printf("%.6f\n", out);
+```
+
+```text
+250.000000
+```
+
+<!-- expansion: wagner36_temperature 250.000000 -->
+
+### Example for rm_chemprops_dippr_100_temperature
+
+```c
+double c[] = {2.0, 0.5, 0.0, 0.0, 0.0};
+double out = 0;
+RmChempropsErrorDetail detail;
+int32_t status = rm_chemprops_dippr_100_temperature(c, 127.0, 200.0, 450.0, &out, &detail);
+if (status == 0) printf("%.6f\n", out);
+```
+
+```text
+250.000000
+```
+
+<!-- expansion: dippr_100_temperature 250.000000 -->
+
+### Example for rm_chemprops_dippr_101_temperature
+
+```c
+double c[] = {1.0, -100.0, 0.0, 0.0, 0.0};
+double out = 0;
+RmChempropsErrorDetail detail;
+int32_t status = rm_chemprops_dippr_101_temperature(c, 1.8221188003905089, 200.0, 450.0, &out, &detail);
+if (status == 0) printf("%.6f\n", out);
+```
+
+```text
+250.000000
+```
+
+<!-- expansion: dippr_101_temperature 250.000000 -->
+
+### Example for rm_chemprops_dippr_102_temperature
+
+```c
+double c[] = {1.0, 1.0, 0.0, 0.0};
+double out = 0;
+RmChempropsErrorDetail detail;
+int32_t status = rm_chemprops_dippr_102_temperature(c, 250.0, 200.0, 450.0, &out, &detail);
+if (status == 0) printf("%.6f\n", out);
+```
+
+```text
+250.000000
+```
+
+<!-- expansion: dippr_102_temperature 250.000000 -->
+
+### Example for rm_chemprops_dippr_104_temperature
+
+```c
+double c[] = {1.0, 100.0, 0.0, 0.0, 0.0};
+double out = 0;
+RmChempropsErrorDetail detail;
+int32_t status = rm_chemprops_dippr_104_temperature(c, 1.4, 200.0, 450.0, &out, &detail);
+if (status == 0) printf("%.6f\n", out);
+```
+
+```text
+250.000000
+```
+
+<!-- expansion: dippr_104_temperature 250.000000 -->
+
+### Example for rm_chemprops_dippr_105_temperature
+
+```c
+double c[] = {1.0, 0.25, 600.0, 0.3};
+double out = 0;
+RmChempropsErrorDetail detail;
+int32_t status = rm_chemprops_dippr_105_temperature(c, 13.008606632701007, 200.0, 450.0, &out, &detail);
+if (status == 0) printf("%.6f\n", out);
+```
+
+```text
+250.000000
+```
+
+<!-- expansion: dippr_105_temperature 250.000000 -->
+
+### Example for rm_chemprops_dippr_106_temperature
+
+```c
+double c[] = {0.5, 0.3, 0.0, 0.0, 0.0};
+double out = 0;
+RmChempropsErrorDetail detail;
+int32_t status = rm_chemprops_dippr_106_temperature(c, 600.0, 0.4253486341099755, 200.0, 450.0, &out, &detail);
+if (status == 0) printf("%.6f\n", out);
+```
+
+```text
+250.000000
+```
+
+<!-- expansion: dippr_106_temperature 250.000000 -->
+
+### Example for rm_chemprops_dippr_107_temperature
+
+```c
+double c[] = {1.0, 100.0, 500.0, 0.0, 300.0};
+double out = 0;
+RmChempropsErrorDetail detail;
+int32_t status = rm_chemprops_dippr_107_temperature(c, 31.408731935228438, 200.0, 450.0, &out, &detail);
+if (status == 0) printf("%.6f\n", out);
+```
+
+```text
+250.000000
+```
+
+<!-- expansion: dippr_107_temperature 250.000000 -->
+
+### Example for rm_chemprops_kay_tc
+
+```c
+double x[] = {0.25, 0.75};
+double tc[] = {400.0, 520.0};
+double out = 0;
+RmChempropsErrorDetail detail;
+int32_t status = rm_chemprops_kay_tc(x, 2, tc, 2, &out, &detail);
+if (status == 0) printf("%.6f\n", out);
+```
+
+```text
+490.000000
+```
+
+<!-- expansion: kay_tc 490.000000 -->
+
+### Example for rm_chemprops_kay_pc
+
+```c
+double x[] = {0.25, 0.75};
+double pc[] = {4000000.0, 3100000.0};
+double out = 0;
+RmChempropsErrorDetail detail;
+int32_t status = rm_chemprops_kay_pc(x, 2, pc, 2, &out, &detail);
+if (status == 0) printf("%.6f\n", out);
+```
+
+```text
+3325000.000000
+```
+
+<!-- expansion: kay_pc 3325000.000000 -->
+
+### Example for rm_chemprops_kay_omega
+
+```c
+double x[] = {0.25, 0.75};
+double omega[] = {0.1, 0.3};
+double out = 0;
+RmChempropsErrorDetail detail;
+int32_t status = rm_chemprops_kay_omega(x, 2, omega, 2, &out, &detail);
+if (status == 0) printf("%.6f\n", out);
+```
+
+```text
+0.250000
+```
+
+<!-- expansion: kay_omega 0.250000 -->
+
+### Example for rm_chemprops_lorentz_sigma
+
+```c
+
+double out = 0;
+RmChempropsErrorDetail detail;
+int32_t status = rm_chemprops_lorentz_sigma(3.0, 4.0, &out, &detail);
+if (status == 0) printf("%.6f\n", out);
+```
+
+```text
+3.500000
+```
+
+<!-- expansion: lorentz_sigma 3.500000 -->
+
+### Example for rm_chemprops_berthelot_epsilon
+
+```c
+
+double out = 0;
+RmChempropsErrorDetail detail;
+int32_t status = rm_chemprops_berthelot_epsilon(100.0, 400.0, 0.0, &out, &detail);
+if (status == 0) printf("%.6f\n", out);
+```
+
+```text
+200.000000
+```
+
+<!-- expansion: berthelot_epsilon 200.000000 -->
+
+
 ## Release notes
 
 The C library has no release of its own. It is in this repository and not in a package registry. It has the same functions as the Rust crate, so the Rust releases are the releases of the functions. Newest first:

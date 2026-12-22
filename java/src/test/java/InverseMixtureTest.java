@@ -69,6 +69,14 @@ public final class InverseMixtureTest {
           tolerance = 4 * Math.ulp(1.0) * Math.max(Math.abs(want), 1e-300);
         }
         double got = invoke(f[0], inputs);
+        String marker = "<!-- expansion: " + f[0] + " " + String.format(java.util.Locale.ROOT, "%.6f", got) + " -->";
+        if (!Files.readString(fx.root.resolve("java/README.md")).contains(marker)) {
+          // Each function documents its first reference row as an example.
+          String first = Files.readString(fx.root.resolve("tests/data/" + file + ".tsv"));
+          if (first.indexOf(f[0] + "\t") == first.indexOf(line)) {
+            throw new AssertionError("documented example output: " + marker);
+          }
+        }
         if (Math.abs(got - want) > tolerance) {
           throw new AssertionError(line + ": " + got);
         }
