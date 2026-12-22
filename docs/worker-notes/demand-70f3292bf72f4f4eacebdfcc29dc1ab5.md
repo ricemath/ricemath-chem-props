@@ -13,3 +13,4 @@ Go cross builds and standalone-module tests passed. Ada verification proved all 
 - 2026-12-22T18:06:14Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-70f3292bf72f4f4eacebdfcc29dc1ab5.md.
 The full gate independently passed all Java checks, C smoke tests (2,253 checks), WebAssembly replay, and Python ctypes tests (116 passed). Waiting for PyO3 and the remaining wrappers.
 PyO3 passed 159 tests and the built wheel passed its four replay tests. The gate is checking Perl next; no additional changes were needed.
+Perl passed 957 tests and its distribution smoke test; MATLAB replay reported zero differences, and Excel passed all 19 tests. The gate is building the Windows XLL checks.
