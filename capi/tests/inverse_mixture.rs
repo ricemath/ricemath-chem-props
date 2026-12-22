@@ -92,12 +92,16 @@ fn mixture_references_and_invalid_inputs() {
         let want: f64 = f[4].parse().unwrap();
         let mut out = -1.0;
         let mut d = RmChempropsErrorDetail::default();
-        // SAFETY: input arrays are live and readable; output and detail are disjoint and writable.
-        let code = {
-            match f[0] {
-                // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
-                "kay_tc" => unsafe {
-                    rm_chemprops_kay_tc(
+        let code = match f[0] {
+            "kay_tc" | "kay_pc" | "kay_omega" => {
+                let fun = match f[0] {
+                    "kay_tc" => rm_chemprops_kay_tc,
+                    "kay_pc" => rm_chemprops_kay_pc,
+                    _ => rm_chemprops_kay_omega,
+                };
+                // SAFETY: slices are readable; output and detail are live and disjoint.
+                unsafe {
+                    fun(
                         a.as_ptr(),
                         a.len(),
                         b.as_ptr(),
@@ -105,45 +109,23 @@ fn mixture_references_and_invalid_inputs() {
                         &raw mut out,
                         &raw mut d,
                     )
-                },
-                // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
-                "kay_pc" => unsafe {
-                    rm_chemprops_kay_pc(
-                        a.as_ptr(),
-                        a.len(),
-                        b.as_ptr(),
-                        b.len(),
-                        &raw mut out,
-                        &raw mut d,
-                    )
-                },
-                // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
-                "kay_omega" => unsafe {
-                    rm_chemprops_kay_omega(
-                        a.as_ptr(),
-                        a.len(),
-                        b.as_ptr(),
-                        b.len(),
-                        &raw mut out,
-                        &raw mut d,
-                    )
-                },
-                // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
-                "lorentz_sigma" => unsafe {
-                    rm_chemprops_lorentz_sigma(a[0], b[0], &raw mut out, &raw mut d)
-                },
-                // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
-                "berthelot_epsilon" => unsafe {
-                    rm_chemprops_berthelot_epsilon(
-                        a[0],
-                        b[0],
-                        f[3].parse().unwrap(),
-                        &raw mut out,
-                        &raw mut d,
-                    )
-                },
-                _ => panic!("unknown mixture {}", f[0]),
+                }
             }
+            // SAFETY: output and detail are live and disjoint.
+            "lorentz_sigma" => unsafe {
+                rm_chemprops_lorentz_sigma(a[0], b[0], &raw mut out, &raw mut d)
+            },
+            // SAFETY: output and detail are live and disjoint.
+            "berthelot_epsilon" => unsafe {
+                rm_chemprops_berthelot_epsilon(
+                    a[0],
+                    b[0],
+                    f[3].parse().unwrap(),
+                    &raw mut out,
+                    &raw mut d,
+                )
+            },
+            _ => panic!("unknown mixture {}", f[0]),
         };
         assert_eq!(code, 0, "{line}");
         assert!(
@@ -159,556 +141,123 @@ fn invalid_mixture_inputs() {
     let a = [0.5_f64, 0.5];
     let mut out = -1.0;
     let mut d = RmChempropsErrorDetail::default();
-    // SAFETY: arrays, output and detail satisfy each export's contract.
-    {
+    for fun in [
+        rm_chemprops_kay_tc,
+        rm_chemprops_kay_pc,
+        rm_chemprops_kay_omega,
+    ] {
+        // SAFETY: slices are readable; output and detail are live and disjoint.
         assert_eq!(
-            // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
-            unsafe { rm_chemprops_kay_tc(a.as_ptr(), 0, a.as_ptr(), 2, &raw mut out, &raw mut d) }
-                & 255,
+            unsafe { fun(a.as_ptr(), 0, a.as_ptr(), 2, &raw mut out, &raw mut d) } & 255,
             1
         );
-        assert_eq!(
-            // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
-            unsafe { rm_chemprops_kay_pc(a.as_ptr(), 0, a.as_ptr(), 2, &raw mut out, &raw mut d) }
-                & 255,
-            1
-        );
-        assert_eq!(
-            // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
-            unsafe {
-                rm_chemprops_kay_omega(a.as_ptr(), 0, a.as_ptr(), 2, &raw mut out, &raw mut d)
-            } & 255,
-            1
-        );
-        assert_eq!(
-            // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
-            unsafe { rm_chemprops_lorentz_sigma(0.0, 1.0, &raw mut out, &raw mut d) } & 255,
-            1
-        );
-        assert_eq!(
-            // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
-            unsafe { rm_chemprops_berthelot_epsilon(1.0, 1.0, 1.0, &raw mut out, &raw mut d) }
-                & 255,
-            1
-        );
+        assert_eq!(out, -1.0);
     }
+    // SAFETY: output and detail are live and disjoint.
+    assert_eq!(
+        unsafe { rm_chemprops_lorentz_sigma(0.0, 1.0, &raw mut out, &raw mut d) } & 255,
+        1
+    );
+    // SAFETY: output and detail are live and disjoint.
+    assert_eq!(
+        unsafe { rm_chemprops_berthelot_epsilon(1.0, 1.0, 1.0, &raw mut out, &raw mut d) } & 255,
+        1
+    );
     assert_eq!(out, -1.0);
 }
 
-#[test]
-fn f32_wagner_temperature() {
-    for line in include_str!("../../tests/data/inverse.tsv")
-        .lines()
-        .filter(|l| l.starts_with("wagner_temperature\t"))
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        let p: Vec<f32> = f[1].split(' ').map(|v| v.parse().unwrap()).collect();
-        let c: [f32; 4] = p[..4].try_into().unwrap();
-        let expected = ricemath_chem_props::inverse::wagner_temperature(
-            &c,
-            p[4],
-            p[5],
-            f[3].parse::<f32>().unwrap(),
-            f[4].parse::<f32>().unwrap(),
-            f[5].parse::<f32>().unwrap(),
-        );
+/// Replay every matching row and compare the C float result with the core, including failures.
+fn replay_f32(
+    name: &str,
+    data: &str,
+    call: impl Fn(
+        &[&str],
+        &mut f32,
+        &mut RmChempropsErrorDetail,
+    ) -> (Result<f32, ricemath_chem_props::Error>, i32),
+) {
+    let mut count = 0;
+    for line in data.lines().filter(|l| l.starts_with(&format!("{name}\t"))) {
+        let fields: Vec<_> = line.split('\t').collect();
         let mut out = -1.0_f32;
-        let mut d = RmChempropsErrorDetail::default();
-        // SAFETY: inputs have the required lengths; output and detail are live and disjoint.
-        let code = unsafe {
-            rm_chemprops_wagner_temperature_f32(
-                c.as_ptr(),
-                p[4],
-                p[5],
-                f[3].parse::<f32>().unwrap(),
-                f[4].parse::<f32>().unwrap(),
-                f[5].parse::<f32>().unwrap(),
-                &raw mut out,
-                &raw mut d,
-            )
-        };
-        if let Ok(v) = expected {
-            assert_eq!(code, 0);
-            assert_eq!(out.to_bits(), v.to_bits());
+        let mut detail = RmChempropsErrorDetail::default();
+        let (expected, code) = call(&fields, &mut out, &mut detail);
+        if let Ok(value) = expected {
+            assert_eq!(code, 0, "{line}");
+            assert_eq!(out.to_bits(), value.to_bits(), "{line}");
         } else {
-            assert_ne!(code, 0);
+            assert_ne!(code, 0, "{line}");
             assert_eq!(out, -1.0);
-            assert_eq!(d.code, code);
+            assert_eq!(detail.code, code);
         }
+        count += 1;
     }
+    assert!(count > 0, "no rows for {name}");
 }
-#[test]
-fn f32_wagner36_temperature() {
-    for line in include_str!("../../tests/data/inverse.tsv")
-        .lines()
-        .filter(|l| l.starts_with("wagner36_temperature\t"))
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        let p: Vec<f32> = f[1].split(' ').map(|v| v.parse().unwrap()).collect();
-        let c: [f32; 4] = p[..4].try_into().unwrap();
-        let expected = ricemath_chem_props::inverse::wagner36_temperature(
-            &c,
-            p[4],
-            p[5],
-            f[3].parse::<f32>().unwrap(),
-            f[4].parse::<f32>().unwrap(),
-            f[5].parse::<f32>().unwrap(),
-        );
-        let mut out = -1.0_f32;
-        let mut d = RmChempropsErrorDetail::default();
-        // SAFETY: inputs have the required lengths; output and detail are live and disjoint.
-        let code = unsafe {
-            rm_chemprops_wagner36_temperature_f32(
-                c.as_ptr(),
-                p[4],
-                p[5],
-                f[3].parse::<f32>().unwrap(),
-                f[4].parse::<f32>().unwrap(),
-                f[5].parse::<f32>().unwrap(),
-                &raw mut out,
-                &raw mut d,
-            )
-        };
-        if let Ok(v) = expected {
-            assert_eq!(code, 0);
-            assert_eq!(out.to_bits(), v.to_bits());
-        } else {
-            assert_ne!(code, 0);
-            assert_eq!(out, -1.0);
-            assert_eq!(d.code, code);
+
+macro_rules! inverse_f32 {
+    ($($test:ident, $name:ident, $export:ident, $n:literal $(, $extra:literal)*;)*) => {$ (
+        #[test]
+        fn $test() {
+            replay_f32(stringify!($name), include_str!("../../tests/data/inverse.tsv"), |f, out, detail| {
+                let p: Vec<f32> = f[1].split(' ').map(|v| v.parse().unwrap()).collect();
+                let c: [f32; $n] = p[..$n].try_into().unwrap();
+                let (y, lo, hi) = (f[3].parse().unwrap(), f[4].parse().unwrap(), f[5].parse().unwrap());
+                let expected = ricemath_chem_props::inverse::$name(&c, $(p[$extra],)* y, lo, hi);
+                // SAFETY: c has the required length; output and detail are live and disjoint.
+                let code = unsafe { $export(c.as_ptr(), $(p[$extra],)* y, lo, hi, out, detail) };
+                (expected, code)
+            });
         }
-    }
+    )*};
 }
-#[test]
-fn f32_dippr_100_temperature() {
-    for line in include_str!("../../tests/data/inverse.tsv")
-        .lines()
-        .filter(|l| l.starts_with("dippr_100_temperature\t"))
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        let p: Vec<f32> = f[1].split(' ').map(|v| v.parse().unwrap()).collect();
-        let c: [f32; 5] = p[..5].try_into().unwrap();
-        let expected = ricemath_chem_props::inverse::dippr_100_temperature(
-            &c,
-            f[3].parse::<f32>().unwrap(),
-            f[4].parse::<f32>().unwrap(),
-            f[5].parse::<f32>().unwrap(),
-        );
-        let mut out = -1.0_f32;
-        let mut d = RmChempropsErrorDetail::default();
-        // SAFETY: inputs have the required lengths; output and detail are live and disjoint.
-        let code = unsafe {
-            rm_chemprops_dippr_100_temperature_f32(
-                c.as_ptr(),
-                f[3].parse::<f32>().unwrap(),
-                f[4].parse::<f32>().unwrap(),
-                f[5].parse::<f32>().unwrap(),
-                &raw mut out,
-                &raw mut d,
-            )
-        };
-        if let Ok(v) = expected {
-            assert_eq!(code, 0);
-            assert_eq!(out.to_bits(), v.to_bits());
-        } else {
-            assert_ne!(code, 0);
-            assert_eq!(out, -1.0);
-            assert_eq!(d.code, code);
-        }
-    }
+inverse_f32! {
+    f32_wagner_temperature, wagner_temperature, rm_chemprops_wagner_temperature_f32, 4, 4, 5;
+    f32_wagner36_temperature, wagner36_temperature, rm_chemprops_wagner36_temperature_f32, 4, 4, 5;
+    f32_dippr_100_temperature, dippr_100_temperature, rm_chemprops_dippr_100_temperature_f32, 5;
+    f32_dippr_101_temperature, dippr_101_temperature, rm_chemprops_dippr_101_temperature_f32, 5;
+    f32_dippr_102_temperature, dippr_102_temperature, rm_chemprops_dippr_102_temperature_f32, 4;
+    f32_dippr_104_temperature, dippr_104_temperature, rm_chemprops_dippr_104_temperature_f32, 5;
+    f32_dippr_105_temperature, dippr_105_temperature, rm_chemprops_dippr_105_temperature_f32, 4;
+    f32_dippr_106_temperature, dippr_106_temperature, rm_chemprops_dippr_106_temperature_f32, 5, 5;
+    f32_dippr_107_temperature, dippr_107_temperature, rm_chemprops_dippr_107_temperature_f32, 5;
 }
-#[test]
-fn f32_dippr_101_temperature() {
-    for line in include_str!("../../tests/data/inverse.tsv")
-        .lines()
-        .filter(|l| l.starts_with("dippr_101_temperature\t"))
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        let p: Vec<f32> = f[1].split(' ').map(|v| v.parse().unwrap()).collect();
-        let c: [f32; 5] = p[..5].try_into().unwrap();
-        let expected = ricemath_chem_props::inverse::dippr_101_temperature(
-            &c,
-            f[3].parse::<f32>().unwrap(),
-            f[4].parse::<f32>().unwrap(),
-            f[5].parse::<f32>().unwrap(),
-        );
-        let mut out = -1.0_f32;
-        let mut d = RmChempropsErrorDetail::default();
-        // SAFETY: inputs have the required lengths; output and detail are live and disjoint.
-        let code = unsafe {
-            rm_chemprops_dippr_101_temperature_f32(
-                c.as_ptr(),
-                f[3].parse::<f32>().unwrap(),
-                f[4].parse::<f32>().unwrap(),
-                f[5].parse::<f32>().unwrap(),
-                &raw mut out,
-                &raw mut d,
-            )
-        };
-        if let Ok(v) = expected {
-            assert_eq!(code, 0);
-            assert_eq!(out.to_bits(), v.to_bits());
-        } else {
-            assert_ne!(code, 0);
-            assert_eq!(out, -1.0);
-            assert_eq!(d.code, code);
+
+macro_rules! kay_f32 {
+    ($($test:ident, $name:ident, $export:ident;)*) => {$ (
+        #[test]
+        fn $test() {
+            replay_f32(stringify!($name), include_str!("../../tests/data/mixture.tsv"), |f, out, detail| {
+                let x: Vec<f32> = f[1].split(' ').map(|v| v.parse().unwrap()).collect();
+                let values: Vec<f32> = f[2].split(' ').map(|v| v.parse().unwrap()).collect();
+                let expected = ricemath_chem_props::mixture::$name(&x, &values);
+                // SAFETY: slices are readable; output and detail are live and disjoint.
+                let code = unsafe { $export(x.as_ptr(), x.len(), values.as_ptr(), values.len(), out, detail) };
+                (expected, code)
+            });
         }
-    }
+    )*};
 }
-#[test]
-fn f32_dippr_102_temperature() {
-    for line in include_str!("../../tests/data/inverse.tsv")
-        .lines()
-        .filter(|l| l.starts_with("dippr_102_temperature\t"))
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        let p: Vec<f32> = f[1].split(' ').map(|v| v.parse().unwrap()).collect();
-        let c: [f32; 4] = p[..4].try_into().unwrap();
-        let expected = ricemath_chem_props::inverse::dippr_102_temperature(
-            &c,
-            f[3].parse::<f32>().unwrap(),
-            f[4].parse::<f32>().unwrap(),
-            f[5].parse::<f32>().unwrap(),
-        );
-        let mut out = -1.0_f32;
-        let mut d = RmChempropsErrorDetail::default();
-        // SAFETY: inputs have the required lengths; output and detail are live and disjoint.
-        let code = unsafe {
-            rm_chemprops_dippr_102_temperature_f32(
-                c.as_ptr(),
-                f[3].parse::<f32>().unwrap(),
-                f[4].parse::<f32>().unwrap(),
-                f[5].parse::<f32>().unwrap(),
-                &raw mut out,
-                &raw mut d,
-            )
-        };
-        if let Ok(v) = expected {
-            assert_eq!(code, 0);
-            assert_eq!(out.to_bits(), v.to_bits());
-        } else {
-            assert_ne!(code, 0);
-            assert_eq!(out, -1.0);
-            assert_eq!(d.code, code);
-        }
-    }
+kay_f32! {
+    f32_kay_tc, kay_tc, rm_chemprops_kay_tc_f32;
+    f32_kay_pc, kay_pc, rm_chemprops_kay_pc_f32;
+    f32_kay_omega, kay_omega, rm_chemprops_kay_omega_f32;
 }
-#[test]
-fn f32_dippr_104_temperature() {
-    for line in include_str!("../../tests/data/inverse.tsv")
-        .lines()
-        .filter(|l| l.starts_with("dippr_104_temperature\t"))
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        let p: Vec<f32> = f[1].split(' ').map(|v| v.parse().unwrap()).collect();
-        let c: [f32; 5] = p[..5].try_into().unwrap();
-        let expected = ricemath_chem_props::inverse::dippr_104_temperature(
-            &c,
-            f[3].parse::<f32>().unwrap(),
-            f[4].parse::<f32>().unwrap(),
-            f[5].parse::<f32>().unwrap(),
-        );
-        let mut out = -1.0_f32;
-        let mut d = RmChempropsErrorDetail::default();
-        // SAFETY: inputs have the required lengths; output and detail are live and disjoint.
-        let code = unsafe {
-            rm_chemprops_dippr_104_temperature_f32(
-                c.as_ptr(),
-                f[3].parse::<f32>().unwrap(),
-                f[4].parse::<f32>().unwrap(),
-                f[5].parse::<f32>().unwrap(),
-                &raw mut out,
-                &raw mut d,
-            )
-        };
-        if let Ok(v) = expected {
-            assert_eq!(code, 0);
-            assert_eq!(out.to_bits(), v.to_bits());
-        } else {
-            assert_ne!(code, 0);
-            assert_eq!(out, -1.0);
-            assert_eq!(d.code, code);
+
+macro_rules! pair_f32 {
+    ($($test:ident, $name:ident, $export:ident $(, $column:literal)*;)*) => {$ (
+        #[test]
+        fn $test() {
+            replay_f32(stringify!($name), include_str!("../../tests/data/mixture.tsv"), |f, out, detail| {
+                let expected = ricemath_chem_props::mixture::$name($(f[$column].parse().unwrap()),*);
+                // SAFETY: output and detail are live and disjoint.
+                let code = unsafe { $export($(f[$column].parse().unwrap(),)* out, detail) };
+                (expected, code)
+            });
         }
-    }
+    )*};
 }
-#[test]
-fn f32_dippr_105_temperature() {
-    for line in include_str!("../../tests/data/inverse.tsv")
-        .lines()
-        .filter(|l| l.starts_with("dippr_105_temperature\t"))
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        let p: Vec<f32> = f[1].split(' ').map(|v| v.parse().unwrap()).collect();
-        let c: [f32; 4] = p[..4].try_into().unwrap();
-        let expected = ricemath_chem_props::inverse::dippr_105_temperature(
-            &c,
-            f[3].parse::<f32>().unwrap(),
-            f[4].parse::<f32>().unwrap(),
-            f[5].parse::<f32>().unwrap(),
-        );
-        let mut out = -1.0_f32;
-        let mut d = RmChempropsErrorDetail::default();
-        // SAFETY: inputs have the required lengths; output and detail are live and disjoint.
-        let code = unsafe {
-            rm_chemprops_dippr_105_temperature_f32(
-                c.as_ptr(),
-                f[3].parse::<f32>().unwrap(),
-                f[4].parse::<f32>().unwrap(),
-                f[5].parse::<f32>().unwrap(),
-                &raw mut out,
-                &raw mut d,
-            )
-        };
-        if let Ok(v) = expected {
-            assert_eq!(code, 0);
-            assert_eq!(out.to_bits(), v.to_bits());
-        } else {
-            assert_ne!(code, 0);
-            assert_eq!(out, -1.0);
-            assert_eq!(d.code, code);
-        }
-    }
-}
-#[test]
-fn f32_dippr_106_temperature() {
-    for line in include_str!("../../tests/data/inverse.tsv")
-        .lines()
-        .filter(|l| l.starts_with("dippr_106_temperature\t"))
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        let p: Vec<f32> = f[1].split(' ').map(|v| v.parse().unwrap()).collect();
-        let c: [f32; 5] = p[..5].try_into().unwrap();
-        let expected = ricemath_chem_props::inverse::dippr_106_temperature(
-            &c,
-            p[5],
-            f[3].parse::<f32>().unwrap(),
-            f[4].parse::<f32>().unwrap(),
-            f[5].parse::<f32>().unwrap(),
-        );
-        let mut out = -1.0_f32;
-        let mut d = RmChempropsErrorDetail::default();
-        // SAFETY: inputs have the required lengths; output and detail are live and disjoint.
-        let code = unsafe {
-            rm_chemprops_dippr_106_temperature_f32(
-                c.as_ptr(),
-                p[5],
-                f[3].parse::<f32>().unwrap(),
-                f[4].parse::<f32>().unwrap(),
-                f[5].parse::<f32>().unwrap(),
-                &raw mut out,
-                &raw mut d,
-            )
-        };
-        if let Ok(v) = expected {
-            assert_eq!(code, 0);
-            assert_eq!(out.to_bits(), v.to_bits());
-        } else {
-            assert_ne!(code, 0);
-            assert_eq!(out, -1.0);
-            assert_eq!(d.code, code);
-        }
-    }
-}
-#[test]
-fn f32_dippr_107_temperature() {
-    for line in include_str!("../../tests/data/inverse.tsv")
-        .lines()
-        .filter(|l| l.starts_with("dippr_107_temperature\t"))
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        let p: Vec<f32> = f[1].split(' ').map(|v| v.parse().unwrap()).collect();
-        let c: [f32; 5] = p[..5].try_into().unwrap();
-        let expected = ricemath_chem_props::inverse::dippr_107_temperature(
-            &c,
-            f[3].parse::<f32>().unwrap(),
-            f[4].parse::<f32>().unwrap(),
-            f[5].parse::<f32>().unwrap(),
-        );
-        let mut out = -1.0_f32;
-        let mut d = RmChempropsErrorDetail::default();
-        // SAFETY: inputs have the required lengths; output and detail are live and disjoint.
-        let code = unsafe {
-            rm_chemprops_dippr_107_temperature_f32(
-                c.as_ptr(),
-                f[3].parse::<f32>().unwrap(),
-                f[4].parse::<f32>().unwrap(),
-                f[5].parse::<f32>().unwrap(),
-                &raw mut out,
-                &raw mut d,
-            )
-        };
-        if let Ok(v) = expected {
-            assert_eq!(code, 0);
-            assert_eq!(out.to_bits(), v.to_bits());
-        } else {
-            assert_ne!(code, 0);
-            assert_eq!(out, -1.0);
-            assert_eq!(d.code, code);
-        }
-    }
-}
-#[test]
-fn f32_kay_tc() {
-    for line in include_str!("../../tests/data/mixture.tsv")
-        .lines()
-        .filter(|l| l.starts_with("kay_tc\t"))
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        let x: Vec<f32> = f[1].split(' ').map(|v| v.parse().unwrap()).collect();
-        let tc: Vec<f32> = f[2].split(' ').map(|v| v.parse().unwrap()).collect();
-        let expected = ricemath_chem_props::mixture::kay_tc(&x, &tc);
-        let mut out = -1.0_f32;
-        let mut d = RmChempropsErrorDetail::default();
-        // SAFETY: inputs have the required lengths; output and detail are live and disjoint.
-        let code = unsafe {
-            rm_chemprops_kay_tc_f32(
-                x.as_ptr(),
-                x.len(),
-                tc.as_ptr(),
-                tc.len(),
-                &raw mut out,
-                &raw mut d,
-            )
-        };
-        if let Ok(v) = expected {
-            assert_eq!(code, 0);
-            assert_eq!(out.to_bits(), v.to_bits());
-        } else {
-            assert_ne!(code, 0);
-            assert_eq!(out, -1.0);
-            assert_eq!(d.code, code);
-        }
-    }
-}
-#[test]
-fn f32_kay_pc() {
-    for line in include_str!("../../tests/data/mixture.tsv")
-        .lines()
-        .filter(|l| l.starts_with("kay_pc\t"))
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        let x: Vec<f32> = f[1].split(' ').map(|v| v.parse().unwrap()).collect();
-        let pc: Vec<f32> = f[2].split(' ').map(|v| v.parse().unwrap()).collect();
-        let expected = ricemath_chem_props::mixture::kay_pc(&x, &pc);
-        let mut out = -1.0_f32;
-        let mut d = RmChempropsErrorDetail::default();
-        // SAFETY: inputs have the required lengths; output and detail are live and disjoint.
-        let code = unsafe {
-            rm_chemprops_kay_pc_f32(
-                x.as_ptr(),
-                x.len(),
-                pc.as_ptr(),
-                pc.len(),
-                &raw mut out,
-                &raw mut d,
-            )
-        };
-        if let Ok(v) = expected {
-            assert_eq!(code, 0);
-            assert_eq!(out.to_bits(), v.to_bits());
-        } else {
-            assert_ne!(code, 0);
-            assert_eq!(out, -1.0);
-            assert_eq!(d.code, code);
-        }
-    }
-}
-#[test]
-fn f32_kay_omega() {
-    for line in include_str!("../../tests/data/mixture.tsv")
-        .lines()
-        .filter(|l| l.starts_with("kay_omega\t"))
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        let x: Vec<f32> = f[1].split(' ').map(|v| v.parse().unwrap()).collect();
-        let omega: Vec<f32> = f[2].split(' ').map(|v| v.parse().unwrap()).collect();
-        let expected = ricemath_chem_props::mixture::kay_omega(&x, &omega);
-        let mut out = -1.0_f32;
-        let mut d = RmChempropsErrorDetail::default();
-        // SAFETY: inputs have the required lengths; output and detail are live and disjoint.
-        let code = unsafe {
-            rm_chemprops_kay_omega_f32(
-                x.as_ptr(),
-                x.len(),
-                omega.as_ptr(),
-                omega.len(),
-                &raw mut out,
-                &raw mut d,
-            )
-        };
-        if let Ok(v) = expected {
-            assert_eq!(code, 0);
-            assert_eq!(out.to_bits(), v.to_bits());
-        } else {
-            assert_ne!(code, 0);
-            assert_eq!(out, -1.0);
-            assert_eq!(d.code, code);
-        }
-    }
-}
-#[test]
-fn f32_lorentz_sigma() {
-    for line in include_str!("../../tests/data/mixture.tsv")
-        .lines()
-        .filter(|l| l.starts_with("lorentz_sigma\t"))
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        let expected = ricemath_chem_props::mixture::lorentz_sigma(
-            f[1].parse::<f32>().unwrap(),
-            f[2].parse::<f32>().unwrap(),
-        );
-        let mut out = -1.0_f32;
-        let mut d = RmChempropsErrorDetail::default();
-        // SAFETY: inputs have the required lengths; output and detail are live and disjoint.
-        let code = unsafe {
-            rm_chemprops_lorentz_sigma_f32(
-                f[1].parse::<f32>().unwrap(),
-                f[2].parse::<f32>().unwrap(),
-                &raw mut out,
-                &raw mut d,
-            )
-        };
-        if let Ok(v) = expected {
-            assert_eq!(code, 0);
-            assert_eq!(out.to_bits(), v.to_bits());
-        } else {
-            assert_ne!(code, 0);
-            assert_eq!(out, -1.0);
-            assert_eq!(d.code, code);
-        }
-    }
-}
-#[test]
-fn f32_berthelot_epsilon() {
-    for line in include_str!("../../tests/data/mixture.tsv")
-        .lines()
-        .filter(|l| l.starts_with("berthelot_epsilon\t"))
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        let expected = ricemath_chem_props::mixture::berthelot_epsilon(
-            f[1].parse::<f32>().unwrap(),
-            f[2].parse::<f32>().unwrap(),
-            f[3].parse::<f32>().unwrap(),
-        );
-        let mut out = -1.0_f32;
-        let mut d = RmChempropsErrorDetail::default();
-        // SAFETY: inputs have the required lengths; output and detail are live and disjoint.
-        let code = unsafe {
-            rm_chemprops_berthelot_epsilon_f32(
-                f[1].parse::<f32>().unwrap(),
-                f[2].parse::<f32>().unwrap(),
-                f[3].parse::<f32>().unwrap(),
-                &raw mut out,
-                &raw mut d,
-            )
-        };
-        if let Ok(v) = expected {
-            assert_eq!(code, 0);
-            assert_eq!(out.to_bits(), v.to_bits());
-        } else {
-            assert_ne!(code, 0);
-            assert_eq!(out, -1.0);
-            assert_eq!(d.code, code);
-        }
-    }
+pair_f32! {
+    f32_lorentz_sigma, lorentz_sigma, rm_chemprops_lorentz_sigma_f32, 1, 2;
+    f32_berthelot_epsilon, berthelot_epsilon, rm_chemprops_berthelot_epsilon_f32, 1, 2, 3;
 }
