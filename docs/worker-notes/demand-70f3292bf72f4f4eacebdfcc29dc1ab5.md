@@ -15,3 +15,4 @@ The full gate independently passed all Java checks, C smoke tests (2,253 checks)
 PyO3 passed 159 tests and the built wheel passed its four replay tests. The gate is checking Perl next; no additional changes were needed.
 Perl passed 957 tests and its distribution smoke test; MATLAB replay reported zero differences, and Excel passed all 19 tests. The gate is building the Windows XLL checks.
 - 2026-12-22T18:09:46Z launcher: no commit for 60 s; 635 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-70f3292bf72f4f4eacebdfcc29dc1ab5.md.
+Finished: tools/gate.sh exited 0 and ended with GATE GREEN. All Java tests passed, all seven retained page paths pass check_pages.py, and the JDK prerequisite setup is covered by 116 passing regression tests.
