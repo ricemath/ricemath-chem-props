@@ -57,4 +57,4 @@ pub fn berthelot_epsilon<T: Float>(eps_i: T, eps_j: T, k_ij: T)
 
 ## Binding update (2026-12-22)
 
-All nine inverse functions and five mixture rules have C double/float exports, Java overloads, Python interfaces (ctypes and PyO3), Perl functions, and MATLAB/Octave wrappers. Their tests read the reference files in place. R, Fortran, COBOL and Excel XLL coverage remain to be completed.
+All nine inverse functions and five mixture rules have C double/float exports, Java overloads, Python interfaces (ctypes and PyO3), Perl functions, and MATLAB/Octave wrappers. Their tests read the reference files in place. Excel XLL exports and in-place reference replay are also added. R, Fortran and COBOL remain to be completed. The full gate is blocked by the existing complete C/WebAssembly export check; wasm/ is outside this task scope.

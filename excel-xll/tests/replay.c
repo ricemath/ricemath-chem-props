@@ -235,7 +235,7 @@ void expansion(HMODULE module) {
             const XLOPER12 *got = expansion_call(module, fields[0], p, np, b, nb, v);
             double tol = g == 0 ? 1e-8 * want : 4 * DBL_EPSILON * fmax(fabs(want), 1e-300);
             harness_check(got != NULL && got->xltype == xltypeNum && fabs(got->val.num - want) <= tol);
-            if (g == 0) { v[1] = 0; } else if (strncmp(fields[0], "kay", 3) == 0) { p[0] = -1; } else { p[0] = -1; }
+            if (g == 0) { v[1] = 0; } else { p[0] = -1; }
             got = expansion_call(module, fields[0], p, np, b, nb, v);
             harness_check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum);
             ++count;
