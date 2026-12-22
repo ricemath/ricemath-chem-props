@@ -6,7 +6,7 @@
 
 The library does not hold a table of chemicals. You bring your own numbers for the chemical, and the library does the maths. For example, you know the three Antoine numbers of a liquid and its temperature. You call `rm_chemprops_antoine_pressure`, and it tells you the pressure of the vapor above the liquid at that temperature. The library has the same functions in many languages, and the answers are the same.
 
-This page is for the C interface. It has 123 functions: 60 property functions in a `double` form and in a `float` form (`_f32`), and 3 helpers for errors and the version. It has no formula of its own. It calls the Rust core, and a good result has the same bits as the Rust result. The header also works in C++ (C++11 and later).
+This page is for the C interface. It has 151 functions: 74 property functions in a `double` form and in a `float` form (`_f32`), and 3 helpers for errors and the version. It has no formula of its own. It calls the Rust core, and a good result has the same bits as the Rust result. The header also works in C++ (C++11 and later).
 
 ## Install
 
@@ -3040,6 +3040,128 @@ The library was compared with an independent calculation made with 60 digits. Th
 - Each test row has its own bound, and every row stays inside its bound.
 
 The full result is in [the validation report](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/validation-report.json).
+
+
+## Inverse functions and mixture rules
+
+### rm_chemprops_wagner_temperature
+
+`rm_chemprops_wagner_temperature(coef, tc, pc, p, t_lo, t_hi, &out, &detail)` returns a status and writes `out` on success. The result and both temperature bounds are in K. The target uses the forward function units. Supply a strictly monotone range with a root. Invalid inputs give kind 1; no root or a nonmonotone range gives kind 2. The `_f32` twin takes float inputs and output.
+
+- `rm_chemprops_wagner_temperature` input `coef` (array: 4 elements), finite caller coefficients.
+- `tc` is a finite scalar in K.
+- `pc` is a finite scalar in the caller units.
+- `p` is a finite scalar in the caller units.
+- `t_lo` is a finite scalar in K.
+- `t_hi` is a finite scalar in K.
+### rm_chemprops_wagner36_temperature
+
+`rm_chemprops_wagner36_temperature(coef, tc, pc, p, t_lo, t_hi, &out, &detail)` returns a status and writes `out` on success. The result and both temperature bounds are in K. The target uses the forward function units. Supply a strictly monotone range with a root. Invalid inputs give kind 1; no root or a nonmonotone range gives kind 2. The `_f32` twin takes float inputs and output.
+
+- `rm_chemprops_wagner36_temperature` input `coef` (array: 4 elements), finite caller coefficients.
+- `tc` is a finite scalar in K.
+- `pc` is a finite scalar in the caller units.
+- `p` is a finite scalar in the caller units.
+- `t_lo` is a finite scalar in K.
+- `t_hi` is a finite scalar in K.
+### rm_chemprops_dippr_100_temperature
+
+`rm_chemprops_dippr_100_temperature(c, y, t_lo, t_hi, &out, &detail)` returns a status and writes `out` on success. The result and both temperature bounds are in K. The target uses the forward function units. Supply a strictly monotone range with a root. Invalid inputs give kind 1; no root or a nonmonotone range gives kind 2. The `_f32` twin takes float inputs and output.
+
+- `rm_chemprops_dippr_100_temperature` input `c` (array: 5 elements), finite caller coefficients.
+- `y` is a finite scalar in the caller units.
+- `t_lo` is a finite scalar in K.
+- `t_hi` is a finite scalar in K.
+### rm_chemprops_dippr_101_temperature
+
+`rm_chemprops_dippr_101_temperature(c, y, t_lo, t_hi, &out, &detail)` returns a status and writes `out` on success. The result and both temperature bounds are in K. The target uses the forward function units. Supply a strictly monotone range with a root. Invalid inputs give kind 1; no root or a nonmonotone range gives kind 2. The `_f32` twin takes float inputs and output.
+
+- `rm_chemprops_dippr_101_temperature` input `c` (array: 5 elements), finite caller coefficients.
+- `y` is a finite scalar in the caller units.
+- `t_lo` is a finite scalar in K.
+- `t_hi` is a finite scalar in K.
+### rm_chemprops_dippr_102_temperature
+
+`rm_chemprops_dippr_102_temperature(c, y, t_lo, t_hi, &out, &detail)` returns a status and writes `out` on success. The result and both temperature bounds are in K. The target uses the forward function units. Supply a strictly monotone range with a root. Invalid inputs give kind 1; no root or a nonmonotone range gives kind 2. The `_f32` twin takes float inputs and output.
+
+- `rm_chemprops_dippr_102_temperature` input `c` (array: 4 elements), finite caller coefficients.
+- `y` is a finite scalar in the caller units.
+- `t_lo` is a finite scalar in K.
+- `t_hi` is a finite scalar in K.
+### rm_chemprops_dippr_104_temperature
+
+`rm_chemprops_dippr_104_temperature(c, y, t_lo, t_hi, &out, &detail)` returns a status and writes `out` on success. The result and both temperature bounds are in K. The target uses the forward function units. Supply a strictly monotone range with a root. Invalid inputs give kind 1; no root or a nonmonotone range gives kind 2. The `_f32` twin takes float inputs and output.
+
+- `rm_chemprops_dippr_104_temperature` input `c` (array: 5 elements), finite caller coefficients.
+- `y` is a finite scalar in the caller units.
+- `t_lo` is a finite scalar in K.
+- `t_hi` is a finite scalar in K.
+### rm_chemprops_dippr_105_temperature
+
+`rm_chemprops_dippr_105_temperature(c, y, t_lo, t_hi, &out, &detail)` returns a status and writes `out` on success. The result and both temperature bounds are in K. The target uses the forward function units. Supply a strictly monotone range with a root. Invalid inputs give kind 1; no root or a nonmonotone range gives kind 2. The `_f32` twin takes float inputs and output.
+
+- `rm_chemprops_dippr_105_temperature` input `c` (array: 4 elements), finite caller coefficients.
+- `y` is a finite scalar in the caller units.
+- `t_lo` is a finite scalar in K.
+- `t_hi` is a finite scalar in K.
+### rm_chemprops_dippr_106_temperature
+
+`rm_chemprops_dippr_106_temperature(c, tc, y, t_lo, t_hi, &out, &detail)` returns a status and writes `out` on success. The result and both temperature bounds are in K. The target uses the forward function units. Supply a strictly monotone range with a root. Invalid inputs give kind 1; no root or a nonmonotone range gives kind 2. The `_f32` twin takes float inputs and output.
+
+- `rm_chemprops_dippr_106_temperature` input `c` (array: 5 elements), finite caller coefficients.
+- `tc` is a finite scalar in K.
+- `y` is a finite scalar in the caller units.
+- `t_lo` is a finite scalar in K.
+- `t_hi` is a finite scalar in K.
+### rm_chemprops_dippr_107_temperature
+
+`rm_chemprops_dippr_107_temperature(c, y, t_lo, t_hi, &out, &detail)` returns a status and writes `out` on success. The result and both temperature bounds are in K. The target uses the forward function units. Supply a strictly monotone range with a root. Invalid inputs give kind 1; no root or a nonmonotone range gives kind 2. The `_f32` twin takes float inputs and output.
+
+- `rm_chemprops_dippr_107_temperature` input `c` (array: 5 elements), finite caller coefficients.
+- `y` is a finite scalar in the caller units.
+- `t_lo` is a finite scalar in K.
+- `t_hi` is a finite scalar in K.
+### rm_chemprops_kay_tc
+
+`rm_chemprops_kay_tc(x, tc, &out, &detail)` returns a status and writes `out` on success. The result uses the property input units; acentric factors and mole fractions are dimensionless. Invalid inputs give kind 1; an unrepresentable result gives kind 2. The `_f32` twin takes float inputs and output.
+
+- `x` is a pointer followed by `x_len`; both vectors must have equal nonzero length.
+- `tc` is a pointer followed by `tc_len`; both vectors must have equal nonzero length.
+
+Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical properties must be positive; acentric factors may be any finite value.
+### rm_chemprops_kay_pc
+
+`rm_chemprops_kay_pc(x, pc, &out, &detail)` returns a status and writes `out` on success. The result uses the property input units; acentric factors and mole fractions are dimensionless. Invalid inputs give kind 1; an unrepresentable result gives kind 2. The `_f32` twin takes float inputs and output.
+
+- `x` is a pointer followed by `x_len`; both vectors must have equal nonzero length.
+- `pc` is a pointer followed by `pc_len`; both vectors must have equal nonzero length.
+
+Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical properties must be positive; acentric factors may be any finite value.
+### rm_chemprops_kay_omega
+
+`rm_chemprops_kay_omega(x, omega, &out, &detail)` returns a status and writes `out` on success. The result uses the property input units; acentric factors and mole fractions are dimensionless. Invalid inputs give kind 1; an unrepresentable result gives kind 2. The `_f32` twin takes float inputs and output.
+
+- `x` is a pointer followed by `x_len`; both vectors must have equal nonzero length.
+- `omega` is a pointer followed by `omega_len`; both vectors must have equal nonzero length.
+
+Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical properties must be positive; acentric factors may be any finite value.
+### rm_chemprops_lorentz_sigma
+
+`rm_chemprops_lorentz_sigma(sigma_i, sigma_j, &out, &detail)` returns a status and writes `out` on success. The result uses the property input units; acentric factors and mole fractions are dimensionless. Invalid inputs give kind 1; an unrepresentable result gives kind 2. The `_f32` twin takes float inputs and output.
+
+- `sigma_i` is a finite scalar in the caller units.
+- `sigma_j` is a finite scalar in the caller units.
+
+Both diameters must be positive and use the same length unit.
+### rm_chemprops_berthelot_epsilon
+
+`rm_chemprops_berthelot_epsilon(eps_i, eps_j, k_ij, &out, &detail)` returns a status and writes `out` on success. The result uses the property input units; acentric factors and mole fractions are dimensionless. Invalid inputs give kind 1; an unrepresentable result gives kind 2. The `_f32` twin takes float inputs and output.
+
+- `eps_i` is a finite scalar in the caller units.
+- `eps_j` is a finite scalar in the caller units.
+- `k_ij` is a finite scalar in the caller units.
+
+Energies are nonnegative and use the same unit. The dimensionless interaction parameter `k_ij` must be less than 1.
 
 ## Release notes
 

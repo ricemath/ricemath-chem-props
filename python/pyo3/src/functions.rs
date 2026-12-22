@@ -148,6 +148,25 @@ macro_rules! pass {
     };
 }
 
+/// Selects module-local expansion functions or the established crate-root functions.
+macro_rules! core_function {
+    (wagner_temperature) => { ricemath_chem_props::inverse::wagner_temperature };
+    (wagner36_temperature) => { ricemath_chem_props::inverse::wagner36_temperature };
+    (dippr_100_temperature) => { ricemath_chem_props::inverse::dippr_100_temperature };
+    (dippr_101_temperature) => { ricemath_chem_props::inverse::dippr_101_temperature };
+    (dippr_102_temperature) => { ricemath_chem_props::inverse::dippr_102_temperature };
+    (dippr_104_temperature) => { ricemath_chem_props::inverse::dippr_104_temperature };
+    (dippr_105_temperature) => { ricemath_chem_props::inverse::dippr_105_temperature };
+    (dippr_106_temperature) => { ricemath_chem_props::inverse::dippr_106_temperature };
+    (dippr_107_temperature) => { ricemath_chem_props::inverse::dippr_107_temperature };
+    (kay_tc) => { ricemath_chem_props::mixture::kay_tc };
+    (kay_pc) => { ricemath_chem_props::mixture::kay_pc };
+    (kay_omega) => { ricemath_chem_props::mixture::kay_omega };
+    (lorentz_sigma) => { ricemath_chem_props::mixture::lorentz_sigma };
+    (berthelot_epsilon) => { ricemath_chem_props::mixture::berthelot_epsilon };
+    ($name:ident) => { ricemath_chem_props::$name };
+}
+
 /// Defines the f64 and f32 forms of each core function and `add_numeric`, which adds them.
 macro_rules! functions {
     ($($name:ident $name32:ident ($($p:ident : $k:tt),+);)*) => {
@@ -157,7 +176,7 @@ macro_rules! functions {
             #[pyo3(signature = ($($p),+))]
             fn $name(py: Python<'_>, $($p: &Bound<'_, PyAny>),+) -> PyResult<f64> {
                 $(let $p = convert!($k, f64, $p);)+
-                run(py, &[$((stringify!($p), width!($k))),+], move || ricemath_chem_props::$name($(pass!($k, $p)),+))
+                run(py, &[$((stringify!($p), width!($k))),+], move || core_function!($name)($(pass!($k, $p)),+))
             }
 
             #[doc = concat!("Core `", stringify!($name), "` in f32; raises the class of a core error.")]
@@ -165,7 +184,7 @@ macro_rules! functions {
             #[pyo3(signature = ($($p),+))]
             fn $name32(py: Python<'_>, $($p: &Bound<'_, PyAny>),+) -> PyResult<f32> {
                 $(let $p = convert!($k, f32, $p);)+
-                run(py, &[$((stringify!($p), width!($k))),+], move || ricemath_chem_props::$name($(pass!($k, $p)),+))
+                run(py, &[$((stringify!($p), width!($k))),+], move || core_function!($name)($(pass!($k, $p)),+))
             }
         )*
 
@@ -181,6 +200,20 @@ macro_rules! functions {
 }
 
 functions! {
+    wagner_temperature wagner_temperature_f32 (coef: 4, tc: r, pc: r, p: r, t_lo: r, t_hi: r);
+    wagner36_temperature wagner36_temperature_f32 (coef: 4, tc: r, pc: r, p: r, t_lo: r, t_hi: r);
+    dippr_100_temperature dippr_100_temperature_f32 (c: 5, y: r, t_lo: r, t_hi: r);
+    dippr_101_temperature dippr_101_temperature_f32 (c: 5, y: r, t_lo: r, t_hi: r);
+    dippr_102_temperature dippr_102_temperature_f32 (c: 4, y: r, t_lo: r, t_hi: r);
+    dippr_104_temperature dippr_104_temperature_f32 (c: 5, y: r, t_lo: r, t_hi: r);
+    dippr_105_temperature dippr_105_temperature_f32 (c: 4, y: r, t_lo: r, t_hi: r);
+    dippr_106_temperature dippr_106_temperature_f32 (c: 5, tc: r, y: r, t_lo: r, t_hi: r);
+    dippr_107_temperature dippr_107_temperature_f32 (c: 5, y: r, t_lo: r, t_hi: r);
+    kay_tc kay_tc_f32 (x: s, tc: s);
+    kay_pc kay_pc_f32 (x: s, pc: s);
+    kay_omega kay_omega_f32 (x: s, omega: s);
+    lorentz_sigma lorentz_sigma_f32 (sigma_i: r, sigma_j: r);
+    berthelot_epsilon berthelot_epsilon_f32 (eps_i: r, eps_j: r, k_ij: r);
     // constantinou_gani
     cg_tc cg_tc_f32 (sum: r);
     cg_pc cg_pc_f32 (sum: r);
