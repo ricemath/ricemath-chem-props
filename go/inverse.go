@@ -44,6 +44,11 @@ func inverseSolve(f func(float64) (float64, error), y, lo, hi float64) (float64,
 	if !found {
 		return 0, &NoValueError{Reason: "the value is outside the range of the function on the temperature range"}
 	}
+	return inverseBisect(f, y, a, fa, b)
+}
+
+// inverseBisect halves the bracket [a,b] until f64 no longer splits it.
+func inverseBisect(f func(float64) (float64, error), y, a, fa, b float64) (float64, error) {
 	ga := fa - y
 	if ga == 0 {
 		return a, nil

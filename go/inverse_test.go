@@ -1,6 +1,7 @@
 package chemprops
 
 import (
+	"errors"
 	"math"
 	"strconv"
 	"strings"
@@ -9,7 +10,7 @@ import (
 
 func tsvNums(t *testing.T, s string) []float64 {
 	t.Helper()
-	var out []float64
+	out := make([]float64, 0, 8)
 	for _, f := range strings.Fields(s) {
 		v, err := strconv.ParseFloat(f, 64)
 		require(t, err == nil, s)
@@ -76,7 +77,8 @@ func TestInverseInvalidInputs(t *testing.T) {
 	_, e = Dippr100Temperature([5]float64{math.NaN(), 0, 0, 0, 0}, 150, 200, 400)
 	requireInput(t, e, "c")
 	_, e = Dippr100Temperature(c, 1e9, 200, 400)
-	require(t, e != nil && e.(*NoValueError) != nil, e)
+	var nv *NoValueError
+	require(t, errors.As(e, &nv), e)
 	_, e = Dippr106Temperature(c, 300, 1, 200, 400)
 	requireInput(t, e, "t_hi")
 	_, e = WagnerTemperature([4]float64{-7.8, 1.6, -2.1, -2.9}, 560, 4.5e6, -1, 200, 450)
