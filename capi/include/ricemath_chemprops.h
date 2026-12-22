@@ -154,6 +154,34 @@ int32_t rm_chemprops_parse_record(const char *line, size_t line_len, RmChemprops
 int32_t rm_chemprops_parse_record_f32(const char *line, size_t line_len, RmChempropsRecord *out, RmChempropsErrorDetail *detail); /* Core `parse_record`; reads `line_len` UTF-8 bytes, writes the numeric record (K, caller units). */
 int32_t rm_chemprops_record_eval(const RmChempropsRecord *record, double t, double *out, RmChempropsErrorDetail *detail); /* Core `record_eval`; result in the unit of the record form. */
 int32_t rm_chemprops_record_eval_f32(const RmChempropsRecord *record, float t, float *out, RmChempropsErrorDetail *detail); /* Core `record_eval`; result in the unit of the record form. */
+int32_t rm_chemprops_wagner_temperature(const double *coef, double tc, double pc, double p, double t_lo, double t_hi, double *out, RmChempropsErrorDetail *detail); /* Core `wagner_temperature`; result in K. */
+int32_t rm_chemprops_wagner_temperature_f32(const float *coef, float tc, float pc, float p, float t_lo, float t_hi, float *out, RmChempropsErrorDetail *detail); /* Core `wagner_temperature`; result in K. */
+int32_t rm_chemprops_wagner36_temperature(const double *coef, double tc, double pc, double p, double t_lo, double t_hi, double *out, RmChempropsErrorDetail *detail); /* Core `wagner36_temperature`; result in K. */
+int32_t rm_chemprops_wagner36_temperature_f32(const float *coef, float tc, float pc, float p, float t_lo, float t_hi, float *out, RmChempropsErrorDetail *detail); /* Core `wagner36_temperature`; result in K. */
+int32_t rm_chemprops_dippr_100_temperature(const double *c, double y, double t_lo, double t_hi, double *out, RmChempropsErrorDetail *detail); /* Core `dippr_100_temperature`; result in K. */
+int32_t rm_chemprops_dippr_100_temperature_f32(const float *c, float y, float t_lo, float t_hi, float *out, RmChempropsErrorDetail *detail); /* Core `dippr_100_temperature`; result in K. */
+int32_t rm_chemprops_dippr_101_temperature(const double *c, double y, double t_lo, double t_hi, double *out, RmChempropsErrorDetail *detail); /* Core `dippr_101_temperature`; result in K. */
+int32_t rm_chemprops_dippr_101_temperature_f32(const float *c, float y, float t_lo, float t_hi, float *out, RmChempropsErrorDetail *detail); /* Core `dippr_101_temperature`; result in K. */
+int32_t rm_chemprops_dippr_102_temperature(const double *c, double y, double t_lo, double t_hi, double *out, RmChempropsErrorDetail *detail); /* Core `dippr_102_temperature`; result in K. */
+int32_t rm_chemprops_dippr_102_temperature_f32(const float *c, float y, float t_lo, float t_hi, float *out, RmChempropsErrorDetail *detail); /* Core `dippr_102_temperature`; result in K. */
+int32_t rm_chemprops_dippr_104_temperature(const double *c, double y, double t_lo, double t_hi, double *out, RmChempropsErrorDetail *detail); /* Core `dippr_104_temperature`; result in K. */
+int32_t rm_chemprops_dippr_104_temperature_f32(const float *c, float y, float t_lo, float t_hi, float *out, RmChempropsErrorDetail *detail); /* Core `dippr_104_temperature`; result in K. */
+int32_t rm_chemprops_dippr_105_temperature(const double *c, double y, double t_lo, double t_hi, double *out, RmChempropsErrorDetail *detail); /* Core `dippr_105_temperature`; result in K. */
+int32_t rm_chemprops_dippr_105_temperature_f32(const float *c, float y, float t_lo, float t_hi, float *out, RmChempropsErrorDetail *detail); /* Core `dippr_105_temperature`; result in K. */
+int32_t rm_chemprops_dippr_106_temperature(const double *c, double tc, double y, double t_lo, double t_hi, double *out, RmChempropsErrorDetail *detail); /* Core `dippr_106_temperature`; result in K. */
+int32_t rm_chemprops_dippr_106_temperature_f32(const float *c, float tc, float y, float t_lo, float t_hi, float *out, RmChempropsErrorDetail *detail); /* Core `dippr_106_temperature`; result in K. */
+int32_t rm_chemprops_dippr_107_temperature(const double *c, double y, double t_lo, double t_hi, double *out, RmChempropsErrorDetail *detail); /* Core `dippr_107_temperature`; result in K. */
+int32_t rm_chemprops_dippr_107_temperature_f32(const float *c, float y, float t_lo, float t_hi, float *out, RmChempropsErrorDetail *detail); /* Core `dippr_107_temperature`; result in K. */
+int32_t rm_chemprops_kay_tc(const double *x, size_t x_len, const double *tc, size_t tc_len, double *out, RmChempropsErrorDetail *detail); /* Core `kay_tc`; result in K. */
+int32_t rm_chemprops_kay_tc_f32(const float *x, size_t x_len, const float *tc, size_t tc_len, float *out, RmChempropsErrorDetail *detail); /* Core `kay_tc`; result in K. */
+int32_t rm_chemprops_kay_pc(const double *x, size_t x_len, const double *pc, size_t pc_len, double *out, RmChempropsErrorDetail *detail); /* Core `kay_pc`; result in caller pressure units. */
+int32_t rm_chemprops_kay_pc_f32(const float *x, size_t x_len, const float *pc, size_t pc_len, float *out, RmChempropsErrorDetail *detail); /* Core `kay_pc`; result in caller pressure units. */
+int32_t rm_chemprops_kay_omega(const double *x, size_t x_len, const double *omega, size_t omega_len, double *out, RmChempropsErrorDetail *detail); /* Core `kay_omega`; result in dimensionless units. */
+int32_t rm_chemprops_kay_omega_f32(const float *x, size_t x_len, const float *omega, size_t omega_len, float *out, RmChempropsErrorDetail *detail); /* Core `kay_omega`; result in dimensionless units. */
+int32_t rm_chemprops_lorentz_sigma(double sigma_i, double sigma_j, double *out, RmChempropsErrorDetail *detail); /* Core `lorentz_sigma`; result in the input units. */
+int32_t rm_chemprops_lorentz_sigma_f32(float sigma_i, float sigma_j, float *out, RmChempropsErrorDetail *detail); /* Core `lorentz_sigma`; result in the input units. */
+int32_t rm_chemprops_berthelot_epsilon(double eps_i, double eps_j, double k_ij, double *out, RmChempropsErrorDetail *detail); /* Core `berthelot_epsilon`; result in the input units. */
+int32_t rm_chemprops_berthelot_epsilon_f32(float eps_i, float eps_j, float k_ij, float *out, RmChempropsErrorDetail *detail); /* Core `berthelot_epsilon`; result in the input units. */
 #ifdef __cplusplus
 }
 #endif
