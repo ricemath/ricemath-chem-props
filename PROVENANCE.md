@@ -48,3 +48,4 @@ The specs record each citation below as `read: none` and `locator: missing`. The
 | Constantinou-Gani | `spec/constantinou_gani.yaml` | Constantinou and Gani (1994); Constantinou, Gani and O'Connell (1995) | none |
 | Group sums | `spec/groups.yaml` | The group-contribution principle attributed to Joback-Reid, Lydersen and Constantinou-Gani | none |
 | Record loader | `spec/loader.yaml` | The own record format of the crate; no external source | not applicable |
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
