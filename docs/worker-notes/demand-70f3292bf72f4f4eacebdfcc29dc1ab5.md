@@ -5,3 +5,4 @@ I will fix only failures needed for this task, without changing the task plan or
 The first gate run failed in prerequisite tests: Java had no setup provider. Added the JDK provider, CI install, and Java tools to missing-tool regression cases; next run the focused suite and gate.
 Focused prerequisite tests now pass: 116/116, including missing java, javac and javadoc. Page validation passes for all seven retained findings; the full gate is running.
 Java compilation and doclint passed with warnings as errors. Replay passed 1,114 rows per precision, coverage accounted for 123 header functions, and error, four-thread and README tests passed. The full gate continues through the Rust checks.
+The full gate has passed prerequisites, page checks, lint, default Rust tests and validation-report comparison. Java-specific tests are already green; waiting for remaining cross-platform and binding checks.
