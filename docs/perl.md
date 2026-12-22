@@ -2063,16 +2063,30 @@ The error object has these methods:
 
 The module has no formulas of its own. It calls the same Rust core as the other languages. The project compared the core with an independent check on test inputs. The report is [docs/validation-report.json](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/validation-report.json). A test of the Perl binding runs the same inputs through the module and compares each result with the result of the Rust core. The two give the same numbers, because both use the same function. A `_f32` twin has the error of single precision (about 1 part in 10 million) in its result.
 
+The `_f32` forms round inputs to float. Both forms return a Perl number.
+
+| Name | Result unit |
+| --- | --- |
+| `wagner_temperature`, `wagner_temperature_f32` | K |
+| `wagner36_temperature`, `wagner36_temperature_f32` | K |
+| `dippr_100_temperature`, `dippr_100_temperature_f32` | K |
+| `dippr_101_temperature`, `dippr_101_temperature_f32` | K |
+| `dippr_102_temperature`, `dippr_102_temperature_f32` | K |
+| `dippr_104_temperature`, `dippr_104_temperature_f32` | K |
+| `dippr_105_temperature`, `dippr_105_temperature_f32` | K |
+| `dippr_106_temperature`, `dippr_106_temperature_f32` | K |
+| `dippr_107_temperature`, `dippr_107_temperature_f32` | K |
+| `kay_tc`, `kay_tc_f32` | K |
+| `kay_pc`, `kay_pc_f32` | the caller pressure unit |
+| `kay_omega`, `kay_omega_f32` | dimensionless |
+| `lorentz_sigma`, `lorentz_sigma_f32` | the input length unit |
+| `berthelot_epsilon`, `berthelot_epsilon_f32` | the input energy unit |
+
 ### wagner_temperature
 
 `wagner_temperature(coef, tc, pc, p, t_lo, t_hi)`
 
 Finds the temperature for the requested property value. Inputs: `coef`: 4 finite coefficients; `tc`: a finite scalar; `pc`: a finite scalar; `p`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
-
-| Name | Result |
-| --- | --- |
-| `wagner_temperature` | K |
-| `wagner_temperature_f32` | same, with float inputs |
 
 <!-- expansion-example: wagner_temperature -->
 
@@ -2093,11 +2107,6 @@ Printed result:
 
 Finds the temperature for the requested property value. Inputs: `coef`: 4 finite coefficients; `tc`: a finite scalar; `pc`: a finite scalar; `p`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
 
-| Name | Result |
-| --- | --- |
-| `wagner36_temperature` | K |
-| `wagner36_temperature_f32` | same, with float inputs |
-
 <!-- expansion-example: wagner36_temperature -->
 
 ```perl example
@@ -2116,11 +2125,6 @@ Printed result:
 `dippr_100_temperature(c, y, t_lo, t_hi)`
 
 Finds the temperature for the requested property value. Inputs: `c`: 5 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
-
-| Name | Result |
-| --- | --- |
-| `dippr_100_temperature` | K |
-| `dippr_100_temperature_f32` | same, with float inputs |
 
 <!-- expansion-example: dippr_100_temperature -->
 
@@ -2141,11 +2145,6 @@ Printed result:
 
 Finds the temperature for the requested property value. Inputs: `c`: 5 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
 
-| Name | Result |
-| --- | --- |
-| `dippr_101_temperature` | K |
-| `dippr_101_temperature_f32` | same, with float inputs |
-
 <!-- expansion-example: dippr_101_temperature -->
 
 ```perl example
@@ -2164,11 +2163,6 @@ Printed result:
 `dippr_102_temperature(c, y, t_lo, t_hi)`
 
 Finds the temperature for the requested property value. Inputs: `c`: 4 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
-
-| Name | Result |
-| --- | --- |
-| `dippr_102_temperature` | K |
-| `dippr_102_temperature_f32` | same, with float inputs |
 
 <!-- expansion-example: dippr_102_temperature -->
 
@@ -2189,11 +2183,6 @@ Printed result:
 
 Finds the temperature for the requested property value. Inputs: `c`: 5 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
 
-| Name | Result |
-| --- | --- |
-| `dippr_104_temperature` | K |
-| `dippr_104_temperature_f32` | same, with float inputs |
-
 <!-- expansion-example: dippr_104_temperature -->
 
 ```perl example
@@ -2212,11 +2201,6 @@ Printed result:
 `dippr_105_temperature(c, y, t_lo, t_hi)`
 
 Finds the temperature for the requested property value. Inputs: `c`: 4 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
-
-| Name | Result |
-| --- | --- |
-| `dippr_105_temperature` | K |
-| `dippr_105_temperature_f32` | same, with float inputs |
 
 <!-- expansion-example: dippr_105_temperature -->
 
@@ -2237,11 +2221,6 @@ Printed result:
 
 Finds the temperature for the requested property value. Inputs: `c`: 5 finite coefficients; `tc`: a finite scalar; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
 
-| Name | Result |
-| --- | --- |
-| `dippr_106_temperature` | K |
-| `dippr_106_temperature_f32` | same, with float inputs |
-
 <!-- expansion-example: dippr_106_temperature -->
 
 ```perl example
@@ -2260,11 +2239,6 @@ Printed result:
 `dippr_107_temperature(c, y, t_lo, t_hi)`
 
 Finds the temperature for the requested property value. Inputs: `c`: 5 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
-
-| Name | Result |
-| --- | --- |
-| `dippr_107_temperature` | K |
-| `dippr_107_temperature_f32` | same, with float inputs |
 
 <!-- expansion-example: dippr_107_temperature -->
 
@@ -2285,11 +2259,6 @@ Printed result:
 
 Computes the mixture average. Inputs: `x`: a vector in component order; `tc`: a vector in component order. Vectors have the same nonzero length. Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical temperatures and pressures are positive; acentric factors are finite. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
 
-| Name | Result |
-| --- | --- |
-| `kay_tc` | K |
-| `kay_tc_f32` | same, with float inputs |
-
 <!-- expansion-example: kay_tc -->
 
 ```perl example
@@ -2308,11 +2277,6 @@ Printed result:
 `kay_pc(x, pc)`
 
 Computes the mixture average. Inputs: `x`: a vector in component order; `pc`: a vector in component order. Vectors have the same nonzero length. Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical temperatures and pressures are positive; acentric factors are finite. Result: the caller pressure unit. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
-
-| Name | Result |
-| --- | --- |
-| `kay_pc` | the caller pressure unit |
-| `kay_pc_f32` | same, with float inputs |
 
 <!-- expansion-example: kay_pc -->
 
@@ -2333,11 +2297,6 @@ Printed result:
 
 Computes the mixture average. Inputs: `x`: a vector in component order; `omega`: a vector in component order. Vectors have the same nonzero length. Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical temperatures and pressures are positive; acentric factors are finite. Result: dimensionless. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
 
-| Name | Result |
-| --- | --- |
-| `kay_omega` | dimensionless |
-| `kay_omega_f32` | same, with float inputs |
-
 <!-- expansion-example: kay_omega -->
 
 ```perl example
@@ -2356,11 +2315,6 @@ Printed result:
 `lorentz_sigma(sigma_i, sigma_j)`
 
 Combines the parameters of two unlike molecules. Inputs: `sigma_i`: a finite scalar; `sigma_j`: a finite scalar. Diameters are positive and use the same unit. Result: the input length unit. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
-
-| Name | Result |
-| --- | --- |
-| `lorentz_sigma` | the input length unit |
-| `lorentz_sigma_f32` | same, with float inputs |
 
 <!-- expansion-example: lorentz_sigma -->
 
@@ -2381,11 +2335,6 @@ Printed result:
 
 Combines the parameters of two unlike molecules. Inputs: `eps_i`: a finite scalar; `eps_j`: a finite scalar; `k_ij`: a finite scalar. Energies are nonnegative and use the same unit. The dimensionless `k_ij` is less than 1. Result: the input energy unit. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error.
 
-| Name | Result |
-| --- | --- |
-| `berthelot_epsilon` | the input energy unit |
-| `berthelot_epsilon_f32` | same, with float inputs |
-
 <!-- expansion-example: berthelot_epsilon -->
 
 ```perl example
@@ -2398,7 +2347,6 @@ Printed result:
 ```text
 200.000000
 ```
-
 
 ## Release notes
 
