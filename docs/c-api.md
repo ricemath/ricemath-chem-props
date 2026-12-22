@@ -3050,20 +3050,10 @@ The full result is in [the validation report](https://github.com/ricemath/ricema
 
 **Call:** `rm_chemprops_wagner_temperature(coef, tc, pc, p, t_lo, t_hi, &out, &detail)` returns a status and writes `out` on success. The result and both temperature bounds are in K. The target uses the forward function units. Supply a strictly monotone range with a root. Invalid inputs give kind 1; no root or a nonmonotone range gives kind 2. The `_f32` twin takes float inputs and output.
 
-**Inputs:**
-
-- `rm_chemprops_wagner_temperature` input `coef` (array: 4 elements), finite caller coefficients.
-- `tc` is a finite scalar in K.
-- `pc` is a finite scalar in the caller units.
-- `p` is a finite scalar in the caller units.
-- `t_lo` is a finite scalar in K.
-- `t_hi` is a finite scalar in K.
+**Inputs:** `rm_chemprops_wagner_temperature` input `coef` (array: 4 elements), finite caller coefficients. `tc` is a finite scalar in K. `pc` is a finite scalar in the caller units. `p` is a finite scalar in the caller units. `t_lo` is a finite scalar in K. `t_hi` is a finite scalar in K.
 **Result:** Temperature in K.
-
 **Errors:** Kind 1 for invalid inputs; kind 2 for an unavailable result.
-
 **Example:** See the runnable example below.
-
 **Method:** Calls the corresponding Rust module function.
 
 `rm_chemprops_wagner_temperature_f32` is the float twin.
@@ -3074,20 +3064,10 @@ The full result is in [the validation report](https://github.com/ricemath/ricema
 
 **Call:** `rm_chemprops_wagner36_temperature(coef, tc, pc, p, t_lo, t_hi, &out, &detail)` returns a status and writes `out` on success. The result and both temperature bounds are in K. The target uses the forward function units. Supply a strictly monotone range with a root. Invalid inputs give kind 1; no root or a nonmonotone range gives kind 2. The `_f32` twin takes float inputs and output.
 
-**Inputs:**
-
-- `rm_chemprops_wagner36_temperature` input `coef` (array: 4 elements), finite caller coefficients.
-- `tc` is a finite scalar in K.
-- `pc` is a finite scalar in the caller units.
-- `p` is a finite scalar in the caller units.
-- `t_lo` is a finite scalar in K.
-- `t_hi` is a finite scalar in K.
+**Inputs:** `rm_chemprops_wagner36_temperature` input `coef` (array: 4 elements), finite caller coefficients. `tc` is a finite scalar in K. `pc` is a finite scalar in the caller units. `p` is a finite scalar in the caller units. `t_lo` is a finite scalar in K. `t_hi` is a finite scalar in K.
 **Result:** Temperature in K.
-
 **Errors:** Kind 1 for invalid inputs; kind 2 for an unavailable result.
-
 **Example:** See the runnable example below.
-
 **Method:** Calls the corresponding Rust module function.
 
 `rm_chemprops_wagner36_temperature_f32` is the float twin.
@@ -3098,18 +3078,10 @@ The full result is in [the validation report](https://github.com/ricemath/ricema
 
 **Call:** `rm_chemprops_dippr_100_temperature(c, y, t_lo, t_hi, &out, &detail)` returns a status and writes `out` on success. The result and both temperature bounds are in K. The target uses the forward function units. Supply a strictly monotone range with a root. Invalid inputs give kind 1; no root or a nonmonotone range gives kind 2. The `_f32` twin takes float inputs and output.
 
-**Inputs:**
-
-- `rm_chemprops_dippr_100_temperature` input `c` (array: 5 elements), finite caller coefficients.
-- `y` is a finite scalar in the caller units.
-- `t_lo` is a finite scalar in K.
-- `t_hi` is a finite scalar in K.
+**Inputs:** `rm_chemprops_dippr_100_temperature` input `c` (array: 5 elements), finite caller coefficients. `y` is a finite scalar in the caller units. `t_lo` is a finite scalar in K. `t_hi` is a finite scalar in K.
 **Result:** Temperature in K.
-
 **Errors:** Kind 1 for invalid inputs; kind 2 for an unavailable result.
-
 **Example:** See the runnable example below.
-
 **Method:** Calls the corresponding Rust module function.
 
 `rm_chemprops_dippr_100_temperature_f32` is the float twin.
@@ -3120,18 +3092,10 @@ The full result is in [the validation report](https://github.com/ricemath/ricema
 
 **Call:** `rm_chemprops_dippr_101_temperature(c, y, t_lo, t_hi, &out, &detail)` returns a status and writes `out` on success. The result and both temperature bounds are in K. The target uses the forward function units. Supply a strictly monotone range with a root. Invalid inputs give kind 1; no root or a nonmonotone range gives kind 2. The `_f32` twin takes float inputs and output.
 
-**Inputs:**
-
-- `rm_chemprops_dippr_101_temperature` input `c` (array: 5 elements), finite caller coefficients.
-- `y` is a finite scalar in the caller units.
-- `t_lo` is a finite scalar in K.
-- `t_hi` is a finite scalar in K.
+**Inputs:** `rm_chemprops_dippr_101_temperature` input `c` (array: 5 elements), finite caller coefficients. `y` is a finite scalar in the caller units. `t_lo` is a finite scalar in K. `t_hi` is a finite scalar in K.
 **Result:** Temperature in K.
-
 **Errors:** Kind 1 for invalid inputs; kind 2 for an unavailable result.
-
 **Example:** See the runnable example below.
-
 **Method:** Calls the corresponding Rust module function.
 
 `rm_chemprops_dippr_101_temperature_f32` is the float twin.
@@ -3142,18 +3106,10 @@ The full result is in [the validation report](https://github.com/ricemath/ricema
 
 **Call:** `rm_chemprops_dippr_102_temperature(c, y, t_lo, t_hi, &out, &detail)` returns a status and writes `out` on success. The result and both temperature bounds are in K. The target uses the forward function units. Supply a strictly monotone range with a root. Invalid inputs give kind 1; no root or a nonmonotone range gives kind 2. The `_f32` twin takes float inputs and output.
 
-**Inputs:**
-
-- `rm_chemprops_dippr_102_temperature` input `c` (array: 4 elements), finite caller coefficients.
-- `y` is a finite scalar in the caller units.
-- `t_lo` is a finite scalar in K.
-- `t_hi` is a finite scalar in K.
+**Inputs:** `rm_chemprops_dippr_102_temperature` input `c` (array: 4 elements), finite caller coefficients. `y` is a finite scalar in the caller units. `t_lo` is a finite scalar in K. `t_hi` is a finite scalar in K.
 **Result:** Temperature in K.
-
 **Errors:** Kind 1 for invalid inputs; kind 2 for an unavailable result.
-
 **Example:** See the runnable example below.
-
 **Method:** Calls the corresponding Rust module function.
 
 `rm_chemprops_dippr_102_temperature_f32` is the float twin.
@@ -3164,18 +3120,10 @@ The full result is in [the validation report](https://github.com/ricemath/ricema
 
 **Call:** `rm_chemprops_dippr_104_temperature(c, y, t_lo, t_hi, &out, &detail)` returns a status and writes `out` on success. The result and both temperature bounds are in K. The target uses the forward function units. Supply a strictly monotone range with a root. Invalid inputs give kind 1; no root or a nonmonotone range gives kind 2. The `_f32` twin takes float inputs and output.
 
-**Inputs:**
-
-- `rm_chemprops_dippr_104_temperature` input `c` (array: 5 elements), finite caller coefficients.
-- `y` is a finite scalar in the caller units.
-- `t_lo` is a finite scalar in K.
-- `t_hi` is a finite scalar in K.
+**Inputs:** `rm_chemprops_dippr_104_temperature` input `c` (array: 5 elements), finite caller coefficients. `y` is a finite scalar in the caller units. `t_lo` is a finite scalar in K. `t_hi` is a finite scalar in K.
 **Result:** Temperature in K.
-
 **Errors:** Kind 1 for invalid inputs; kind 2 for an unavailable result.
-
 **Example:** See the runnable example below.
-
 **Method:** Calls the corresponding Rust module function.
 
 `rm_chemprops_dippr_104_temperature_f32` is the float twin.
@@ -3186,18 +3134,10 @@ The full result is in [the validation report](https://github.com/ricemath/ricema
 
 **Call:** `rm_chemprops_dippr_105_temperature(c, y, t_lo, t_hi, &out, &detail)` returns a status and writes `out` on success. The result and both temperature bounds are in K. The target uses the forward function units. Supply a strictly monotone range with a root. Invalid inputs give kind 1; no root or a nonmonotone range gives kind 2. The `_f32` twin takes float inputs and output.
 
-**Inputs:**
-
-- `rm_chemprops_dippr_105_temperature` input `c` (array: 4 elements), finite caller coefficients.
-- `y` is a finite scalar in the caller units.
-- `t_lo` is a finite scalar in K.
-- `t_hi` is a finite scalar in K.
+**Inputs:** `rm_chemprops_dippr_105_temperature` input `c` (array: 4 elements), finite caller coefficients. `y` is a finite scalar in the caller units. `t_lo` is a finite scalar in K. `t_hi` is a finite scalar in K.
 **Result:** Temperature in K.
-
 **Errors:** Kind 1 for invalid inputs; kind 2 for an unavailable result.
-
 **Example:** See the runnable example below.
-
 **Method:** Calls the corresponding Rust module function.
 
 `rm_chemprops_dippr_105_temperature_f32` is the float twin.
@@ -3208,19 +3148,10 @@ The full result is in [the validation report](https://github.com/ricemath/ricema
 
 **Call:** `rm_chemprops_dippr_106_temperature(c, tc, y, t_lo, t_hi, &out, &detail)` returns a status and writes `out` on success. The result and both temperature bounds are in K. The target uses the forward function units. Supply a strictly monotone range with a root. Invalid inputs give kind 1; no root or a nonmonotone range gives kind 2. The `_f32` twin takes float inputs and output.
 
-**Inputs:**
-
-- `rm_chemprops_dippr_106_temperature` input `c` (array: 5 elements), finite caller coefficients.
-- `tc` is a finite scalar in K.
-- `y` is a finite scalar in the caller units.
-- `t_lo` is a finite scalar in K.
-- `t_hi` is a finite scalar in K.
+**Inputs:** `rm_chemprops_dippr_106_temperature` input `c` (array: 5 elements), finite caller coefficients. `tc` is a finite scalar in K. `y` is a finite scalar in the caller units. `t_lo` is a finite scalar in K. `t_hi` is a finite scalar in K.
 **Result:** Temperature in K.
-
 **Errors:** Kind 1 for invalid inputs; kind 2 for an unavailable result.
-
 **Example:** See the runnable example below.
-
 **Method:** Calls the corresponding Rust module function.
 
 `rm_chemprops_dippr_106_temperature_f32` is the float twin.
@@ -3231,18 +3162,10 @@ The full result is in [the validation report](https://github.com/ricemath/ricema
 
 **Call:** `rm_chemprops_dippr_107_temperature(c, y, t_lo, t_hi, &out, &detail)` returns a status and writes `out` on success. The result and both temperature bounds are in K. The target uses the forward function units. Supply a strictly monotone range with a root. Invalid inputs give kind 1; no root or a nonmonotone range gives kind 2. The `_f32` twin takes float inputs and output.
 
-**Inputs:**
-
-- `rm_chemprops_dippr_107_temperature` input `c` (array: 5 elements), finite caller coefficients.
-- `y` is a finite scalar in the caller units.
-- `t_lo` is a finite scalar in K.
-- `t_hi` is a finite scalar in K.
+**Inputs:** `rm_chemprops_dippr_107_temperature` input `c` (array: 5 elements), finite caller coefficients. `y` is a finite scalar in the caller units. `t_lo` is a finite scalar in K. `t_hi` is a finite scalar in K.
 **Result:** Temperature in K.
-
 **Errors:** Kind 1 for invalid inputs; kind 2 for an unavailable result.
-
 **Example:** See the runnable example below.
-
 **Method:** Calls the corresponding Rust module function.
 
 `rm_chemprops_dippr_107_temperature_f32` is the float twin.
@@ -3253,18 +3176,12 @@ The full result is in [the validation report](https://github.com/ricemath/ricema
 
 **Call:** `rm_chemprops_kay_tc(x, tc, &out, &detail)` returns a status and writes `out` on success. The result uses the property input units; acentric factors and mole fractions are dimensionless. Invalid inputs give kind 1; an unrepresentable result gives kind 2. The `_f32` twin takes float inputs and output.
 
-**Inputs:**
-
-- `x` is a pointer followed by `x_len`; both vectors must have equal nonzero length.
-- `tc` is a pointer followed by `tc_len`; both vectors must have equal nonzero length.
+**Inputs:** `x` is a pointer followed by `x_len`; both vectors must have equal nonzero length. `tc` is a pointer followed by `tc_len`; both vectors must have equal nonzero length.
 
 Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical properties must be positive; acentric factors may be any finite value.
 **Result:** Temperature in K.
-
 **Errors:** Kind 1 for invalid inputs; kind 2 for an unavailable result.
-
 **Example:** See the runnable example below.
-
 **Method:** Calls the corresponding Rust module function.
 
 `rm_chemprops_kay_tc_f32` is the float twin.
@@ -3275,18 +3192,12 @@ Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical properties m
 
 **Call:** `rm_chemprops_kay_pc(x, pc, &out, &detail)` returns a status and writes `out` on success. The result uses the property input units; acentric factors and mole fractions are dimensionless. Invalid inputs give kind 1; an unrepresentable result gives kind 2. The `_f32` twin takes float inputs and output.
 
-**Inputs:**
-
-- `x` is a pointer followed by `x_len`; both vectors must have equal nonzero length.
-- `pc` is a pointer followed by `pc_len`; both vectors must have equal nonzero length.
+**Inputs:** `x` is a pointer followed by `x_len`; both vectors must have equal nonzero length. `pc` is a pointer followed by `pc_len`; both vectors must have equal nonzero length.
 
 Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical properties must be positive; acentric factors may be any finite value.
 **Result:** A scalar in the caller property units; acentric factors are dimensionless.
-
 **Errors:** Kind 1 for invalid inputs; kind 2 for an unavailable result.
-
 **Example:** See the runnable example below.
-
 **Method:** Calls the corresponding Rust module function.
 
 `rm_chemprops_kay_pc_f32` is the float twin.
@@ -3297,18 +3208,12 @@ Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical properties m
 
 **Call:** `rm_chemprops_kay_omega(x, omega, &out, &detail)` returns a status and writes `out` on success. The result uses the property input units; acentric factors and mole fractions are dimensionless. Invalid inputs give kind 1; an unrepresentable result gives kind 2. The `_f32` twin takes float inputs and output.
 
-**Inputs:**
-
-- `x` is a pointer followed by `x_len`; both vectors must have equal nonzero length.
-- `omega` is a pointer followed by `omega_len`; both vectors must have equal nonzero length.
+**Inputs:** `x` is a pointer followed by `x_len`; both vectors must have equal nonzero length. `omega` is a pointer followed by `omega_len`; both vectors must have equal nonzero length.
 
 Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical properties must be positive; acentric factors may be any finite value.
 **Result:** A scalar in the caller property units; acentric factors are dimensionless.
-
 **Errors:** Kind 1 for invalid inputs; kind 2 for an unavailable result.
-
 **Example:** See the runnable example below.
-
 **Method:** Calls the corresponding Rust module function.
 
 `rm_chemprops_kay_omega_f32` is the float twin.
@@ -3319,18 +3224,12 @@ Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical properties m
 
 **Call:** `rm_chemprops_lorentz_sigma(sigma_i, sigma_j, &out, &detail)` returns a status and writes `out` on success. The result uses the property input units; acentric factors and mole fractions are dimensionless. Invalid inputs give kind 1; an unrepresentable result gives kind 2. The `_f32` twin takes float inputs and output.
 
-**Inputs:**
-
-- `sigma_i` is a finite scalar in the caller units.
-- `sigma_j` is a finite scalar in the caller units.
+**Inputs:** `sigma_i` is a finite scalar in the caller units. `sigma_j` is a finite scalar in the caller units.
 
 Both diameters must be positive and use the same length unit.
 **Result:** A scalar in the caller property units; acentric factors are dimensionless.
-
 **Errors:** Kind 1 for invalid inputs; kind 2 for an unavailable result.
-
 **Example:** See the runnable example below.
-
 **Method:** Calls the corresponding Rust module function.
 
 `rm_chemprops_lorentz_sigma_f32` is the float twin.
@@ -3341,20 +3240,12 @@ Both diameters must be positive and use the same length unit.
 
 **Call:** `rm_chemprops_berthelot_epsilon(eps_i, eps_j, k_ij, &out, &detail)` returns a status and writes `out` on success. The result uses the property input units; acentric factors and mole fractions are dimensionless. Invalid inputs give kind 1; an unrepresentable result gives kind 2. The `_f32` twin takes float inputs and output.
 
-**Inputs:**
-
-- `eps_i` is a finite scalar in the caller units.
-- `eps_j` is a finite scalar in the caller units.
-- `k_ij` is a finite scalar in the caller units.
+**Inputs:** `eps_i` is a finite scalar in the caller units. `eps_j` is a finite scalar in the caller units. `k_ij` is a finite scalar in the caller units.
 
 Energies are nonnegative and use the same unit. The dimensionless interaction parameter `k_ij` must be less than 1.
-
 **Result:** A scalar in the caller property units; acentric factors are dimensionless.
-
 **Errors:** Kind 1 for invalid inputs; kind 2 for an unavailable result.
-
 **Example:** See the runnable example below.
-
 **Method:** Calls the corresponding Rust module function.
 
 `rm_chemprops_berthelot_epsilon_f32` is the float twin.
