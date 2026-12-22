@@ -238,33 +238,53 @@ static const XLOPER12 *expansion_call(HMODULE module, const char *name, double *
     if (strcmp(name, "berthelot_epsilon") == 0) { typedef XLOPER12 *(WINAPI *Udf)(double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); return udf(p[0], b[0], v[0]); }
     harness_check(0); return NULL;
 }
-void expansion(HMODULE module) {
-    unsigned count = 0;
-    const char *paths[] = {"tests/data/inverse.tsv", "tests/data/mixture.tsv"};
-    for (size_t g = 0; g < 2; ++g) {
-        FILE *file = fopen(paths[g], "r"); harness_check(file != NULL);
-        if (file == NULL) { continue; }
-        char line[2048];
-        while (fgets(line, sizeof line, file) != NULL) {
-            if (line[0] == '#') { continue; }
-            char *fields[6] = {NULL}; size_t nf = 0;
-            fields[nf++] = line;
-            for (char *c = line; *c != '\0'; ++c) { if (*c == '\t') { *c = '\0'; if (nf < 6) { fields[nf++] = c + 1; } } }
-            if (nf != (g == 0 ? 6u : 5u)) { harness_check(0); continue; }
-            double p[16] = {0}; double b[16] = {0}; double v[3] = {0};
-            size_t np = expansion_numbers(fields[1], p); size_t nb = 0;
-            double want;
-            if (g == 0) { want = strtod(fields[2], NULL); v[0] = strtod(fields[3], NULL); v[1] = strtod(fields[4], NULL); v[2] = strtod(fields[5], NULL); }
-            else { nb = expansion_numbers(fields[2], b); v[0] = strtod(fields[3], NULL); want = strtod(fields[4], NULL); }
-            const XLOPER12 *got = expansion_call(module, fields[0], p, np, b, nb, v);
-            double tol = g == 0 ? 1e-8 * want : 4 * DBL_EPSILON * fmax(fabs(want), 1e-300);
-            harness_check(got != NULL && got->xltype == xltypeNum && fabs(got->val.num - want) <= tol);
-            if (g == 0) { v[1] = 0; } else { p[0] = -1; }
-            got = expansion_call(module, fields[0], p, np, b, nb, v);
-            harness_check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum);
-            ++count;
-        }
-        harness_check(fclose(file) == 0);
+static size_t expansion_fields(char *line, char **fields) {
+    size_t nf = 1;
+    fields[0] = line;
+    for (char *c = line; *c != '\0'; ++c) {
+        if (*c != '\t') { continue; }
+        *c = '\0';
+        if (nf == 6) { return 7; }
+        fields[nf++] = c + 1;
     }
+    return nf;
+}
+static void expansion_row(HMODULE module, char **fields, size_t group) {
+    double p[16] = {0}; double b[16] = {0}; double v[3] = {0};
+    size_t np = expansion_numbers(fields[1], p); size_t nb = 0;
+    double want;
+    if (group == 0) {
+        want = strtod(fields[2], NULL); v[0] = strtod(fields[3], NULL);
+        v[1] = strtod(fields[4], NULL); v[2] = strtod(fields[5], NULL);
+    } else {
+        nb = expansion_numbers(fields[2], b); v[0] = strtod(fields[3], NULL);
+        want = strtod(fields[4], NULL);
+    }
+    const XLOPER12 *got = expansion_call(module, fields[0], p, np, b, nb, v);
+    double tol = group == 0 ? 1e-8 * want : 4 * DBL_EPSILON * fmax(fabs(want), 1e-300);
+    harness_check(got != NULL && got->xltype == xltypeNum && fabs(got->val.num - want) <= tol);
+    if (group == 0) { v[1] = 0; } else { p[0] = -1; }
+    got = expansion_call(module, fields[0], p, np, b, nb, v);
+    harness_check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum);
+}
+static unsigned expansion_file(HMODULE module, const char *path, size_t group) {
+    FILE *file = fopen(path, "r"); harness_check(file != NULL);
+    if (file == NULL) { return 0; }
+    unsigned count = 0;
+    char line[2048];
+    while (fgets(line, sizeof line, file) != NULL) {
+        if (line[0] == '#') { continue; }
+        char *fields[6] = {NULL};
+        size_t nf = expansion_fields(line, fields);
+        if (nf != (group == 0 ? 6u : 5u)) { harness_check(0); continue; }
+        expansion_row(module, fields, group);
+        ++count;
+    }
+    harness_check(fclose(file) == 0);
+    return count;
+}
+void expansion(HMODULE module) {
+    unsigned count = expansion_file(module, "tests/data/inverse.tsv", 0);
+    count += expansion_file(module, "tests/data/mixture.tsv", 1);
     harness_check(count == 67);
 }
