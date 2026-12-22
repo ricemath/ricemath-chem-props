@@ -39,7 +39,10 @@ fn kay<T: Float>(
     check: fn(&'static str, f64) -> Result<f64, Error>,
 ) -> Result<T, Error> {
     if x.is_empty() || x.len() != v.len() {
-        return Err(invalid("x", "must be non-empty and as long as the property slice"));
+        return Err(invalid(
+            "x",
+            "must be non-empty and as long as the property slice",
+        ));
     }
     let mut sum = 0.0;
     for &xi in x {
@@ -171,7 +174,7 @@ pub fn kay_omega<T: Float>(x: &[T], omega: &[T]) -> Result<T, Error> {
 pub fn lorentz_sigma<T: Float>(sigma_i: T, sigma_j: T) -> Result<T, Error> {
     let a = positive("sigma_i", sigma_i)?;
     let b = positive("sigma_j", sigma_j)?;
-    value((a + b) / 2.0)
+    value(f64::midpoint(a, b))
 }
 
 /// The Berthelot combining rule for the energy parameter of an unlike pair, with an

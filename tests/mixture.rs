@@ -1,7 +1,7 @@
 //! Replays `tests/data/mixture.tsv` (generator `tools/oracle/gen_mixture.py`) through the mixture
 //! rules and checks the error rows.
-use ricemath_chem_props::mixture::{berthelot_epsilon, kay_omega, kay_pc, kay_tc, lorentz_sigma};
 use ricemath_chem_props::Error;
+use ricemath_chem_props::mixture::{berthelot_epsilon, kay_omega, kay_pc, kay_tc, lorentz_sigma};
 
 const DATA: &str = include_str!("data/mixture.tsv");
 
@@ -29,14 +29,20 @@ fn reference_rows_agree_with_the_generator() {
             other => panic!("unknown {other}"),
         }
         .unwrap();
-        assert!((got - want).abs() <= 4.0 * f64::EPSILON * want.abs().max(1e-300), "{line}: {got}");
+        assert!(
+            (got - want).abs() <= 4.0 * f64::EPSILON * want.abs().max(1e-300),
+            "{line}: {got}"
+        );
         rows += 1;
     }
     assert_eq!(rows, 19);
 }
 
 fn invalid(r: Result<f64, Error>, arg: &str) {
-    assert!(matches!(r, Err(Error::InvalidInput { name, .. }) if name == arg), "{arg}: {r:?}");
+    assert!(
+        matches!(r, Err(Error::InvalidInput { name, .. }) if name == arg),
+        "{arg}: {r:?}"
+    );
 }
 
 #[test]

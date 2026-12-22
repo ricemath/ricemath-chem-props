@@ -29,37 +29,35 @@
 //! Input rules, in this order: the coefficients (and `tc`), `y` finite, `t_lo` and `t_hi`
 //! positive, `t_lo < t_hi`. The Wagner forms take `p` positive and need `t_hi <= tc`.
 
-use crate::dippr::{
-    dippr_100, dippr_101, dippr_102, dippr_104, dippr_105, dippr_106, dippr_107,
-};
+use crate::dippr::{dippr_100, dippr_101, dippr_102, dippr_104, dippr_105, dippr_106, dippr_107};
 use crate::error::{Error, finite, invalid, positive, value};
 use crate::float::Float;
-use crate::vapor::{wagner36_pressure, wagner_pressure};
+use crate::vapor::{wagner_pressure, wagner36_pressure};
 
 /// Number of grid intervals of the monotone check.
-const GRID: usize = 64;
+const GRID: u32 = 64;
 /// Maximum bisection steps.
 const STEPS: usize = 200;
 
 /// Finds `t` in `[lo, hi]` with `f(t) = y` for a strictly monotone `f` (grid check).
 fn solve<F: Fn(f64) -> Result<f64, Error>>(f: F, y: f64, lo: f64, hi: f64) -> Result<f64, Error> {
-    let h = (hi - lo) / GRID as f64;
+    let h = (hi - lo) / f64::from(GRID);
     let mut prev_t = lo;
     let mut prev = f(lo)?;
-    let mut dir = 0.0_f64;
+    let mut dir = 0_i8;
     let mut bracket = None;
     let mut k = 1;
     while k <= GRID {
-        let t = if k == GRID { hi } else { lo + h * k as f64 };
+        let t = if k == GRID { hi } else { lo + h * f64::from(k) };
         let v = f(t)?;
         let d = if v > prev {
-            1.0
+            1_i8
         } else if v < prev {
-            -1.0
+            -1_i8
         } else {
-            0.0
+            0_i8
         };
-        if d == 0.0 || (dir != 0.0 && d != dir) {
+        if d == 0 || (dir != 0 && d != dir) {
             return Err(Error::NoValue {
                 reason: "the function is not strictly monotone on the temperature range",
             });
@@ -77,10 +75,13 @@ fn solve<F: Fn(f64) -> Result<f64, Error>>(f: F, y: f64, lo: f64, hi: f64) -> Re
             reason: "the value is outside the range of the function on the temperature range",
         });
     };
-    let sign = if fa < y { -1.0 } else { 1.0 };
+    let ga = fa - y;
+    if ga == 0.0 {
+        return Ok(a);
+    }
     let mut n = 0;
     while n < STEPS {
-        let m = 0.5 * (a + b);
+        let m = f64::midpoint(a, b);
         if m <= a || m >= b {
             break;
         }
@@ -88,14 +89,14 @@ fn solve<F: Fn(f64) -> Result<f64, Error>>(f: F, y: f64, lo: f64, hi: f64) -> Re
         if g == 0.0 {
             return Ok(m);
         }
-        if g * sign > 0.0 {
-            b = m;
-        } else {
+        if g * ga > 0.0 {
             a = m;
+        } else {
+            b = m;
         }
         n += 1;
     }
-    Ok(0.5 * (a + b))
+    Ok(f64::midpoint(a, b))
 }
 
 /// Checks the common arguments and returns `(y, t_lo, t_hi)`.
