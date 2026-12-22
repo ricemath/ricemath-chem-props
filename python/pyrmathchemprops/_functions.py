@@ -122,7 +122,7 @@ _PART2.update(
         "kay_omega": (("x", "omega"), ("slice", "slice")),
         "lorentz_sigma": (("sigma_i", "sigma_j"), ("real", "real")),
         "berthelot_epsilon": (("eps_i", "eps_j", "k_ij"), ("real", "real", "real")),
-    }
+    },
 )
 
 PARAMETERS.update({name: params for name, (params, _) in _PART2.items()})

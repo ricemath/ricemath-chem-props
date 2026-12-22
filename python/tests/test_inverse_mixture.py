@@ -44,7 +44,11 @@ def rows() -> Iterator[tuple[str, Sequence[object], float, float, Sequence[objec
 
 @pytest.mark.parametrize(("name", "args", "expected", "tolerance", "bad"), list(rows()))
 def test_reference_and_error(
-    name: str, args: Sequence[object], expected: float, tolerance: float, bad: Sequence[object]
+    name: str,
+    args: Sequence[object],
+    expected: float,
+    tolerance: float,
+    bad: Sequence[object],
 ) -> None:
     """Given each reference, when Python calls C, then its value and invalid error agree."""
     interfaces = [_functions.FUNCTIONS, vars(chem)]

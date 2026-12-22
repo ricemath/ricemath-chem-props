@@ -180,6 +180,21 @@ before a C call occurs.
 | `parse_record`, `parse_record_f32` | `line` | `rm_chemprops_parse_record`, `rm_chemprops_parse_record_f32` | `Record` |
 | `record_eval`, `record_eval_f32` | `record, t` | `rm_chemprops_record_eval`, `rm_chemprops_record_eval_f32` | `float` |
 
+| `wagner_temperature`, `wagner_temperature_f32` | `coef, tc, pc, p, t_lo, t_hi` | `rm_chemprops_wagner_temperature`, `rm_chemprops_wagner_temperature_f32` | `float` |
+| `wagner36_temperature`, `wagner36_temperature_f32` | `coef, tc, pc, p, t_lo, t_hi` | `rm_chemprops_wagner36_temperature`, `rm_chemprops_wagner36_temperature_f32` | `float` |
+| `dippr_100_temperature`, `dippr_100_temperature_f32` | `c, y, t_lo, t_hi` | `rm_chemprops_dippr_100_temperature`, `rm_chemprops_dippr_100_temperature_f32` | `float` |
+| `dippr_101_temperature`, `dippr_101_temperature_f32` | `c, y, t_lo, t_hi` | `rm_chemprops_dippr_101_temperature`, `rm_chemprops_dippr_101_temperature_f32` | `float` |
+| `dippr_102_temperature`, `dippr_102_temperature_f32` | `c, y, t_lo, t_hi` | `rm_chemprops_dippr_102_temperature`, `rm_chemprops_dippr_102_temperature_f32` | `float` |
+| `dippr_104_temperature`, `dippr_104_temperature_f32` | `c, y, t_lo, t_hi` | `rm_chemprops_dippr_104_temperature`, `rm_chemprops_dippr_104_temperature_f32` | `float` |
+| `dippr_105_temperature`, `dippr_105_temperature_f32` | `c, y, t_lo, t_hi` | `rm_chemprops_dippr_105_temperature`, `rm_chemprops_dippr_105_temperature_f32` | `float` |
+| `dippr_106_temperature`, `dippr_106_temperature_f32` | `c, tc, y, t_lo, t_hi` | `rm_chemprops_dippr_106_temperature`, `rm_chemprops_dippr_106_temperature_f32` | `float` |
+| `dippr_107_temperature`, `dippr_107_temperature_f32` | `c, y, t_lo, t_hi` | `rm_chemprops_dippr_107_temperature`, `rm_chemprops_dippr_107_temperature_f32` | `float` |
+| `kay_tc`, `kay_tc_f32` | `x, tc` | `rm_chemprops_kay_tc`, `rm_chemprops_kay_tc_f32` | `float` |
+| `kay_pc`, `kay_pc_f32` | `x, pc` | `rm_chemprops_kay_pc`, `rm_chemprops_kay_pc_f32` | `float` |
+| `kay_omega`, `kay_omega_f32` | `x, omega` | `rm_chemprops_kay_omega`, `rm_chemprops_kay_omega_f32` | `float` |
+| `lorentz_sigma`, `lorentz_sigma_f32` | `sigma_i, sigma_j` | `rm_chemprops_lorentz_sigma`, `rm_chemprops_lorentz_sigma_f32` | `float` |
+| `berthelot_epsilon`, `berthelot_epsilon_f32` | `eps_i, eps_j, k_ij` | `rm_chemprops_berthelot_epsilon`, `rm_chemprops_berthelot_epsilon_f32` | `float` |
+
 The remaining public names describe records, version information, and errors:
 
 | Python name | C counterpart | Meaning |
