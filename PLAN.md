@@ -243,8 +243,7 @@ Data tables from the permitted sources (data rule 2), each after a provenance ro
 Lydersen and Constantinou-Gani group tables typed from the papers (the paper must be on disk first),
 CoolProp fluid constants and own Wagner, Rackett and transport fits (CoolProp in the oracle
 environment first), NASA Glenn coefficients (the report on disk first); a named-compound API over
-those tables; route X from `chemicals` or CoolProp when the owner installs them; inverse functions;
-mixture rules; C, WebAssembly, Go and Python bindings; calculator pages; units.
+those tables; route X from `chemicals` or CoolProp when the owner installs them; C, WebAssembly, Go and Python bindings; calculator pages; units.
 
 ## Not measured or not done in the seed
 

@@ -836,3 +836,177 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** One result for each temperature, as `shomate_cp` gives.
 **It fails when:** `out` and `t` differ in length. Nothing is written.
 **Method:** It calls `shomate_cp` for each lane.
+
+## Inverse functions
+
+Each function below needs a range `t_lo` to `t_hi` in which the form rises all the way or falls all the way (it is checked on 64 steps). The root is found by bisection.
+
+### wagner_temperature
+
+**In plain words:** Gives the temperature at which the Wagner 2.5-5 vapor pressure equals `p`. It is the reverse of the forward function of the same name without `_temperature`.
+
+**Inputs:** `coef`, `tc`, `pc`: as for `wagner_pressure`. `p`: the pressure, in the unit of `pc` (above 0). `t_lo`, `t_hi`: the search range in K (`0 < t_lo < t_hi <= tc`).
+
+**Result:** The temperature in K.
+
+**It fails when:** An input is not valid (the error names it), the form is not strictly monotone on the range, or the value is outside what the form takes on the range.
+
+**Example:** `let t = wagner_temperature(&coef, 560.0, 4.5e6, p, 300.0, 500.0)?;`
+
+**Method:** Bracketed bisection on the present forward function (derived, no paper read).
+
+### wagner36_temperature
+
+**In plain words:** Gives the temperature at which the Wagner 3-6 vapor pressure equals `p`. It is the reverse of the forward function of the same name without `_temperature`.
+
+**Inputs:** The same as `wagner_temperature`, with the coefficients of a 3-6 fit.
+
+**Result:** The temperature in K.
+
+**It fails when:** An input is not valid (the error names it), the form is not strictly monotone on the range, or the value is outside what the form takes on the range.
+
+**Example:** `let t = wagner36_temperature(&coef, 560.0, 4.5e6, p, 300.0, 500.0)?;`
+
+**Method:** Bracketed bisection on the present forward function (derived, no paper read).
+
+### dippr_100_temperature
+
+**In plain words:** Gives the temperature at which DIPPR form 100 has the value `y`. It is the reverse of the forward function of the same name without `_temperature`.
+
+**Inputs:** `c`: your 5 coefficients of the form. `y`: the value, in the units of the form. `t_lo`, `t_hi`: the search range in K (`0 < t_lo < t_hi`).
+
+**Result:** The temperature in K.
+
+**It fails when:** An input is not valid (the error names it), the form is not strictly monotone on the range, or the value is outside what the form takes on the range.
+
+**Example:** `let t = dippr_100_temperature(&c, y, 200.0, 400.0)?;`
+
+**Method:** Bracketed bisection on the present forward function (derived, no paper read).
+
+### dippr_101_temperature
+
+**In plain words:** Gives the temperature at which DIPPR form 101 has the value `y`. It is the reverse of the forward function of the same name without `_temperature`.
+
+**Inputs:** `c`: your 5 coefficients of the form. `y`: the value, in the units of the form. `t_lo`, `t_hi`: the search range in K (`0 < t_lo < t_hi`).
+
+**Result:** The temperature in K.
+
+**It fails when:** An input is not valid (the error names it), the form is not strictly monotone on the range, or the value is outside what the form takes on the range.
+
+**Example:** `let t = dippr_101_temperature(&c, y, 200.0, 400.0)?;`
+
+**Method:** Bracketed bisection on the present forward function (derived, no paper read).
+
+### dippr_102_temperature
+
+**In plain words:** Gives the temperature at which DIPPR form 102 has the value `y`. It is the reverse of the forward function of the same name without `_temperature`.
+
+**Inputs:** `c`: your 3 coefficients of the form. `y`: the value, in the units of the form. `t_lo`, `t_hi`: the search range in K (`0 < t_lo < t_hi`).
+
+**Result:** The temperature in K.
+
+**It fails when:** An input is not valid (the error names it), the form is not strictly monotone on the range, or the value is outside what the form takes on the range.
+
+**Example:** `let t = dippr_102_temperature(&c, y, 200.0, 400.0)?;`
+
+**Method:** Bracketed bisection on the present forward function (derived, no paper read).
+
+### dippr_104_temperature
+
+**In plain words:** Gives the temperature at which DIPPR form 104 has the value `y`. It is the reverse of the forward function of the same name without `_temperature`.
+
+**Inputs:** `c`: your 5 coefficients of the form. `y`: the value, in the units of the form. `t_lo`, `t_hi`: the search range in K (`0 < t_lo < t_hi`).
+
+**Result:** The temperature in K.
+
+**It fails when:** An input is not valid (the error names it), the form is not strictly monotone on the range, or the value is outside what the form takes on the range.
+
+**Example:** `let t = dippr_104_temperature(&c, y, 200.0, 400.0)?;`
+
+**Method:** Bracketed bisection on the present forward function (derived, no paper read).
+
+### dippr_105_temperature
+
+**In plain words:** Gives the temperature at which DIPPR form 105 has the value `y`. It is the reverse of the forward function of the same name without `_temperature`.
+
+**Inputs:** `c`: your 3 coefficients of the form. `y`: the value, in the units of the form. `t_lo`, `t_hi`: the search range in K (`0 < t_lo < t_hi`).
+
+**Result:** The temperature in K.
+
+**It fails when:** An input is not valid (the error names it), the form is not strictly monotone on the range, or the value is outside what the form takes on the range.
+
+**Example:** `let t = dippr_105_temperature(&c, y, 200.0, 400.0)?;`
+
+**Method:** Bracketed bisection on the present forward function (derived, no paper read).
+
+### dippr_106_temperature
+
+**In plain words:** Gives the temperature at which DIPPR form 106 has the value `y`. It is the reverse of the forward function of the same name without `_temperature`.
+
+**Inputs:** `c`: your 5 coefficients of the form. `tc`: the critical temperature in K (`t_hi <= tc`). `y`: the value, in the units of the form. `t_lo`, `t_hi`: the search range in K (`0 < t_lo < t_hi`).
+
+**Result:** The temperature in K.
+
+**It fails when:** An input is not valid (the error names it), the form is not strictly monotone on the range, or the value is outside what the form takes on the range.
+
+**Example:** `let t = dippr_106_temperature(&c, 600.0, y, 200.0, 500.0)?;`
+
+**Method:** Bracketed bisection on the present forward function (derived, no paper read).
+
+### dippr_107_temperature
+
+**In plain words:** Gives the temperature at which DIPPR form 107 has the value `y`. It is the reverse of the forward function of the same name without `_temperature`.
+
+**Inputs:** `c`: your 5 coefficients of the form. `y`: the value, in the units of the form. `t_lo`, `t_hi`: the search range in K (`0 < t_lo < t_hi`).
+
+**Result:** The temperature in K.
+
+**It fails when:** An input is not valid (the error names it), the form is not strictly monotone on the range, or the value is outside what the form takes on the range.
+
+**Example:** `let t = dippr_107_temperature(&c, y, 200.0, 400.0)?;`
+
+**Method:** Bracketed bisection on the present forward function (derived, no paper read).
+
+## Mixture rules
+
+### kay_tc, kay_pc, kay_omega
+
+**In plain words:** The mole-fraction average of the critical temperature, critical pressure or acentric factor of the components.
+
+**Inputs:** `x`: mole fractions (finite, at least 0, sum 1 within 1e-9). `tc` (K), `pc` (one pressure unit) or `omega`: one value for each component, in the order of `x`.
+
+**Result:** The mixture value in the unit of the inputs.
+
+**It fails when:** `x` is empty, differs in length, does not sum to 1, or an entry is not valid.
+
+**Example:** `let t = kay_tc(&[0.25, 0.75], &[400.0, 600.0])?;`
+
+**Method:** `y = sum x_i v_i`.
+
+### lorentz_sigma
+
+**In plain words:** The collision diameter of an unlike pair: the mean of the two diameters.
+
+**Inputs:** `sigma_i`, `sigma_j`: diameters above 0.
+
+**Result:** `(sigma_i + sigma_j) / 2`.
+
+**It fails when:** A diameter is not finite or not above 0.
+
+**Example:** `let s = lorentz_sigma(3.0, 4.0)?;`
+
+**Method:** The Lorentz rule.
+
+### berthelot_epsilon
+
+**In plain words:** The energy parameter of an unlike pair, with an interaction parameter that you choose.
+
+**Inputs:** `eps_i`, `eps_j`: energies at least 0. `k_ij`: finite and below 1 (0 gives the plain geometric mean).
+
+**Result:** `(1 - k_ij) * sqrt(eps_i * eps_j)`.
+
+**It fails when:** An input is not valid.
+
+**Example:** `let e = berthelot_epsilon(100.0, 400.0, 0.0)?;`
+
+**Method:** The Berthelot rule with an interaction parameter.

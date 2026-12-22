@@ -31,3 +31,26 @@ Go part (2026-12-16): this file lists no function as built by this row (`antoine
 MATLAB/Octave and Excel (Office.js and XLL) part (2026-12-16): this file lists no function as built by this row (`antoine_temperature` predates it and is not part of it), so no MATLAB, Office.js or XLL function is added.
 
 Ada and Perl part (2026-12-16): this file lists no function as built by this row (`antoine_temperature` predates it and is not part of it), so no Ada port and no Perl binding is added.
+
+## Rust part (2026-12-22): built
+
+The owner approved the work. The modules `src/inverse.rs` and `src/mixture.rs` (specs `spec/inverse.yaml` and `spec/mixture.yaml`, tests `tests/inverse.rs` and `tests/mixture.rs`) are built. The methods are derived (bracketed bisection; the definitions of the rules), so each citation is `read: none`, `locator: missing`. The reference rows come from `tools/oracle/gen_inverse.py` and `tools/oracle/gen_mixture.py` into `tests/data/`. `antoine_temperature` stays in `src/vapor.rs`. Nothing is left out. The `capi/` and other language folders are not changed: the next tasks bind these signatures.
+
+Signatures (`T: Float`; `Result<T, Error>`):
+
+```text
+pub fn wagner_temperature<T: Float>(coef: &[T; 4], tc: T, pc: T, p: T, t_lo: T, t_hi: T)
+pub fn wagner36_temperature<T: Float>(coef: &[T; 4], tc: T, pc: T, p: T, t_lo: T, t_hi: T)
+pub fn dippr_100_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T)
+pub fn dippr_101_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T)
+pub fn dippr_102_temperature<T: Float>(c: &[T; 4], y: T, t_lo: T, t_hi: T)
+pub fn dippr_104_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T)
+pub fn dippr_105_temperature<T: Float>(c: &[T; 4], y: T, t_lo: T, t_hi: T)
+pub fn dippr_106_temperature<T: Float>(c: &[T; 5], tc: T, y: T, t_lo: T, t_hi: T)
+pub fn dippr_107_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T)
+pub fn kay_tc<T: Float>(x: &[T], tc: &[T])
+pub fn kay_pc<T: Float>(x: &[T], pc: &[T])
+pub fn kay_omega<T: Float>(x: &[T], omega: &[T])
+pub fn lorentz_sigma<T: Float>(sigma_i: T, sigma_j: T)
+pub fn berthelot_epsilon<T: Float>(eps_i: T, eps_j: T, k_ij: T)
+```
