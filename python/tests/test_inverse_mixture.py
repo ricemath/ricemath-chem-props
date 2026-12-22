@@ -51,7 +51,8 @@ def test_reference_and_error(
         path = Path(directory) / "_native_pyo3.abi3.so"
         spec = importlib.util.spec_from_file_location("pyrmathchemprops._native_pyo3", path)
         if spec is None or spec.loader is None:
-            raise AssertionError("cannot load PyO3 interface")
+            msg = "cannot load PyO3 interface"
+            raise AssertionError(msg)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         interfaces.append(vars(module))

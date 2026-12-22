@@ -100,7 +100,7 @@ int main(int argc, char **argv) {
     Info info; harness_symbol(module, "xlAddInManagerInfo12", (void *)&info);
     if (open != NULL) { harness_check(open() == 1); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { harness_check(seen[i] == 1); }
-    harness_check(frees == 1); array_edges(module); coverage(); replay(module, argv[2]);
+    harness_check(frees == 1); array_edges(module); coverage(); replay(module, argv[2]); expansion(module);
     numeric(module, "xll_cg_tc", rm_chemprops_cg_tc); numeric(module, "xll_cg_pc", rm_chemprops_cg_pc); numeric(module, "xll_cg_vc", rm_chemprops_cg_vc);
     text_udf(module);
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};

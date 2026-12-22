@@ -22,3 +22,5 @@ void replay(HMODULE module, const char *path);
 void docs_check(HMODULE module);
 
 #endif
+
+void expansion(HMODULE module);

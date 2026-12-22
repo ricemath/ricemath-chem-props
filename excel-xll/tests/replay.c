@@ -9,6 +9,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <float.h>
+#include <math.h>
 static const char *const functions[] = {
     "is_inchikey", "cg_tc", "cg_pc", "cg_vc", "cg_tb", "cg_tm", "cg_omega", "rackett_volume",
     "rackett_volume_ref", "costald_volume", "dippr_100", "dippr_101", "dippr_102", "dippr_104", "dippr_105", "dippr_106",
@@ -177,4 +179,68 @@ void replay(HMODULE module, const char *path) {
     harness_check(ended != 0); harness_check(state.differences == 0); harness_check(state.replayed != 0); harness_check(fclose(file) == 0);
     for (unsigned i = 1; i < 60; ++i) { if (state.samples[i] == 0) { printf("No valid replay: %s\n", functions[i]); harness_check(0); } }
     printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total rows)\n", state.replayed, state.skipped, state.differences, total);
+}
+
+/* Read expansion references in place and call the registered UDFs with their native ABI. */
+static size_t expansion_numbers(char *text, double *values) {
+    size_t count = 0;
+    char *end = text;
+    while (*text != '\0') {
+        double value = strtod(text, &end);
+        if (end == text || count == 16) { break; }
+        values[count++] = value; text = end;
+    }
+    return count;
+}
+static const XLOPER12 *expansion_call(HMODULE module, const char *name, double *p, size_t np, double *b, size_t nb, const double *v) {
+    char symbol[128]; (void)snprintf(symbol, sizeof symbol, "xll_%s", name);
+    FARPROC address = GetProcAddress(module, symbol);
+    if (address == NULL) { harness_check(0); return NULL; }
+    XLOPER12 cells[16]; XLOPER12 first = multi(p, np, cells);
+    XLOPER12 other[16]; XLOPER12 second = multi(b, nb, other);
+    if (strcmp(name, "wagner_temperature") == 0) { typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); first.val.array.columns = 4; return udf(&first, p[4], p[5], v[0], v[1], v[2]); }
+    if (strcmp(name, "wagner36_temperature") == 0) { typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); first.val.array.columns = 4; return udf(&first, p[4], p[5], v[0], v[1], v[2]); }
+    if (strcmp(name, "dippr_100_temperature") == 0) { typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); first.val.array.columns = 5; return udf(&first, v[0], v[1], v[2]); }
+    if (strcmp(name, "dippr_101_temperature") == 0) { typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); first.val.array.columns = 5; return udf(&first, v[0], v[1], v[2]); }
+    if (strcmp(name, "dippr_102_temperature") == 0) { typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); first.val.array.columns = 4; return udf(&first, v[0], v[1], v[2]); }
+    if (strcmp(name, "dippr_104_temperature") == 0) { typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); first.val.array.columns = 5; return udf(&first, v[0], v[1], v[2]); }
+    if (strcmp(name, "dippr_105_temperature") == 0) { typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); first.val.array.columns = 4; return udf(&first, v[0], v[1], v[2]); }
+    if (strcmp(name, "dippr_106_temperature") == 0) { typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); first.val.array.columns = 5; return udf(&first, p[5], v[0], v[1], v[2]); }
+    if (strcmp(name, "dippr_107_temperature") == 0) { typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); first.val.array.columns = 5; return udf(&first, v[0], v[1], v[2]); }
+    if (strcmp(name, "kay_tc") == 0) { typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, const XLOPER12 *); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); return udf(&first, &second); }
+    if (strcmp(name, "kay_pc") == 0) { typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, const XLOPER12 *); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); return udf(&first, &second); }
+    if (strcmp(name, "kay_omega") == 0) { typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, const XLOPER12 *); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); return udf(&first, &second); }
+    if (strcmp(name, "lorentz_sigma") == 0) { typedef XLOPER12 *(WINAPI *Udf)(double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); return udf(p[0], b[0]); }
+    if (strcmp(name, "berthelot_epsilon") == 0) { typedef XLOPER12 *(WINAPI *Udf)(double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); return udf(p[0], b[0], v[0]); }
+    harness_check(0); return NULL;
+}
+void expansion(HMODULE module) {
+    unsigned count = 0;
+    const char *paths[] = {"tests/data/inverse.tsv", "tests/data/mixture.tsv"};
+    for (size_t g = 0; g < 2; ++g) {
+        FILE *file = fopen(paths[g], "r"); harness_check(file != NULL);
+        if (file == NULL) { continue; }
+        char line[2048];
+        while (fgets(line, sizeof line, file) != NULL) {
+            if (line[0] == '#') { continue; }
+            char *fields[6] = {NULL}; size_t nf = 0;
+            fields[nf++] = line;
+            for (char *c = line; *c != '\0'; ++c) { if (*c == '\t') { *c = '\0'; if (nf < 6) { fields[nf++] = c + 1; } } }
+            if (nf != (g == 0 ? 6u : 5u)) { harness_check(0); continue; }
+            double p[16] = {0}; double b[16] = {0}; double v[3] = {0};
+            size_t np = expansion_numbers(fields[1], p); size_t nb = 0;
+            double want;
+            if (g == 0) { want = strtod(fields[2], NULL); v[0] = strtod(fields[3], NULL); v[1] = strtod(fields[4], NULL); v[2] = strtod(fields[5], NULL); }
+            else { nb = expansion_numbers(fields[2], b); v[0] = strtod(fields[3], NULL); want = strtod(fields[4], NULL); }
+            const XLOPER12 *got = expansion_call(module, fields[0], p, np, b, nb, v);
+            double tol = g == 0 ? 1e-8 * want : 4 * DBL_EPSILON * fmax(fabs(want), 1e-300);
+            harness_check(got != NULL && got->xltype == xltypeNum && fabs(got->val.num - want) <= tol);
+            if (g == 0) { v[1] = 0; } else if (strncmp(fields[0], "kay", 3) == 0) { p[0] = -1; } else { p[0] = -1; }
+            got = expansion_call(module, fields[0], p, np, b, nb, v);
+            harness_check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum);
+            ++count;
+        }
+        harness_check(fclose(file) == 0);
+    }
+    harness_check(count == 67);
 }
