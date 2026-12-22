@@ -124,6 +124,30 @@ static int32_t reference_record(const double *a, double *out) {
 #define REF_qb8(core, a, n, out) core((a) + 0, (a)[8], (out), NULL)
 #define REF_bbb(core, a, n, out) core((a)[0], (a)[1], (a)[2], (out), NULL)
 #define REF_qbbb4(core, a, n, out) core((a) + 0, (a)[4], (a)[5], (a)[6], (out), NULL)
+#define REF_qbbbbb4(f, a, n, o) ((n) == 9 ? (f)((a), (a)[4], (a)[5], (a)[6], (a)[7], (a)[8], (o), NULL) : RM_CHEMPROPS_INVALID_INPUT)
+static const XLOPER12 *call_qbbbbb4(FARPROC address, const double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double, double, double); Udf udf;
+    if (n != 9) { return NULL; }
+    memcpy((void *)&udf, (const void *)&address, sizeof udf);
+    XLOPER12 cells[4]; XLOPER12 input = multi(a, 4, cells);
+    return udf(&input, a[4], a[5], a[6], a[7], a[8]);
+}
+#define REF_qbbb5(f, a, n, o) ((n) == 8 ? (f)((a), (a)[5], (a)[6], (a)[7], (o), NULL) : RM_CHEMPROPS_INVALID_INPUT)
+static const XLOPER12 *call_qbbb5(FARPROC address, const double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf;
+    if (n != 8) { return NULL; }
+    memcpy((void *)&udf, (const void *)&address, sizeof udf);
+    XLOPER12 cells[5]; XLOPER12 input = multi(a, 5, cells);
+    return udf(&input, a[5], a[6], a[7]);
+}
+#define REF_qbbbb5(f, a, n, o) ((n) == 9 ? (f)((a), (a)[5], (a)[6], (a)[7], (a)[8], (o), NULL) : RM_CHEMPROPS_INVALID_INPUT)
+static const XLOPER12 *call_qbbbb5(FARPROC address, const double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double, double); Udf udf;
+    if (n != 9) { return NULL; }
+    memcpy((void *)&udf, (const void *)&address, sizeof udf);
+    XLOPER12 cells[5]; XLOPER12 input = multi(a, 5, cells);
+    return udf(&input, a[5], a[6], a[7], a[8]);
+}
 #define UDF(name, id, shape, help) static int32_t ref_##name(const double *a, size_t n, double *out) { (void)a; (void)n; (void)out; return REF_##shape(rm_chemprops_##name, a, n, out); }
 #include "udf_list.h"
 #undef UDF

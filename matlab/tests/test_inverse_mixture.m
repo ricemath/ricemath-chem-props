@@ -24,22 +24,7 @@ function test_inverse_mixture()
                 bad = args;
                 bad{end - 1} = 0;
             else
-                if strncmp(name, 'kay', 3)
-                    args = {sscanf(f{2}, '%f')', sscanf(f{3}, '%f')'};
-                else
-                    args = {str2double(f{2}), str2double(f{3})};
-                    if ~strcmp(f{4}, '-')
-                        args{3} = str2double(f{4});
-                    end
-                end
-                want = str2double(f{5});
-                tol = 4 * eps * max(abs(want), 1e-300);
-                bad = args;
-                if strncmp(name, 'kay', 3)
-                    bad{1} = [];
-                else
-                    bad{1} = -1;
-                end
+                [args, want, tol, bad] = mixture_args(name, f);
             end
             fun = str2func(['ricemath.chemprops.' name]);
             got = fun(args{:});
@@ -50,6 +35,26 @@ function test_inverse_mixture()
         end
     end
     assert(count == 67);
+end
+
+function [args, want, tol, bad] = mixture_args(name, f)
+    % MIXTURE_ARGS Read the input and expected result of one mixture reference row.
+    if strncmp(name, 'kay', 3)
+        args = {sscanf(f{2}, '%f')', sscanf(f{3}, '%f')'};
+    else
+        args = {str2double(f{2}), str2double(f{3})};
+        if ~strcmp(f{4}, '-')
+            args{3} = str2double(f{4});
+        end
+    end
+    want = str2double(f{5});
+    tol = 4 * eps * max(abs(want), 1e-300);
+    bad = args;
+    if strncmp(name, 'kay', 3)
+        bad{1} = [];
+    else
+        bad{1} = -1;
+    end
 end
 
 %!test
