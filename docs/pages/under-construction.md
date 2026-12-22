@@ -8,12 +8,6 @@
 
 Under construction. R users will get the same functions as the Rust crate, as an R package. Use the [Python page](https://github.com/ricemath/ricemath-chem-props/blob/main/python/README.md) or the [C page](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/c-api.md) now.
 
-<a id="java"></a>
-
-## Java
-
-Under construction. Java users will get the same functions as the Rust crate, as a Java package. Use the [JavaScript page](https://github.com/ricemath/ricemath-chem-props/blob/main/wasm/js/README.md) or the [C page](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/c-api.md) now.
-
 <a id="kotlin"></a>
 
 ## Kotlin
