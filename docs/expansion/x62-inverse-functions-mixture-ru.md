@@ -55,6 +55,10 @@ pub fn lorentz_sigma<T: Float>(sigma_i: T, sigma_j: T)
 pub fn berthelot_epsilon<T: Float>(eps_i: T, eps_j: T, k_ij: T)
 ```
 
+<<<<<<< HEAD
 ## Binding update (2026-12-22)
 
 All nine inverse functions and five mixture rules have C double/float exports, Java overloads, Python interfaces (ctypes and PyO3), Perl functions, and MATLAB/Octave wrappers. Their tests read the reference files in place. Excel XLL exports and in-place reference replay are also added. R, Fortran and COBOL remain to be completed. The full gate is blocked by the existing complete C/WebAssembly export check; wasm/ is outside this task scope.
+=======
+Native ports part (2026-12-22): Go has all 14 functions (`go/inverse.go`, `go/mixture.go`, tests `go/inverse_test.go` and `go/mixture_test.go`, README sections). Ada, WebAssembly and the Excel add-in do not have them yet.
+>>>>>>> 45e51b777474420e6eb9c7fa10a794d4470ff978

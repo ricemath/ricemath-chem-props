@@ -138,6 +138,20 @@ Each name links to its section. All numerical functions are generic over `T Floa
 | [`Dippr105`](#dippr105) | Works out the density of a liquid at a given temperature. |
 | [`Dippr106`](#dippr106) | Works out a property that falls to zero at the critical temperature, such as the enthalpy of vaporization or the surface tension. |
 | [`Dippr107`](#dippr107) | Works out the heat capacity of an ideal gas at a given temperature. |
+| [`WagnerTemperature`](#wagnertemperature) | Tells you at which temperature a liquid has a given vapor pressure, from its critical point and four Wagner numbers. |
+| [`Wagner36Temperature`](#wagner36temperature) | Tells you at which temperature a liquid has a given vapor pressure, from the critical point and four Wagner numbers of the second form. |
+| [`Dippr100Temperature`](#dippr100temperature) | Tells you at which temperature DIPPR form 100 gives a property value. It is the reverse of `Dippr100`. |
+| [`Dippr101Temperature`](#dippr101temperature) | Tells you at which temperature DIPPR form 101 gives a property value. It is the reverse of `Dippr101`. |
+| [`Dippr102Temperature`](#dippr102temperature) | Tells you at which temperature DIPPR form 102 gives a property value. It is the reverse of `Dippr102`. |
+| [`Dippr104Temperature`](#dippr104temperature) | Tells you at which temperature DIPPR form 104 gives a property value. It is the reverse of `Dippr104`. |
+| [`Dippr105Temperature`](#dippr105temperature) | Tells you at which temperature DIPPR form 105 gives a property value. It is the reverse of `Dippr105`. |
+| [`Dippr106Temperature`](#dippr106temperature) | Tells you at which temperature DIPPR form 106 gives a property value. It is the reverse of `Dippr106`. |
+| [`Dippr107Temperature`](#dippr107temperature) | Tells you at which temperature DIPPR form 107 gives a property value. It is the reverse of `Dippr107`. |
+| [`KayTc`](#kaytc) | Tells you the pseudo-critical temperature of a mixture by Kay's rule. |
+| [`KayPc`](#kaypc) | Tells you the pseudo-critical pressure of a mixture by Kay's rule. |
+| [`KayOmega`](#kayomega) | Tells you the acentric factor of a mixture by Kay's rule. |
+| [`LorentzSigma`](#lorentzsigma) | Tells you the collision diameter of a pair of unlike molecules by the Lorentz rule. |
+| [`BerthelotEpsilon`](#berthelotepsilon) | Tells you the energy parameter of a pair of unlike molecules by the Berthelot rule. |
 | [`Nasa7CpR`](#nasa7cpr) | Tells you how much heat an ideal gas needs to warm up by 1 K, as a ratio to the gas constant. |
 | [`Nasa7HRt`](#nasa7hrt) | Tells you the enthalpy of an ideal gas, as a ratio to `R t`. |
 | [`Nasa7SR`](#nasa7sr) | Tells you the entropy of an ideal gas, as a ratio to the gas constant. |
@@ -842,6 +856,436 @@ value: 40503.58364
 ```
 
 - **Method:** DIPPR form 107, with a `sinh` term and a `cosh` term.
+
+### `WagnerTemperature`
+
+- **In plain words:** Tells you at which temperature a liquid has a given vapor pressure, from its critical point and four Wagner numbers.
+- **Call:** `func WagnerTemperature[T Float](coef [4]T, tc, pc, p, tLo, tHi T) (T, error)`. With `float32` arguments, `T` is `float32`: the function computes in `float64` and rounds the result once. With `float64` arguments, `T` is `float64`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coef` | `[4]T` | your unit | the four Wagner numbers. | finite |
+| `tc` | `T` | K | the critical temperature. | finite, above 0 |
+| `pc` | `T` | your unit | the critical pressure. | finite, above 0 |
+| `p` | `T` | your unit | the pressure, in the unit of `pc`. | finite, above 0 |
+| `tLo` | `T` | K | the low end of the search range. | above 0 |
+| `tHi` | `T` | K | the high end of the search range. | above `tLo`, not above `tc` |
+
+- **Result:** `T`. The temperature in K at which `WagnerPressure` gives `p`.
+- **Errors:** The function returns `*InvalidInputError` (`errors.Is(err, chemprops.ErrInvalidInput)`) for a bad argument, and `*NoValueError` (`errors.Is(err, chemprops.ErrNoValue)`) when the result has no value. Cause and correction: An input is out of its limits, the form is not strictly monotone on the range, or the value is outside the range of the form: change the search range.
+- **Example:**
+
+```go
+value, err := chemprops.WagnerTemperature([4]float64{-7.8, 1.6, -2.1, -2.9}, 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", value)
+```
+
+```text
+value: 250
+```
+
+- **Method:** bisection of `WagnerPressure`, after a check on a grid of 64 intervals that the pressure is strictly monotone in the temperature on the range.
+
+### `Wagner36Temperature`
+
+- **In plain words:** Tells you at which temperature a liquid has a given vapor pressure, from the critical point and four Wagner numbers of the second form.
+- **Call:** `func Wagner36Temperature[T Float](coef [4]T, tc, pc, p, tLo, tHi T) (T, error)`. With `float32` arguments, `T` is `float32`: the function computes in `float64` and rounds the result once. With `float64` arguments, `T` is `float64`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coef` | `[4]T` | your unit | the four Wagner numbers. | finite |
+| `tc` | `T` | K | the critical temperature. | finite, above 0 |
+| `pc` | `T` | your unit | the critical pressure. | finite, above 0 |
+| `p` | `T` | your unit | the pressure, in the unit of `pc`. | finite, above 0 |
+| `tLo` | `T` | K | the low end of the search range. | above 0 |
+| `tHi` | `T` | K | the high end of the search range. | above `tLo`, not above `tc` |
+
+- **Result:** `T`. The temperature in K at which `Wagner36Pressure` gives `p`.
+- **Errors:** The function returns `*InvalidInputError` (`errors.Is(err, chemprops.ErrInvalidInput)`) for a bad argument, and `*NoValueError` (`errors.Is(err, chemprops.ErrNoValue)`) when the result has no value. Cause and correction: An input is out of its limits, the form is not strictly monotone on the range, or the value is outside the range of the form: change the search range.
+- **Example:**
+
+```go
+value, err := chemprops.Wagner36Temperature([4]float64{-7.8, 1.6, -2.1, -2.9}, 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", value)
+```
+
+```text
+value: 250
+```
+
+- **Method:** bisection of `Wagner36Pressure`, after a check on a grid of 64 intervals that the pressure is strictly monotone in the temperature on the range.
+
+### `Dippr100Temperature`
+
+- **In plain words:** Tells you at which temperature DIPPR form 100 gives a property value. It is the reverse of `Dippr100`.
+- **Call:** `func Dippr100Temperature[T Float](c [5]T, y, tLo, tHi T) (T, error)`. With `float32` arguments, `T` is `float32`: the function computes in `float64` and rounds the result once. With `float64` arguments, `T` is `float64`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `[5]T` | your unit | the DIPPR 100 coefficients. | finite |
+| `y` | `T` | your unit | the property value to find the temperature for. | finite |
+| `tLo` | `T` | K | the low end of the search range. | above 0 |
+| `tHi` | `T` | K | the high end of the search range. | above `tLo` |
+
+- **Result:** `T`. The temperature in K at which `Dippr100` gives `y`.
+- **Errors:** The function returns `*InvalidInputError` (`errors.Is(err, chemprops.ErrInvalidInput)`) for a bad argument, and `*NoValueError` (`errors.Is(err, chemprops.ErrNoValue)`) when the result has no value. Cause and correction: An input is out of its limits, the form is not strictly monotone on the range, or the value is outside the range of the form: change the search range.
+- **Example:**
+
+```go
+value, err := chemprops.Dippr100Temperature([5]float64{2.0, 0.5, 0.0, 0.0, 0.0}, 127.0, 200.0, 450.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", value)
+```
+
+```text
+value: 250
+```
+
+- **Method:** bisection of DIPPR form 100, after a check on a grid of 64 intervals that the form is strictly monotone on the range.
+
+### `Dippr101Temperature`
+
+- **In plain words:** Tells you at which temperature DIPPR form 101 gives a property value. It is the reverse of `Dippr101`.
+- **Call:** `func Dippr101Temperature[T Float](c [5]T, y, tLo, tHi T) (T, error)`. With `float32` arguments, `T` is `float32`: the function computes in `float64` and rounds the result once. With `float64` arguments, `T` is `float64`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `[5]T` | your unit | the DIPPR 101 coefficients. | finite |
+| `y` | `T` | your unit | the property value to find the temperature for. | finite |
+| `tLo` | `T` | K | the low end of the search range. | above 0 |
+| `tHi` | `T` | K | the high end of the search range. | above `tLo` |
+
+- **Result:** `T`. The temperature in K at which `Dippr101` gives `y`.
+- **Errors:** The function returns `*InvalidInputError` (`errors.Is(err, chemprops.ErrInvalidInput)`) for a bad argument, and `*NoValueError` (`errors.Is(err, chemprops.ErrNoValue)`) when the result has no value. Cause and correction: An input is out of its limits, the form is not strictly monotone on the range, or the value is outside the range of the form: change the search range.
+- **Example:**
+
+```go
+value, err := chemprops.Dippr101Temperature([5]float64{1.0, -100.0, 0.0, 0.0, 0.0}, 1.8221188003905089, 200.0, 450.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", value)
+```
+
+```text
+value: 250
+```
+
+- **Method:** bisection of DIPPR form 101, after a check on a grid of 64 intervals that the form is strictly monotone on the range.
+
+### `Dippr102Temperature`
+
+- **In plain words:** Tells you at which temperature DIPPR form 102 gives a property value. It is the reverse of `Dippr102`.
+- **Call:** `func Dippr102Temperature[T Float](c [4]T, y, tLo, tHi T) (T, error)`. With `float32` arguments, `T` is `float32`: the function computes in `float64` and rounds the result once. With `float64` arguments, `T` is `float64`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `[4]T` | your unit | the DIPPR 102 coefficients. | finite |
+| `y` | `T` | your unit | the property value to find the temperature for. | finite |
+| `tLo` | `T` | K | the low end of the search range. | above 0 |
+| `tHi` | `T` | K | the high end of the search range. | above `tLo` |
+
+- **Result:** `T`. The temperature in K at which `Dippr102` gives `y`.
+- **Errors:** The function returns `*InvalidInputError` (`errors.Is(err, chemprops.ErrInvalidInput)`) for a bad argument, and `*NoValueError` (`errors.Is(err, chemprops.ErrNoValue)`) when the result has no value. Cause and correction: An input is out of its limits, the form is not strictly monotone on the range, or the value is outside the range of the form: change the search range.
+- **Example:**
+
+```go
+value, err := chemprops.Dippr102Temperature([4]float64{1.0, 1.0, 0.0, 0.0}, 250.0, 200.0, 450.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", value)
+```
+
+```text
+value: 250
+```
+
+- **Method:** bisection of DIPPR form 102, after a check on a grid of 64 intervals that the form is strictly monotone on the range.
+
+### `Dippr104Temperature`
+
+- **In plain words:** Tells you at which temperature DIPPR form 104 gives a property value. It is the reverse of `Dippr104`.
+- **Call:** `func Dippr104Temperature[T Float](c [5]T, y, tLo, tHi T) (T, error)`. With `float32` arguments, `T` is `float32`: the function computes in `float64` and rounds the result once. With `float64` arguments, `T` is `float64`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `[5]T` | your unit | the DIPPR 104 coefficients. | finite |
+| `y` | `T` | your unit | the property value to find the temperature for. | finite |
+| `tLo` | `T` | K | the low end of the search range. | above 0 |
+| `tHi` | `T` | K | the high end of the search range. | above `tLo` |
+
+- **Result:** `T`. The temperature in K at which `Dippr104` gives `y`.
+- **Errors:** The function returns `*InvalidInputError` (`errors.Is(err, chemprops.ErrInvalidInput)`) for a bad argument, and `*NoValueError` (`errors.Is(err, chemprops.ErrNoValue)`) when the result has no value. Cause and correction: An input is out of its limits, the form is not strictly monotone on the range, or the value is outside the range of the form: change the search range.
+- **Example:**
+
+```go
+value, err := chemprops.Dippr104Temperature([5]float64{1.0, 100.0, 0.0, 0.0, 0.0}, 1.4, 200.0, 450.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", value)
+```
+
+```text
+value: 250
+```
+
+- **Method:** bisection of DIPPR form 104, after a check on a grid of 64 intervals that the form is strictly monotone on the range.
+
+### `Dippr105Temperature`
+
+- **In plain words:** Tells you at which temperature DIPPR form 105 gives a property value. It is the reverse of `Dippr105`.
+- **Call:** `func Dippr105Temperature[T Float](c [4]T, y, tLo, tHi T) (T, error)`. With `float32` arguments, `T` is `float32`: the function computes in `float64` and rounds the result once. With `float64` arguments, `T` is `float64`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `[4]T` | your unit | the DIPPR 105 coefficients. | finite |
+| `y` | `T` | your unit | the property value to find the temperature for. | finite |
+| `tLo` | `T` | K | the low end of the search range. | above 0 |
+| `tHi` | `T` | K | the high end of the search range. | above `tLo` |
+
+- **Result:** `T`. The temperature in K at which `Dippr105` gives `y`.
+- **Errors:** The function returns `*InvalidInputError` (`errors.Is(err, chemprops.ErrInvalidInput)`) for a bad argument, and `*NoValueError` (`errors.Is(err, chemprops.ErrNoValue)`) when the result has no value. Cause and correction: An input is out of its limits, the form is not strictly monotone on the range, or the value is outside the range of the form: change the search range.
+- **Example:**
+
+```go
+value, err := chemprops.Dippr105Temperature([4]float64{1.0, 0.25, 600.0, 0.3}, 13.008606632701007, 200.0, 450.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", value)
+```
+
+```text
+value: 250
+```
+
+- **Method:** bisection of DIPPR form 105, after a check on a grid of 64 intervals that the form is strictly monotone on the range.
+
+### `Dippr106Temperature`
+
+- **In plain words:** Tells you at which temperature DIPPR form 106 gives a property value. It is the reverse of `Dippr106`.
+- **Call:** `func Dippr106Temperature[T Float](c [5]T, tc, y, tLo, tHi T) (T, error)`. With `float32` arguments, `T` is `float32`: the function computes in `float64` and rounds the result once. With `float64` arguments, `T` is `float64`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `[5]T` | your unit | the DIPPR 106 coefficients. | finite |
+| `tc` | `T` | K | the critical temperature. | finite, above 0 |
+| `y` | `T` | your unit | the property value to find the temperature for. | finite |
+| `tLo` | `T` | K | the low end of the search range. | above 0 |
+| `tHi` | `T` | K | the high end of the search range. | above `tLo`, not above `tc` |
+
+- **Result:** `T`. The temperature in K at which `Dippr106` gives `y`.
+- **Errors:** The function returns `*InvalidInputError` (`errors.Is(err, chemprops.ErrInvalidInput)`) for a bad argument, and `*NoValueError` (`errors.Is(err, chemprops.ErrNoValue)`) when the result has no value. Cause and correction: An input is out of its limits, the form is not strictly monotone on the range, or the value is outside the range of the form: change the search range.
+- **Example:**
+
+```go
+value, err := chemprops.Dippr106Temperature([5]float64{0.5, 0.3, 0.0, 0.0, 0.0}, 600.0, 0.4253486341099755, 200.0, 450.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", value)
+```
+
+```text
+value: 250
+```
+
+- **Method:** bisection of DIPPR form 106, after a check on a grid of 64 intervals that the form is strictly monotone on the range.
+
+### `Dippr107Temperature`
+
+- **In plain words:** Tells you at which temperature DIPPR form 107 gives a property value. It is the reverse of `Dippr107`.
+- **Call:** `func Dippr107Temperature[T Float](c [5]T, y, tLo, tHi T) (T, error)`. With `float32` arguments, `T` is `float32`: the function computes in `float64` and rounds the result once. With `float64` arguments, `T` is `float64`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `[5]T` | your unit | the DIPPR 107 coefficients. | finite |
+| `y` | `T` | your unit | the property value to find the temperature for. | finite |
+| `tLo` | `T` | K | the low end of the search range. | above 0 |
+| `tHi` | `T` | K | the high end of the search range. | above `tLo` |
+
+- **Result:** `T`. The temperature in K at which `Dippr107` gives `y`.
+- **Errors:** The function returns `*InvalidInputError` (`errors.Is(err, chemprops.ErrInvalidInput)`) for a bad argument, and `*NoValueError` (`errors.Is(err, chemprops.ErrNoValue)`) when the result has no value. Cause and correction: An input is out of its limits, the form is not strictly monotone on the range, or the value is outside the range of the form: change the search range.
+- **Example:**
+
+```go
+value, err := chemprops.Dippr107Temperature([5]float64{1.0, 100.0, 500.0, 0.0, 300.0}, 31.408731935228438, 200.0, 450.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", value)
+```
+
+```text
+value: 250
+```
+
+- **Method:** bisection of DIPPR form 107, after a check on a grid of 64 intervals that the form is strictly monotone on the range.
+
+### `KayTc`
+
+- **In plain words:** Tells you the pseudo-critical temperature of a mixture by Kay's rule.
+- **Call:** `func KayTc[T Float](x, tc []T) (T, error)`. With `float32` arguments, `T` is `float32`: the function computes in `float64` and rounds the result once. With `float64` arguments, `T` is `float64`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | none | the mole fractions. | each at least 0, sum 1, same length as `tc` |
+| `tc` | `[]T` | K | the critical temperatures. | finite, above 0 |
+
+- **Result:** `T`. The mixture value, in the unit of `tc`.
+- **Errors:** The function returns `*InvalidInputError` (`errors.Is(err, chemprops.ErrInvalidInput)`) for a bad argument, and `*NoValueError` (`errors.Is(err, chemprops.ErrNoValue)`) when the result has no value. Cause and correction: An input is out of its limits: check the table and that the mole fractions sum to 1.
+- **Example:**
+
+```go
+value, err := chemprops.KayTc([]float64{0.5, 0.25, 0.25}, []float64{400.0, 520.0, 610.0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", value)
+```
+
+```text
+value: 482.5
+```
+
+- **Method:** the mole-fraction average, `sum(x[i]*tc[i])`.
+
+### `KayPc`
+
+- **In plain words:** Tells you the pseudo-critical pressure of a mixture by Kay's rule.
+- **Call:** `func KayPc[T Float](x, pc []T) (T, error)`. With `float32` arguments, `T` is `float32`: the function computes in `float64` and rounds the result once. With `float64` arguments, `T` is `float64`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | none | the mole fractions. | each at least 0, sum 1, same length as `pc` |
+| `pc` | `[]T` | your unit | the critical pressures. | finite, above 0 |
+
+- **Result:** `T`. The mixture value, in the unit of `pc`.
+- **Errors:** The function returns `*InvalidInputError` (`errors.Is(err, chemprops.ErrInvalidInput)`) for a bad argument, and `*NoValueError` (`errors.Is(err, chemprops.ErrNoValue)`) when the result has no value. Cause and correction: An input is out of its limits: check the table and that the mole fractions sum to 1.
+- **Example:**
+
+```go
+value, err := chemprops.KayPc([]float64{0.5, 0.25, 0.25}, []float64{4000000.0, 3100000.0, 5500000.0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", value)
+```
+
+```text
+value: 4150000
+```
+
+- **Method:** the mole-fraction average, `sum(x[i]*pc[i])`.
+
+### `KayOmega`
+
+- **In plain words:** Tells you the acentric factor of a mixture by Kay's rule.
+- **Call:** `func KayOmega[T Float](x, omega []T) (T, error)`. With `float32` arguments, `T` is `float32`: the function computes in `float64` and rounds the result once. With `float64` arguments, `T` is `float64`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | none | the mole fractions. | each at least 0, sum 1, same length as `omega` |
+| `omega` | `[]T` | none | the acentric factors. | finite |
+
+- **Result:** `T`. The mixture value, in the unit of `omega`.
+- **Errors:** The function returns `*InvalidInputError` (`errors.Is(err, chemprops.ErrInvalidInput)`) for a bad argument, and `*NoValueError` (`errors.Is(err, chemprops.ErrNoValue)`) when the result has no value. Cause and correction: An input is out of its limits: check the table and that the mole fractions sum to 1.
+- **Example:**
+
+```go
+value, err := chemprops.KayOmega([]float64{0.25, 0.75}, []float64{0.2, 0.4})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", value)
+```
+
+```text
+value: 0.35
+```
+
+- **Method:** the mole-fraction average, `sum(x[i]*omega[i])`.
+
+### `LorentzSigma`
+
+- **In plain words:** Tells you the collision diameter of a pair of unlike molecules by the Lorentz rule.
+- **Call:** `func LorentzSigma[T Float](sigmaI, sigmaJ T) (T, error)`. With `float32` arguments, `T` is `float32`: the function computes in `float64` and rounds the result once. With `float64` arguments, `T` is `float64`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sigmaI` | `T` | your unit | the diameter of molecule i. | finite, above 0 |
+| `sigmaJ` | `T` | your unit | the diameter of molecule j. | finite, above 0 |
+
+- **Result:** `T`. The mean of the two diameters, in your unit.
+- **Errors:** The function returns `*InvalidInputError` (`errors.Is(err, chemprops.ErrInvalidInput)`) for a bad argument, and `*NoValueError` (`errors.Is(err, chemprops.ErrNoValue)`) when the result has no value. Cause and correction: An input is out of its limits: check the table.
+- **Example:**
+
+```go
+value, err := chemprops.LorentzSigma(3.4, 4.2)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", value)
+```
+
+```text
+value: 3.8
+```
+
+- **Method:** the arithmetic mean, `(sigma_i + sigma_j) / 2`.
+
+### `BerthelotEpsilon`
+
+- **In plain words:** Tells you the energy parameter of a pair of unlike molecules by the Berthelot rule.
+- **Call:** `func BerthelotEpsilon[T Float](epsI, epsJ, kIJ T) (T, error)`. With `float32` arguments, `T` is `float32`: the function computes in `float64` and rounds the result once. With `float64` arguments, `T` is `float64`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `epsI` | `T` | your unit | the energy parameter of molecule i. | finite, at least 0 |
+| `epsJ` | `T` | your unit | the energy parameter of molecule j. | finite, at least 0 |
+| `kIJ` | `T` | none | the interaction parameter. | finite, below 1 |
+
+- **Result:** `T`. The combined energy parameter, in your unit.
+- **Errors:** The function returns `*InvalidInputError` (`errors.Is(err, chemprops.ErrInvalidInput)`) for a bad argument, and `*NoValueError` (`errors.Is(err, chemprops.ErrNoValue)`) when the result has no value. Cause and correction: An input is out of its limits: check the table.
+- **Example:**
+
+```go
+value, err := chemprops.BerthelotEpsilon(100.0, 144.0, 0.1)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", value)
+```
+
+```text
+value: 108
+```
+
+- **Method:** `(1 - k_ij) * sqrt(eps_i * eps_j)`.
 
 ### `Nasa7CpR`
 
