@@ -13,47 +13,36 @@ fn call(
     out: &mut f64,
     detail: &mut RmChempropsErrorDetail,
 ) -> i32 {
-    // SAFETY: the rows supply correctly sized arrays; output and detail are disjoint and writable.
     match name {
-        // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
-        "wagner_temperature" => unsafe {
-            rm_chemprops_wagner_temperature(p.as_ptr(), p[4], p[5], y, lo, hi, out, detail)
-        },
-        // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
-        "wagner36_temperature" => unsafe {
-            rm_chemprops_wagner36_temperature(p.as_ptr(), p[4], p[5], y, lo, hi, out, detail)
-        },
-        // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
-        "dippr_100_temperature" => unsafe {
-            rm_chemprops_dippr_100_temperature(p.as_ptr(), y, lo, hi, out, detail)
-        },
-        // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
-        "dippr_101_temperature" => unsafe {
-            rm_chemprops_dippr_101_temperature(p.as_ptr(), y, lo, hi, out, detail)
-        },
-        // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
-        "dippr_102_temperature" => unsafe {
-            rm_chemprops_dippr_102_temperature(p.as_ptr(), y, lo, hi, out, detail)
-        },
-        // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
-        "dippr_104_temperature" => unsafe {
-            rm_chemprops_dippr_104_temperature(p.as_ptr(), y, lo, hi, out, detail)
-        },
-        // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
-        "dippr_105_temperature" => unsafe {
-            rm_chemprops_dippr_105_temperature(p.as_ptr(), y, lo, hi, out, detail)
-        },
-        // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
+        "wagner_temperature" | "wagner36_temperature" => {
+            let fun = if name == "wagner_temperature" {
+                rm_chemprops_wagner_temperature
+            } else {
+                rm_chemprops_wagner36_temperature
+            };
+            // SAFETY: p has six entries; output and detail are live and disjoint.
+            unsafe { fun(p.as_ptr(), p[4], p[5], y, lo, hi, out, detail) }
+        }
+        // SAFETY: p has six entries; output and detail are live and disjoint.
         "dippr_106_temperature" => unsafe {
             rm_chemprops_dippr_106_temperature(p.as_ptr(), p[5], y, lo, hi, out, detail)
         },
-        // SAFETY: input arrays have the required lengths; output and detail are live and disjoint.
-        "dippr_107_temperature" => unsafe {
-            rm_chemprops_dippr_107_temperature(p.as_ptr(), y, lo, hi, out, detail)
-        },
-        _ => panic!("unknown inverse {name}"),
+        _ => {
+            let fun = match name {
+                "dippr_100_temperature" => rm_chemprops_dippr_100_temperature,
+                "dippr_101_temperature" => rm_chemprops_dippr_101_temperature,
+                "dippr_102_temperature" => rm_chemprops_dippr_102_temperature,
+                "dippr_104_temperature" => rm_chemprops_dippr_104_temperature,
+                "dippr_105_temperature" => rm_chemprops_dippr_105_temperature,
+                "dippr_107_temperature" => rm_chemprops_dippr_107_temperature,
+                _ => panic!("unknown inverse {name}"),
+            };
+            // SAFETY: p has the required coefficient count; output and detail are live and disjoint.
+            unsafe { fun(p.as_ptr(), y, lo, hi, out, detail) }
+        }
     }
 }
+
 #[test]
 fn inverse_references_and_invalid_ranges() {
     let mut count = 0;
@@ -146,20 +135,20 @@ fn invalid_mixture_inputs() {
         rm_chemprops_kay_pc,
         rm_chemprops_kay_omega,
     ] {
-        // SAFETY: slices are readable; output and detail are live and disjoint.
         assert_eq!(
+            // SAFETY: slices are readable; output and detail are live and disjoint.
             unsafe { fun(a.as_ptr(), 0, a.as_ptr(), 2, &raw mut out, &raw mut d) } & 255,
             1
         );
         assert_eq!(out, -1.0);
     }
-    // SAFETY: output and detail are live and disjoint.
     assert_eq!(
+        // SAFETY: output and detail are live and disjoint.
         unsafe { rm_chemprops_lorentz_sigma(0.0, 1.0, &raw mut out, &raw mut d) } & 255,
         1
     );
-    // SAFETY: output and detail are live and disjoint.
     assert_eq!(
+        // SAFETY: output and detail are live and disjoint.
         unsafe { rm_chemprops_berthelot_epsilon(1.0, 1.0, 1.0, &raw mut out, &raw mut d) } & 255,
         1
     );
