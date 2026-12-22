@@ -6,3 +6,4 @@ The first gate run failed in prerequisite tests: Java had no setup provider. Add
 Focused prerequisite tests now pass: 116/116, including missing java, javac and javadoc. Page validation passes for all seven retained findings; the full gate is running.
 Java compilation and doclint passed with warnings as errors. Replay passed 1,114 rows per precision, coverage accounted for 123 header functions, and error, four-thread and README tests passed. The full gate continues through the Rust checks.
 The full gate has passed prerequisites, page checks, lint, default Rust tests and validation-report comparison. Java-specific tests are already green; waiting for remaining cross-platform and binding checks.
+- 2026-12-22T18:02:42Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-70f3292bf72f4f4eacebdfcc29dc1ab5.md.
