@@ -3,3 +3,4 @@ The seven retained findings concern language links in paths now explicitly allow
 I will preserve those links, check their page validation, and run the declared gate.
 I will fix only failures needed for this task, without changing the task plan or fixtures.
 The first gate run failed in prerequisite tests: Java had no setup provider. Added the JDK provider, CI install, and Java tools to missing-tool regression cases; next run the focused suite and gate.
+Focused prerequisite tests now pass: 116/116, including missing java, javac and javadoc. Page validation passes for all seven retained findings; the full gate is running.
