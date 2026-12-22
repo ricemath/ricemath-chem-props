@@ -1,0 +1,311 @@
+//! The temperature for a given value: the inverse of the Wagner vapor pressure forms and of the
+//! DIPPR forms 100, 101, 102, 104, 105, 106 and 107, with caller coefficients.
+//!
+//! Status: implemented. Row `CHEMPROPS-INVERSES-MIXTURES-RS` writes this module, its test file
+//! `tests/inverse.rs` and its spec file `spec/inverse.yaml`.
+//!
+//! ```text
+//! pub fn wagner_temperature<T: Float>(coef: &[T; 4], tc: T, pc: T, p: T, t_lo: T, t_hi: T) -> Result<T, Error>
+//! pub fn wagner36_temperature<T: Float>(coef: &[T; 4], tc: T, pc: T, p: T, t_lo: T, t_hi: T) -> Result<T, Error>
+//! pub fn dippr_100_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Result<T, Error>
+//! pub fn dippr_101_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Result<T, Error>
+//! pub fn dippr_102_temperature<T: Float>(c: &[T; 4], y: T, t_lo: T, t_hi: T) -> Result<T, Error>
+//! pub fn dippr_104_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Result<T, Error>
+//! pub fn dippr_105_temperature<T: Float>(c: &[T; 4], y: T, t_lo: T, t_hi: T) -> Result<T, Error>
+//! pub fn dippr_106_temperature<T: Float>(c: &[T; 5], tc: T, y: T, t_lo: T, t_hi: T) -> Result<T, Error>
+//! pub fn dippr_107_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Result<T, Error>
+//! ```
+//!
+//! Method (derived, no paper read): a forward function `f(t)` that is continuous and strictly
+//! monotone on `[t_lo, t_hi]` takes each value between `f(t_lo)` and `f(t_hi)` exactly once
+//! (intermediate value theorem). The module evaluates the present forward function (in `f64`) at
+//! `N + 1` equally spaced points, `N = 64`. When the differences of consecutive values do not all
+//! have one strict sign, the function is not monotone on the range (as far as the grid shows):
+//! `NoValue`. When the target lies outside the values at the two ends: `NoValue`. Otherwise the
+//! module bisects the grid interval that holds the target (sign change of `f(t) - y`) until the
+//! interval is no longer split by `f64` (at most 200 steps). The result is the midpoint.
+//! A forward function that gives an error at a grid point gives that error.
+//!
+//! Input rules, in this order: the coefficients (and `tc`), `y` finite, `t_lo` and `t_hi`
+//! positive, `t_lo < t_hi`. The Wagner forms take `p` positive and need `t_hi <= tc`.
+
+use crate::dippr::{
+    dippr_100, dippr_101, dippr_102, dippr_104, dippr_105, dippr_106, dippr_107,
+};
+use crate::error::{Error, finite, invalid, positive, value};
+use crate::float::Float;
+use crate::vapor::{wagner36_pressure, wagner_pressure};
+
+/// Number of grid intervals of the monotone check.
+const GRID: usize = 64;
+/// Maximum bisection steps.
+const STEPS: usize = 200;
+
+/// Finds `t` in `[lo, hi]` with `f(t) = y` for a strictly monotone `f` (grid check).
+fn solve<F: Fn(f64) -> Result<f64, Error>>(f: F, y: f64, lo: f64, hi: f64) -> Result<f64, Error> {
+    let h = (hi - lo) / GRID as f64;
+    let mut prev_t = lo;
+    let mut prev = f(lo)?;
+    let mut dir = 0.0_f64;
+    let mut bracket = None;
+    let mut k = 1;
+    while k <= GRID {
+        let t = if k == GRID { hi } else { lo + h * k as f64 };
+        let v = f(t)?;
+        let d = if v > prev {
+            1.0
+        } else if v < prev {
+            -1.0
+        } else {
+            0.0
+        };
+        if d == 0.0 || (dir != 0.0 && d != dir) {
+            return Err(Error::NoValue {
+                reason: "the function is not strictly monotone on the temperature range",
+            });
+        }
+        dir = d;
+        if bracket.is_none() && (prev - y) * (v - y) <= 0.0 {
+            bracket = Some((prev_t, prev, t));
+        }
+        prev_t = t;
+        prev = v;
+        k += 1;
+    }
+    let Some((mut a, fa, mut b)) = bracket else {
+        return Err(Error::NoValue {
+            reason: "the value is outside the range of the function on the temperature range",
+        });
+    };
+    let sign = if fa < y { -1.0 } else { 1.0 };
+    let mut n = 0;
+    while n < STEPS {
+        let m = 0.5 * (a + b);
+        if m <= a || m >= b {
+            break;
+        }
+        let g = f(m)? - y;
+        if g == 0.0 {
+            return Ok(m);
+        }
+        if g * sign > 0.0 {
+            b = m;
+        } else {
+            a = m;
+        }
+        n += 1;
+    }
+    Ok(0.5 * (a + b))
+}
+
+/// Checks the common arguments and returns `(y, t_lo, t_hi)`.
+fn range<T: Float>(y: T, t_lo: T, t_hi: T) -> Result<(f64, f64, f64), Error> {
+    let y = finite("y", y)?;
+    let lo = positive("t_lo", t_lo)?;
+    let hi = positive("t_hi", t_hi)?;
+    if lo < hi {
+        Ok((y, lo, hi))
+    } else {
+        Err(invalid("t_hi", "must be greater than t_lo"))
+    }
+}
+
+/// Maps a forward result to `f64` for the solver.
+fn to64<T: Float>(r: Result<T, Error>) -> Result<f64, Error> {
+    r.map(Float::to_f64)
+}
+
+/// The shared Wagner inverse; `f` is the forward function.
+fn wagner_inv<T: Float>(
+    coef: &[T; 4],
+    tc: T,
+    pc: T,
+    p: T,
+    t_lo: T,
+    t_hi: T,
+    f: fn(&[f64; 4], f64, f64, f64) -> Result<f64, Error>,
+) -> Result<T, Error> {
+    let k = crate::error::finite_array("coef", coef)?;
+    let tcv = positive("tc", tc)?;
+    let pcv = positive("pc", pc)?;
+    let pv = positive("p", p)?;
+    let (_, lo, hi) = range(pv, t_lo, t_hi)?;
+    if hi > tcv {
+        return Err(invalid("t_hi", "must not exceed the critical temperature"));
+    }
+    value(solve(|t| f(&k, tcv, pcv, t), pv, lo, hi)?)
+}
+
+/// The temperature for a vapor pressure by the Wagner equation in the 2.5-5 form.
+///
+/// # Usage
+///
+/// `coef`, `tc` (K) and `pc` are as for [`wagner_pressure`]; `p` is a pressure in the unit of
+/// `pc`; `t_lo` and `t_hi` (K, `0 < t_lo < t_hi <= tc`) bound the search. The pressure must be
+/// strictly monotone in `t` on the range (checked on a grid of 64 intervals) and `p` must lie
+/// between the pressures at the two ends. The result `t` satisfies `wagner_pressure(.., t) = p`
+/// to about `f64` accuracy of the root search.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `coef`, `tc`, `pc`, `p` (not finite or not greater
+/// than 0), `t_lo`, `t_hi`, `t_hi <= t_lo`, `t_hi > tc`. [`Error::NoValue`] when the function is
+/// not monotone on the range or the range holds no root.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::inverse::wagner_temperature;
+/// use ricemath_chem_props::wagner_pressure;
+/// let coef = [-7.8_f64, 1.6, -2.1, -2.9]; // test coefficients, not property data
+/// let p = wagner_pressure(&coef, 560.0, 4.5e6, 400.0).unwrap();
+/// let t = wagner_temperature(&coef, 560.0, 4.5e6, p, 300.0, 500.0).unwrap();
+/// assert!((t - 400.0).abs() < 1e-6);
+/// ```
+///
+/// # See also
+///
+/// - [`wagner36_temperature`]: the inverse of the 3-6 form.
+/// - [`wagner_pressure`]: the forward function.
+pub fn wagner_temperature<T: Float>(
+    coef: &[T; 4],
+    tc: T,
+    pc: T,
+    p: T,
+    t_lo: T,
+    t_hi: T,
+) -> Result<T, Error> {
+    wagner_inv(coef, tc, pc, p, t_lo, t_hi, |k, tc, pc, t| {
+        to64(wagner_pressure(k, tc, pc, t))
+    })
+}
+
+/// The temperature for a vapor pressure by the Wagner equation in the 3-6 form.
+///
+/// # Usage
+///
+/// As [`wagner_temperature`], with the coefficients of a 3-6 fit.
+///
+/// # Errors
+///
+/// As [`wagner_temperature`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::inverse::wagner36_temperature;
+/// use ricemath_chem_props::wagner36_pressure;
+/// let coef = [-7.8_f64, 1.6, -2.1, -2.9]; // test coefficients, not property data
+/// let p = wagner36_pressure(&coef, 560.0, 4.5e6, 400.0).unwrap();
+/// let t = wagner36_temperature(&coef, 560.0, 4.5e6, p, 300.0, 500.0).unwrap();
+/// assert!((t - 400.0).abs() < 1e-6);
+/// ```
+///
+/// # See also
+///
+/// - [`wagner_temperature`]: the inverse of the 2.5-5 form.
+/// - [`wagner36_pressure`]: the forward function.
+pub fn wagner36_temperature<T: Float>(
+    coef: &[T; 4],
+    tc: T,
+    pc: T,
+    p: T,
+    t_lo: T,
+    t_hi: T,
+) -> Result<T, Error> {
+    wagner_inv(coef, tc, pc, p, t_lo, t_hi, |k, tc, pc, t| {
+        to64(wagner36_pressure(k, tc, pc, t))
+    })
+}
+
+/// Declares the inverse of one DIPPR form that takes `c` only.
+macro_rules! dippr_inverse {
+    ($name:ident, $fwd:ident, $n:literal, $form:literal, $coef:literal) => {
+        #[doc = concat!("The temperature at which DIPPR form ", $form, " has the value `y`.")]
+        ///
+        /// # Usage
+        ///
+        /// `c` holds the caller coefficients of the form; `y` is a value in the units of the
+        /// form; `t_lo` and `t_hi` (K, `0 < t_lo < t_hi`) bound the search. The form must be
+        /// strictly monotone in `t` on the range (checked on a grid of 64 intervals) and `y`
+        /// must lie between its values at the two ends.
+        ///
+        /// # Errors
+        ///
+        /// [`Error::InvalidInput`], in this order: `c`, `y` (not finite), `t_lo`, `t_hi`
+        /// (not finite or not greater than 0), `t_hi <= t_lo`; also the input errors of the
+        /// forward function. [`Error::NoValue`] when the form is not monotone on the range or
+        /// the range holds no root.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        #[doc = concat!("use ricemath_chem_props::inverse::", stringify!($name), ";")]
+        #[doc = concat!("use ricemath_chem_props::dippr::", stringify!($fwd), ";")]
+        /// // invented test coefficients, not property data
+        #[doc = concat!("let c: [f64; ", $n, "] = ", $coef, ";")]
+        #[doc = concat!("let y = ", stringify!($fwd), "(&c, 300.0).unwrap();")]
+        #[doc = concat!("let t = ", stringify!($name), "(&c, y, 200.0, 400.0).unwrap();")]
+        /// assert!((t - 300.0).abs() < 1e-6);
+        /// ```
+        ///
+        /// # See also
+        ///
+        #[doc = concat!("- [`", stringify!($fwd), "`]: the forward function.")]
+        pub fn $name<T: Float>(c: &[T; $n], y: T, t_lo: T, t_hi: T) -> Result<T, Error> {
+            let k = crate::error::finite_array("c", c)?;
+            let (y, lo, hi) = range(y, t_lo, t_hi)?;
+            value(solve(|t| to64($fwd::<f64>(&k, t)), y, lo, hi)?)
+        }
+    };
+}
+
+dippr_inverse!(dippr_100_temperature, dippr_100, 5, "100", "[2.0, 0.5, 0.0, 0.0, 0.0]");
+dippr_inverse!(dippr_101_temperature, dippr_101, 5, "101", "[1.0, -100.0, 0.0, 0.0, 0.0]");
+dippr_inverse!(dippr_102_temperature, dippr_102, 4, "102", "[1.0, 1.0, 0.0, 0.0]");
+dippr_inverse!(dippr_104_temperature, dippr_104, 5, "104", "[1.0, 100.0, 0.0, 0.0, 0.0]");
+dippr_inverse!(dippr_105_temperature, dippr_105, 4, "105", "[1.0, 0.25, 600.0, 0.3]");
+dippr_inverse!(dippr_107_temperature, dippr_107, 5, "107", "[1.0, 100.0, 500.0, 0.0, 300.0]");
+
+/// The temperature at which DIPPR form 106 has the value `y`.
+///
+/// # Usage
+///
+/// As the other DIPPR inverses; `tc` (K) is the critical temperature of the form and
+/// `t_hi <= tc` is required.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `c`, `tc`, `y`, `t_lo`, `t_hi`, `t_hi <= t_lo`,
+/// `t_hi > tc`. [`Error::NoValue`] when the form is not monotone on the range or the range holds
+/// no root.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::inverse::dippr_106_temperature;
+/// use ricemath_chem_props::dippr::dippr_106;
+/// let c = [0.5_f64, 0.3, 0.0, 0.0, 0.0]; // invented test coefficients, not property data
+/// let y = dippr_106(&c, 600.0, 300.0).unwrap();
+/// let t = dippr_106_temperature(&c, 600.0, y, 200.0, 500.0).unwrap();
+/// assert!((t - 300.0).abs() < 1e-6);
+/// ```
+///
+/// # See also
+///
+/// - [`dippr_106`]: the forward function.
+pub fn dippr_106_temperature<T: Float>(
+    c: &[T; 5],
+    tc: T,
+    y: T,
+    t_lo: T,
+    t_hi: T,
+) -> Result<T, Error> {
+    let k = crate::error::finite_array("c", c)?;
+    let tcv = positive("tc", tc)?;
+    let (y, lo, hi) = range(y, t_lo, t_hi)?;
+    if hi > tcv {
+        return Err(invalid("t_hi", "must not exceed the critical temperature"));
+    }
+    value(solve(|t| to64(dippr_106::<f64>(&k, tcv, t)), y, lo, hi)?)
+}
