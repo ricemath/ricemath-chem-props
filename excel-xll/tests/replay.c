@@ -31,7 +31,7 @@ void coverage(void) {
         for (size_t i = 0; i < row_count; ++i) { if (strcmp(exported, rows[i].symbol) == 0) { found = 1; break; } }
         if (!found) { printf("Missing UDF for rm_chemprops_%s\n", name); } harness_check(found); ++count;
     }
-    harness_check(count == 60); harness_check(fclose(file) == 0);
+    harness_check(count == 74); harness_check(fclose(file) == 0);
 }
 static size_t unhex(char *text, double *out, size_t capacity) {
     size_t n = 0;

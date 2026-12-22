@@ -108,6 +108,18 @@ static XLOPER12 *bbb(Core_bbb core, ARG_bbb) { double value = 0; int32_t code = 
 #define PASS_qbbb4 a0, a1, a2, a3
 typedef int32_t (*Core_qbbb4)(const double *, double, double, double, double *, RmChempropsErrorDetail *);
 static XLOPER12 *qbbb4(Core_qbbb4 core, ARG_qbbb4) { double value = 0; int32_t code = 0; Vector v = {0}; code = vector(a0, &v, 4); if (code == 0) { code = core(v.data, a1, a2, a3, &value, NULL); } free(v.data); return finish(code, value); }
+#define ARG_qbbbbb4 const XLOPER12 *a0, double a1, double a2, double a3, double a4, double a5
+#define PASS_qbbbbb4 a0, a1, a2, a3, a4, a5
+typedef int32_t (*Core_qbbbbb4)(const double *, double, double, double, double, double, double *, RmChempropsErrorDetail *);
+static XLOPER12 *qbbbbb4(Core_qbbbbb4 core, ARG_qbbbbb4) { double value = 0; int32_t code = 0; Vector v = {0}; code = vector(a0, &v, 4); if (code == 0) { code = core(v.data, a1, a2, a3, a4, a5, &value, NULL); } free(v.data); return finish(code, value); }
+#define ARG_qbbb5 const XLOPER12 *a0, double a1, double a2, double a3
+#define PASS_qbbb5 a0, a1, a2, a3
+typedef int32_t (*Core_qbbb5)(const double *, double, double, double, double *, RmChempropsErrorDetail *);
+static XLOPER12 *qbbb5(Core_qbbb5 core, ARG_qbbb5) { double value = 0; int32_t code = 0; Vector v = {0}; code = vector(a0, &v, 5); if (code == 0) { code = core(v.data, a1, a2, a3, &value, NULL); } free(v.data); return finish(code, value); }
+#define ARG_qbbbb5 const XLOPER12 *a0, double a1, double a2, double a3, double a4
+#define PASS_qbbbb5 a0, a1, a2, a3, a4
+typedef int32_t (*Core_qbbbb5)(const double *, double, double, double, double, double *, RmChempropsErrorDetail *);
+static XLOPER12 *qbbbb5(Core_qbbbb5 core, ARG_qbbbb5) { double value = 0; int32_t code = 0; Vector v = {0}; code = vector(a0, &v, 5); if (code == 0) { code = core(v.data, a1, a2, a3, a4, &value, NULL); } free(v.data); return finish(code, value); }
 #define ARG_scalar double input
 #define PASS_scalar input
 #define ARG_text const XLOPER12 *input
