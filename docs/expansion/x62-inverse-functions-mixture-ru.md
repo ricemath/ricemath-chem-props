@@ -54,3 +54,5 @@ pub fn kay_omega<T: Float>(x: &[T], omega: &[T])
 pub fn lorentz_sigma<T: Float>(sigma_i: T, sigma_j: T)
 pub fn berthelot_epsilon<T: Float>(eps_i: T, eps_j: T, k_ij: T)
 ```
+
+Native ports part (2026-12-22): Go has all 14 functions (`go/inverse.go`, `go/mixture.go`, tests `go/inverse_test.go` and `go/mixture_test.go`, README sections). Ada, WebAssembly and the Excel add-in do not have them yet.
