@@ -51,5 +51,29 @@ for my $group (qw(inverse mixture)) {
         isa_ok( $error, ['Math::RiceMath::ChemProps::Error::InvalidInput'], "$name invalid input" );
     }
 }
+
+# Given each new page example, when evaluated by Perl, then it prints its documented output.
+my $docpath
+    = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir, 'docs', 'perl.md' );
+if ( -f $docpath ) {
+    open my $docfh, '<', $docpath or croak "$docpath: $!";
+    my $document = do { local $/ = undef; <$docfh> };
+    close $docfh or croak "close $docpath: $!";
+    while ( $document
+        =~ /<!--[ ]expansion-example:[ ](\w+)[ ]-->\n\n```perl[ ]example\n(.*?)^```\n\nPrinted[ ]result:\n\n```text\n(.*?)^```/gmsx
+        )
+    {
+        my ( $name, $code, $want ) = ( $1, $2, $3 );
+        my $got = q{};
+        open my $capture, '>', \$got or croak 'capture output';
+        {
+            local *STDOUT = $capture;
+            eval $code;
+            croak $@ if $@;
+        }
+        close $capture or croak 'close capture';
+        is( $got, $want, "$name page output" );
+    }
+}
 done_testing;
 1;

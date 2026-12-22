@@ -1934,13 +1934,15 @@ physical accuracy.
 
 ### wagner_temperature
 
-`out = ricemath.chemprops.wagner_temperature(coef, tc, pc, p, t_lo, t_hi)`
+`ricemath.chemprops.wagner_temperature(coef, tc, pc, p, t_lo, t_hi)`
 
 Finds the temperature for the requested property value. Inputs: `coef`: 4 finite coefficients; `tc`: a finite scalar; `pc`: a finite scalar; `p`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. One output throws; `[out, err]` returns the error detail. A single input selects float.
 
 ```matlab
 fprintf('%.6f\n', ricemath.chemprops.wagner_temperature([-7.8 1.6 -2.1 -2.9], 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0));
 ```
+
+<!-- output -->
 
 ```text
 250.000000
@@ -1950,13 +1952,15 @@ fprintf('%.6f\n', ricemath.chemprops.wagner_temperature([-7.8 1.6 -2.1 -2.9], 56
 
 ### wagner36_temperature
 
-`out = ricemath.chemprops.wagner36_temperature(coef, tc, pc, p, t_lo, t_hi)`
+`ricemath.chemprops.wagner36_temperature(coef, tc, pc, p, t_lo, t_hi)`
 
 Finds the temperature for the requested property value. Inputs: `coef`: 4 finite coefficients; `tc`: a finite scalar; `pc`: a finite scalar; `p`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. One output throws; `[out, err]` returns the error detail. A single input selects float.
 
 ```matlab
 fprintf('%.6f\n', ricemath.chemprops.wagner36_temperature([-7.8 1.6 -2.1 -2.9], 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0));
 ```
+
+<!-- output -->
 
 ```text
 250.000000
@@ -1966,13 +1970,15 @@ fprintf('%.6f\n', ricemath.chemprops.wagner36_temperature([-7.8 1.6 -2.1 -2.9], 
 
 ### dippr_100_temperature
 
-`out = ricemath.chemprops.dippr_100_temperature(c, y, t_lo, t_hi)`
+`ricemath.chemprops.dippr_100_temperature(c, y, t_lo, t_hi)`
 
 Finds the temperature for the requested property value. Inputs: `c`: 5 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. One output throws; `[out, err]` returns the error detail. A single input selects float.
 
 ```matlab
 fprintf('%.6f\n', ricemath.chemprops.dippr_100_temperature([2.0 0.5 0.0 0.0 0.0], 127.0, 200.0, 450.0));
 ```
+
+<!-- output -->
 
 ```text
 250.000000
@@ -1982,13 +1988,15 @@ fprintf('%.6f\n', ricemath.chemprops.dippr_100_temperature([2.0 0.5 0.0 0.0 0.0]
 
 ### dippr_101_temperature
 
-`out = ricemath.chemprops.dippr_101_temperature(c, y, t_lo, t_hi)`
+`ricemath.chemprops.dippr_101_temperature(c, y, t_lo, t_hi)`
 
 Finds the temperature for the requested property value. Inputs: `c`: 5 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. One output throws; `[out, err]` returns the error detail. A single input selects float.
 
 ```matlab
 fprintf('%.6f\n', ricemath.chemprops.dippr_101_temperature([1.0 -100.0 0.0 0.0 0.0], 1.8221188003905089, 200.0, 450.0));
 ```
+
+<!-- output -->
 
 ```text
 250.000000
@@ -1998,13 +2006,15 @@ fprintf('%.6f\n', ricemath.chemprops.dippr_101_temperature([1.0 -100.0 0.0 0.0 0
 
 ### dippr_102_temperature
 
-`out = ricemath.chemprops.dippr_102_temperature(c, y, t_lo, t_hi)`
+`ricemath.chemprops.dippr_102_temperature(c, y, t_lo, t_hi)`
 
 Finds the temperature for the requested property value. Inputs: `c`: 4 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. One output throws; `[out, err]` returns the error detail. A single input selects float.
 
 ```matlab
 fprintf('%.6f\n', ricemath.chemprops.dippr_102_temperature([1.0 1.0 0.0 0.0], 250.0, 200.0, 450.0));
 ```
+
+<!-- output -->
 
 ```text
 250.000000
@@ -2014,13 +2024,15 @@ fprintf('%.6f\n', ricemath.chemprops.dippr_102_temperature([1.0 1.0 0.0 0.0], 25
 
 ### dippr_104_temperature
 
-`out = ricemath.chemprops.dippr_104_temperature(c, y, t_lo, t_hi)`
+`ricemath.chemprops.dippr_104_temperature(c, y, t_lo, t_hi)`
 
 Finds the temperature for the requested property value. Inputs: `c`: 5 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. One output throws; `[out, err]` returns the error detail. A single input selects float.
 
 ```matlab
 fprintf('%.6f\n', ricemath.chemprops.dippr_104_temperature([1.0 100.0 0.0 0.0 0.0], 1.4, 200.0, 450.0));
 ```
+
+<!-- output -->
 
 ```text
 250.000000
@@ -2030,13 +2042,15 @@ fprintf('%.6f\n', ricemath.chemprops.dippr_104_temperature([1.0 100.0 0.0 0.0 0.
 
 ### dippr_105_temperature
 
-`out = ricemath.chemprops.dippr_105_temperature(c, y, t_lo, t_hi)`
+`ricemath.chemprops.dippr_105_temperature(c, y, t_lo, t_hi)`
 
 Finds the temperature for the requested property value. Inputs: `c`: 4 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. One output throws; `[out, err]` returns the error detail. A single input selects float.
 
 ```matlab
 fprintf('%.6f\n', ricemath.chemprops.dippr_105_temperature([1.0 0.25 600.0 0.3], 13.008606632701007, 200.0, 450.0));
 ```
+
+<!-- output -->
 
 ```text
 250.000000
@@ -2046,13 +2060,15 @@ fprintf('%.6f\n', ricemath.chemprops.dippr_105_temperature([1.0 0.25 600.0 0.3],
 
 ### dippr_106_temperature
 
-`out = ricemath.chemprops.dippr_106_temperature(c, tc, y, t_lo, t_hi)`
+`ricemath.chemprops.dippr_106_temperature(c, tc, y, t_lo, t_hi)`
 
 Finds the temperature for the requested property value. Inputs: `c`: 5 finite coefficients; `tc`: a finite scalar; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. One output throws; `[out, err]` returns the error detail. A single input selects float.
 
 ```matlab
 fprintf('%.6f\n', ricemath.chemprops.dippr_106_temperature([0.5 0.3 0.0 0.0 0.0], 600.0, 0.4253486341099755, 200.0, 450.0));
 ```
+
+<!-- output -->
 
 ```text
 250.000000
@@ -2062,13 +2078,15 @@ fprintf('%.6f\n', ricemath.chemprops.dippr_106_temperature([0.5 0.3 0.0 0.0 0.0]
 
 ### dippr_107_temperature
 
-`out = ricemath.chemprops.dippr_107_temperature(c, y, t_lo, t_hi)`
+`ricemath.chemprops.dippr_107_temperature(c, y, t_lo, t_hi)`
 
 Finds the temperature for the requested property value. Inputs: `c`: 5 finite coefficients; `y`: a finite scalar; `t_lo`: a finite scalar; `t_hi`: a finite scalar. Temperatures and bounds are in K. Use `0 < t_lo < t_hi`, a strictly monotone range and a target inside the forward values. Wagner requires positive pressures and `t_hi <= tc`; DIPPR 106 also requires `t_hi <= tc`. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. One output throws; `[out, err]` returns the error detail. A single input selects float.
 
 ```matlab
 fprintf('%.6f\n', ricemath.chemprops.dippr_107_temperature([1.0 100.0 500.0 0.0 300.0], 31.408731935228438, 200.0, 450.0));
 ```
+
+<!-- output -->
 
 ```text
 250.000000
@@ -2078,13 +2096,15 @@ fprintf('%.6f\n', ricemath.chemprops.dippr_107_temperature([1.0 100.0 500.0 0.0 
 
 ### kay_tc
 
-`out = ricemath.chemprops.kay_tc(x, tc)`
+`ricemath.chemprops.kay_tc(x, tc)`
 
 Computes the mixture average. Inputs: `x`: a vector in component order; `tc`: a vector in component order. Vectors have the same nonzero length. Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical temperatures and pressures are positive; acentric factors are finite. Result: K. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. One output throws; `[out, err]` returns the error detail. A single input selects float.
 
 ```matlab
 fprintf('%.6f\n', ricemath.chemprops.kay_tc([0.25 0.75], [400.0 520.0]));
 ```
+
+<!-- output -->
 
 ```text
 490.000000
@@ -2094,13 +2114,15 @@ fprintf('%.6f\n', ricemath.chemprops.kay_tc([0.25 0.75], [400.0 520.0]));
 
 ### kay_pc
 
-`out = ricemath.chemprops.kay_pc(x, pc)`
+`ricemath.chemprops.kay_pc(x, pc)`
 
 Computes the mixture average. Inputs: `x`: a vector in component order; `pc`: a vector in component order. Vectors have the same nonzero length. Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical temperatures and pressures are positive; acentric factors are finite. Result: the caller pressure unit. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. One output throws; `[out, err]` returns the error detail. A single input selects float.
 
 ```matlab
 fprintf('%.6f\n', ricemath.chemprops.kay_pc([0.25 0.75], [4000000.0 3100000.0]));
 ```
+
+<!-- output -->
 
 ```text
 3325000.000000
@@ -2110,13 +2132,15 @@ fprintf('%.6f\n', ricemath.chemprops.kay_pc([0.25 0.75], [4000000.0 3100000.0]))
 
 ### kay_omega
 
-`out = ricemath.chemprops.kay_omega(x, omega)`
+`ricemath.chemprops.kay_omega(x, omega)`
 
 Computes the mixture average. Inputs: `x`: a vector in component order; `omega`: a vector in component order. Vectors have the same nonzero length. Mole fractions are nonnegative and sum to 1 within `1e-9`. Critical temperatures and pressures are positive; acentric factors are finite. Result: dimensionless. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. One output throws; `[out, err]` returns the error detail. A single input selects float.
 
 ```matlab
 fprintf('%.6f\n', ricemath.chemprops.kay_omega([0.25 0.75], [0.1 0.3]));
 ```
+
+<!-- output -->
 
 ```text
 0.250000
@@ -2126,13 +2150,15 @@ fprintf('%.6f\n', ricemath.chemprops.kay_omega([0.25 0.75], [0.1 0.3]));
 
 ### lorentz_sigma
 
-`out = ricemath.chemprops.lorentz_sigma(sigma_i, sigma_j)`
+`ricemath.chemprops.lorentz_sigma(sigma_i, sigma_j)`
 
 Combines the parameters of two unlike molecules. Inputs: `sigma_i`: a finite scalar; `sigma_j`: a finite scalar. Diameters are positive and use the same unit. Result: the input length unit. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. One output throws; `[out, err]` returns the error detail. A single input selects float.
 
 ```matlab
 fprintf('%.6f\n', ricemath.chemprops.lorentz_sigma(3.0, 4.0));
 ```
+
+<!-- output -->
 
 ```text
 3.500000
@@ -2142,13 +2168,15 @@ fprintf('%.6f\n', ricemath.chemprops.lorentz_sigma(3.0, 4.0));
 
 ### berthelot_epsilon
 
-`out = ricemath.chemprops.berthelot_epsilon(eps_i, eps_j, k_ij)`
+`ricemath.chemprops.berthelot_epsilon(eps_i, eps_j, k_ij)`
 
 Combines the parameters of two unlike molecules. Inputs: `eps_i`: a finite scalar; `eps_j`: a finite scalar; `k_ij`: a finite scalar. Energies are nonnegative and use the same unit. The dimensionless `k_ij` is less than 1. Result: the input energy unit. Errors: Invalid inputs raise an input error. A missing root, a nonmonotone range or an unrepresentable result raises a no-value error. One output throws; `[out, err]` returns the error detail. A single input selects float.
 
 ```matlab
 fprintf('%.6f\n', ricemath.chemprops.berthelot_epsilon(100.0, 400.0, 0.0));
 ```
+
+<!-- output -->
 
 ```text
 200.000000

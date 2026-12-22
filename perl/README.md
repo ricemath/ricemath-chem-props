@@ -40,7 +40,7 @@ Finds the temperature for the requested property value. Inputs: `coef`: 4 finite
 | `wagner_temperature` | K |
 | `wagner_temperature_f32` | same, with float inputs |
 
-<!-- example: wagner_temperature -->
+<!-- expansion-example: wagner_temperature -->
 
 ```perl example
 use Math::RiceMath::ChemProps qw(wagner_temperature);
@@ -64,7 +64,7 @@ Finds the temperature for the requested property value. Inputs: `coef`: 4 finite
 | `wagner36_temperature` | K |
 | `wagner36_temperature_f32` | same, with float inputs |
 
-<!-- example: wagner36_temperature -->
+<!-- expansion-example: wagner36_temperature -->
 
 ```perl example
 use Math::RiceMath::ChemProps qw(wagner36_temperature);
@@ -88,7 +88,7 @@ Finds the temperature for the requested property value. Inputs: `c`: 5 finite co
 | `dippr_100_temperature` | K |
 | `dippr_100_temperature_f32` | same, with float inputs |
 
-<!-- example: dippr_100_temperature -->
+<!-- expansion-example: dippr_100_temperature -->
 
 ```perl example
 use Math::RiceMath::ChemProps qw(dippr_100_temperature);
@@ -112,7 +112,7 @@ Finds the temperature for the requested property value. Inputs: `c`: 5 finite co
 | `dippr_101_temperature` | K |
 | `dippr_101_temperature_f32` | same, with float inputs |
 
-<!-- example: dippr_101_temperature -->
+<!-- expansion-example: dippr_101_temperature -->
 
 ```perl example
 use Math::RiceMath::ChemProps qw(dippr_101_temperature);
@@ -136,7 +136,7 @@ Finds the temperature for the requested property value. Inputs: `c`: 4 finite co
 | `dippr_102_temperature` | K |
 | `dippr_102_temperature_f32` | same, with float inputs |
 
-<!-- example: dippr_102_temperature -->
+<!-- expansion-example: dippr_102_temperature -->
 
 ```perl example
 use Math::RiceMath::ChemProps qw(dippr_102_temperature);
@@ -160,7 +160,7 @@ Finds the temperature for the requested property value. Inputs: `c`: 5 finite co
 | `dippr_104_temperature` | K |
 | `dippr_104_temperature_f32` | same, with float inputs |
 
-<!-- example: dippr_104_temperature -->
+<!-- expansion-example: dippr_104_temperature -->
 
 ```perl example
 use Math::RiceMath::ChemProps qw(dippr_104_temperature);
@@ -184,7 +184,7 @@ Finds the temperature for the requested property value. Inputs: `c`: 4 finite co
 | `dippr_105_temperature` | K |
 | `dippr_105_temperature_f32` | same, with float inputs |
 
-<!-- example: dippr_105_temperature -->
+<!-- expansion-example: dippr_105_temperature -->
 
 ```perl example
 use Math::RiceMath::ChemProps qw(dippr_105_temperature);
@@ -208,7 +208,7 @@ Finds the temperature for the requested property value. Inputs: `c`: 5 finite co
 | `dippr_106_temperature` | K |
 | `dippr_106_temperature_f32` | same, with float inputs |
 
-<!-- example: dippr_106_temperature -->
+<!-- expansion-example: dippr_106_temperature -->
 
 ```perl example
 use Math::RiceMath::ChemProps qw(dippr_106_temperature);
@@ -232,7 +232,7 @@ Finds the temperature for the requested property value. Inputs: `c`: 5 finite co
 | `dippr_107_temperature` | K |
 | `dippr_107_temperature_f32` | same, with float inputs |
 
-<!-- example: dippr_107_temperature -->
+<!-- expansion-example: dippr_107_temperature -->
 
 ```perl example
 use Math::RiceMath::ChemProps qw(dippr_107_temperature);
@@ -256,7 +256,7 @@ Computes the mixture average. Inputs: `x`: a vector in component order; `tc`: a 
 | `kay_tc` | K |
 | `kay_tc_f32` | same, with float inputs |
 
-<!-- example: kay_tc -->
+<!-- expansion-example: kay_tc -->
 
 ```perl example
 use Math::RiceMath::ChemProps qw(kay_tc);
@@ -280,7 +280,7 @@ Computes the mixture average. Inputs: `x`: a vector in component order; `pc`: a 
 | `kay_pc` | the caller pressure unit |
 | `kay_pc_f32` | same, with float inputs |
 
-<!-- example: kay_pc -->
+<!-- expansion-example: kay_pc -->
 
 ```perl example
 use Math::RiceMath::ChemProps qw(kay_pc);
@@ -304,7 +304,7 @@ Computes the mixture average. Inputs: `x`: a vector in component order; `omega`:
 | `kay_omega` | dimensionless |
 | `kay_omega_f32` | same, with float inputs |
 
-<!-- example: kay_omega -->
+<!-- expansion-example: kay_omega -->
 
 ```perl example
 use Math::RiceMath::ChemProps qw(kay_omega);
@@ -328,7 +328,7 @@ Combines the parameters of two unlike molecules. Inputs: `sigma_i`: a finite sca
 | `lorentz_sigma` | the input length unit |
 | `lorentz_sigma_f32` | same, with float inputs |
 
-<!-- example: lorentz_sigma -->
+<!-- expansion-example: lorentz_sigma -->
 
 ```perl example
 use Math::RiceMath::ChemProps qw(lorentz_sigma);
@@ -352,7 +352,7 @@ Combines the parameters of two unlike molecules. Inputs: `eps_i`: a finite scala
 | `berthelot_epsilon` | the input energy unit |
 | `berthelot_epsilon_f32` | same, with float inputs |
 
-<!-- example: berthelot_epsilon -->
+<!-- expansion-example: berthelot_epsilon -->
 
 ```perl example
 use Math::RiceMath::ChemProps qw(berthelot_epsilon);
