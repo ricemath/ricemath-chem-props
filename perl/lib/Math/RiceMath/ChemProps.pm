@@ -14,8 +14,8 @@ our %SPEC;
 
 # Names (C function rm_chemprops_<name>[_f32]) and arguments: name:N array of N, name* list, name$ text.
 my @TABLE = (
-    [ 'wagner_temperature', 'coef:4 tc pc p t_lo t_hi' ],
-    [ 'wagner36_temperature', 'coef:4 tc pc p t_lo t_hi' ],
+    [ 'wagner_temperature',    'coef:4 tc pc p t_lo t_hi' ],
+    [ 'wagner36_temperature',  'coef:4 tc pc p t_lo t_hi' ],
     [ 'dippr_100_temperature', 'c:5 y t_lo t_hi' ],
     [ 'dippr_101_temperature', 'c:5 y t_lo t_hi' ],
     [ 'dippr_102_temperature', 'c:4 y t_lo t_hi' ],
@@ -23,11 +23,11 @@ my @TABLE = (
     [ 'dippr_105_temperature', 'c:4 y t_lo t_hi' ],
     [ 'dippr_106_temperature', 'c:5 tc y t_lo t_hi' ],
     [ 'dippr_107_temperature', 'c:5 y t_lo t_hi' ],
-    [ 'kay_tc', 'x* tc*' ],
-    [ 'kay_pc', 'x* pc*' ],
-    [ 'kay_omega', 'x* omega*' ],
-    [ 'lorentz_sigma', 'sigma_i sigma_j' ],
-    [ 'berthelot_epsilon', 'eps_i eps_j k_ij' ],
+    [ 'kay_tc',                'x* tc*' ],
+    [ 'kay_pc',                'x* pc*' ],
+    [ 'kay_omega',             'x* omega*' ],
+    [ 'lorentz_sigma',         'sigma_i sigma_j' ],
+    [ 'berthelot_epsilon',     'eps_i eps_j k_ij' ],
 
     [ 'is_inchikey',                             'key$' ],
     [ 'cg_tc cg_pc cg_vc cg_tb cg_tm cg_omega',  'sum' ],

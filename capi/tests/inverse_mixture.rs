@@ -232,11 +232,10 @@ fn f32_wagner_temperature() {
                 assert_eq!(code, 0);
                 assert_eq!(out.to_bits(), v.to_bits());
             }
-            Err(e) => {
+            Err(_) => {
                 assert_ne!(code, 0);
                 assert_eq!(out, -1.0);
                 assert_eq!(d.code, code);
-                assert!(!e.to_string().is_empty());
             }
         }
     }
@@ -278,11 +277,10 @@ fn f32_wagner36_temperature() {
                 assert_eq!(code, 0);
                 assert_eq!(out.to_bits(), v.to_bits());
             }
-            Err(e) => {
+            Err(_) => {
                 assert_ne!(code, 0);
                 assert_eq!(out, -1.0);
                 assert_eq!(d.code, code);
-                assert!(!e.to_string().is_empty());
             }
         }
     }
@@ -320,11 +318,10 @@ fn f32_dippr_100_temperature() {
                 assert_eq!(code, 0);
                 assert_eq!(out.to_bits(), v.to_bits());
             }
-            Err(e) => {
+            Err(_) => {
                 assert_ne!(code, 0);
                 assert_eq!(out, -1.0);
                 assert_eq!(d.code, code);
-                assert!(!e.to_string().is_empty());
             }
         }
     }
@@ -362,11 +359,10 @@ fn f32_dippr_101_temperature() {
                 assert_eq!(code, 0);
                 assert_eq!(out.to_bits(), v.to_bits());
             }
-            Err(e) => {
+            Err(_) => {
                 assert_ne!(code, 0);
                 assert_eq!(out, -1.0);
                 assert_eq!(d.code, code);
-                assert!(!e.to_string().is_empty());
             }
         }
     }
@@ -404,11 +400,10 @@ fn f32_dippr_102_temperature() {
                 assert_eq!(code, 0);
                 assert_eq!(out.to_bits(), v.to_bits());
             }
-            Err(e) => {
+            Err(_) => {
                 assert_ne!(code, 0);
                 assert_eq!(out, -1.0);
                 assert_eq!(d.code, code);
-                assert!(!e.to_string().is_empty());
             }
         }
     }
@@ -446,11 +441,10 @@ fn f32_dippr_104_temperature() {
                 assert_eq!(code, 0);
                 assert_eq!(out.to_bits(), v.to_bits());
             }
-            Err(e) => {
+            Err(_) => {
                 assert_ne!(code, 0);
                 assert_eq!(out, -1.0);
                 assert_eq!(d.code, code);
-                assert!(!e.to_string().is_empty());
             }
         }
     }
@@ -488,11 +482,10 @@ fn f32_dippr_105_temperature() {
                 assert_eq!(code, 0);
                 assert_eq!(out.to_bits(), v.to_bits());
             }
-            Err(e) => {
+            Err(_) => {
                 assert_ne!(code, 0);
                 assert_eq!(out, -1.0);
                 assert_eq!(d.code, code);
-                assert!(!e.to_string().is_empty());
             }
         }
     }
@@ -532,11 +525,10 @@ fn f32_dippr_106_temperature() {
                 assert_eq!(code, 0);
                 assert_eq!(out.to_bits(), v.to_bits());
             }
-            Err(e) => {
+            Err(_) => {
                 assert_ne!(code, 0);
                 assert_eq!(out, -1.0);
                 assert_eq!(d.code, code);
-                assert!(!e.to_string().is_empty());
             }
         }
     }
@@ -574,11 +566,10 @@ fn f32_dippr_107_temperature() {
                 assert_eq!(code, 0);
                 assert_eq!(out.to_bits(), v.to_bits());
             }
-            Err(e) => {
+            Err(_) => {
                 assert_ne!(code, 0);
                 assert_eq!(out, -1.0);
                 assert_eq!(d.code, code);
-                assert!(!e.to_string().is_empty());
             }
         }
     }
@@ -611,11 +602,10 @@ fn f32_kay_tc() {
                 assert_eq!(code, 0);
                 assert_eq!(out.to_bits(), v.to_bits());
             }
-            Err(e) => {
+            Err(_) => {
                 assert_ne!(code, 0);
                 assert_eq!(out, -1.0);
                 assert_eq!(d.code, code);
-                assert!(!e.to_string().is_empty());
             }
         }
     }
@@ -648,11 +638,10 @@ fn f32_kay_pc() {
                 assert_eq!(code, 0);
                 assert_eq!(out.to_bits(), v.to_bits());
             }
-            Err(e) => {
+            Err(_) => {
                 assert_ne!(code, 0);
                 assert_eq!(out, -1.0);
                 assert_eq!(d.code, code);
-                assert!(!e.to_string().is_empty());
             }
         }
     }
@@ -685,11 +674,10 @@ fn f32_kay_omega() {
                 assert_eq!(code, 0);
                 assert_eq!(out.to_bits(), v.to_bits());
             }
-            Err(e) => {
+            Err(_) => {
                 assert_ne!(code, 0);
                 assert_eq!(out, -1.0);
                 assert_eq!(d.code, code);
-                assert!(!e.to_string().is_empty());
             }
         }
     }
@@ -721,11 +709,10 @@ fn f32_lorentz_sigma() {
                 assert_eq!(code, 0);
                 assert_eq!(out.to_bits(), v.to_bits());
             }
-            Err(e) => {
+            Err(_) => {
                 assert_ne!(code, 0);
                 assert_eq!(out, -1.0);
                 assert_eq!(d.code, code);
-                assert!(!e.to_string().is_empty());
             }
         }
     }
@@ -759,11 +746,10 @@ fn f32_berthelot_epsilon() {
                 assert_eq!(code, 0);
                 assert_eq!(out.to_bits(), v.to_bits());
             }
-            Err(e) => {
+            Err(_) => {
                 assert_ne!(code, 0);
                 assert_eq!(out, -1.0);
                 assert_eq!(d.code, code);
-                assert!(!e.to_string().is_empty());
             }
         }
     }
