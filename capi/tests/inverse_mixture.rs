@@ -1,0 +1,68 @@
+//! Given reference rows, when called through C, then values and error details agree.
+use ricemath_chem_props_capi::*;
+fn nums(s: &str) -> Vec<f64> { s.split(' ').map(|v| v.parse().unwrap()).collect() }
+fn call(name: &str, p: &[f64], y: f64, lo: f64, hi: f64, out: &mut f64, detail: &mut RmChempropsErrorDetail) -> i32 {
+    // SAFETY: the rows supply correctly sized arrays; output and detail are disjoint and writable.
+    unsafe { match name {
+"wagner_temperature" => rm_chemprops_wagner_temperature(p.as_ptr(), p[4], p[5], y, lo, hi, out, detail),
+"wagner36_temperature" => rm_chemprops_wagner36_temperature(p.as_ptr(), p[4], p[5], y, lo, hi, out, detail),
+"dippr_100_temperature" => rm_chemprops_dippr_100_temperature(p.as_ptr(), y, lo, hi, out, detail),
+"dippr_101_temperature" => rm_chemprops_dippr_101_temperature(p.as_ptr(), y, lo, hi, out, detail),
+"dippr_102_temperature" => rm_chemprops_dippr_102_temperature(p.as_ptr(), y, lo, hi, out, detail),
+"dippr_104_temperature" => rm_chemprops_dippr_104_temperature(p.as_ptr(), y, lo, hi, out, detail),
+"dippr_105_temperature" => rm_chemprops_dippr_105_temperature(p.as_ptr(), y, lo, hi, out, detail),
+"dippr_106_temperature" => rm_chemprops_dippr_106_temperature(p.as_ptr(), p[5], y, lo, hi, out, detail),
+"dippr_107_temperature" => rm_chemprops_dippr_107_temperature(p.as_ptr(), y, lo, hi, out, detail),
+_ => panic!("unknown inverse {name}"),
+    } }
+}
+#[test]
+fn inverse_references_and_invalid_ranges() {
+    let mut count = 0;
+    for line in include_str!("../../tests/data/inverse.tsv").lines().filter(|l| !l.starts_with('#')) {
+        let f: Vec<_> = line.split('	').collect();
+        let p = nums(f[1]); let want: f64 = f[2].parse().unwrap();
+        let y = f[3].parse().unwrap(); let lo = f[4].parse().unwrap(); let hi = f[5].parse().unwrap();
+        let mut out = -1.0; let mut d = RmChempropsErrorDetail::default();
+        assert_eq!(call(f[0], &p, y, lo, hi, &mut out, &mut d), 0, "{line}");
+        assert!((out-want).abs() <= 1e-8*want, "{line}: {out}");
+        out = -1.0;
+        assert_eq!(call(f[0], &p, y, 0.0, hi, &mut out, &mut d) & 255, 1);
+        assert_eq!(out, -1.0);
+        assert_eq!(d.field[0], i8::from_ne_bytes([b't']));
+        count += 1;
+    }
+    assert_eq!(count, 48);
+}
+#[test]
+fn mixture_references_and_invalid_inputs() {
+    let mut count = 0;
+    for line in include_str!("../../tests/data/mixture.tsv").lines().filter(|l| !l.starts_with('#')) {
+        let f: Vec<_> = line.split('	').collect();
+        let a = nums(f[1]); let b = nums(f[2]); let want: f64 = f[4].parse().unwrap();
+        let mut out = -1.0; let mut d = RmChempropsErrorDetail::default();
+        // SAFETY: input arrays are live and readable; output and detail are disjoint and writable.
+        let code = unsafe { match f[0] {
+"kay_tc" => rm_chemprops_kay_tc(a.as_ptr(), a.len(), b.as_ptr(), b.len(), &mut out, &mut d),
+"kay_pc" => rm_chemprops_kay_pc(a.as_ptr(), a.len(), b.as_ptr(), b.len(), &mut out, &mut d),
+"kay_omega" => rm_chemprops_kay_omega(a.as_ptr(), a.len(), b.as_ptr(), b.len(), &mut out, &mut d),
+"lorentz_sigma" => rm_chemprops_lorentz_sigma(a[0], b[0], &mut out, &mut d),
+"berthelot_epsilon" => rm_chemprops_berthelot_epsilon(a[0], b[0], f[3].parse().unwrap(), &mut out, &mut d),
+_ => panic!("unknown mixture {}", f[0]),
+        } };
+        assert_eq!(code, 0, "{line}");
+        assert!((out-want).abs() <= 4.0*f64::EPSILON*want.abs().max(1e-300), "{line}: {out}");
+        count += 1;
+    }
+    assert_eq!(count, 19);
+    let a = [0.5_f64, 0.5]; let mut out = -1.0; let mut d = RmChempropsErrorDetail::default();
+    // SAFETY: arrays, output and detail satisfy each export's contract.
+    unsafe {
+assert_eq!(rm_chemprops_kay_tc(a.as_ptr(), 0, a.as_ptr(), 2, &mut out, &mut d) & 255, 1);
+assert_eq!(rm_chemprops_kay_pc(a.as_ptr(), 0, a.as_ptr(), 2, &mut out, &mut d) & 255, 1);
+assert_eq!(rm_chemprops_kay_omega(a.as_ptr(), 0, a.as_ptr(), 2, &mut out, &mut d) & 255, 1);
+assert_eq!(rm_chemprops_lorentz_sigma(0.0, 1.0, &mut out, &mut d) & 255, 1);
+assert_eq!(rm_chemprops_berthelot_epsilon(1.0, 1.0, 1.0, &mut out, &mut d) & 255, 1);
+    }
+    assert_eq!(out, -1.0);
+}
