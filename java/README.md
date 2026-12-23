@@ -814,6 +814,286 @@ Not in this language: batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_c
 
 **It fails when:** `t` is not finite, is 0 or less or is outside the range of the record, or the equation of the form fails.
 
+### wagnerTemperature
+
+`ChemProps.wagnerTemperature(new double[] {-7.8, 1.6, -2.1, -2.9}, 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0)`
+
+**In plain words:** Finds the temperature that gives the requested vapor pressure.
+**Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc.
+**Result:** Temperature in K.
+**Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. Throws `ChempropsException`; a wrong fixed array length throws `IllegalArgumentException`.
+**Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.6f%n", ChemProps.wagnerTemperature(new double[] {-7.8, 1.6, -2.1, -2.9}, 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0));
+```
+
+```text
+250.000000
+```
+
+**Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The float overload takes the same inputs as float values and arrays.
+
+### wagner36Temperature
+
+`ChemProps.wagner36Temperature(new double[] {-7.8, 1.6, -2.1, -2.9}, 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0)`
+
+**In plain words:** Finds the temperature that gives the requested vapor pressure.
+**Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc.
+**Result:** Temperature in K.
+**Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. Throws `ChempropsException`; a wrong fixed array length throws `IllegalArgumentException`.
+**Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.6f%n", ChemProps.wagner36Temperature(new double[] {-7.8, 1.6, -2.1, -2.9}, 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0));
+```
+
+```text
+250.000000
+```
+
+**Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The float overload takes the same inputs as float values and arrays.
+
+### dippr100Temperature
+
+`ChemProps.dippr100Temperature(new double[] {2.0, 0.5, 0.0, 0.0, 0.0}, 127.0, 200.0, 450.0)`
+
+**In plain words:** Finds the temperature that gives the requested DIPPR property value.
+**Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc.
+**Result:** Temperature in K.
+**Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. Throws `ChempropsException`; a wrong fixed array length throws `IllegalArgumentException`.
+**Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.6f%n", ChemProps.dippr100Temperature(new double[] {2.0, 0.5, 0.0, 0.0, 0.0}, 127.0, 200.0, 450.0));
+```
+
+```text
+250.000000
+```
+
+**Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The float overload takes the same inputs as float values and arrays.
+
+### dippr101Temperature
+
+`ChemProps.dippr101Temperature(new double[] {1.0, -100.0, 0.0, 0.0, 0.0}, 1.8221188003905089, 200.0, 450.0)`
+
+**In plain words:** Finds the temperature that gives the requested DIPPR property value.
+**Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc.
+**Result:** Temperature in K.
+**Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. Throws `ChempropsException`; a wrong fixed array length throws `IllegalArgumentException`.
+**Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.6f%n", ChemProps.dippr101Temperature(new double[] {1.0, -100.0, 0.0, 0.0, 0.0}, 1.8221188003905089, 200.0, 450.0));
+```
+
+```text
+250.000000
+```
+
+**Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The float overload takes the same inputs as float values and arrays.
+
+### dippr102Temperature
+
+`ChemProps.dippr102Temperature(new double[] {1.0, 1.0, 0.0, 0.0}, 250.0, 200.0, 450.0)`
+
+**In plain words:** Finds the temperature that gives the requested DIPPR property value.
+**Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc.
+**Result:** Temperature in K.
+**Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. Throws `ChempropsException`; a wrong fixed array length throws `IllegalArgumentException`.
+**Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.6f%n", ChemProps.dippr102Temperature(new double[] {1.0, 1.0, 0.0, 0.0}, 250.0, 200.0, 450.0));
+```
+
+```text
+250.000000
+```
+
+**Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The float overload takes the same inputs as float values and arrays.
+
+### dippr104Temperature
+
+`ChemProps.dippr104Temperature(new double[] {1.0, 100.0, 0.0, 0.0, 0.0}, 1.4, 200.0, 450.0)`
+
+**In plain words:** Finds the temperature that gives the requested DIPPR property value.
+**Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc.
+**Result:** Temperature in K.
+**Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. Throws `ChempropsException`; a wrong fixed array length throws `IllegalArgumentException`.
+**Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.6f%n", ChemProps.dippr104Temperature(new double[] {1.0, 100.0, 0.0, 0.0, 0.0}, 1.4, 200.0, 450.0));
+```
+
+```text
+250.000000
+```
+
+**Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The float overload takes the same inputs as float values and arrays.
+
+### dippr105Temperature
+
+`ChemProps.dippr105Temperature(new double[] {1.0, 0.25, 600.0, 0.3}, 13.008606632701007, 200.0, 450.0)`
+
+**In plain words:** Finds the temperature that gives the requested DIPPR property value.
+**Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc.
+**Result:** Temperature in K.
+**Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. Throws `ChempropsException`; a wrong fixed array length throws `IllegalArgumentException`.
+**Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.6f%n", ChemProps.dippr105Temperature(new double[] {1.0, 0.25, 600.0, 0.3}, 13.008606632701007, 200.0, 450.0));
+```
+
+```text
+250.000000
+```
+
+**Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The float overload takes the same inputs as float values and arrays.
+
+### dippr106Temperature
+
+`ChemProps.dippr106Temperature(new double[] {0.5, 0.3, 0.0, 0.0, 0.0}, 600.0, 0.4253486341099755, 200.0, 450.0)`
+
+**In plain words:** Finds the temperature that gives the requested DIPPR property value.
+**Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc.
+**Result:** Temperature in K.
+**Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. Throws `ChempropsException`; a wrong fixed array length throws `IllegalArgumentException`.
+**Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.6f%n", ChemProps.dippr106Temperature(new double[] {0.5, 0.3, 0.0, 0.0, 0.0}, 600.0, 0.4253486341099755, 200.0, 450.0));
+```
+
+```text
+250.000000
+```
+
+**Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The float overload takes the same inputs as float values and arrays.
+
+### dippr107Temperature
+
+`ChemProps.dippr107Temperature(new double[] {1.0, 100.0, 500.0, 0.0, 300.0}, 31.408731935228438, 200.0, 450.0)`
+
+**In plain words:** Finds the temperature that gives the requested DIPPR property value.
+**Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc.
+**Result:** Temperature in K.
+**Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. Throws `ChempropsException`; a wrong fixed array length throws `IllegalArgumentException`.
+**Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.6f%n", ChemProps.dippr107Temperature(new double[] {1.0, 100.0, 500.0, 0.0, 300.0}, 31.408731935228438, 200.0, 450.0));
+```
+
+```text
+250.000000
+```
+
+**Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The float overload takes the same inputs as float values and arrays.
+
+### kayTc
+
+`ChemProps.kayTc(new double[] {0.25, 0.75}, new double[] {400.0, 520.0})`
+
+**In plain words:** Combines component values with mole fractions.
+**Inputs:** Equal nonempty arrays x and component values. Mole fractions are nonnegative and sum to 1 within the core tolerance; all inputs are finite. Component tc (K) and pc (one consistent pressure unit) are positive; omega is dimensionless and may be negative.
+**Result:** Critical temperature in K.
+**Errors:** Invalid input reports an invalid fraction, length, component value or interaction factor. No value reports an unrepresentable result. Throws `ChempropsException`; a wrong fixed array length throws `IllegalArgumentException`.
+**Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.6f%n", ChemProps.kayTc(new double[] {0.25, 0.75}, new double[] {400.0, 520.0}));
+```
+
+```text
+490.000000
+```
+
+**Method:** The core applies the Kay weighted sum. The float overload takes the same inputs as float values and arrays.
+
+### kayPc
+
+`ChemProps.kayPc(new double[] {0.25, 0.75}, new double[] {4000000.0, 3100000.0})`
+
+**In plain words:** Combines component values with mole fractions.
+**Inputs:** Equal nonempty arrays x and component values. Mole fractions are nonnegative and sum to 1 within the core tolerance; all inputs are finite. Component tc (K) and pc (one consistent pressure unit) are positive; omega is dimensionless and may be negative.
+**Result:** Critical pressure in the units of pc.
+**Errors:** Invalid input reports an invalid fraction, length, component value or interaction factor. No value reports an unrepresentable result. Throws `ChempropsException`; a wrong fixed array length throws `IllegalArgumentException`.
+**Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.6f%n", ChemProps.kayPc(new double[] {0.25, 0.75}, new double[] {4000000.0, 3100000.0}));
+```
+
+```text
+3325000.000000
+```
+
+**Method:** The core applies the Kay weighted sum. The float overload takes the same inputs as float values and arrays.
+
+### kayOmega
+
+`ChemProps.kayOmega(new double[] {0.25, 0.75}, new double[] {0.1, 0.3})`
+
+**In plain words:** Combines component values with mole fractions.
+**Inputs:** Equal nonempty arrays x and component values. Mole fractions are nonnegative and sum to 1 within the core tolerance; all inputs are finite. Component tc (K) and pc (one consistent pressure unit) are positive; omega is dimensionless and may be negative.
+**Result:** Dimensionless acentric factor.
+**Errors:** Invalid input reports an invalid fraction, length, component value or interaction factor. No value reports an unrepresentable result. Throws `ChempropsException`; a wrong fixed array length throws `IllegalArgumentException`.
+**Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.6f%n", ChemProps.kayOmega(new double[] {0.25, 0.75}, new double[] {0.1, 0.3}));
+```
+
+```text
+0.250000
+```
+
+**Method:** The core applies the Kay weighted sum. The float overload takes the same inputs as float values and arrays.
+
+### lorentzSigma
+
+`ChemProps.lorentzSigma(3.0, 4.0)`
+
+**In plain words:** Combines the two component sizes.
+**Inputs:** Two positive finite sizes in one unit.
+**Result:** Size in the units of sigma_i and sigma_j.
+**Errors:** Invalid input reports an invalid fraction, length, component value or interaction factor. No value reports an unrepresentable result. Throws `ChempropsException`; a wrong fixed array length throws `IllegalArgumentException`.
+**Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.6f%n", ChemProps.lorentzSigma(3.0, 4.0));
+```
+
+```text
+3.500000
+```
+
+**Method:** The core applies the Lorentz arithmetic mean. The float overload takes the same inputs as float values and arrays.
+
+### berthelotEpsilon
+
+`ChemProps.berthelotEpsilon(100.0, 400.0, 0.0)`
+
+**In plain words:** Combines the two component energies with an interaction correction.
+**Inputs:** Positive finite energies in one unit; finite dimensionless k_ij < 1.
+**Result:** Energy in the units of eps_i and eps_j.
+**Errors:** Invalid input reports an invalid fraction, length, component value or interaction factor. No value reports an unrepresentable result. Throws `ChempropsException`; a wrong fixed array length throws `IllegalArgumentException`.
+**Example:**
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.6f%n", ChemProps.berthelotEpsilon(100.0, 400.0, 0.0));
+```
+
+```text
+200.000000
+```
+
+**Method:** The core applies the Berthelot geometric mean and interaction factor. The float overload takes the same inputs as float values and arrays.
+
 ## Release notes
 
 - 0.1.2: first release of the Java package. It has a method for every function of the C library, except those named above.

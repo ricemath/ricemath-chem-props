@@ -239,3 +239,5 @@ JS
 | `chenEnthalpy` | `chen_enthalpy` | tc, pc, tb |
 | `parseRecord` | `parse_record` | line |
 | `recordEval` | `record_eval` | record, t |
+
+The 14 inverse and mixture functions are available in both precisions. See the [JavaScript function calls and checked examples](../wasm/js/README.md#functions).

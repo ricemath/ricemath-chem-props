@@ -91,6 +91,20 @@ Not in this language: Compound (the Rust type that makes a checked key for a che
 
 | Function | What it does |
 |---|---|
+| [`wagnerTemperature`](#wagnertemperature) | Finds the temperature that gives the requested vapor pressure. |
+| [`wagner36Temperature`](#wagner36temperature) | Finds the temperature that gives the requested vapor pressure. |
+| [`dippr100Temperature`](#dippr100temperature) | Finds the temperature that gives the requested DIPPR property value. |
+| [`dippr101Temperature`](#dippr101temperature) | Finds the temperature that gives the requested DIPPR property value. |
+| [`dippr102Temperature`](#dippr102temperature) | Finds the temperature that gives the requested DIPPR property value. |
+| [`dippr104Temperature`](#dippr104temperature) | Finds the temperature that gives the requested DIPPR property value. |
+| [`dippr105Temperature`](#dippr105temperature) | Finds the temperature that gives the requested DIPPR property value. |
+| [`dippr106Temperature`](#dippr106temperature) | Finds the temperature that gives the requested DIPPR property value. |
+| [`dippr107Temperature`](#dippr107temperature) | Finds the temperature that gives the requested DIPPR property value. |
+| [`kayTc`](#kaytc) | Combines component values with mole fractions. |
+| [`kayPc`](#kaypc) | Combines component values with mole fractions. |
+| [`kayOmega`](#kayomega) | Combines component values with mole fractions. |
+| [`lorentzSigma`](#lorentzsigma) | Combines the two component sizes. |
+| [`berthelotEpsilon`](#berthelotepsilon) | Combines the two component energies with an interaction correction. |
 | [`isInchikey`](#isinchikey) | Tells you if a text has the form of an InChIKey. |
 | [`cgTc`](#cgtc) | Estimates the critical temperature of a chemical from its groups, by the Constantinou-Gani method. |
 | [`cgPc`](#cgpc) | Estimates the critical pressure of a chemical from its groups, by the Constantinou-Gani method. |
@@ -1730,6 +1744,272 @@ console.log(f.recordEval(f.parseRecord("invented;;;vapor pressure;antoine;250;40
 ```
 
 - **Method:** The function calls the function of the form of the record (Antoine, Wagner, DIPPR, NASA 7 or Shomate).
+
+### `wagnerTemperature`
+
+- **Call:** `m.f64.wagnerTemperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0)`
+- **In plain words:** Finds the temperature that gives the requested vapor pressure.
+- **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc.
+- **Result:** Temperature in K.
+- **Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. Failures throw `ChemPropsError` with `input` and `reason`.
+- **Example:**
+
+```js
+console.log((f.wagnerTemperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0)).toFixed(6));
+```
+
+```text
+250.000000
+```
+
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. Use `m.f32.wagnerTemperature` for single precision.
+
+### `wagner36Temperature`
+
+- **Call:** `m.f64.wagner36Temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0)`
+- **In plain words:** Finds the temperature that gives the requested vapor pressure.
+- **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc.
+- **Result:** Temperature in K.
+- **Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. Failures throw `ChemPropsError` with `input` and `reason`.
+- **Example:**
+
+```js
+console.log((f.wagner36Temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0)).toFixed(6));
+```
+
+```text
+250.000000
+```
+
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. Use `m.f32.wagner36Temperature` for single precision.
+
+### `dippr100Temperature`
+
+- **Call:** `m.f64.dippr100Temperature([2.0, 0.5, 0.0, 0.0, 0.0], 127.0, 200.0, 450.0)`
+- **In plain words:** Finds the temperature that gives the requested DIPPR property value.
+- **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc.
+- **Result:** Temperature in K.
+- **Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. Failures throw `ChemPropsError` with `input` and `reason`.
+- **Example:**
+
+```js
+console.log((f.dippr100Temperature([2.0, 0.5, 0.0, 0.0, 0.0], 127.0, 200.0, 450.0)).toFixed(6));
+```
+
+```text
+250.000000
+```
+
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. Use `m.f32.dippr100Temperature` for single precision.
+
+### `dippr101Temperature`
+
+- **Call:** `m.f64.dippr101Temperature([1.0, -100.0, 0.0, 0.0, 0.0], 1.8221188003905089, 200.0, 450.0)`
+- **In plain words:** Finds the temperature that gives the requested DIPPR property value.
+- **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc.
+- **Result:** Temperature in K.
+- **Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. Failures throw `ChemPropsError` with `input` and `reason`.
+- **Example:**
+
+```js
+console.log((f.dippr101Temperature([1.0, -100.0, 0.0, 0.0, 0.0], 1.8221188003905089, 200.0, 450.0)).toFixed(6));
+```
+
+```text
+250.000000
+```
+
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. Use `m.f32.dippr101Temperature` for single precision.
+
+### `dippr102Temperature`
+
+- **Call:** `m.f64.dippr102Temperature([1.0, 1.0, 0.0, 0.0], 250.0, 200.0, 450.0)`
+- **In plain words:** Finds the temperature that gives the requested DIPPR property value.
+- **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc.
+- **Result:** Temperature in K.
+- **Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. Failures throw `ChemPropsError` with `input` and `reason`.
+- **Example:**
+
+```js
+console.log((f.dippr102Temperature([1.0, 1.0, 0.0, 0.0], 250.0, 200.0, 450.0)).toFixed(6));
+```
+
+```text
+250.000000
+```
+
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. Use `m.f32.dippr102Temperature` for single precision.
+
+### `dippr104Temperature`
+
+- **Call:** `m.f64.dippr104Temperature([1.0, 100.0, 0.0, 0.0, 0.0], 1.4, 200.0, 450.0)`
+- **In plain words:** Finds the temperature that gives the requested DIPPR property value.
+- **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc.
+- **Result:** Temperature in K.
+- **Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. Failures throw `ChemPropsError` with `input` and `reason`.
+- **Example:**
+
+```js
+console.log((f.dippr104Temperature([1.0, 100.0, 0.0, 0.0, 0.0], 1.4, 200.0, 450.0)).toFixed(6));
+```
+
+```text
+250.000000
+```
+
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. Use `m.f32.dippr104Temperature` for single precision.
+
+### `dippr105Temperature`
+
+- **Call:** `m.f64.dippr105Temperature([1.0, 0.25, 600.0, 0.3], 13.008606632701007, 200.0, 450.0)`
+- **In plain words:** Finds the temperature that gives the requested DIPPR property value.
+- **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc.
+- **Result:** Temperature in K.
+- **Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. Failures throw `ChemPropsError` with `input` and `reason`.
+- **Example:**
+
+```js
+console.log((f.dippr105Temperature([1.0, 0.25, 600.0, 0.3], 13.008606632701007, 200.0, 450.0)).toFixed(6));
+```
+
+```text
+250.000000
+```
+
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. Use `m.f32.dippr105Temperature` for single precision.
+
+### `dippr106Temperature`
+
+- **Call:** `m.f64.dippr106Temperature([0.5, 0.3, 0.0, 0.0, 0.0], 600.0, 0.4253486341099755, 200.0, 450.0)`
+- **In plain words:** Finds the temperature that gives the requested DIPPR property value.
+- **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc.
+- **Result:** Temperature in K.
+- **Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. Failures throw `ChemPropsError` with `input` and `reason`.
+- **Example:**
+
+```js
+console.log((f.dippr106Temperature([0.5, 0.3, 0.0, 0.0, 0.0], 600.0, 0.4253486341099755, 200.0, 450.0)).toFixed(6));
+```
+
+```text
+250.000000
+```
+
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. Use `m.f32.dippr106Temperature` for single precision.
+
+### `dippr107Temperature`
+
+- **Call:** `m.f64.dippr107Temperature([1.0, 100.0, 500.0, 0.0, 300.0], 31.408731935228438, 200.0, 450.0)`
+- **In plain words:** Finds the temperature that gives the requested DIPPR property value.
+- **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc.
+- **Result:** Temperature in K.
+- **Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. Failures throw `ChemPropsError` with `input` and `reason`.
+- **Example:**
+
+```js
+console.log((f.dippr107Temperature([1.0, 100.0, 500.0, 0.0, 300.0], 31.408731935228438, 200.0, 450.0)).toFixed(6));
+```
+
+```text
+250.000000
+```
+
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. Use `m.f32.dippr107Temperature` for single precision.
+
+### `kayTc`
+
+- **Call:** `m.f64.kayTc([0.25, 0.75], [400.0, 520.0])`
+- **In plain words:** Combines component values with mole fractions.
+- **Inputs:** Equal nonempty arrays x and component values. Mole fractions are nonnegative and sum to 1 within the core tolerance; all inputs are finite. Component tc (K) and pc (one consistent pressure unit) are positive; omega is dimensionless and may be negative.
+- **Result:** Critical temperature in K.
+- **Errors:** Invalid input reports an invalid fraction, length, component value or interaction factor. No value reports an unrepresentable result. Failures throw `ChemPropsError` with `input` and `reason`.
+- **Example:**
+
+```js
+console.log((f.kayTc([0.25, 0.75], [400.0, 520.0])).toFixed(6));
+```
+
+```text
+490.000000
+```
+
+- **Method:** The core applies the Kay weighted sum. Use `m.f32.kayTc` for single precision.
+
+### `kayPc`
+
+- **Call:** `m.f64.kayPc([0.25, 0.75], [4000000.0, 3100000.0])`
+- **In plain words:** Combines component values with mole fractions.
+- **Inputs:** Equal nonempty arrays x and component values. Mole fractions are nonnegative and sum to 1 within the core tolerance; all inputs are finite. Component tc (K) and pc (one consistent pressure unit) are positive; omega is dimensionless and may be negative.
+- **Result:** Critical pressure in the units of pc.
+- **Errors:** Invalid input reports an invalid fraction, length, component value or interaction factor. No value reports an unrepresentable result. Failures throw `ChemPropsError` with `input` and `reason`.
+- **Example:**
+
+```js
+console.log((f.kayPc([0.25, 0.75], [4000000.0, 3100000.0])).toFixed(6));
+```
+
+```text
+3325000.000000
+```
+
+- **Method:** The core applies the Kay weighted sum. Use `m.f32.kayPc` for single precision.
+
+### `kayOmega`
+
+- **Call:** `m.f64.kayOmega([0.25, 0.75], [0.1, 0.3])`
+- **In plain words:** Combines component values with mole fractions.
+- **Inputs:** Equal nonempty arrays x and component values. Mole fractions are nonnegative and sum to 1 within the core tolerance; all inputs are finite. Component tc (K) and pc (one consistent pressure unit) are positive; omega is dimensionless and may be negative.
+- **Result:** Dimensionless acentric factor.
+- **Errors:** Invalid input reports an invalid fraction, length, component value or interaction factor. No value reports an unrepresentable result. Failures throw `ChemPropsError` with `input` and `reason`.
+- **Example:**
+
+```js
+console.log((f.kayOmega([0.25, 0.75], [0.1, 0.3])).toFixed(6));
+```
+
+```text
+0.250000
+```
+
+- **Method:** The core applies the Kay weighted sum. Use `m.f32.kayOmega` for single precision.
+
+### `lorentzSigma`
+
+- **Call:** `m.f64.lorentzSigma(3.0, 4.0)`
+- **In plain words:** Combines the two component sizes.
+- **Inputs:** Two positive finite sizes in one unit.
+- **Result:** Size in the units of sigma_i and sigma_j.
+- **Errors:** Invalid input reports an invalid fraction, length, component value or interaction factor. No value reports an unrepresentable result. Failures throw `ChemPropsError` with `input` and `reason`.
+- **Example:**
+
+```js
+console.log((f.lorentzSigma(3.0, 4.0)).toFixed(6));
+```
+
+```text
+3.500000
+```
+
+- **Method:** The core applies the Lorentz arithmetic mean. Use `m.f32.lorentzSigma` for single precision.
+
+### `berthelotEpsilon`
+
+- **Call:** `m.f64.berthelotEpsilon(100.0, 400.0, 0.0)`
+- **In plain words:** Combines the two component energies with an interaction correction.
+- **Inputs:** Positive finite energies in one unit; finite dimensionless k_ij < 1.
+- **Result:** Energy in the units of eps_i and eps_j.
+- **Errors:** Invalid input reports an invalid fraction, length, component value or interaction factor. No value reports an unrepresentable result. Failures throw `ChemPropsError` with `input` and `reason`.
+- **Example:**
+
+```js
+console.log((f.berthelotEpsilon(100.0, 400.0, 0.0)).toFixed(6));
+```
+
+```text
+200.000000
+```
+
+- **Method:** The core applies the Berthelot geometric mean and interaction factor. Use `m.f32.berthelotEpsilon` for single precision.
 
 ## Errors
 
