@@ -4,7 +4,7 @@ var fx = new Fixtures();
 var failed = 0;
 foreach (var (name, run) in new (string, Func<int>)[]
 {
-    ("replay", () => ReplayTests.Main(fx)),
+    ("replay", () => ReplayTests.All(fx)),
     ("coverage", () => OtherTests.Coverage(fx)),
     ("errors", OtherTests.Errors),
     ("threads", () => OtherTests.Threads(fx)),

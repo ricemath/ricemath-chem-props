@@ -83,7 +83,7 @@ internal static class ReplayTests
         return failures;
     }
 
-    internal static int Main(Fixtures fx)
+    internal static int All(Fixtures fx)
     {
         var c64 = new int[2];
         var c32 = new int[2];
