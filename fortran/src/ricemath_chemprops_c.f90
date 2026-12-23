@@ -31,9 +31,11 @@ module ricemath_chemprops_c
   public :: rm_chemprops_nasa9_s_r_f32, rm_chemprops_shomate_cp, rm_chemprops_shomate_cp_f32
   public :: rm_chemprops_shomate_enthalpy, rm_chemprops_shomate_enthalpy_f32, rm_chemprops_shomate_entropy
   public :: rm_chemprops_shomate_entropy_f32, rm_chemprops_letsou_stiel_viscosity, rm_chemprops_letsou_stiel_viscosity_f32
-  public :: rm_chemprops_chapman_enskog_viscosity, rm_chemprops_chapman_enskog_viscosity_f32, rm_chemprops_sato_riedel_conductivity
+  public :: rm_chemprops_chapman_enskog_viscosity, rm_chemprops_chapman_enskog_viscosity_f32, &
+      & rm_chemprops_sato_riedel_conductivity
   public :: rm_chemprops_sato_riedel_conductivity_f32, rm_chemprops_eucken_conductivity, rm_chemprops_eucken_conductivity_f32
-  public :: rm_chemprops_eucken_modified_conductivity, rm_chemprops_eucken_modified_conductivity_f32, rm_chemprops_antoine_pressure
+  public :: rm_chemprops_eucken_modified_conductivity, rm_chemprops_eucken_modified_conductivity_f32, &
+      & rm_chemprops_antoine_pressure
   public :: rm_chemprops_antoine_pressure_f32, rm_chemprops_antoine_temperature, rm_chemprops_antoine_temperature_f32
   public :: rm_chemprops_wagner_pressure, rm_chemprops_wagner_pressure_f32, rm_chemprops_wagner36_pressure
   public :: rm_chemprops_wagner36_pressure_f32, rm_chemprops_lee_kesler_pressure, rm_chemprops_lee_kesler_pressure_f32
@@ -215,7 +217,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_rackett_volume_f32(tc, pc, zra, t, out, detail) bind(C, name='rm_chemprops_rackett_volume_f32') result(r)
+    function rm_chemprops_rackett_volume_f32(tc, pc, zra, t, out, detail) bind(C, &
+      & name='rm_chemprops_rackett_volume_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: tc
       real(c_float), value :: pc
@@ -225,7 +228,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_rackett_volume_ref(tc, zra, t_ref, v_ref, t, out, detail) bind(C, name='rm_chemprops_rackett_volume_ref') result(r)
+    function rm_chemprops_rackett_volume_ref(tc, zra, t_ref, v_ref, t, out, detail) bind(C, &
+      & name='rm_chemprops_rackett_volume_ref') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_double), value :: tc
       real(c_double), value :: zra
@@ -236,7 +240,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_rackett_volume_ref_f32(tc, zra, t_ref, v_ref, t, out, detail) bind(C, name='rm_chemprops_rackett_volume_ref_f32') result(r)
+    function rm_chemprops_rackett_volume_ref_f32(tc, zra, t_ref, v_ref, t, out, detail) bind(C, &
+      & name='rm_chemprops_rackett_volume_ref_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: tc
       real(c_float), value :: zra
@@ -247,7 +252,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_costald_volume(tc, v_star, omega, t, out, detail) bind(C, name='rm_chemprops_costald_volume') result(r)
+    function rm_chemprops_costald_volume(tc, v_star, omega, t, out, detail) bind(C, &
+      & name='rm_chemprops_costald_volume') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_double), value :: tc
       real(c_double), value :: v_star
@@ -257,7 +263,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_costald_volume_f32(tc, v_star, omega, t, out, detail) bind(C, name='rm_chemprops_costald_volume_f32') result(r)
+    function rm_chemprops_costald_volume_f32(tc, v_star, omega, t, out, detail) bind(C, &
+      & name='rm_chemprops_costald_volume_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: tc
       real(c_float), value :: v_star
@@ -381,7 +388,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_group_sum(counts, counts_len, values, values_len, out, detail) bind(C, name='rm_chemprops_group_sum') result(r)
+    function rm_chemprops_group_sum(counts, counts_len, values, values_len, out, detail) bind(C, &
+      & name='rm_chemprops_group_sum') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_double), intent(in) :: counts(*)
       integer(c_size_t), value :: counts_len
@@ -391,7 +399,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_group_sum_f32(counts, counts_len, values, values_len, out, detail) bind(C, name='rm_chemprops_group_sum_f32') result(r)
+    function rm_chemprops_group_sum_f32(counts, counts_len, values, values_len, out, detail) bind(C, &
+      & name='rm_chemprops_group_sum_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), intent(in) :: counts(*)
       integer(c_size_t), value :: counts_len
@@ -556,7 +565,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_joback_viscosity_f32(mw, sums, t, out, detail) bind(C, name='rm_chemprops_joback_viscosity_f32') result(r)
+    function rm_chemprops_joback_viscosity_f32(mw, sums, t, out, detail) bind(C, &
+      & name='rm_chemprops_joback_viscosity_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: mw
       real(c_float), intent(in) :: sums(*)
@@ -755,7 +765,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_letsou_stiel_viscosity(tc, pc, omega, mw, t, out, detail) bind(C, name='rm_chemprops_letsou_stiel_viscosity') result(r)
+    function rm_chemprops_letsou_stiel_viscosity(tc, pc, omega, mw, t, out, detail) bind(C, &
+      & name='rm_chemprops_letsou_stiel_viscosity') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_double), value :: tc
       real(c_double), value :: pc
@@ -766,7 +777,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_letsou_stiel_viscosity_f32(tc, pc, omega, mw, t, out, detail) bind(C, name='rm_chemprops_letsou_stiel_viscosity_f32') result(r)
+    function rm_chemprops_letsou_stiel_viscosity_f32(tc, pc, omega, mw, t, out, detail) bind(C, &
+      & name='rm_chemprops_letsou_stiel_viscosity_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: tc
       real(c_float), value :: pc
@@ -777,7 +789,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_chapman_enskog_viscosity(mw, sigma, eps_k, t, out, detail) bind(C, name='rm_chemprops_chapman_enskog_viscosity') result(r)
+    function rm_chemprops_chapman_enskog_viscosity(mw, sigma, eps_k, t, out, detail) bind(C, &
+      & name='rm_chemprops_chapman_enskog_viscosity') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_double), value :: mw
       real(c_double), value :: sigma
@@ -787,7 +800,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_chapman_enskog_viscosity_f32(mw, sigma, eps_k, t, out, detail) bind(C, name='rm_chemprops_chapman_enskog_viscosity_f32') result(r)
+    function rm_chemprops_chapman_enskog_viscosity_f32(mw, sigma, eps_k, t, out, detail) bind(C, &
+      & name='rm_chemprops_chapman_enskog_viscosity_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: mw
       real(c_float), value :: sigma
@@ -797,7 +811,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_sato_riedel_conductivity(tc, tb, mw, t, out, detail) bind(C, name='rm_chemprops_sato_riedel_conductivity') result(r)
+    function rm_chemprops_sato_riedel_conductivity(tc, tb, mw, t, out, detail) bind(C, &
+      & name='rm_chemprops_sato_riedel_conductivity') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_double), value :: tc
       real(c_double), value :: tb
@@ -807,7 +822,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_sato_riedel_conductivity_f32(tc, tb, mw, t, out, detail) bind(C, name='rm_chemprops_sato_riedel_conductivity_f32') result(r)
+    function rm_chemprops_sato_riedel_conductivity_f32(tc, tb, mw, t, out, detail) bind(C, &
+      & name='rm_chemprops_sato_riedel_conductivity_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: tc
       real(c_float), value :: tb
@@ -817,7 +833,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_eucken_conductivity(mw, cv, eta, out, detail) bind(C, name='rm_chemprops_eucken_conductivity') result(r)
+    function rm_chemprops_eucken_conductivity(mw, cv, eta, out, detail) bind(C, &
+      & name='rm_chemprops_eucken_conductivity') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_double), value :: mw
       real(c_double), value :: cv
@@ -826,7 +843,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_eucken_conductivity_f32(mw, cv, eta, out, detail) bind(C, name='rm_chemprops_eucken_conductivity_f32') result(r)
+    function rm_chemprops_eucken_conductivity_f32(mw, cv, eta, out, detail) bind(C, &
+      & name='rm_chemprops_eucken_conductivity_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: mw
       real(c_float), value :: cv
@@ -835,7 +853,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_eucken_modified_conductivity(mw, cv, eta, out, detail) bind(C, name='rm_chemprops_eucken_modified_conductivity') result(r)
+    function rm_chemprops_eucken_modified_conductivity(mw, cv, eta, out, detail) bind(C, &
+      & name='rm_chemprops_eucken_modified_conductivity') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_double), value :: mw
       real(c_double), value :: cv
@@ -844,7 +863,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_eucken_modified_conductivity_f32(mw, cv, eta, out, detail) bind(C, name='rm_chemprops_eucken_modified_conductivity_f32') result(r)
+    function rm_chemprops_eucken_modified_conductivity_f32(mw, cv, eta, out, detail) bind(C, &
+      & name='rm_chemprops_eucken_modified_conductivity_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: mw
       real(c_float), value :: cv
@@ -863,7 +883,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_antoine_pressure_f32(a, b, c, t, out, detail) bind(C, name='rm_chemprops_antoine_pressure_f32') result(r)
+    function rm_chemprops_antoine_pressure_f32(a, b, c, t, out, detail) bind(C, &
+      & name='rm_chemprops_antoine_pressure_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: a
       real(c_float), value :: b
@@ -873,7 +894,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_antoine_temperature(a, b, c, p, out, detail) bind(C, name='rm_chemprops_antoine_temperature') result(r)
+    function rm_chemprops_antoine_temperature(a, b, c, p, out, detail) bind(C, &
+      & name='rm_chemprops_antoine_temperature') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_double), value :: a
       real(c_double), value :: b
@@ -883,7 +905,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_antoine_temperature_f32(a, b, c, p, out, detail) bind(C, name='rm_chemprops_antoine_temperature_f32') result(r)
+    function rm_chemprops_antoine_temperature_f32(a, b, c, p, out, detail) bind(C, &
+      & name='rm_chemprops_antoine_temperature_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: a
       real(c_float), value :: b
@@ -893,7 +916,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_wagner_pressure(coef, tc, pc, t, out, detail) bind(C, name='rm_chemprops_wagner_pressure') result(r)
+    function rm_chemprops_wagner_pressure(coef, tc, pc, t, out, detail) bind(C, &
+      & name='rm_chemprops_wagner_pressure') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_double), intent(in) :: coef(*)
       real(c_double), value :: tc
@@ -903,7 +927,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_wagner_pressure_f32(coef, tc, pc, t, out, detail) bind(C, name='rm_chemprops_wagner_pressure_f32') result(r)
+    function rm_chemprops_wagner_pressure_f32(coef, tc, pc, t, out, detail) bind(C, &
+      & name='rm_chemprops_wagner_pressure_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), intent(in) :: coef(*)
       real(c_float), value :: tc
@@ -913,7 +938,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_wagner36_pressure(coef, tc, pc, t, out, detail) bind(C, name='rm_chemprops_wagner36_pressure') result(r)
+    function rm_chemprops_wagner36_pressure(coef, tc, pc, t, out, detail) bind(C, &
+      & name='rm_chemprops_wagner36_pressure') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_double), intent(in) :: coef(*)
       real(c_double), value :: tc
@@ -923,7 +949,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_wagner36_pressure_f32(coef, tc, pc, t, out, detail) bind(C, name='rm_chemprops_wagner36_pressure_f32') result(r)
+    function rm_chemprops_wagner36_pressure_f32(coef, tc, pc, t, out, detail) bind(C, &
+      & name='rm_chemprops_wagner36_pressure_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), intent(in) :: coef(*)
       real(c_float), value :: tc
@@ -933,7 +960,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_lee_kesler_pressure(tc, pc, omega, t, out, detail) bind(C, name='rm_chemprops_lee_kesler_pressure') result(r)
+    function rm_chemprops_lee_kesler_pressure(tc, pc, omega, t, out, detail) bind(C, &
+      & name='rm_chemprops_lee_kesler_pressure') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_double), value :: tc
       real(c_double), value :: pc
@@ -943,7 +971,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_lee_kesler_pressure_f32(tc, pc, omega, t, out, detail) bind(C, name='rm_chemprops_lee_kesler_pressure_f32') result(r)
+    function rm_chemprops_lee_kesler_pressure_f32(tc, pc, omega, t, out, detail) bind(C, &
+      & name='rm_chemprops_lee_kesler_pressure_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: tc
       real(c_float), value :: pc
@@ -953,7 +982,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_ambrose_walton_pressure(tc, pc, omega, t, out, detail) bind(C, name='rm_chemprops_ambrose_walton_pressure') result(r)
+    function rm_chemprops_ambrose_walton_pressure(tc, pc, omega, t, out, detail) bind(C, &
+      & name='rm_chemprops_ambrose_walton_pressure') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_double), value :: tc
       real(c_double), value :: pc
@@ -963,7 +993,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_ambrose_walton_pressure_f32(tc, pc, omega, t, out, detail) bind(C, name='rm_chemprops_ambrose_walton_pressure_f32') result(r)
+    function rm_chemprops_ambrose_walton_pressure_f32(tc, pc, omega, t, out, detail) bind(C, &
+      & name='rm_chemprops_ambrose_walton_pressure_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: tc
       real(c_float), value :: pc
@@ -981,7 +1012,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_acentric_factor_f32(pc, psat, out, detail) bind(C, name='rm_chemprops_acentric_factor_f32') result(r)
+    function rm_chemprops_acentric_factor_f32(pc, psat, out, detail) bind(C, &
+      & name='rm_chemprops_acentric_factor_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: pc
       real(c_float), value :: psat
@@ -989,7 +1021,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_lee_kesler_acentric(tc, pc, tb, out, detail) bind(C, name='rm_chemprops_lee_kesler_acentric') result(r)
+    function rm_chemprops_lee_kesler_acentric(tc, pc, tb, out, detail) bind(C, &
+      & name='rm_chemprops_lee_kesler_acentric') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_double), value :: tc
       real(c_double), value :: pc
@@ -998,7 +1031,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_lee_kesler_acentric_f32(tc, pc, tb, out, detail) bind(C, name='rm_chemprops_lee_kesler_acentric_f32') result(r)
+    function rm_chemprops_lee_kesler_acentric_f32(tc, pc, tb, out, detail) bind(C, &
+      & name='rm_chemprops_lee_kesler_acentric_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: tc
       real(c_float), value :: pc
@@ -1007,7 +1041,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_watson_enthalpy(tc, t_ref, h_ref, n, t, out, detail) bind(C, name='rm_chemprops_watson_enthalpy') result(r)
+    function rm_chemprops_watson_enthalpy(tc, t_ref, h_ref, n, t, out, detail) bind(C, &
+      & name='rm_chemprops_watson_enthalpy') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_double), value :: tc
       real(c_double), value :: t_ref
@@ -1018,7 +1053,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_watson_enthalpy_f32(tc, t_ref, h_ref, n, t, out, detail) bind(C, name='rm_chemprops_watson_enthalpy_f32') result(r)
+    function rm_chemprops_watson_enthalpy_f32(tc, t_ref, h_ref, n, t, out, detail) bind(C, &
+      & name='rm_chemprops_watson_enthalpy_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: tc
       real(c_float), value :: t_ref
@@ -1038,7 +1074,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_pitzer_enthalpy_f32(tc, omega, t, out, detail) bind(C, name='rm_chemprops_pitzer_enthalpy_f32') result(r)
+    function rm_chemprops_pitzer_enthalpy_f32(tc, omega, t, out, detail) bind(C, &
+      & name='rm_chemprops_pitzer_enthalpy_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: tc
       real(c_float), value :: omega
@@ -1056,7 +1093,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_riedel_enthalpy_f32(tc, pc, tb, out, detail) bind(C, name='rm_chemprops_riedel_enthalpy_f32') result(r)
+    function rm_chemprops_riedel_enthalpy_f32(tc, pc, tb, out, detail) bind(C, &
+      & name='rm_chemprops_riedel_enthalpy_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: tc
       real(c_float), value :: pc
@@ -1091,7 +1129,8 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_parse_record_f32(line, line_len, out, detail) bind(C, name='rm_chemprops_parse_record_f32') result(r)
+    function rm_chemprops_parse_record_f32(line, line_len, out, detail) bind(C, &
+      & name='rm_chemprops_parse_record_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       character(kind=c_char), intent(in) :: line(*)
       integer(c_size_t), value :: line_len
