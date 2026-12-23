@@ -76,14 +76,14 @@ func inverseBisect(f func(float64) (float64, error), y, a, fa, b float64) (float
 }
 
 func inverseRange[T Float](y, tLo, tHi T) (yv, lo, hi float64, err error) {
-	if err = checkArgument("y", float64(y), false); err != nil {
-		return 0, 0, 0, err
+	if cerr := checkArgument("y", float64(y), false); cerr != nil {
+		return 0, 0, 0, cerr
 	}
-	if err = checkArgument("t_lo", float64(tLo), true); err != nil {
-		return 0, 0, 0, err
+	if cerr := checkArgument("t_lo", float64(tLo), true); cerr != nil {
+		return 0, 0, 0, cerr
 	}
-	if err = checkArgument("t_hi", float64(tHi), true); err != nil {
-		return 0, 0, 0, err
+	if cerr := checkArgument("t_hi", float64(tHi), true); cerr != nil {
+		return 0, 0, 0, cerr
 	}
 	if !(float64(tLo) < float64(tHi)) {
 		return 0, 0, 0, &InvalidInputError{Name: "t_hi", Reason: "must be greater than t_lo"}
