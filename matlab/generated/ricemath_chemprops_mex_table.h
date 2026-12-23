@@ -239,6 +239,26 @@ static int32_t thunk_chen_enthalpy(const double *const *a, const size_t *lengths
 { (void)lengths; return rm_chemprops_chen_enthalpy(a[0][0], a[1][0], a[2][0], out, detail); }
 static int32_t thunk_chen_enthalpy_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
 { (void)lengths; return rm_chemprops_chen_enthalpy_f32(a[0][0], a[1][0], a[2][0], out, detail); }
+static int32_t thunk_kay_tc(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ return rm_chemprops_kay_tc(a[0], lengths[0], a[1], lengths[1], out, detail); }
+static int32_t thunk_kay_tc_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ return rm_chemprops_kay_tc_f32(a[0], lengths[0], a[1], lengths[1], out, detail); }
+static int32_t thunk_kay_pc(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ return rm_chemprops_kay_pc(a[0], lengths[0], a[1], lengths[1], out, detail); }
+static int32_t thunk_kay_pc_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ return rm_chemprops_kay_pc_f32(a[0], lengths[0], a[1], lengths[1], out, detail); }
+static int32_t thunk_kay_omega(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ return rm_chemprops_kay_omega(a[0], lengths[0], a[1], lengths[1], out, detail); }
+static int32_t thunk_kay_omega_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ return rm_chemprops_kay_omega_f32(a[0], lengths[0], a[1], lengths[1], out, detail); }
+static int32_t thunk_lorentz_sigma(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_lorentz_sigma(a[0][0], a[1][0], out, detail); }
+static int32_t thunk_lorentz_sigma_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_lorentz_sigma_f32(a[0][0], a[1][0], out, detail); }
+static int32_t thunk_berthelot_epsilon(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_berthelot_epsilon(a[0][0], a[1][0], a[2][0], out, detail); }
+static int32_t thunk_berthelot_epsilon_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_berthelot_epsilon_f32(a[0][0], a[1][0], a[2][0], out, detail); }
 static const MexEntry MEX_TABLE[] = {
   {"cg_tc", 1, {0, 0, 0, 0, 0}, thunk_cg_tc, thunk_cg_tc_f32},
   {"cg_pc", 1, {0, 0, 0, 0, 0}, thunk_cg_pc, thunk_cg_pc_f32},
@@ -297,6 +317,11 @@ static const MexEntry MEX_TABLE[] = {
   {"pitzer_enthalpy", 3, {0, 0, 0, 0, 0}, thunk_pitzer_enthalpy, thunk_pitzer_enthalpy_f32},
   {"riedel_enthalpy", 3, {0, 0, 0, 0, 0}, thunk_riedel_enthalpy, thunk_riedel_enthalpy_f32},
   {"chen_enthalpy", 3, {0, 0, 0, 0, 0}, thunk_chen_enthalpy, thunk_chen_enthalpy_f32},
+  {"kay_tc", 2, {-1, -1, 0, 0, 0}, thunk_kay_tc, thunk_kay_tc_f32},
+  {"kay_pc", 2, {-1, -1, 0, 0, 0}, thunk_kay_pc, thunk_kay_pc_f32},
+  {"kay_omega", 2, {-1, -1, 0, 0, 0}, thunk_kay_omega, thunk_kay_omega_f32},
+  {"lorentz_sigma", 2, {0, 0, 0, 0, 0}, thunk_lorentz_sigma, thunk_lorentz_sigma_f32},
+  {"berthelot_epsilon", 3, {0, 0, 0, 0, 0}, thunk_berthelot_epsilon, thunk_berthelot_epsilon_f32},
 };
-#define MEX_TABLE_LEN 57
+#define MEX_TABLE_LEN 62
 #endif

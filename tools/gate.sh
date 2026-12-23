@@ -491,6 +491,7 @@ cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p r
 mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_chem_props_wasm.wasm target/wasm/chem-props.wasm
 node wasm/tests/check-types.mjs target/wasm/chem-props.wasm
+node wasm/tests/inverse-mixture.mjs target/wasm/chem-props.wasm
 cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/chem-props.wasm target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs

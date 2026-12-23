@@ -1,7 +1,7 @@
 //! Numbered WebAssembly calls with caller-owned linear-memory buffers.
 use core::cell::RefCell;
-use core_api::mixture::*;
 use core::ffi::CStr;
+use core_api::mixture::*;
 use ricemath_chem_props::{self as core_api, Float};
 use ricemath_chem_props_capi::{self as capi, RmChempropsErrorDetail};
 /// Invalid call number, shape, or buffer size.
@@ -98,9 +98,14 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
                 69 => (kay_tc(&counts, &values), &[&["x"], &[], &["tc"]]),
                 70 => (kay_pc(&counts, &values), &[&["x"], &[], &["pc"]]),
                 71 => (kay_omega(&counts, &values), &[&["x"], &[], &["omega"]]),
-                _ => (core_api::group_sum(&counts, &values), &[&["counts"], &[], &["values"]]),
+                _ => (
+                    core_api::group_sum(&counts, &values),
+                    &[&["counts"], &[], &["values"]],
+                ),
             };
-            result.map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()
+            result
+                .map_err(|e| Fault::Core(capi::fault_of(&e, params)))?
+                .to_f64()
         }
         58 => return parse_line(args, out),
         59 => eval_record::<T>(args)?,
@@ -334,7 +339,7 @@ export! {
     rm_chemprops_wasm_result_ptr() -> u32 = STATE.with(|s| address(s.borrow().out.as_ptr()));
     rm_chemprops_wasm_result_len() -> u32 = STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     rm_chemprops_wasm_error_ptr() -> u32 = STATE.with(|s| address(&raw const s.borrow().detail));
-    rm_chemprops_wasm_function_count() -> u32 = 60;
+    rm_chemprops_wasm_function_count() -> u32 = 74;
     rm_chemprops_wasm_function_name(function: u32) -> u32 = FUNCTION_NAMES.get(usize::try_from(function).unwrap_or(usize::MAX)).map_or(0, |s| address(s.as_ptr()));
     rm_chemprops_wasm_status_name(status: i32) -> u32 = if status == RM_CHEMPROPS_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(capi::rm_chemprops_error_kind_name(status)) };
     rm_chemprops_wasm_version() -> u32 = address(capi::rm_chemprops_version());

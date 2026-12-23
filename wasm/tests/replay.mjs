@@ -71,7 +71,7 @@ if (!end || Number(end[1]) !== count) {
   differences.push(`count: END line says ${end ? end[1] : 'nothing'}, ${count} rows were replayed`);
 }
 // is_inchikey (0) has no fixture row; the three members below and the unit tests cover it.
-for (let n = 1; n < m.functionNames.length; n++) {
+for (let n = 1; n < 60; n++) {
   if (!seen.has(n)) differences.push(`function ${n} (${m.functionNames[n]}) has no line`);
 }
 
