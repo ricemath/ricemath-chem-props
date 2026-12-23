@@ -177,9 +177,8 @@ is
    end Solve;
 
    function Wagner
-     (K                     : Curve;
-      Coef                  : Coefficients_4;
-      Tc, Pc, P, T_Lo, T_Hi : Real) return Result
+     (K : Curve; Coef : Coefficients_4; Tc, Pc, P, T_Lo, T_Hi : Real)
+      return Result
    is
       Vals : constant Longs (1 .. 3) := [F64 (Tc), F64 (Pc), F64 (P)];
       C    : constant Longs (1 .. 4) :=
@@ -222,8 +221,7 @@ is
            N.Fail
              (Invalid ("t_hi", "must not exceed the critical temperature"));
       end if;
-      return
-        Solve (K, C, F64 (Tc), F64 (Pc), F64 (P), F64 (T_Lo), F64 (T_Hi));
+      return Solve (K, C, F64 (Tc), F64 (Pc), F64 (P), F64 (T_Lo), F64 (T_Hi));
    end Wagner;
 
    function Dippr
@@ -263,8 +261,7 @@ is
            N.Fail
              (Invalid ("t_hi", "must not exceed the critical temperature"));
       end if;
-      return
-        Solve (K, L, F64 (Tc), 0.0, F64 (Y), F64 (T_Lo), F64 (T_Hi));
+      return Solve (K, L, F64 (Tc), 0.0, F64 (Y), F64 (T_Lo), F64 (T_Hi));
    end Dippr;
 
    function Wagner_Temperature
