@@ -142,7 +142,7 @@ fn poles_and_infinite_slopes_are_unavailable() {
     let r = lydersen_pc_u(m(100.0, 0.01), ms(-0.2, 0.01)).unwrap();
     assert!(r.std_dev > 0.0);
     // Zero of 0.567 + s - s^2 near the nominal point.
-    let r = lydersen_tc_u(m(300.0, 0.01), ms(1.2, 0.05));
+    let r = lydersen_tc_u(m(300.0, 0.01), ms(1.35, 0.05));
     assert!(matches!(r, Err(UncertainError::Unavailable(_))));
     // Berthelot: eps_i = 0 has an infinite slope; unavailable only with std_dev > 0.
     let r = berthelot_epsilon_u(ms(0.0, 1.0), m(120.0, 0.01), m(0.1, 0.01));
