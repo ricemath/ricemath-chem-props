@@ -694,3 +694,86 @@ fn layout_sizes_and_offsets() {
         (4, 8)
     );
 }
+
+/// The corner of `docs/uncertainty-scope.md` (inherited clamp of the Dippr107 record where sinh or
+/// cosh overflows): both C forms equal the Rust forms bit for bit below, at and above the edge.
+/// The other inputs of a record are exact (coefficients are not inputs), so the temperature is the
+/// only input and there are no linked inputs at this corner.
+#[test]
+fn dippr107_overflow_corner_matches_rust() {
+    let cases = [
+        ("2 1 300 0 200", 300.0 / 710.475_860_073_944),
+        ("2 0 300 1 200", 200.0 / 710.475_860_073_944),
+    ];
+    // The note of the Rust form: near_limit names the input t (position 0).
+    let note = |w: Option<ricemath_chem_props::uncertain::Warning>| i32::from(w.is_some()) * 257;
+    for (coefficients, edge) in cases {
+        let line = format!("corner;;;p;dippr107;0.2;0.6;{coefficients}");
+        let mut rec = CRecord::default();
+        // SAFETY: the line bytes and the output are valid for this call.
+        let code = unsafe {
+            c::rm_chemprops_parse_record(
+                line.as_ptr().cast(),
+                line.len(),
+                &raw mut rec,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(code, 0);
+        let parsed = ricemath_chem_props::loader::parse_record(&line)
+            .unwrap()
+            .unwrap();
+        let next = |x: f64, k: i64| f64::from_bits(x.to_bits().wrapping_add_signed(k));
+        let points = [
+            edge - 0.01,
+            next(edge, -3),
+            edge,
+            next(edge, 3),
+            edge + 0.01,
+        ];
+        for t in points {
+            for s in [0.0, 0.01, 0.1] {
+                let want =
+                    ricemath_chem_props::loader::record_eval_propagate(&parsed, [t], [s], None);
+                let tm = ricemath_chem_props::uncertain::Measured::new(t, s).unwrap();
+                let want_u = ricemath_chem_props::loader::record_eval_u(&parsed, tm);
+                let mut out = NOTHING;
+                let mut g = [-7.0];
+                // SAFETY: the record, the arrays and the outputs are valid for this call.
+                let a = unsafe {
+                    c::rm_chemprops_record_eval_propagate(
+                        &raw const rec,
+                        [t].as_ptr(),
+                        [s].as_ptr(),
+                        core::ptr::null(),
+                        &raw mut out,
+                        g.as_mut_ptr(),
+                        core::ptr::null_mut(),
+                    )
+                };
+                assert_eq!(a, 0, "{coefficients} t={t} s={s}");
+                assert_eq!(out.value.to_bits(), want.output.value.to_bits());
+                assert_eq!(out.std_dev.to_bits(), want.output.std_dev.to_bits());
+                assert_eq!(g[0].to_bits(), want.gradient[0].to_bits());
+                assert_eq!(out.note, note(want.output.warning));
+                let mut out2 = NOTHING;
+                // SAFETY: the record and the output are valid for this call.
+                let b = unsafe {
+                    c::rm_chemprops_record_eval_u(
+                        &raw const rec,
+                        M {
+                            value: t,
+                            std_dev: s,
+                        },
+                        &raw mut out2,
+                        core::ptr::null_mut(),
+                    )
+                };
+                assert_eq!(b, 0);
+                assert_eq!(out2.value.to_bits(), want_u.value.to_bits());
+                assert_eq!(out2.std_dev.to_bits(), want_u.std_dev.to_bits());
+                assert_eq!(out2.note, note(want_u.warning));
+            }
+        }
+    }
+}
