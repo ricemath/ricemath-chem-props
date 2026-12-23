@@ -2,3 +2,4 @@ This run resolves the retained Excel formatting review finding.
 Read the repository plan, agent rules and provenance before changes.
 Preserve existing binding implementations and acceptance criteria.
 Reproduce the formatting failure, format the affected file, then run the project gate.
+Reproduced the reported Prettier failure with the gate tool path; formatted only excel/src/functions.ts and the focused Excel formatting check now passes. Next run the complete gate.
