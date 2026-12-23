@@ -2950,17 +2950,17 @@ pub const fn batch_kernel() -> &'static str;
 
 - **Inputs:** none.
 
-- **Result:** type `&'static str`. The text `scalar`.
+- **Result:** type `&'static str`. Without the `simd` feature, the text is `scalar`. With `simd`, it is `avx2` when AVX2 is available, `neon` on ARM64, or `scalar` when no supported SIMD kernel is available.
 
 - **Errors:** none. The function cannot fail.
 
 - **Example:**
 
 ```rust
-assert_eq!(ricemath_chem_props::batch_kernel(), "scalar");
+assert!(["scalar", "avx2", "neon"].contains(&ricemath_chem_props::batch_kernel()));
 ```
 
-- **Method:** The function returns a fixed text.
+- **Method:** It returns `scalar` without `simd`. With `simd`, it returns `avx2` when AVX2 is available, `neon` on ARM64, and `scalar` otherwise.
 
 ## Errors
 
