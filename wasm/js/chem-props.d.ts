@@ -20,6 +20,20 @@ export class ChemPropsError extends Error {
   reason: string;
 }
 export interface Functions {
+  wagnerTemperature(coef: readonly number[], tc: number, pc: number, p: number, tLo: number, tHi: number): number;
+  wagner36Temperature(coef: readonly number[], tc: number, pc: number, p: number, tLo: number, tHi: number): number;
+  dippr100Temperature(c: readonly number[], y: number, tLo: number, tHi: number): number;
+  dippr101Temperature(c: readonly number[], y: number, tLo: number, tHi: number): number;
+  dippr102Temperature(c: readonly number[], y: number, tLo: number, tHi: number): number;
+  dippr104Temperature(c: readonly number[], y: number, tLo: number, tHi: number): number;
+  dippr105Temperature(c: readonly number[], y: number, tLo: number, tHi: number): number;
+  dippr106Temperature(c: readonly number[], tc: number, y: number, tLo: number, tHi: number): number;
+  dippr107Temperature(c: readonly number[], y: number, tLo: number, tHi: number): number;
+  kayTc(x: readonly number[], tc: readonly number[]): number;
+  kayPc(x: readonly number[], pc: readonly number[]): number;
+  kayOmega(x: readonly number[], omega: readonly number[]): number;
+  lorentzSigma(sigmaI: number, sigmaJ: number): number;
+  berthelotEpsilon(epsI: number, epsJ: number, kIj: number): number;
   call(name: string, args: readonly number[]): Result;
   isInchikey(key: string): boolean;
   cgTc(sum: number): number;
