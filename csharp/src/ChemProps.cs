@@ -9,8 +9,7 @@ public static partial class ChemProps
     {
         var keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_is_inchikey(keyBytes, (nuint)keyBytes.Length, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_is_inchikey(keyBytes, (nuint)keyBytes.Length, out var result, ref detail), in detail);
         return result != 0;
     }
 
@@ -19,8 +18,7 @@ public static partial class ChemProps
     {
         var keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_is_inchikey_f32(keyBytes, (nuint)keyBytes.Length, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_is_inchikey_f32(keyBytes, (nuint)keyBytes.Length, out var result, ref detail), in detail);
         return result != 0;
     }
 
@@ -28,8 +26,7 @@ public static partial class ChemProps
     public static double CgTc(double sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_cg_tc(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_cg_tc(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -37,8 +34,7 @@ public static partial class ChemProps
     public static float CgTc(float sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_cg_tc_f32(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_cg_tc_f32(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -46,8 +42,7 @@ public static partial class ChemProps
     public static double CgPc(double sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_cg_pc(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_cg_pc(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -55,8 +50,7 @@ public static partial class ChemProps
     public static float CgPc(float sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_cg_pc_f32(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_cg_pc_f32(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -64,8 +58,7 @@ public static partial class ChemProps
     public static double CgVc(double sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_cg_vc(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_cg_vc(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -73,8 +66,7 @@ public static partial class ChemProps
     public static float CgVc(float sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_cg_vc_f32(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_cg_vc_f32(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -82,8 +74,7 @@ public static partial class ChemProps
     public static double CgTb(double sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_cg_tb(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_cg_tb(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -91,8 +82,7 @@ public static partial class ChemProps
     public static float CgTb(float sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_cg_tb_f32(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_cg_tb_f32(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -100,8 +90,7 @@ public static partial class ChemProps
     public static double CgTm(double sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_cg_tm(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_cg_tm(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -109,8 +98,7 @@ public static partial class ChemProps
     public static float CgTm(float sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_cg_tm_f32(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_cg_tm_f32(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -118,8 +106,7 @@ public static partial class ChemProps
     public static double CgOmega(double sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_cg_omega(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_cg_omega(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -127,8 +114,7 @@ public static partial class ChemProps
     public static float CgOmega(float sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_cg_omega_f32(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_cg_omega_f32(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -136,8 +122,7 @@ public static partial class ChemProps
     public static double RackettVolume(double tc, double pc, double zra, double t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_rackett_volume(tc, pc, zra, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_rackett_volume(tc, pc, zra, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -145,8 +130,7 @@ public static partial class ChemProps
     public static float RackettVolume(float tc, float pc, float zra, float t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_rackett_volume_f32(tc, pc, zra, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_rackett_volume_f32(tc, pc, zra, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -154,8 +138,7 @@ public static partial class ChemProps
     public static double RackettVolumeRef(double tc, double zra, double tRef, double vRef, double t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_rackett_volume_ref(tc, zra, tRef, vRef, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_rackett_volume_ref(tc, zra, tRef, vRef, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -163,8 +146,7 @@ public static partial class ChemProps
     public static float RackettVolumeRef(float tc, float zra, float tRef, float vRef, float t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_rackett_volume_ref_f32(tc, zra, tRef, vRef, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_rackett_volume_ref_f32(tc, zra, tRef, vRef, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -172,8 +154,7 @@ public static partial class ChemProps
     public static double CostaldVolume(double tc, double vStar, double omega, double t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_costald_volume(tc, vStar, omega, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_costald_volume(tc, vStar, omega, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -181,8 +162,7 @@ public static partial class ChemProps
     public static float CostaldVolume(float tc, float vStar, float omega, float t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_costald_volume_f32(tc, vStar, omega, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_costald_volume_f32(tc, vStar, omega, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -191,8 +171,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_100(c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_100(c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -201,8 +180,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_100_f32(c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_100_f32(c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -211,8 +189,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_101(c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_101(c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -221,8 +198,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_101_f32(c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_101_f32(c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -231,8 +207,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 4, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_102(c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_102(c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -241,8 +216,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 4, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_102_f32(c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_102_f32(c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -251,8 +225,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_104(c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_104(c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -261,8 +234,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_104_f32(c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_104_f32(c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -271,8 +243,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 4, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_105(c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_105(c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -281,8 +252,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 4, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_105_f32(c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_105_f32(c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -291,8 +261,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_106(c, tc, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_106(c, tc, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -301,8 +270,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_106_f32(c, tc, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_106_f32(c, tc, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -311,8 +279,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_107(c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_107(c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -321,8 +288,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_107_f32(c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_107_f32(c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -330,8 +296,7 @@ public static partial class ChemProps
     public static double GroupSum(ReadOnlySpan<double> counts, ReadOnlySpan<double> values)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_group_sum(counts, (nuint)counts.Length, values, (nuint)values.Length, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_group_sum(counts, (nuint)counts.Length, values, (nuint)values.Length, out var result, ref detail), in detail);
         return result;
     }
 
@@ -339,8 +304,7 @@ public static partial class ChemProps
     public static float GroupSum(ReadOnlySpan<float> counts, ReadOnlySpan<float> values)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_group_sum_f32(counts, (nuint)counts.Length, values, (nuint)values.Length, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_group_sum_f32(counts, (nuint)counts.Length, values, (nuint)values.Length, out var result, ref detail), in detail);
         return result;
     }
 
@@ -348,8 +312,7 @@ public static partial class ChemProps
     public static double JobackTb(double sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_tb(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_tb(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -357,8 +320,7 @@ public static partial class ChemProps
     public static float JobackTb(float sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_tb_f32(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_tb_f32(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -366,8 +328,7 @@ public static partial class ChemProps
     public static double JobackTm(double sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_tm(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_tm(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -375,8 +336,7 @@ public static partial class ChemProps
     public static float JobackTm(float sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_tm_f32(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_tm_f32(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -384,8 +344,7 @@ public static partial class ChemProps
     public static double JobackTc(double tb, double sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_tc(tb, sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_tc(tb, sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -393,8 +352,7 @@ public static partial class ChemProps
     public static float JobackTc(float tb, float sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_tc_f32(tb, sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_tc_f32(tb, sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -402,8 +360,7 @@ public static partial class ChemProps
     public static double JobackPc(double atoms, double sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_pc(atoms, sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_pc(atoms, sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -411,8 +368,7 @@ public static partial class ChemProps
     public static float JobackPc(float atoms, float sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_pc_f32(atoms, sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_pc_f32(atoms, sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -420,8 +376,7 @@ public static partial class ChemProps
     public static double JobackVc(double sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_vc(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_vc(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -429,8 +384,7 @@ public static partial class ChemProps
     public static float JobackVc(float sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_vc_f32(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_vc_f32(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -438,8 +392,7 @@ public static partial class ChemProps
     public static double JobackHf(double sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_hf(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_hf(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -447,8 +400,7 @@ public static partial class ChemProps
     public static float JobackHf(float sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_hf_f32(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_hf_f32(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -456,8 +408,7 @@ public static partial class ChemProps
     public static double JobackGf(double sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_gf(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_gf(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -465,8 +416,7 @@ public static partial class ChemProps
     public static float JobackGf(float sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_gf_f32(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_gf_f32(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -474,8 +424,7 @@ public static partial class ChemProps
     public static double JobackHvap(double sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_hvap(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_hvap(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -483,8 +432,7 @@ public static partial class ChemProps
     public static float JobackHvap(float sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_hvap_f32(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_hvap_f32(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -492,8 +440,7 @@ public static partial class ChemProps
     public static double JobackHfus(double sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_hfus(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_hfus(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -501,8 +448,7 @@ public static partial class ChemProps
     public static float JobackHfus(float sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_hfus_f32(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_hfus_f32(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -511,8 +457,7 @@ public static partial class ChemProps
     {
         RequireLength(sums.Length, 4, nameof(sums));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_cp(sums, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_cp(sums, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -521,8 +466,7 @@ public static partial class ChemProps
     {
         RequireLength(sums.Length, 4, nameof(sums));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_cp_f32(sums, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_cp_f32(sums, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -531,8 +475,7 @@ public static partial class ChemProps
     {
         RequireLength(sums.Length, 2, nameof(sums));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_viscosity(mw, sums, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_viscosity(mw, sums, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -541,8 +484,7 @@ public static partial class ChemProps
     {
         RequireLength(sums.Length, 2, nameof(sums));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_joback_viscosity_f32(mw, sums, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_joback_viscosity_f32(mw, sums, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -550,8 +492,7 @@ public static partial class ChemProps
     public static double LydersenTc(double tb, double sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_lydersen_tc(tb, sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_lydersen_tc(tb, sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -559,8 +500,7 @@ public static partial class ChemProps
     public static float LydersenTc(float tb, float sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_lydersen_tc_f32(tb, sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_lydersen_tc_f32(tb, sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -568,8 +508,7 @@ public static partial class ChemProps
     public static double LydersenPc(double mw, double sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_lydersen_pc(mw, sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_lydersen_pc(mw, sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -577,8 +516,7 @@ public static partial class ChemProps
     public static float LydersenPc(float mw, float sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_lydersen_pc_f32(mw, sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_lydersen_pc_f32(mw, sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -586,8 +524,7 @@ public static partial class ChemProps
     public static double LydersenVc(double sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_lydersen_vc(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_lydersen_vc(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -595,8 +532,7 @@ public static partial class ChemProps
     public static float LydersenVc(float sum)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_lydersen_vc_f32(sum, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_lydersen_vc_f32(sum, out var result, ref detail), in detail);
         return result;
     }
 
@@ -605,8 +541,7 @@ public static partial class ChemProps
     {
         RequireLength(a.Length, 7, nameof(a));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_nasa7_cp_r(a, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_nasa7_cp_r(a, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -615,8 +550,7 @@ public static partial class ChemProps
     {
         RequireLength(a.Length, 7, nameof(a));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_nasa7_cp_r_f32(a, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_nasa7_cp_r_f32(a, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -625,8 +559,7 @@ public static partial class ChemProps
     {
         RequireLength(a.Length, 7, nameof(a));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_nasa7_h_rt(a, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_nasa7_h_rt(a, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -635,8 +568,7 @@ public static partial class ChemProps
     {
         RequireLength(a.Length, 7, nameof(a));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_nasa7_h_rt_f32(a, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_nasa7_h_rt_f32(a, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -645,8 +577,7 @@ public static partial class ChemProps
     {
         RequireLength(a.Length, 7, nameof(a));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_nasa7_s_r(a, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_nasa7_s_r(a, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -655,8 +586,7 @@ public static partial class ChemProps
     {
         RequireLength(a.Length, 7, nameof(a));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_nasa7_s_r_f32(a, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_nasa7_s_r_f32(a, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -665,8 +595,7 @@ public static partial class ChemProps
     {
         RequireLength(a.Length, 9, nameof(a));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_nasa9_cp_r(a, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_nasa9_cp_r(a, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -675,8 +604,7 @@ public static partial class ChemProps
     {
         RequireLength(a.Length, 9, nameof(a));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_nasa9_cp_r_f32(a, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_nasa9_cp_r_f32(a, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -685,8 +613,7 @@ public static partial class ChemProps
     {
         RequireLength(a.Length, 9, nameof(a));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_nasa9_h_rt(a, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_nasa9_h_rt(a, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -695,8 +622,7 @@ public static partial class ChemProps
     {
         RequireLength(a.Length, 9, nameof(a));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_nasa9_h_rt_f32(a, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_nasa9_h_rt_f32(a, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -705,8 +631,7 @@ public static partial class ChemProps
     {
         RequireLength(a.Length, 9, nameof(a));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_nasa9_s_r(a, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_nasa9_s_r(a, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -715,8 +640,7 @@ public static partial class ChemProps
     {
         RequireLength(a.Length, 9, nameof(a));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_nasa9_s_r_f32(a, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_nasa9_s_r_f32(a, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -725,8 +649,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 8, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_shomate_cp(c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_shomate_cp(c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -735,8 +658,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 8, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_shomate_cp_f32(c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_shomate_cp_f32(c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -745,8 +667,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 8, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_shomate_enthalpy(c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_shomate_enthalpy(c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -755,8 +676,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 8, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_shomate_enthalpy_f32(c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_shomate_enthalpy_f32(c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -765,8 +685,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 8, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_shomate_entropy(c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_shomate_entropy(c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -775,8 +694,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 8, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_shomate_entropy_f32(c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_shomate_entropy_f32(c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -784,8 +702,7 @@ public static partial class ChemProps
     public static double LetsouStielViscosity(double tc, double pc, double omega, double mw, double t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_letsou_stiel_viscosity(tc, pc, omega, mw, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_letsou_stiel_viscosity(tc, pc, omega, mw, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -793,8 +710,7 @@ public static partial class ChemProps
     public static float LetsouStielViscosity(float tc, float pc, float omega, float mw, float t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_letsou_stiel_viscosity_f32(tc, pc, omega, mw, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_letsou_stiel_viscosity_f32(tc, pc, omega, mw, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -802,8 +718,7 @@ public static partial class ChemProps
     public static double ChapmanEnskogViscosity(double mw, double sigma, double epsK, double t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_chapman_enskog_viscosity(mw, sigma, epsK, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_chapman_enskog_viscosity(mw, sigma, epsK, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -811,8 +726,7 @@ public static partial class ChemProps
     public static float ChapmanEnskogViscosity(float mw, float sigma, float epsK, float t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_chapman_enskog_viscosity_f32(mw, sigma, epsK, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_chapman_enskog_viscosity_f32(mw, sigma, epsK, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -820,8 +734,7 @@ public static partial class ChemProps
     public static double SatoRiedelConductivity(double tc, double tb, double mw, double t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_sato_riedel_conductivity(tc, tb, mw, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_sato_riedel_conductivity(tc, tb, mw, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -829,8 +742,7 @@ public static partial class ChemProps
     public static float SatoRiedelConductivity(float tc, float tb, float mw, float t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_sato_riedel_conductivity_f32(tc, tb, mw, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_sato_riedel_conductivity_f32(tc, tb, mw, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -838,8 +750,7 @@ public static partial class ChemProps
     public static double EuckenConductivity(double mw, double cv, double eta)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_eucken_conductivity(mw, cv, eta, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_eucken_conductivity(mw, cv, eta, out var result, ref detail), in detail);
         return result;
     }
 
@@ -847,8 +758,7 @@ public static partial class ChemProps
     public static float EuckenConductivity(float mw, float cv, float eta)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_eucken_conductivity_f32(mw, cv, eta, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_eucken_conductivity_f32(mw, cv, eta, out var result, ref detail), in detail);
         return result;
     }
 
@@ -856,8 +766,7 @@ public static partial class ChemProps
     public static double EuckenModifiedConductivity(double mw, double cv, double eta)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_eucken_modified_conductivity(mw, cv, eta, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_eucken_modified_conductivity(mw, cv, eta, out var result, ref detail), in detail);
         return result;
     }
 
@@ -865,8 +774,7 @@ public static partial class ChemProps
     public static float EuckenModifiedConductivity(float mw, float cv, float eta)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_eucken_modified_conductivity_f32(mw, cv, eta, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_eucken_modified_conductivity_f32(mw, cv, eta, out var result, ref detail), in detail);
         return result;
     }
 
@@ -874,8 +782,7 @@ public static partial class ChemProps
     public static double AntoinePressure(double a, double b, double c, double t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_antoine_pressure(a, b, c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_antoine_pressure(a, b, c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -883,8 +790,7 @@ public static partial class ChemProps
     public static float AntoinePressure(float a, float b, float c, float t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_antoine_pressure_f32(a, b, c, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_antoine_pressure_f32(a, b, c, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -892,8 +798,7 @@ public static partial class ChemProps
     public static double AntoineTemperature(double a, double b, double c, double p)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_antoine_temperature(a, b, c, p, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_antoine_temperature(a, b, c, p, out var result, ref detail), in detail);
         return result;
     }
 
@@ -901,8 +806,7 @@ public static partial class ChemProps
     public static float AntoineTemperature(float a, float b, float c, float p)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_antoine_temperature_f32(a, b, c, p, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_antoine_temperature_f32(a, b, c, p, out var result, ref detail), in detail);
         return result;
     }
 
@@ -911,8 +815,7 @@ public static partial class ChemProps
     {
         RequireLength(coef.Length, 4, nameof(coef));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_wagner_pressure(coef, tc, pc, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_wagner_pressure(coef, tc, pc, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -921,8 +824,7 @@ public static partial class ChemProps
     {
         RequireLength(coef.Length, 4, nameof(coef));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_wagner_pressure_f32(coef, tc, pc, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_wagner_pressure_f32(coef, tc, pc, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -931,8 +833,7 @@ public static partial class ChemProps
     {
         RequireLength(coef.Length, 4, nameof(coef));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_wagner36_pressure(coef, tc, pc, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_wagner36_pressure(coef, tc, pc, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -941,8 +842,7 @@ public static partial class ChemProps
     {
         RequireLength(coef.Length, 4, nameof(coef));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_wagner36_pressure_f32(coef, tc, pc, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_wagner36_pressure_f32(coef, tc, pc, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -950,8 +850,7 @@ public static partial class ChemProps
     public static double LeeKeslerPressure(double tc, double pc, double omega, double t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_lee_kesler_pressure(tc, pc, omega, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_lee_kesler_pressure(tc, pc, omega, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -959,8 +858,7 @@ public static partial class ChemProps
     public static float LeeKeslerPressure(float tc, float pc, float omega, float t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_lee_kesler_pressure_f32(tc, pc, omega, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_lee_kesler_pressure_f32(tc, pc, omega, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -968,8 +866,7 @@ public static partial class ChemProps
     public static double AmbroseWaltonPressure(double tc, double pc, double omega, double t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_ambrose_walton_pressure(tc, pc, omega, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_ambrose_walton_pressure(tc, pc, omega, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -977,8 +874,7 @@ public static partial class ChemProps
     public static float AmbroseWaltonPressure(float tc, float pc, float omega, float t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_ambrose_walton_pressure_f32(tc, pc, omega, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_ambrose_walton_pressure_f32(tc, pc, omega, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -986,8 +882,7 @@ public static partial class ChemProps
     public static double AcentricFactor(double pc, double psat)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_acentric_factor(pc, psat, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_acentric_factor(pc, psat, out var result, ref detail), in detail);
         return result;
     }
 
@@ -995,8 +890,7 @@ public static partial class ChemProps
     public static float AcentricFactor(float pc, float psat)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_acentric_factor_f32(pc, psat, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_acentric_factor_f32(pc, psat, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1004,8 +898,7 @@ public static partial class ChemProps
     public static double LeeKeslerAcentric(double tc, double pc, double tb)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_lee_kesler_acentric(tc, pc, tb, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_lee_kesler_acentric(tc, pc, tb, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1013,8 +906,7 @@ public static partial class ChemProps
     public static float LeeKeslerAcentric(float tc, float pc, float tb)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_lee_kesler_acentric_f32(tc, pc, tb, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_lee_kesler_acentric_f32(tc, pc, tb, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1022,8 +914,7 @@ public static partial class ChemProps
     public static double WatsonEnthalpy(double tc, double tRef, double hRef, double n, double t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_watson_enthalpy(tc, tRef, hRef, n, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_watson_enthalpy(tc, tRef, hRef, n, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1031,8 +922,7 @@ public static partial class ChemProps
     public static float WatsonEnthalpy(float tc, float tRef, float hRef, float n, float t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_watson_enthalpy_f32(tc, tRef, hRef, n, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_watson_enthalpy_f32(tc, tRef, hRef, n, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1040,8 +930,7 @@ public static partial class ChemProps
     public static double PitzerEnthalpy(double tc, double omega, double t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_pitzer_enthalpy(tc, omega, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_pitzer_enthalpy(tc, omega, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1049,8 +938,7 @@ public static partial class ChemProps
     public static float PitzerEnthalpy(float tc, float omega, float t)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_pitzer_enthalpy_f32(tc, omega, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_pitzer_enthalpy_f32(tc, omega, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1058,8 +946,7 @@ public static partial class ChemProps
     public static double RiedelEnthalpy(double tc, double pc, double tb)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_riedel_enthalpy(tc, pc, tb, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_riedel_enthalpy(tc, pc, tb, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1067,8 +954,7 @@ public static partial class ChemProps
     public static float RiedelEnthalpy(float tc, float pc, float tb)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_riedel_enthalpy_f32(tc, pc, tb, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_riedel_enthalpy_f32(tc, pc, tb, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1076,8 +962,7 @@ public static partial class ChemProps
     public static double ChenEnthalpy(double tc, double pc, double tb)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_chen_enthalpy(tc, pc, tb, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_chen_enthalpy(tc, pc, tb, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1085,8 +970,7 @@ public static partial class ChemProps
     public static float ChenEnthalpy(float tc, float pc, float tb)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_chen_enthalpy_f32(tc, pc, tb, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_chen_enthalpy_f32(tc, pc, tb, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1095,8 +979,7 @@ public static partial class ChemProps
     {
         var lineBytes = System.Text.Encoding.UTF8.GetBytes(line);
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_parse_record(lineBytes, (nuint)lineBytes.Length, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_parse_record(lineBytes, (nuint)lineBytes.Length, out var result, ref detail), in detail);
         return ChempropsRecord.FromNative(in result);
     }
 
@@ -1105,8 +988,7 @@ public static partial class ChemProps
     {
         var lineBytes = System.Text.Encoding.UTF8.GetBytes(line);
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_parse_record_f32(lineBytes, (nuint)lineBytes.Length, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_parse_record_f32(lineBytes, (nuint)lineBytes.Length, out var result, ref detail), in detail);
         return ChempropsRecord.FromNative(in result);
     }
 
@@ -1115,8 +997,7 @@ public static partial class ChemProps
     {
         var nativeRecord = record.ToNative();
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_record_eval(in nativeRecord, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_record_eval(in nativeRecord, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1125,8 +1006,7 @@ public static partial class ChemProps
     {
         var nativeRecord = record.ToNative();
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_record_eval_f32(in nativeRecord, t, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_record_eval_f32(in nativeRecord, t, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1135,8 +1015,7 @@ public static partial class ChemProps
     {
         RequireLength(coef.Length, 4, nameof(coef));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_wagner_temperature(coef, tc, pc, p, tLo, tHi, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_wagner_temperature(coef, tc, pc, p, tLo, tHi, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1145,8 +1024,7 @@ public static partial class ChemProps
     {
         RequireLength(coef.Length, 4, nameof(coef));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_wagner_temperature_f32(coef, tc, pc, p, tLo, tHi, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_wagner_temperature_f32(coef, tc, pc, p, tLo, tHi, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1155,8 +1033,7 @@ public static partial class ChemProps
     {
         RequireLength(coef.Length, 4, nameof(coef));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_wagner36_temperature(coef, tc, pc, p, tLo, tHi, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_wagner36_temperature(coef, tc, pc, p, tLo, tHi, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1165,8 +1042,7 @@ public static partial class ChemProps
     {
         RequireLength(coef.Length, 4, nameof(coef));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_wagner36_temperature_f32(coef, tc, pc, p, tLo, tHi, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_wagner36_temperature_f32(coef, tc, pc, p, tLo, tHi, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1175,8 +1051,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_100_temperature(c, y, tLo, tHi, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_100_temperature(c, y, tLo, tHi, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1185,8 +1060,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_100_temperature_f32(c, y, tLo, tHi, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_100_temperature_f32(c, y, tLo, tHi, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1195,8 +1069,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_101_temperature(c, y, tLo, tHi, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_101_temperature(c, y, tLo, tHi, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1205,8 +1078,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_101_temperature_f32(c, y, tLo, tHi, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_101_temperature_f32(c, y, tLo, tHi, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1215,8 +1087,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 4, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_102_temperature(c, y, tLo, tHi, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_102_temperature(c, y, tLo, tHi, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1225,8 +1096,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 4, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_102_temperature_f32(c, y, tLo, tHi, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_102_temperature_f32(c, y, tLo, tHi, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1235,8 +1105,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_104_temperature(c, y, tLo, tHi, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_104_temperature(c, y, tLo, tHi, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1245,8 +1114,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_104_temperature_f32(c, y, tLo, tHi, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_104_temperature_f32(c, y, tLo, tHi, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1255,8 +1123,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 4, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_105_temperature(c, y, tLo, tHi, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_105_temperature(c, y, tLo, tHi, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1265,8 +1132,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 4, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_105_temperature_f32(c, y, tLo, tHi, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_105_temperature_f32(c, y, tLo, tHi, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1275,8 +1141,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_106_temperature(c, tc, y, tLo, tHi, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_106_temperature(c, tc, y, tLo, tHi, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1285,8 +1150,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_106_temperature_f32(c, tc, y, tLo, tHi, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_106_temperature_f32(c, tc, y, tLo, tHi, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1295,8 +1159,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_107_temperature(c, y, tLo, tHi, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_107_temperature(c, y, tLo, tHi, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1305,8 +1168,7 @@ public static partial class ChemProps
     {
         RequireLength(c.Length, 5, nameof(c));
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_dippr_107_temperature_f32(c, y, tLo, tHi, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_dippr_107_temperature_f32(c, y, tLo, tHi, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1314,8 +1176,7 @@ public static partial class ChemProps
     public static double KayTc(ReadOnlySpan<double> x, ReadOnlySpan<double> tc)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_kay_tc(x, (nuint)x.Length, tc, (nuint)tc.Length, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_kay_tc(x, (nuint)x.Length, tc, (nuint)tc.Length, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1323,8 +1184,7 @@ public static partial class ChemProps
     public static float KayTc(ReadOnlySpan<float> x, ReadOnlySpan<float> tc)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_kay_tc_f32(x, (nuint)x.Length, tc, (nuint)tc.Length, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_kay_tc_f32(x, (nuint)x.Length, tc, (nuint)tc.Length, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1332,8 +1192,7 @@ public static partial class ChemProps
     public static double KayPc(ReadOnlySpan<double> x, ReadOnlySpan<double> pc)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_kay_pc(x, (nuint)x.Length, pc, (nuint)pc.Length, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_kay_pc(x, (nuint)x.Length, pc, (nuint)pc.Length, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1341,8 +1200,7 @@ public static partial class ChemProps
     public static float KayPc(ReadOnlySpan<float> x, ReadOnlySpan<float> pc)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_kay_pc_f32(x, (nuint)x.Length, pc, (nuint)pc.Length, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_kay_pc_f32(x, (nuint)x.Length, pc, (nuint)pc.Length, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1350,8 +1208,7 @@ public static partial class ChemProps
     public static double KayOmega(ReadOnlySpan<double> x, ReadOnlySpan<double> omega)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_kay_omega(x, (nuint)x.Length, omega, (nuint)omega.Length, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_kay_omega(x, (nuint)x.Length, omega, (nuint)omega.Length, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1359,8 +1216,7 @@ public static partial class ChemProps
     public static float KayOmega(ReadOnlySpan<float> x, ReadOnlySpan<float> omega)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_kay_omega_f32(x, (nuint)x.Length, omega, (nuint)omega.Length, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_kay_omega_f32(x, (nuint)x.Length, omega, (nuint)omega.Length, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1368,8 +1224,7 @@ public static partial class ChemProps
     public static double LorentzSigma(double sigmaI, double sigmaJ)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_lorentz_sigma(sigmaI, sigmaJ, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_lorentz_sigma(sigmaI, sigmaJ, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1377,8 +1232,7 @@ public static partial class ChemProps
     public static float LorentzSigma(float sigmaI, float sigmaJ)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_lorentz_sigma_f32(sigmaI, sigmaJ, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_lorentz_sigma_f32(sigmaI, sigmaJ, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1386,8 +1240,7 @@ public static partial class ChemProps
     public static double BerthelotEpsilon(double epsI, double epsJ, double kIj)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_berthelot_epsilon(epsI, epsJ, kIj, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_berthelot_epsilon(epsI, epsJ, kIj, out var result, ref detail), in detail);
         return result;
     }
 
@@ -1395,8 +1248,7 @@ public static partial class ChemProps
     public static float BerthelotEpsilon(float epsI, float epsJ, float kIj)
     {
         NativeDetail detail = default;
-        var status = Native.rm_chemprops_berthelot_epsilon_f32(epsI, epsJ, kIj, out var result, ref detail);
-        Check(status, in detail);
+        Check(Native.rm_chemprops_berthelot_epsilon_f32(epsI, epsJ, kIj, out var result, ref detail), in detail);
         return result;
     }
 
