@@ -481,12 +481,10 @@ pub fn record_eval_u<T: Float>(
 ///
 /// ```
 /// use ricemath_chem_props::loader::{parse_record, record_eval_propagate};
-/// // Invented record, not property data.
-/// let line = "AAAAAAAAAAAAAA-BBBBBBBBBB-N\t1\ttest\tvapor_pressure\tantoine\t250\t450\t5.0\t1200.0\t-40.0";
-/// if let Ok(Some(rec)) = parse_record(line) {
-///     let p = record_eval_propagate(&rec, [350.0], [0.5], None).unwrap();
-///     assert!(p.output.std_dev >= 0.0);
-/// }
+/// // Invented test coefficients, not property data.
+/// let rec = parse_record("example;;;cp;dippr100;200;400;2 0.5 0 0 0").unwrap().unwrap();
+/// let p = record_eval_propagate(&rec, [300.0], [1.0], None).unwrap();
+/// assert!((p.gradient[0] - 0.5).abs() < 1e-12);
 /// ```
 ///
 /// # How it fits
