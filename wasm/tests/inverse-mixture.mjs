@@ -30,6 +30,14 @@ for (const type of ['f64', 'f32']) {
     seen.add(name);
   }
 }
+// Every Kay wrapper preserves the C position of the component-array error.
+for (const type of ['f64', 'f32']) {
+  for (const [name, input] of [['kayTc', 'tc'], ['kayPc', 'pc'], ['kayOmega', 'omega']]) {
+    assert.throws(() => m[type][name]([1], [NaN]), (e) =>
+      e instanceof ChemPropsError && e.status === 769 && e.input === input);
+    assert.throws(() => m[type][name]([0.5, 0.5], [1]), ChemPropsError);
+  }
+}
 assert.equal(seen.size, 14);
 assert.equal(m.functionNames.length, 74);
 console.log('inverse and mixture: 14 named functions, both precisions, reference rows and invalid inputs pass');

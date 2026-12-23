@@ -51,7 +51,7 @@ node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_chem_pro
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-version 0.1.2, 60 functions
+version 0.1.2, 74 functions
 antoinePressure 170.1254279852589
 dippr101 3537.44834545549
 jobackTb 298
@@ -71,7 +71,7 @@ All entry points below have the prefix `rm_chemprops_wasm_`. Addresses and count
 | `call`, `call_f32` | `function: u32` → status |
 | `result_ptr`, `result_len` | none → result buffer address, number of f64 elements respectively |
 | `error_ptr` | none → address of the current C error detail |
-| `function_count`, `function_name` | none → 60; `function: u32` → name address respectively |
+| `function_count`, `function_name` | none → 74; `function: u32` → name address respectively |
 | `status_name`, `version` | `status: i32` → status name address; none → crate version address respectively |
 
 Call `args(count)`, obtain a fresh view of `memory.buffer`, write `count` f64 values, then call `call(number)` or `call_f32(number)`. Read `result_len()` f64 values at `result_ptr()` after success, or read the detail at `error_ptr()` after failure. Recreate memory views after allocations because memory can grow. Treat buffers as read-only except the argument buffer. A new `args` request clears results and details; an oversized request makes calls fail until a valid request. Result pointers remain valid until the next buffer request or call. Details remain valid at the same address until overwritten. State is per thread (one state in the wasm instance); do not overlap calls or retain borrowed buffer views across calls.
@@ -79,7 +79,7 @@ Call `args(count)`, obtain a fresh view of `memory.buffer`, write `count` f64 va
 Status 0 is success. Core failures use the [C API codes and fields](c-api.md#codes-and-details), including C parameter positions (which count C length arguments). Status `RM_CHEMPROPS_WASM_BAD_CALL = 100` has name `bad_call`: unknown/reserved number, wrong argument count, malformed byte/length, or too many values. Every failed call leaves an empty result list. Each call resets details; numeric presence fields are zero. `is_inchikey` is a predicate and has no core error.
 The detail record is the C `RmChempropsErrorDetail`, little-endian: `code: i32` at 0, `set: u32` at 4, `expected`, `found`, `index` as u64 at 8/16/24; `expected_value`, `found_value` as f64 at 32/40; zero-terminated `field: char[32]` at 48 and `reason: char[128]` at 80. Total size 208 bytes, alignment 8. No property result in this part is a struct; each success returns one f64. Future result structs will flatten fields in declaration order. C symbols linked from the dependency are not part of this numbered ABI.
 
-Function numbers follow the 60 C export declarations. Array notation gives the exact element count. Numeric results below are one scalar; units and domains are those of the [core API](../src/lib.rs).
+Function numbers follow the 74 C export declarations. Array notation gives the exact element count. Numeric results below are one scalar; units and domains are those of the [core API](../src/lib.rs).
 
 | Number: function | Flattened arguments | Result |
 |---|---|---|

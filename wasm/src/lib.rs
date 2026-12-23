@@ -1,7 +1,7 @@
 //! Numbered WebAssembly calls with caller-owned linear-memory buffers.
 use core::cell::RefCell;
 use core::ffi::CStr;
-use core_api::mixture::*;
+use core_api::mixture::{kay_omega, kay_pc, kay_tc};
 use ricemath_chem_props::{self as core_api, Float};
 use ricemath_chem_props_capi::{self as capi, RmChempropsErrorDetail};
 /// Invalid call number, shape, or buffer size.
@@ -368,7 +368,7 @@ mod tests {
 
     #[test]
     fn given_new_functions_when_wrong_count_then_bad_call_and_no_results() {
-        for n in (29..=59).filter(|&n| n != 58) {
+        for n in (29..=73).filter(|&n| n != 58 && !(69..=71).contains(&n)) {
             error(n, &[1.0; 20], 100, "");
             error(n, &[], 100, "");
         }
