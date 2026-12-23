@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <stdint.h>
 #define DOCS_PATH "docs/excel-xll.md"
 #define DOCS_MARKER "<!-- expected output of the XLL harness example -->"
 #define DOCS_LINES 4
@@ -30,6 +31,13 @@ static void docs_lines(HMODULE module, char lines[DOCS_LINES][160]) {
     docs_format(lines[3], 160, "CHEMPROPS.CG_TC(NAN)", tc(NAN));
 }
 
+typedef struct {
+    char *name;
+    double a[16], b[16], e[3], want;
+    size_t n, m, coef;
+    int inverse;
+    XLOPER12 x, y, cells_a[16], cells_b[16];
+} Expansion;
 static size_t expansion_numbers(char *text, double *values) {
     size_t n = 0; char *end = text;
     while (n < 16) { double v = strtod(text, &end); if (end == text) { break; } values[n++] = v; text = end; }
@@ -39,110 +47,137 @@ static XLOPER12 expansion_array(const double *values, size_t n, XLOPER12 *cells)
     for (size_t i = 0; i < n; ++i) { cells[i] = (XLOPER12){.val.num = values[i], .xltype = xltypeNum}; }
     return (XLOPER12){.val.array = {cells, 1, (int32_t)n}, .xltype = xltypeMulti};
 }
-static void expansion_check(HMODULE module) {
-    const char *paths[] = {"tests/data/inverse.tsv", "tests/data/mixture.tsv"};
-    unsigned rows = 0;
-    for (size_t file = 0; file < 2; ++file) {
-        FILE *ref = fopen(paths[file], "r"); harness_check(ref != NULL); if (ref == NULL) { continue; }
-        char line[2048];
-        while (fgets(line, sizeof line, ref) != NULL) {
-            if (line[0] == '#') { continue; }
-            char *col[6] = {0}; size_t columns = 0; char *token = strtok(line, "\t\r\n");
-            while (token != NULL && columns < 6) { col[columns++] = token; token = strtok(NULL, "\t\r\n"); }
-            harness_check(columns == (file == 0 ? 6u : 5u)); if (columns != (file == 0 ? 6u : 5u)) { continue; }
-            double a[16] = {0}; double b[16] = {0}; double e[3] = {0};
-            size_t n = expansion_numbers(col[1], a); size_t m = file == 0 ? 0 : expansion_numbers(col[2], b);
-            double want = strtod(col[file == 0 ? 2 : 4], NULL);
-            if (file == 0) { for (size_t i = 0; i < 3; ++i) { e[i] = strtod(col[i + 3], NULL); } }
-            else if (strcmp(col[3], "-") != 0) { e[0] = strtod(col[3], NULL); }
-            for (int invalid = 0; invalid < 2; ++invalid) {
-                if (invalid != 0) { if (file == 0) { e[2] = e[1]; } else { a[0] = -1; } }
-                XLOPER12 cells_a[16]; XLOPER12 cells_b[16];
-                size_t coef = strncmp(col[0], "wagner", 6) == 0 || strncmp(col[0], "dippr_102", 9) == 0 || strncmp(col[0], "dippr_105", 9) == 0 ? 4 : 5;
-                XLOPER12 x = expansion_array(a, file == 0 ? coef : n, cells_a);
-                XLOPER12 y = expansion_array(b, m, cells_b);
-                const XLOPER12 *got = NULL;
-                if (strcmp(col[0], "wagner_temperature") == 0) {
-                    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double, double, double); Udf udf = NULL;
-                    harness_symbol(module, "xll_wagner_temperature", (void *)&udf);
-                    if (udf != NULL) { got = udf(&x, a[4], a[5], e[0], e[1], e[2]); }
-                }
-                if (strcmp(col[0], "wagner36_temperature") == 0) {
-                    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double, double, double); Udf udf = NULL;
-                    harness_symbol(module, "xll_wagner36_temperature", (void *)&udf);
-                    if (udf != NULL) { got = udf(&x, a[4], a[5], e[0], e[1], e[2]); }
-                }
-                if (strcmp(col[0], "dippr_100_temperature") == 0) {
-                    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf = NULL;
-                    harness_symbol(module, "xll_dippr_100_temperature", (void *)&udf);
-                    if (udf != NULL) { got = udf(&x, e[0], e[1], e[2]); }
-                }
-                if (strcmp(col[0], "dippr_101_temperature") == 0) {
-                    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf = NULL;
-                    harness_symbol(module, "xll_dippr_101_temperature", (void *)&udf);
-                    if (udf != NULL) { got = udf(&x, e[0], e[1], e[2]); }
-                }
-                if (strcmp(col[0], "dippr_102_temperature") == 0) {
-                    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf = NULL;
-                    harness_symbol(module, "xll_dippr_102_temperature", (void *)&udf);
-                    if (udf != NULL) { got = udf(&x, e[0], e[1], e[2]); }
-                }
-                if (strcmp(col[0], "dippr_104_temperature") == 0) {
-                    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf = NULL;
-                    harness_symbol(module, "xll_dippr_104_temperature", (void *)&udf);
-                    if (udf != NULL) { got = udf(&x, e[0], e[1], e[2]); }
-                }
-                if (strcmp(col[0], "dippr_105_temperature") == 0) {
-                    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf = NULL;
-                    harness_symbol(module, "xll_dippr_105_temperature", (void *)&udf);
-                    if (udf != NULL) { got = udf(&x, e[0], e[1], e[2]); }
-                }
-                if (strcmp(col[0], "dippr_106_temperature") == 0) {
-                    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double, double); Udf udf = NULL;
-                    harness_symbol(module, "xll_dippr_106_temperature", (void *)&udf);
-                    if (udf != NULL) { got = udf(&x, a[5], e[0], e[1], e[2]); }
-                }
-                if (strcmp(col[0], "dippr_107_temperature") == 0) {
-                    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf = NULL;
-                    harness_symbol(module, "xll_dippr_107_temperature", (void *)&udf);
-                    if (udf != NULL) { got = udf(&x, e[0], e[1], e[2]); }
-                }
-                if (strcmp(col[0], "kay_tc") == 0) {
-                    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, const XLOPER12 *); Udf udf = NULL;
-                    harness_symbol(module, "xll_kay_tc", (void *)&udf);
-                    if (udf != NULL) { got = udf(&x, &y); }
-                }
-                if (strcmp(col[0], "kay_pc") == 0) {
-                    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, const XLOPER12 *); Udf udf = NULL;
-                    harness_symbol(module, "xll_kay_pc", (void *)&udf);
-                    if (udf != NULL) { got = udf(&x, &y); }
-                }
-                if (strcmp(col[0], "kay_omega") == 0) {
-                    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, const XLOPER12 *); Udf udf = NULL;
-                    harness_symbol(module, "xll_kay_omega", (void *)&udf);
-                    if (udf != NULL) { got = udf(&x, &y); }
-                }
-                if (strcmp(col[0], "lorentz_sigma") == 0) {
-                    typedef XLOPER12 *(WINAPI *Udf)(double, double); Udf udf = NULL;
-                    harness_symbol(module, "xll_lorentz_sigma", (void *)&udf);
-                    if (udf != NULL) { got = udf(a[0], b[0]); }
-                }
-                if (strcmp(col[0], "berthelot_epsilon") == 0) {
-                    typedef XLOPER12 *(WINAPI *Udf)(double, double, double); Udf udf = NULL;
-                    harness_symbol(module, "xll_berthelot_epsilon", (void *)&udf);
-                    if (udf != NULL) { got = udf(a[0], b[0], e[0]); }
-                }
-                harness_check(got != NULL);
-                if (got != NULL) {
-                    if (invalid != 0) { harness_check(got->xltype == xltypeErr); }
-                    else { double bound = file == 0 ? 1e-8 * want : 4 * 2.220446049250313e-16 * fmax(fabs(want), 1e-300);
-                        harness_check(got->xltype == xltypeNum && fabs(got->val.num - want) <= bound); }
-                }
-            }
-            ++rows;
-        }
-        harness_check(fclose(ref) == 0);
+static int expansion_parse(char *line, int inverse, Expansion *row) {
+    char *col[6] = {0}; size_t columns = 0; char *token = strtok(line, "\t\r\n");
+    while (token != NULL && columns < 6) { col[columns++] = token; token = strtok(NULL, "\t\r\n"); }
+    size_t expected = inverse != 0 ? 6 : 5; harness_check(columns == expected);
+    if (columns != expected) { return 0; }
+    row->name = col[0]; row->inverse = inverse; row->n = expansion_numbers(col[1], row->a);
+    row->want = strtod(col[inverse != 0 ? 2 : 4], NULL);
+    row->coef = 5;
+    if (strncmp(row->name, "wagner", 6) == 0 || strncmp(row->name, "dippr_102", 9) == 0 || strncmp(row->name, "dippr_105", 9) == 0) { row->coef = 4; }
+    if (inverse != 0) { for (size_t i = 0; i < 3; ++i) { row->e[i] = strtod(col[i + 3], NULL); } }
+    else { row->m = expansion_numbers(col[2], row->b); if (strcmp(col[3], "-") != 0) { row->e[0] = strtod(col[3], NULL); } }
+    return 1;
+}
+static const XLOPER12 *expansion_wagner_temperature(HMODULE module, const Expansion *row) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double, double, double); Udf udf = NULL;
+    harness_symbol(module, "xll_wagner_temperature", (void *)&udf);
+    return udf == NULL ? NULL : udf(&row->x, row->a[4], row->a[5], row->e[0], row->e[1], row->e[2]);
+}
+static const XLOPER12 *expansion_wagner36_temperature(HMODULE module, const Expansion *row) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double, double, double); Udf udf = NULL;
+    harness_symbol(module, "xll_wagner36_temperature", (void *)&udf);
+    return udf == NULL ? NULL : udf(&row->x, row->a[4], row->a[5], row->e[0], row->e[1], row->e[2]);
+}
+static const XLOPER12 *expansion_dippr_100_temperature(HMODULE module, const Expansion *row) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf = NULL;
+    harness_symbol(module, "xll_dippr_100_temperature", (void *)&udf);
+    return udf == NULL ? NULL : udf(&row->x, row->e[0], row->e[1], row->e[2]);
+}
+static const XLOPER12 *expansion_dippr_101_temperature(HMODULE module, const Expansion *row) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf = NULL;
+    harness_symbol(module, "xll_dippr_101_temperature", (void *)&udf);
+    return udf == NULL ? NULL : udf(&row->x, row->e[0], row->e[1], row->e[2]);
+}
+static const XLOPER12 *expansion_dippr_102_temperature(HMODULE module, const Expansion *row) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf = NULL;
+    harness_symbol(module, "xll_dippr_102_temperature", (void *)&udf);
+    return udf == NULL ? NULL : udf(&row->x, row->e[0], row->e[1], row->e[2]);
+}
+static const XLOPER12 *expansion_dippr_104_temperature(HMODULE module, const Expansion *row) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf = NULL;
+    harness_symbol(module, "xll_dippr_104_temperature", (void *)&udf);
+    return udf == NULL ? NULL : udf(&row->x, row->e[0], row->e[1], row->e[2]);
+}
+static const XLOPER12 *expansion_dippr_105_temperature(HMODULE module, const Expansion *row) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf = NULL;
+    harness_symbol(module, "xll_dippr_105_temperature", (void *)&udf);
+    return udf == NULL ? NULL : udf(&row->x, row->e[0], row->e[1], row->e[2]);
+}
+static const XLOPER12 *expansion_dippr_106_temperature(HMODULE module, const Expansion *row) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double, double); Udf udf = NULL;
+    harness_symbol(module, "xll_dippr_106_temperature", (void *)&udf);
+    return udf == NULL ? NULL : udf(&row->x, row->a[5], row->e[0], row->e[1], row->e[2]);
+}
+static const XLOPER12 *expansion_dippr_107_temperature(HMODULE module, const Expansion *row) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf = NULL;
+    harness_symbol(module, "xll_dippr_107_temperature", (void *)&udf);
+    return udf == NULL ? NULL : udf(&row->x, row->e[0], row->e[1], row->e[2]);
+}
+static const XLOPER12 *expansion_kay_tc(HMODULE module, const Expansion *row) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, const XLOPER12 *); Udf udf = NULL;
+    harness_symbol(module, "xll_kay_tc", (void *)&udf);
+    return udf == NULL ? NULL : udf(&row->x, &row->y);
+}
+static const XLOPER12 *expansion_kay_pc(HMODULE module, const Expansion *row) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, const XLOPER12 *); Udf udf = NULL;
+    harness_symbol(module, "xll_kay_pc", (void *)&udf);
+    return udf == NULL ? NULL : udf(&row->x, &row->y);
+}
+static const XLOPER12 *expansion_kay_omega(HMODULE module, const Expansion *row) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, const XLOPER12 *); Udf udf = NULL;
+    harness_symbol(module, "xll_kay_omega", (void *)&udf);
+    return udf == NULL ? NULL : udf(&row->x, &row->y);
+}
+static const XLOPER12 *expansion_lorentz_sigma(HMODULE module, const Expansion *row) {
+    typedef XLOPER12 *(WINAPI *Udf)(double, double); Udf udf = NULL;
+    harness_symbol(module, "xll_lorentz_sigma", (void *)&udf);
+    return udf == NULL ? NULL : udf(row->a[0], row->b[0]);
+}
+static const XLOPER12 *expansion_berthelot_epsilon(HMODULE module, const Expansion *row) {
+    typedef XLOPER12 *(WINAPI *Udf)(double, double, double); Udf udf = NULL;
+    harness_symbol(module, "xll_berthelot_epsilon", (void *)&udf);
+    return udf == NULL ? NULL : udf(row->a[0], row->b[0], row->e[0]);
+}
+typedef const XLOPER12 *(*ExpansionCall)(HMODULE, const Expansion *);
+static const struct { const char *name; ExpansionCall call; } EXPANSIONS[] = {
+    {"wagner_temperature", expansion_wagner_temperature},
+    {"wagner36_temperature", expansion_wagner36_temperature},
+    {"dippr_100_temperature", expansion_dippr_100_temperature},
+    {"dippr_101_temperature", expansion_dippr_101_temperature},
+    {"dippr_102_temperature", expansion_dippr_102_temperature},
+    {"dippr_104_temperature", expansion_dippr_104_temperature},
+    {"dippr_105_temperature", expansion_dippr_105_temperature},
+    {"dippr_106_temperature", expansion_dippr_106_temperature},
+    {"dippr_107_temperature", expansion_dippr_107_temperature},
+    {"kay_tc", expansion_kay_tc},
+    {"kay_pc", expansion_kay_pc},
+    {"kay_omega", expansion_kay_omega},
+    {"lorentz_sigma", expansion_lorentz_sigma},
+    {"berthelot_epsilon", expansion_berthelot_epsilon},
+ };
+static const XLOPER12 *expansion_invoke(HMODULE module, Expansion *row) {
+    row->x = expansion_array(row->a, row->inverse != 0 ? row->coef : row->n, row->cells_a);
+    row->y = expansion_array(row->b, row->m, row->cells_b);
+    for (size_t i = 0; i < sizeof EXPANSIONS / sizeof EXPANSIONS[0]; ++i) {
+        if (strcmp(row->name, EXPANSIONS[i].name) == 0) { return EXPANSIONS[i].call(module, row); }
     }
+    return NULL;
+}
+static void expansion_result(const XLOPER12 *got, const Expansion *row, int invalid) {
+    harness_check(got != NULL); if (got == NULL) { return; }
+    if (invalid != 0) { harness_check(got->xltype == xltypeErr); return; }
+    double bound = row->inverse != 0 ? 1e-8 * row->want : 4 * 2.220446049250313e-16 * fmax(fabs(row->want), 1e-300);
+    int ok = got->xltype == xltypeNum && fabs(got->val.num - row->want) <= bound;
+    harness_check(ok); if (!ok) { printf("reference differs: %s\n", row->name); }
+}
+static unsigned expansion_row(HMODULE module, char *line, int inverse) {
+    Expansion row = {0}; if (!expansion_parse(line, inverse, &row)) { return 0; }
+    expansion_result(expansion_invoke(module, &row), &row, 0);
+    if (inverse != 0) { row.e[2] = row.e[1]; } else { row.a[0] = -1; }
+    expansion_result(expansion_invoke(module, &row), &row, 1);
+    return 1;
+}
+static unsigned expansion_file(HMODULE module, const char *path, int inverse) {
+    FILE *ref = fopen(path, "r"); harness_check(ref != NULL); if (ref == NULL) { return 0; }
+    unsigned rows = 0; char line[2048];
+    while (fgets(line, sizeof line, ref) != NULL) { if (line[0] != '#') { rows += expansion_row(module, line, inverse); } }
+    harness_check(fclose(ref) == 0); return rows;
+}
+static void expansion_check(HMODULE module) {
+    unsigned rows = expansion_file(module, "tests/data/inverse.tsv", 1);
+    rows += expansion_file(module, "tests/data/mixture.tsv", 0);
     harness_check(rows == 67);
 }
 
