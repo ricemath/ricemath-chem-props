@@ -1,0 +1,5 @@
+CHEMPROPS-UNCERTAIN-03-C-ABI-1: cut capi/tests/uncertain.rs by 272 lines (bloat budget)
+
+One line per table entry under rustfmt::skip, shared record helpers in the corner test.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
