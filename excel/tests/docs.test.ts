@@ -71,7 +71,9 @@ await test("Given worksheet examples, when evaluated, then every documented outp
   assert.ok(wasm);
   await loadEngine(wasm);
   let checked = 0;
-  for (const match of document.matchAll(/```excel\n\s*(=CHEMPROPS\.[^\n]+)\n\s*```\s*```text\n\s*([^\n]+)\n\s*```/g)) {
+  for (const match of document.matchAll(
+    /```excel\n\s*(=CHEMPROPS\.[^\n]+)\n\s*```\s*```text\n\s*([^\n]+)\n\s*```/g,
+  )) {
     const [, formula, expected] = match;
     assert.ok(formula && expected);
     assert.equal(evaluateFormula(formula), expected, formula);

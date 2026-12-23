@@ -131,7 +131,9 @@ await test("Given worksheet ranges, when flattened, then row order and shape che
 /** Read generated expansion references in place without changing their values. */
 function referenceRows(file: string): string[][] {
   return readFileSync(`tests/data/${file}.tsv`, "utf8")
-    .trim().split("\n").filter((line) => !line.startsWith("#"))
+    .trim()
+    .split("\n")
+    .filter((line) => !line.startsWith("#"))
     .map((line) => line.split("\t"));
 }
 await test("Given inverse and mixture references, when every added Excel function runs, then values and invalid inputs agree", (): void => {
@@ -146,7 +148,10 @@ await test("Given inverse and mixture references, when every added Excel functio
     const actual: unknown = Reflect.apply(fn, undefined, args);
     assert.ok(typeof actual === "number");
     assert.ok(Math.abs(actual - Number(t)) <= 1e-8 * Number(t), name);
-    assert.throws(() => Reflect.apply(fn, undefined, [...args.slice(0, -1), 0]), /#NUM!.*invalid_input/);
+    assert.throws(
+      () => Reflect.apply(fn, undefined, [...args.slice(0, -1), 0]),
+      /#NUM!.*invalid_input/,
+    );
     seen.add(name);
   }
   for (const [name, a, b, c, expected] of referenceRows("mixture")) {
@@ -158,8 +163,15 @@ await test("Given inverse and mixture references, when every added Excel functio
     assert.ok(fn, name);
     const actual: unknown = Reflect.apply(fn, undefined, args);
     assert.ok(typeof actual === "number");
-    assert.ok(Math.abs(actual - Number(expected)) <= 4 * Number.EPSILON * Math.max(Math.abs(Number(expected)), 1e-300), name);
-    assert.throws(() => Reflect.apply(fn, undefined, [name.startsWith("kay_") ? [] : -1, ...args.slice(1)]), /#NUM!.*invalid_input/);
+    assert.ok(
+      Math.abs(actual - Number(expected)) <=
+        4 * Number.EPSILON * Math.max(Math.abs(Number(expected)), 1e-300),
+      name,
+    );
+    assert.throws(
+      () => Reflect.apply(fn, undefined, [name.startsWith("kay_") ? [] : -1, ...args.slice(1)]),
+      /#NUM!.*invalid_input/,
+    );
     seen.add(name);
   }
   assert.equal(seen.size, 14);
