@@ -7,7 +7,8 @@ const rows = (file) => readFileSync(new URL(`../../tests/data/${file}.tsv`, impo
   .trim().split('\n').filter((s) => !s.startsWith('#')).map((s) => s.split('\t'));
 const nums = (s) => s.split(' ').map(Number);
 const camel = (s) => s.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
-const seen = new Set();
+export const testedNames = new Set();
+const seen = testedNames;
 for (const type of ['f64', 'f32']) {
   const api = m[type];
   for (const [name, params, t, y, lo, hi] of rows('inverse')) {

@@ -394,3 +394,81 @@ fn threads_match_serial() {
         });
     }
 }
+
+macro_rules! expansion_replay {
+    ($test:ident, $ty:ty, $eps:expr, $($name:literal => $export:ident($($arg:expr),*);)*) => {
+        #[test]
+        fn $test() {
+            let mut rows = 0;
+            for (file, inverse) in [(include_str!("../../tests/data/inverse.tsv"), true),
+                                    (include_str!("../../tests/data/mixture.tsv"), false)] {
+                for line in file.lines().filter(|l| !l.starts_with('#')) {
+                    let f: Vec<_> = line.split('\t').collect();
+                    let parse = |s: &str| s.split(' ').map(|v| v.parse::<$ty>().unwrap()).collect::<Vec<_>>();
+                    let a = parse(f[1]);
+                    let b = if inverse { Vec::new() } else { parse(f[2]) };
+                    let extra: Vec<$ty> = if inverse {
+                        f[3..6].iter().map(|v| v.parse().unwrap()).collect()
+                    } else if f[3] == "-" { Vec::new() } else { parse(f[3]) };
+                    let want: f64 = f[if inverse { 2 } else { 4 }].parse().unwrap();
+                    let mut out: $ty = -123.0;
+                    let mut detail = Detail::default();
+                    // SAFETY: arrays are live for each call and outputs are writable and disjoint.
+                    let code = unsafe { match (f[0], &a, &b, &extra) {
+                        $(($name, a, b, e) => c::$export($($arg,)* &mut out, &mut detail),)*
+                        _ => panic!("unknown expansion function"),
+                    }};
+                    assert_eq!(code, 0, "{line}: {detail:?}");
+                    let got = f64::from(out);
+                    let tolerance = if inverse { $eps.max(1e-8) * want } else { 4.0 * $eps * want.abs().max(1e-300) };
+                    assert!((got-want).abs() <= tolerance, "{line}: {got}");
+                    rows += 1;
+                    let mut a = a;
+                    a[0] = <$ty>::NAN;
+                    let before = out.to_bits();
+                    // SAFETY: the same live buffers are reused, with a non-finite first input.
+                    let code = unsafe { match (f[0], &a, &b, &extra) {
+                        $(($name, a, b, e) => c::$export($($arg,)* &mut out, &mut detail),)*
+                        _ => unreachable!(),
+                    }};
+                    assert_eq!(code, 257, "{line}: {detail:?}");
+                    assert_eq!(out.to_bits(), before);
+                    assert_eq!(detail.code, code);
+                }
+            }
+            assert_eq!(rows, 67);
+        }
+    };
+}
+expansion_replay!(given_expansion_f64_when_called_then_references_and_errors, f64, f64::EPSILON,
+    "wagner_temperature" => rm_chemprops_wagner_temperature(a.as_ptr(), a[4], a[5], e[0], e[1], e[2]);
+    "wagner36_temperature" => rm_chemprops_wagner36_temperature(a.as_ptr(), a[4], a[5], e[0], e[1], e[2]);
+    "dippr_100_temperature" => rm_chemprops_dippr_100_temperature(a.as_ptr(), e[0], e[1], e[2]);
+    "dippr_101_temperature" => rm_chemprops_dippr_101_temperature(a.as_ptr(), e[0], e[1], e[2]);
+    "dippr_102_temperature" => rm_chemprops_dippr_102_temperature(a.as_ptr(), e[0], e[1], e[2]);
+    "dippr_104_temperature" => rm_chemprops_dippr_104_temperature(a.as_ptr(), e[0], e[1], e[2]);
+    "dippr_105_temperature" => rm_chemprops_dippr_105_temperature(a.as_ptr(), e[0], e[1], e[2]);
+    "dippr_106_temperature" => rm_chemprops_dippr_106_temperature(a.as_ptr(), a[5], e[0], e[1], e[2]);
+    "dippr_107_temperature" => rm_chemprops_dippr_107_temperature(a.as_ptr(), e[0], e[1], e[2]);
+    "kay_tc" => rm_chemprops_kay_tc(a.as_ptr(), a.len(), b.as_ptr(), b.len());
+    "kay_pc" => rm_chemprops_kay_pc(a.as_ptr(), a.len(), b.as_ptr(), b.len());
+    "kay_omega" => rm_chemprops_kay_omega(a.as_ptr(), a.len(), b.as_ptr(), b.len());
+    "lorentz_sigma" => rm_chemprops_lorentz_sigma(a[0], b[0]);
+    "berthelot_epsilon" => rm_chemprops_berthelot_epsilon(a[0], b[0], e[0]);
+);
+expansion_replay!(given_expansion_f32_when_called_then_references_and_errors, f32, f64::from(f32::EPSILON),
+    "wagner_temperature" => rm_chemprops_wagner_temperature_f32(a.as_ptr(), a[4], a[5], e[0], e[1], e[2]);
+    "wagner36_temperature" => rm_chemprops_wagner36_temperature_f32(a.as_ptr(), a[4], a[5], e[0], e[1], e[2]);
+    "dippr_100_temperature" => rm_chemprops_dippr_100_temperature_f32(a.as_ptr(), e[0], e[1], e[2]);
+    "dippr_101_temperature" => rm_chemprops_dippr_101_temperature_f32(a.as_ptr(), e[0], e[1], e[2]);
+    "dippr_102_temperature" => rm_chemprops_dippr_102_temperature_f32(a.as_ptr(), e[0], e[1], e[2]);
+    "dippr_104_temperature" => rm_chemprops_dippr_104_temperature_f32(a.as_ptr(), e[0], e[1], e[2]);
+    "dippr_105_temperature" => rm_chemprops_dippr_105_temperature_f32(a.as_ptr(), e[0], e[1], e[2]);
+    "dippr_106_temperature" => rm_chemprops_dippr_106_temperature_f32(a.as_ptr(), a[5], e[0], e[1], e[2]);
+    "dippr_107_temperature" => rm_chemprops_dippr_107_temperature_f32(a.as_ptr(), e[0], e[1], e[2]);
+    "kay_tc" => rm_chemprops_kay_tc_f32(a.as_ptr(), a.len(), b.as_ptr(), b.len());
+    "kay_pc" => rm_chemprops_kay_pc_f32(a.as_ptr(), a.len(), b.as_ptr(), b.len());
+    "kay_omega" => rm_chemprops_kay_omega_f32(a.as_ptr(), a.len(), b.as_ptr(), b.len());
+    "lorentz_sigma" => rm_chemprops_lorentz_sigma_f32(a[0], b[0]);
+    "berthelot_epsilon" => rm_chemprops_berthelot_epsilon_f32(a[0], b[0], e[0]);
+);
