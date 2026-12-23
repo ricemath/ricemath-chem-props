@@ -1,1 +1,2 @@
 Plan: run gate, fix check_specs (spec entries for new _u/_propagate fns) and check_pages (headers in functions.md).
+- 2026-12-23T10:57:25Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: README.md, docs/ada.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/worker-notes/demand-647e4bb0cffd48c8bf9821ef65df6dc6.md, go/README.md, java/README.md, python/README.md, wasm/js/README.md.
