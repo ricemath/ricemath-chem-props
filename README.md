@@ -2957,7 +2957,9 @@ pub const fn batch_kernel() -> &'static str;
 - **Example:**
 
 ```rust
-assert!(["scalar", "avx2", "neon"].contains(&ricemath_chem_props::batch_kernel()));
+assert!(["scalar", "avx2", "neon"].contains(
+    &ricemath_chem_props::batch_kernel()
+));
 ```
 
 - **Method:** It returns `scalar` without `simd`. With `simd`, it returns `avx2` when AVX2 is available, `neon` on ARM64, and `scalar` otherwise.
