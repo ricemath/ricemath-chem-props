@@ -61,16 +61,19 @@ public final class ErrorTest {
     check(ChemProps.isInchikey("AAAAAAAAAAAAAA-BBBBBBBBBB-N"), "inchikey");
     check(!ChemProps.isInchikey("nope"), "not an inchikey");
     check(!ChemProps.version().isEmpty(), "version");
-    loaderMessage();
+    loaderMessage("-Dricemath.chem-props.lib=/nonexistent/none.so");
+    // Given a platform that the jar does not hold, when the loader runs, then the error names it.
+    String text = loaderMessage("-Dos.arch=riscv64");
+    check(text.contains("linux-riscv64") || text.contains("-riscv64"), "platform in message: " + text);
     System.out.println("ErrorTest OK");
   }
 
-  private static void loaderMessage() throws IOException, InterruptedException {
+  private static String loaderMessage(String option) throws IOException, InterruptedException {
     String javaBin = ProcessHandle.current().info().command().orElse("java");
     ArrayList<String> cmd = new ArrayList<>();
     cmd.add(javaBin);
     cmd.add("--enable-native-access=ALL-UNNAMED");
-    cmd.add("-Dricemath.chem-props.lib=/nonexistent/none.so");
+    cmd.add(option);
     cmd.add("-cp");
     cmd.add(System.getProperty("java.class.path"));
     cmd.add("ErrorTest");
@@ -84,6 +87,7 @@ public final class ErrorTest {
     p.waitFor();
     check(text.contains("ricemath.chem-props.lib") && text.contains("libricemath_chem_props_capi.so"),
         "loader message: " + text);
+    return text;
   }
 
   private static ChempropsException expect(Runnable call) {
