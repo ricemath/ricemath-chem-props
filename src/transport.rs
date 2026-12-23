@@ -321,22 +321,14 @@ const LETSOU_STIEL_VISCOSITY_SPEC: Spec<5> = Spec {
 
 /// Uncertain form of [`letsou_stiel_viscosity`]: liquid viscosity, Pa s
 ///
-/// One [`Measured`] for each input, in the order of the plain function. The value has the same
-/// bits as the plain result.
-///
 /// # Usage
-///
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range is within 2 standard deviations. See
 /// `docs/uncertainty-scope.md` for the limits.
-///
 /// # Errors
-///
 /// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
 /// the slope is not finite or a pole is within 2 standard deviations.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::uncertain::Measured;
 /// use ricemath_chem_props::transport::letsou_stiel_viscosity_u;
@@ -350,13 +342,9 @@ const LETSOU_STIEL_VISCOSITY_SPEC: Spec<5> = Spec {
 /// ).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`letsou_stiel_viscosity_propagate`] for arrays, correlation and the gradient.
-///
 /// # See also
-///
 /// [`letsou_stiel_viscosity_propagate`] for arrays, correlation and the gradient.
 pub fn letsou_stiel_viscosity_u<T: Float>(
     tc: Measured<T>,
@@ -374,32 +362,22 @@ pub fn letsou_stiel_viscosity_u<T: Float>(
 
 /// Lower-level form of [`letsou_stiel_viscosity_u`]: arrays of values and standard deviations, an optional
 /// correlation matrix, and the full gradient (also of an exact input).
-///
 /// # Usage
-///
 /// `r` is the correlation matrix (identity when `None`).
-///
 /// # Errors
-///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
 /// other than 1, not positive semidefinite), [`UncertainError::Plain`],
 /// [`UncertainError::Unavailable`] when any slope is not finite.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::transport::letsou_stiel_viscosity_propagate;
 /// // Invented inputs, not property data.
 /// let p = letsou_stiel_viscosity_propagate([600.0, 3.0e6, 0.3, 100.0, 350.0], [5.0, 1.0e4, 0.01, 1.0, 1.0], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`letsou_stiel_viscosity_u`] for the form with one measured number per input.
-///
 /// # See also
-///
 /// [`letsou_stiel_viscosity_u`] for the form with one measured number per input.
 pub fn letsou_stiel_viscosity_propagate<T: Float>(
     x: [T; 5],
@@ -460,22 +438,14 @@ const CHAPMAN_ENSKOG_VISCOSITY_SPEC: Spec<4> = Spec {
 
 /// Uncertain form of [`chapman_enskog_viscosity`]: dilute-gas viscosity, Pa s
 ///
-/// One [`Measured`] for each input, in the order of the plain function. The value has the same
-/// bits as the plain result.
-///
 /// # Usage
-///
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range is within 2 standard deviations. See
 /// `docs/uncertainty-scope.md` for the limits.
-///
 /// # Errors
-///
 /// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
 /// the slope is not finite or a pole is within 2 standard deviations.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::uncertain::Measured;
 /// use ricemath_chem_props::transport::chapman_enskog_viscosity_u;
@@ -488,13 +458,9 @@ const CHAPMAN_ENSKOG_VISCOSITY_SPEC: Spec<4> = Spec {
 /// ).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`chapman_enskog_viscosity_propagate`] for arrays, correlation and the gradient.
-///
 /// # See also
-///
 /// [`chapman_enskog_viscosity_propagate`] for arrays, correlation and the gradient.
 pub fn chapman_enskog_viscosity_u<T: Float>(
     mw: Measured<T>,
@@ -511,32 +477,22 @@ pub fn chapman_enskog_viscosity_u<T: Float>(
 
 /// Lower-level form of [`chapman_enskog_viscosity_u`]: arrays of values and standard deviations, an optional
 /// correlation matrix, and the full gradient (also of an exact input).
-///
 /// # Usage
-///
 /// `r` is the correlation matrix (identity when `None`).
-///
 /// # Errors
-///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
 /// other than 1, not positive semidefinite), [`UncertainError::Plain`],
 /// [`UncertainError::Unavailable`] when any slope is not finite.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::transport::chapman_enskog_viscosity_propagate;
 /// // Invented inputs, not property data.
 /// let p = chapman_enskog_viscosity_propagate([30.0, 4.0, 200.0, 400.0], [0.5, 0.05, 5.0, 2.0], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`chapman_enskog_viscosity_u`] for the form with one measured number per input.
-///
 /// # See also
-///
 /// [`chapman_enskog_viscosity_u`] for the form with one measured number per input.
 pub fn chapman_enskog_viscosity_propagate<T: Float>(
     x: [T; 4],
@@ -604,22 +560,14 @@ const SATO_RIEDEL_CONDUCTIVITY_SPEC: Spec<4> = Spec {
 
 /// Uncertain form of [`sato_riedel_conductivity`]: liquid thermal conductivity, W/(m K)
 ///
-/// One [`Measured`] for each input, in the order of the plain function. The value has the same
-/// bits as the plain result.
-///
 /// # Usage
-///
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range is within 2 standard deviations. See
 /// `docs/uncertainty-scope.md` for the limits.
-///
 /// # Errors
-///
 /// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
 /// the slope is not finite or a pole is within 2 standard deviations.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::uncertain::Measured;
 /// use ricemath_chem_props::transport::sato_riedel_conductivity_u;
@@ -632,13 +580,9 @@ const SATO_RIEDEL_CONDUCTIVITY_SPEC: Spec<4> = Spec {
 /// ).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`sato_riedel_conductivity_propagate`] for arrays, correlation and the gradient.
-///
 /// # See also
-///
 /// [`sato_riedel_conductivity_propagate`] for arrays, correlation and the gradient.
 pub fn sato_riedel_conductivity_u<T: Float>(
     tc: Measured<T>,
@@ -655,32 +599,22 @@ pub fn sato_riedel_conductivity_u<T: Float>(
 
 /// Lower-level form of [`sato_riedel_conductivity_u`]: arrays of values and standard deviations, an optional
 /// correlation matrix, and the full gradient (also of an exact input).
-///
 /// # Usage
-///
 /// `r` is the correlation matrix (identity when `None`).
-///
 /// # Errors
-///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
 /// other than 1, not positive semidefinite), [`UncertainError::Plain`],
 /// [`UncertainError::Unavailable`] when any slope is not finite.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::transport::sato_riedel_conductivity_propagate;
 /// // Invented inputs, not property data.
 /// let p = sato_riedel_conductivity_propagate([600.0, 400.0, 100.0, 300.0], [5.0, 2.0, 1.0, 1.0], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`sato_riedel_conductivity_u`] for the form with one measured number per input.
-///
 /// # See also
-///
 /// [`sato_riedel_conductivity_u`] for the form with one measured number per input.
 pub fn sato_riedel_conductivity_propagate<T: Float>(
     x: [T; 4],
@@ -691,6 +625,191 @@ pub fn sato_riedel_conductivity_propagate<T: Float>(
     run_propagate(
         &SATO_RIEDEL_CONDUCTIVITY_SPEC,
         sato_riedel_conductivity(xv0, xv1, xv2, xv3),
+        x,
+        u,
+        r,
+    )
+}
+
+fn limits_eucken(x: [f64; 3], u: [f64; 3], _r: [[f64; 3]; 3]) -> Limits {
+    let ([x0, x1, x2], [u0, u1, u2]) = (x, u);
+    Limits {
+        warning: near(x0, u0, 0.0, f64::INFINITY)
+            .then_some("mw")
+            .or_else(|| near(x1, u1, 0.0, f64::INFINITY).then_some("cv"))
+            .or_else(|| near(x2, u2, 0.0, f64::INFINITY).then_some("eta")),
+        pole: None,
+    }
+}
+
+fn grad_eucken(x: [f64; 3]) -> [f64; 3] {
+    let [mw, cv, eta] = x;
+    let k = (eta * (cv + 2.25 * crate::GAS_CONSTANT)) / (mw * 1e-3);
+    [-k / mw, eta / (mw * 1e-3), k / eta]
+}
+
+fn grad_eucken_modified(x: [f64; 3]) -> [f64; 3] {
+    let [mw, cv, eta] = x;
+    let k = (eta * (1.32 * cv + 1.77 * crate::GAS_CONSTANT)) / (mw * 1e-3);
+    [-k / mw, (eta * 1.32) / (mw * 1e-3), k / eta]
+}
+
+const EUCKEN_CONDUCTIVITY_SPEC: Spec<3> = Spec {
+    names: ["mw", "cv", "eta"],
+    noslope: [
+        "the slope for input `mw` is not finite here",
+        "the slope for input `cv` is not finite here",
+        "the slope for input `eta` is not finite here",
+    ],
+    grad: grad_eucken,
+    limits: limits_eucken,
+};
+
+const EUCKEN_MODIFIED_CONDUCTIVITY_SPEC: Spec<3> = Spec {
+    names: ["mw", "cv", "eta"],
+    noslope: [
+        "the slope for input `mw` is not finite here",
+        "the slope for input `cv` is not finite here",
+        "the slope for input `eta` is not finite here",
+    ],
+    grad: grad_eucken_modified,
+    limits: limits_eucken,
+};
+
+/// Uncertain form of [`eucken_conductivity`]: gas conductivity, W/(m K)
+///
+/// # Usage
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+/// # Errors
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::BadStdDev`] for a bad
+/// standard deviation.
+/// # Examples
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::transport::eucken_conductivity_u;
+/// // Invented inputs, not property data.
+/// let r = eucken_conductivity_u(
+///     Measured::new(44.0, 0.1).unwrap(),
+///     Measured::new(30.0, 0.5).unwrap(),
+///     Measured::new(1.0e-5, 1.0e-7).unwrap(),
+/// ).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # How it fits
+/// [`eucken_conductivity_propagate`] for arrays, correlation and the gradient.
+/// # See also
+/// [`eucken_conductivity_propagate`] for arrays, correlation and the gradient.
+pub fn eucken_conductivity_u<T: Float>(
+    mw: Measured<T>,
+    cv: Measured<T>,
+    eta: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_u(
+        &EUCKEN_CONDUCTIVITY_SPEC,
+        eucken_conductivity(mw.value(), cv.value(), eta.value()),
+        [mw, cv, eta],
+    )
+}
+
+/// Lower-level form of [`eucken_conductivity_u`]: arrays of values and standard deviations, an
+/// optional correlation matrix, and the full gradient (also of an exact input).
+/// # Usage
+/// `r` is the correlation matrix (identity when `None`).
+/// # Errors
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`].
+/// # Examples
+/// ```
+/// use ricemath_chem_props::transport::eucken_conductivity_propagate;
+/// // Invented inputs, not property data.
+/// let p = eucken_conductivity_propagate([44.0, 30.0, 1.0e-5], [0.1, 0.5, 1.0e-7], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+/// # How it fits
+/// [`eucken_conductivity_u`] for the form with one measured number per input.
+/// # See also
+/// [`eucken_conductivity_u`] for the form with one measured number per input.
+pub fn eucken_conductivity_propagate<T: Float>(
+    x: [T; 3],
+    u: [T; 3],
+    r: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [xv0, xv1, xv2] = x;
+    run_propagate(
+        &EUCKEN_CONDUCTIVITY_SPEC,
+        eucken_conductivity(xv0, xv1, xv2),
+        x,
+        u,
+        r,
+    )
+}
+
+/// Uncertain form of [`eucken_modified_conductivity`]: gas conductivity, W/(m K)
+///
+/// # Usage
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+/// # Errors
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::BadStdDev`] for a bad
+/// standard deviation.
+/// # Examples
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::transport::eucken_modified_conductivity_u;
+/// // Invented inputs, not property data.
+/// let r = eucken_modified_conductivity_u(
+///     Measured::new(44.0, 0.1).unwrap(),
+///     Measured::new(30.0, 0.5).unwrap(),
+///     Measured::new(1.0e-5, 1.0e-7).unwrap(),
+/// ).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # How it fits
+/// [`eucken_modified_conductivity_propagate`] for arrays, correlation and the gradient.
+/// # See also
+/// [`eucken_modified_conductivity_propagate`] for arrays, correlation and the gradient.
+pub fn eucken_modified_conductivity_u<T: Float>(
+    mw: Measured<T>,
+    cv: Measured<T>,
+    eta: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_u(
+        &EUCKEN_MODIFIED_CONDUCTIVITY_SPEC,
+        eucken_modified_conductivity(mw.value(), cv.value(), eta.value()),
+        [mw, cv, eta],
+    )
+}
+
+/// Lower-level form of [`eucken_modified_conductivity_u`]: arrays of values and standard
+/// deviations, an optional correlation matrix, and the full gradient (also of an exact input).
+/// # Usage
+/// `r` is the correlation matrix (identity when `None`).
+/// # Errors
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`].
+/// # Examples
+/// ```
+/// use ricemath_chem_props::transport::eucken_modified_conductivity_propagate;
+/// // Invented inputs, not property data.
+/// let p = eucken_modified_conductivity_propagate([44.0, 30.0, 1.0e-5], [0.1, 0.5, 1.0e-7], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+/// # How it fits
+/// [`eucken_modified_conductivity_u`] for the form with one measured number per input.
+/// # See also
+/// [`eucken_modified_conductivity_u`] for the form with one measured number per input.
+pub fn eucken_modified_conductivity_propagate<T: Float>(
+    x: [T; 3],
+    u: [T; 3],
+    r: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [xv0, xv1, xv2] = x;
+    run_propagate(
+        &EUCKEN_MODIFIED_CONDUCTIVITY_SPEC,
+        eucken_modified_conductivity(xv0, xv1, xv2),
         x,
         u,
         r,

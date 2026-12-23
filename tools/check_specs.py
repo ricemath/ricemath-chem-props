@@ -164,7 +164,9 @@ def plain_name(name: str) -> str:
     """Map `<name>_u`, `<name>_u_f32` and `<name>_propagate` to `<name>`."""
     for suffix in ("_u_f32", "_u", "_propagate"):
         if name.endswith(suffix):
-            return name[: -len(suffix)]
+            base = name[: -len(suffix)]
+            # record_eval_<form>_u rows replay record_eval with one form of record.
+            return "record_eval" if base.startswith("record_eval_") else base
     return name
 
 

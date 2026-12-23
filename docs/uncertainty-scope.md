@@ -208,6 +208,32 @@ Lee-Kesler and Ambrose-Walton have finite one-sided slopes.
 | `transport::chapman_enskog_viscosity_propagate` | In scope | Same limits as `chapman_enskog_viscosity`; near_limit warning within 2 standard deviations | Same seams as `chapman_enskog_viscosity` | [transport.rs](../src/transport.rs) |
 | `transport::sato_riedel_conductivity_u` | In scope | Same limits as `sato_riedel_conductivity`; near_limit warning within 2 standard deviations | Same seams as `sato_riedel_conductivity` | [transport.rs](../src/transport.rs) |
 | `transport::sato_riedel_conductivity_propagate` | In scope | Same limits as `sato_riedel_conductivity`; near_limit warning within 2 standard deviations | Same seams as `sato_riedel_conductivity` | [transport.rs](../src/transport.rs) |
+| `transport::eucken_conductivity_u` | In scope | Same limits as `eucken_conductivity`; near_limit warning within 2 standard deviations | Same seams as `eucken_conductivity` | [transport.rs](../src/transport.rs) |
+| `transport::eucken_conductivity_propagate` | In scope | Same limits as `eucken_conductivity`; near_limit warning within 2 standard deviations | Same seams as `eucken_conductivity` | [transport.rs](../src/transport.rs) |
+| `transport::eucken_modified_conductivity_u` | In scope | Same limits as `eucken_modified_conductivity`; near_limit warning within 2 standard deviations | Same seams as `eucken_modified_conductivity` | [transport.rs](../src/transport.rs) |
+| `transport::eucken_modified_conductivity_propagate` | In scope | Same limits as `eucken_modified_conductivity`; near_limit warning within 2 standard deviations | Same seams as `eucken_modified_conductivity` | [transport.rs](../src/transport.rs) |
+| `vapor::antoine_pressure_u` | In scope | Same limits as `antoine_pressure`; near_limit warning within 2 standard deviations | Same seams as `antoine_pressure` | [vapor.rs](../src/vapor.rs) |
+| `vapor::antoine_pressure_propagate` | In scope | Same limits as `antoine_pressure`; near_limit warning within 2 standard deviations | Same seams as `antoine_pressure` | [vapor.rs](../src/vapor.rs) |
+| `vapor::antoine_temperature_u` | In scope | Same limits as `antoine_temperature`; near_limit warning within 2 standard deviations | Same seams as `antoine_temperature` | [vapor.rs](../src/vapor.rs) |
+| `vapor::antoine_temperature_propagate` | In scope | Same limits as `antoine_temperature`; near_limit warning within 2 standard deviations | Same seams as `antoine_temperature` | [vapor.rs](../src/vapor.rs) |
+| `loader::record_eval_u` | In scope | Same limits as `record_eval`; near_limit warning within 2 standard deviations | Same seams as `record_eval` | [loader.rs](../src/loader.rs) |
+| `loader::record_eval_propagate` | In scope | Same limits as `record_eval`; near_limit warning within 2 standard deviations | Same seams as `record_eval` | [loader.rs](../src/loader.rs) |
+| `vapor_cs::lee_kesler_pressure_u` | In scope | Same limits as `lee_kesler_pressure`; near_limit warning within 2 standard deviations | Same seams as `lee_kesler_pressure` | [vapor_cs.rs](../src/vapor_cs.rs) |
+| `vapor_cs::lee_kesler_pressure_propagate` | In scope | Same limits as `lee_kesler_pressure`; near_limit warning within 2 standard deviations | Same seams as `lee_kesler_pressure` | [vapor_cs.rs](../src/vapor_cs.rs) |
+| `vapor_cs::ambrose_walton_pressure_u` | In scope | Same limits as `ambrose_walton_pressure`; near_limit warning within 2 standard deviations | Same seams as `ambrose_walton_pressure` | [vapor_cs.rs](../src/vapor_cs.rs) |
+| `vapor_cs::ambrose_walton_pressure_propagate` | In scope | Same limits as `ambrose_walton_pressure`; near_limit warning within 2 standard deviations | Same seams as `ambrose_walton_pressure` | [vapor_cs.rs](../src/vapor_cs.rs) |
+| `vapor_cs::acentric_factor_u` | In scope | Same limits as `acentric_factor`; near_limit warning within 2 standard deviations | Same seams as `acentric_factor` | [vapor_cs.rs](../src/vapor_cs.rs) |
+| `vapor_cs::acentric_factor_propagate` | In scope | Same limits as `acentric_factor`; near_limit warning within 2 standard deviations | Same seams as `acentric_factor` | [vapor_cs.rs](../src/vapor_cs.rs) |
+| `vapor_cs::lee_kesler_acentric_u` | In scope | Same limits as `lee_kesler_acentric`; near_limit warning within 2 standard deviations | Same seams as `lee_kesler_acentric` | [vapor_cs.rs](../src/vapor_cs.rs) |
+| `vapor_cs::lee_kesler_acentric_propagate` | In scope | Same limits as `lee_kesler_acentric`; near_limit warning within 2 standard deviations | Same seams as `lee_kesler_acentric` | [vapor_cs.rs](../src/vapor_cs.rs) |
+| `vaporization::watson_enthalpy_u` | In scope | Same limits as `watson_enthalpy`; near_limit warning within 2 standard deviations | Same seams as `watson_enthalpy` | [vaporization.rs](../src/vaporization.rs) |
+| `vaporization::watson_enthalpy_propagate` | In scope | Same limits as `watson_enthalpy`; near_limit warning within 2 standard deviations | Same seams as `watson_enthalpy` | [vaporization.rs](../src/vaporization.rs) |
+| `vaporization::pitzer_enthalpy_u` | In scope | Same limits as `pitzer_enthalpy`; near_limit warning within 2 standard deviations | Same seams as `pitzer_enthalpy` | [vaporization.rs](../src/vaporization.rs) |
+| `vaporization::pitzer_enthalpy_propagate` | In scope | Same limits as `pitzer_enthalpy`; near_limit warning within 2 standard deviations | Same seams as `pitzer_enthalpy` | [vaporization.rs](../src/vaporization.rs) |
+| `vaporization::riedel_enthalpy_u` | In scope | Same limits as `riedel_enthalpy`; near_limit warning within 2 standard deviations | Same seams as `riedel_enthalpy` | [vaporization.rs](../src/vaporization.rs) |
+| `vaporization::riedel_enthalpy_propagate` | In scope | Same limits as `riedel_enthalpy`; near_limit warning within 2 standard deviations | Same seams as `riedel_enthalpy` | [vaporization.rs](../src/vaporization.rs) |
+| `vaporization::chen_enthalpy_u` | In scope | Same limits as `chen_enthalpy`; near_limit warning within 2 standard deviations | Same seams as `chen_enthalpy` | [vaporization.rs](../src/vaporization.rs) |
+| `vaporization::chen_enthalpy_propagate` | In scope | Same limits as `chen_enthalpy`; near_limit warning within 2 standard deviations | Same seams as `chen_enthalpy` | [vaporization.rs](../src/vaporization.rs) |
 
 
 ## Inherited numerical clamp in record_eval

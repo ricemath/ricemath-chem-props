@@ -132,13 +132,25 @@ Index of the functions:
 **Vapor pressure and boiling**
 
 - [`antoine_pressure`](#antoine_pressure): The vapor pressure, in the pressure unit of your numbers
+- [`antoine_pressure_u`](#antoine_pressure_u): `antoine_pressure` for numbers with an uncertainty
+- [`antoine_pressure_propagate`](#antoine_pressure_propagate): `antoine_pressure_u` with arrays and the gradient
 - [`antoine_temperature`](#antoine_temperature): The temperature, in the unit of your numbers
+- [`antoine_temperature_u`](#antoine_temperature_u): `antoine_temperature` for numbers with an uncertainty
+- [`antoine_temperature_propagate`](#antoine_temperature_propagate): `antoine_temperature_u` with arrays and the gradient
 - [`wagner_pressure`](#wagner_pressure): The vapor pressure, in the unit of `pc`
 - [`wagner36_pressure`](#wagner36_pressure): The vapor pressure, in the unit of `pc`
 - [`lee_kesler_pressure`](#lee_kesler_pressure): The vapor pressure in Pa
+- [`lee_kesler_pressure_u`](#lee_kesler_pressure_u): `lee_kesler_pressure` for numbers with an uncertainty
+- [`lee_kesler_pressure_propagate`](#lee_kesler_pressure_propagate): `lee_kesler_pressure_u` with arrays and the gradient
 - [`ambrose_walton_pressure`](#ambrose_walton_pressure): The vapor pressure in Pa
+- [`ambrose_walton_pressure_u`](#ambrose_walton_pressure_u): `ambrose_walton_pressure` for numbers with an uncertainty
+- [`ambrose_walton_pressure_propagate`](#ambrose_walton_pressure_propagate): `ambrose_walton_pressure_u` with arrays and the gradient
 - [`acentric_factor`](#acentric_factor): The acentric factor
+- [`acentric_factor_u`](#acentric_factor_u): `acentric_factor` for numbers with an uncertainty
+- [`acentric_factor_propagate`](#acentric_factor_propagate): `acentric_factor_u` with arrays and the gradient
 - [`lee_kesler_acentric`](#lee_kesler_acentric): The acentric factor
+- [`lee_kesler_acentric_u`](#lee_kesler_acentric_u): `lee_kesler_acentric` for numbers with an uncertainty
+- [`lee_kesler_acentric_propagate`](#lee_kesler_acentric_propagate): `lee_kesler_acentric_u` with arrays and the gradient
 
 **Liquid volume**
 
@@ -149,9 +161,17 @@ Index of the functions:
 **Enthalpy of vaporization**
 
 - [`watson_enthalpy`](#watson_enthalpy): The enthalpy of vaporization at `t`, in the unit of `h_ref`
+- [`watson_enthalpy_u`](#watson_enthalpy_u): `watson_enthalpy` for numbers with an uncertainty
+- [`watson_enthalpy_propagate`](#watson_enthalpy_propagate): `watson_enthalpy_u` with arrays and the gradient
 - [`pitzer_enthalpy`](#pitzer_enthalpy): The enthalpy of vaporization in J/mol
+- [`pitzer_enthalpy_u`](#pitzer_enthalpy_u): `pitzer_enthalpy` for numbers with an uncertainty
+- [`pitzer_enthalpy_propagate`](#pitzer_enthalpy_propagate): `pitzer_enthalpy_u` with arrays and the gradient
 - [`riedel_enthalpy`](#riedel_enthalpy): The enthalpy of vaporization at `tb` in J/mol
+- [`riedel_enthalpy_u`](#riedel_enthalpy_u): `riedel_enthalpy` for numbers with an uncertainty
+- [`riedel_enthalpy_propagate`](#riedel_enthalpy_propagate): `riedel_enthalpy_u` with arrays and the gradient
 - [`chen_enthalpy`](#chen_enthalpy): The enthalpy of vaporization at `tb` in J/mol
+- [`chen_enthalpy_u`](#chen_enthalpy_u): `chen_enthalpy` for numbers with an uncertainty
+- [`chen_enthalpy_propagate`](#chen_enthalpy_propagate): `chen_enthalpy_u` with arrays and the gradient
 
 **DIPPR equation forms**
 
@@ -181,7 +201,11 @@ Index of the functions:
 - [`chapman_enskog_viscosity`](#chapman_enskog_viscosity): The viscosity in Pa s
 - [`sato_riedel_conductivity`](#sato_riedel_conductivity): The thermal conductivity in W/(m K)
 - [`eucken_conductivity`](#eucken_conductivity): The thermal conductivity in W/(m K)
+- [`eucken_conductivity_u`](#eucken_conductivity_u): `eucken_conductivity` for numbers with an uncertainty
+- [`eucken_conductivity_propagate`](#eucken_conductivity_propagate): `eucken_conductivity_u` with arrays and the gradient
 - [`eucken_modified_conductivity`](#eucken_modified_conductivity): The thermal conductivity in W/(m K)
+- [`eucken_modified_conductivity_u`](#eucken_modified_conductivity_u): `eucken_modified_conductivity` for numbers with an uncertainty
+- [`eucken_modified_conductivity_propagate`](#eucken_modified_conductivity_propagate): `eucken_modified_conductivity_u` with arrays and the gradient
 
 **Group contributions**
 
@@ -211,6 +235,8 @@ Index of the functions:
 
 - [`parse_record`](#parse_record): A record, or nothing for an empty line or a line that starts with `#`
 - [`record_eval`](#record_eval): The property, in the unit of the coefficients of the record
+- [`record_eval_u`](#record_eval_u): `record_eval` for numbers with an uncertainty
+- [`record_eval_propagate`](#record_eval_propagate): `record_eval_u` with arrays and the gradient
 
 **Compound names**
 
@@ -4823,7 +4849,337 @@ assert!(p.output.std_dev >= 0.0);
 
 - **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
 
-Not in this language: batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch (the batch functions of the Rust crate)..
+### `record_eval_u`
+- **In plain words:** The same calculation as [`record_eval`](#record_eval), for numbers that come with an uncertainty.
+- **Call:** `pub fn record_eval_u<T: Float>(record: &Record<'_>, t: Measured<T>) -> Result<Uncertain<T>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `record_eval`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+```rust
+use ricemath_chem_props::loader::{parse_record, record_eval_u};
+use ricemath_chem_props::uncertain::Measured;
+// Invented test coefficients, not property data.
+let rec = parse_record(
+    "example;;;cp;dippr100;200;400;2 0.5 0 0 0").unwrap();
+let r = record_eval_u(
+    &rec,
+    Measured::new(300.0, 1.0).unwrap(),
+).unwrap();
+assert!((r.std_dev - 0.5).abs() < 1e-12);
+```
+- **Method:** First-order propagation with exact derivatives.
+### `record_eval_propagate`
+- **In plain words:** The lower-level form of [`record_eval_u`](#record_eval_u). It takes arrays and gives the gradient too.
+- **Call:** `pub fn record_eval_propagate<T: Float>(record: &Record<'_>, x: [T; 1], u: [T; 1], r: Option<&[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Propagated<T, 1>, UncertainError>`. It holds the result of `record_eval_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:** as in the `_u` form, with arrays.
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+### `eucken_conductivity_u`
+- **In plain words:** The same calculation as [`eucken_conductivity`](#eucken_conductivity), for numbers that come with an uncertainty.
+- **Call:** `pub fn eucken_conductivity_u<T: Float>(mw: Measured<T>, cv: Measured<T>, eta: Measured<T>) -> Result<Uncertain<T>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `eucken_conductivity`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::transport::eucken_conductivity_u;
+let m = |v, s| Measured::new(v, s).unwrap();
+let r = eucken_conductivity_u(
+    m(44.0, 0.1), m(30.0, 0.5), m(1.0e-5, 1.0e-7),
+).unwrap();
+assert!(r.std_dev > 0.0);
+```
+- **Method:** First-order propagation with exact derivatives.
+### `eucken_conductivity_propagate`
+- **In plain words:** The lower-level form of [`eucken_conductivity_u`](#eucken_conductivity_u). It takes arrays and gives the gradient too.
+- **Call:** `pub fn eucken_conductivity_propagate<T: Float>(x: [T; 3], u: [T; 3], r: Option<&[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Propagated<T, 3>, UncertainError>`. It holds the result of `eucken_conductivity_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:** as in the `_u` form, with arrays.
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+### `eucken_modified_conductivity_u`
+- **In plain words:** The same calculation as [`eucken_modified_conductivity`](#eucken_modified_conductivity), for numbers that come with an uncertainty.
+- **Call:** `pub fn eucken_modified_conductivity_u<T: Float>(mw: Measured<T>, cv: Measured<T>, eta: Measured<T>) -> Result<Uncertain<T>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `eucken_modified_conductivity`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::transport::eucken_modified_conductivity_u;
+let m = |v, s| Measured::new(v, s).unwrap();
+let r = eucken_modified_conductivity_u(
+    m(44.0, 0.1), m(30.0, 0.5), m(1.0e-5, 1.0e-7),
+).unwrap();
+assert!(r.std_dev > 0.0);
+```
+- **Method:** First-order propagation with exact derivatives.
+### `eucken_modified_conductivity_propagate`
+- **In plain words:** The lower-level form of [`eucken_modified_conductivity_u`](#eucken_modified_conductivity_u). It takes arrays and gives the gradient too.
+- **Call:** `pub fn eucken_modified_conductivity_propagate<T: Float>(x: [T; 3], u: [T; 3], r: Option<&[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Propagated<T, 3>, UncertainError>`. It holds the result of `eucken_modified_conductivity_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:** as in the `_u` form, with arrays.
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+### `antoine_pressure_u`
+- **In plain words:** The same calculation as [`antoine_pressure`](#antoine_pressure), for numbers that come with an uncertainty.
+- **Call:** `pub fn antoine_pressure_u<T: Float>(a: Measured<T>, b: Measured<T>, c: Measured<T>, t: Measured<T>) -> Result<Uncertain<T>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `antoine_pressure`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::vapor::antoine_pressure_u;
+let m = |v, s| Measured::new(v, s).unwrap();
+let r = antoine_pressure_u(
+    m(5.0, 0.01), m(1200.0, 5.0), m(-40.0, 0.5), m(350.0, 0.5),
+).unwrap();
+assert!(r.std_dev > 0.0);
+```
+- **Method:** First-order propagation with exact derivatives.
+### `antoine_pressure_propagate`
+- **In plain words:** The lower-level form of [`antoine_pressure_u`](#antoine_pressure_u). It takes arrays and gives the gradient too.
+- **Call:** `pub fn antoine_pressure_propagate<T: Float>(x: [T; 4], u: [T; 4], r: Option<&[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Propagated<T, 4>, UncertainError>`. It holds the result of `antoine_pressure_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:** as in the `_u` form, with arrays.
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+### `antoine_temperature_u`
+- **In plain words:** The same calculation as [`antoine_temperature`](#antoine_temperature), for numbers that come with an uncertainty.
+- **Call:** `pub fn antoine_temperature_u<T: Float>(a: Measured<T>, b: Measured<T>, c: Measured<T>, p: Measured<T>) -> Result<Uncertain<T>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `antoine_temperature`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::vapor::antoine_temperature_u;
+let m = |v, s| Measured::new(v, s).unwrap();
+let r = antoine_temperature_u(
+    m(5.0, 0.01), m(1200.0, 5.0), m(-40.0, 0.5), m(1.0e3, 10.0),
+).unwrap();
+assert!(r.std_dev > 0.0);
+```
+- **Method:** First-order propagation with exact derivatives.
+### `antoine_temperature_propagate`
+- **In plain words:** The lower-level form of [`antoine_temperature_u`](#antoine_temperature_u). It takes arrays and gives the gradient too.
+- **Call:** `pub fn antoine_temperature_propagate<T: Float>(x: [T; 4], u: [T; 4], r: Option<&[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Propagated<T, 4>, UncertainError>`. It holds the result of `antoine_temperature_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:** as in the `_u` form, with arrays.
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+### `lee_kesler_pressure_u`
+- **In plain words:** The same calculation as [`lee_kesler_pressure`](#lee_kesler_pressure), for numbers that come with an uncertainty.
+- **Call:** `pub fn lee_kesler_pressure_u<T: Float>(tc: Measured<T>, pc: Measured<T>, omega: Measured<T>, t: Measured<T>) -> Result<Uncertain<T>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `lee_kesler_pressure`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::vapor_cs::lee_kesler_pressure_u;
+let m = |v, s| Measured::new(v, s).unwrap();
+let r = lee_kesler_pressure_u(
+    m(560.0, 2.0), m(4.5e6, 1.0e4), m(0.35, 0.01), m(300.0, 1.0),
+).unwrap();
+assert!(r.std_dev > 0.0);
+```
+- **Method:** First-order propagation with exact derivatives.
+### `lee_kesler_pressure_propagate`
+- **In plain words:** The lower-level form of [`lee_kesler_pressure_u`](#lee_kesler_pressure_u). It takes arrays and gives the gradient too.
+- **Call:** `pub fn lee_kesler_pressure_propagate<T: Float>(x: [T; 4], u: [T; 4], r: Option<&[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Propagated<T, 4>, UncertainError>`. It holds the result of `lee_kesler_pressure_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:** as in the `_u` form, with arrays.
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+### `ambrose_walton_pressure_u`
+- **In plain words:** The same calculation as [`ambrose_walton_pressure`](#ambrose_walton_pressure), for numbers that come with an uncertainty.
+- **Call:** `pub fn ambrose_walton_pressure_u<T: Float>(tc: Measured<T>, pc: Measured<T>, omega: Measured<T>, t: Measured<T>) -> Result<Uncertain<T>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `ambrose_walton_pressure`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::vapor_cs::ambrose_walton_pressure_u;
+let m = |v, s| Measured::new(v, s).unwrap();
+let r = ambrose_walton_pressure_u(
+    m(560.0, 2.0), m(4.5e6, 1.0e4), m(0.35, 0.01), m(300.0, 1.0),
+).unwrap();
+assert!(r.std_dev > 0.0);
+```
+- **Method:** First-order propagation with exact derivatives.
+### `ambrose_walton_pressure_propagate`
+- **In plain words:** The lower-level form of [`ambrose_walton_pressure_u`](#ambrose_walton_pressure_u). It takes arrays and gives the gradient too.
+- **Call:** `pub fn ambrose_walton_pressure_propagate<T: Float>(x: [T; 4], u: [T; 4], r: Option<&[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Propagated<T, 4>, UncertainError>`. It holds the result of `ambrose_walton_pressure_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:** as in the `_u` form, with arrays.
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+### `acentric_factor_u`
+- **In plain words:** The same calculation as [`acentric_factor`](#acentric_factor), for numbers that come with an uncertainty.
+- **Call:** `pub fn acentric_factor_u<T: Float>(pc: Measured<T>, psat: Measured<T>) -> Result<Uncertain<T>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `acentric_factor`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::vapor_cs::acentric_factor_u;
+let m = |v, s| Measured::new(v, s).unwrap();
+let r = acentric_factor_u(m(4.5e6, 1.0e4), m(5.0e5, 1.0e3)).unwrap();
+assert!(r.std_dev > 0.0);
+```
+- **Method:** First-order propagation with exact derivatives.
+### `acentric_factor_propagate`
+- **In plain words:** The lower-level form of [`acentric_factor_u`](#acentric_factor_u). It takes arrays and gives the gradient too.
+- **Call:** `pub fn acentric_factor_propagate<T: Float>(x: [T; 2], u: [T; 2], r: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Propagated<T, 2>, UncertainError>`. It holds the result of `acentric_factor_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:** as in the `_u` form, with arrays.
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+### `lee_kesler_acentric_u`
+- **In plain words:** The same calculation as [`lee_kesler_acentric`](#lee_kesler_acentric), for numbers that come with an uncertainty.
+- **Call:** `pub fn lee_kesler_acentric_u<T: Float>(tc: Measured<T>, pc: Measured<T>, tb: Measured<T>) -> Result<Uncertain<T>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `lee_kesler_acentric`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::vapor_cs::lee_kesler_acentric_u;
+let m = |v, s| Measured::new(v, s).unwrap();
+let r = lee_kesler_acentric_u(
+    m(640.0, 2.0), m(3.2e6, 1.0e4), m(400.0, 1.0),
+).unwrap();
+assert!(r.std_dev > 0.0);
+```
+- **Method:** First-order propagation with exact derivatives.
+### `lee_kesler_acentric_propagate`
+- **In plain words:** The lower-level form of [`lee_kesler_acentric_u`](#lee_kesler_acentric_u). It takes arrays and gives the gradient too.
+- **Call:** `pub fn lee_kesler_acentric_propagate<T: Float>(x: [T; 3], u: [T; 3], r: Option<&[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Propagated<T, 3>, UncertainError>`. It holds the result of `lee_kesler_acentric_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:** as in the `_u` form, with arrays.
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+### `watson_enthalpy_u`
+- **In plain words:** The same calculation as [`watson_enthalpy`](#watson_enthalpy), for numbers that come with an uncertainty.
+- **Call:** `pub fn watson_enthalpy_u<T: Float>(tc: Measured<T>, t_ref: Measured<T>, h_ref: Measured<T>, n: Measured<T>, t: Measured<T>) -> Result<Uncertain<T>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `watson_enthalpy`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::vaporization::watson_enthalpy_u;
+let r = watson_enthalpy_u(
+    Measured::new(560.0, 1.0).unwrap(),
+    Measured::new(350.0, 0.5).unwrap(),
+    Measured::new(30000.0, 100.0).unwrap(),
+    Measured::new(0.38, 0.01).unwrap(),
+    Measured::new(300.0, 0.5).unwrap(),
+).unwrap();
+assert!(r.std_dev > 0.0);
+```
+- **Method:** First-order propagation with exact derivatives.
+### `watson_enthalpy_propagate`
+- **In plain words:** The lower-level form of [`watson_enthalpy_u`](#watson_enthalpy_u). It takes arrays and gives the gradient too.
+- **Call:** `pub fn watson_enthalpy_propagate<T: Float>(x: [T; 5], u: [T; 5], r: Option<&[[T; 5]; 5]>) -> Result<Propagated<T, 5>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Propagated<T, 5>, UncertainError>`. It holds the result of `watson_enthalpy_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:** as in the `_u` form, with arrays.
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+### `pitzer_enthalpy_u`
+- **In plain words:** The same calculation as [`pitzer_enthalpy`](#pitzer_enthalpy), for numbers that come with an uncertainty.
+- **Call:** `pub fn pitzer_enthalpy_u<T: Float>(tc: Measured<T>, omega: Measured<T>, t: Measured<T>) -> Result<Uncertain<T>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `pitzer_enthalpy`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::vaporization::pitzer_enthalpy_u;
+let m = |v, s| Measured::new(v, s).unwrap();
+let r = pitzer_enthalpy_u(
+    m(560.0, 1.0), m(0.35, 0.01), m(300.0, 0.5),
+).unwrap();
+assert!(r.std_dev > 0.0);
+```
+- **Method:** First-order propagation with exact derivatives.
+### `pitzer_enthalpy_propagate`
+- **In plain words:** The lower-level form of [`pitzer_enthalpy_u`](#pitzer_enthalpy_u). It takes arrays and gives the gradient too.
+- **Call:** `pub fn pitzer_enthalpy_propagate<T: Float>(x: [T; 3], u: [T; 3], r: Option<&[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Propagated<T, 3>, UncertainError>`. It holds the result of `pitzer_enthalpy_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:** as in the `_u` form, with arrays.
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+### `riedel_enthalpy_u`
+- **In plain words:** The same calculation as [`riedel_enthalpy`](#riedel_enthalpy), for numbers that come with an uncertainty.
+- **Call:** `pub fn riedel_enthalpy_u<T: Float>(tc: Measured<T>, pc: Measured<T>, tb: Measured<T>) -> Result<Uncertain<T>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `riedel_enthalpy`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::vaporization::riedel_enthalpy_u;
+let m = |v, s| Measured::new(v, s).unwrap();
+let r = riedel_enthalpy_u(
+    m(560.0, 1.0), m(4.5e6, 1.0e4), m(350.0, 0.5),
+).unwrap();
+assert!(r.std_dev > 0.0);
+```
+- **Method:** First-order propagation with exact derivatives.
+### `riedel_enthalpy_propagate`
+- **In plain words:** The lower-level form of [`riedel_enthalpy_u`](#riedel_enthalpy_u). It takes arrays and gives the gradient too.
+- **Call:** `pub fn riedel_enthalpy_propagate<T: Float>(x: [T; 3], u: [T; 3], r: Option<&[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Propagated<T, 3>, UncertainError>`. It holds the result of `riedel_enthalpy_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:** as in the `_u` form, with arrays.
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+### `chen_enthalpy_u`
+- **In plain words:** The same calculation as [`chen_enthalpy`](#chen_enthalpy), for numbers that come with an uncertainty.
+- **Call:** `pub fn chen_enthalpy_u<T: Float>(tc: Measured<T>, pc: Measured<T>, tb: Measured<T>) -> Result<Uncertain<T>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `chen_enthalpy`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::vaporization::chen_enthalpy_u;
+let m = |v, s| Measured::new(v, s).unwrap();
+let r = chen_enthalpy_u(
+    m(560.0, 1.0), m(4.5e6, 1.0e4), m(350.0, 0.5),
+).unwrap();
+assert!(r.std_dev > 0.0);
+```
+- **Method:** First-order propagation with exact derivatives.
+### `chen_enthalpy_propagate`
+- **In plain words:** The lower-level form of [`chen_enthalpy_u`](#chen_enthalpy_u). It takes arrays and gives the gradient too.
+- **Call:** `pub fn chen_enthalpy_propagate<T: Float>(x: [T; 3], u: [T; 3], r: Option<&[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>`
+- **Inputs:** as in the plain function; one `Measured` per real input (`_propagate`: arrays `x`, `u` and an optional matrix `r`).
+- **Result:** `Result<Propagated<T, 3>, UncertainError>`. It holds the result of `chen_enthalpy_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:** as in the `_u` form, with arrays.
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+Not in this language: record_eval_propagate, record_eval_u, eucken_conductivity_propagate, eucken_conductivity_u, eucken_modified_conductivity_propagate, eucken_modified_conductivity_u, antoine_pressure_propagate, antoine_pressure_u, antoine_temperature_propagate, antoine_temperature_u, acentric_factor_propagate, acentric_factor_u, ambrose_walton_pressure_propagate, ambrose_walton_pressure_u, lee_kesler_acentric_propagate, lee_kesler_acentric_u, lee_kesler_pressure_propagate, lee_kesler_pressure_u, chen_enthalpy_propagate, chen_enthalpy_u, pitzer_enthalpy_propagate, pitzer_enthalpy_u, riedel_enthalpy_propagate, riedel_enthalpy_u, watson_enthalpy_propagate, watson_enthalpy_u, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch (the batch functions of the Rust crate)..
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

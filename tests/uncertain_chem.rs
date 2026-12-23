@@ -3,10 +3,49 @@
 use ricemath_chem_props::constantinou_gani::*;
 use ricemath_chem_props::density::*;
 use ricemath_chem_props::joback::*;
+use ricemath_chem_props::loader::{
+    parse_record, record_eval, record_eval_propagate, record_eval_u,
+};
 use ricemath_chem_props::lydersen::*;
 use ricemath_chem_props::mixture::*;
 use ricemath_chem_props::transport::*;
 use ricemath_chem_props::uncertain::{Measured, UncertainError};
+use ricemath_chem_props::vapor::*;
+use ricemath_chem_props::vapor_cs::*;
+use ricemath_chem_props::vaporization::*;
+
+/// The invented records of the reference: the form name and the text of its coefficients.
+const RECORDS: [(&str, &str); 12] = [
+    ("antoine", "250;450;5.0 1200.0 -40.0"),
+    ("wagner25", "250;560;-7.5 1.6 -2.5 -3.0 560 4.5e6"),
+    ("wagner36", "250;560;-7.5 1.6 -2.5 -3.0 560 4.5e6"),
+    ("dippr100", "200;800;2 0.5 1e-3 1e-6 1e-9"),
+    ("dippr101", "200;800;20 -2000 -1.5 1e-5 2"),
+    ("dippr102", "200;800;1e-6 0.8 100 1000"),
+    ("dippr104", "200;800;0.1 -50 1e6 -1e18 1e20"),
+    ("dippr105", "200;600;100 0.25 600 0.28"),
+    ("dippr106", "200;500;5e4 0.38 0.1 -0.05 0.02 500"),
+    ("dippr107", "200;800;29000 90000 2000 60000 900"),
+    ("nasa7", "200;1000;3.5 1e-3 -2e-7 1e-10 -1e-14 0 0"),
+    ("shomate", "200;1000;25 50 -20 5 0.1 0 0 0"),
+];
+
+/// The record of a form; the text is leaked, which a test may do.
+fn record(form: &str) -> ricemath_chem_props::loader::Record<'static> {
+    let line: &'static str = Box::leak(record_line(form).into_boxed_str());
+    parse_record(line).unwrap().unwrap()
+}
+
+fn record_line(form: &str) -> String {
+    let body = RECORDS.iter().find(|r| r.0 == form).map_or("", |r| r.1);
+    let mut parts = body.splitn(3, ';');
+    let (lo, hi, c) = (
+        parts.next().unwrap_or(""),
+        parts.next().unwrap_or(""),
+        parts.next().unwrap_or(""),
+    );
+    format!("example;;;p;{form};{lo};{hi};{c}")
+}
 
 const REFERENCE: &str = include_str!("data/uncertain_reference.tsv");
 
@@ -15,6 +54,10 @@ fn close(a: f64, b: f64, tol: f64) -> bool {
 }
 
 /// Gradient and value of the `_propagate` form for a function name and its inputs.
+#[expect(
+    clippy::cognitive_complexity,
+    reason = "one flat table of function names"
+)]
 fn propagate(name: &str, x: &[f64]) -> Option<(f64, Vec<f64>)> {
     macro_rules! one {
         ($f:ident) => {{
@@ -55,7 +98,25 @@ fn propagate(name: &str, x: &[f64]) -> Option<(f64, Vec<f64>)> {
         "letsou_stiel_viscosity" => many!(letsou_stiel_viscosity_propagate, 0, 1, 2, 3, 4),
         "chapman_enskog_viscosity" => many!(chapman_enskog_viscosity_propagate, 0, 1, 2, 3),
         "sato_riedel_conductivity" => many!(sato_riedel_conductivity_propagate, 0, 1, 2, 3),
-        _ => return None,
+        "eucken_conductivity" => many!(eucken_conductivity_propagate, 0, 1, 2),
+        "eucken_modified_conductivity" => many!(eucken_modified_conductivity_propagate, 0, 1, 2),
+        "antoine_pressure" => many!(antoine_pressure_propagate, 0, 1, 2, 3),
+        "antoine_temperature" => many!(antoine_temperature_propagate, 0, 1, 2, 3),
+        "lee_kesler_pressure" => many!(lee_kesler_pressure_propagate, 0, 1, 2, 3),
+        "ambrose_walton_pressure" => many!(ambrose_walton_pressure_propagate, 0, 1, 2, 3),
+        "acentric_factor" => many!(acentric_factor_propagate, 0, 1),
+        "lee_kesler_acentric" => many!(lee_kesler_acentric_propagate, 0, 1, 2),
+        "watson_enthalpy" => many!(watson_enthalpy_propagate, 0, 1, 2, 3, 4),
+        "pitzer_enthalpy" => many!(pitzer_enthalpy_propagate, 0, 1, 2),
+        "riedel_enthalpy" => many!(riedel_enthalpy_propagate, 0, 1, 2),
+        "chen_enthalpy" => many!(chen_enthalpy_propagate, 0, 1, 2),
+        _ => {
+            let form = name.strip_prefix("record_eval_")?;
+            let line = record_line(form);
+            let rec = parse_record(&line).ok()??;
+            let p = record_eval_propagate(&rec, [x[0]], [0.0], None).ok()?;
+            (p.output.value, p.gradient.to_vec())
+        }
     })
 }
 
@@ -82,7 +143,7 @@ fn reference_tsv_replay() {
         }
         rows += 1;
     }
-    assert_eq!(rows, 110);
+    assert_eq!(rows, 206);
 }
 
 #[test]
@@ -322,4 +383,219 @@ fn monte_carlo_agreement() {
         &|x| costald_volume(x[0], x[1], x[2], x[3]).unwrap(),
     );
     check(sd, mc, "costald_volume");
+}
+
+/// Given any test point, when a `_u` function of this part runs, then its value has the bits of
+/// the plain result, and all inputs exact give `std_dev` 0.
+#[test]
+fn part3_value_bits_and_exact_inputs() {
+    macro_rules! bits {
+        ($mm:ident, $f:ident, $g:ident, $($v:expr),+) => {
+            assert_eq!(
+                $f($($mm($v)),+).unwrap().value.to_bits(),
+                f64::to_bits($g($($v),+).unwrap()),
+                stringify!($g)
+            )
+        };
+    }
+    for sd in [0.0, 0.001] {
+        let mm = |v: f64| m(v, sd * v.abs());
+        bits! {mm, eucken_conductivity_u, eucken_conductivity, 44.0, 30.0, 1e-5}
+        bits! {mm, eucken_modified_conductivity_u, eucken_modified_conductivity, 44.0, 30.0, 1e-5}
+        bits! {mm, antoine_pressure_u, antoine_pressure, 5.0, 1200.0, -40.0, 350.0}
+        bits! {mm, antoine_temperature_u, antoine_temperature, 5.0, 1200.0, -40.0, 1e3}
+        bits! {mm, lee_kesler_pressure_u, lee_kesler_pressure, 560.0, 4.5e6, 0.35, 300.0}
+        bits! {mm, ambrose_walton_pressure_u, ambrose_walton_pressure, 560.0, 4.5e6, 0.35, 300.0}
+        bits! {mm, acentric_factor_u, acentric_factor, 4.5e6, 5e5}
+        bits! {mm, lee_kesler_acentric_u, lee_kesler_acentric, 640.0, 3.2e6, 400.0}
+        bits! {mm, watson_enthalpy_u, watson_enthalpy, 560.0, 350.0, 3e4, 0.38, 300.0}
+        bits! {mm, pitzer_enthalpy_u, pitzer_enthalpy, 560.0, 0.35, 300.0}
+        bits! {mm, riedel_enthalpy_u, riedel_enthalpy, 560.0, 4.5e6, 350.0}
+        bits! {mm, chen_enthalpy_u, chen_enthalpy, 560.0, 4.5e6, 350.0}
+        let rec = record("dippr101");
+        let r = record_eval_u(&rec, mm(300.0)).unwrap();
+        assert_eq!(
+            r.value.to_bits(),
+            record_eval(&rec, 300.0_f64).unwrap().to_bits()
+        );
+        let r = pitzer_enthalpy_u(mm(560.0), mm(0.35), mm(300.0)).unwrap();
+        assert_eq!(r.std_dev == 0.0, sd == 0.0);
+    }
+    let e = Measured::new(44.0_f32, 0.0).unwrap();
+    let r32 = eucken_conductivity_u(e, Measured::exact(30.0), Measured::exact(1e-5)).unwrap();
+    assert_eq!(
+        r32.value.to_bits(),
+        eucken_conductivity(44.0_f32, 30.0, 1e-5).unwrap().to_bits()
+    );
+    assert_eq!(r32.std_dev, 0.0);
+}
+
+/// Given a nominal point within 2 standard deviations of an input limit, when the `_u` function
+/// runs, then the result has the `near_limit` warning that names the input.
+#[test]
+#[expect(clippy::cognitive_complexity, reason = "one flat list of asserts")]
+fn part3_near_limit() {
+    macro_rules! nl {
+        ($f:ident ($(($v:expr, $s:expr)),+) => $want:expr) => {
+            assert_eq!(w($f($(m($v, $s)),+)), $want, stringify!($f))
+        };
+    }
+    nl!(eucken_conductivity_u((44.0, 30.0), (30.0, 0.5), (1e-5, 1e-7)) => Some("mw"));
+    nl!(eucken_conductivity_u((44.0, 0.1), (30.0, 0.5), (1e-5, 1e-7)) => None);
+    nl!(eucken_modified_conductivity_u((44.0, 0.1), (30.0, 20.0), (1e-5, 1e-7)) => Some("cv"));
+    nl!(antoine_pressure_u((5.0, 0.0), (1200.0, 0.0), (-40.0, 0.0), (41.0, 0.6)) => Some("t"));
+    nl!(antoine_pressure_u((5.0, 0.01), (1200.0, 5.0), (-40.0, 0.5), (350.0, 0.5)) => None);
+    nl!(antoine_temperature_u((5.0, 0.01), (1200.0, 5.0), (-40.0, 0.5), (1e3, 600.0)) => Some("p"));
+    nl!(antoine_temperature_u((5.0, 0.01), (1200.0, 700.0), (-40.0, 0.5), (1e3, 10.0)) => Some("b"));
+    nl!(lee_kesler_pressure_u((560.0, 1.0), (4.5e6, 1e4), (0.35, 0.01), (559.0, 1.0)) => Some("t"));
+    nl!(lee_kesler_pressure_u((560.0, 1.0), (4.5e6, 1e4), (0.35, 0.01), (300.0, 1.0)) => None);
+    nl!(lee_kesler_pressure_u((560.0, 1.0), (4.5e6, 3e6), (0.35, 0.01), (300.0, 1.0)) => Some("pc"));
+    nl!(ambrose_walton_pressure_u((560.0, 1.0), (4.5e6, 1e4), (0.35, 0.01), (559.0, 1.0)) => Some("t"));
+    nl!(ambrose_walton_pressure_u((560.0, 1.0), (4.5e6, 1e4), (0.35, 0.01), (300.0, 1.0)) => None);
+    nl!(ambrose_walton_pressure_u((560.0, 1.0), (4.5e6, 3e6), (0.35, 0.01), (300.0, 1.0)) => Some("pc"));
+    nl!(acentric_factor_u((4.5e6, 1e4), (5e5, 3e5)) => Some("psat"));
+    nl!(lee_kesler_acentric_u((640.0, 1.0), (3.2e6, 3e6), (400.0, 1.0)) => Some("pc"));
+    nl!(lee_kesler_acentric_u((640.0, 1.0), (3.2e6, 1e4), (400.0, 1.0)) => None);
+    nl!(watson_enthalpy_u((560.0, 1.0), (350.0, 0.5), (3e4, 100.0), (0.38, 0.01), (559.0, 1.0)) => Some("t"));
+    nl!(watson_enthalpy_u((560.0, 1.0), (559.5, 0.5), (3e4, 100.0), (0.38, 0.01), (300.0, 1.0)) => Some("t_ref"));
+    nl!(pitzer_enthalpy_u((560.0, 1.0), (0.35, 0.01), (559.0, 1.0)) => Some("t"));
+    nl!(riedel_enthalpy_u((560.0, 1.0), (2.0e6, 1.2e6), (350.0, 1.0)) => Some("pc"));
+    nl!(chen_enthalpy_u((560.0, 1.0), (4.5e6, 1e4), (559.0, 1.0)) => Some("tb"));
+    nl!(chen_enthalpy_u((560.0, 1.0), (4.5e6, 1e4), (350.0, 1.0)) => None);
+    let rec = record("dippr105");
+    let wr = |t, s| {
+        record_eval_u(&rec, m(t, s))
+            .unwrap()
+            .warning
+            .map(|x| x.input)
+    };
+    assert_eq!(wr(599.0, 1.0), Some("t"));
+    assert_eq!(wr(210.0, 6.0), Some("t"));
+    assert_eq!(wr(400.0, 1.0), None);
+}
+
+/// Given a pole within 2 standard deviations, or an infinite slope with an uncertain input, when
+/// the function runs, then the output is unavailable; an exact input gives `std_dev` 0; the plain
+/// error stays an error.
+#[test]
+fn part3_poles_and_no_slope() {
+    let unavailable = |e: UncertainError| matches!(e, UncertainError::Unavailable(_));
+    assert!(unavailable(
+        antoine_temperature_u(m(3.01, 0.01), m(1200.0, 1.0), m(-40.0, 0.5), m(1e3, 1.0))
+            .unwrap_err()
+    ));
+    assert!(unavailable(
+        riedel_enthalpy_u(m(1000.0, 0.0), m(4.5e6, 1e4), m(929.0, 1.0)).unwrap_err()
+    ));
+    assert!(riedel_enthalpy_u(m(1000.0, 0.0), m(4.5e6, 1e4), m(929.0, 0.0)).is_ok());
+    assert!(riedel_enthalpy_propagate([1000.0, 4.5e6, 929.0], [0.0; 3], None).is_ok());
+    // dippr105 at t = C: the slope for t is infinite
+    let rec = record("dippr105");
+    assert!(unavailable(record_eval_u(&rec, m(600.0, 1.0)).unwrap_err()));
+    assert_eq!(record_eval_u(&rec, m(600.0, 0.0)).unwrap().std_dev, 0.0);
+    assert!(unavailable(
+        record_eval_propagate(&rec, [600.0], [0.0], None).unwrap_err()
+    ));
+    // the plain error stays an error
+    // at t = tc the slope of Pitzer is infinite: unavailable with an uncertain input, std_dev 0 with exact inputs
+    assert!(unavailable(
+        pitzer_enthalpy_u(m(560.0, 1.0), m(0.35, 0.01), m(560.0, 0.1)).unwrap_err()
+    ));
+    assert_eq!(
+        pitzer_enthalpy_u(m(560.0, 0.0), m(0.35, 0.0), m(560.0, 0.0))
+            .unwrap()
+            .std_dev,
+        0.0
+    );
+    // f1(tb / tc) has its zero at tb = tc: a pole within 2 standard deviations of it
+    assert!(unavailable(
+        lee_kesler_acentric_u(m(640.0, 1.0), m(3.2e6, 1e4), m(639.0, 1.0)).unwrap_err()
+    ));
+    assert!(matches!(
+        pitzer_enthalpy_u(m(560.0, 1.0), m(0.35, 0.01), m(561.0, 0.1)).unwrap_err(),
+        UncertainError::Plain(_)
+    ));
+    assert!(matches!(
+        antoine_pressure_u(m(5.0, 0.0), m(1200.0, 0.0), m(-40.0, 0.0), m(30.0, 1.0)).unwrap_err(),
+        UncertainError::Plain(_)
+    ));
+    assert!(matches!(
+        record_eval_u(&rec, m(100.0, 1.0)).unwrap_err(),
+        UncertainError::Plain(_)
+    ));
+}
+
+/// Given a bad `std_dev` or a bad matrix, when a `_propagate` form runs, then an error.
+#[test]
+fn part3_bad_std_dev_and_correlation() {
+    let e = watson_enthalpy_propagate(
+        [560.0, 350.0, 3e4, 0.38, 300.0],
+        [1.0, 0.5, 100.0, f64::NAN, 0.5],
+        None,
+    )
+    .unwrap_err();
+    assert_eq!(e, UncertainError::BadStdDev { input: "n" });
+    let e = acentric_factor_propagate([4.5e6, 5e5], [-1.0, 0.0], None).unwrap_err();
+    assert_eq!(e, UncertainError::BadStdDev { input: "pc" });
+    assert!(matches!(
+        chen_enthalpy_propagate(
+            [560.0, 4.5e6, 350.0],
+            [1.0, 1e4, 0.5],
+            Some(&[[1.0, 0.5, 0.0], [0.4, 1.0, 0.0], [0.0, 0.0, 1.0]])
+        )
+        .unwrap_err(),
+        UncertainError::BadCorrelation { .. }
+    ));
+    assert!(matches!(
+        eucken_conductivity_propagate(
+            [44.0, 30.0, 1e-5],
+            [0.1, 0.5, 1e-7],
+            Some(&[[2.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]])
+        )
+        .unwrap_err(),
+        UncertainError::BadCorrelation { .. }
+    ));
+    let rec = record("dippr100");
+    assert_eq!(
+        record_eval_propagate(&rec, [300.0], [-1.0], None).unwrap_err(),
+        UncertainError::BadStdDev { input: "t" }
+    );
+    assert!(record_eval_propagate(&rec, [300.0], [1.0], Some(&[[0.5]])).is_err());
+    assert!(Measured::new(1.0_f64, f64::INFINITY).is_err());
+}
+
+/// Given 5 functions of this part, when `std_dev` is compared with a fixed-seed Monte Carlo run
+/// through the plain function (one with correlated inputs), then they agree.
+#[test]
+fn part3_monte_carlo() {
+    macro_rules! mc {
+        ($name:expr, $rho:expr, $f:ident, $g:ident, $(($v:expr, $s:expr)),+) => {{
+            let sd = $f($(m($v, $s)),+).unwrap().std_dev;
+            let mc = monte_carlo(&[$($v),+], &[$($s),+], $rho, &|x| {
+                let mut it = x.iter().copied();
+                $g($({ let _ = $v; it.next().unwrap() }),+).unwrap()
+            });
+            check(sd, mc, $name);
+        }};
+    }
+    mc! {"eucken", 0.0, eucken_conductivity_u, eucken_conductivity, (44.0, 0.5), (30.0, 1.0), (1e-5, 2e-7)}
+    mc! {"antoine", 0.0, antoine_pressure_u, antoine_pressure, (5.0, 0.02), (1200.0, 10.0), (-40.0, 1.0), (350.0, 1.0)}
+    mc! {"riedel", 0.0, riedel_enthalpy_u, riedel_enthalpy, (560.0, 2.0), (4.5e6, 1e5), (350.0, 2.0)}
+    mc! {"watson", 0.0, watson_enthalpy_u, watson_enthalpy, (560.0, 2.0), (350.0, 2.0), (3e4, 300.0), (0.38, 0.02), (300.0, 2.0)}
+    // lee_kesler_pressure with tc and pc correlated
+    let (x, u) = ([560.0, 4.5e6, 0.35, 300.0], [3.0, 1e5, 0.01, 2.0]);
+    let mut r = [[0.0; 4]; 4];
+    for (i, row) in r.iter_mut().enumerate() {
+        row[i] = 1.0;
+    }
+    (r[0][1], r[1][0]) = (0.7, 0.7);
+    let p = lee_kesler_pressure_propagate(x, u, Some(&r)).unwrap();
+    let mc = monte_carlo(&x, &u, 0.7, &|x| {
+        lee_kesler_pressure(x[0], x[1], x[2], x[3]).unwrap()
+    });
+    check(p.output.std_dev, mc, "lee_kesler_pressure correlated");
+    let rec = record("dippr101");
+    let sd = record_eval_u(&rec, m(300.0, 3.0)).unwrap().std_dev;
+    let mc = monte_carlo(&[300.0], &[3.0], 0.0, &|x| record_eval(&rec, x[0]).unwrap());
+    check(sd, mc, "record_eval");
 }

@@ -318,7 +318,7 @@ fn at<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
 }
 
 /// Checks symmetry, unit diagonal and positive semidefiniteness (tolerance 1e-9).
-fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
+pub(crate) fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
     let tol = 1e-9;
     for i in 0..N {

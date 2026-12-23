@@ -43,6 +43,10 @@
 use crate::GAS_CONSTANT;
 use crate::error::{Error, at_most, finite, invalid, positive, value_positive};
 use crate::float::Float;
+use crate::uncertain::{
+    Limits, Measured, Propagated, Spec, Uncertain, UncertainError, lin_sd, near, run_propagate,
+    run_u,
+};
 
 /// The enthalpy of vaporization by Watson scaling:
 /// `h = h_ref * ((tc - t) / (tc - t_ref))^n`.
@@ -209,4 +213,454 @@ fn boiling_inputs<T: Float>(tc: T, pc: T, tb: T) -> Result<(f64, f64, f64), Erro
         return Err(invalid("tb", "tb must be less than tc"));
     }
     Ok((tc, pc, tb))
+}
+
+fn grad_watson(x: [f64; 5]) -> [f64; 5] {
+    let [tc, t_ref, h_ref, n, t] = x;
+    let w = (tc - t) / (tc - t_ref);
+    let h = h_ref * libm::pow(w, n);
+    [
+        h * n * (1.0 / (tc - t) - 1.0 / (tc - t_ref)),
+        (h * n) / (tc - t_ref),
+        h / h_ref,
+        h * libm::log(w),
+        -(h * n) / (tc - t),
+    ]
+}
+
+fn limits_watson(x: [f64; 5], u: [f64; 5], r: [[f64; 5]; 5]) -> Limits {
+    let ([x0, x1, x2, x3, x4], [u0, u1, u2, u3, u4]) = (x, u);
+    let gap_ref = lin_sd(&[-1.0, 1.0, 0.0, 0.0, 0.0], u, r);
+    let gap_t = lin_sd(&[-1.0, 0.0, 0.0, 0.0, 1.0], u, r);
+    Limits {
+        warning: near(x0, u0, 0.0, f64::INFINITY)
+            .then_some("tc")
+            .or_else(|| {
+                (near(x1, u1, 0.0, f64::INFINITY) || near(x1 - x0, gap_ref, f64::NEG_INFINITY, 0.0))
+                    .then_some("t_ref")
+            })
+            .or_else(|| near(x2, u2, 0.0, f64::INFINITY).then_some("h_ref"))
+            .or_else(|| near(x3, u3, 0.0, f64::INFINITY).then_some("n"))
+            .or_else(|| {
+                (near(x4, u4, 0.0, f64::INFINITY) || near(x4 - x0, gap_t, f64::NEG_INFINITY, 0.0))
+                    .then_some("t")
+            }),
+        pole: None,
+    }
+}
+
+const WATSON_ENTHALPY_SPEC: Spec<5> = Spec {
+    names: ["tc", "t_ref", "h_ref", "n", "t"],
+    noslope: [
+        "the slope for input `tc` is not finite here",
+        "the slope for input `t_ref` is not finite here",
+        "the slope for input `h_ref` is not finite here",
+        "the slope for input `n` is not finite here",
+        "the slope for input `t` is not finite here",
+    ],
+    grad: grad_watson,
+    limits: limits_watson,
+};
+
+/// Uncertain form of [`watson_enthalpy`]: enthalpy of vaporization, J/mol
+///
+/// # Usage
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range (`t_ref < tc`, `t <= tc`, all above 0) is within 2
+/// standard deviations. See `docs/uncertainty-scope.md` for the limits.
+/// # Errors
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::BadStdDev`] for a bad
+/// standard deviation.
+/// # Examples
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::vaporization::watson_enthalpy_u;
+/// // Invented inputs, not property data.
+/// let r = watson_enthalpy_u(
+///     Measured::new(560.0, 1.0).unwrap(),
+///     Measured::new(350.0, 0.5).unwrap(),
+///     Measured::new(30000.0, 100.0).unwrap(),
+///     Measured::new(0.38, 0.01).unwrap(),
+///     Measured::new(300.0, 0.5).unwrap(),
+/// ).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # How it fits
+/// [`watson_enthalpy_propagate`] for arrays, correlation and the gradient.
+/// # See also
+/// [`watson_enthalpy_propagate`] for arrays, correlation and the gradient.
+pub fn watson_enthalpy_u<T: Float>(
+    tc: Measured<T>,
+    t_ref: Measured<T>,
+    h_ref: Measured<T>,
+    n: Measured<T>,
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_u(
+        &WATSON_ENTHALPY_SPEC,
+        watson_enthalpy(
+            tc.value(),
+            t_ref.value(),
+            h_ref.value(),
+            n.value(),
+            t.value(),
+        ),
+        [tc, t_ref, h_ref, n, t],
+    )
+}
+
+/// Lower-level form of [`watson_enthalpy_u`]: arrays of values and standard deviations, an
+/// optional correlation matrix, and the full gradient (also of an exact input).
+/// # Usage
+/// `r` is the correlation matrix (identity when `None`).
+/// # Errors
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`].
+/// # Examples
+/// ```
+/// use ricemath_chem_props::vaporization::watson_enthalpy_propagate;
+/// // Invented inputs, not property data.
+/// let p = watson_enthalpy_propagate([560.0, 350.0, 30000.0, 0.38, 300.0], [1.0, 0.5, 100.0, 0.01, 0.5], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+/// # How it fits
+/// [`watson_enthalpy_u`] for the form with one measured number per input.
+/// # See also
+/// [`watson_enthalpy_u`] for the form with one measured number per input.
+pub fn watson_enthalpy_propagate<T: Float>(
+    x: [T; 5],
+    u: [T; 5],
+    r: Option<&[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let [xv0, xv1, xv2, xv3, xv4] = x;
+    run_propagate(
+        &WATSON_ENTHALPY_SPEC,
+        watson_enthalpy(xv0, xv1, xv2, xv3, xv4),
+        x,
+        u,
+        r,
+    )
+}
+
+fn grad_pitzer(x: [f64; 3]) -> [f64; 3] {
+    let [tc, omega, t] = x;
+    let w = (tc - t) / tc;
+    let s = 7.08 * libm::pow(w, 0.354) + (10.95 * omega) * libm::pow(w, 0.456);
+    let ds = (7.08 * 0.354) * libm::pow(w, 0.354 - 1.0)
+        + ((10.95 * omega) * 0.456) * libm::pow(w, 0.456 - 1.0);
+    [
+        GAS_CONSTANT * s + (GAS_CONSTANT * tc) * ds * (t / (tc * tc)),
+        (GAS_CONSTANT * tc) * 10.95 * libm::pow(w, 0.456),
+        -GAS_CONSTANT * ds,
+    ]
+}
+
+fn limits_pitzer(x: [f64; 3], u: [f64; 3], r: [[f64; 3]; 3]) -> Limits {
+    let ([x0, _, x2], [u0, _, u2]) = (x, u);
+    let gap = lin_sd(&[-1.0, 0.0, 1.0], u, r);
+    Limits {
+        warning: near(x0, u0, 0.0, f64::INFINITY)
+            .then_some("tc")
+            .or_else(|| {
+                (near(x2, u2, 0.0, f64::INFINITY) || near(x2 - x0, gap, f64::NEG_INFINITY, 0.0))
+                    .then_some("t")
+            }),
+        pole: None,
+    }
+}
+
+const PITZER_ENTHALPY_SPEC: Spec<3> = Spec {
+    names: ["tc", "omega", "t"],
+    noslope: [
+        "the slope for input `tc` is not finite here",
+        "the slope for input `omega` is not finite here",
+        "the slope for input `t` is not finite here",
+    ],
+    grad: grad_pitzer,
+    limits: limits_pitzer,
+};
+
+/// Uncertain form of [`pitzer_enthalpy`]: enthalpy of vaporization, J/mol
+///
+/// # Usage
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range (`t <= tc`, all above 0) is within 2 standard
+/// deviations: the slope at the edge `t = tc` is infinite, so a nominal point inside the range
+/// gives the normal result with the warning. See `docs/uncertainty-scope.md` for the limits.
+/// # Errors
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when a
+/// slope of an input with a `std_dev` above 0 is not finite.
+/// # Examples
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::vaporization::pitzer_enthalpy_u;
+/// // Invented inputs, not property data.
+/// let r = pitzer_enthalpy_u(
+///     Measured::new(560.0, 1.0).unwrap(),
+///     Measured::new(0.35, 0.01).unwrap(),
+///     Measured::new(300.0, 0.5).unwrap(),
+/// ).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # How it fits
+/// [`pitzer_enthalpy_propagate`] for arrays, correlation and the gradient.
+/// # See also
+/// [`pitzer_enthalpy_propagate`] for arrays, correlation and the gradient.
+pub fn pitzer_enthalpy_u<T: Float>(
+    tc: Measured<T>,
+    omega: Measured<T>,
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_u(
+        &PITZER_ENTHALPY_SPEC,
+        pitzer_enthalpy(tc.value(), omega.value(), t.value()),
+        [tc, omega, t],
+    )
+}
+
+/// Lower-level form of [`pitzer_enthalpy_u`]: arrays of values and standard deviations, an
+/// optional correlation matrix, and the full gradient (also of an exact input).
+/// # Usage
+/// `r` is the correlation matrix (identity when `None`).
+/// # Errors
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when a slope is not finite.
+/// # Examples
+/// ```
+/// use ricemath_chem_props::vaporization::pitzer_enthalpy_propagate;
+/// // Invented inputs, not property data.
+/// let p = pitzer_enthalpy_propagate([560.0, 0.35, 300.0], [1.0, 0.01, 0.5], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+/// # How it fits
+/// [`pitzer_enthalpy_u`] for the form with one measured number per input.
+/// # See also
+/// [`pitzer_enthalpy_u`] for the form with one measured number per input.
+pub fn pitzer_enthalpy_propagate<T: Float>(
+    x: [T; 3],
+    u: [T; 3],
+    r: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [xv0, xv1, xv2] = x;
+    run_propagate(
+        &PITZER_ENTHALPY_SPEC,
+        pitzer_enthalpy(xv0, xv1, xv2),
+        x,
+        u,
+        r,
+    )
+}
+
+fn grad_riedel(x: [f64; 3]) -> [f64; 3] {
+    let [tc, pc, tb] = x;
+    let d = 0.930 - tb / tc;
+    let a = libm::log(pc / 1e5) - 1.013;
+    let h = ((1.093 * GAS_CONSTANT) * tb * a) / d;
+    [
+        -(h / d) * (tb / (tc * tc)),
+        ((1.093 * GAS_CONSTANT) * tb) / (d * pc),
+        h / tb + h / (d * tc),
+    ]
+}
+
+fn grad_chen(x: [f64; 3]) -> [f64; 3] {
+    let [tc, pc, tb] = x;
+    let tbr = tb / tc;
+    let d = 1.07 - tbr;
+    let num = (3.978 * tbr - 3.958) + 1.555 * libm::log(pc / 1e5);
+    let h = (GAS_CONSTANT * tb * num) / d;
+    [
+        (GAS_CONSTANT * tb) * (-(3.978 * tb) / (tc * tc * d) - (num * tb) / (tc * tc * d * d)),
+        ((GAS_CONSTANT * tb) * 1.555) / (pc * d),
+        h / tb + (GAS_CONSTANT * tb) * (3.978 / (tc * d)) + h / (d * tc),
+    ]
+}
+
+fn warn_boiling(x: [f64; 3], u: [f64; 3], r: [[f64; 3]; 3]) -> Option<&'static str> {
+    let ([x0, x1, x2], [u0, u1, u2]) = (x, u);
+    let gap = lin_sd(&[-1.0, 0.0, 1.0], u, r);
+    near(x0, u0, 0.0, f64::INFINITY)
+        .then_some("tc")
+        .or_else(|| near(x1, u1, 0.0, f64::INFINITY).then_some("pc"))
+        .or_else(|| {
+            (near(x2, u2, 0.0, f64::INFINITY) || near(x2 - x0, gap, f64::NEG_INFINITY, 0.0))
+                .then_some("tb")
+        })
+}
+
+fn limits_riedel(x: [f64; 3], u: [f64; 3], r: [[f64; 3]; 3]) -> Limits {
+    let [tc, _, tb] = x;
+    let d = 0.930 - tb / tc;
+    let sd_d = lin_sd(&[tb / (tc * tc), 0.0, -1.0 / tc], u, r);
+    Limits {
+        warning: warn_boiling(x, u, r),
+        pole: (d.abs() <= 2.0 * sd_d).then_some(
+            "0.930 - tb / tc is within 2 standard deviations of 0: the slope is not finite",
+        ),
+    }
+}
+
+fn limits_chen(x: [f64; 3], u: [f64; 3], r: [[f64; 3]; 3]) -> Limits {
+    Limits {
+        warning: warn_boiling(x, u, r),
+        pole: None,
+    }
+}
+
+const RIEDEL_ENTHALPY_SPEC: Spec<3> = Spec {
+    names: ["tc", "pc", "tb"],
+    noslope: [
+        "the slope for input `tc` is not finite here",
+        "the slope for input `pc` is not finite here",
+        "the slope for input `tb` is not finite here",
+    ],
+    grad: grad_riedel,
+    limits: limits_riedel,
+};
+
+const CHEN_ENTHALPY_SPEC: Spec<3> = Spec {
+    names: ["tc", "pc", "tb"],
+    noslope: [
+        "the slope for input `tc` is not finite here",
+        "the slope for input `pc` is not finite here",
+        "the slope for input `tb` is not finite here",
+    ],
+    grad: grad_chen,
+    limits: limits_chen,
+};
+
+/// Uncertain form of [`riedel_enthalpy`]: enthalpy of vaporization at `tb`, J/mol
+///
+/// # Usage
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range (`tb < tc`, all above 0) is within 2 standard
+/// deviations. See `docs/uncertainty-scope.md` for the limits.
+/// # Errors
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// `0.930 - tb / tc` is within 2 standard deviations of 0 (a pole).
+/// # Examples
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::vaporization::riedel_enthalpy_u;
+/// // Invented inputs, not property data.
+/// let r = riedel_enthalpy_u(
+///     Measured::new(560.0, 1.0).unwrap(),
+///     Measured::new(4.5e6, 1.0e4).unwrap(),
+///     Measured::new(350.0, 0.5).unwrap(),
+/// ).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # How it fits
+/// [`riedel_enthalpy_propagate`] for arrays, correlation and the gradient.
+/// # See also
+/// [`riedel_enthalpy_propagate`] for arrays, correlation and the gradient.
+pub fn riedel_enthalpy_u<T: Float>(
+    tc: Measured<T>,
+    pc: Measured<T>,
+    tb: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_u(
+        &RIEDEL_ENTHALPY_SPEC,
+        riedel_enthalpy(tc.value(), pc.value(), tb.value()),
+        [tc, pc, tb],
+    )
+}
+
+/// Lower-level form of [`riedel_enthalpy_u`]: arrays of values and standard deviations, an
+/// optional correlation matrix, and the full gradient (also of an exact input).
+/// # Usage
+/// `r` is the correlation matrix (identity when `None`).
+/// # Errors
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] at a pole.
+/// # Examples
+/// ```
+/// use ricemath_chem_props::vaporization::riedel_enthalpy_propagate;
+/// // Invented inputs, not property data.
+/// let p = riedel_enthalpy_propagate([560.0, 4.5e6, 350.0], [1.0, 1.0e4, 0.5], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+/// # How it fits
+/// [`riedel_enthalpy_u`] for the form with one measured number per input.
+/// # See also
+/// [`riedel_enthalpy_u`] for the form with one measured number per input.
+pub fn riedel_enthalpy_propagate<T: Float>(
+    x: [T; 3],
+    u: [T; 3],
+    r: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [xv0, xv1, xv2] = x;
+    run_propagate(
+        &RIEDEL_ENTHALPY_SPEC,
+        riedel_enthalpy(xv0, xv1, xv2),
+        x,
+        u,
+        r,
+    )
+}
+
+/// Uncertain form of [`chen_enthalpy`]: enthalpy of vaporization at `tb`, J/mol
+///
+/// # Usage
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range (`tb < tc`, all above 0) is within 2 standard
+/// deviations. See `docs/uncertainty-scope.md` for the limits.
+/// # Errors
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::BadStdDev`] for a bad
+/// standard deviation.
+/// # Examples
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::vaporization::chen_enthalpy_u;
+/// // Invented inputs, not property data.
+/// let r = chen_enthalpy_u(
+///     Measured::new(560.0, 1.0).unwrap(),
+///     Measured::new(4.5e6, 1.0e4).unwrap(),
+///     Measured::new(350.0, 0.5).unwrap(),
+/// ).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # How it fits
+/// [`chen_enthalpy_propagate`] for arrays, correlation and the gradient.
+/// # See also
+/// [`chen_enthalpy_propagate`] for arrays, correlation and the gradient.
+pub fn chen_enthalpy_u<T: Float>(
+    tc: Measured<T>,
+    pc: Measured<T>,
+    tb: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_u(
+        &CHEN_ENTHALPY_SPEC,
+        chen_enthalpy(tc.value(), pc.value(), tb.value()),
+        [tc, pc, tb],
+    )
+}
+
+/// Lower-level form of [`chen_enthalpy_u`]: arrays of values and standard deviations, an
+/// optional correlation matrix, and the full gradient (also of an exact input).
+/// # Usage
+/// `r` is the correlation matrix (identity when `None`).
+/// # Errors
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`].
+/// # Examples
+/// ```
+/// use ricemath_chem_props::vaporization::chen_enthalpy_propagate;
+/// // Invented inputs, not property data.
+/// let p = chen_enthalpy_propagate([560.0, 4.5e6, 350.0], [1.0, 1.0e4, 0.5], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+/// # How it fits
+/// [`chen_enthalpy_u`] for the form with one measured number per input.
+/// # See also
+/// [`chen_enthalpy_u`] for the form with one measured number per input.
+pub fn chen_enthalpy_propagate<T: Float>(
+    x: [T; 3],
+    u: [T; 3],
+    r: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [xv0, xv1, xv2] = x;
+    run_propagate(&CHEN_ENTHALPY_SPEC, chen_enthalpy(xv0, xv1, xv2), x, u, r)
 }
