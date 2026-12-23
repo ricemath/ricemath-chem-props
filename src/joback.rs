@@ -78,6 +78,10 @@ use crate::float::Float;
 /// assert!((t - 210.5).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// Make `sum` with [`group_sum`](crate::group_sum). The result is the `tb` input of [`joback_tc`], [`riedel_enthalpy`](crate::riedel_enthalpy), [`chen_enthalpy`](crate::chen_enthalpy), [`lee_kesler_acentric`](crate::lee_kesler_acentric) and [`sato_riedel_conductivity`](crate::sato_riedel_conductivity). Read about the [Joback method](https://en.wikipedia.org/wiki/Joback_method).
+///
 /// # See also
 ///
 /// [`joback_tm`] for a related calculation.
@@ -105,6 +109,10 @@ pub fn joback_tb<T: Float>(sum: T) -> Result<T, Error> {
 /// let value = joback_tm(20.0_f64).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// Make `sum` with [`group_sum`](crate::group_sum). [`cg_tm`](crate::cg_tm) is the Constantinou-Gani estimate of the same property. Read about the [Joback method](https://en.wikipedia.org/wiki/Joback_method).
 ///
 /// # See also
 ///
@@ -134,6 +142,10 @@ pub fn joback_tm<T: Float>(sum: T) -> Result<T, Error> {
 /// let value = joback_tc(300.0_f64, 0.2).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// Call [`joback_tb`] first, then this function. [`joback_pc`] gives the critical pressure, and [`joback_vc`] the critical volume. [`lydersen_tc`](crate::lydersen_tc) and [`cg_tc`](crate::cg_tc) are other estimates. Read about the [Joback method](https://en.wikipedia.org/wiki/Joback_method).
 ///
 /// # See also
 ///
@@ -165,6 +177,10 @@ pub fn joback_tc<T: Float>(tb: T, sum: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// Use it with [`joback_tc`]. The pair `tc` and `pc` is the input of [`lee_kesler_pressure`](crate::lee_kesler_pressure) and many other functions. [`lydersen_pc`](crate::lydersen_pc) and [`cg_pc`](crate::cg_pc) are other estimates. Read about the [Joback method](https://en.wikipedia.org/wiki/Joback_method).
+///
 /// # See also
 ///
 /// [`joback_vc`] for a related calculation.
@@ -195,6 +211,10 @@ pub fn joback_pc<T: Float>(atoms: T, sum: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// It goes with [`joback_tc`] and [`joback_pc`]. [`lydersen_vc`](crate::lydersen_vc) and [`cg_vc`](crate::cg_vc) are other estimates. Read about the [Joback method](https://en.wikipedia.org/wiki/Joback_method).
+///
 /// # See also
 ///
 /// [`joback_hf`] for a related calculation.
@@ -222,6 +242,10 @@ pub fn joback_vc<T: Float>(sum: T) -> Result<T, Error> {
 /// let value = joback_hf(20.0_f64).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// It goes with [`joback_gf`], which gives the Gibbs energy of formation. Read about the [Joback method](https://en.wikipedia.org/wiki/Joback_method).
 ///
 /// # See also
 ///
@@ -251,6 +275,10 @@ pub fn joback_hf<T: Float>(sum: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// It goes with [`joback_hf`]. Both functions give a value for the ideal gas, not for the liquid. Read about the [Joback method](https://en.wikipedia.org/wiki/Joback_method).
+///
 /// # See also
 ///
 /// [`joback_hvap`] for a related calculation.
@@ -279,6 +307,10 @@ pub fn joback_gf<T: Float>(sum: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// [`riedel_enthalpy`](crate::riedel_enthalpy) and [`chen_enthalpy`](crate::chen_enthalpy) give the same property from the critical point. [`watson_enthalpy`](crate::watson_enthalpy) can move the result to another temperature. Read about the [Joback method](https://en.wikipedia.org/wiki/Joback_method).
+///
 /// # See also
 ///
 /// [`joback_hfus`] for a related calculation.
@@ -306,6 +338,10 @@ pub fn joback_hvap<T: Float>(sum: T) -> Result<T, Error> {
 /// let value = joback_hfus(20.0_f64).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// It goes with [`joback_tm`], which gives the melting point. Read about the [Joback method](https://en.wikipedia.org/wiki/Joback_method).
 ///
 /// # See also
 ///
@@ -337,6 +373,10 @@ pub fn joback_hfus<T: Float>(sum: T) -> Result<T, Error> {
 /// let value = joback_cp(&[40.0_f64, 0.0, 0.0, 0.0], 300.0).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// Make each of the four sums with [`group_sum`](crate::group_sum). [`nasa7_cp_r`](crate::nasa7_cp_r) and [`shomate_cp`](crate::shomate_cp) give the same property from a fit. Read about the [Joback method](https://en.wikipedia.org/wiki/Joback_method).
 ///
 /// # See also
 ///
@@ -372,6 +412,10 @@ pub fn joback_cp<T: Float>(sums: &[T; 4], t: T) -> Result<T, Error> {
 /// let value = joback_viscosity(44.0_f64, &[500.0, -10.0], 300.0).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// Make each of the two sums with [`group_sum`](crate::group_sum). [`letsou_stiel_viscosity`](crate::letsou_stiel_viscosity) and [`dippr_101`](crate::dippr_101) are other routes to the viscosity of a liquid. Read about the [Joback method](https://en.wikipedia.org/wiki/Joback_method).
 ///
 /// # See also
 ///

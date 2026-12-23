@@ -41,6 +41,10 @@ pub struct Compound<'a> {
 /// assert!(!is_inchikey("invalid key"));
 /// ```
 ///
+/// # How it fits
+///
+/// [`Compound::new`](#compoundnew) calls it to check an InChIKey. You can call it alone to check text before you build a key. Read about the [InChIKey](https://en.wikipedia.org/wiki/International_Chemical_Identifier).
+///
 /// # See also
 ///
 /// - [`Compound::new`]: validate the name and optional identifiers together.

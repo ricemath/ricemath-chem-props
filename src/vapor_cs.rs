@@ -102,6 +102,10 @@ fn pressure_args<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<(f64, f64, f6
 /// assert!(p > 1e2 && p < 1e5);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`ambrose_walton_pressure`] for a second estimate from the same inputs. Get `omega` from [`acentric_factor`] or [`lee_kesler_acentric`], and the critical point from [`joback_tc`](crate::joback_tc) and [`joback_pc`](crate::joback_pc) when you have no data. [`antoine_pressure`](crate::antoine_pressure) is better when you have a fit. Read about the [law of corresponding states](https://en.wikipedia.org/wiki/Law_of_corresponding_states).
+///
 /// # See also
 ///
 /// [`ambrose_walton_pressure`] for a related calculation.
@@ -134,6 +138,10 @@ pub fn lee_kesler_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<T, 
 /// // invented test numbers, not property data
 /// assert_eq!(ambrose_walton_pressure(560.0_f64, 4.5e6, 0.35, 560.0).unwrap(), 4.5e6);
 /// ```
+///
+/// # How it fits
+///
+/// Use it beside [`lee_kesler_pressure`] to see how far two methods differ for your chemical. Get `omega` from [`acentric_factor`] or [`lee_kesler_acentric`]. Read about the [law of corresponding states](https://en.wikipedia.org/wiki/Law_of_corresponding_states).
 ///
 /// # See also
 ///
@@ -175,6 +183,10 @@ pub fn ambrose_walton_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`lee_kesler_acentric`] when you do not know `psat`. The result is the `omega` input of [`lee_kesler_pressure`], [`ambrose_walton_pressure`], [`pitzer_enthalpy`](crate::pitzer_enthalpy), [`costald_volume`](crate::costald_volume) and [`letsou_stiel_viscosity`](crate::letsou_stiel_viscosity). Read about the [vapor pressure](https://en.wikipedia.org/wiki/Vapor_pressure).
+///
 /// # See also
 ///
 /// [`lee_kesler_acentric`] for a related calculation.
@@ -208,6 +220,10 @@ pub fn acentric_factor<T: Float>(pc: T, psat: T) -> Result<T, Error> {
 /// let value = lee_kesler_acentric(640.0_f64, 3.2e6, 400.0).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// It is the choice when you know `tb` but not the pressure at 0.7 `tc`. If you know that pressure, use [`acentric_factor`]. You can get `tb` from [`joback_tb`](crate::joback_tb) or [`cg_tb`](crate::cg_tb). Read about the [acentric factor](https://en.wikipedia.org/wiki/Acentric_factor).
 ///
 /// # See also
 ///

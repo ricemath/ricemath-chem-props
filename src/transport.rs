@@ -79,6 +79,10 @@ use crate::float::Float;
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// Get `omega` from [`acentric_factor`](crate::acentric_factor). Use [`dippr_101`](crate::dippr_101) when you have a fitted equation for the viscosity of the liquid. For gas viscosity use [`chapman_enskog_viscosity`]. Read about the [viscosity](https://en.wikipedia.org/wiki/Viscosity).
+///
 /// # See also
 ///
 /// [`chapman_enskog_viscosity`] for a related calculation.
@@ -121,6 +125,10 @@ pub fn letsou_stiel_viscosity<T: Float>(tc: T, pc: T, omega: T, mw: T, t: T) -> 
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// Pass the viscosity to [`eucken_conductivity`] or [`eucken_modified_conductivity`] to get the [thermal conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity) of the gas. For a pair of unlike molecules, use [`lorentz_sigma`](crate::mixture::lorentz_sigma) and [`berthelot_epsilon`](crate::mixture::berthelot_epsilon) to get `sigma` and `eps_k`.
+///
 /// # See also
 ///
 /// [`sato_riedel_conductivity`] for a related calculation.
@@ -160,6 +168,10 @@ pub fn chapman_enskog_viscosity<T: Float>(mw: T, sigma: T, eps_k: T, t: T) -> Re
 /// let k = sato_riedel_conductivity(600.0_f64, 390.0, 81.0, 390.0).unwrap();
 /// assert!((k - 1.11 / 9.0).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// Get `tb`, `tc` from your own data, or from [`joback_tb`](crate::joback_tb) and [`joback_tc`](crate::joback_tc). For a gas use [`eucken_conductivity`]. Read about the [thermal conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity).
 ///
 /// # See also
 ///
@@ -205,6 +217,10 @@ pub fn sato_riedel_conductivity<T: Float>(tc: T, tb: T, mw: T, t: T) -> Result<T
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// Get `eta` from [`chapman_enskog_viscosity`]. [`eucken_modified_conductivity`] is the closer fit for molecules with more than one atom. Read about the [ideal gas](https://en.wikipedia.org/wiki/Ideal_gas).
+///
 /// # See also
 ///
 /// [`eucken_modified_conductivity`] for a related calculation.
@@ -239,6 +255,10 @@ pub fn eucken_conductivity<T: Float>(mw: T, cv: T, eta: T) -> Result<T, Error> {
 /// let value = eucken_modified_conductivity(44.0_f64, 30.0, 0.00001).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// Use it in place of [`eucken_conductivity`]. Get `eta` from [`chapman_enskog_viscosity`]. Read about the [gas constant](https://en.wikipedia.org/wiki/Gas_constant).
 ///
 /// # See also
 ///

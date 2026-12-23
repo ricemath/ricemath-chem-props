@@ -42,6 +42,10 @@ use crate::float::Float;
 /// assert_eq!(s, 0.375);
 /// ```
 ///
+/// # How it fits
+///
+/// Call it once for each property. Pass the sum to [`joback_tb`](crate::joback_tb) and the other `joback_` functions, to the `lydersen_` functions or to the `cg_` functions. Read about the [group-contribution method](https://en.wikipedia.org/wiki/Group-contribution_method).
+///
 /// # See also
 ///
 /// - [`crate::joback_tb`]: estimate boiling temperature from a contribution sum.

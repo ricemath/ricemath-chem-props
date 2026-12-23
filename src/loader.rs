@@ -136,6 +136,10 @@ pub struct Record<'a> {
 /// assert!((record_eval(&r, 300.0_f64).unwrap() - 152.0).abs() <= f64::EPSILON * 152.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Read your file line by line and call this function on each line. Then call [`record_eval`] on each record. [`Compound::new`](#compoundnew) makes the key inside the record, and [`is_inchikey`](crate::is_inchikey) checks the InChIKey. Read about the [PubChem](https://en.wikipedia.org/wiki/PubChem).
+///
 /// # See also
 ///
 /// [`record_eval`] for a related calculation.
@@ -243,6 +247,10 @@ pub fn parse_record<'a>(line: &'a str) -> Result<Option<Record<'a>>, Error> {
 ///     .unwrap().unwrap();
 /// assert!(record_eval(&record, 300.0_f64).unwrap().is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// It is the second half of the loader. The forms call [`antoine_pressure`](crate::antoine_pressure), [`wagner_pressure`](crate::wagner_pressure), [`wagner36_pressure`](crate::wagner36_pressure), the DIPPR functions, [`nasa7_cp_r`](crate::nasa7_cp_r) and [`shomate_cp`](crate::shomate_cp).
 ///
 /// # See also
 ///

@@ -66,6 +66,10 @@ use crate::float::Float;
 /// assert!(tc > 125.0 && tc < 126.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Compare it with [`joback_tc`](crate::joback_tc) and [`lydersen_tc`](crate::lydersen_tc). It does not need the boiling point. Read about the [group-contribution method](https://en.wikipedia.org/wiki/Group-contribution_method).
+///
 /// # See also
 ///
 /// [`cg_pc`] for a related calculation.
@@ -96,6 +100,10 @@ pub fn cg_tc<T: Float>(sum: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// Compare it with [`joback_pc`](crate::joback_pc) and [`lydersen_pc`](crate::lydersen_pc). It goes with [`cg_tc`].
+///
 /// # See also
 ///
 /// [`cg_vc`] for a related calculation.
@@ -125,6 +133,10 @@ pub fn cg_pc<T: Float>(sum: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// It goes with [`cg_tc`] and [`cg_pc`]. [`joback_vc`](crate::joback_vc) and [`lydersen_vc`](crate::lydersen_vc) are other estimates.
+///
 /// # See also
 ///
 /// [`cg_tb`] for a related calculation.
@@ -153,6 +165,10 @@ pub fn cg_vc<T: Float>(sum: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// Compare it with [`joback_tb`](crate::joback_tb). The result is the `tb` input of [`riedel_enthalpy`](crate::riedel_enthalpy) and other functions. Read about the [normal boiling point](https://en.wikipedia.org/wiki/Boiling_point).
+///
 /// # See also
 ///
 /// [`cg_tm`] for a related calculation.
@@ -180,6 +196,10 @@ pub fn cg_tb<T: Float>(sum: T) -> Result<T, Error> {
 /// let value = cg_tm(2.0_f64).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// Compare it with [`joback_tm`](crate::joback_tm). It goes with [`cg_tb`]. Read about the [melting point](https://en.wikipedia.org/wiki/Melting_point).
 ///
 /// # See also
 ///
@@ -210,6 +230,10 @@ pub fn cg_tm<T: Float>(sum: T) -> Result<T, Error> {
 /// let value = cg_omega(2.0_f64).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// Use the result as `omega` in [`lee_kesler_pressure`](crate::lee_kesler_pressure), [`ambrose_walton_pressure`](crate::ambrose_walton_pressure) and [`pitzer_enthalpy`](crate::pitzer_enthalpy). [`acentric_factor`](crate::acentric_factor) gives it from a measured pressure. Read about the [acentric factor](https://en.wikipedia.org/wiki/Acentric_factor).
 ///
 /// # See also
 ///

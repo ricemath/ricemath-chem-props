@@ -57,6 +57,10 @@ use crate::float::Float;
 /// assert!((p - 0.316_227_766_016_837_94).abs() < 1e-15); // 10^-0.5
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`antoine_temperature`] to go from a pressure back to a temperature. Use [`wagner_pressure`] when you have a Wagner fit, or [`lee_kesler_pressure`](crate::lee_kesler_pressure) when you know only the critical point and the acentric factor. [`record_eval`](crate::record_eval) calls this function for a loaded Antoine record. Read about the [Antoine equation](https://en.wikipedia.org/wiki/Antoine_equation).
+///
 /// # See also
 ///
 /// - [`antoine_temperature`]: invert the same base-10 fit.
@@ -102,6 +106,10 @@ pub fn antoine_pressure<T: Float>(a: T, b: T, c: T, t: T) -> Result<T, Error> {
 /// let t = antoine_temperature(4.5_f64, 1500.0, -60.0, p).unwrap();
 /// assert!((t - 360.0).abs() <= 256.0 * f64::EPSILON * 360.0);
 /// ```
+///
+/// # How it fits
+///
+/// It is the reverse of [`antoine_pressure`] and uses the same three numbers. For a Wagner or DIPPR fit, use [`wagner_temperature`](crate::inverse::wagner_temperature) or [`dippr_101_temperature`](crate::inverse::dippr_101_temperature) instead. Read about the [Antoine equation](https://en.wikipedia.org/wiki/Antoine_equation).
 ///
 /// # See also
 ///
@@ -162,6 +170,10 @@ fn wagner<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T, e3: f64, e4: f64) -> Resu
 /// assert!(p > 1e3 && p < 1e5);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`wagner36_pressure`] when your fit has the powers 3 and 6 and not 2.5 and 5. Never swap the numbers of the two forms. Use [`antoine_pressure`] when you have an Antoine fit, and [`wagner_temperature`](crate::inverse::wagner_temperature) to find the temperature for a given pressure. Read about the [critical point](https://en.wikipedia.org/wiki/Critical_point_%28thermodynamics%29).
+///
 /// # See also
 ///
 /// - [`wagner36_pressure`]: use the 3-6 exponents with their own fitted coefficients.
@@ -197,6 +209,10 @@ pub fn wagner_pressure<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T) -> Result<T,
 /// let coef = [-7.8_f64, 1.6, -2.1, -2.9]; // test coefficients, not property data
 /// assert_eq!(wagner36_pressure(&coef, 560.0, 4.5e6, 560.0).unwrap(), 4.5e6);
 /// ```
+///
+/// # How it fits
+///
+/// It is the partner of [`wagner_pressure`]. The reverse function is [`wagner36_temperature`](crate::inverse::wagner36_temperature). [`antoine_pressure`] is the choice when your source gives Antoine numbers.
 ///
 /// # See also
 ///

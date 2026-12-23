@@ -73,6 +73,10 @@ use crate::float::Float;
 /// assert!(v > 0.00001 && v < 0.001);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`rackett_volume_ref`] when you know the volume at one temperature, and [`costald_volume`] when you have a characteristic volume. [`dippr_105`](crate::dippr_105) gives a liquid density from a fitted equation. Read about the [gas constant](https://en.wikipedia.org/wiki/Gas_constant).
+///
 /// # See also
 ///
 /// [`rackett_volume_ref`] for a related calculation.
@@ -112,6 +116,10 @@ pub fn rackett_volume<T: Float>(tc: T, pc: T, zra: T, t: T) -> Result<T, Error> 
 /// let value = rackett_volume_ref(640.0_f64, 0.27, 320.0, 0.0001, 400.0).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// Use [`rackett_volume`] when you have no measured volume. [`costald_volume`] is another way to get a liquid volume. Read about the [molar volume](https://en.wikipedia.org/wiki/Molar_volume).
 ///
 /// # See also
 ///
@@ -153,6 +161,10 @@ pub fn rackett_volume_ref<T: Float>(tc: T, zra: T, t_ref: T, v_ref: T, t: T) -> 
 /// let value = costald_volume(640.0_f64, 0.0002, 0.2, 320.0).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// It is an alternative to [`rackett_volume`] and [`rackett_volume_ref`]. Read about the [molar volume](https://en.wikipedia.org/wiki/Molar_volume).
 ///
 /// # See also
 ///

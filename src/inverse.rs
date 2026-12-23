@@ -164,6 +164,10 @@ fn wagner_inv<T: Float>(
 /// assert!((t - 400.0).abs() < 1e-6);
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`wagner_pressure`]. For a 3-6 fit use [`wagner36_temperature`]. For an Antoine fit, [`antoine_temperature`](crate::antoine_temperature) gives the answer in one step. Read about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method).
+///
 /// # See also
 ///
 /// - [`wagner36_temperature`]: the inverse of the 3-6 form.
@@ -201,6 +205,10 @@ pub fn wagner_temperature<T: Float>(
 /// let t = wagner36_temperature(&coef, 560.0, 4.5e6, p, 300.0, 500.0).unwrap();
 /// assert!((t - 400.0).abs() < 1e-6);
 /// ```
+///
+/// # How it fits
+///
+/// It is the reverse of [`wagner36_pressure`]. For a 2.5-5 fit use [`wagner_temperature`]. Read about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # See also
 ///
@@ -246,6 +254,10 @@ pub fn wagner36_temperature<T: Float>(
 /// assert!((t - 300.0).abs() < 1e-6);
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`dippr_100`]. The forward function and its coefficients must be the same. Read about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method).
+///
 /// # See also
 ///
 /// - [`dippr_100`]: the forward function.
@@ -281,6 +293,10 @@ pub fn dippr_100_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Re
 /// let t = dippr_101_temperature(&c, y, 200.0, 400.0).unwrap();
 /// assert!((t - 300.0).abs() < 1e-6);
 /// ```
+///
+/// # How it fits
+///
+/// It is the reverse of [`dippr_101`]. The forward function and its coefficients must be the same. Read about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # See also
 ///
@@ -318,6 +334,10 @@ pub fn dippr_101_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Re
 /// assert!((t - 300.0).abs() < 1e-6);
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`dippr_102`]. The forward function and its coefficients must be the same. Read about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method).
+///
 /// # See also
 ///
 /// - [`dippr_102`]: the forward function.
@@ -353,6 +373,10 @@ pub fn dippr_102_temperature<T: Float>(c: &[T; 4], y: T, t_lo: T, t_hi: T) -> Re
 /// let t = dippr_104_temperature(&c, y, 200.0, 400.0).unwrap();
 /// assert!((t - 300.0).abs() < 1e-6);
 /// ```
+///
+/// # How it fits
+///
+/// It is the reverse of [`dippr_104`]. The forward function and its coefficients must be the same. Read about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # See also
 ///
@@ -390,6 +414,10 @@ pub fn dippr_104_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Re
 /// assert!((t - 300.0).abs() < 1e-6);
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`dippr_105`]. The forward function and its coefficients must be the same. Read about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method).
+///
 /// # See also
 ///
 /// - [`dippr_105`]: the forward function.
@@ -426,6 +454,10 @@ pub fn dippr_105_temperature<T: Float>(c: &[T; 4], y: T, t_lo: T, t_hi: T) -> Re
 /// assert!((t - 300.0).abs() < 1e-6);
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`dippr_107`]. The forward function and its coefficients must be the same. Read about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method).
+///
 /// # See also
 ///
 /// - [`dippr_107`]: the forward function.
@@ -458,6 +490,10 @@ pub fn dippr_107_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Re
 /// let t = dippr_106_temperature(&c, 600.0, y, 200.0, 500.0).unwrap();
 /// assert!((t - 300.0).abs() < 1e-6);
 /// ```
+///
+/// # How it fits
+///
+/// It is the reverse of [`dippr_106`]. The forward function and its coefficients must be the same. Read about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # See also
 ///

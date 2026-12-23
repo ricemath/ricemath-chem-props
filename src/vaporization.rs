@@ -69,6 +69,10 @@ use crate::float::Float;
 /// assert_eq!(h, 3.0e4);
 /// ```
 ///
+/// # How it fits
+///
+/// Get `h_ref` from [`riedel_enthalpy`] or [`chen_enthalpy`]: they give the value at the normal boiling point, so pass `tb` as `t_ref`. Use [`pitzer_enthalpy`] when you have no known value. Read about the [critical point](https://en.wikipedia.org/wiki/Critical_point_%28thermodynamics%29).
+///
 /// # See also
 ///
 /// [`pitzer_enthalpy`] for a related calculation.
@@ -106,6 +110,10 @@ pub fn watson_enthalpy<T: Float>(tc: T, t_ref: T, h_ref: T, n: T, t: T) -> Resul
 /// assert_eq!(pitzer_enthalpy(560.0_f64, 0.3, 560.0).unwrap(), 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`watson_enthalpy`] when you know the value at one temperature. [`riedel_enthalpy`] and [`chen_enthalpy`] give the value at the normal boiling point only. Read about the [law of corresponding states](https://en.wikipedia.org/wiki/Law_of_corresponding_states).
+///
 /// # See also
 ///
 /// [`riedel_enthalpy`] for a related calculation.
@@ -141,6 +149,10 @@ pub fn pitzer_enthalpy<T: Float>(tc: T, omega: T, t: T) -> Result<T, Error> {
 /// assert!(h > 1e4 && h < 1e5);
 /// ```
 ///
+/// # How it fits
+///
+/// [`chen_enthalpy`] does the same job with another equation, so you can compare the two. Pass the result to [`watson_enthalpy`] to move it to other temperatures. Read about the [gas constant](https://en.wikipedia.org/wiki/Gas_constant).
+///
 /// # See also
 ///
 /// [`chen_enthalpy`] for a related calculation.
@@ -172,6 +184,10 @@ pub fn riedel_enthalpy<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error> {
 /// let h = chen_enthalpy(560.0_f64, 4.5e6, 336.0).unwrap();
 /// assert!(h > 1e4 && h < 1e5);
 /// ```
+///
+/// # How it fits
+///
+/// Compare it with [`riedel_enthalpy`]. To get the value at another temperature, pass the result to [`watson_enthalpy`]. You can get `tb` from [`joback_tb`](crate::joback_tb). Read about the [normal boiling point](https://en.wikipedia.org/wiki/Boiling_point).
 ///
 /// # See also
 ///

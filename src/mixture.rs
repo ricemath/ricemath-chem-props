@@ -168,6 +168,10 @@ pub fn kay_omega<T: Float>(x: &[T], omega: &[T]) -> Result<T, Error> {
 /// assert_eq!(lorentz_sigma(3.0_f64, 4.0).unwrap(), 3.5);
 /// ```
 ///
+/// # How it fits
+///
+/// Use it with [`berthelot_epsilon`]. Read about the [Lennard-Jones potential](https://en.wikipedia.org/wiki/Lennard-Jones_potential).
+///
 /// # See also
 ///
 /// - [`berthelot_epsilon`]: the rule for the energy parameter.
@@ -199,6 +203,10 @@ pub fn lorentz_sigma<T: Float>(sigma_i: T, sigma_j: T) -> Result<T, Error> {
 /// let e = berthelot_epsilon(100.0_f64, 400.0, 0.0).unwrap();
 /// assert!((e - 200.0).abs() < 1e-12);
 /// ```
+///
+/// # How it fits
+///
+/// Use it with [`lorentz_sigma`]. Both functions give the values for a pair. Read about the [combining rules](https://en.wikipedia.org/wiki/Combining_rules).
 ///
 /// # See also
 ///
