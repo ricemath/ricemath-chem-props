@@ -22,13 +22,12 @@ fn check(name: &str, crate_version: &str, python_version: &str) -> Option<Output
         format!("[project]\nversion = \"{python_version}\"\n"),
     )
     .unwrap();
-    Some(
-        Command::new("python3")
-            .args(["-I", "-c", script])
-            .current_dir(dir)
-            .output()
-            .unwrap(),
-    )
+    Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(dir)
+        .output()
+        .map_err(|error| eprintln!("SKIP: python3 cannot start: {error}"))
+        .ok()
 }
 
 #[test]

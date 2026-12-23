@@ -30,11 +30,18 @@ def test_pyproject_builds_the_pyo3_module_with_maturin() -> None:
 def test_wheels_workflow_uses_maturin_and_publishes_on_py_tag() -> None:
     """Given wheels.yml, when read, then maturin builds every platform, publish is for py-v tags."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    _require("uses: PyO3/maturin-action@" in text, "maturin-action is not used")
+    _require("python -m maturin build" in text, "maturin does not build the wheels")
     _require("cibuildwheel" not in text, "cibuildwheel is still used")
-    runners = ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2022")
+    runners = (
+        "ubuntu-24.04",
+        "ubuntu-24.04-arm",
+        "macos-15-intel",
+        "macos-15",
+        "windows-2025",
+        "windows-11-arm",
+    )
     for runner in runners:
-        _require(f"os: {runner}\n" in text, f"platform {runner} is missing")
+        _require(f"os: {runner}," in text, f"platform {runner} is missing")
     _require('tags: ["py-v*"]' in text, "the trigger is not the py-v* tag")
     _require("pypa/gh-action-pypi-publish@" in text, "no publish action")
     _require(text.count("id-token: write") == 1, "id-token: write must appear once")
