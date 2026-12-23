@@ -1,5 +1,9 @@
 
 
+# Fortran bindings
+
+Use `iso_c_binding` and `ricemath_chemprops`. Declare `out` as `real(c_double)` and `status` as `integer(c_int32_t)`.
+
 ## Inverse functions and mixture rules
 
 ### `wagner_temperature`
@@ -11,7 +15,7 @@ Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: fini
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```fortran
-call wagner_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0, out, status)
+call wagner_temperature([-7.8_c_double, 1.6_c_double, -2.1_c_double, -2.9_c_double], 560.0_c_double, 4500000.0_c_double, 302.9397268897334_c_double, 200.0_c_double, 450.0_c_double, out, status)
 ```
 
 Result (six decimal places): `250.000000`. The `_f32` subroutine takes `real(c_float)` arrays and scalars. Status zero means success; optional `field` names the bad input. Use `real(c_double)` for the plain call.
@@ -25,7 +29,7 @@ Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: fini
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```fortran
-call wagner36_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0, out, status)
+call wagner36_temperature([-7.8_c_double, 1.6_c_double, -2.1_c_double, -2.9_c_double], 560.0_c_double, 4500000.0_c_double, 463.5082105653022_c_double, 200.0_c_double, 450.0_c_double, out, status)
 ```
 
 Result (six decimal places): `250.000000`. The `_f32` subroutine takes `real(c_float)` arrays and scalars. Status zero means success; optional `field` names the bad input. Use `real(c_double)` for the plain call.
@@ -39,7 +43,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```fortran
-call dippr_100_temperature([2.0, 0.5, 0.0, 0.0, 0.0], 127.0, 200.0, 450.0, out, status)
+call dippr_100_temperature([2.0_c_double, 0.5_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], 127.0_c_double, 200.0_c_double, 450.0_c_double, out, status)
 ```
 
 Result (six decimal places): `250.000000`. The `_f32` subroutine takes `real(c_float)` arrays and scalars. Status zero means success; optional `field` names the bad input. Use `real(c_double)` for the plain call.
@@ -53,7 +57,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```fortran
-call dippr_101_temperature([1.0, -100.0, 0.0, 0.0, 0.0], 1.8221188003905089, 200.0, 450.0, out, status)
+call dippr_101_temperature([1.0_c_double, -100.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], 1.8221188003905089_c_double, 200.0_c_double, 450.0_c_double, out, status)
 ```
 
 Result (six decimal places): `250.000000`. The `_f32` subroutine takes `real(c_float)` arrays and scalars. Status zero means success; optional `field` names the bad input. Use `real(c_double)` for the plain call.
@@ -67,7 +71,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```fortran
-call dippr_102_temperature([1.0, 1.0, 0.0, 0.0], 250.0, 200.0, 450.0, out, status)
+call dippr_102_temperature([1.0_c_double, 1.0_c_double, 0.0_c_double, 0.0_c_double], 250.0_c_double, 200.0_c_double, 450.0_c_double, out, status)
 ```
 
 Result (six decimal places): `250.000000`. The `_f32` subroutine takes `real(c_float)` arrays and scalars. Status zero means success; optional `field` names the bad input. Use `real(c_double)` for the plain call.
@@ -81,7 +85,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```fortran
-call dippr_104_temperature([1.0, 100.0, 0.0, 0.0, 0.0], 1.4, 200.0, 450.0, out, status)
+call dippr_104_temperature([1.0_c_double, 100.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], 1.4_c_double, 200.0_c_double, 450.0_c_double, out, status)
 ```
 
 Result (six decimal places): `250.000000`. The `_f32` subroutine takes `real(c_float)` arrays and scalars. Status zero means success; optional `field` names the bad input. Use `real(c_double)` for the plain call.
@@ -95,7 +99,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```fortran
-call dippr_105_temperature([1.0, 0.25, 600.0, 0.3], 13.008606632701007, 200.0, 450.0, out, status)
+call dippr_105_temperature([1.0_c_double, 0.25_c_double, 600.0_c_double, 0.3_c_double], 13.008606632701007_c_double, 200.0_c_double, 450.0_c_double, out, status)
 ```
 
 Result (six decimal places): `250.000000`. The `_f32` subroutine takes `real(c_float)` arrays and scalars. Status zero means success; optional `field` names the bad input. Use `real(c_double)` for the plain call.
@@ -109,7 +113,7 @@ Inputs: `c`: finite coefficients; `tc`: positive temperature in K; `y`: finite c
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```fortran
-call dippr_106_temperature([0.5, 0.3, 0.0, 0.0, 0.0], 600.0, 0.4253486341099755, 200.0, 450.0, out, status)
+call dippr_106_temperature([0.5_c_double, 0.3_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], 600.0_c_double, 0.4253486341099755_c_double, 200.0_c_double, 450.0_c_double, out, status)
 ```
 
 Result (six decimal places): `250.000000`. The `_f32` subroutine takes `real(c_float)` arrays and scalars. Status zero means success; optional `field` names the bad input. Use `real(c_double)` for the plain call.
@@ -123,7 +127,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```fortran
-call dippr_107_temperature([1.0, 100.0, 500.0, 0.0, 300.0], 31.408731935228438, 200.0, 450.0, out, status)
+call dippr_107_temperature([1.0_c_double, 100.0_c_double, 500.0_c_double, 0.0_c_double, 300.0_c_double], 31.408731935228438_c_double, 200.0_c_double, 450.0_c_double, out, status)
 ```
 
 Result (six decimal places): `250.000000`. The `_f32` subroutine takes `real(c_float)` arrays and scalars. Status zero means success; optional `field` names the bad input. Use `real(c_double)` for the plain call.
@@ -137,7 +141,7 @@ Inputs: `x`: nonnegative fractions that sum to one; `tc`: finite caller values. 
 Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```fortran
-call kay_tc([0.25, 0.75], [400.0, 520.0], out, status)
+call kay_tc([0.25_c_double, 0.75_c_double], [400.0_c_double, 520.0_c_double], out, status)
 ```
 
 Result (six decimal places): `490.000000`. The `_f32` subroutine takes `real(c_float)` arrays and scalars. Status zero means success; optional `field` names the bad input. Use `real(c_double)` for the plain call.
@@ -151,7 +155,7 @@ Inputs: `x`: nonnegative fractions that sum to one; `pc`: finite caller values. 
 Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```fortran
-call kay_pc([0.25, 0.75], [4000000.0, 3100000.0], out, status)
+call kay_pc([0.25_c_double, 0.75_c_double], [4000000.0_c_double, 3100000.0_c_double], out, status)
 ```
 
 Result (six decimal places): `3325000.000000`. The `_f32` subroutine takes `real(c_float)` arrays and scalars. Status zero means success; optional `field` names the bad input. Use `real(c_double)` for the plain call.
@@ -165,7 +169,7 @@ Inputs: `x`: nonnegative fractions that sum to one; `omega`: finite caller value
 Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```fortran
-call kay_omega([0.25, 0.75], [0.1, 0.3], out, status)
+call kay_omega([0.25_c_double, 0.75_c_double], [0.1_c_double, 0.3_c_double], out, status)
 ```
 
 Result (six decimal places): `0.250000`. The `_f32` subroutine takes `real(c_float)` arrays and scalars. Status zero means success; optional `field` names the bad input. Use `real(c_double)` for the plain call.
@@ -179,7 +183,7 @@ Inputs: `sigma_i`: finite caller values; `sigma_j`: finite caller values. Result
 Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```fortran
-call lorentz_sigma(3.0, 4.0, out, status)
+call lorentz_sigma(3.0_c_double, 4.0_c_double, out, status)
 ```
 
 Result (six decimal places): `3.500000`. The `_f32` subroutine takes `real(c_float)` arrays and scalars. Status zero means success; optional `field` names the bad input. Use `real(c_double)` for the plain call.
@@ -193,7 +197,7 @@ Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: fi
 Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```fortran
-call berthelot_epsilon(100.0, 400.0, 0.0, out, status)
+call berthelot_epsilon(100.0_c_double, 400.0_c_double, 0.0_c_double, out, status)
 ```
 
 Result (six decimal places): `200.000000`. The `_f32` subroutine takes `real(c_float)` arrays and scalars. Status zero means success; optional `field` names the bad input. Use `real(c_double)` for the plain call.

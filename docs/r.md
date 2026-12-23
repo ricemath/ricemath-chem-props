@@ -1,3 +1,6 @@
+# R bindings
+
+Load `ricemathchemprops` before calling these functions.
 
 
 ## Inverse functions and mixture rules
