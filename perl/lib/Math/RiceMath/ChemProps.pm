@@ -1955,8 +1955,6 @@ Printed result:
 
 The single-precision twin of L</watson_enthalpy>. It takes the same arguments, rounds each real input to a C C<float>, and returns the result as a Perl number.
 
-=head1 INVERSE FUNCTIONS AND MIXTURE RULES
-
 Each call below returns one number. Inverses take temperatures and bounds in K.
 Kay temperature uses K, Kay pressure keeps the input pressure unit, and Kay omega
 is dimensionless. Combining rules keep the input length or energy unit.

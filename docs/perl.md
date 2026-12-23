@@ -2081,6 +2081,8 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
+The `_f32` function takes the same arguments in single precision. Invalid input raises `Math::RiceMath::ChemProps::Error::InvalidInput`; a failed inverse raises `Math::RiceMath::ChemProps::Error::NoValue`.
+
 ### `wagner_temperature`
 
 `wagner_temperature(coef, tc, pc, p, t_lo, t_hi)`
@@ -2092,7 +2094,7 @@ use Math::RiceMath::ChemProps qw(wagner_temperature);
 printf "%.6f\n", wagner_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0);
 ```
 
-Result (six decimal places): `250.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `Math::RiceMath::ChemProps::Error::InvalidInput`; a failed inverse raises `Math::RiceMath::ChemProps::Error::NoValue`.
+Result (six decimal places): `250.000000`.
 
 ### `wagner36_temperature`
 
@@ -2105,7 +2107,7 @@ use Math::RiceMath::ChemProps qw(wagner36_temperature);
 printf "%.6f\n", wagner36_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0);
 ```
 
-Result (six decimal places): `250.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `Math::RiceMath::ChemProps::Error::InvalidInput`; a failed inverse raises `Math::RiceMath::ChemProps::Error::NoValue`.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_100_temperature`
 
@@ -2118,7 +2120,7 @@ use Math::RiceMath::ChemProps qw(dippr_100_temperature);
 printf "%.6f\n", dippr_100_temperature([2.0, 0.5, 0.0, 0.0, 0.0], 127.0, 200.0, 450.0);
 ```
 
-Result (six decimal places): `250.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `Math::RiceMath::ChemProps::Error::InvalidInput`; a failed inverse raises `Math::RiceMath::ChemProps::Error::NoValue`.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_101_temperature`
 
@@ -2131,7 +2133,7 @@ use Math::RiceMath::ChemProps qw(dippr_101_temperature);
 printf "%.6f\n", dippr_101_temperature([1.0, -100.0, 0.0, 0.0, 0.0], 1.8221188003905089, 200.0, 450.0);
 ```
 
-Result (six decimal places): `250.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `Math::RiceMath::ChemProps::Error::InvalidInput`; a failed inverse raises `Math::RiceMath::ChemProps::Error::NoValue`.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_102_temperature`
 
@@ -2144,7 +2146,7 @@ use Math::RiceMath::ChemProps qw(dippr_102_temperature);
 printf "%.6f\n", dippr_102_temperature([1.0, 1.0, 0.0, 0.0], 250.0, 200.0, 450.0);
 ```
 
-Result (six decimal places): `250.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `Math::RiceMath::ChemProps::Error::InvalidInput`; a failed inverse raises `Math::RiceMath::ChemProps::Error::NoValue`.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_104_temperature`
 
@@ -2157,7 +2159,7 @@ use Math::RiceMath::ChemProps qw(dippr_104_temperature);
 printf "%.6f\n", dippr_104_temperature([1.0, 100.0, 0.0, 0.0, 0.0], 1.4, 200.0, 450.0);
 ```
 
-Result (six decimal places): `250.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `Math::RiceMath::ChemProps::Error::InvalidInput`; a failed inverse raises `Math::RiceMath::ChemProps::Error::NoValue`.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_105_temperature`
 
@@ -2170,7 +2172,7 @@ use Math::RiceMath::ChemProps qw(dippr_105_temperature);
 printf "%.6f\n", dippr_105_temperature([1.0, 0.25, 600.0, 0.3], 13.008606632701007, 200.0, 450.0);
 ```
 
-Result (six decimal places): `250.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `Math::RiceMath::ChemProps::Error::InvalidInput`; a failed inverse raises `Math::RiceMath::ChemProps::Error::NoValue`.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_106_temperature`
 
@@ -2183,7 +2185,7 @@ use Math::RiceMath::ChemProps qw(dippr_106_temperature);
 printf "%.6f\n", dippr_106_temperature([0.5, 0.3, 0.0, 0.0, 0.0], 600.0, 0.4253486341099755, 200.0, 450.0);
 ```
 
-Result (six decimal places): `250.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `Math::RiceMath::ChemProps::Error::InvalidInput`; a failed inverse raises `Math::RiceMath::ChemProps::Error::NoValue`.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_107_temperature`
 
@@ -2196,7 +2198,7 @@ use Math::RiceMath::ChemProps qw(dippr_107_temperature);
 printf "%.6f\n", dippr_107_temperature([1.0, 100.0, 500.0, 0.0, 300.0], 31.408731935228438, 200.0, 450.0);
 ```
 
-Result (six decimal places): `250.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `Math::RiceMath::ChemProps::Error::InvalidInput`; a failed inverse raises `Math::RiceMath::ChemProps::Error::NoValue`.
+Result (six decimal places): `250.000000`.
 
 ### `kay_tc`
 
@@ -2209,7 +2211,7 @@ use Math::RiceMath::ChemProps qw(kay_tc);
 printf "%.6f\n", kay_tc([0.25, 0.75], [400.0, 520.0]);
 ```
 
-Result (six decimal places): `490.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `Math::RiceMath::ChemProps::Error::InvalidInput`; a failed inverse raises `Math::RiceMath::ChemProps::Error::NoValue`.
+Result (six decimal places): `490.000000`.
 
 ### `kay_pc`
 
@@ -2222,7 +2224,7 @@ use Math::RiceMath::ChemProps qw(kay_pc);
 printf "%.6f\n", kay_pc([0.25, 0.75], [4000000.0, 3100000.0]);
 ```
 
-Result (six decimal places): `3325000.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `Math::RiceMath::ChemProps::Error::InvalidInput`; a failed inverse raises `Math::RiceMath::ChemProps::Error::NoValue`.
+Result (six decimal places): `3325000.000000`.
 
 ### `kay_omega`
 
@@ -2235,7 +2237,7 @@ use Math::RiceMath::ChemProps qw(kay_omega);
 printf "%.6f\n", kay_omega([0.25, 0.75], [0.1, 0.3]);
 ```
 
-Result (six decimal places): `0.250000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `Math::RiceMath::ChemProps::Error::InvalidInput`; a failed inverse raises `Math::RiceMath::ChemProps::Error::NoValue`.
+Result (six decimal places): `0.250000`.
 
 ### `lorentz_sigma`
 
@@ -2248,7 +2250,7 @@ use Math::RiceMath::ChemProps qw(lorentz_sigma);
 printf "%.6f\n", lorentz_sigma(3.0, 4.0);
 ```
 
-Result (six decimal places): `3.500000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `Math::RiceMath::ChemProps::Error::InvalidInput`; a failed inverse raises `Math::RiceMath::ChemProps::Error::NoValue`.
+Result (six decimal places): `3.500000`.
 
 ### `berthelot_epsilon`
 
@@ -2261,7 +2263,7 @@ use Math::RiceMath::ChemProps qw(berthelot_epsilon);
 printf "%.6f\n", berthelot_epsilon(100.0, 400.0, 0.0);
 ```
 
-Result (six decimal places): `200.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `Math::RiceMath::ChemProps::Error::InvalidInput`; a failed inverse raises `Math::RiceMath::ChemProps::Error::NoValue`.
+Result (six decimal places): `200.000000`.
 
 
 | Function | Precision |

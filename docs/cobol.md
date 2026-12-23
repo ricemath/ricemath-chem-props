@@ -25,10 +25,10 @@ copy RMCPDET.
 01 v-tc usage comp-2.
 01 v-pc usage comp-2.
 01 v-p usage comp-2.
-01 v-t-lo usage comp-2.
-01 v-t-hi usage comp-2.
+01 v-t-lo usage comp-2 value 200.0.
+01 v-t-hi usage comp-2 value 450.0.
 01 v-c-area.
-   02 v-c usage comp-2 occurs 5.
+   02 v-c usage comp-2 occurs 5 value 0.0.
 01 v-y usage comp-2.
 01 v-x-area.
    02 v-x usage comp-2 occurs 2.
@@ -62,6 +62,8 @@ Common finish:
     stop run.
 ```
 
+For f32, replace `rm_chemprops_` with `rm_cobol_` and append `_f32`. Link `cobol/src/f32.c`, use COMP-1 arrays and output, and keep scalar arguments as promoted doubles. Status zero means success; outputs are valid on success.
+
 ### `wagner_temperature`
 
 `wagner_temperature(coef, tc, pc, p, t_lo, t_hi)`
@@ -76,8 +78,6 @@ Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: fini
     move 560.0 to v-tc
     move 4500000.0 to v-pc
     move 302.9397268897334 to v-p
-    move 200.0 to v-t-lo
-    move 450.0 to v-t-hi
     call "rm_chemprops_wagner_temperature" using
         by reference v-coef(1)
         by value v-tc v-pc v-p v-t-lo v-t-hi
@@ -86,7 +86,7 @@ Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: fini
     end-call
 ```
 
-Result (six decimal places): `250.000000`. For f32, use `rm_cobol_wagner_temperature_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
+Result (six decimal places): `250.000000`.
 
 ### `wagner36_temperature`
 
@@ -102,8 +102,6 @@ Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: fini
     move 560.0 to v-tc
     move 4500000.0 to v-pc
     move 463.5082105653022 to v-p
-    move 200.0 to v-t-lo
-    move 450.0 to v-t-hi
     call "rm_chemprops_wagner36_temperature" using
         by reference v-coef(1)
         by value v-tc v-pc v-p v-t-lo v-t-hi
@@ -112,7 +110,7 @@ Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: fini
     end-call
 ```
 
-Result (six decimal places): `250.000000`. For f32, use `rm_cobol_wagner36_temperature_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_100_temperature`
 
@@ -123,12 +121,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 ```cobol
     move 2.0 to v-c(1)
     move 0.5 to v-c(2)
-    move 0.0 to v-c(3)
-    move 0.0 to v-c(4)
-    move 0.0 to v-c(5)
     move 127.0 to v-y
-    move 200.0 to v-t-lo
-    move 450.0 to v-t-hi
     call "rm_chemprops_dippr_100_temperature" using
         by reference v-c(1)
         by value v-y v-t-lo v-t-hi
@@ -137,7 +130,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     end-call
 ```
 
-Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_100_temperature_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_101_temperature`
 
@@ -148,12 +141,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 ```cobol
     move 1.0 to v-c(1)
     move -100.0 to v-c(2)
-    move 0.0 to v-c(3)
-    move 0.0 to v-c(4)
-    move 0.0 to v-c(5)
     move 1.8221188003905089 to v-y
-    move 200.0 to v-t-lo
-    move 450.0 to v-t-hi
     call "rm_chemprops_dippr_101_temperature" using
         by reference v-c(1)
         by value v-y v-t-lo v-t-hi
@@ -162,7 +150,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     end-call
 ```
 
-Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_101_temperature_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_102_temperature`
 
@@ -173,11 +161,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 ```cobol
     move 1.0 to v-c(1)
     move 1.0 to v-c(2)
-    move 0.0 to v-c(3)
-    move 0.0 to v-c(4)
     move 250.0 to v-y
-    move 200.0 to v-t-lo
-    move 450.0 to v-t-hi
     call "rm_chemprops_dippr_102_temperature" using
         by reference v-c(1)
         by value v-y v-t-lo v-t-hi
@@ -186,7 +170,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     end-call
 ```
 
-Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_102_temperature_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_104_temperature`
 
@@ -197,12 +181,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 ```cobol
     move 1.0 to v-c(1)
     move 100.0 to v-c(2)
-    move 0.0 to v-c(3)
-    move 0.0 to v-c(4)
-    move 0.0 to v-c(5)
     move 1.4 to v-y
-    move 200.0 to v-t-lo
-    move 450.0 to v-t-hi
     call "rm_chemprops_dippr_104_temperature" using
         by reference v-c(1)
         by value v-y v-t-lo v-t-hi
@@ -211,7 +190,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     end-call
 ```
 
-Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_104_temperature_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_105_temperature`
 
@@ -225,8 +204,6 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     move 600.0 to v-c(3)
     move 0.3 to v-c(4)
     move 13.008606632701007 to v-y
-    move 200.0 to v-t-lo
-    move 450.0 to v-t-hi
     call "rm_chemprops_dippr_105_temperature" using
         by reference v-c(1)
         by value v-y v-t-lo v-t-hi
@@ -235,7 +212,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     end-call
 ```
 
-Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_105_temperature_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_106_temperature`
 
@@ -246,13 +223,8 @@ Inputs: `c`: finite coefficients; `tc`: positive temperature in K; `y`: finite c
 ```cobol
     move 0.5 to v-c(1)
     move 0.3 to v-c(2)
-    move 0.0 to v-c(3)
-    move 0.0 to v-c(4)
-    move 0.0 to v-c(5)
     move 600.0 to v-tc
     move 0.4253486341099755 to v-y
-    move 200.0 to v-t-lo
-    move 450.0 to v-t-hi
     call "rm_chemprops_dippr_106_temperature" using
         by reference v-c(1)
         by value v-tc v-y v-t-lo v-t-hi
@@ -261,7 +233,7 @@ Inputs: `c`: finite coefficients; `tc`: positive temperature in K; `y`: finite c
     end-call
 ```
 
-Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_106_temperature_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_107_temperature`
 
@@ -273,11 +245,8 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     move 1.0 to v-c(1)
     move 100.0 to v-c(2)
     move 500.0 to v-c(3)
-    move 0.0 to v-c(4)
     move 300.0 to v-c(5)
     move 31.408731935228438 to v-y
-    move 200.0 to v-t-lo
-    move 450.0 to v-t-hi
     call "rm_chemprops_dippr_107_temperature" using
         by reference v-c(1)
         by value v-y v-t-lo v-t-hi
@@ -286,7 +255,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     end-call
 ```
 
-Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_107_temperature_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
+Result (six decimal places): `250.000000`.
 
 ### `kay_tc`
 
@@ -311,7 +280,7 @@ Inputs: `x`: nonnegative fractions that sum to one; `tc`: finite caller values. 
     end-call
 ```
 
-Result (six decimal places): `490.000000`. For f32, use `rm_cobol_kay_tc_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
+Result (six decimal places): `490.000000`.
 
 ### `kay_pc`
 
@@ -336,7 +305,7 @@ Inputs: `x`: nonnegative fractions that sum to one; `pc`: finite caller values. 
     end-call
 ```
 
-Result (six decimal places): `3325000.000000`. For f32, use `rm_cobol_kay_pc_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
+Result (six decimal places): `3325000.000000`.
 
 ### `kay_omega`
 
@@ -361,7 +330,7 @@ Inputs: `x`: nonnegative fractions that sum to one; `omega`: finite caller value
     end-call
 ```
 
-Result (six decimal places): `0.250000`. For f32, use `rm_cobol_kay_omega_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
+Result (six decimal places): `0.250000`.
 
 ### `lorentz_sigma`
 
@@ -379,7 +348,7 @@ Inputs: `sigma_i`: finite caller values; `sigma_j`: finite caller values. Result
     end-call
 ```
 
-Result (six decimal places): `3.500000`. For f32, use `rm_cobol_lorentz_sigma_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
+Result (six decimal places): `3.500000`.
 
 ### `berthelot_epsilon`
 
@@ -398,5 +367,5 @@ Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: fi
     end-call
 ```
 
-Result (six decimal places): `200.000000`. For f32, use `rm_cobol_berthelot_epsilon_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
+Result (six decimal places): `200.000000`.
 

@@ -136,6 +136,8 @@ CHEMPROPS.CG_TC(NAN) = #NUM!
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
+Excel numbers use double precision; a separate f32 worksheet function is not offered. Errors become `#NUM!` for invalid input or no value.
+
 ### `wagner_temperature`
 
 `wagner_temperature(coef, tc, pc, p, t_lo, t_hi)`
@@ -146,7 +148,7 @@ Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: fini
 =CHEMPROPS.WAGNER_TEMPERATURE({-7.8; 1.6; -2.1; -2.9}, 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0)
 ```
 
-Result (six decimal places): `250.000000`. Excel numbers use double precision; a separate f32 worksheet function is not offered. Errors become `#NUM!` for invalid input or no value.
+Result (six decimal places): `250.000000`.
 
 ### `wagner36_temperature`
 
@@ -158,7 +160,7 @@ Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: fini
 =CHEMPROPS.WAGNER36_TEMPERATURE({-7.8; 1.6; -2.1; -2.9}, 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0)
 ```
 
-Result (six decimal places): `250.000000`. Excel numbers use double precision; a separate f32 worksheet function is not offered. Errors become `#NUM!` for invalid input or no value.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_100_temperature`
 
@@ -170,7 +172,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 =CHEMPROPS.DIPPR_100_TEMPERATURE({2.0; 0.5; 0.0; 0.0; 0.0}, 127.0, 200.0, 450.0)
 ```
 
-Result (six decimal places): `250.000000`. Excel numbers use double precision; a separate f32 worksheet function is not offered. Errors become `#NUM!` for invalid input or no value.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_101_temperature`
 
@@ -182,7 +184,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 =CHEMPROPS.DIPPR_101_TEMPERATURE({1.0; -100.0; 0.0; 0.0; 0.0}, 1.8221188003905089, 200.0, 450.0)
 ```
 
-Result (six decimal places): `250.000000`. Excel numbers use double precision; a separate f32 worksheet function is not offered. Errors become `#NUM!` for invalid input or no value.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_102_temperature`
 
@@ -194,7 +196,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 =CHEMPROPS.DIPPR_102_TEMPERATURE({1.0; 1.0; 0.0; 0.0}, 250.0, 200.0, 450.0)
 ```
 
-Result (six decimal places): `250.000000`. Excel numbers use double precision; a separate f32 worksheet function is not offered. Errors become `#NUM!` for invalid input or no value.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_104_temperature`
 
@@ -206,7 +208,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 =CHEMPROPS.DIPPR_104_TEMPERATURE({1.0; 100.0; 0.0; 0.0; 0.0}, 1.4, 200.0, 450.0)
 ```
 
-Result (six decimal places): `250.000000`. Excel numbers use double precision; a separate f32 worksheet function is not offered. Errors become `#NUM!` for invalid input or no value.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_105_temperature`
 
@@ -218,7 +220,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 =CHEMPROPS.DIPPR_105_TEMPERATURE({1.0; 0.25; 600.0; 0.3}, 13.008606632701007, 200.0, 450.0)
 ```
 
-Result (six decimal places): `250.000000`. Excel numbers use double precision; a separate f32 worksheet function is not offered. Errors become `#NUM!` for invalid input or no value.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_106_temperature`
 
@@ -230,7 +232,7 @@ Inputs: `c`: finite coefficients; `tc`: positive temperature in K; `y`: finite c
 =CHEMPROPS.DIPPR_106_TEMPERATURE({0.5; 0.3; 0.0; 0.0; 0.0}, 600.0, 0.4253486341099755, 200.0, 450.0)
 ```
 
-Result (six decimal places): `250.000000`. Excel numbers use double precision; a separate f32 worksheet function is not offered. Errors become `#NUM!` for invalid input or no value.
+Result (six decimal places): `250.000000`.
 
 ### `dippr_107_temperature`
 
@@ -242,7 +244,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 =CHEMPROPS.DIPPR_107_TEMPERATURE({1.0; 100.0; 500.0; 0.0; 300.0}, 31.408731935228438, 200.0, 450.0)
 ```
 
-Result (six decimal places): `250.000000`. Excel numbers use double precision; a separate f32 worksheet function is not offered. Errors become `#NUM!` for invalid input or no value.
+Result (six decimal places): `250.000000`.
 
 ### `kay_tc`
 
@@ -254,7 +256,7 @@ Inputs: `x`: nonnegative fractions that sum to one; `tc`: finite caller values. 
 =CHEMPROPS.KAY_TC({0.25; 0.75}, {400.0; 520.0})
 ```
 
-Result (six decimal places): `490.000000`. Excel numbers use double precision; a separate f32 worksheet function is not offered. Errors become `#NUM!` for invalid input or no value.
+Result (six decimal places): `490.000000`.
 
 ### `kay_pc`
 
@@ -266,7 +268,7 @@ Inputs: `x`: nonnegative fractions that sum to one; `pc`: finite caller values. 
 =CHEMPROPS.KAY_PC({0.25; 0.75}, {4000000.0; 3100000.0})
 ```
 
-Result (six decimal places): `3325000.000000`. Excel numbers use double precision; a separate f32 worksheet function is not offered. Errors become `#NUM!` for invalid input or no value.
+Result (six decimal places): `3325000.000000`.
 
 ### `kay_omega`
 
@@ -278,7 +280,7 @@ Inputs: `x`: nonnegative fractions that sum to one; `omega`: finite caller value
 =CHEMPROPS.KAY_OMEGA({0.25; 0.75}, {0.1; 0.3})
 ```
 
-Result (six decimal places): `0.250000`. Excel numbers use double precision; a separate f32 worksheet function is not offered. Errors become `#NUM!` for invalid input or no value.
+Result (six decimal places): `0.250000`.
 
 ### `lorentz_sigma`
 
@@ -290,7 +292,7 @@ Inputs: `sigma_i`: finite caller values; `sigma_j`: finite caller values. Result
 =CHEMPROPS.LORENTZ_SIGMA(3.0, 4.0)
 ```
 
-Result (six decimal places): `3.500000`. Excel numbers use double precision; a separate f32 worksheet function is not offered. Errors become `#NUM!` for invalid input or no value.
+Result (six decimal places): `3.500000`.
 
 ### `berthelot_epsilon`
 
@@ -302,5 +304,5 @@ Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: fi
 =CHEMPROPS.BERTHELOT_EPSILON(100.0, 400.0, 0.0)
 ```
 
-Result (six decimal places): `200.000000`. Excel numbers use double precision; a separate f32 worksheet function is not offered. Errors become `#NUM!` for invalid input or no value.
+Result (six decimal places): `200.000000`.
 
