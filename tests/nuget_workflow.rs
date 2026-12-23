@@ -1,4 +1,4 @@
-//! Given/When/Then checks for the NuGet workflow and package metadata.
+//! Given/When/Then checks for the `NuGet` workflow and package metadata.
 use std::fs;
 use std::path::Path;
 
