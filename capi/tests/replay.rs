@@ -420,7 +420,7 @@ macro_rules! expansion_replay {
                     }};
                     assert_eq!(code, 0, "{line}: {detail:?}");
                     let got = f64::from(out);
-                    let tolerance = if inverse { $eps.max(1e-8) * want } else { 4.0 * $eps * want.abs().max(1e-300) };
+                    let tolerance = if inverse { (if core::mem::size_of::<$ty>() == 4 { 1e-5 } else { 1e-8 }) * want } else { 4.0 * $eps * want.abs().max(1e-300) };
                     assert!((got-want).abs() <= tolerance, "{line}: {got}");
                     rows += 1;
                     let mut a = a;

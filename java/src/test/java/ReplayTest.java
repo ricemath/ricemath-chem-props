@@ -144,6 +144,8 @@ public final class ReplayTest {
   // Given expansion references, when both overloads run, then values and rejected inputs agree.
   static void expansion(Fixtures fx) throws Exception {
     int count = 0;
+    String page = java.nio.file.Files.readString(fx.root.resolve("java/README.md"));
+    java.util.Set<String> examples = new java.util.HashSet<>();
     for (boolean single : new boolean[] {false, true}) {
       Class<?> scalar = single ? float.class : double.class;
       for (String file : List.of("inverse", "mixture")) {
@@ -188,6 +190,10 @@ public final class ReplayTest {
             throw new AssertionError("invalid input accepted: " + f[0]);
           } catch (InvocationTargetException e) {
             if (!(e.getCause() instanceof ChempropsException || e.getCause() instanceof IllegalArgumentException)) throw e;
+          }
+          if (!single && examples.add(f[0])) {
+            String output = String.format(java.util.Locale.ROOT, "%.6f", got);
+            if (!page.contains("\n" + output + "\n")) throw new AssertionError("page output missing: " + f[0]);
           }
           count++;
         }
