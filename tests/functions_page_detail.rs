@@ -11,7 +11,10 @@ fn sections() -> Vec<(String, Vec<String>)> {
         let mut parts = block.split("\n\n");
         let name = parts.next().unwrap_or("").trim().to_string();
         let paras: Vec<String> = parts.map(|p| p.to_string()).collect();
-        if !paras.first().is_some_and(|p| p.starts_with("**In plain words:**")) {
+        if !paras
+            .first()
+            .is_some_and(|p| p.starts_with("**In plain words:**"))
+        {
             continue;
         }
         out.push((name, paras));
@@ -20,7 +23,10 @@ fn sections() -> Vec<(String, Vec<String>)> {
 }
 
 fn anchor(h: &str) -> String {
-    h.to_lowercase().chars().filter(|c| c.is_alphanumeric() || *c == '_' || *c == '-').collect()
+    h.to_lowercase()
+        .chars()
+        .filter(|c| c.is_alphanumeric() || *c == '_' || *c == '-')
+        .collect()
 }
 
 fn sentences(p: &str) -> usize {
@@ -45,7 +51,12 @@ fn each_function_has_ordered_detail_paragraphs() {
         assert!(paras[0].starts_with("**In plain words:**"), "{name}");
         assert!(paras[1].starts_with("**More detail:**"), "{name} detail");
         assert!(paras[2].starts_with("**How it fits:**"), "{name} fits");
-        for key in ["**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**"] {
+        for key in [
+            "**Inputs:**",
+            "**Result:**",
+            "**It fails when:**",
+            "**Method:**",
+        ] {
             assert!(paras.iter().any(|p| p.starts_with(key)), "{name} {key}");
         }
     }
