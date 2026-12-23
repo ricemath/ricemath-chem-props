@@ -220,6 +220,32 @@ Index of the functions:
 - [`nasa7_cp_r_batch`](#nasa7_cp_r_batch): `nasa7_cp_r` for many temperatures in one call
 - [`shomate_cp_batch`](#shomate_cp_batch): `shomate_cp` for many temperatures in one call
 - [`batch_kernel`](#batch_kernel): The name of the kernel that the batch functions use
+- [`cg_tc_u`](#cg_tc_u): `cg_tc` for numbers with an uncertainty
+- [`cg_tc_propagate`](#cg_tc_propagate): `cg_tc_u` with arrays and the gradient
+- [`cg_pc_u`](#cg_pc_u): `cg_pc` for numbers with an uncertainty
+- [`cg_pc_propagate`](#cg_pc_propagate): `cg_pc_u` with arrays and the gradient
+- [`cg_vc_u`](#cg_vc_u): `cg_vc` for numbers with an uncertainty
+- [`cg_vc_propagate`](#cg_vc_propagate): `cg_vc_u` with arrays and the gradient
+- [`cg_tb_u`](#cg_tb_u): `cg_tb` for numbers with an uncertainty
+- [`cg_tb_propagate`](#cg_tb_propagate): `cg_tb_u` with arrays and the gradient
+- [`cg_tm_u`](#cg_tm_u): `cg_tm` for numbers with an uncertainty
+- [`cg_tm_propagate`](#cg_tm_propagate): `cg_tm_u` with arrays and the gradient
+- [`cg_omega_u`](#cg_omega_u): `cg_omega` for numbers with an uncertainty
+- [`cg_omega_propagate`](#cg_omega_propagate): `cg_omega_u` with arrays and the gradient
+- [`rackett_volume_u`](#rackett_volume_u): `rackett_volume` for numbers with an uncertainty
+- [`rackett_volume_propagate`](#rackett_volume_propagate): `rackett_volume_u` with arrays and the gradient
+- [`rackett_volume_ref_u`](#rackett_volume_ref_u): `rackett_volume_ref` for numbers with an uncertainty
+- [`rackett_volume_ref_propagate`](#rackett_volume_ref_propagate): `rackett_volume_ref_u` with arrays and the gradient
+- [`costald_volume_u`](#costald_volume_u): `costald_volume` for numbers with an uncertainty
+- [`costald_volume_propagate`](#costald_volume_propagate): `costald_volume_u` with arrays and the gradient
+- [`joback_tb_u`](#joback_tb_u): `joback_tb` for numbers with an uncertainty
+- [`joback_tb_propagate`](#joback_tb_propagate): `joback_tb_u` with arrays and the gradient
+- [`joback_tm_u`](#joback_tm_u): `joback_tm` for numbers with an uncertainty
+- [`joback_tm_propagate`](#joback_tm_propagate): `joback_tm_u` with arrays and the gradient
+- [`joback_tc_u`](#joback_tc_u): `joback_tc` for numbers with an uncertainty
+- [`joback_tc_propagate`](#joback_tc_propagate): `joback_tc_u` with arrays and the gradient
+- [`joback_pc_u`](#joback_pc_u): `joback_pc` for numbers with an uncertainty
+- [`joback_pc_propagate`](#joback_pc_propagate): `joback_pc_u` with arrays and the gradient
 
 The shared root API also has `Compound`, `Form`, `Record`, `Float`, `Error`, `GAS_CONSTANT`, `INCHIKEY_LEN` and `VERSION`. `GAS_CONSTANT` is 8.31446261815324 J/(mol K). `INCHIKEY_LEN` is 27. `VERSION` is the crate version text.
 
@@ -2963,6 +2989,848 @@ assert!(["scalar", "avx2", "neon"].contains(
 ```
 
 - **Method:** It returns `scalar` without `simd`. With `simd`, it returns `avx2` when AVX2 is available, `neon` on ARM64, and `scalar` otherwise.
+
+### `cg_tc_u`
+
+- **In plain words:** The same calculation as [`cg_tc`](#cg_tc), for numbers that come with an uncertainty.
+- **Call:**
+
+```rust
+pub fn cg_tc_u<T: Float>(sum: Measured<T>)
+    -> Result<Uncertain<T>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `sum`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `sum`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `cg_tc`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::constantinou_gani::cg_tc_u;
+// Invented inputs, not property data.
+let r = cg_tc_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
+assert!(r.std_dev >= 0.0);
+```
+
+- **Method:** First-order propagation with exact derivatives.
+
+### `cg_tc_propagate`
+
+- **In plain words:** The lower-level form of [`cg_tc_u`](#cg_tc_u). It takes arrays and gives the gradient too.
+- **Call:**
+
+```rust
+pub fn cg_tc_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `x`: type `[T; 1]`; unit as in the plain function; meaning: the values; limits: the limits of the plain function
+  - `u`: type `[T; 1]`; unit as in the plain function; meaning: the standard deviations; limits: not negative, infinite or NaN
+  - `r`: type `Option<&[[T; 1]; 1]>`; unit as in the plain function; meaning: the correlation matrix, or None for the identity; limits: symmetric, diagonal 1, positive semidefinite
+
+- **Result:** `Result<Propagated<T, N>, UncertainError>`. It holds the result of `cg_tc_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::constantinou_gani::cg_tc_propagate;
+// Invented inputs, not property data.
+let p = cg_tc_propagate([2.0], [0.1], None).unwrap();
+assert!(p.output.std_dev >= 0.0);
+```
+
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### `cg_pc_u`
+
+- **In plain words:** The same calculation as [`cg_pc`](#cg_pc), for numbers that come with an uncertainty.
+- **Call:**
+
+```rust
+pub fn cg_pc_u<T: Float>(sum: Measured<T>)
+    -> Result<Uncertain<T>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `sum`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `sum`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `cg_pc`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::constantinou_gani::cg_pc_u;
+// Invented inputs, not property data.
+let r = cg_pc_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
+assert!(r.std_dev >= 0.0);
+```
+
+- **Method:** First-order propagation with exact derivatives.
+
+### `cg_pc_propagate`
+
+- **In plain words:** The lower-level form of [`cg_pc_u`](#cg_pc_u). It takes arrays and gives the gradient too.
+- **Call:**
+
+```rust
+pub fn cg_pc_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `x`: type `[T; 1]`; unit as in the plain function; meaning: the values; limits: the limits of the plain function
+  - `u`: type `[T; 1]`; unit as in the plain function; meaning: the standard deviations; limits: not negative, infinite or NaN
+  - `r`: type `Option<&[[T; 1]; 1]>`; unit as in the plain function; meaning: the correlation matrix, or None for the identity; limits: symmetric, diagonal 1, positive semidefinite
+
+- **Result:** `Result<Propagated<T, N>, UncertainError>`. It holds the result of `cg_pc_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::constantinou_gani::cg_pc_propagate;
+// Invented inputs, not property data.
+let p = cg_pc_propagate([2.0], [0.1], None).unwrap();
+assert!(p.output.std_dev >= 0.0);
+```
+
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### `cg_vc_u`
+
+- **In plain words:** The same calculation as [`cg_vc`](#cg_vc), for numbers that come with an uncertainty.
+- **Call:**
+
+```rust
+pub fn cg_vc_u<T: Float>(sum: Measured<T>)
+    -> Result<Uncertain<T>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `sum`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `sum`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `cg_vc`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::constantinou_gani::cg_vc_u;
+// Invented inputs, not property data.
+let r = cg_vc_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
+assert!(r.std_dev >= 0.0);
+```
+
+- **Method:** First-order propagation with exact derivatives.
+
+### `cg_vc_propagate`
+
+- **In plain words:** The lower-level form of [`cg_vc_u`](#cg_vc_u). It takes arrays and gives the gradient too.
+- **Call:**
+
+```rust
+pub fn cg_vc_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `x`: type `[T; 1]`; unit as in the plain function; meaning: the values; limits: the limits of the plain function
+  - `u`: type `[T; 1]`; unit as in the plain function; meaning: the standard deviations; limits: not negative, infinite or NaN
+  - `r`: type `Option<&[[T; 1]; 1]>`; unit as in the plain function; meaning: the correlation matrix, or None for the identity; limits: symmetric, diagonal 1, positive semidefinite
+
+- **Result:** `Result<Propagated<T, N>, UncertainError>`. It holds the result of `cg_vc_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::constantinou_gani::cg_vc_propagate;
+// Invented inputs, not property data.
+let p = cg_vc_propagate([2.0], [0.1], None).unwrap();
+assert!(p.output.std_dev >= 0.0);
+```
+
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### `cg_tb_u`
+
+- **In plain words:** The same calculation as [`cg_tb`](#cg_tb), for numbers that come with an uncertainty.
+- **Call:**
+
+```rust
+pub fn cg_tb_u<T: Float>(sum: Measured<T>)
+    -> Result<Uncertain<T>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `sum`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `sum`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `cg_tb`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::constantinou_gani::cg_tb_u;
+// Invented inputs, not property data.
+let r = cg_tb_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
+assert!(r.std_dev >= 0.0);
+```
+
+- **Method:** First-order propagation with exact derivatives.
+
+### `cg_tb_propagate`
+
+- **In plain words:** The lower-level form of [`cg_tb_u`](#cg_tb_u). It takes arrays and gives the gradient too.
+- **Call:**
+
+```rust
+pub fn cg_tb_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `x`: type `[T; 1]`; unit as in the plain function; meaning: the values; limits: the limits of the plain function
+  - `u`: type `[T; 1]`; unit as in the plain function; meaning: the standard deviations; limits: not negative, infinite or NaN
+  - `r`: type `Option<&[[T; 1]; 1]>`; unit as in the plain function; meaning: the correlation matrix, or None for the identity; limits: symmetric, diagonal 1, positive semidefinite
+
+- **Result:** `Result<Propagated<T, N>, UncertainError>`. It holds the result of `cg_tb_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::constantinou_gani::cg_tb_propagate;
+// Invented inputs, not property data.
+let p = cg_tb_propagate([2.0], [0.1], None).unwrap();
+assert!(p.output.std_dev >= 0.0);
+```
+
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### `cg_tm_u`
+
+- **In plain words:** The same calculation as [`cg_tm`](#cg_tm), for numbers that come with an uncertainty.
+- **Call:**
+
+```rust
+pub fn cg_tm_u<T: Float>(sum: Measured<T>)
+    -> Result<Uncertain<T>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `sum`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `sum`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `cg_tm`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::constantinou_gani::cg_tm_u;
+// Invented inputs, not property data.
+let r = cg_tm_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
+assert!(r.std_dev >= 0.0);
+```
+
+- **Method:** First-order propagation with exact derivatives.
+
+### `cg_tm_propagate`
+
+- **In plain words:** The lower-level form of [`cg_tm_u`](#cg_tm_u). It takes arrays and gives the gradient too.
+- **Call:**
+
+```rust
+pub fn cg_tm_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `x`: type `[T; 1]`; unit as in the plain function; meaning: the values; limits: the limits of the plain function
+  - `u`: type `[T; 1]`; unit as in the plain function; meaning: the standard deviations; limits: not negative, infinite or NaN
+  - `r`: type `Option<&[[T; 1]; 1]>`; unit as in the plain function; meaning: the correlation matrix, or None for the identity; limits: symmetric, diagonal 1, positive semidefinite
+
+- **Result:** `Result<Propagated<T, N>, UncertainError>`. It holds the result of `cg_tm_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::constantinou_gani::cg_tm_propagate;
+// Invented inputs, not property data.
+let p = cg_tm_propagate([2.0], [0.1], None).unwrap();
+assert!(p.output.std_dev >= 0.0);
+```
+
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### `cg_omega_u`
+
+- **In plain words:** The same calculation as [`cg_omega`](#cg_omega), for numbers that come with an uncertainty.
+- **Call:**
+
+```rust
+pub fn cg_omega_u<T: Float>(sum: Measured<T>)
+    -> Result<Uncertain<T>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `sum`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `sum`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `cg_omega`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::constantinou_gani::cg_omega_u;
+// Invented inputs, not property data.
+let r = cg_omega_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
+assert!(r.std_dev >= 0.0);
+```
+
+- **Method:** First-order propagation with exact derivatives.
+
+### `cg_omega_propagate`
+
+- **In plain words:** The lower-level form of [`cg_omega_u`](#cg_omega_u). It takes arrays and gives the gradient too.
+- **Call:**
+
+```rust
+pub fn cg_omega_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `x`: type `[T; 1]`; unit as in the plain function; meaning: the values; limits: the limits of the plain function
+  - `u`: type `[T; 1]`; unit as in the plain function; meaning: the standard deviations; limits: not negative, infinite or NaN
+  - `r`: type `Option<&[[T; 1]; 1]>`; unit as in the plain function; meaning: the correlation matrix, or None for the identity; limits: symmetric, diagonal 1, positive semidefinite
+
+- **Result:** `Result<Propagated<T, N>, UncertainError>`. It holds the result of `cg_omega_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::constantinou_gani::cg_omega_propagate;
+// Invented inputs, not property data.
+let p = cg_omega_propagate([2.0], [0.1], None).unwrap();
+assert!(p.output.std_dev >= 0.0);
+```
+
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### `rackett_volume_u`
+
+- **In plain words:** The same calculation as [`rackett_volume`](#rackett_volume), for numbers that come with an uncertainty.
+- **Call:**
+
+```rust
+pub fn rackett_volume_u<T: Float>(
+    tc: Measured<T>,
+    pc: Measured<T>,
+    zra: Measured<T>,
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `tc`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `tc`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+  - `pc`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `pc`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+  - `zra`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `zra`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+  - `t`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `t`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `rackett_volume`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::density::rackett_volume_u;
+// Invented inputs, not property data.
+let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+let r = rackett_volume_u(
+    m(500.0, 1.0), m(4.0e6, 1.0e4),
+    m(0.27, 0.002), m(300.0, 1.0),
+).unwrap();
+assert!(r.std_dev >= 0.0);
+```
+
+- **Method:** First-order propagation with exact derivatives.
+
+### `rackett_volume_propagate`
+
+- **In plain words:** The lower-level form of [`rackett_volume_u`](#rackett_volume_u). It takes arrays and gives the gradient too.
+- **Call:**
+
+```rust
+pub fn rackett_volume_propagate<T: Float>(
+    x: [T; 4],
+    u: [T; 4],
+    r: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `x`: type `[T; 4]`; unit as in the plain function; meaning: the values; limits: the limits of the plain function
+  - `u`: type `[T; 4]`; unit as in the plain function; meaning: the standard deviations; limits: not negative, infinite or NaN
+  - `r`: type `Option<&[[T; 4]; 4]>`; unit as in the plain function; meaning: the correlation matrix, or None for the identity; limits: symmetric, diagonal 1, positive semidefinite
+
+- **Result:** `Result<Propagated<T, N>, UncertainError>`. It holds the result of `rackett_volume_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::density::rackett_volume_propagate;
+// Invented inputs, not property data.
+let p = rackett_volume_propagate(
+    [500.0, 4.0e6, 0.27, 300.0],
+    [1.0, 1.0e4, 0.002, 1.0],
+    None,
+).unwrap();
+assert!(p.output.std_dev >= 0.0);
+```
+
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### `rackett_volume_ref_u`
+
+- **In plain words:** The same calculation as [`rackett_volume_ref`](#rackett_volume_ref), for numbers that come with an uncertainty.
+- **Call:**
+
+```rust
+pub fn rackett_volume_ref_u<T: Float>(
+    tc: Measured<T>,
+    zra: Measured<T>,
+    t_ref: Measured<T>,
+    v_ref: Measured<T>,
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `tc`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `tc`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+  - `zra`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `zra`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+  - `t_ref`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `t_ref`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+  - `v_ref`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `v_ref`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+  - `t`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `t`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `rackett_volume_ref`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::density::rackett_volume_ref_u;
+// Invented inputs, not property data.
+let r = rackett_volume_ref_u(
+    Measured::new(500.0, 1.0).unwrap(),
+    Measured::new(0.27, 0.002).unwrap(),
+    Measured::new(290.0, 0.5).unwrap(),
+    Measured::new(1.0e-4, 1.0e-6).unwrap(),
+    Measured::new(350.0, 1.0).unwrap(),
+).unwrap();
+assert!(r.std_dev >= 0.0);
+```
+
+- **Method:** First-order propagation with exact derivatives.
+
+### `rackett_volume_ref_propagate`
+
+- **In plain words:** The lower-level form of [`rackett_volume_ref_u`](#rackett_volume_ref_u). It takes arrays and gives the gradient too.
+- **Call:**
+
+```rust
+pub fn rackett_volume_ref_propagate<T: Float>(
+    x: [T; 5],
+    u: [T; 5],
+    r: Option<&[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `x`: type `[T; 5]`; unit as in the plain function; meaning: the values; limits: the limits of the plain function
+  - `u`: type `[T; 5]`; unit as in the plain function; meaning: the standard deviations; limits: not negative, infinite or NaN
+  - `r`: type `Option<&[[T; 5]; 5]>`; unit as in the plain function; meaning: the correlation matrix, or None for the identity; limits: symmetric, diagonal 1, positive semidefinite
+
+- **Result:** `Result<Propagated<T, N>, UncertainError>`. It holds the result of `rackett_volume_ref_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::density::rackett_volume_ref_propagate;
+// Invented inputs, not property data.
+let p = rackett_volume_ref_propagate(
+    [500.0, 0.27, 290.0, 1.0e-4, 350.0],
+    [1.0, 0.002, 0.5, 1.0e-6, 1.0],
+    None,
+).unwrap();
+assert!(p.output.std_dev >= 0.0);
+```
+
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### `costald_volume_u`
+
+- **In plain words:** The same calculation as [`costald_volume`](#costald_volume), for numbers that come with an uncertainty.
+- **Call:**
+
+```rust
+pub fn costald_volume_u<T: Float>(
+    tc: Measured<T>,
+    v_star: Measured<T>,
+    omega: Measured<T>,
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `tc`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `tc`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+  - `v_star`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `v_star`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+  - `omega`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `omega`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+  - `t`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `t`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `costald_volume`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::density::costald_volume_u;
+// Invented inputs, not property data.
+let r = costald_volume_u(
+    Measured::new(500.0, 1.0).unwrap(),
+    Measured::new(1.0e-4, 1.0e-6).unwrap(),
+    Measured::new(0.3, 0.01).unwrap(),
+    Measured::new(300.0, 1.0).unwrap(),
+).unwrap();
+assert!(r.std_dev >= 0.0);
+```
+
+- **Method:** First-order propagation with exact derivatives.
+
+### `costald_volume_propagate`
+
+- **In plain words:** The lower-level form of [`costald_volume_u`](#costald_volume_u). It takes arrays and gives the gradient too.
+- **Call:**
+
+```rust
+pub fn costald_volume_propagate<T: Float>(
+    x: [T; 4],
+    u: [T; 4],
+    r: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `x`: type `[T; 4]`; unit as in the plain function; meaning: the values; limits: the limits of the plain function
+  - `u`: type `[T; 4]`; unit as in the plain function; meaning: the standard deviations; limits: not negative, infinite or NaN
+  - `r`: type `Option<&[[T; 4]; 4]>`; unit as in the plain function; meaning: the correlation matrix, or None for the identity; limits: symmetric, diagonal 1, positive semidefinite
+
+- **Result:** `Result<Propagated<T, N>, UncertainError>`. It holds the result of `costald_volume_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::density::costald_volume_propagate;
+// Invented inputs, not property data.
+let p = costald_volume_propagate(
+    [500.0, 1.0e-4, 0.3, 300.0],
+    [1.0, 1.0e-6, 0.01, 1.0],
+    None,
+).unwrap();
+assert!(p.output.std_dev >= 0.0);
+```
+
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### `joback_tb_u`
+
+- **In plain words:** The same calculation as [`joback_tb`](#joback_tb), for numbers that come with an uncertainty.
+- **Call:**
+
+```rust
+pub fn joback_tb_u<T: Float>(sum: Measured<T>)
+    -> Result<Uncertain<T>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `sum`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `sum`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `joback_tb`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::joback::joback_tb_u;
+// Invented inputs, not property data.
+let r = joback_tb_u(Measured::new(300.0, 5.0).unwrap()).unwrap();
+assert!(r.std_dev >= 0.0);
+```
+
+- **Method:** First-order propagation with exact derivatives.
+
+### `joback_tb_propagate`
+
+- **In plain words:** The lower-level form of [`joback_tb_u`](#joback_tb_u). It takes arrays and gives the gradient too.
+- **Call:**
+
+```rust
+pub fn joback_tb_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `x`: type `[T; 1]`; unit as in the plain function; meaning: the values; limits: the limits of the plain function
+  - `u`: type `[T; 1]`; unit as in the plain function; meaning: the standard deviations; limits: not negative, infinite or NaN
+  - `r`: type `Option<&[[T; 1]; 1]>`; unit as in the plain function; meaning: the correlation matrix, or None for the identity; limits: symmetric, diagonal 1, positive semidefinite
+
+- **Result:** `Result<Propagated<T, N>, UncertainError>`. It holds the result of `joback_tb_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::joback::joback_tb_propagate;
+// Invented inputs, not property data.
+let p = joback_tb_propagate([300.0], [5.0], None).unwrap();
+assert!(p.output.std_dev >= 0.0);
+```
+
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### `joback_tm_u`
+
+- **In plain words:** The same calculation as [`joback_tm`](#joback_tm), for numbers that come with an uncertainty.
+- **Call:**
+
+```rust
+pub fn joback_tm_u<T: Float>(sum: Measured<T>)
+    -> Result<Uncertain<T>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `sum`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `sum`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `joback_tm`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::joback::joback_tm_u;
+// Invented inputs, not property data.
+let r = joback_tm_u(Measured::new(100.0, 5.0).unwrap()).unwrap();
+assert!(r.std_dev >= 0.0);
+```
+
+- **Method:** First-order propagation with exact derivatives.
+
+### `joback_tm_propagate`
+
+- **In plain words:** The lower-level form of [`joback_tm_u`](#joback_tm_u). It takes arrays and gives the gradient too.
+- **Call:**
+
+```rust
+pub fn joback_tm_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `x`: type `[T; 1]`; unit as in the plain function; meaning: the values; limits: the limits of the plain function
+  - `u`: type `[T; 1]`; unit as in the plain function; meaning: the standard deviations; limits: not negative, infinite or NaN
+  - `r`: type `Option<&[[T; 1]; 1]>`; unit as in the plain function; meaning: the correlation matrix, or None for the identity; limits: symmetric, diagonal 1, positive semidefinite
+
+- **Result:** `Result<Propagated<T, N>, UncertainError>`. It holds the result of `joback_tm_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::joback::joback_tm_propagate;
+// Invented inputs, not property data.
+let p = joback_tm_propagate([100.0], [5.0], None).unwrap();
+assert!(p.output.std_dev >= 0.0);
+```
+
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### `joback_tc_u`
+
+- **In plain words:** The same calculation as [`joback_tc`](#joback_tc), for numbers that come with an uncertainty.
+- **Call:**
+
+```rust
+pub fn joback_tc_u<T: Float>(
+    tb: Measured<T>,
+    sum: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `tb`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `tb`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+  - `sum`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `sum`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `joback_tc`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::joback::joback_tc_u;
+// Invented inputs, not property data.
+let r = joback_tc_u(
+    Measured::new(400.0, 2.0).unwrap(),
+    Measured::new(0.3, 0.01).unwrap(),
+).unwrap();
+assert!(r.std_dev >= 0.0);
+```
+
+- **Method:** First-order propagation with exact derivatives.
+
+### `joback_tc_propagate`
+
+- **In plain words:** The lower-level form of [`joback_tc_u`](#joback_tc_u). It takes arrays and gives the gradient too.
+- **Call:**
+
+```rust
+pub fn joback_tc_propagate<T: Float>(
+    x: [T; 2],
+    u: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `x`: type `[T; 2]`; unit as in the plain function; meaning: the values; limits: the limits of the plain function
+  - `u`: type `[T; 2]`; unit as in the plain function; meaning: the standard deviations; limits: not negative, infinite or NaN
+  - `r`: type `Option<&[[T; 2]; 2]>`; unit as in the plain function; meaning: the correlation matrix, or None for the identity; limits: symmetric, diagonal 1, positive semidefinite
+
+- **Result:** `Result<Propagated<T, N>, UncertainError>`. It holds the result of `joback_tc_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::joback::joback_tc_propagate;
+// Invented inputs, not property data.
+let p = joback_tc_propagate([400.0, 0.3], [2.0, 0.01], None).unwrap();
+assert!(p.output.std_dev >= 0.0);
+```
+
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### `joback_pc_u`
+
+- **In plain words:** The same calculation as [`joback_pc`](#joback_pc), for numbers that come with an uncertainty.
+- **Call:**
+
+```rust
+pub fn joback_pc_u<T: Float>(
+    atoms: Measured<T>,
+    sum: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `atoms`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `atoms`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+  - `sum`: type `Measured<T>`; unit as in the plain function; meaning: the measured number (value and std_dev) of the input `sum`; limits: the limits of the plain function, and std_dev not negative, infinite or NaN
+
+- **Result:** `Result<Uncertain<T>, UncertainError>`. The value has the same bits as `joback_pc`; it comes with its std_dev and a near_limit warning when needed.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::joback::joback_pc_u;
+// Invented inputs, not property data.
+let r = joback_pc_u(
+    Measured::new(10.0, 0.0).unwrap(),
+    Measured::new(0.1, 0.001).unwrap(),
+).unwrap();
+assert!(r.std_dev >= 0.0);
+```
+
+- **Method:** First-order propagation with exact derivatives.
+
+### `joback_pc_propagate`
+
+- **In plain words:** The lower-level form of [`joback_pc_u`](#joback_pc_u). It takes arrays and gives the gradient too.
+- **Call:**
+
+```rust
+pub fn joback_pc_propagate<T: Float>(
+    x: [T; 2],
+    u: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>;
+```
+
+- **Inputs:**
+
+  - `x`: type `[T; 2]`; unit as in the plain function; meaning: the values; limits: the limits of the plain function
+  - `u`: type `[T; 2]`; unit as in the plain function; meaning: the standard deviations; limits: not negative, infinite or NaN
+  - `r`: type `Option<&[[T; 2]; 2]>`; unit as in the plain function; meaning: the correlation matrix, or None for the identity; limits: symmetric, diagonal 1, positive semidefinite
+
+- **Result:** `Result<Propagated<T, N>, UncertainError>`. It holds the result of `joback_pc_u` and the full gradient.
+- **Errors:** `UncertainError`: a bad std_dev, a bad matrix, or the error of the plain call.
+- **Example:**
+
+```rust
+use ricemath_chem_props::joback::joback_pc_propagate;
+// Invented inputs, not property data.
+let p = joback_pc_propagate([10.0, 0.1], [0.0, 0.001], None).unwrap();
+assert!(p.output.std_dev >= 0.0);
+```
+
+- **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
 
 ## Errors
 

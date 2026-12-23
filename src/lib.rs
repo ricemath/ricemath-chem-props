@@ -101,6 +101,7 @@ pub mod lydersen;
 pub mod mixture;
 pub mod nasa;
 pub mod transport;
+pub mod uncertain;
 pub mod vapor;
 pub mod vapor_cs;
 pub mod vaporization;
@@ -118,7 +119,11 @@ pub use compound::{Compound, INCHIKEY_LEN, is_inchikey};
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
-pub use constantinou_gani::{cg_omega, cg_pc, cg_tb, cg_tc, cg_tm, cg_vc};
+pub use constantinou_gani::{
+    cg_omega, cg_omega_propagate, cg_omega_u, cg_pc, cg_pc_propagate, cg_pc_u, cg_tb,
+    cg_tb_propagate, cg_tb_u, cg_tc, cg_tc_propagate, cg_tc_u, cg_tm, cg_tm_propagate, cg_tm_u,
+    cg_vc, cg_vc_propagate, cg_vc_u,
+};
 pub use error::Error;
 pub use float::Float;
 
@@ -126,7 +131,11 @@ pub use float::Float;
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
-pub use density::{costald_volume, rackett_volume, rackett_volume_ref};
+pub use density::{
+    costald_volume, costald_volume_propagate, costald_volume_u, rackett_volume,
+    rackett_volume_propagate, rackett_volume_ref, rackett_volume_ref_propagate,
+    rackett_volume_ref_u, rackett_volume_u,
+};
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
@@ -145,8 +154,9 @@ pub use groups::group_sum;
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
 pub use joback::{
-    joback_cp, joback_gf, joback_hf, joback_hfus, joback_hvap, joback_pc, joback_tb, joback_tc,
-    joback_tm, joback_vc, joback_viscosity,
+    joback_cp, joback_gf, joback_hf, joback_hfus, joback_hvap, joback_pc, joback_pc_propagate,
+    joback_pc_u, joback_tb, joback_tb_propagate, joback_tb_u, joback_tc, joback_tc_propagate,
+    joback_tc_u, joback_tm, joback_tm_propagate, joback_tm_u, joback_vc, joback_viscosity,
 };
 pub use loader::{Form, Record, parse_record, record_eval};
 

@@ -92,9 +92,9 @@ func TestWatsonEnthalpyPitzerEnthalpyRiedelEnthalpyChenEnthalpyInputChecks(t *te
 	}
 }
 
-// rustOnlyBatch reports the batch API names, which exist in the Rust crate only.
+// rustOnlyBatch reports the batch and uncertain-number (_u, _propagate) names, which exist in the Rust crate only until the Go row.
 func rustOnlyBatch(name string) bool {
-	return name == "BatchError" || name == "batch_kernel" || strings.HasSuffix(name, "_batch")
+	return name == "BatchError" || name == "batch_kernel" || strings.HasSuffix(name, "_batch") || strings.HasSuffix(name, "_u") || strings.HasSuffix(name, "_propagate")
 }
 
 // Given Rust root exports, when compared with callable Go ports, then the function sets are equal.

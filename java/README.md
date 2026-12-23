@@ -113,7 +113,7 @@ An array of the wrong length throws `IllegalArgumentException` before the C libr
 - `rm_chemprops_is_inchikey_f32`: it gives the same answer as `isInchikey` and has no float input, so it has no overload.
 - `rm_chemprops_parse_record_f32`: it gives the same answer as `parseRecord` and has no float input, so it has no overload.
 
-Not in this language: batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch (the batch functions of the Rust crate).
+Not in this language: cg_tc_u, cg_tc_propagate, cg_pc_u, cg_pc_propagate, cg_vc_u, cg_vc_propagate, cg_tb_u, cg_tb_propagate, cg_tm_u, cg_tm_propagate, cg_omega_u, cg_omega_propagate, rackett_volume_u, rackett_volume_propagate, rackett_volume_ref_u, rackett_volume_ref_propagate, costald_volume_u, costald_volume_propagate, joback_tb_u, joback_tb_propagate, joback_tm_u, joback_tm_propagate, joback_tc_u, joback_tc_propagate, joback_pc_u, joback_pc_propagate, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch (the batch functions of the Rust crate).
 
 ## Functions
 
