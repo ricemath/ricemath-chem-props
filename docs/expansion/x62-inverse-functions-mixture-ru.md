@@ -60,3 +60,5 @@ Native ports part (2026-12-22): Go has all 14 functions (`go/inverse.go`, `go/mi
 C, Java, WebAssembly and MATLAB/Octave now expose all 14 functions in both precisions. Their reference tests read tests/data/ in place. Python, Perl, R, Fortran, COBOL and Excel XLL bindings remain to be completed; Ada and the Excel add-in belong to the subsequent task.
 
 Binding completion (2026-12-22): all 14 functions are now exposed in C, Java, WebAssembly/JavaScript, Python (ctypes and pyo3), Perl, MATLAB/Octave, R, Fortran, COBOL and Excel XLL. R and Excel XLL use their native double numeric type; their pages explain the absence of f32 twins. COBOL has a typed f32 bridge for promoted scalar arguments. Ada and the Office.js Excel add-in remain in the separate follow-up task.
+
+Office.js completion (2026-12-22): all 14 functions are available in excel/ with generated metadata, reference and invalid-input tests, and checked worksheet examples in docs/excel.md. Office.js uses Excel double precision. Ada remains a separate task.
