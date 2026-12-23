@@ -2078,13 +2078,14 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ## Inverse functions and mixture rules
 
+Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
+
 ### `wagner_temperature`
 
 `wagner_temperature(coef, tc, pc, p, t_lo, t_hi)`
 
 Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: finite caller values; `p`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
-
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```perl
 use Math::RiceMath::ChemProps qw(wagner_temperature);
@@ -2099,8 +2100,6 @@ Result (six decimal places): `250.000000`. The `_f32` function takes the same ar
 
 Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: finite caller values; `p`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
 
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
-
 ```perl
 use Math::RiceMath::ChemProps qw(wagner36_temperature);
 printf "%.6f\n", wagner36_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0);
@@ -2113,8 +2112,6 @@ Result (six decimal places): `250.000000`. The `_f32` function takes the same ar
 `dippr_100_temperature(c, y, t_lo, t_hi)`
 
 Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
-
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```perl
 use Math::RiceMath::ChemProps qw(dippr_100_temperature);
@@ -2129,8 +2126,6 @@ Result (six decimal places): `250.000000`. The `_f32` function takes the same ar
 
 Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
 
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
-
 ```perl
 use Math::RiceMath::ChemProps qw(dippr_101_temperature);
 printf "%.6f\n", dippr_101_temperature([1.0, -100.0, 0.0, 0.0, 0.0], 1.8221188003905089, 200.0, 450.0);
@@ -2143,8 +2138,6 @@ Result (six decimal places): `250.000000`. The `_f32` function takes the same ar
 `dippr_102_temperature(c, y, t_lo, t_hi)`
 
 Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
-
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```perl
 use Math::RiceMath::ChemProps qw(dippr_102_temperature);
@@ -2159,8 +2152,6 @@ Result (six decimal places): `250.000000`. The `_f32` function takes the same ar
 
 Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
 
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
-
 ```perl
 use Math::RiceMath::ChemProps qw(dippr_104_temperature);
 printf "%.6f\n", dippr_104_temperature([1.0, 100.0, 0.0, 0.0, 0.0], 1.4, 200.0, 450.0);
@@ -2173,8 +2164,6 @@ Result (six decimal places): `250.000000`. The `_f32` function takes the same ar
 `dippr_105_temperature(c, y, t_lo, t_hi)`
 
 Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
-
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```perl
 use Math::RiceMath::ChemProps qw(dippr_105_temperature);
@@ -2189,8 +2178,6 @@ Result (six decimal places): `250.000000`. The `_f32` function takes the same ar
 
 Inputs: `c`: finite coefficients; `tc`: positive temperature in K; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
 
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
-
 ```perl
 use Math::RiceMath::ChemProps qw(dippr_106_temperature);
 printf "%.6f\n", dippr_106_temperature([0.5, 0.3, 0.0, 0.0, 0.0], 600.0, 0.4253486341099755, 200.0, 450.0);
@@ -2203,8 +2190,6 @@ Result (six decimal places): `250.000000`. The `_f32` function takes the same ar
 `dippr_107_temperature(c, y, t_lo, t_hi)`
 
 Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
-
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```perl
 use Math::RiceMath::ChemProps qw(dippr_107_temperature);
@@ -2219,8 +2204,6 @@ Result (six decimal places): `250.000000`. The `_f32` function takes the same ar
 
 Inputs: `x`: nonnegative fractions that sum to one; `tc`: finite caller values. Result: one number in K.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
-
 ```perl
 use Math::RiceMath::ChemProps qw(kay_tc);
 printf "%.6f\n", kay_tc([0.25, 0.75], [400.0, 520.0]);
@@ -2233,8 +2216,6 @@ Result (six decimal places): `490.000000`. The `_f32` function takes the same ar
 `kay_pc(x, pc)`
 
 Inputs: `x`: nonnegative fractions that sum to one; `pc`: finite caller values. Result: one number in the input pressure unit.
-
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```perl
 use Math::RiceMath::ChemProps qw(kay_pc);
@@ -2249,8 +2230,6 @@ Result (six decimal places): `3325000.000000`. The `_f32` function takes the sam
 
 Inputs: `x`: nonnegative fractions that sum to one; `omega`: finite caller values. Result: one number in dimensionless.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
-
 ```perl
 use Math::RiceMath::ChemProps qw(kay_omega);
 printf "%.6f\n", kay_omega([0.25, 0.75], [0.1, 0.3]);
@@ -2264,8 +2243,6 @@ Result (six decimal places): `0.250000`. The `_f32` function takes the same argu
 
 Inputs: `sigma_i`: finite caller values; `sigma_j`: finite caller values. Result: one number in the input length unit.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
-
 ```perl
 use Math::RiceMath::ChemProps qw(lorentz_sigma);
 printf "%.6f\n", lorentz_sigma(3.0, 4.0);
@@ -2278,8 +2255,6 @@ Result (six decimal places): `3.500000`. The `_f32` function takes the same argu
 `berthelot_epsilon(eps_i, eps_j, k_ij)`
 
 Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: finite caller values. Result: one number in the input energy or temperature unit.
-
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```perl
 use Math::RiceMath::ChemProps qw(berthelot_epsilon);

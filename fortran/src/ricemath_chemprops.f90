@@ -1677,6 +1677,17 @@ contains
     status = rm_chemprops_record_eval_f32(r, t, out, d)
     call fill_field(d, field)
   end subroutine
+  logical function wrong_length(actual, expected, name, status, field) result(wrong)
+    integer, intent(in) :: actual, expected
+    character(len=*), intent(in) :: name
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    wrong = actual /= expected
+    status = 0
+    if (.not. wrong) return
+    status = 257
+    if (present(field)) field = name
+  end function
   subroutine wagner_temperature(coef, tc, pc, p, t_lo, t_hi, out, status, field)
     real(c_double), intent(in) :: coef(:), tc, pc, p, t_lo, t_hi
     real(c_double), intent(out) :: out
@@ -1684,11 +1695,7 @@ contains
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    if (size(coef) /= 4) then
-      status = 257
-      if (present(field)) field = 'coef'
-      return
-    end if
+    if (wrong_length(size(coef), 4, 'coef', status, field)) return
     status = rm_chemprops_wagner_temperature(coef, tc, pc, p, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
@@ -1699,11 +1706,7 @@ contains
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    if (size(coef) /= 4) then
-      status = 257
-      if (present(field)) field = 'coef'
-      return
-    end if
+    if (wrong_length(size(coef), 4, 'coef', status, field)) return
     status = rm_chemprops_wagner_temperature_f32(coef, tc, pc, p, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
@@ -1714,11 +1717,7 @@ contains
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    if (size(coef) /= 4) then
-      status = 257
-      if (present(field)) field = 'coef'
-      return
-    end if
+    if (wrong_length(size(coef), 4, 'coef', status, field)) return
     status = rm_chemprops_wagner36_temperature(coef, tc, pc, p, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
@@ -1729,11 +1728,7 @@ contains
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    if (size(coef) /= 4) then
-      status = 257
-      if (present(field)) field = 'coef'
-      return
-    end if
+    if (wrong_length(size(coef), 4, 'coef', status, field)) return
     status = rm_chemprops_wagner36_temperature_f32(coef, tc, pc, p, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
@@ -1744,11 +1739,7 @@ contains
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    if (size(c) /= 5) then
-      status = 257
-      if (present(field)) field = 'c'
-      return
-    end if
+    if (wrong_length(size(c), 5, 'c', status, field)) return
     status = rm_chemprops_dippr_100_temperature(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
@@ -1759,11 +1750,7 @@ contains
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    if (size(c) /= 5) then
-      status = 257
-      if (present(field)) field = 'c'
-      return
-    end if
+    if (wrong_length(size(c), 5, 'c', status, field)) return
     status = rm_chemprops_dippr_100_temperature_f32(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
@@ -1774,11 +1761,7 @@ contains
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    if (size(c) /= 5) then
-      status = 257
-      if (present(field)) field = 'c'
-      return
-    end if
+    if (wrong_length(size(c), 5, 'c', status, field)) return
     status = rm_chemprops_dippr_101_temperature(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
@@ -1789,11 +1772,7 @@ contains
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    if (size(c) /= 5) then
-      status = 257
-      if (present(field)) field = 'c'
-      return
-    end if
+    if (wrong_length(size(c), 5, 'c', status, field)) return
     status = rm_chemprops_dippr_101_temperature_f32(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
@@ -1804,11 +1783,7 @@ contains
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    if (size(c) /= 4) then
-      status = 257
-      if (present(field)) field = 'c'
-      return
-    end if
+    if (wrong_length(size(c), 4, 'c', status, field)) return
     status = rm_chemprops_dippr_102_temperature(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
@@ -1819,11 +1794,7 @@ contains
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    if (size(c) /= 4) then
-      status = 257
-      if (present(field)) field = 'c'
-      return
-    end if
+    if (wrong_length(size(c), 4, 'c', status, field)) return
     status = rm_chemprops_dippr_102_temperature_f32(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
@@ -1834,11 +1805,7 @@ contains
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    if (size(c) /= 5) then
-      status = 257
-      if (present(field)) field = 'c'
-      return
-    end if
+    if (wrong_length(size(c), 5, 'c', status, field)) return
     status = rm_chemprops_dippr_104_temperature(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
@@ -1849,11 +1816,7 @@ contains
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    if (size(c) /= 5) then
-      status = 257
-      if (present(field)) field = 'c'
-      return
-    end if
+    if (wrong_length(size(c), 5, 'c', status, field)) return
     status = rm_chemprops_dippr_104_temperature_f32(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
@@ -1864,11 +1827,7 @@ contains
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    if (size(c) /= 4) then
-      status = 257
-      if (present(field)) field = 'c'
-      return
-    end if
+    if (wrong_length(size(c), 4, 'c', status, field)) return
     status = rm_chemprops_dippr_105_temperature(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
@@ -1879,11 +1838,7 @@ contains
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    if (size(c) /= 4) then
-      status = 257
-      if (present(field)) field = 'c'
-      return
-    end if
+    if (wrong_length(size(c), 4, 'c', status, field)) return
     status = rm_chemprops_dippr_105_temperature_f32(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
@@ -1894,11 +1849,7 @@ contains
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    if (size(c) /= 5) then
-      status = 257
-      if (present(field)) field = 'c'
-      return
-    end if
+    if (wrong_length(size(c), 5, 'c', status, field)) return
     status = rm_chemprops_dippr_106_temperature(c, tc, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
@@ -1909,11 +1860,7 @@ contains
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    if (size(c) /= 5) then
-      status = 257
-      if (present(field)) field = 'c'
-      return
-    end if
+    if (wrong_length(size(c), 5, 'c', status, field)) return
     status = rm_chemprops_dippr_106_temperature_f32(c, tc, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
@@ -1924,11 +1871,7 @@ contains
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    if (size(c) /= 5) then
-      status = 257
-      if (present(field)) field = 'c'
-      return
-    end if
+    if (wrong_length(size(c), 5, 'c', status, field)) return
     status = rm_chemprops_dippr_107_temperature(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
@@ -1939,11 +1882,7 @@ contains
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    if (size(c) /= 5) then
-      status = 257
-      if (present(field)) field = 'c'
-      return
-    end if
+    if (wrong_length(size(c), 5, 'c', status, field)) return
     status = rm_chemprops_dippr_107_temperature_f32(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine

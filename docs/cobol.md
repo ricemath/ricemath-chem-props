@@ -5,6 +5,9 @@ Compile examples with `cobc -x -free -fstatic-call -Icobol/copy`, and link the C
 
 ## Inverse functions and mixture rules
 
+Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
+
 Use this common program setup, followed by one call below and the common finish.
 All examples use double precision. Each call shows its output after rounding to six decimal places.
 
@@ -65,8 +68,6 @@ Common finish:
 
 Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: finite caller values; `p`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
 
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
-
 ```cobol
     move -7.8 to v-coef(1)
     move 1.6 to v-coef(2)
@@ -96,8 +97,6 @@ Result (six decimal places): `250.000000`. For f32, use `rm_cobol_wagner_tempera
 `wagner36_temperature(coef, tc, pc, p, t_lo, t_hi)`
 
 Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: finite caller values; `p`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
-
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```cobol
     move -7.8 to v-coef(1)
@@ -129,8 +128,6 @@ Result (six decimal places): `250.000000`. For f32, use `rm_cobol_wagner36_tempe
 
 Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
 
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
-
 ```cobol
     move 2.0 to v-c(1)
     move 0.5 to v-c(2)
@@ -157,8 +154,6 @@ Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_100_temp
 `dippr_101_temperature(c, y, t_lo, t_hi)`
 
 Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
-
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```cobol
     move 1.0 to v-c(1)
@@ -187,8 +182,6 @@ Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_101_temp
 
 Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
 
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
-
 ```cobol
     move 1.0 to v-c(1)
     move 1.0 to v-c(2)
@@ -214,8 +207,6 @@ Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_102_temp
 `dippr_104_temperature(c, y, t_lo, t_hi)`
 
 Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
-
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```cobol
     move 1.0 to v-c(1)
@@ -244,8 +235,6 @@ Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_104_temp
 
 Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
 
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
-
 ```cobol
     move 1.0 to v-c(1)
     move 0.25 to v-c(2)
@@ -271,8 +260,6 @@ Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_105_temp
 `dippr_106_temperature(c, tc, y, t_lo, t_hi)`
 
 Inputs: `c`: finite coefficients; `tc`: positive temperature in K; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
-
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```cobol
     move 0.5 to v-c(1)
@@ -303,8 +290,6 @@ Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_106_temp
 
 Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
 
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
-
 ```cobol
     move 1.0 to v-c(1)
     move 100.0 to v-c(2)
@@ -332,8 +317,6 @@ Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_107_temp
 
 Inputs: `x`: nonnegative fractions that sum to one; `tc`: finite caller values. Result: one number in K.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
-
 ```cobol
     move 0.25 to v-x(1)
     move 0.75 to v-x(2)
@@ -358,8 +341,6 @@ Result (six decimal places): `490.000000`. For f32, use `rm_cobol_kay_tc_f32` fr
 `kay_pc(x, pc)`
 
 Inputs: `x`: nonnegative fractions that sum to one; `pc`: finite caller values. Result: one number in the input pressure unit.
-
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```cobol
     move 0.25 to v-x(1)
@@ -386,8 +367,6 @@ Result (six decimal places): `3325000.000000`. For f32, use `rm_cobol_kay_pc_f32
 
 Inputs: `x`: nonnegative fractions that sum to one; `omega`: finite caller values. Result: one number in dimensionless.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
-
 ```cobol
     move 0.25 to v-x(1)
     move 0.75 to v-x(2)
@@ -413,8 +392,6 @@ Result (six decimal places): `0.250000`. For f32, use `rm_cobol_kay_omega_f32` f
 
 Inputs: `sigma_i`: finite caller values; `sigma_j`: finite caller values. Result: one number in the input length unit.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
-
 ```cobol
     move 3.0 to v-sigma-i
     move 4.0 to v-sigma-j
@@ -433,8 +410,6 @@ Result (six decimal places): `3.500000`. For f32, use `rm_cobol_lorentz_sigma_f3
 `berthelot_epsilon(eps_i, eps_j, k_ij)`
 
 Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: finite caller values. Result: one number in the input energy or temperature unit.
-
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```cobol
     move 100.0 to v-eps-i

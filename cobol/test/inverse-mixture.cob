@@ -45,6 +45,7 @@
        01 file-kind usage binary-long.
        01 rows usage binary-long value 0.
        01 problems usage binary-long value 0.
+       01 entry-point usage program-pointer.
        01 token pic x(128).
        01 end-flag pic 9.
        procedure division.
@@ -178,174 +179,156 @@
        call-double.
            evaluate function trim(ws-column(1))
              when "wagner_temperature"
-               call "rm_chemprops_wagner_temperature" using
-                   by reference a(1)
-                   by value a(5) a(6) e(1) e(2) e(3)
-                   by reference out64 RM-DETAIL returning rc
-               end-call
+               set entry-point to entry "rm_chemprops_wagner_temperature"
              when "wagner36_temperature"
-               call "rm_chemprops_wagner36_temperature" using
+               set entry-point to entry "rm_chemprops_wagner36_temperature"
+             when "dippr_100_temperature"
+               set entry-point to entry "rm_chemprops_dippr_100_temperature"
+             when "dippr_101_temperature"
+               set entry-point to entry "rm_chemprops_dippr_101_temperature"
+             when "dippr_102_temperature"
+               set entry-point to entry "rm_chemprops_dippr_102_temperature"
+             when "dippr_104_temperature"
+               set entry-point to entry "rm_chemprops_dippr_104_temperature"
+             when "dippr_105_temperature"
+               set entry-point to entry "rm_chemprops_dippr_105_temperature"
+             when "dippr_106_temperature"
+               set entry-point to entry "rm_chemprops_dippr_106_temperature"
+             when "dippr_107_temperature"
+               set entry-point to entry "rm_chemprops_dippr_107_temperature"
+             when "kay_tc"
+               set entry-point to entry "rm_chemprops_kay_tc"
+             when "kay_pc"
+               set entry-point to entry "rm_chemprops_kay_pc"
+             when "kay_omega"
+               set entry-point to entry "rm_chemprops_kay_omega"
+             when "lorentz_sigma"
+               set entry-point to entry "rm_chemprops_lorentz_sigma"
+             when "berthelot_epsilon"
+               set entry-point to entry "rm_chemprops_berthelot_epsilon"
+             when other
+               add 1 to problems
+               exit paragraph
+           end-evaluate
+           evaluate function trim(ws-column(1))
+             when "wagner_temperature"
+             when "wagner36_temperature"
+               call entry-point using
                    by reference a(1)
                    by value a(5) a(6) e(1) e(2) e(3)
                    by reference out64 RM-DETAIL returning rc
                end-call
              when "dippr_100_temperature"
-               call "rm_chemprops_dippr_100_temperature" using
-                   by reference a(1)
-                   by value e(1) e(2) e(3)
-                   by reference out64 RM-DETAIL returning rc
-               end-call
              when "dippr_101_temperature"
-               call "rm_chemprops_dippr_101_temperature" using
-                   by reference a(1)
-                   by value e(1) e(2) e(3)
-                   by reference out64 RM-DETAIL returning rc
-               end-call
              when "dippr_102_temperature"
-               call "rm_chemprops_dippr_102_temperature" using
-                   by reference a(1)
-                   by value e(1) e(2) e(3)
-                   by reference out64 RM-DETAIL returning rc
-               end-call
              when "dippr_104_temperature"
-               call "rm_chemprops_dippr_104_temperature" using
-                   by reference a(1)
-                   by value e(1) e(2) e(3)
-                   by reference out64 RM-DETAIL returning rc
-               end-call
              when "dippr_105_temperature"
-               call "rm_chemprops_dippr_105_temperature" using
+             when "dippr_107_temperature"
+               call entry-point using
                    by reference a(1)
                    by value e(1) e(2) e(3)
                    by reference out64 RM-DETAIL returning rc
                end-call
              when "dippr_106_temperature"
-               call "rm_chemprops_dippr_106_temperature" using
+               call entry-point using
                    by reference a(1)
                    by value a(6) e(1) e(2) e(3)
                    by reference out64 RM-DETAIL returning rc
                end-call
-             when "dippr_107_temperature"
-               call "rm_chemprops_dippr_107_temperature" using
-                   by reference a(1)
-                   by value e(1) e(2) e(3)
-                   by reference out64 RM-DETAIL returning rc
-               end-call
              when "kay_tc"
-               call "rm_chemprops_kay_tc" using
-                   by reference a(1) by value n
-                   by reference b(1) by value m
-                   by reference out64 RM-DETAIL returning rc
-               end-call
              when "kay_pc"
-               call "rm_chemprops_kay_pc" using
-                   by reference a(1) by value n
-                   by reference b(1) by value m
-                   by reference out64 RM-DETAIL returning rc
-               end-call
              when "kay_omega"
-               call "rm_chemprops_kay_omega" using
+               call entry-point using
                    by reference a(1) by value n
                    by reference b(1) by value m
                    by reference out64 RM-DETAIL returning rc
                end-call
              when "lorentz_sigma"
-               call "rm_chemprops_lorentz_sigma" using
+               call entry-point using
                    by value a(1) b(1)
                    by reference out64 RM-DETAIL returning rc
                end-call
              when "berthelot_epsilon"
-               call "rm_chemprops_berthelot_epsilon" using
+               call entry-point using
                    by value a(1) b(1) e(1)
                    by reference out64 RM-DETAIL returning rc
                end-call
-             when other
-               add 1 to problems
            end-evaluate.
        call-single.
            evaluate function trim(ws-column(1))
              when "wagner_temperature"
-               call "rm_cobol_wagner_temperature_f32" using
-                   by reference af(1)
-                   by value af(5) af(6) ef(1) ef(2) ef(3)
-                   by reference out32 RM-DETAIL returning rc
-               end-call
+               set entry-point to entry "rm_cobol_wagner_temperature_f32"
              when "wagner36_temperature"
-               call "rm_cobol_wagner36_temperature_f32" using
+               set entry-point to entry "rm_cobol_wagner36_temperature_f32"
+             when "dippr_100_temperature"
+               set entry-point to entry "rm_cobol_dippr_100_temperature_f32"
+             when "dippr_101_temperature"
+               set entry-point to entry "rm_cobol_dippr_101_temperature_f32"
+             when "dippr_102_temperature"
+               set entry-point to entry "rm_cobol_dippr_102_temperature_f32"
+             when "dippr_104_temperature"
+               set entry-point to entry "rm_cobol_dippr_104_temperature_f32"
+             when "dippr_105_temperature"
+               set entry-point to entry "rm_cobol_dippr_105_temperature_f32"
+             when "dippr_106_temperature"
+               set entry-point to entry "rm_cobol_dippr_106_temperature_f32"
+             when "dippr_107_temperature"
+               set entry-point to entry "rm_cobol_dippr_107_temperature_f32"
+             when "kay_tc"
+               set entry-point to entry "rm_cobol_kay_tc_f32"
+             when "kay_pc"
+               set entry-point to entry "rm_cobol_kay_pc_f32"
+             when "kay_omega"
+               set entry-point to entry "rm_cobol_kay_omega_f32"
+             when "lorentz_sigma"
+               set entry-point to entry "rm_cobol_lorentz_sigma_f32"
+             when "berthelot_epsilon"
+               set entry-point to entry "rm_cobol_berthelot_epsilon_f32"
+             when other
+               add 1 to problems
+               exit paragraph
+           end-evaluate
+           evaluate function trim(ws-column(1))
+             when "wagner_temperature"
+             when "wagner36_temperature"
+               call entry-point using
                    by reference af(1)
                    by value af(5) af(6) ef(1) ef(2) ef(3)
                    by reference out32 RM-DETAIL returning rc
                end-call
              when "dippr_100_temperature"
-               call "rm_cobol_dippr_100_temperature_f32" using
-                   by reference af(1)
-                   by value ef(1) ef(2) ef(3)
-                   by reference out32 RM-DETAIL returning rc
-               end-call
              when "dippr_101_temperature"
-               call "rm_cobol_dippr_101_temperature_f32" using
-                   by reference af(1)
-                   by value ef(1) ef(2) ef(3)
-                   by reference out32 RM-DETAIL returning rc
-               end-call
              when "dippr_102_temperature"
-               call "rm_cobol_dippr_102_temperature_f32" using
-                   by reference af(1)
-                   by value ef(1) ef(2) ef(3)
-                   by reference out32 RM-DETAIL returning rc
-               end-call
              when "dippr_104_temperature"
-               call "rm_cobol_dippr_104_temperature_f32" using
-                   by reference af(1)
-                   by value ef(1) ef(2) ef(3)
-                   by reference out32 RM-DETAIL returning rc
-               end-call
              when "dippr_105_temperature"
-               call "rm_cobol_dippr_105_temperature_f32" using
+             when "dippr_107_temperature"
+               call entry-point using
                    by reference af(1)
                    by value ef(1) ef(2) ef(3)
                    by reference out32 RM-DETAIL returning rc
                end-call
              when "dippr_106_temperature"
-               call "rm_cobol_dippr_106_temperature_f32" using
+               call entry-point using
                    by reference af(1)
                    by value af(6) ef(1) ef(2) ef(3)
                    by reference out32 RM-DETAIL returning rc
                end-call
-             when "dippr_107_temperature"
-               call "rm_cobol_dippr_107_temperature_f32" using
-                   by reference af(1)
-                   by value ef(1) ef(2) ef(3)
-                   by reference out32 RM-DETAIL returning rc
-               end-call
              when "kay_tc"
-               call "rm_cobol_kay_tc_f32" using
-                   by reference af(1) by value n
-                   by reference bf(1) by value m
-                   by reference out32 RM-DETAIL returning rc
-               end-call
              when "kay_pc"
-               call "rm_cobol_kay_pc_f32" using
-                   by reference af(1) by value n
-                   by reference bf(1) by value m
-                   by reference out32 RM-DETAIL returning rc
-               end-call
              when "kay_omega"
-               call "rm_cobol_kay_omega_f32" using
+               call entry-point using
                    by reference af(1) by value n
                    by reference bf(1) by value m
                    by reference out32 RM-DETAIL returning rc
                end-call
              when "lorentz_sigma"
-               call "rm_cobol_lorentz_sigma_f32" using
+               call entry-point using
                    by value af(1) bf(1)
                    by reference out32 RM-DETAIL returning rc
                end-call
              when "berthelot_epsilon"
-               call "rm_cobol_berthelot_epsilon_f32" using
+               call entry-point using
                    by value af(1) bf(1) ef(1)
                    by reference out32 RM-DETAIL returning rc
                end-call
-             when other
-               add 1 to problems
            end-evaluate.
