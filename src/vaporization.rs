@@ -264,8 +264,6 @@ const WATSON_ENTHALPY_SPEC: Spec<5> = Spec {
 
 /// Uncertain form of [`watson_enthalpy`]: enthalpy of vaporization, J/mol
 ///
-/// One [`Measured`] for each input, in the order of the plain function. The value has the same
-/// bits as the plain result.
 /// # Usage
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range (`t_ref < tc`, `t <= tc`, all above 0) is within 2
@@ -384,8 +382,6 @@ const PITZER_ENTHALPY_SPEC: Spec<3> = Spec {
 
 /// Uncertain form of [`pitzer_enthalpy`]: enthalpy of vaporization, J/mol
 ///
-/// One [`Measured`] for each input, in the order of the plain function. The value has the same
-/// bits as the plain result.
 /// # Usage
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range (`t <= tc`, all above 0) is within 2 standard
@@ -536,8 +532,6 @@ const CHEN_ENTHALPY_SPEC: Spec<3> = Spec {
 
 /// Uncertain form of [`riedel_enthalpy`]: enthalpy of vaporization at `tb`, J/mol
 ///
-/// One [`Measured`] for each input, in the order of the plain function. The value has the same
-/// bits as the plain result.
 /// # Usage
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range (`tb < tc`, all above 0) is within 2 standard
@@ -609,8 +603,6 @@ pub fn riedel_enthalpy_propagate<T: Float>(
 
 /// Uncertain form of [`chen_enthalpy`]: enthalpy of vaporization at `tb`, J/mol
 ///
-/// One [`Measured`] for each input, in the order of the plain function. The value has the same
-/// bits as the plain result.
 /// # Usage
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range (`tb < tc`, all above 0) is within 2 standard

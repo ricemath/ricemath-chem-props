@@ -321,8 +321,6 @@ const LETSOU_STIEL_VISCOSITY_SPEC: Spec<5> = Spec {
 
 /// Uncertain form of [`letsou_stiel_viscosity`]: liquid viscosity, Pa s
 ///
-/// One [`Measured`] for each input, in the order of the plain function. The value has the same
-/// bits as the plain result.
 /// # Usage
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range is within 2 standard deviations. See
@@ -440,8 +438,6 @@ const CHAPMAN_ENSKOG_VISCOSITY_SPEC: Spec<4> = Spec {
 
 /// Uncertain form of [`chapman_enskog_viscosity`]: dilute-gas viscosity, Pa s
 ///
-/// One [`Measured`] for each input, in the order of the plain function. The value has the same
-/// bits as the plain result.
 /// # Usage
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range is within 2 standard deviations. See
@@ -564,8 +560,6 @@ const SATO_RIEDEL_CONDUCTIVITY_SPEC: Spec<4> = Spec {
 
 /// Uncertain form of [`sato_riedel_conductivity`]: liquid thermal conductivity, W/(m K)
 ///
-/// One [`Measured`] for each input, in the order of the plain function. The value has the same
-/// bits as the plain result.
 /// # Usage
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range is within 2 standard deviations. See
@@ -684,8 +678,6 @@ const EUCKEN_MODIFIED_CONDUCTIVITY_SPEC: Spec<3> = Spec {
 
 /// Uncertain form of [`eucken_conductivity`]: gas conductivity, W/(m K)
 ///
-/// One [`Measured`] for each input, in the order of the plain function. The value has the same
-/// bits as the plain result.
 /// # Usage
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range is within 2 standard deviations. See
@@ -756,8 +748,6 @@ pub fn eucken_conductivity_propagate<T: Float>(
 
 /// Uncertain form of [`eucken_modified_conductivity`]: gas conductivity, W/(m K)
 ///
-/// One [`Measured`] for each input, in the order of the plain function. The value has the same
-/// bits as the plain result.
 /// # Usage
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range is within 2 standard deviations. See

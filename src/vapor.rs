@@ -258,8 +258,6 @@ const ANTOINE_PRESSURE_SPEC: Spec<4> = Spec {
 
 /// Uncertain form of [`antoine_pressure`]: vapor pressure in the unit of the fit
 ///
-/// One [`Measured`] for each input, in the order of the plain function. The value has the same
-/// bits as the plain result.
 /// # Usage
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names `t` when `t` or `t + c` is within 2 standard deviations of 0. See
@@ -374,8 +372,6 @@ const ANTOINE_TEMPERATURE_SPEC: Spec<4> = Spec {
 
 /// Uncertain form of [`antoine_temperature`]: the temperature in the unit of the fit
 ///
-/// One [`Measured`] for each input, in the order of the plain function. The value has the same
-/// bits as the plain result.
 /// # Usage
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names `p` when `p` is within 2 standard deviations of 0, and `b` when `b` is

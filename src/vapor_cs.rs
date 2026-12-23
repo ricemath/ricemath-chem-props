@@ -344,8 +344,6 @@ const AMBROSE_WALTON_PRESSURE_SPEC: Spec<4> = Spec {
 
 /// Uncertain form of [`lee_kesler_pressure`]: vapor pressure, Pa
 ///
-/// One [`Measured`] for each input, in the order of the plain function. The value has the same
-/// bits as the plain result.
 /// # Usage
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range (`t <= tc`, all above 0) is within 2 standard
@@ -418,8 +416,6 @@ pub fn lee_kesler_pressure_propagate<T: Float>(
 
 /// Uncertain form of [`ambrose_walton_pressure`]: vapor pressure, Pa
 ///
-/// One [`Measured`] for each input, in the order of the plain function. The value has the same
-/// bits as the plain result.
 /// # Usage
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range (`t <= tc`, all above 0) is within 2 standard
@@ -518,8 +514,6 @@ const ACENTRIC_FACTOR_SPEC: Spec<2> = Spec {
 
 /// Uncertain form of [`acentric_factor`]: the acentric factor, dimensionless
 ///
-/// One [`Measured`] for each input, in the order of the plain function. The value has the same
-/// bits as the plain result.
 /// # Usage
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input that is within 2 standard deviations of 0. See
@@ -620,8 +614,6 @@ const LEE_KESLER_ACENTRIC_SPEC: Spec<3> = Spec {
 
 /// Uncertain form of [`lee_kesler_acentric`]: the acentric factor, dimensionless
 ///
-/// One [`Measured`] for each input, in the order of the plain function. The value has the same
-/// bits as the plain result.
 /// # Usage
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range (`tb < tc`, all above 0) is within 2 standard
