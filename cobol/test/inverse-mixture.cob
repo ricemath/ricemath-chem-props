@@ -265,84 +265,84 @@
        call-single.
            evaluate function trim(ws-column(1))
              when "wagner_temperature"
-               call "rm_chemprops_wagner_temperature_f32" using
+               call "rm_cobol_wagner_temperature_f32" using
                    by reference af(1)
                    by value af(5) af(6) ef(1) ef(2) ef(3)
                    by reference out32 RM-DETAIL returning rc
                end-call
              when "wagner36_temperature"
-               call "rm_chemprops_wagner36_temperature_f32" using
+               call "rm_cobol_wagner36_temperature_f32" using
                    by reference af(1)
                    by value af(5) af(6) ef(1) ef(2) ef(3)
                    by reference out32 RM-DETAIL returning rc
                end-call
              when "dippr_100_temperature"
-               call "rm_chemprops_dippr_100_temperature_f32" using
+               call "rm_cobol_dippr_100_temperature_f32" using
                    by reference af(1)
                    by value ef(1) ef(2) ef(3)
                    by reference out32 RM-DETAIL returning rc
                end-call
              when "dippr_101_temperature"
-               call "rm_chemprops_dippr_101_temperature_f32" using
+               call "rm_cobol_dippr_101_temperature_f32" using
                    by reference af(1)
                    by value ef(1) ef(2) ef(3)
                    by reference out32 RM-DETAIL returning rc
                end-call
              when "dippr_102_temperature"
-               call "rm_chemprops_dippr_102_temperature_f32" using
+               call "rm_cobol_dippr_102_temperature_f32" using
                    by reference af(1)
                    by value ef(1) ef(2) ef(3)
                    by reference out32 RM-DETAIL returning rc
                end-call
              when "dippr_104_temperature"
-               call "rm_chemprops_dippr_104_temperature_f32" using
+               call "rm_cobol_dippr_104_temperature_f32" using
                    by reference af(1)
                    by value ef(1) ef(2) ef(3)
                    by reference out32 RM-DETAIL returning rc
                end-call
              when "dippr_105_temperature"
-               call "rm_chemprops_dippr_105_temperature_f32" using
+               call "rm_cobol_dippr_105_temperature_f32" using
                    by reference af(1)
                    by value ef(1) ef(2) ef(3)
                    by reference out32 RM-DETAIL returning rc
                end-call
              when "dippr_106_temperature"
-               call "rm_chemprops_dippr_106_temperature_f32" using
+               call "rm_cobol_dippr_106_temperature_f32" using
                    by reference af(1)
                    by value af(6) ef(1) ef(2) ef(3)
                    by reference out32 RM-DETAIL returning rc
                end-call
              when "dippr_107_temperature"
-               call "rm_chemprops_dippr_107_temperature_f32" using
+               call "rm_cobol_dippr_107_temperature_f32" using
                    by reference af(1)
                    by value ef(1) ef(2) ef(3)
                    by reference out32 RM-DETAIL returning rc
                end-call
              when "kay_tc"
-               call "rm_chemprops_kay_tc_f32" using
+               call "rm_cobol_kay_tc_f32" using
                    by reference af(1) by value n
                    by reference bf(1) by value m
                    by reference out32 RM-DETAIL returning rc
                end-call
              when "kay_pc"
-               call "rm_chemprops_kay_pc_f32" using
+               call "rm_cobol_kay_pc_f32" using
                    by reference af(1) by value n
                    by reference bf(1) by value m
                    by reference out32 RM-DETAIL returning rc
                end-call
              when "kay_omega"
-               call "rm_chemprops_kay_omega_f32" using
+               call "rm_cobol_kay_omega_f32" using
                    by reference af(1) by value n
                    by reference bf(1) by value m
                    by reference out32 RM-DETAIL returning rc
                end-call
              when "lorentz_sigma"
-               call "rm_chemprops_lorentz_sigma_f32" using
+               call "rm_cobol_lorentz_sigma_f32" using
                    by value af(1) bf(1)
                    by reference out32 RM-DETAIL returning rc
                end-call
              when "berthelot_epsilon"
-               call "rm_chemprops_berthelot_epsilon_f32" using
+               call "rm_cobol_berthelot_epsilon_f32" using
                    by value af(1) bf(1) ef(1)
                    by reference out32 RM-DETAIL returning rc
                end-call
