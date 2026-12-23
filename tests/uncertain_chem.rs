@@ -1,0 +1,297 @@
+//! Tests of the `_u` and `_propagate` forms of `constantinou_gani`, `density` and `joback`.
+
+use ricemath_chem_props::constantinou_gani::*;
+use ricemath_chem_props::density::*;
+use ricemath_chem_props::joback::*;
+use ricemath_chem_props::uncertain::{Measured, UncertainError};
+
+const REFERENCE: &str = include_str!("data/uncertain_reference.tsv");
+
+fn close(a: f64, b: f64, tol: f64) -> bool {
+    (a - b).abs() <= tol * b.abs().max(1e-300)
+}
+
+/// Gradient and value of the `_propagate` form for a function name and its inputs.
+fn propagate(name: &str, x: &[f64]) -> Option<(f64, Vec<f64>)> {
+    macro_rules! one {
+        ($f:ident) => {{
+            let p = $f([x[0]], [0.0], None).ok()?;
+            (p.output.value, p.gradient.to_vec())
+        }};
+    }
+    macro_rules! many {
+        ($f:ident, $($i:expr),+) => {{
+            let p = $f([$(x[$i]),+], [$(0.0 * x[$i]),+], None).ok()?;
+            (p.output.value, p.gradient.to_vec())
+        }};
+    }
+    Some(match name {
+        "cg_tc" => one!(cg_tc_propagate),
+        "cg_pc" => one!(cg_pc_propagate),
+        "cg_vc" => one!(cg_vc_propagate),
+        "cg_tb" => one!(cg_tb_propagate),
+        "cg_tm" => one!(cg_tm_propagate),
+        "cg_omega" => one!(cg_omega_propagate),
+        "joback_tb" => one!(joback_tb_propagate),
+        "joback_tm" => one!(joback_tm_propagate),
+        "joback_tc" => many!(joback_tc_propagate, 0, 1),
+        "joback_pc" => many!(joback_pc_propagate, 0, 1),
+        "rackett_volume" => many!(rackett_volume_propagate, 0, 1, 2, 3),
+        "rackett_volume_ref" => many!(rackett_volume_ref_propagate, 0, 1, 2, 3, 4),
+        "costald_volume" => many!(costald_volume_propagate, 0, 1, 2, 3),
+        _ => return None,
+    })
+}
+
+#[test]
+fn reference_tsv_replay() {
+    let mut rows = 0;
+    for line in REFERENCE
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+    {
+        let f: Vec<&str> = line.split('\t').collect();
+        let n: usize = f[1].parse().unwrap();
+        let x: Vec<f64> = f[2..2 + n].iter().map(|v| v.parse().unwrap()).collect();
+        let value: f64 = f[2 + n].parse().unwrap();
+        let (v, g) = propagate(f[0], &x).unwrap_or_else(|| panic!("{} {:?}", f[0], x));
+        assert!(close(v, value, 1e-9), "{} value {v} {value}", f[0]);
+        for (k, gk) in g.iter().enumerate() {
+            let want: f64 = f[3 + n + k].parse().unwrap();
+            assert!(close(*gk, want, 1e-9), "{} grad {k}: {gk} {want}", f[0]);
+        }
+        rows += 1;
+    }
+    assert!(rows == 29);
+}
+
+#[test]
+fn value_bits_and_exact_inputs() {
+    for sd in [0.0, 0.01] {
+        let m = |v: f64| Measured::new(v, sd * v.abs()).unwrap();
+        let r = cg_omega_u(m(2.0)).unwrap();
+        assert_eq!(r.value.to_bits(), cg_omega(2.0_f64).unwrap().to_bits());
+        let r = joback_pc_u(m(30.0), m(0.1)).unwrap();
+        assert_eq!(
+            r.value.to_bits(),
+            joback_pc(30.0_f64, 0.1).unwrap().to_bits()
+        );
+        let r = costald_volume_u(m(500.0), m(1e-4), m(0.3), m(300.0)).unwrap();
+        let p = costald_volume(500.0_f64, 1e-4, 0.3, 300.0).unwrap();
+        assert_eq!(r.value.to_bits(), p.to_bits());
+        if sd == 0.0 {
+            assert_eq!(r.std_dev, 0.0);
+        } else {
+            assert!(r.std_dev > 0.0);
+        }
+        let r32 = cg_tc_u(Measured::new(2.0_f32, 0.0).unwrap()).unwrap();
+        assert_eq!(r32.value.to_bits(), cg_tc(2.0_f32).unwrap().to_bits());
+    }
+}
+
+#[test]
+fn near_limit_for_each_input_with_a_range() {
+    let w = |r: Result<ricemath_chem_props::uncertain::Uncertain<f64>, UncertainError>| {
+        r.unwrap().warning.map(|w| w.input)
+    };
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    assert_eq!(w(cg_tc_u(m(1.05, 0.05))), Some("sum"));
+    assert_eq!(w(cg_tc_u(m(2.0, 0.05))), None);
+    assert_eq!(w(cg_vc_u(m(0.005, 0.001))), Some("sum"));
+    assert_eq!(w(cg_omega_u(m(0.05, 0.05))), Some("sum"));
+    assert_eq!(w(joback_tb_u(m(-190.0, 5.0))), Some("sum"));
+    assert_eq!(w(joback_tm_u(m(-120.0, 5.0))), Some("sum"));
+    assert_eq!(w(joback_tc_u(m(10.0, 6.0), m(0.3, 0.0))), Some("tb"));
+    assert_eq!(w(joback_pc_u(m(1.0, 0.6), m(0.0, 0.0))), Some("atoms"));
+    let r = |a, b, c, d| {
+        w(rackett_volume_u(
+            m(a, 1.0),
+            m(b, 1e4),
+            m(c, 0.002),
+            m(d, 1.0),
+        ))
+    };
+    assert_eq!(r(500.0, 4e6, 0.27, 499.0), Some("t"));
+    assert_eq!(r(500.0, 4e6, 0.27, 300.0), None);
+    assert_eq!(r(1.5, 4e6, 0.27, 1.0), Some("tc"));
+    assert_eq!(r(500.0, 1e4, 0.27, 300.0), Some("pc"));
+    assert_eq!(r(500.0, 4e6, 0.001, 300.0), Some("zra"));
+    let c = |a, b, d| {
+        w(costald_volume_u(
+            m(a, 1.0),
+            m(b, 1e-6),
+            m(0.3, 0.01),
+            m(d, 1.0),
+        ))
+    };
+    assert_eq!(c(500.0, 1e-4, 474.0), Some("t"));
+    assert_eq!(c(500.0, 1e-4, 126.0), Some("t"));
+    assert_eq!(c(500.0, 1e-4, 300.0), None);
+    assert_eq!(c(500.0, 1e-6, 300.0), Some("v_star"));
+    assert_eq!(c(1.0, 1e-4, 0.5), Some("tc"));
+    let f = |tc, zra, tr, vr, t| {
+        w(rackett_volume_ref_u(
+            m(tc, 1.0),
+            m(zra, 0.002),
+            m(tr, 0.5),
+            m(vr, 1e-6),
+            m(t, 1.0),
+        ))
+    };
+    assert_eq!(f(500.0, 0.27, 499.5, 1e-4, 300.0), Some("t_ref"));
+    assert_eq!(f(500.0, 0.27, 290.0, 1e-4, 499.5), Some("t"));
+    assert_eq!(f(500.0, 0.27, 290.0, 1e-6, 300.0), Some("v_ref"));
+    assert_eq!(f(500.0, 0.001, 290.0, 1e-4, 300.0), Some("zra"));
+    assert_eq!(f(300.5, 0.27, 290.0, 1e-4, 300.0), Some("tc"));
+}
+
+#[test]
+fn poles_and_infinite_slopes_are_unavailable() {
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let unavailable = |e: UncertainError| matches!(e, UncertainError::Unavailable(_));
+    // pole of cg_pc at sum = -0.10022
+    assert!(unavailable(cg_pc_u(m(-0.1, 0.01)).unwrap_err()));
+    assert_eq!(cg_pc_u(m(-0.1, 0.0)).unwrap().std_dev, 0.0);
+    // zero of the denominator of joback_tc, d = 0 of joback_pc
+    assert!(unavailable(
+        joback_tc_u(m(400.0, 1.0), m(0.0, 0.8)).unwrap_err()
+    ));
+    let atoms = 10.0;
+    let sum = 0.113 + 0.0032 * atoms - 0.01;
+    assert!(unavailable(
+        joback_pc_u(m(atoms, 0.0), m(sum, 0.01)).unwrap_err()
+    ));
+    // critical edge: the slope in t is infinite at t = tc
+    let e =
+        rackett_volume_u(m(500.0, 0.0), m(4e6, 1e4), m(0.27, 0.002), m(500.0, 1.0)).unwrap_err();
+    assert!(unavailable(e));
+    // exact t and tc: the derivative is not used by `_u`
+    let r = rackett_volume_u(m(500.0, 0.0), m(4e6, 1e4), m(0.27, 0.002), m(500.0, 0.0)).unwrap();
+    assert!(r.std_dev > 0.0);
+    // `_propagate` promises the full gradient
+    let e = rackett_volume_propagate([500.0, 4e6, 0.27, 500.0], [0.0; 4], None).unwrap_err();
+    assert!(unavailable(e));
+    // zra = 1: the output is flat, so the slope is 0
+    let p = rackett_volume_propagate::<f64>([500.0, 4e6, 1.0, 500.0], [0.0; 4], None).unwrap();
+    assert!(p.gradient.iter().all(|g| g.is_finite()));
+}
+
+#[test]
+fn bad_std_dev_and_correlation() {
+    assert!(Measured::new(1.0, -1.0).is_err());
+    let e = cg_tc_propagate([2.0], [-0.1], None).unwrap_err();
+    assert_eq!(e, UncertainError::BadStdDev { input: "sum" });
+    assert!(e.to_string().contains("sum"));
+    let u = [0.1, 0.1];
+    let e = joback_tc_propagate([400.0, 0.3], u, Some(&[[1.0, 0.5], [0.4, 1.0]])).unwrap_err();
+    assert!(matches!(e, UncertainError::BadCorrelation { .. }));
+    let e = joback_tc_propagate([400.0, 0.3], u, Some(&[[2.0, 0.0], [0.0, 1.0]])).unwrap_err();
+    assert!(matches!(e, UncertainError::BadCorrelation { .. }));
+    let e = joback_tc_propagate([400.0, 0.3], u, Some(&[[1.0, 1.5], [1.5, 1.0]])).unwrap_err();
+    assert!(matches!(e, UncertainError::BadCorrelation { .. }));
+    let plain = cg_tc_u(Measured::new(0.5_f64, 0.0).unwrap()).unwrap_err();
+    assert!(matches!(plain, UncertainError::Plain(_)));
+}
+
+/// A fixed-seed generator of standard normal numbers.
+struct Normal(u64);
+
+impl Normal {
+    fn uniform(&mut self) -> f64 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+    }
+    fn next(&mut self) -> (f64, f64) {
+        let (a, b) = (self.uniform(), self.uniform());
+        let r = libm::sqrt(-2.0 * libm::log(a));
+        (
+            r * libm::cos(6.283_185_307_179_586 * b),
+            r * libm::sin(6.283_185_307_179_586 * b),
+        )
+    }
+}
+
+/// Standard deviation of `f` over fixed-seed samples with std devs `u` and correlation `rho`
+/// between the first two inputs.
+fn monte_carlo(x: &[f64], u: &[f64], rho: f64, f: &dyn Fn(&[f64]) -> f64) -> f64 {
+    let mut g = Normal(0x9E37_79B9_7F4A_7C15);
+    let n = 40_000;
+    let (mut s, mut s2) = (0.0, 0.0);
+    for _ in 0..n {
+        let mut z = Vec::new();
+        while z.len() < x.len() {
+            let (a, b) = g.next();
+            z.push(a);
+            z.push(b);
+        }
+        if rho != 0.0 {
+            z[1] = rho * z[0] + libm::sqrt(1.0 - rho * rho) * z[1];
+        }
+        let xs: Vec<f64> = x
+            .iter()
+            .zip(&u.iter().zip(&z).map(|(u, z)| u * z).collect::<Vec<_>>())
+            .map(|(x, d)| x + d)
+            .collect();
+        let v = f(&xs);
+        s += v;
+        s2 += v * v;
+    }
+    let mean = s / n as f64;
+    libm::sqrt((s2 / n as f64 - mean * mean).max(0.0))
+}
+
+fn check(sd: f64, mc: f64, what: &str) {
+    assert!(
+        (sd - mc).abs() <= 0.03 * mc,
+        "{what}: {sd} vs Monte Carlo {mc}"
+    );
+}
+
+#[test]
+fn monte_carlo_agreement() {
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    // cg_omega
+    let sd = cg_omega_u(m(2.0, 0.02)).unwrap().std_dev;
+    check(
+        sd,
+        monte_carlo(&[2.0], &[0.02], 0.0, &|x| cg_omega(x[0]).unwrap()),
+        "cg_omega",
+    );
+    // joback_tc
+    let sd = joback_tc_u(m(400.0, 2.0), m(0.3, 0.01)).unwrap().std_dev;
+    let mc = monte_carlo(&[400.0, 0.3], &[2.0, 0.01], 0.0, &|x| {
+        joback_tc(x[0], x[1]).unwrap()
+    });
+    check(sd, mc, "joback_tc");
+    // joback_pc with correlated inputs
+    let p =
+        joback_pc_propagate([10.0, 0.05], [0.5, 0.004], Some(&[[1.0, 0.8], [0.8, 1.0]])).unwrap();
+    let mc = monte_carlo(&[10.0, 0.05], &[0.5, 0.004], 0.8, &|x| {
+        joback_pc(x[0], x[1]).unwrap()
+    });
+    check(p.output.std_dev, mc, "joback_pc correlated");
+    // rackett_volume
+    let sd = rackett_volume_u(m(500.0, 2.0), m(4e6, 4e4), m(0.27, 0.002), m(300.0, 2.0))
+        .unwrap()
+        .std_dev;
+    let mc = monte_carlo(
+        &[500.0, 4e6, 0.27, 300.0],
+        &[2.0, 4e4, 0.002, 2.0],
+        0.0,
+        &|x| rackett_volume(x[0], x[1], x[2], x[3]).unwrap(),
+    );
+    check(sd, mc, "rackett_volume");
+    // costald_volume
+    let sd = costald_volume_u(m(500.0, 2.0), m(1e-4, 1e-6), m(0.3, 0.02), m(300.0, 2.0))
+        .unwrap()
+        .std_dev;
+    let mc = monte_carlo(
+        &[500.0, 1e-4, 0.3, 300.0],
+        &[2.0, 1e-6, 0.02, 2.0],
+        0.0,
+        &|x| costald_volume(x[0], x[1], x[2], x[3]).unwrap(),
+    );
+    check(sd, mc, "costald_volume");
+}
