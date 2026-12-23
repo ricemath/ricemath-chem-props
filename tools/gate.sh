@@ -491,8 +491,8 @@ export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 rm -rf target/csharp
 dotnet restore csharp/tests/RiceMath.ChemProps.Tests.csproj --configfile csharp/nuget.config
 dotnet build --no-restore -warnaserror csharp/tests/RiceMath.ChemProps.Tests.csproj
-dotnet format whitespace csharp/tests/RiceMath.ChemProps.Tests.csproj --verify-no-changes --no-restore
-dotnet format style csharp/tests/RiceMath.ChemProps.Tests.csproj --verify-no-changes --no-restore
+dotnet format csharp/src/RiceMath.ChemProps.csproj --verify-no-changes --no-restore
+dotnet format csharp/tests/RiceMath.ChemProps.Tests.csproj --verify-no-changes --no-restore
 RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" \
   dotnet target/csharp/bin/RiceMath.ChemProps.Tests/Debug/net10.0/RiceMath.ChemProps.Tests.dll
 
