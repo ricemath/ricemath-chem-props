@@ -400,80 +400,18 @@ fn part3_value_bits_and_exact_inputs() {
     }
     for sd in [0.0, 0.001] {
         let mm = |v: f64| m(v, sd * v.abs());
-        bits!(
-            mm,
-            eucken_conductivity_u,
-            eucken_conductivity,
-            44.0,
-            30.0,
-            1e-5
-        );
-        bits!(
-            mm,
-            eucken_modified_conductivity_u,
-            eucken_modified_conductivity,
-            44.0,
-            30.0,
-            1e-5
-        );
-        bits!(
-            mm,
-            antoine_pressure_u,
-            antoine_pressure,
-            5.0,
-            1200.0,
-            -40.0,
-            350.0
-        );
-        bits!(
-            mm,
-            antoine_temperature_u,
-            antoine_temperature,
-            5.0,
-            1200.0,
-            -40.0,
-            1e3
-        );
-        bits!(
-            mm,
-            lee_kesler_pressure_u,
-            lee_kesler_pressure,
-            560.0,
-            4.5e6,
-            0.35,
-            300.0
-        );
-        bits!(
-            mm,
-            ambrose_walton_pressure_u,
-            ambrose_walton_pressure,
-            560.0,
-            4.5e6,
-            0.35,
-            300.0
-        );
-        bits!(mm, acentric_factor_u, acentric_factor, 4.5e6, 5e5);
-        bits!(
-            mm,
-            lee_kesler_acentric_u,
-            lee_kesler_acentric,
-            640.0,
-            3.2e6,
-            400.0
-        );
-        bits!(
-            mm,
-            watson_enthalpy_u,
-            watson_enthalpy,
-            560.0,
-            350.0,
-            3e4,
-            0.38,
-            300.0
-        );
-        bits!(mm, pitzer_enthalpy_u, pitzer_enthalpy, 560.0, 0.35, 300.0);
-        bits!(mm, riedel_enthalpy_u, riedel_enthalpy, 560.0, 4.5e6, 350.0);
-        bits!(mm, chen_enthalpy_u, chen_enthalpy, 560.0, 4.5e6, 350.0);
+        bits! {mm, eucken_conductivity_u, eucken_conductivity, 44.0, 30.0, 1e-5}
+        bits! {mm, eucken_modified_conductivity_u, eucken_modified_conductivity, 44.0, 30.0, 1e-5}
+        bits! {mm, antoine_pressure_u, antoine_pressure, 5.0, 1200.0, -40.0, 350.0}
+        bits! {mm, antoine_temperature_u, antoine_temperature, 5.0, 1200.0, -40.0, 1e3}
+        bits! {mm, lee_kesler_pressure_u, lee_kesler_pressure, 560.0, 4.5e6, 0.35, 300.0}
+        bits! {mm, ambrose_walton_pressure_u, ambrose_walton_pressure, 560.0, 4.5e6, 0.35, 300.0}
+        bits! {mm, acentric_factor_u, acentric_factor, 4.5e6, 5e5}
+        bits! {mm, lee_kesler_acentric_u, lee_kesler_acentric, 640.0, 3.2e6, 400.0}
+        bits! {mm, watson_enthalpy_u, watson_enthalpy, 560.0, 350.0, 3e4, 0.38, 300.0}
+        bits! {mm, pitzer_enthalpy_u, pitzer_enthalpy, 560.0, 0.35, 300.0}
+        bits! {mm, riedel_enthalpy_u, riedel_enthalpy, 560.0, 4.5e6, 350.0}
+        bits! {mm, chen_enthalpy_u, chen_enthalpy, 560.0, 4.5e6, 350.0}
         let rec = record("dippr101");
         let r = record_eval_u(&rec, mm(300.0)).unwrap();
         assert_eq!(
@@ -629,65 +567,34 @@ fn part3_bad_std_dev_and_correlation() {
 /// through the plain function (one with correlated inputs), then they agree.
 #[test]
 fn part3_monte_carlo() {
-    let sd = eucken_conductivity_u(m(44.0, 0.5), m(30.0, 1.0), m(1e-5, 2e-7))
-        .unwrap()
-        .std_dev;
-    let mc = monte_carlo(&[44.0, 30.0, 1e-5], &[0.5, 1.0, 2e-7], 0.0, &|x| {
-        eucken_conductivity(x[0], x[1], x[2]).unwrap()
-    });
-    check(sd, mc, "eucken");
-    let sd = antoine_pressure_u(m(5.0, 0.02), m(1200.0, 10.0), m(-40.0, 1.0), m(350.0, 1.0))
-        .unwrap()
-        .std_dev;
-    let mc = monte_carlo(
-        &[5.0, 1200.0, -40.0, 350.0],
-        &[0.02, 10.0, 1.0, 1.0],
-        0.0,
-        &|x| antoine_pressure(x[0], x[1], x[2], x[3]).unwrap(),
-    );
-    check(sd, mc, "antoine_pressure");
+    macro_rules! mc {
+        ($name:expr, $rho:expr, $f:ident, $g:ident, $(($v:expr, $s:expr)),+) => {{
+            let sd = $f($(m($v, $s)),+).unwrap().std_dev;
+            let mc = monte_carlo(&[$($v),+], &[$($s),+], $rho, &|x| {
+                let mut it = x.iter().copied();
+                $g($({ let _ = $v; it.next().unwrap() }),+).unwrap()
+            });
+            check(sd, mc, $name);
+        }};
+    }
+    mc! {"eucken", 0.0, eucken_conductivity_u, eucken_conductivity, (44.0, 0.5), (30.0, 1.0), (1e-5, 2e-7)}
+    mc! {"antoine", 0.0, antoine_pressure_u, antoine_pressure, (5.0, 0.02), (1200.0, 10.0), (-40.0, 1.0), (350.0, 1.0)}
+    mc! {"riedel", 0.0, riedel_enthalpy_u, riedel_enthalpy, (560.0, 2.0), (4.5e6, 1e5), (350.0, 2.0)}
+    mc! {"watson", 0.0, watson_enthalpy_u, watson_enthalpy, (560.0, 2.0), (350.0, 2.0), (3e4, 300.0), (0.38, 0.02), (300.0, 2.0)}
     // lee_kesler_pressure with tc and pc correlated
+    let (x, u) = ([560.0, 4.5e6, 0.35, 300.0], [3.0, 1e5, 0.01, 2.0]);
     let mut r = [[0.0; 4]; 4];
     for (i, row) in r.iter_mut().enumerate() {
         row[i] = 1.0;
     }
-    r[0][1] = 0.7;
-    r[1][0] = 0.7;
-    let p =
-        lee_kesler_pressure_propagate([560.0, 4.5e6, 0.35, 300.0], [3.0, 1e5, 0.01, 2.0], Some(&r))
-            .unwrap();
-    let mc = monte_carlo(
-        &[560.0, 4.5e6, 0.35, 300.0],
-        &[3.0, 1e5, 0.01, 2.0],
-        0.7,
-        &|x| lee_kesler_pressure(x[0], x[1], x[2], x[3]).unwrap(),
-    );
-    check(p.output.std_dev, mc, "lee_kesler_pressure correlated");
-    let sd = riedel_enthalpy_u(m(560.0, 2.0), m(4.5e6, 1e5), m(350.0, 2.0))
-        .unwrap()
-        .std_dev;
-    let mc = monte_carlo(&[560.0, 4.5e6, 350.0], &[2.0, 1e5, 2.0], 0.0, &|x| {
-        riedel_enthalpy(x[0], x[1], x[2]).unwrap()
+    (r[0][1], r[1][0]) = (0.7, 0.7);
+    let p = lee_kesler_pressure_propagate(x, u, Some(&r)).unwrap();
+    let mc = monte_carlo(&x, &u, 0.7, &|x| {
+        lee_kesler_pressure(x[0], x[1], x[2], x[3]).unwrap()
     });
-    check(sd, mc, "riedel_enthalpy");
+    check(p.output.std_dev, mc, "lee_kesler_pressure correlated");
     let rec = record("dippr101");
     let sd = record_eval_u(&rec, m(300.0, 3.0)).unwrap().std_dev;
     let mc = monte_carlo(&[300.0], &[3.0], 0.0, &|x| record_eval(&rec, x[0]).unwrap());
     check(sd, mc, "record_eval");
-    let sd = watson_enthalpy_u(
-        m(560.0, 2.0),
-        m(350.0, 2.0),
-        m(3e4, 300.0),
-        m(0.38, 0.02),
-        m(300.0, 2.0),
-    )
-    .unwrap()
-    .std_dev;
-    let mc = monte_carlo(
-        &[560.0, 350.0, 3e4, 0.38, 300.0],
-        &[2.0, 2.0, 300.0, 0.02, 2.0],
-        0.0,
-        &|x| watson_enthalpy(x[0], x[1], x[2], x[3], x[4]).unwrap(),
-    );
-    check(sd, mc, "watson_enthalpy");
 }
