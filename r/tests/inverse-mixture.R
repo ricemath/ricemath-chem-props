@@ -14,12 +14,12 @@ test_file("r/tests/testthat/test-inverse-mixture.R", stop_on_failure = TRUE)
 # Given the R page examples, when evaluated through the public wrappers, then
 # each displayed result matches the actual value rounded to six places.
 page <- readLines(file.path(root, "docs/r.md"))
-examples <- which(page == "```r")
+examples <- grep("^\\| `", page, value = TRUE)
 stopifnot(length(examples) == 14L)
-for (line in examples) {
-  call <- page[line + 1L]
-  result_line <- grep("^Result \\(six decimal places\\):", page[(line + 3L):length(page)])[1L]
-  expected <- sub(".*: `([^`]+)`.*", "\\1", page[line + 2L + result_line])
+for (row in examples) {
+  cells <- strsplit(row, " | ", fixed = TRUE)[[1]]
+  call <- sub("^`(.*)`$", "\\1", cells[4L])
+  expected <- sub("^`(.*)` \\|$", "\\1", cells[5L])
   actual <- sprintf("%.6f", eval(parse(text = call), envir = chemprops_test_env))
   stopifnot(identical(actual, expected))
 }
