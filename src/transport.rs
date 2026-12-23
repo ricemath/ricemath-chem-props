@@ -53,6 +53,10 @@
 
 use crate::error::{Error, at_most, finite, invalid, positive, value_positive};
 use crate::float::Float;
+use crate::uncertain::{
+    Limits, Measured, Propagated, Spec, Uncertain, UncertainError, lin_sd, near, run_propagate,
+    run_u,
+};
 
 /// Letsou-Stiel liquid viscosity: `eta = (e0 + omega e1) / xi`, with `e0`, `e1` and
 /// `xi` defined in the module formula. The result is in Pa s.
@@ -268,4 +272,427 @@ pub fn eucken_modified_conductivity<T: Float>(mw: T, cv: T, eta: T) -> Result<T,
     let cv = positive("cv", cv)?;
     let eta = positive("eta", eta)?;
     value_positive((eta * (1.32 * cv + 1.77 * crate::GAS_CONSTANT)) / (mw * 1e-3))
+}
+
+fn grad_letsou(x: [f64; 5]) -> [f64; 5] {
+    let [tc, pc, omega, mw, t] = x;
+    let tr = t / tc;
+    let tr2 = tr * tr;
+    let e0 = ((1.5174 - 2.135 * tr) + 0.75 * tr2) * 1e-5;
+    let e1 = ((4.2552 - 7.674 * tr) + 3.4 * tr2) * 1e-5;
+    let d0 = (-2.135 + 1.5 * tr) * 1e-5;
+    let d1 = (-7.674 + 6.8 * tr) * 1e-5;
+    let xi = ((2173.424 * libm::pow(tc, 1.0 / 6.0)) / libm::sqrt(mw)) / libm::pow(pc, 2.0 / 3.0);
+    let eta = (e0 + omega * e1) / xi;
+    let dn = (d0 + omega * d1) / xi;
+    [
+        dn * (-t / (tc * tc)) - eta / (6.0 * tc),
+        eta * (2.0 / 3.0) / pc,
+        e1 / xi,
+        eta / (2.0 * mw),
+        dn / tc,
+    ]
+}
+
+fn limits_letsou(x: [f64; 5], u: [f64; 5], _r: [[f64; 5]; 5]) -> Limits {
+    let ([x0, x1, _, x3, x4], [u0, u1, _, u3, u4]) = (x, u);
+    Limits {
+        warning: near(x0, u0, 0.0, f64::INFINITY)
+            .then_some("tc")
+            .or_else(|| near(x1, u1, 0.0, f64::INFINITY).then_some("pc"))
+            .or_else(|| near(x3, u3, 0.0, f64::INFINITY).then_some("mw"))
+            .or_else(|| near(x4, u4, 0.0, f64::INFINITY).then_some("t")),
+        pole: None,
+    }
+}
+
+const LETSOU_STIEL_VISCOSITY_SPEC: Spec<5> = Spec {
+    names: ["tc", "pc", "omega", "mw", "t"],
+    noslope: [
+        "the slope for input `tc` is not finite here",
+        "the slope for input `pc` is not finite here",
+        "the slope for input `omega` is not finite here",
+        "the slope for input `mw` is not finite here",
+        "the slope for input `t` is not finite here",
+    ],
+    grad: grad_letsou,
+    limits: limits_letsou,
+};
+
+/// Uncertain form of [`letsou_stiel_viscosity`]: liquid viscosity, Pa s
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::transport::letsou_stiel_viscosity_u;
+/// // Invented inputs, not property data.
+/// let r = letsou_stiel_viscosity_u(
+///     Measured::new(600.0, 5.0).unwrap(),
+///     Measured::new(3.0e6, 1.0e4).unwrap(),
+///     Measured::new(0.3, 0.01).unwrap(),
+///     Measured::new(100.0, 1.0).unwrap(),
+///     Measured::new(350.0, 1.0).unwrap(),
+/// ).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`letsou_stiel_viscosity_propagate`] for arrays, correlation and the gradient.
+///
+/// # See also
+///
+/// [`letsou_stiel_viscosity_propagate`] for arrays, correlation and the gradient.
+pub fn letsou_stiel_viscosity_u<T: Float>(
+    tc: Measured<T>,
+    pc: Measured<T>,
+    omega: Measured<T>,
+    mw: Measured<T>,
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_u(
+        &LETSOU_STIEL_VISCOSITY_SPEC,
+        letsou_stiel_viscosity(tc.value(), pc.value(), omega.value(), mw.value(), t.value()),
+        [tc, pc, omega, mw, t],
+    )
+}
+
+/// Lower-level form of [`letsou_stiel_viscosity_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::transport::letsou_stiel_viscosity_propagate;
+/// // Invented inputs, not property data.
+/// let p = letsou_stiel_viscosity_propagate([600.0, 3.0e6, 0.3, 100.0, 350.0], [5.0, 1.0e4, 0.01, 1.0, 1.0], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`letsou_stiel_viscosity_u`] for the form with one measured number per input.
+///
+/// # See also
+///
+/// [`letsou_stiel_viscosity_u`] for the form with one measured number per input.
+pub fn letsou_stiel_viscosity_propagate<T: Float>(
+    x: [T; 5],
+    u: [T; 5],
+    r: Option<&[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let [xv0, xv1, xv2, xv3, xv4] = x;
+    run_propagate(
+        &LETSOU_STIEL_VISCOSITY_SPEC,
+        letsou_stiel_viscosity(xv0, xv1, xv2, xv3, xv4),
+        x,
+        u,
+        r,
+    )
+}
+
+fn grad_chapman(x: [f64; 4]) -> [f64; 4] {
+    let [mw, sigma, eps_k, t] = x;
+    let ts = t / eps_k;
+    let om = (1.16145 * libm::pow(ts, -0.14874) + 0.52487 * libm::exp(-0.77320 * ts))
+        + 2.16178 * libm::exp(-2.43787 * ts);
+    let dom = ((-0.14874 * 1.16145) * libm::pow(ts, -1.14874)
+        + (-0.77320 * 0.52487) * libm::exp(-0.77320 * ts))
+        + (-2.43787 * 2.16178) * libm::exp(-2.43787 * ts);
+    let eta = (2.669e-6 * libm::sqrt(mw * t)) / ((sigma * sigma) * om);
+    let r = dom / om;
+    [
+        eta / (2.0 * mw),
+        -2.0 * eta / sigma,
+        eta * r * t / (eps_k * eps_k),
+        eta * (1.0 / (2.0 * t) - r / eps_k),
+    ]
+}
+
+fn limits_chapman(x: [f64; 4], u: [f64; 4], _r: [[f64; 4]; 4]) -> Limits {
+    let ([x0, x1, x2, x3], [u0, u1, u2, u3]) = (x, u);
+    Limits {
+        warning: near(x0, u0, 0.0, f64::INFINITY)
+            .then_some("mw")
+            .or_else(|| near(x1, u1, 0.0, f64::INFINITY).then_some("sigma"))
+            .or_else(|| near(x2, u2, 0.0, f64::INFINITY).then_some("eps_k"))
+            .or_else(|| near(x3, u3, 0.0, f64::INFINITY).then_some("t")),
+        pole: None,
+    }
+}
+
+const CHAPMAN_ENSKOG_VISCOSITY_SPEC: Spec<4> = Spec {
+    names: ["mw", "sigma", "eps_k", "t"],
+    noslope: [
+        "the slope for input `mw` is not finite here",
+        "the slope for input `sigma` is not finite here",
+        "the slope for input `eps_k` is not finite here",
+        "the slope for input `t` is not finite here",
+    ],
+    grad: grad_chapman,
+    limits: limits_chapman,
+};
+
+/// Uncertain form of [`chapman_enskog_viscosity`]: dilute-gas viscosity, Pa s
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::transport::chapman_enskog_viscosity_u;
+/// // Invented inputs, not property data.
+/// let r = chapman_enskog_viscosity_u(
+///     Measured::new(30.0, 0.5).unwrap(),
+///     Measured::new(4.0, 0.05).unwrap(),
+///     Measured::new(200.0, 5.0).unwrap(),
+///     Measured::new(400.0, 2.0).unwrap(),
+/// ).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`chapman_enskog_viscosity_propagate`] for arrays, correlation and the gradient.
+///
+/// # See also
+///
+/// [`chapman_enskog_viscosity_propagate`] for arrays, correlation and the gradient.
+pub fn chapman_enskog_viscosity_u<T: Float>(
+    mw: Measured<T>,
+    sigma: Measured<T>,
+    eps_k: Measured<T>,
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_u(
+        &CHAPMAN_ENSKOG_VISCOSITY_SPEC,
+        chapman_enskog_viscosity(mw.value(), sigma.value(), eps_k.value(), t.value()),
+        [mw, sigma, eps_k, t],
+    )
+}
+
+/// Lower-level form of [`chapman_enskog_viscosity_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::transport::chapman_enskog_viscosity_propagate;
+/// // Invented inputs, not property data.
+/// let p = chapman_enskog_viscosity_propagate([30.0, 4.0, 200.0, 400.0], [0.5, 0.05, 5.0, 2.0], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`chapman_enskog_viscosity_u`] for the form with one measured number per input.
+///
+/// # See also
+///
+/// [`chapman_enskog_viscosity_u`] for the form with one measured number per input.
+pub fn chapman_enskog_viscosity_propagate<T: Float>(
+    x: [T; 4],
+    u: [T; 4],
+    r: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let [xv0, xv1, xv2, xv3] = x;
+    run_propagate(
+        &CHAPMAN_ENSKOG_VISCOSITY_SPEC,
+        chapman_enskog_viscosity(xv0, xv1, xv2, xv3),
+        x,
+        u,
+        r,
+    )
+}
+
+fn grad_sato(x: [f64; 4]) -> [f64; 4] {
+    let [tc, tb, mw, t] = x;
+    let e = 2.0 / 3.0;
+    let w = (tc - t) / tc;
+    let wb = (tc - tb) / tc;
+    let a = 3.0 + 20.0 * libm::pow(w, e);
+    let b = 3.0 + 20.0 * libm::pow(wb, e);
+    let k = ((1.11 / libm::sqrt(mw)) * a) / b;
+    let da = 20.0 * e * libm::pow(w, e - 1.0);
+    let db = 20.0 * e * libm::pow(wb, e - 1.0);
+    let ka = k / a * da;
+    let kb = k / b * db;
+    [
+        (ka * t - kb * tb) / (tc * tc),
+        kb / tc,
+        -k / (2.0 * mw),
+        -ka / tc,
+    ]
+}
+
+/// `t = tc` is the edge of the range (the slope is infinite there): a nominal point inside the
+/// range near it gives the normal result with the warning.
+fn limits_sato(x: [f64; 4], u: [f64; 4], r: [[f64; 4]; 4]) -> Limits {
+    let ([tc, tb, mw, t], [utc, utb, umw, ut]) = (x, u);
+    let warning = near(tc, utc, 0.0, f64::INFINITY)
+        .then_some("tc")
+        .or_else(|| near(tb, utb, 0.0, f64::INFINITY).then_some("tb"))
+        .or_else(|| near(mw, umw, 0.0, f64::INFINITY).then_some("mw"))
+        .or_else(|| near(t, ut, 0.0, f64::INFINITY).then_some("t"))
+        .or_else(|| (tc - t <= 2.0 * lin_sd(&[1.0, 0.0, 0.0, -1.0], u, r)).then_some("t"))
+        .or_else(|| (tc - tb <= 2.0 * lin_sd(&[1.0, -1.0, 0.0, 0.0], u, r)).then_some("tb"));
+    Limits {
+        warning,
+        pole: None,
+    }
+}
+
+const SATO_RIEDEL_CONDUCTIVITY_SPEC: Spec<4> = Spec {
+    names: ["tc", "tb", "mw", "t"],
+    noslope: [
+        "the slope for input `tc` is not finite here",
+        "the slope for input `tb` is not finite here",
+        "the slope for input `mw` is not finite here",
+        "the slope for input `t` is not finite here",
+    ],
+    grad: grad_sato,
+    limits: limits_sato,
+};
+
+/// Uncertain form of [`sato_riedel_conductivity`]: liquid thermal conductivity, W/(m K)
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::transport::sato_riedel_conductivity_u;
+/// // Invented inputs, not property data.
+/// let r = sato_riedel_conductivity_u(
+///     Measured::new(600.0, 5.0).unwrap(),
+///     Measured::new(400.0, 2.0).unwrap(),
+///     Measured::new(100.0, 1.0).unwrap(),
+///     Measured::new(300.0, 1.0).unwrap(),
+/// ).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`sato_riedel_conductivity_propagate`] for arrays, correlation and the gradient.
+///
+/// # See also
+///
+/// [`sato_riedel_conductivity_propagate`] for arrays, correlation and the gradient.
+pub fn sato_riedel_conductivity_u<T: Float>(
+    tc: Measured<T>,
+    tb: Measured<T>,
+    mw: Measured<T>,
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_u(
+        &SATO_RIEDEL_CONDUCTIVITY_SPEC,
+        sato_riedel_conductivity(tc.value(), tb.value(), mw.value(), t.value()),
+        [tc, tb, mw, t],
+    )
+}
+
+/// Lower-level form of [`sato_riedel_conductivity_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::transport::sato_riedel_conductivity_propagate;
+/// // Invented inputs, not property data.
+/// let p = sato_riedel_conductivity_propagate([600.0, 400.0, 100.0, 300.0], [5.0, 2.0, 1.0, 1.0], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`sato_riedel_conductivity_u`] for the form with one measured number per input.
+///
+/// # See also
+///
+/// [`sato_riedel_conductivity_u`] for the form with one measured number per input.
+pub fn sato_riedel_conductivity_propagate<T: Float>(
+    x: [T; 4],
+    u: [T; 4],
+    r: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let [xv0, xv1, xv2, xv3] = x;
+    run_propagate(
+        &SATO_RIEDEL_CONDUCTIVITY_SPEC,
+        sato_riedel_conductivity(xv0, xv1, xv2, xv3),
+        x,
+        u,
+        r,
+    )
 }

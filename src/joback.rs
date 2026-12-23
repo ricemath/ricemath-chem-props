@@ -844,3 +844,461 @@ pub fn joback_pc_propagate<T: Float>(
     let [xv0, xv1] = x;
     run_propagate(&JOBACK_PC_SPEC, joback_pc(xv0, xv1), x, u, r)
 }
+
+fn grad_vc(_x: [f64; 1]) -> [f64; 1] {
+    [1e-6]
+}
+
+fn limits_vc(x: [f64; 1], u: [f64; 1], _r: [[f64; 1]; 1]) -> Limits {
+    let ([s], [us]) = (x, u);
+    Limits {
+        warning: near(s, us, -17.5, f64::INFINITY).then_some("sum"),
+        pole: None,
+    }
+}
+
+const JOBACK_VC_SPEC: Spec<1> = Spec {
+    names: ["sum"],
+    noslope: ["the slope for input `sum` is not finite here"],
+    grad: grad_vc,
+    limits: limits_vc,
+};
+
+/// Uncertain form of [`joback_vc`]: critical volume, m^3/mol
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::joback::joback_vc_u;
+/// // Invented inputs, not property data.
+/// let r = joback_vc_u(Measured::new(3.0, 0.5).unwrap()).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`joback_vc_propagate`] for arrays, correlation and the gradient.
+///
+/// # See also
+///
+/// [`joback_vc_propagate`] for arrays, correlation and the gradient.
+pub fn joback_vc_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    run_u(&JOBACK_VC_SPEC, joback_vc(sum.value()), [sum])
+}
+
+/// Lower-level form of [`joback_vc_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::joback::joback_vc_propagate;
+/// // Invented inputs, not property data.
+/// let p = joback_vc_propagate([3.0], [0.5], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`joback_vc_u`] for the form with one measured number per input.
+///
+/// # See also
+///
+/// [`joback_vc_u`] for the form with one measured number per input.
+pub fn joback_vc_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [xv0] = x;
+    run_propagate(&JOBACK_VC_SPEC, joback_vc(xv0), x, u, r)
+}
+
+fn grad_hf(_x: [f64; 1]) -> [f64; 1] {
+    [1e3]
+}
+
+fn limits_hf(_x: [f64; 1], _u: [f64; 1], _r: [[f64; 1]; 1]) -> Limits {
+    Limits::default()
+}
+
+const JOBACK_HF_SPEC: Spec<1> = Spec {
+    names: ["sum"],
+    noslope: ["the slope for input `sum` is not finite here"],
+    grad: grad_hf,
+    limits: limits_hf,
+};
+
+/// Uncertain form of [`joback_hf`]: enthalpy of formation, J/mol
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::joback::joback_hf_u;
+/// // Invented inputs, not property data.
+/// let r = joback_hf_u(Measured::new(3.0, 0.5).unwrap()).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`joback_hf_propagate`] for arrays, correlation and the gradient.
+///
+/// # See also
+///
+/// [`joback_hf_propagate`] for arrays, correlation and the gradient.
+pub fn joback_hf_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    run_u(&JOBACK_HF_SPEC, joback_hf(sum.value()), [sum])
+}
+
+/// Lower-level form of [`joback_hf_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::joback::joback_hf_propagate;
+/// // Invented inputs, not property data.
+/// let p = joback_hf_propagate([3.0], [0.5], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`joback_hf_u`] for the form with one measured number per input.
+///
+/// # See also
+///
+/// [`joback_hf_u`] for the form with one measured number per input.
+pub fn joback_hf_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [xv0] = x;
+    run_propagate(&JOBACK_HF_SPEC, joback_hf(xv0), x, u, r)
+}
+
+fn grad_gf(_x: [f64; 1]) -> [f64; 1] {
+    [1e3]
+}
+
+fn limits_gf(_x: [f64; 1], _u: [f64; 1], _r: [[f64; 1]; 1]) -> Limits {
+    Limits::default()
+}
+
+const JOBACK_GF_SPEC: Spec<1> = Spec {
+    names: ["sum"],
+    noslope: ["the slope for input `sum` is not finite here"],
+    grad: grad_gf,
+    limits: limits_gf,
+};
+
+/// Uncertain form of [`joback_gf`]: Gibbs energy of formation, J/mol
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::joback::joback_gf_u;
+/// // Invented inputs, not property data.
+/// let r = joback_gf_u(Measured::new(3.0, 0.5).unwrap()).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`joback_gf_propagate`] for arrays, correlation and the gradient.
+///
+/// # See also
+///
+/// [`joback_gf_propagate`] for arrays, correlation and the gradient.
+pub fn joback_gf_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    run_u(&JOBACK_GF_SPEC, joback_gf(sum.value()), [sum])
+}
+
+/// Lower-level form of [`joback_gf_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::joback::joback_gf_propagate;
+/// // Invented inputs, not property data.
+/// let p = joback_gf_propagate([3.0], [0.5], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`joback_gf_u`] for the form with one measured number per input.
+///
+/// # See also
+///
+/// [`joback_gf_u`] for the form with one measured number per input.
+pub fn joback_gf_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [xv0] = x;
+    run_propagate(&JOBACK_GF_SPEC, joback_gf(xv0), x, u, r)
+}
+
+fn grad_hvap(_x: [f64; 1]) -> [f64; 1] {
+    [1e3]
+}
+
+fn limits_hvap(x: [f64; 1], u: [f64; 1], _r: [[f64; 1]; 1]) -> Limits {
+    let ([s], [us]) = (x, u);
+    Limits {
+        warning: near(s, us, -15.30, f64::INFINITY).then_some("sum"),
+        pole: None,
+    }
+}
+
+const JOBACK_HVAP_SPEC: Spec<1> = Spec {
+    names: ["sum"],
+    noslope: ["the slope for input `sum` is not finite here"],
+    grad: grad_hvap,
+    limits: limits_hvap,
+};
+
+/// Uncertain form of [`joback_hvap`]: enthalpy of vaporization, J/mol
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::joback::joback_hvap_u;
+/// // Invented inputs, not property data.
+/// let r = joback_hvap_u(Measured::new(3.0, 0.5).unwrap()).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`joback_hvap_propagate`] for arrays, correlation and the gradient.
+///
+/// # See also
+///
+/// [`joback_hvap_propagate`] for arrays, correlation and the gradient.
+pub fn joback_hvap_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    run_u(&JOBACK_HVAP_SPEC, joback_hvap(sum.value()), [sum])
+}
+
+/// Lower-level form of [`joback_hvap_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::joback::joback_hvap_propagate;
+/// // Invented inputs, not property data.
+/// let p = joback_hvap_propagate([3.0], [0.5], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`joback_hvap_u`] for the form with one measured number per input.
+///
+/// # See also
+///
+/// [`joback_hvap_u`] for the form with one measured number per input.
+pub fn joback_hvap_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [xv0] = x;
+    run_propagate(&JOBACK_HVAP_SPEC, joback_hvap(xv0), x, u, r)
+}
+
+fn grad_hfus(_x: [f64; 1]) -> [f64; 1] {
+    [1e3]
+}
+
+fn limits_hfus(_x: [f64; 1], _u: [f64; 1], _r: [[f64; 1]; 1]) -> Limits {
+    Limits::default()
+}
+
+const JOBACK_HFUS_SPEC: Spec<1> = Spec {
+    names: ["sum"],
+    noslope: ["the slope for input `sum` is not finite here"],
+    grad: grad_hfus,
+    limits: limits_hfus,
+};
+
+/// Uncertain form of [`joback_hfus`]: enthalpy of fusion, J/mol
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::joback::joback_hfus_u;
+/// // Invented inputs, not property data.
+/// let r = joback_hfus_u(Measured::new(3.0, 0.5).unwrap()).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`joback_hfus_propagate`] for arrays, correlation and the gradient.
+///
+/// # See also
+///
+/// [`joback_hfus_propagate`] for arrays, correlation and the gradient.
+pub fn joback_hfus_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    run_u(&JOBACK_HFUS_SPEC, joback_hfus(sum.value()), [sum])
+}
+
+/// Lower-level form of [`joback_hfus_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::joback::joback_hfus_propagate;
+/// // Invented inputs, not property data.
+/// let p = joback_hfus_propagate([3.0], [0.5], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`joback_hfus_u`] for the form with one measured number per input.
+///
+/// # See also
+///
+/// [`joback_hfus_u`] for the form with one measured number per input.
+pub fn joback_hfus_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [xv0] = x;
+    run_propagate(&JOBACK_HFUS_SPEC, joback_hfus(xv0), x, u, r)
+}

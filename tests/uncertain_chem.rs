@@ -3,6 +3,9 @@
 use ricemath_chem_props::constantinou_gani::*;
 use ricemath_chem_props::density::*;
 use ricemath_chem_props::joback::*;
+use ricemath_chem_props::lydersen::*;
+use ricemath_chem_props::mixture::*;
+use ricemath_chem_props::transport::*;
 use ricemath_chem_props::uncertain::{Measured, UncertainError};
 
 const REFERENCE: &str = include_str!("data/uncertain_reference.tsv");
@@ -39,6 +42,19 @@ fn propagate(name: &str, x: &[f64]) -> Option<(f64, Vec<f64>)> {
         "rackett_volume" => many!(rackett_volume_propagate, 0, 1, 2, 3),
         "rackett_volume_ref" => many!(rackett_volume_ref_propagate, 0, 1, 2, 3, 4),
         "costald_volume" => many!(costald_volume_propagate, 0, 1, 2, 3),
+        "joback_vc" => one!(joback_vc_propagate),
+        "joback_hf" => one!(joback_hf_propagate),
+        "joback_gf" => one!(joback_gf_propagate),
+        "joback_hvap" => one!(joback_hvap_propagate),
+        "joback_hfus" => one!(joback_hfus_propagate),
+        "lydersen_tc" => many!(lydersen_tc_propagate, 0, 1),
+        "lydersen_pc" => many!(lydersen_pc_propagate, 0, 1),
+        "lydersen_vc" => one!(lydersen_vc_propagate),
+        "lorentz_sigma" => many!(lorentz_sigma_propagate, 0, 1),
+        "berthelot_epsilon" => many!(berthelot_epsilon_propagate, 0, 1, 2),
+        "letsou_stiel_viscosity" => many!(letsou_stiel_viscosity_propagate, 0, 1, 2, 3, 4),
+        "chapman_enskog_viscosity" => many!(chapman_enskog_viscosity_propagate, 0, 1, 2, 3),
+        "sato_riedel_conductivity" => many!(sato_riedel_conductivity_propagate, 0, 1, 2, 3),
         _ => return None,
     })
 }
@@ -66,7 +82,7 @@ fn reference_tsv_replay() {
         }
         rows += 1;
     }
-    assert_eq!(rows, 58);
+    assert_eq!(rows, 110);
 }
 
 #[test]

@@ -27,6 +27,9 @@
 
 use crate::error::{Error, finite, invalid, non_negative, positive, value};
 use crate::float::Float;
+use crate::uncertain::{
+    Limits, Measured, Propagated, Spec, Uncertain, UncertainError, near, run_propagate, run_u,
+};
 
 /// The largest allowed distance of the sum of the mole fractions from 1.
 const SUM_TOL: f64 = 1e-9;
@@ -231,4 +234,240 @@ pub fn berthelot_epsilon<T: Float>(eps_i: T, eps_j: T, k_ij: T) -> Result<T, Err
         return Err(invalid("k_ij", "must be less than 1"));
     }
     value((1.0 - k) * libm::sqrt(a * b))
+}
+
+fn grad_lorentz(_x: [f64; 2]) -> [f64; 2] {
+    [0.5, 0.5]
+}
+
+fn limits_lorentz(x: [f64; 2], u: [f64; 2], _r: [[f64; 2]; 2]) -> Limits {
+    let ([x0, x1], [u0, u1]) = (x, u);
+    Limits {
+        warning: near(x0, u0, 0.0, f64::INFINITY)
+            .then_some("sigma_i")
+            .or_else(|| near(x1, u1, 0.0, f64::INFINITY).then_some("sigma_j")),
+        pole: None,
+    }
+}
+
+const LORENTZ_SIGMA_SPEC: Spec<2> = Spec {
+    names: ["sigma_i", "sigma_j"],
+    noslope: [
+        "the slope for input `sigma_i` is not finite here",
+        "the slope for input `sigma_j` is not finite here",
+    ],
+    grad: grad_lorentz,
+    limits: limits_lorentz,
+};
+
+/// Uncertain form of [`lorentz_sigma`]: combined collision diameter
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::mixture::lorentz_sigma_u;
+/// // Invented inputs, not property data.
+/// let r = lorentz_sigma_u(
+///     Measured::new(3.0, 0.1).unwrap(),
+///     Measured::new(3.5, 0.1).unwrap(),
+/// ).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`lorentz_sigma_propagate`] for arrays, correlation and the gradient.
+///
+/// # See also
+///
+/// [`lorentz_sigma_propagate`] for arrays, correlation and the gradient.
+pub fn lorentz_sigma_u<T: Float>(
+    sigma_i: Measured<T>,
+    sigma_j: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_u(
+        &LORENTZ_SIGMA_SPEC,
+        lorentz_sigma(sigma_i.value(), sigma_j.value()),
+        [sigma_i, sigma_j],
+    )
+}
+
+/// Lower-level form of [`lorentz_sigma_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::mixture::lorentz_sigma_propagate;
+/// // Invented inputs, not property data.
+/// let p = lorentz_sigma_propagate([3.0, 3.5], [0.1, 0.1], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`lorentz_sigma_u`] for the form with one measured number per input.
+///
+/// # See also
+///
+/// [`lorentz_sigma_u`] for the form with one measured number per input.
+pub fn lorentz_sigma_propagate<T: Float>(
+    x: [T; 2],
+    u: [T; 2],
+    r: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let [xv0, xv1] = x;
+    run_propagate(&LORENTZ_SIGMA_SPEC, lorentz_sigma(xv0, xv1), x, u, r)
+}
+
+fn grad_berthelot(x: [f64; 3]) -> [f64; 3] {
+    let [a, b, k] = x;
+    let c = 1.0 - k;
+    [
+        c * 0.5 * libm::sqrt(b / a),
+        c * 0.5 * libm::sqrt(a / b),
+        -libm::sqrt(a * b),
+    ]
+}
+
+/// The slope of an energy is infinite at 0 (a square-root edge of the range): a nominal point
+/// inside the range near 0 gives the normal result with the warning.
+fn limits_berthelot(x: [f64; 3], u: [f64; 3], _r: [[f64; 3]; 3]) -> Limits {
+    let ([a, b, k], [ua, ub, uk]) = (x, u);
+    Limits {
+        warning: near(a, ua, 0.0, f64::INFINITY)
+            .then_some("eps_i")
+            .or_else(|| near(b, ub, 0.0, f64::INFINITY).then_some("eps_j"))
+            .or_else(|| near(k, uk, f64::NEG_INFINITY, 1.0).then_some("k_ij")),
+        pole: None,
+    }
+}
+
+const BERTHELOT_EPSILON_SPEC: Spec<3> = Spec {
+    names: ["eps_i", "eps_j", "k_ij"],
+    noslope: [
+        "the slope for input `eps_i` is not finite here",
+        "the slope for input `eps_j` is not finite here",
+        "the slope for input `k_ij` is not finite here",
+    ],
+    grad: grad_berthelot,
+    limits: limits_berthelot,
+};
+
+/// Uncertain form of [`berthelot_epsilon`]: combined well depth
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::mixture::berthelot_epsilon_u;
+/// // Invented inputs, not property data.
+/// let r = berthelot_epsilon_u(
+///     Measured::new(100.0, 2.0).unwrap(),
+///     Measured::new(120.0, 2.0).unwrap(),
+///     Measured::new(0.1, 0.01).unwrap(),
+/// ).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`berthelot_epsilon_propagate`] for arrays, correlation and the gradient.
+///
+/// # See also
+///
+/// [`berthelot_epsilon_propagate`] for arrays, correlation and the gradient.
+pub fn berthelot_epsilon_u<T: Float>(
+    eps_i: Measured<T>,
+    eps_j: Measured<T>,
+    k_ij: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_u(
+        &BERTHELOT_EPSILON_SPEC,
+        berthelot_epsilon(eps_i.value(), eps_j.value(), k_ij.value()),
+        [eps_i, eps_j, k_ij],
+    )
+}
+
+/// Lower-level form of [`berthelot_epsilon_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::mixture::berthelot_epsilon_propagate;
+/// // Invented inputs, not property data.
+/// let p = berthelot_epsilon_propagate([100.0, 120.0, 0.1], [2.0, 2.0, 0.01], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`berthelot_epsilon_u`] for the form with one measured number per input.
+///
+/// # See also
+///
+/// [`berthelot_epsilon_u`] for the form with one measured number per input.
+pub fn berthelot_epsilon_propagate<T: Float>(
+    x: [T; 3],
+    u: [T; 3],
+    r: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [xv0, xv1, xv2] = x;
+    run_propagate(
+        &BERTHELOT_EPSILON_SPEC,
+        berthelot_epsilon(xv0, xv1, xv2),
+        x,
+        u,
+        r,
+    )
 }
