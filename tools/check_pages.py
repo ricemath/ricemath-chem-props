@@ -12,7 +12,7 @@ LANGS = (
     "JavaScript and TypeScript|wasm/js/README.md;C|docs/c-api.md;R|#r;Perl|docs/perl.md;"
     "Java|java/README.md;Ada|docs/ada.md;Kotlin|#kotlin;Fortran|#fortran;"
     "MATLAB and Octave|docs/matlab.md;"
-    "C# and .NET|#csharp;Excel|docs/excel.md;PHP|#php;Swift|#swift;Visual Basic|#vb"
+    "C# and .NET|csharp/README.md;Excel|docs/excel.md;PHP|#php;Swift|#swift;Visual Basic|#vb"
 )
 
 
@@ -137,7 +137,7 @@ def run(root: Path) -> list[str]:
     funcs = crate_functions(root)
     errors, words = check_functions_page(root, funcs)
     names = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
-    names.append("java/README.md")
+    names += ["java/README.md", "csharp/README.md"]
     for pattern in ("docs/*.md", "docs/pages/*.md"):
         names += sorted(str(p.relative_to(root)) for p in root.glob(pattern))
     for rel in (n for n in names if (root / n).exists()):

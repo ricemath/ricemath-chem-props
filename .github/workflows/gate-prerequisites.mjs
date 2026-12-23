@@ -33,7 +33,7 @@ if (process.argv.includes('--check-actions')) {
   }
 } else {
   const { test } = await import('node:test');
-  const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint java javac javadoc maturin mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+  const tools = 'c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint java javac javadoc maturin mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
   const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
   // Match gate requirements to install commands, not comments or unrelated text.
@@ -47,7 +47,7 @@ if (process.argv.includes('--check-actions')) {
       'g++': 'apt:build-essential', gcc: 'apt:build-essential',
       'clang-tidy': 'apt:clang-tidy', cppcheck: 'apt:cppcheck',
       java: 'apt:openjdk-25-jdk', javac: 'apt:openjdk-25-jdk', javadoc: 'apt:openjdk-25-jdk',
-      mkoctfile: 'apt:octave-dev', nm: 'apt:binutils', octave: 'apt:octave',
+      dotnet: 'apt:dotnet-sdk-10.0', mkoctfile: 'apt:octave-dev', nm: 'apt:binutils', octave: 'apt:octave',
       perlcritic: 'apt:libperl-critic-perl', perltidy: 'apt:perltidy', wine: 'apt:wine',
       'x86_64-w64-mingw32-gcc': 'apt:gcc-mingw-w64-x86-64',
       maturin: 'pip:maturin', ruff: 'pip:ruff',
