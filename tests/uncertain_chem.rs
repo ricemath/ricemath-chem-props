@@ -388,103 +388,98 @@ fn monte_carlo_agreement() {
 /// Given any test point, when a `_u` function of this part runs, then its value has the bits of
 /// the plain result, and all inputs exact give `std_dev` 0.
 #[test]
-#[expect(clippy::too_many_lines, reason = "one flat table of cases")]
 fn part3_value_bits_and_exact_inputs() {
+    macro_rules! bits {
+        ($mm:ident, $f:ident, $g:ident, $($v:expr),+) => {
+            assert_eq!(
+                $f($($mm($v)),+).unwrap().value.to_bits(),
+                f64::to_bits($g($($v),+).unwrap()),
+                stringify!($g)
+            )
+        };
+    }
     for sd in [0.0, 0.001] {
         let mm = |v: f64| m(v, sd * v.abs());
+        bits!(
+            mm,
+            eucken_conductivity_u,
+            eucken_conductivity,
+            44.0,
+            30.0,
+            1e-5
+        );
+        bits!(
+            mm,
+            eucken_modified_conductivity_u,
+            eucken_modified_conductivity,
+            44.0,
+            30.0,
+            1e-5
+        );
+        bits!(
+            mm,
+            antoine_pressure_u,
+            antoine_pressure,
+            5.0,
+            1200.0,
+            -40.0,
+            350.0
+        );
+        bits!(
+            mm,
+            antoine_temperature_u,
+            antoine_temperature,
+            5.0,
+            1200.0,
+            -40.0,
+            1e3
+        );
+        bits!(
+            mm,
+            lee_kesler_pressure_u,
+            lee_kesler_pressure,
+            560.0,
+            4.5e6,
+            0.35,
+            300.0
+        );
+        bits!(
+            mm,
+            ambrose_walton_pressure_u,
+            ambrose_walton_pressure,
+            560.0,
+            4.5e6,
+            0.35,
+            300.0
+        );
+        bits!(mm, acentric_factor_u, acentric_factor, 4.5e6, 5e5);
+        bits!(
+            mm,
+            lee_kesler_acentric_u,
+            lee_kesler_acentric,
+            640.0,
+            3.2e6,
+            400.0
+        );
+        bits!(
+            mm,
+            watson_enthalpy_u,
+            watson_enthalpy,
+            560.0,
+            350.0,
+            3e4,
+            0.38,
+            300.0
+        );
+        bits!(mm, pitzer_enthalpy_u, pitzer_enthalpy, 560.0, 0.35, 300.0);
+        bits!(mm, riedel_enthalpy_u, riedel_enthalpy, 560.0, 4.5e6, 350.0);
+        bits!(mm, chen_enthalpy_u, chen_enthalpy, 560.0, 4.5e6, 350.0);
         let rec = record("dippr101");
-        let cases: Vec<(f64, f64, &str)> = vec![
-            (
-                eucken_conductivity_u(mm(44.0), mm(30.0), mm(1e-5))
-                    .unwrap()
-                    .value,
-                eucken_conductivity(44.0, 30.0, 1e-5).unwrap(),
-                "eucken",
-            ),
-            (
-                eucken_modified_conductivity_u(mm(44.0), mm(30.0), mm(1e-5))
-                    .unwrap()
-                    .value,
-                eucken_modified_conductivity(44.0, 30.0, 1e-5).unwrap(),
-                "eucken_modified",
-            ),
-            (
-                antoine_pressure_u(mm(5.0), mm(1200.0), mm(-40.0), mm(350.0))
-                    .unwrap()
-                    .value,
-                antoine_pressure(5.0, 1200.0, -40.0, 350.0).unwrap(),
-                "antoine_pressure",
-            ),
-            (
-                antoine_temperature_u(mm(5.0), mm(1200.0), mm(-40.0), mm(1e3))
-                    .unwrap()
-                    .value,
-                antoine_temperature(5.0, 1200.0, -40.0, 1e3).unwrap(),
-                "antoine_temperature",
-            ),
-            (
-                lee_kesler_pressure_u(mm(560.0), mm(4.5e6), mm(0.35), mm(300.0))
-                    .unwrap()
-                    .value,
-                lee_kesler_pressure(560.0, 4.5e6, 0.35, 300.0).unwrap(),
-                "lee_kesler_pressure",
-            ),
-            (
-                ambrose_walton_pressure_u(mm(560.0), mm(4.5e6), mm(0.35), mm(300.0))
-                    .unwrap()
-                    .value,
-                ambrose_walton_pressure(560.0, 4.5e6, 0.35, 300.0).unwrap(),
-                "ambrose_walton_pressure",
-            ),
-            (
-                acentric_factor_u(mm(4.5e6), mm(5e5)).unwrap().value,
-                acentric_factor(4.5e6, 5e5).unwrap(),
-                "acentric_factor",
-            ),
-            (
-                lee_kesler_acentric_u(mm(640.0), mm(3.2e6), mm(400.0))
-                    .unwrap()
-                    .value,
-                lee_kesler_acentric(640.0, 3.2e6, 400.0).unwrap(),
-                "lee_kesler_acentric",
-            ),
-            (
-                watson_enthalpy_u(mm(560.0), mm(350.0), mm(3e4), mm(0.38), mm(300.0))
-                    .unwrap()
-                    .value,
-                watson_enthalpy(560.0, 350.0, 3e4, 0.38, 300.0).unwrap(),
-                "watson",
-            ),
-            (
-                pitzer_enthalpy_u(mm(560.0), mm(0.35), mm(300.0))
-                    .unwrap()
-                    .value,
-                pitzer_enthalpy(560.0, 0.35, 300.0).unwrap(),
-                "pitzer",
-            ),
-            (
-                riedel_enthalpy_u(mm(560.0), mm(4.5e6), mm(350.0))
-                    .unwrap()
-                    .value,
-                riedel_enthalpy(560.0, 4.5e6, 350.0).unwrap(),
-                "riedel",
-            ),
-            (
-                chen_enthalpy_u(mm(560.0), mm(4.5e6), mm(350.0))
-                    .unwrap()
-                    .value,
-                chen_enthalpy(560.0, 4.5e6, 350.0).unwrap(),
-                "chen",
-            ),
-            (
-                record_eval_u(&rec, mm(300.0)).unwrap().value,
-                record_eval(&rec, 300.0_f64).unwrap(),
-                "record_eval",
-            ),
-        ];
-        for (a, b, name) in cases {
-            assert_eq!(a.to_bits(), b.to_bits(), "{name}");
-        }
+        let r = record_eval_u(&rec, mm(300.0)).unwrap();
+        assert_eq!(
+            r.value.to_bits(),
+            record_eval(&rec, 300.0_f64).unwrap().to_bits()
+        );
         let r = pitzer_enthalpy_u(mm(560.0), mm(0.35), mm(300.0)).unwrap();
         assert_eq!(r.std_dev == 0.0, sd == 0.0);
     }
@@ -500,184 +495,44 @@ fn part3_value_bits_and_exact_inputs() {
 /// Given a nominal point within 2 standard deviations of an input limit, when the `_u` function
 /// runs, then the result has the `near_limit` warning that names the input.
 #[test]
-#[expect(
-    clippy::too_many_lines,
-    clippy::cognitive_complexity,
-    reason = "one flat list of asserts"
-)]
 fn part3_near_limit() {
-    assert_eq!(
-        w(eucken_conductivity_u(
-            m(44.0, 30.0),
-            m(30.0, 0.5),
-            m(1e-5, 1e-7)
-        )),
-        Some("mw")
-    );
-    assert_eq!(
-        w(eucken_conductivity_u(
-            m(44.0, 0.1),
-            m(30.0, 0.5),
-            m(1e-5, 1e-7)
-        )),
-        None
-    );
-    assert_eq!(
-        w(eucken_modified_conductivity_u(
-            m(44.0, 0.1),
-            m(30.0, 20.0),
-            m(1e-5, 1e-7)
-        )),
-        Some("cv")
-    );
-    assert_eq!(
-        w(antoine_pressure_u(
-            m(5.0, 0.0),
-            m(1200.0, 0.0),
-            m(-40.0, 0.0),
-            m(41.0, 0.6)
-        )),
-        Some("t")
-    );
-    assert_eq!(
-        w(antoine_pressure_u(
-            m(5.0, 0.01),
-            m(1200.0, 5.0),
-            m(-40.0, 0.5),
-            m(350.0, 0.5)
-        )),
-        None
-    );
-    assert_eq!(
-        w(antoine_temperature_u(
-            m(5.0, 0.01),
-            m(1200.0, 5.0),
-            m(-40.0, 0.5),
-            m(1e3, 600.0)
-        )),
-        Some("p")
-    );
-    assert_eq!(
-        w(antoine_temperature_u(
-            m(5.0, 0.01),
-            m(1200.0, 700.0),
-            m(-40.0, 0.5),
-            m(1e3, 10.0)
-        )),
-        Some("b")
-    );
-    for f in [
-        lee_kesler_pressure_u::<f64>,
-        ambrose_walton_pressure_u::<f64>,
-    ] {
-        assert_eq!(
-            w(f(
-                m(560.0, 1.0),
-                m(4.5e6, 1e4),
-                m(0.35, 0.01),
-                m(559.0, 1.0)
-            )),
-            Some("t")
-        );
-        assert_eq!(
-            w(f(
-                m(560.0, 1.0),
-                m(4.5e6, 1e4),
-                m(0.35, 0.01),
-                m(300.0, 1.0)
-            )),
-            None
-        );
-        assert_eq!(
-            w(f(
-                m(560.0, 1.0),
-                m(4.5e6, 3e6),
-                m(0.35, 0.01),
-                m(300.0, 1.0)
-            )),
-            Some("pc")
-        );
+    macro_rules! nl {
+        ($f:ident ($(($v:expr, $s:expr)),+) => $want:expr) => {
+            assert_eq!(w($f($(m($v, $s)),+)), $want, stringify!($f))
+        };
     }
-    assert_eq!(
-        w(acentric_factor_u(m(4.5e6, 1e4), m(5e5, 3e5))),
-        Some("psat")
-    );
-    assert_eq!(
-        w(lee_kesler_acentric_u(
-            m(640.0, 1.0),
-            m(3.2e6, 3e6),
-            m(400.0, 1.0)
-        )),
-        Some("pc")
-    );
-    assert_eq!(
-        w(lee_kesler_acentric_u(
-            m(640.0, 1.0),
-            m(3.2e6, 1e4),
-            m(400.0, 1.0)
-        )),
-        None
-    );
-    assert_eq!(
-        w(watson_enthalpy_u(
-            m(560.0, 1.0),
-            m(350.0, 0.5),
-            m(3e4, 100.0),
-            m(0.38, 0.01),
-            m(559.0, 1.0)
-        )),
-        Some("t")
-    );
-    assert_eq!(
-        w(watson_enthalpy_u(
-            m(560.0, 1.0),
-            m(559.5, 0.5),
-            m(3e4, 100.0),
-            m(0.38, 0.01),
-            m(300.0, 1.0)
-        )),
-        Some("t_ref")
-    );
-    assert_eq!(
-        w(pitzer_enthalpy_u(
-            m(560.0, 1.0),
-            m(0.35, 0.01),
-            m(559.0, 1.0)
-        )),
-        Some("t")
-    );
-    assert_eq!(
-        w(riedel_enthalpy_u(
-            m(560.0, 1.0),
-            m(2.0e6, 1.2e6),
-            m(350.0, 1.0)
-        )),
-        Some("pc")
-    );
-    assert_eq!(
-        w(chen_enthalpy_u(m(560.0, 1.0), m(4.5e6, 1e4), m(559.0, 1.0))),
-        Some("tb")
-    );
-    assert_eq!(
-        w(chen_enthalpy_u(m(560.0, 1.0), m(4.5e6, 1e4), m(350.0, 1.0))),
-        None
-    );
+    nl!(eucken_conductivity_u((44.0, 30.0), (30.0, 0.5), (1e-5, 1e-7)) => Some("mw"));
+    nl!(eucken_conductivity_u((44.0, 0.1), (30.0, 0.5), (1e-5, 1e-7)) => None);
+    nl!(eucken_modified_conductivity_u((44.0, 0.1), (30.0, 20.0), (1e-5, 1e-7)) => Some("cv"));
+    nl!(antoine_pressure_u((5.0, 0.0), (1200.0, 0.0), (-40.0, 0.0), (41.0, 0.6)) => Some("t"));
+    nl!(antoine_pressure_u((5.0, 0.01), (1200.0, 5.0), (-40.0, 0.5), (350.0, 0.5)) => None);
+    nl!(antoine_temperature_u((5.0, 0.01), (1200.0, 5.0), (-40.0, 0.5), (1e3, 600.0)) => Some("p"));
+    nl!(antoine_temperature_u((5.0, 0.01), (1200.0, 700.0), (-40.0, 0.5), (1e3, 10.0)) => Some("b"));
+    nl!(lee_kesler_pressure_u((560.0, 1.0), (4.5e6, 1e4), (0.35, 0.01), (559.0, 1.0)) => Some("t"));
+    nl!(lee_kesler_pressure_u((560.0, 1.0), (4.5e6, 1e4), (0.35, 0.01), (300.0, 1.0)) => None);
+    nl!(lee_kesler_pressure_u((560.0, 1.0), (4.5e6, 3e6), (0.35, 0.01), (300.0, 1.0)) => Some("pc"));
+    nl!(ambrose_walton_pressure_u((560.0, 1.0), (4.5e6, 1e4), (0.35, 0.01), (559.0, 1.0)) => Some("t"));
+    nl!(ambrose_walton_pressure_u((560.0, 1.0), (4.5e6, 1e4), (0.35, 0.01), (300.0, 1.0)) => None);
+    nl!(ambrose_walton_pressure_u((560.0, 1.0), (4.5e6, 3e6), (0.35, 0.01), (300.0, 1.0)) => Some("pc"));
+    nl!(acentric_factor_u((4.5e6, 1e4), (5e5, 3e5)) => Some("psat"));
+    nl!(lee_kesler_acentric_u((640.0, 1.0), (3.2e6, 3e6), (400.0, 1.0)) => Some("pc"));
+    nl!(lee_kesler_acentric_u((640.0, 1.0), (3.2e6, 1e4), (400.0, 1.0)) => None);
+    nl!(watson_enthalpy_u((560.0, 1.0), (350.0, 0.5), (3e4, 100.0), (0.38, 0.01), (559.0, 1.0)) => Some("t"));
+    nl!(watson_enthalpy_u((560.0, 1.0), (559.5, 0.5), (3e4, 100.0), (0.38, 0.01), (300.0, 1.0)) => Some("t_ref"));
+    nl!(pitzer_enthalpy_u((560.0, 1.0), (0.35, 0.01), (559.0, 1.0)) => Some("t"));
+    nl!(riedel_enthalpy_u((560.0, 1.0), (2.0e6, 1.2e6), (350.0, 1.0)) => Some("pc"));
+    nl!(chen_enthalpy_u((560.0, 1.0), (4.5e6, 1e4), (559.0, 1.0)) => Some("tb"));
+    nl!(chen_enthalpy_u((560.0, 1.0), (4.5e6, 1e4), (350.0, 1.0)) => None);
     let rec = record("dippr105");
-    assert_eq!(
-        record_eval_u(&rec, m(599.0, 1.0))
+    let wr = |t, s| {
+        record_eval_u(&rec, m(t, s))
             .unwrap()
             .warning
-            .map(|x| x.input),
-        Some("t")
-    );
-    assert_eq!(
-        record_eval_u(&rec, m(210.0, 6.0))
-            .unwrap()
-            .warning
-            .map(|x| x.input),
-        Some("t")
-    );
-    assert_eq!(record_eval_u(&rec, m(400.0, 1.0)).unwrap().warning, None);
+            .map(|x| x.input)
+    };
+    assert_eq!(wr(599.0, 1.0), Some("t"));
+    assert_eq!(wr(210.0, 6.0), Some("t"));
+    assert_eq!(wr(400.0, 1.0), None);
 }
 
 /// Given a pole within 2 standard deviations, or an infinite slope with an uncertain input, when
