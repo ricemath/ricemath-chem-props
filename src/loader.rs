@@ -282,6 +282,25 @@ pub fn record_eval<T: Float>(record: &Record<'_>, t: T) -> Result<T, Error> {
     value(result)
 }
 
+/// The derivative of the DIPPR 107 form with respect to `t`.
+fn dippr107_slope(b: f64, c: f64, d: f64, e: f64, t: f64) -> f64 {
+    let u = c / t;
+    let v = e / t;
+    let sh = libm::sinh(u);
+    let ch = libm::cosh(v);
+    let (ru, dru) = if sh.is_infinite() {
+        (0.0, 0.0)
+    } else {
+        (u / sh, (sh - u * libm::cosh(u)) / (sh * sh))
+    };
+    let (rv, drv) = if ch.is_infinite() {
+        (0.0, 0.0)
+    } else {
+        (v / ch, (ch - v * libm::sinh(v)) / (ch * ch))
+    };
+    b * (2.0 * ru * dru) * (-c / (t * t)) + d * (2.0 * rv * drv) * (-e / (t * t))
+}
+
 /// The derivative of the value of `record` with respect to `t` and the limits of the range of
 /// `t` that the form adds to `[tmin, tmax]`: `(slope, lowest, highest)`.
 fn record_slope(record: &Record<'_>, t: f64) -> (f64, f64, f64) {
@@ -308,7 +327,7 @@ fn record_slope(record: &Record<'_>, t: f64) -> (f64, f64, f64) {
             let p = f * libm::exp((e / t) * s);
             (p * (-(e / (t * t)) * s - ds / t), lo, hi.min(e))
         }
-        Form::Dippr100 => (((4.0 * e * t + 3.0 * d) * t + 2.0 * c) * t + b, lo, hi),
+        Form::Dippr100 | Form::Nasa7 => (((4.0 * e * t + 3.0 * d) * t + 2.0 * c) * t + b, lo, hi),
         Form::Dippr101 => {
             let y = libm::exp(((a + b / t) + c * libm::log(t)) + d * libm::pow(t, e));
             (
@@ -318,10 +337,10 @@ fn record_slope(record: &Record<'_>, t: f64) -> (f64, f64, f64) {
             )
         }
         Form::Dippr102 => {
-            let den = (1.0 + c / t) + d / (t * t);
-            let dden = -c / (t * t) - (2.0 * d) / (t * t * t);
-            let y = (a * libm::pow(t, b)) / den;
-            (y * b / t - y * dden / den, lo, hi)
+            let q = (1.0 + c / t) + d / (t * t);
+            let dq = -c / (t * t) - (2.0 * d) / (t * t * t);
+            let y = (a * libm::pow(t, b)) / q;
+            (y * b / t - y * dq / q, lo, hi)
         }
         Form::Dippr104 => {
             let t2 = t * t;
@@ -350,28 +369,7 @@ fn record_slope(record: &Record<'_>, t: f64) -> (f64, f64, f64) {
             let y = a * libm::pow(w, ex);
             (y * (dex * libm::log(w) - ex / (f * w)), lo, hi.min(f))
         }
-        Form::Dippr107 => {
-            let u = c / t;
-            let v = e / t;
-            let sh = libm::sinh(u);
-            let ch = libm::cosh(v);
-            let (ru, dru) = if sh.is_infinite() {
-                (0.0, 0.0)
-            } else {
-                (u / sh, (sh - u * libm::cosh(u)) / (sh * sh))
-            };
-            let (rv, drv) = if ch.is_infinite() {
-                (0.0, 0.0)
-            } else {
-                (v / ch, (ch - v * libm::sinh(v)) / (ch * ch))
-            };
-            (
-                b * (2.0 * ru * dru) * (-c / (t * t)) + d * (2.0 * rv * drv) * (-e / (t * t)),
-                lo,
-                hi,
-            )
-        }
-        Form::Nasa7 => (((4.0 * e * t + 3.0 * d) * t + 2.0 * c) * t + b, lo, hi),
+        Form::Dippr107 => (dippr107_slope(b, c, d, e, t), lo, hi),
         Form::Shomate => {
             let s = t / 1000.0;
             (
@@ -442,7 +440,7 @@ fn record_uncertain<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when the
-/// slope is not finite and the std_dev is above 0; [`UncertainError::BadStdDev`].
+/// slope is not finite and the `std_dev` is above 0; [`UncertainError::BadStdDev`].
 ///
 /// # Examples
 ///

@@ -417,7 +417,7 @@ const PITZER_ENTHALPY_SPEC: Spec<3> = Spec {
 /// # Errors
 ///
 /// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when a
-/// slope of an input with a std_dev above 0 is not finite.
+/// slope of an input with a `std_dev` above 0 is not finite.
 ///
 /// # Examples
 ///
