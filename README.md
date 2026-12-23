@@ -4309,7 +4309,11 @@ pub fn lydersen_tc_propagate<T: Float>(
 ```rust
 use ricemath_chem_props::lydersen::lydersen_tc_propagate;
 // Invented inputs, not property data.
-let p = lydersen_tc_propagate([300.0, 0.25], [2.0, 0.01], None).unwrap();
+let p = lydersen_tc_propagate(
+    [300.0, 0.25],
+    [2.0, 0.01],
+    None,
+).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
 
@@ -4575,7 +4579,11 @@ pub fn berthelot_epsilon_propagate<T: Float>(
 ```rust
 use ricemath_chem_props::mixture::berthelot_epsilon_propagate;
 // Invented inputs, not property data.
-let p = berthelot_epsilon_propagate([100.0, 120.0, 0.1], [2.0, 2.0, 0.01], None).unwrap();
+let p = berthelot_epsilon_propagate(
+    [100.0, 120.0, 0.1],
+    [2.0, 2.0, 0.01],
+    None,
+).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
 
@@ -4651,7 +4659,11 @@ pub fn letsou_stiel_viscosity_propagate<T: Float>(
 ```rust
 use ricemath_chem_props::transport::letsou_stiel_viscosity_propagate;
 // Invented inputs, not property data.
-let p = letsou_stiel_viscosity_propagate([600.0, 3.0e6, 0.3, 100.0, 350.0], [5.0, 1.0e4, 0.01, 1.0, 1.0], None).unwrap();
+let p = letsou_stiel_viscosity_propagate(
+    [600.0, 3.0e6, 0.3, 100.0, 350.0],
+    [5.0, 1.0e4, 0.01, 1.0, 1.0],
+    None,
+).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
 
@@ -4724,7 +4736,11 @@ pub fn chapman_enskog_viscosity_propagate<T: Float>(
 ```rust
 use ricemath_chem_props::transport::chapman_enskog_viscosity_propagate;
 // Invented inputs, not property data.
-let p = chapman_enskog_viscosity_propagate([30.0, 4.0, 200.0, 400.0], [0.5, 0.05, 5.0, 2.0], None).unwrap();
+let p = chapman_enskog_viscosity_propagate(
+    [30.0, 4.0, 200.0, 400.0],
+    [0.5, 0.05, 5.0, 2.0],
+    None,
+).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
 
@@ -4797,7 +4813,11 @@ pub fn sato_riedel_conductivity_propagate<T: Float>(
 ```rust
 use ricemath_chem_props::transport::sato_riedel_conductivity_propagate;
 // Invented inputs, not property data.
-let p = sato_riedel_conductivity_propagate([600.0, 400.0, 100.0, 300.0], [5.0, 2.0, 1.0, 1.0], None).unwrap();
+let p = sato_riedel_conductivity_propagate(
+    [600.0, 400.0, 100.0, 300.0],
+    [5.0, 2.0, 1.0, 1.0],
+    None,
+).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
 
