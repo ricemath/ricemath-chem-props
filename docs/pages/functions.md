@@ -2222,3 +2222,419 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
 
 **Method:** The same derivatives as `sato_riedel_conductivity_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### eucken_conductivity_u
+
+**In plain words:** The same calculation as [`eucken_conductivity`](#eucken_conductivity), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `eucken_conductivity`. The standard deviation comes from the exact derivatives of the formula. The formula has no corner and no jump. The call gives a near_limit warning that names `mw`, `cv` or `eta` when it is within 2 standard deviations of 0.
+
+**How it fits:** Use [`eucken_conductivity`](#eucken_conductivity) when you have no uncertainty. Use [`eucken_conductivity_propagate`](#eucken_conductivity_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `eucken_conductivity`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input).
+
+**Result:** The same value as `eucken_conductivity`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
+
+**Method:** First-order propagation with exact derivatives of the formula of `eucken_conductivity`.
+
+### eucken_conductivity_propagate
+
+**In plain words:** The lower-level form of [`eucken_conductivity_u`](#eucken_conductivity_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`eucken_conductivity_u`](#eucken_conductivity_u). Use [`eucken_conductivity`](#eucken_conductivity) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `eucken_conductivity_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `eucken_conductivity_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### eucken_modified_conductivity_u
+
+**In plain words:** The same calculation as [`eucken_modified_conductivity`](#eucken_modified_conductivity), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `eucken_modified_conductivity`. The standard deviation comes from the exact derivatives of the formula. The formula has no corner and no jump. The call gives a near_limit warning that names `mw`, `cv` or `eta` when it is within 2 standard deviations of 0.
+
+**How it fits:** Use [`eucken_modified_conductivity`](#eucken_modified_conductivity) when you have no uncertainty. Use [`eucken_modified_conductivity_propagate`](#eucken_modified_conductivity_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `eucken_modified_conductivity`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input).
+
+**Result:** The same value as `eucken_modified_conductivity`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
+
+**Method:** First-order propagation with exact derivatives of the formula of `eucken_modified_conductivity`.
+
+### eucken_modified_conductivity_propagate
+
+**In plain words:** The lower-level form of [`eucken_modified_conductivity_u`](#eucken_modified_conductivity_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`eucken_modified_conductivity_u`](#eucken_modified_conductivity_u). Use [`eucken_modified_conductivity`](#eucken_modified_conductivity) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `eucken_modified_conductivity_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `eucken_modified_conductivity_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### antoine_pressure_u
+
+**In plain words:** The same calculation as [`antoine_pressure`](#antoine_pressure), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `antoine_pressure`. The standard deviation comes from the exact derivatives of the formula. The formula has no corner and no jump. The call gives a near_limit warning that names `t` when `t` or `t + c` is within 2 standard deviations of 0.
+
+**How it fits:** Use [`antoine_pressure`](#antoine_pressure) when you have no uncertainty. Use [`antoine_pressure_propagate`](#antoine_pressure_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `antoine_pressure`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input).
+
+**Result:** The same value as `antoine_pressure`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
+
+**Method:** First-order propagation with exact derivatives of the formula of `antoine_pressure`.
+
+### antoine_pressure_propagate
+
+**In plain words:** The lower-level form of [`antoine_pressure_u`](#antoine_pressure_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`antoine_pressure_u`](#antoine_pressure_u). Use [`antoine_pressure`](#antoine_pressure) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `antoine_pressure_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `antoine_pressure_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### antoine_temperature_u
+
+**In plain words:** The same calculation as [`antoine_temperature`](#antoine_temperature), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `antoine_temperature`. The standard deviation comes from the exact derivatives of the formula. The point `a - log10(p) = 0` is a pole: when it is within 2 standard deviations, the output is unavailable and the call gives an error, because the function has one result. The call gives a near_limit warning that names `p` or `b` when it is within 2 standard deviations of 0.
+
+**How it fits:** Use [`antoine_temperature`](#antoine_temperature) when you have no uncertainty. Use [`antoine_temperature_propagate`](#antoine_temperature_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `antoine_temperature`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input).
+
+**Result:** The same value as `antoine_temperature`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the plain call would fail, or the pole is within 2 standard deviations.
+
+**Method:** First-order propagation with exact derivatives of the formula of `antoine_temperature`.
+
+### antoine_temperature_propagate
+
+**In plain words:** The lower-level form of [`antoine_temperature_u`](#antoine_temperature_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`antoine_temperature_u`](#antoine_temperature_u). Use [`antoine_temperature`](#antoine_temperature) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `antoine_temperature_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `antoine_temperature_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### record_eval_u
+
+**In plain words:** The same calculation as [`record_eval`](#record_eval), for a temperature that comes with an uncertainty.
+
+**More detail:** The record is fixed and its coefficients are exact; only `t` is measured. The derivative is the exact derivative of the form of the record. The call gives a near_limit warning that names `t` when `t` is within 2 standard deviations of the end of the range of the record, or of the range of its form (`t + c > 0` for Antoine, `t <= tc` for Wagner and DIPPR 106, `t <= C` for DIPPR 105). At the end of a range where the slope is infinite, an uncertain `t` gives an error.
+
+**How it fits:** Use [`record_eval`](#record_eval) when you have no uncertainty. Use [`record_eval_propagate`](#record_eval_propagate) for arrays and the gradient.
+
+**Inputs:** The record, and one measured number `t`: a value and a standard deviation (0 for an exact input).
+
+**Result:** The same value as `record_eval`, with its standard deviation and a warning when `t` is near the end of a range.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
+
+**Method:** First-order propagation with the exact derivative of the form of the record.
+
+### record_eval_propagate
+
+**In plain words:** The lower-level form of [`record_eval_u`](#record_eval_u). It takes arrays and gives the gradient too.
+
+**More detail:** The array holds one value. A correlation matrix, when given, must be `[[1.0]]`. The gradient holds the derivative with respect to `t`, also for an exact input.
+
+**How it fits:** It is the lower-level form of [`record_eval_u`](#record_eval_u). Use [`record_eval`](#record_eval) for the plain value.
+
+**Inputs:** The record, an array of one value, an array of one standard deviation, and an optional 1 by 1 correlation matrix.
+
+**Result:** The result of `record_eval_u` and the gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, the slope is not finite, or the plain call would fail.
+
+**Method:** The same derivative as `record_eval_u`.
+
+### lee_kesler_pressure_u
+
+**In plain words:** The same calculation as [`lee_kesler_pressure`](#lee_kesler_pressure), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `lee_kesler_pressure`. The standard deviation comes from the exact derivatives of the formula. The formula has no corner and no jump. The call gives a near_limit warning that names the input when `tc`, `pc` or `t` is within 2 standard deviations of 0, or `t` is within 2 standard deviations of `tc`.
+
+**How it fits:** Use [`lee_kesler_pressure`](#lee_kesler_pressure) when you have no uncertainty. Use [`lee_kesler_pressure_propagate`](#lee_kesler_pressure_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `lee_kesler_pressure`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input).
+
+**Result:** The same value as `lee_kesler_pressure`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
+
+**Method:** First-order propagation with exact derivatives of the formula of `lee_kesler_pressure`.
+
+### lee_kesler_pressure_propagate
+
+**In plain words:** The lower-level form of [`lee_kesler_pressure_u`](#lee_kesler_pressure_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`lee_kesler_pressure_u`](#lee_kesler_pressure_u). Use [`lee_kesler_pressure`](#lee_kesler_pressure) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `lee_kesler_pressure_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `lee_kesler_pressure_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### ambrose_walton_pressure_u
+
+**In plain words:** The same calculation as [`ambrose_walton_pressure`](#ambrose_walton_pressure), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `ambrose_walton_pressure`. The standard deviation comes from the exact derivatives of the formula. The formula has no corner and no jump. The call gives a near_limit warning that names the input when `tc`, `pc` or `t` is within 2 standard deviations of 0, or `t` is within 2 standard deviations of `tc`.
+
+**How it fits:** Use [`ambrose_walton_pressure`](#ambrose_walton_pressure) when you have no uncertainty. Use [`ambrose_walton_pressure_propagate`](#ambrose_walton_pressure_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `ambrose_walton_pressure`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input).
+
+**Result:** The same value as `ambrose_walton_pressure`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
+
+**Method:** First-order propagation with exact derivatives of the formula of `ambrose_walton_pressure`.
+
+### ambrose_walton_pressure_propagate
+
+**In plain words:** The lower-level form of [`ambrose_walton_pressure_u`](#ambrose_walton_pressure_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`ambrose_walton_pressure_u`](#ambrose_walton_pressure_u). Use [`ambrose_walton_pressure`](#ambrose_walton_pressure) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `ambrose_walton_pressure_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `ambrose_walton_pressure_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### acentric_factor_u
+
+**In plain words:** The same calculation as [`acentric_factor`](#acentric_factor), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `acentric_factor`. The standard deviation comes from the exact derivatives of the formula. The formula has no corner and no jump. The call gives a near_limit warning that names `pc` or `psat` when it is within 2 standard deviations of 0.
+
+**How it fits:** Use [`acentric_factor`](#acentric_factor) when you have no uncertainty. Use [`acentric_factor_propagate`](#acentric_factor_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `acentric_factor`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input).
+
+**Result:** The same value as `acentric_factor`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
+
+**Method:** First-order propagation with exact derivatives of the formula of `acentric_factor`.
+
+### acentric_factor_propagate
+
+**In plain words:** The lower-level form of [`acentric_factor_u`](#acentric_factor_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`acentric_factor_u`](#acentric_factor_u). Use [`acentric_factor`](#acentric_factor) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `acentric_factor_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `acentric_factor_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### lee_kesler_acentric_u
+
+**In plain words:** The same calculation as [`lee_kesler_acentric`](#lee_kesler_acentric), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `lee_kesler_acentric`. The standard deviation comes from the exact derivatives of the formula. The zeros of f1(tb / tc) are poles; the zero at `tb = tc` is the upper end of the range. When a zero is within 2 standard deviations, the output is unavailable and the call gives an error, because the function has one result. The call gives a near_limit warning that names `tc`, `pc` or `tb` when it is within 2 standard deviations of the end of its range.
+
+**How it fits:** Use [`lee_kesler_acentric`](#lee_kesler_acentric) when you have no uncertainty. Use [`lee_kesler_acentric_propagate`](#lee_kesler_acentric_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `lee_kesler_acentric`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input).
+
+**Result:** The same value as `lee_kesler_acentric`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the plain call would fail, or a pole is within 2 standard deviations.
+
+**Method:** First-order propagation with exact derivatives of the formula of `lee_kesler_acentric`.
+
+### lee_kesler_acentric_propagate
+
+**In plain words:** The lower-level form of [`lee_kesler_acentric_u`](#lee_kesler_acentric_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`lee_kesler_acentric_u`](#lee_kesler_acentric_u). Use [`lee_kesler_acentric`](#lee_kesler_acentric) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `lee_kesler_acentric_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, the plain call would fail, or a pole is within 2 standard deviations.
+
+**Method:** The same derivatives as `lee_kesler_acentric_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### watson_enthalpy_u
+
+**In plain words:** The same calculation as [`watson_enthalpy`](#watson_enthalpy), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `watson_enthalpy`. The standard deviation comes from the exact derivatives of the formula. The formula has no corner and no jump. The call gives a near_limit warning that names the input when `t_ref` or `t` is within 2 standard deviations of `tc`, or an input is within 2 standard deviations of 0. When `n` is below 1 the slope at `t = tc` is infinite: an uncertain input there gives an error; a point inside the range gives the result with the warning.
+
+**How it fits:** Use [`watson_enthalpy`](#watson_enthalpy) when you have no uncertainty. Use [`watson_enthalpy_propagate`](#watson_enthalpy_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `watson_enthalpy`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input).
+
+**Result:** The same value as `watson_enthalpy`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
+
+**Method:** First-order propagation with exact derivatives of the formula of `watson_enthalpy`.
+
+### watson_enthalpy_propagate
+
+**In plain words:** The lower-level form of [`watson_enthalpy_u`](#watson_enthalpy_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`watson_enthalpy_u`](#watson_enthalpy_u). Use [`watson_enthalpy`](#watson_enthalpy) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `watson_enthalpy_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `watson_enthalpy_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### pitzer_enthalpy_u
+
+**In plain words:** The same calculation as [`pitzer_enthalpy`](#pitzer_enthalpy), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `pitzer_enthalpy`. The standard deviation comes from the exact derivatives of the formula. The formula has no corner and no jump. The slope with respect to `t` is infinite at `t = tc`: an uncertain input there gives an error; a point inside the range near `tc` gives the result with a near_limit warning that names `t`.
+
+**How it fits:** Use [`pitzer_enthalpy`](#pitzer_enthalpy) when you have no uncertainty. Use [`pitzer_enthalpy_propagate`](#pitzer_enthalpy_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `pitzer_enthalpy`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input).
+
+**Result:** The same value as `pitzer_enthalpy`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
+
+**Method:** First-order propagation with exact derivatives of the formula of `pitzer_enthalpy`.
+
+### pitzer_enthalpy_propagate
+
+**In plain words:** The lower-level form of [`pitzer_enthalpy_u`](#pitzer_enthalpy_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`pitzer_enthalpy_u`](#pitzer_enthalpy_u). Use [`pitzer_enthalpy`](#pitzer_enthalpy) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `pitzer_enthalpy_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, the plain call would fail, or the slope is not finite (at `t = tc`).
+
+**Method:** The same derivatives as `pitzer_enthalpy_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### riedel_enthalpy_u
+
+**In plain words:** The same calculation as [`riedel_enthalpy`](#riedel_enthalpy), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `riedel_enthalpy`. The standard deviation comes from the exact derivatives of the formula. The point `tb / tc = 0.930` is a pole: when it is within 2 standard deviations, the output is unavailable and the call gives an error, because the function has one result. The call gives a near_limit warning that names `tc`, `pc` or `tb` when it is within 2 standard deviations of the end of its range.
+
+**How it fits:** Use [`riedel_enthalpy`](#riedel_enthalpy) when you have no uncertainty. Use [`riedel_enthalpy_propagate`](#riedel_enthalpy_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `riedel_enthalpy`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input).
+
+**Result:** The same value as `riedel_enthalpy`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the plain call would fail, or the pole is within 2 standard deviations.
+
+**Method:** First-order propagation with exact derivatives of the formula of `riedel_enthalpy`.
+
+### riedel_enthalpy_propagate
+
+**In plain words:** The lower-level form of [`riedel_enthalpy_u`](#riedel_enthalpy_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`riedel_enthalpy_u`](#riedel_enthalpy_u). Use [`riedel_enthalpy`](#riedel_enthalpy) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `riedel_enthalpy_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, the plain call would fail, or the pole is within 2 standard deviations.
+
+**Method:** The same derivatives as `riedel_enthalpy_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### chen_enthalpy_u
+
+**In plain words:** The same calculation as [`chen_enthalpy`](#chen_enthalpy), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `chen_enthalpy`. The standard deviation comes from the exact derivatives of the formula. The formula has no corner and no jump. The call gives a near_limit warning that names `tc`, `pc` or `tb` when it is within 2 standard deviations of the end of its range (`tb < tc`).
+
+**How it fits:** Use [`chen_enthalpy`](#chen_enthalpy) when you have no uncertainty. Use [`chen_enthalpy_propagate`](#chen_enthalpy_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `chen_enthalpy`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input).
+
+**Result:** The same value as `chen_enthalpy`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
+
+**Method:** First-order propagation with exact derivatives of the formula of `chen_enthalpy`.
+
+### chen_enthalpy_propagate
+
+**In plain words:** The lower-level form of [`chen_enthalpy_u`](#chen_enthalpy_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`chen_enthalpy_u`](#chen_enthalpy_u). Use [`chen_enthalpy`](#chen_enthalpy) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `chen_enthalpy_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `chen_enthalpy_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
