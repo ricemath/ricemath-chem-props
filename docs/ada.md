@@ -1482,6 +1482,210 @@ A compound key has a name, an optional InChIKey and an optional PubChem CID. Use
 R : constant Ricemath_Chem_Props.Compound.Result := Ricemath_Chem_Props.Compound.New_Compound (Name, Inchikey, Has_Inchikey, Cid);
 ```
 
+## Inverse functions
+
+Instantiate `Ricemath_Chem_Props.Inverse (Long_Float)` as `Inverse`. Supply caller coefficients and a temperature interval. A 64-interval grid checks monotonicity and finds a bracket; bisection finds the temperature.
+
+### Wagner_Temperature
+
+**Call:** `Inverse.Wagner_Temperature (Coef, Tc, Pc, P, T_Lo, T_Hi)`. The coefficient array has 4 entries.
+
+**Units:** The result and temperature bounds are in K. `P` uses the same pressure unit as `Pc`; `Tc` is in K.
+
+**Errors:** `Invalid_Input` for nonfinite coefficients or target, nonpositive or nonfinite bounds, or `T_Lo >= T_Hi`. Critical temperature and pressure and the target pressure must be positive and finite; `T_Hi <= Tc`. `No_Value` for a range that fails the grid monotonicity check, an unreachable target, or an unrepresentable result.
+
+**Example:** With caller coefficients and bounds in scope:
+
+```ada
+R : constant Inverse.Result := Inverse.Wagner_Temperature (Coef, Tc, Pc, P, T_Lo, T_Hi);
+```
+
+### Wagner36_Temperature
+
+**Call:** `Inverse.Wagner36_Temperature (Coef, Tc, Pc, P, T_Lo, T_Hi)`. The coefficient array has 4 entries.
+
+**Units:** The result and temperature bounds are in K. `P` uses the same pressure unit as `Pc`; `Tc` is in K.
+
+**Errors:** `Invalid_Input` for nonfinite coefficients or target, nonpositive or nonfinite bounds, or `T_Lo >= T_Hi`. Critical temperature and pressure and the target pressure must be positive and finite; `T_Hi <= Tc`. `No_Value` for a range that fails the grid monotonicity check, an unreachable target, or an unrepresentable result.
+
+**Example:** With caller coefficients and bounds in scope:
+
+```ada
+R : constant Inverse.Result := Inverse.Wagner36_Temperature (Coef, Tc, Pc, P, T_Lo, T_Hi);
+```
+
+### Dippr_100_Temperature
+
+**Call:** `Inverse.Dippr_100_Temperature (C, Y, T_Lo, T_Hi)`. The coefficient array has 5 entries.
+
+**Units:** The result and temperature bounds are in K. `Y` uses the output unit of the corresponding forward DIPPR form; the coefficients use that form's units.
+
+**Errors:** `Invalid_Input` for nonfinite coefficients or target, nonpositive or nonfinite bounds, or `T_Lo >= T_Hi`. Forward-form input rules also apply. `No_Value` for a range that fails the grid monotonicity check, an unreachable target, or an unrepresentable result.
+
+**Example:** With caller coefficients and bounds in scope:
+
+```ada
+R : constant Inverse.Result := Inverse.Dippr_100_Temperature (C, Y, T_Lo, T_Hi);
+```
+
+### Dippr_101_Temperature
+
+**Call:** `Inverse.Dippr_101_Temperature (C, Y, T_Lo, T_Hi)`. The coefficient array has 5 entries.
+
+**Units:** The result and temperature bounds are in K. `Y` uses the output unit of the corresponding forward DIPPR form; the coefficients use that form's units.
+
+**Errors:** `Invalid_Input` for nonfinite coefficients or target, nonpositive or nonfinite bounds, or `T_Lo >= T_Hi`. Forward-form input rules also apply. `No_Value` for a range that fails the grid monotonicity check, an unreachable target, or an unrepresentable result.
+
+**Example:** With caller coefficients and bounds in scope:
+
+```ada
+R : constant Inverse.Result := Inverse.Dippr_101_Temperature (C, Y, T_Lo, T_Hi);
+```
+
+### Dippr_102_Temperature
+
+**Call:** `Inverse.Dippr_102_Temperature (C, Y, T_Lo, T_Hi)`. The coefficient array has 4 entries.
+
+**Units:** The result and temperature bounds are in K. `Y` uses the output unit of the corresponding forward DIPPR form; the coefficients use that form's units.
+
+**Errors:** `Invalid_Input` for nonfinite coefficients or target, nonpositive or nonfinite bounds, or `T_Lo >= T_Hi`. Forward-form input rules also apply. `No_Value` for a range that fails the grid monotonicity check, an unreachable target, or an unrepresentable result.
+
+**Example:** With caller coefficients and bounds in scope:
+
+```ada
+R : constant Inverse.Result := Inverse.Dippr_102_Temperature (C, Y, T_Lo, T_Hi);
+```
+
+### Dippr_104_Temperature
+
+**Call:** `Inverse.Dippr_104_Temperature (C, Y, T_Lo, T_Hi)`. The coefficient array has 5 entries.
+
+**Units:** The result and temperature bounds are in K. `Y` uses the output unit of the corresponding forward DIPPR form; the coefficients use that form's units.
+
+**Errors:** `Invalid_Input` for nonfinite coefficients or target, nonpositive or nonfinite bounds, or `T_Lo >= T_Hi`. Forward-form input rules also apply. `No_Value` for a range that fails the grid monotonicity check, an unreachable target, or an unrepresentable result.
+
+**Example:** With caller coefficients and bounds in scope:
+
+```ada
+R : constant Inverse.Result := Inverse.Dippr_104_Temperature (C, Y, T_Lo, T_Hi);
+```
+
+### Dippr_105_Temperature
+
+**Call:** `Inverse.Dippr_105_Temperature (C, Y, T_Lo, T_Hi)`. The coefficient array has 4 entries.
+
+**Units:** The result and temperature bounds are in K. `Y` uses the output unit of the corresponding forward DIPPR form; the coefficients use that form's units.
+
+**Errors:** `Invalid_Input` for nonfinite coefficients or target, nonpositive or nonfinite bounds, or `T_Lo >= T_Hi`. Forward-form input rules also apply. `No_Value` for a range that fails the grid monotonicity check, an unreachable target, or an unrepresentable result.
+
+**Example:** With caller coefficients and bounds in scope:
+
+```ada
+R : constant Inverse.Result := Inverse.Dippr_105_Temperature (C, Y, T_Lo, T_Hi);
+```
+
+### Dippr_106_Temperature
+
+**Call:** `Inverse.Dippr_106_Temperature (C, Tc, Y, T_Lo, T_Hi)`. The coefficient array has 5 entries.
+
+**Units:** The result and temperature bounds are in K. `Y` uses the output unit of the corresponding forward DIPPR form; the coefficients use that form's units.
+
+**Errors:** `Invalid_Input` for nonfinite coefficients or target, nonpositive or nonfinite bounds, or `T_Lo >= T_Hi`. `Tc` must be positive and finite and `T_Hi <= Tc`. `No_Value` for a range that fails the grid monotonicity check, an unreachable target, or an unrepresentable result.
+
+**Example:** With caller coefficients and bounds in scope:
+
+```ada
+R : constant Inverse.Result := Inverse.Dippr_106_Temperature (C, Tc, Y, T_Lo, T_Hi);
+```
+
+### Dippr_107_Temperature
+
+**Call:** `Inverse.Dippr_107_Temperature (C, Y, T_Lo, T_Hi)`. The coefficient array has 5 entries.
+
+**Units:** The result and temperature bounds are in K. `Y` uses the output unit of the corresponding forward DIPPR form; the coefficients use that form's units.
+
+**Errors:** `Invalid_Input` for nonfinite coefficients or target, nonpositive or nonfinite bounds, or `T_Lo >= T_Hi`. Forward-form input rules also apply. `No_Value` for a range that fails the grid monotonicity check, an unreachable target, or an unrepresentable result.
+
+**Example:** With caller coefficients and bounds in scope:
+
+```ada
+R : constant Inverse.Result := Inverse.Dippr_107_Temperature (C, Y, T_Lo, T_Hi);
+```
+
+## Simple mixture rules
+
+Instantiate `Ricemath_Chem_Props.Mixture (Long_Float)` as `Mixture`. Supply caller component values; no property table is included.
+
+### Kay_Tc
+
+**Call:** `Mixture.Kay_Tc (X, Tc)`.
+
+**Units:** Critical temperature in K.
+
+**Errors:** `Invalid_Input` for a violated input rule. Fractions must be nonempty, finite, nonnegative, and sum to one within 1e-9. Component temperatures must be positive and finite; the vectors must have equal lengths. `No_Value` for an unrepresentable result.
+
+**Example:** With caller inputs in scope:
+
+```ada
+R : constant Mixture.Result := Mixture.Kay_Tc (X, Tc);
+```
+
+### Kay_Pc
+
+**Call:** `Mixture.Kay_Pc (X, Pc)`.
+
+**Units:** The pressure unit of the component values.
+
+**Errors:** `Invalid_Input` for a violated input rule. Fractions must be nonempty, finite, nonnegative, and sum to one within 1e-9. Component pressures must be positive and finite; the vectors must have equal lengths. `No_Value` for an unrepresentable result.
+
+**Example:** With caller inputs in scope:
+
+```ada
+R : constant Mixture.Result := Mixture.Kay_Pc (X, Pc);
+```
+
+### Kay_Omega
+
+**Call:** `Mixture.Kay_Omega (X, Omega)`.
+
+**Units:** Dimensionless acentric factor.
+
+**Errors:** `Invalid_Input` for a violated input rule. Fractions must be nonempty, finite, nonnegative, and sum to one within 1e-9. Component acentric factors must be finite; the vectors must have equal lengths. `No_Value` for an unrepresentable result.
+
+**Example:** With caller inputs in scope:
+
+```ada
+R : constant Mixture.Result := Mixture.Kay_Omega (X, Omega);
+```
+
+### Lorentz_Sigma
+
+**Call:** `Mixture.Lorentz_Sigma (Sigma_I, Sigma_J)`.
+
+**Units:** The length unit of the two component diameters.
+
+**Errors:** `Invalid_Input` for a violated input rule. Both diameters must be positive and finite. `No_Value` for an unrepresentable result.
+
+**Example:** With caller inputs in scope:
+
+```ada
+R : constant Mixture.Result := Mixture.Lorentz_Sigma (Sigma_I, Sigma_J);
+```
+
+### Berthelot_Epsilon
+
+**Call:** `Mixture.Berthelot_Epsilon (Eps_I, Eps_J, K_Ij)`.
+
+**Units:** The energy unit of the component epsilon values.
+
+**Errors:** `Invalid_Input` for a violated input rule. Epsilon values must be finite and nonnegative; K_Ij must be finite and less than one. `No_Value` for an unrepresentable result.
+
+**Example:** With caller inputs in scope:
+
+```ada
+R : constant Mixture.Result := Mixture.Berthelot_Epsilon (Eps_I, Eps_J, K_Ij);
+```
+
 ## Release notes
 
 Version 0.1.1: the first release of the Ada port. It has the public functions of the Rust crate, except the batch functions.
