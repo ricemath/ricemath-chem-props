@@ -158,6 +158,8 @@
                        end-if
                        if rc not = 0 or function abs(out64 - want) > tolerance
                            display "reference differs: " function trim(ws-column(1))
+                               " precision=" precision-kind " status=" rc
+                               " got=" out64 " expected=" want
                            add 1 to problems
                        end-if
                    end-if
