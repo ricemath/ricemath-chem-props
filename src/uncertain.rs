@@ -27,14 +27,25 @@ impl<T: Float> Measured<T> {
     /// Makes a measured number. The value is not checked here: the function that receives it
     /// checks the range, as the plain call does.
     ///
+    /// # Usage
+    ///
+    /// Give the value and its standard deviation in the unit of the value.
+    ///
     /// # Errors
-    /// [`UncertainError::BadStdDev`] when ``std_dev`` is negative, infinite or NaN.
+    ///
+    /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
+    ///
+    /// # Examples
     ///
     /// ```
-    /// use ricemath_chemprops::uncertain::Measured;
+    /// use ricemath_chem_props::uncertain::Measured;
     /// assert!(Measured::new(1.0_f64, -1.0).is_err());
-    /// assert_eq!(Measured::new(1.0_f64, 0.5).unwrap().`std_dev`(), 0.5);
+    /// assert_eq!(Measured::new(1.0_f64, 0.5).unwrap().std_dev(), 0.5);
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::exact`]
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         let s = std_dev.to_f64();
         if s.is_finite() && s >= 0.0 {
@@ -45,6 +56,21 @@ impl<T: Float> Measured<T> {
     }
 
     /// An exact number: `std_dev` 0.
+    ///
+    /// # Usage
+    ///
+    /// Use it for an input that has no uncertainty.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_chem_props::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::new`]
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -54,12 +80,42 @@ impl<T: Float> Measured<T> {
     }
 
     /// The value.
+    ///
+    /// # Usage
+    ///
+    /// Read the nominal value of the measured number.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_chem_props::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::std_dev`]
     #[must_use]
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Read the standard deviation of the measured number.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_chem_props::uncertain::Measured;
+    /// assert_eq!(Measured::new(2.0_f64, 0.5).unwrap().std_dev(), 0.5);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::value`]
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
@@ -98,6 +154,21 @@ pub struct Uncertain<T> {
     /// The value (the same bits as the plain result).
     pub value: T,
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Read the standard deviation of the measured number.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_chem_props::uncertain::Measured;
+    /// assert_eq!(Measured::new(2.0_f64, 0.5).unwrap().std_dev(), 0.5);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::value`]
     pub std_dev: T,
     /// The warning, when there is one.
     pub warning: Option<Warning>,
