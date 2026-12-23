@@ -208,7 +208,8 @@ def edge_rows() -> list[str]:
             slope = mp.diff(f, tc - h)
             rows.append(
                 f"| `{name}` at t=560 | {mp.nstr(value, 12)} | {mp.nstr(step, 12)} | "
-                f"{mp.nstr(slope, 12)} | undefined (InvalidInput) | boundary; neither corner nor jump |"
+                f"{mp.nstr(slope, 12)} | undefined (InvalidInput) | "
+                "boundary; neither corner nor jump |"
             )
         return rows
 
