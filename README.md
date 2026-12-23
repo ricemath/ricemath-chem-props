@@ -4887,10 +4887,9 @@ assert!((r.std_dev - 0.5).abs() < 1e-12);
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::transport::eucken_conductivity_u;
+let m = |v, s| Measured::new(v, s).unwrap();
 let r = eucken_conductivity_u(
-    Measured::new(44.0, 0.1).unwrap(),
-    Measured::new(30.0, 0.5).unwrap(),
-    Measured::new(1.0e-5, 1.0e-7).unwrap(),
+    m(44.0, 0.1), m(30.0, 0.5), m(1.0e-5, 1.0e-7),
 ).unwrap();
 assert!(r.std_dev > 0.0);
 ```
@@ -4913,10 +4912,9 @@ assert!(r.std_dev > 0.0);
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::transport::eucken_modified_conductivity_u;
+let m = |v, s| Measured::new(v, s).unwrap();
 let r = eucken_modified_conductivity_u(
-    Measured::new(44.0, 0.1).unwrap(),
-    Measured::new(30.0, 0.5).unwrap(),
-    Measured::new(1.0e-5, 1.0e-7).unwrap(),
+    m(44.0, 0.1), m(30.0, 0.5), m(1.0e-5, 1.0e-7),
 ).unwrap();
 assert!(r.std_dev > 0.0);
 ```
@@ -4939,11 +4937,9 @@ assert!(r.std_dev > 0.0);
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::vapor::antoine_pressure_u;
+let m = |v, s| Measured::new(v, s).unwrap();
 let r = antoine_pressure_u(
-    Measured::new(5.0, 0.01).unwrap(),
-    Measured::new(1200.0, 5.0).unwrap(),
-    Measured::new(-40.0, 0.5).unwrap(),
-    Measured::new(350.0, 0.5).unwrap(),
+    m(5.0, 0.01), m(1200.0, 5.0), m(-40.0, 0.5), m(350.0, 0.5),
 ).unwrap();
 assert!(r.std_dev > 0.0);
 ```
@@ -4966,11 +4962,9 @@ assert!(r.std_dev > 0.0);
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::vapor::antoine_temperature_u;
+let m = |v, s| Measured::new(v, s).unwrap();
 let r = antoine_temperature_u(
-    Measured::new(5.0, 0.01).unwrap(),
-    Measured::new(1200.0, 5.0).unwrap(),
-    Measured::new(-40.0, 0.5).unwrap(),
-    Measured::new(1.0e3, 10.0).unwrap(),
+    m(5.0, 0.01), m(1200.0, 5.0), m(-40.0, 0.5), m(1.0e3, 10.0),
 ).unwrap();
 assert!(r.std_dev > 0.0);
 ```
@@ -4993,11 +4987,9 @@ assert!(r.std_dev > 0.0);
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::vapor_cs::lee_kesler_pressure_u;
+let m = |v, s| Measured::new(v, s).unwrap();
 let r = lee_kesler_pressure_u(
-    Measured::new(560.0, 2.0).unwrap(),
-    Measured::new(4.5e6, 1.0e4).unwrap(),
-    Measured::new(0.35, 0.01).unwrap(),
-    Measured::new(300.0, 1.0).unwrap(),
+    m(560.0, 2.0), m(4.5e6, 1.0e4), m(0.35, 0.01), m(300.0, 1.0),
 ).unwrap();
 assert!(r.std_dev > 0.0);
 ```
@@ -5020,11 +5012,9 @@ assert!(r.std_dev > 0.0);
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::vapor_cs::ambrose_walton_pressure_u;
+let m = |v, s| Measured::new(v, s).unwrap();
 let r = ambrose_walton_pressure_u(
-    Measured::new(560.0, 2.0).unwrap(),
-    Measured::new(4.5e6, 1.0e4).unwrap(),
-    Measured::new(0.35, 0.01).unwrap(),
-    Measured::new(300.0, 1.0).unwrap(),
+    m(560.0, 2.0), m(4.5e6, 1.0e4), m(0.35, 0.01), m(300.0, 1.0),
 ).unwrap();
 assert!(r.std_dev > 0.0);
 ```
@@ -5047,10 +5037,8 @@ assert!(r.std_dev > 0.0);
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::vapor_cs::acentric_factor_u;
-let r = acentric_factor_u(
-    Measured::new(4.5e6, 1.0e4).unwrap(),
-    Measured::new(5.0e5, 1.0e3).unwrap(),
-).unwrap();
+let m = |v, s| Measured::new(v, s).unwrap();
+let r = acentric_factor_u(m(4.5e6, 1.0e4), m(5.0e5, 1.0e3)).unwrap();
 assert!(r.std_dev > 0.0);
 ```
 - **Method:** First-order propagation with exact derivatives.
@@ -5072,10 +5060,9 @@ assert!(r.std_dev > 0.0);
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::vapor_cs::lee_kesler_acentric_u;
+let m = |v, s| Measured::new(v, s).unwrap();
 let r = lee_kesler_acentric_u(
-    Measured::new(640.0, 2.0).unwrap(),
-    Measured::new(3.2e6, 1.0e4).unwrap(),
-    Measured::new(400.0, 1.0).unwrap(),
+    m(640.0, 2.0), m(3.2e6, 1.0e4), m(400.0, 1.0),
 ).unwrap();
 assert!(r.std_dev > 0.0);
 ```
@@ -5126,10 +5113,9 @@ assert!(r.std_dev > 0.0);
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::vaporization::pitzer_enthalpy_u;
+let m = |v, s| Measured::new(v, s).unwrap();
 let r = pitzer_enthalpy_u(
-    Measured::new(560.0, 1.0).unwrap(),
-    Measured::new(0.35, 0.01).unwrap(),
-    Measured::new(300.0, 0.5).unwrap(),
+    m(560.0, 1.0), m(0.35, 0.01), m(300.0, 0.5),
 ).unwrap();
 assert!(r.std_dev > 0.0);
 ```
@@ -5152,10 +5138,9 @@ assert!(r.std_dev > 0.0);
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::vaporization::riedel_enthalpy_u;
+let m = |v, s| Measured::new(v, s).unwrap();
 let r = riedel_enthalpy_u(
-    Measured::new(560.0, 1.0).unwrap(),
-    Measured::new(4.5e6, 1.0e4).unwrap(),
-    Measured::new(350.0, 0.5).unwrap(),
+    m(560.0, 1.0), m(4.5e6, 1.0e4), m(350.0, 0.5),
 ).unwrap();
 assert!(r.std_dev > 0.0);
 ```
@@ -5178,10 +5163,9 @@ assert!(r.std_dev > 0.0);
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::vaporization::chen_enthalpy_u;
+let m = |v, s| Measured::new(v, s).unwrap();
 let r = chen_enthalpy_u(
-    Measured::new(560.0, 1.0).unwrap(),
-    Measured::new(4.5e6, 1.0e4).unwrap(),
-    Measured::new(350.0, 0.5).unwrap(),
+    m(560.0, 1.0), m(4.5e6, 1.0e4), m(350.0, 0.5),
 ).unwrap();
 assert!(r.std_dev > 0.0);
 ```
