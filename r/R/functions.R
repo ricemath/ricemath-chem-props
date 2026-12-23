@@ -224,3 +224,65 @@ pitzer_enthalpy <- function(tc, omega, t) {
   .chem_value(.Call(C_chemprops_call, 55L, c(.num(tc, 1, "tc"), .num(omega, 1, "omega"), .num(t, 1, "t"))))
 }
 
+
+wagner_temperature <- function(coef, tc, pc, p, t_lo, t_hi) {
+  .chem_value(.Call(C_chemprops_call, 56L, c(.num(coef, 4, "coef"), .num(tc, 1, "tc"), .num(pc, 1, "pc"), .num(p, 1, "p"), .num(t_lo, 1, "t_lo"), .num(t_hi, 1, "t_hi"))))
+}
+
+wagner36_temperature <- function(coef, tc, pc, p, t_lo, t_hi) {
+  .chem_value(.Call(C_chemprops_call, 57L, c(.num(coef, 4, "coef"), .num(tc, 1, "tc"), .num(pc, 1, "pc"), .num(p, 1, "p"), .num(t_lo, 1, "t_lo"), .num(t_hi, 1, "t_hi"))))
+}
+
+dippr_100_temperature <- function(c, y, t_lo, t_hi) {
+  .chem_value(.Call(C_chemprops_call, 58L, c(.num(c, 5, "c"), .num(y, 1, "y"), .num(t_lo, 1, "t_lo"), .num(t_hi, 1, "t_hi"))))
+}
+
+dippr_101_temperature <- function(c, y, t_lo, t_hi) {
+  .chem_value(.Call(C_chemprops_call, 59L, c(.num(c, 5, "c"), .num(y, 1, "y"), .num(t_lo, 1, "t_lo"), .num(t_hi, 1, "t_hi"))))
+}
+
+dippr_102_temperature <- function(c, y, t_lo, t_hi) {
+  .chem_value(.Call(C_chemprops_call, 60L, c(.num(c, 4, "c"), .num(y, 1, "y"), .num(t_lo, 1, "t_lo"), .num(t_hi, 1, "t_hi"))))
+}
+
+dippr_104_temperature <- function(c, y, t_lo, t_hi) {
+  .chem_value(.Call(C_chemprops_call, 61L, c(.num(c, 5, "c"), .num(y, 1, "y"), .num(t_lo, 1, "t_lo"), .num(t_hi, 1, "t_hi"))))
+}
+
+dippr_105_temperature <- function(c, y, t_lo, t_hi) {
+  .chem_value(.Call(C_chemprops_call, 62L, c(.num(c, 4, "c"), .num(y, 1, "y"), .num(t_lo, 1, "t_lo"), .num(t_hi, 1, "t_hi"))))
+}
+
+dippr_106_temperature <- function(c, tc, y, t_lo, t_hi) {
+  .chem_value(.Call(C_chemprops_call, 63L, c(.num(c, 5, "c"), .num(tc, 1, "tc"), .num(y, 1, "y"), .num(t_lo, 1, "t_lo"), .num(t_hi, 1, "t_hi"))))
+}
+
+dippr_107_temperature <- function(c, y, t_lo, t_hi) {
+  .chem_value(.Call(C_chemprops_call, 64L, c(.num(c, 5, "c"), .num(y, 1, "y"), .num(t_lo, 1, "t_lo"), .num(t_hi, 1, "t_hi"))))
+}
+
+lorentz_sigma <- function(sigma_i, sigma_j) {
+  .chem_value(.Call(C_chemprops_call, 65L, c(.num(sigma_i, 1, "sigma_i"), .num(sigma_j, 1, "sigma_j"))))
+}
+
+berthelot_epsilon <- function(eps_i, eps_j, k_ij) {
+  .chem_value(.Call(C_chemprops_call, 66L, c(.num(eps_i, 1, "eps_i"), .num(eps_j, 1, "eps_j"), .num(k_ij, 1, "k_ij"))))
+}
+
+kay_tc <- function(x, tc) {
+  if (!is.numeric(x)) .input_error("x", "must be numbers", sys.call())
+  if (!is.numeric(tc)) .input_error("tc", "must be numbers", sys.call())
+  .chem_value(.Call(C_chemprops_kay, 0L, as.numeric(x), as.numeric(tc)))
+}
+
+kay_pc <- function(x, pc) {
+  if (!is.numeric(x)) .input_error("x", "must be numbers", sys.call())
+  if (!is.numeric(pc)) .input_error("pc", "must be numbers", sys.call())
+  .chem_value(.Call(C_chemprops_kay, 1L, as.numeric(x), as.numeric(pc)))
+}
+
+kay_omega <- function(x, omega) {
+  if (!is.numeric(x)) .input_error("x", "must be numbers", sys.call())
+  if (!is.numeric(omega)) .input_error("omega", "must be numbers", sys.call())
+  .chem_value(.Call(C_chemprops_kay, 2L, as.numeric(x), as.numeric(omega)))
+}
