@@ -1,0 +1,3 @@
+CHEMPROPS-UNCERTAIN-03-C-ABI-1: cut docs/c-api.md examples to meet the bloat budget
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
