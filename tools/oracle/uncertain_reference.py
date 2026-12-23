@@ -161,7 +161,8 @@ def letsou_stiel_viscosity(tc: Num, pc: Num, omega: Num, mw: Num, t: Num) -> Num
     tr = t / tc
     e0 = (mp.mpf("1.5174") - mp.mpf("2.135") * tr + mp.mpf("0.75") * tr**2) * mp.mpf("1e-5")
     e1 = (mp.mpf("4.2552") - mp.mpf("7.674") * tr + mp.mpf("3.4") * tr**2) * mp.mpf("1e-5")
-    xi = mp.mpf("2173.424") * mp.power(tc, mp.mpf(1) / 6) / mp.sqrt(mw) / mp.power(pc, mp.mpf(2) / 3)
+    xi = mp.mpf("2173.424") * mp.power(tc, mp.mpf(1) / 6) / mp.sqrt(mw)
+    xi = xi / mp.power(pc, mp.mpf(2) / 3)
     return (e0 + omega * e1) / xi
 
 
