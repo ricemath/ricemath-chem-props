@@ -536,7 +536,8 @@ export!("Core `watson_enthalpy`; result in the unit of `h_ref`.", rm_chemprops_w
 export!("Core `pitzer_enthalpy`; result in J/mol.", rm_chemprops_pitzer_enthalpy, rm_chemprops_pitzer_enthalpy_f32, (tc: real, omega: real, t: real, out: output), scalar!(vaporization, pitzer_enthalpy, out, (tc, omega, t)));
 export!("Core `riedel_enthalpy`; result in J/mol.", rm_chemprops_riedel_enthalpy, rm_chemprops_riedel_enthalpy_f32, (tc: real, pc: real, tb: real, out: output), scalar!(vaporization, riedel_enthalpy, out, (tc, pc, tb)));
 export!("Core `chen_enthalpy`; result in J/mol.", rm_chemprops_chen_enthalpy, rm_chemprops_chen_enthalpy_f32, (tc: real, pc: real, tb: real, out: output), scalar!(vaporization, chen_enthalpy, out, (tc, pc, tb)));
-pub mod propagation;
+mod propagation;
+pub use propagation::*;
 /// Numeric part of a parsed loader record; `present` is 0 for a blank or comment line.
 /// Texts of the line are not copied. Form codes follow the core order, 0 `antoine` to 11 `shomate`.
 #[repr(C)]
