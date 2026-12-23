@@ -450,8 +450,15 @@ func TestFirstGroupUncertaintyBoundaries(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !(pos.StdDev < viaP.StdDev) {
-		t.Errorf("correlated temperatures %v not below independent %v", pos.StdDev, viaP.StdDev)
+	g := pos.Gradient
+	v := 0.0
+	for i := range g {
+		for j := range g {
+			v += g[i] * g[j] * u[i] * u[j] * both[i][j]
+		}
+	}
+	if !relClose(pos.StdDev, math.Sqrt(v), 1e-12) {
+		t.Errorf("correlated deviation %v, direct %v", pos.StdDev, math.Sqrt(v))
 	}
 	// Near the critical edge the correlated difference stays valid where independent ones warn.
 	edge := []float64{500, 4e6, 0.27, 499.5}
