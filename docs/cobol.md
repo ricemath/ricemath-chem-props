@@ -32,16 +32,16 @@ copy RMCPDET.
 01 v-y usage comp-2.
 01 v-x-area.
    02 v-x usage comp-2 occurs 2.
-01 v-x-len usage binary-double unsigned.
+01 v-x-len usage binary-double unsigned value 2.
 01 v-tc-area.
    02 v-tc-values usage comp-2 occurs 2.
-01 v-tc-len usage binary-double unsigned.
+01 v-tc-len usage binary-double unsigned value 2.
 01 v-pc-area.
    02 v-pc-values usage comp-2 occurs 2.
-01 v-pc-len usage binary-double unsigned.
+01 v-pc-len usage binary-double unsigned value 2.
 01 v-omega-area.
    02 v-omega usage comp-2 occurs 2.
-01 v-omega-len usage binary-double unsigned.
+01 v-omega-len usage binary-double unsigned value 2.
 01 v-sigma-i usage comp-2.
 01 v-sigma-j usage comp-2.
 01 v-eps-i usage comp-2.
@@ -262,10 +262,8 @@ Result (six decimal places): `250.000000`.
 ```cobol
     move 0.25 to v-x(1)
     move 0.75 to v-x(2)
-    move 2 to v-x-len
     move 400.0 to v-tc-values(1)
     move 520.0 to v-tc-values(2)
-    move 2 to v-tc-len
     call "rm_chemprops_kay_tc" using
         by reference v-x(1)
         by value v-x-len
@@ -287,10 +285,8 @@ Result (six decimal places): `490.000000`.
 ```cobol
     move 0.25 to v-x(1)
     move 0.75 to v-x(2)
-    move 2 to v-x-len
     move 4000000.0 to v-pc-values(1)
     move 3100000.0 to v-pc-values(2)
-    move 2 to v-pc-len
     call "rm_chemprops_kay_pc" using
         by reference v-x(1)
         by value v-x-len
@@ -312,10 +308,8 @@ Result (six decimal places): `3325000.000000`.
 ```cobol
     move 0.25 to v-x(1)
     move 0.75 to v-x(2)
-    move 2 to v-x-len
     move 0.1 to v-omega(1)
     move 0.3 to v-omega(2)
-    move 2 to v-omega-len
     call "rm_chemprops_kay_omega" using
         by reference v-x(1)
         by value v-x-len
