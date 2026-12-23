@@ -53,7 +53,7 @@ procedure division.
         move 1 to return-code
         stop run
     end-if
-    move result-value to shown-result
+    compute shown-result rounded = result-value
     display function trim(shown-result)
     stop run.
 ```
@@ -108,7 +108,7 @@ procedure division.
         move 1 to return-code
         stop run
     end-if
-    move result-value to shown-result
+    compute shown-result rounded = result-value
     display function trim(shown-result)
     stop run.
 ```
@@ -158,7 +158,7 @@ procedure division.
         move 1 to return-code
         stop run
     end-if
-    move result-value to shown-result
+    compute shown-result rounded = result-value
     display function trim(shown-result)
     stop run.
 ```
@@ -208,7 +208,7 @@ procedure division.
         move 1 to return-code
         stop run
     end-if
-    move result-value to shown-result
+    compute shown-result rounded = result-value
     display function trim(shown-result)
     stop run.
 ```
@@ -257,7 +257,7 @@ procedure division.
         move 1 to return-code
         stop run
     end-if
-    move result-value to shown-result
+    compute shown-result rounded = result-value
     display function trim(shown-result)
     stop run.
 ```
@@ -307,7 +307,7 @@ procedure division.
         move 1 to return-code
         stop run
     end-if
-    move result-value to shown-result
+    compute shown-result rounded = result-value
     display function trim(shown-result)
     stop run.
 ```
@@ -356,7 +356,7 @@ procedure division.
         move 1 to return-code
         stop run
     end-if
-    move result-value to shown-result
+    compute shown-result rounded = result-value
     display function trim(shown-result)
     stop run.
 ```
@@ -409,7 +409,7 @@ procedure division.
         move 1 to return-code
         stop run
     end-if
-    move result-value to shown-result
+    compute shown-result rounded = result-value
     display function trim(shown-result)
     stop run.
 ```
@@ -459,7 +459,7 @@ procedure division.
         move 1 to return-code
         stop run
     end-if
-    move result-value to shown-result
+    compute shown-result rounded = result-value
     display function trim(shown-result)
     stop run.
 ```
@@ -508,7 +508,7 @@ procedure division.
         move 1 to return-code
         stop run
     end-if
-    move result-value to shown-result
+    compute shown-result rounded = result-value
     display function trim(shown-result)
     stop run.
 ```
@@ -557,7 +557,7 @@ procedure division.
         move 1 to return-code
         stop run
     end-if
-    move result-value to shown-result
+    compute shown-result rounded = result-value
     display function trim(shown-result)
     stop run.
 ```
@@ -606,7 +606,7 @@ procedure division.
         move 1 to return-code
         stop run
     end-if
-    move result-value to shown-result
+    compute shown-result rounded = result-value
     display function trim(shown-result)
     stop run.
 ```
@@ -645,7 +645,7 @@ procedure division.
         move 1 to return-code
         stop run
     end-if
-    move result-value to shown-result
+    compute shown-result rounded = result-value
     display function trim(shown-result)
     stop run.
 ```
@@ -687,7 +687,7 @@ procedure division.
         move 1 to return-code
         stop run
     end-if
-    move result-value to shown-result
+    compute shown-result rounded = result-value
     display function trim(shown-result)
     stop run.
 ```

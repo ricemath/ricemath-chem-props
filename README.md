@@ -3004,6 +3004,16 @@ The specs in [spec/](https://github.com/ricemath/ricemath-chem-props/blob/main/s
 
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](https://github.com/ricemath/ricemath-chem-props/blob/main/Cargo.toml). See [NOTICE](https://github.com/ricemath/ricemath-chem-props/blob/main/NOTICE).
 
+
+### Inverse and mixture bindings
+
+All 14 inverse-temperature and mixture functions are available through C, Java,
+WebAssembly, Python, Perl, MATLAB/Octave and Excel XLL. Native calls are also
+shown on the [R page](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/r.md),
+[Fortran page](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/fortran.md)
+and [COBOL page](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/cobol.md).
+
+
 ## Release notes
 
 ### Rust 0.1.2 (2026-12-14)

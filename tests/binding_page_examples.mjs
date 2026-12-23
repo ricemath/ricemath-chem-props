@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 const root = process.cwd();
 const build = mkdtempSync(join(tmpdir(), 'chemprops-page-'));

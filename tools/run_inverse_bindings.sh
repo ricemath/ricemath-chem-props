@@ -20,3 +20,5 @@ cc -std=c99 -Wall -Wextra -Werror -Icapi/include -c cobol/src/f32.c -o target/co
 COB_CC=/usr/bin/gcc cobc -x -free -Wall -fstatic-call -Icobol/copy -o target/cobol/inverse-mixture   cobol/test/inverse-mixture.cob target/cobol/f32.o -Ltarget/release -lricemath_chem_props_capi   -Q "-Wl,-rpath,$PWD/target/release"
 target/cobol/inverse-mixture
 
+
+node tests/binding_page_examples.mjs
