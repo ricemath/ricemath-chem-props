@@ -209,6 +209,7 @@ def exports(src: str, known: set[str], seen: set[str]) -> list[tuple[int, str]]:
 def generate() -> str:
     """Return the text of the header."""
     src = SOURCE.read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+    src += SOURCE.with_name("propagation.rs").read_text(encoding="utf-8")
     seen: set[str] = set()
     defines = constants(src, seen)
     typedefs, known = structs(src, seen)
