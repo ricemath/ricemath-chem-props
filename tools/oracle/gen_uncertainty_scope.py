@@ -5,6 +5,7 @@ Only the optional report generation needs mpmath; Rust tests need no Python pack
 """
 
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 import mpmath as mp
@@ -225,7 +226,9 @@ def clamp_rows() -> str:
         limit = inverse(largest)
         temperature = coefficient / limit
 
-        def term(t: mp.mpf, c: int = coefficient, f=hyperbolic) -> mp.mpf:
+        def term(
+            t: mp.mpf, c: int = coefficient, f: Callable[[mp.mpf], mp.mpf] = hyperbolic
+        ) -> mp.mpf:
             return (c / t / f(c / t)) ** 2
 
         gap = term(temperature)
@@ -333,7 +336,7 @@ actual result step and both actual local slopes are zero on either side.
 The f32 route shares that computation. This is a numerical corner by the stated
 threshold rule, with no observable jump in either plain output type.
 
-| Branch | Ratio argument | Temperature K | Analytic gap | Left slope | Analytic right slope | Class |
+| Branch | Argument | Temperature K | Analytic gap | Left slope | Right slope | Class |
 |---|---:|---:|---:|---:|---:|---|
 """
     text += clamp_rows() + "\n"

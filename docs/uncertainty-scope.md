@@ -179,7 +179,7 @@ actual result step and both actual local slopes are zero on either side.
 The f32 route shares that computation. This is a numerical corner by the stated
 threshold rule, with no observable jump in either plain output type.
 
-| Branch | Ratio argument | Temperature K | Analytic gap | Left slope | Analytic right slope | Class |
+| Branch | Argument | Temperature K | Analytic gap | Left slope | Right slope | Class |
 |---|---:|---:|---:|---:|---:|---|
 | sinh | 710.475860073944 | 0.422252207089453 | 1.56195145873e-611 | 0 | 5.24883866073e-608 | corner |
 | cosh | 710.475860073944 | 0.281501471392968 | 1.56195145873e-611 | 0 | 7.87325799109e-608 | corner |

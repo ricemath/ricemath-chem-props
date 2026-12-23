@@ -376,6 +376,23 @@ fn uncertainty_table_covers_public_functions() {
 }
 
 #[test]
+fn inherited_hyperbolic_clamps_have_no_plain_jump() {
+    // Given an isolated Dippr107 term, when crossing its overflow clamp, then both outputs stay A.
+    for (line, temperatures) in [
+        ("invented;;1;cp;dippr107;0.1;1;2 1 300 0 200", [0.42, 0.43]),
+        ("invented;;1;cp;dippr107;0.1;1;2 0 300 1 200", [0.28, 0.29]),
+    ] {
+        let record = chem::parse_record(line).unwrap().unwrap();
+        for t in temperatures {
+            let y = chem::record_eval(&record, t).unwrap();
+            assert_eq!(y.to_bits(), 2.0_f64.to_bits());
+            let y = chem::record_eval(&record, <f32 as Float>::from_f64(t)).unwrap();
+            assert_eq!(y.to_bits(), 2.0_f32.to_bits());
+        }
+    }
+}
+
+#[test]
 #[ignore = "explicit snapshot output for the generator"]
 fn emit_plain_api_snapshot() {
     let mut output = String::new();
