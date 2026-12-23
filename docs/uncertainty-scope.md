@@ -67,7 +67,7 @@ in [error.rs](../src/error.rs). No table of physical parameters is embedded.
 | `joback::joback_viscosity` | Out: array or slice input | See source argument checks | Excluded from scalar uncertainty pilot | [joback.rs](../src/joback.rs) |
 | `lib::force_scalar_kernel` | Out: helper, metadata or exact text/integer operation | Not a real-valued correlation | Not applicable | [lib.rs](../src/lib.rs) |
 | `loader::parse_record` | Out: helper, metadata or exact text/integer operation | Not a real-valued correlation | Not applicable | [loader.rs](../src/loader.rs) |
-| `loader::record_eval` | In scope | fixed Record; t>0; tmin<=t<=tmax; selected form's limits also apply | No interior seam. tmin,tmax: validity edges; form is fixed by the record, no temperature dispatch | [loader.rs](../src/loader.rs) |
+| `loader::record_eval` | In scope | fixed Record; t>0; tmin<=t<=tmax; selected form's limits also apply | No interior seam. tmin,tmax: validity edges; fixed record form; no temperature dispatch | [loader.rs](../src/loader.rs) |
 | `lydersen::lydersen_tc` | In scope | tb>0; sum finite; 0.567+sum-sum^2>0 | No interior seam. zeros of denominator: poles; negative result rejected | [lydersen.rs](../src/lydersen.rs) |
 | `lydersen::lydersen_pc` | In scope | mw>0; sum finite; sum!=-0.34 | No interior seam. sum=-0.34: pole | [lydersen.rs](../src/lydersen.rs) |
 | `lydersen::lydersen_vc` | In scope | sum finite; sum>=-40 | No interior seam. Smooth on each successful domain component | [lydersen.rs](../src/lydersen.rs) |
@@ -145,7 +145,7 @@ rejected. Critical Rackett, Sato-Riedel, Watson (n<1) and Pitzer slopes diverge.
 Watson has zero endpoint slope for n>1 and -h_ref/(tc-t_ref) for n=1.
 Lee-Kesler and Ambrose-Walton have finite one-sided slopes.
 
-| Function and edge | Endpoint value | Value difference over h | Left slope at tc-h | Right slope | Classification |
+| Function and edge | Value | Difference over h | Left slope at tc-h | Right slope | Class |
 |---|---:|---:|---:|---|---|
 | `rackett_volume` at t=560 | 0.00027936594397 | 1.60915741837e-13 | 4.59759262259e+16 | undefined (InvalidInput) | boundary; neither corner nor jump |
 | `rackett_volume_ref` at t=560 | 0.00028621954755 | 1.64863441005e-13 | 4.71038402734e+16 | undefined (InvalidInput) | boundary; neither corner nor jump |

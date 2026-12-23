@@ -74,7 +74,7 @@ BOUNDARIES = {
     "lydersen_pc": "sum=-0.34: pole",
     "cg_pc": "sum=-0.10022: pole",
     "berthelot_epsilon": "eps_i=0 or eps_j=0: square-root boundary",
-    "record_eval": "tmin,tmax: validity edges; form is fixed by the record, no temperature dispatch",
+    "record_eval": "tmin,tmax: validity edges; fixed record form; no temperature dispatch",
 }
 
 
@@ -101,13 +101,12 @@ def inventory() -> list[str]:
                 decision = "Out: helper, metadata or exact text/integer operation"
                 limits, seams = "Not a real-valued correlation", "Not applicable"
             source = f"[{path.stem}.rs](../src/{path.name})"
-            rows.append(
-                f"| `{path.stem}::{name}` | {decision} | {limits} | {seams} | {source} |"
-            )
-    for name in ("from_f64", "to_f64"):
-        rows.append(
-            f"| `float::{name}` | Out: representation helper | Float conversion | Rounding, not a physical model | [float.rs](../src/float.rs) |"
-        )
+            rows.append(f"| `{path.stem}::{name}` | {decision} | {limits} | {seams} | {source} |")
+    rows.extend(
+        f"| `float::{name}` | Out: representation helper | Float conversion | "
+        "Rounding, not a physical model | [float.rs](../src/float.rs) |"
+        for name in ("from_f64", "to_f64")
+    )
     return rows
 
 
@@ -120,9 +119,7 @@ def edge_rows() -> list[str]:
     z = mp.mpf("0.27")
     e = mp.mpf(2) / 7
     funcs = {
-        "rackett_volume": lambda t: (
-            r * tc / mp.mpf("4.5e6") * z ** (1 + ((tc - t) / tc) ** e)
-        ),
+        "rackett_volume": lambda t: r * tc / mp.mpf("4.5e6") * z ** (1 + ((tc - t) / tc) ** e),
         "rackett_volume_ref": lambda t: (
             mp.mpf("0.0001") * z ** (((tc - t) / tc) ** e - (mp.mpf(260) / tc) ** e)
         ),
@@ -208,7 +205,8 @@ def edge_rows() -> list[str]:
         step = value - f(tc - h)
         slope = mp.diff(f, tc - h)
         rows.append(
-            f"| `{name}` at t=560 | {mp.nstr(value, 12)} | {mp.nstr(step, 12)} | {mp.nstr(slope, 12)} | undefined (InvalidInput) | boundary; neither corner nor jump |"
+            f"| `{name}` at t=560 | {mp.nstr(value, 12)} | {mp.nstr(step, 12)} | "
+            f"{mp.nstr(slope, 12)} | undefined (InvalidInput) | boundary; neither corner nor jump |"
         )
     return rows
 
@@ -280,7 +278,7 @@ rejected. Critical Rackett, Sato-Riedel, Watson (n<1) and Pitzer slopes diverge.
 Watson has zero endpoint slope for n>1 and -h_ref/(tc-t_ref) for n=1.
 Lee-Kesler and Ambrose-Walton have finite one-sided slopes.
 
-| Function and edge | Endpoint value | Value difference over h | Left slope at tc-h | Right slope | Classification |
+| Function and edge | Value | Difference over h | Left slope at tc-h | Right slope | Class |
 |---|---:|---:|---:|---|---|
 """
     text += "\n".join(edge_rows()) + "\n"

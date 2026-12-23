@@ -3,173 +3,204 @@
 //! The tests read sources and pins; they never write the data file.
 use core::fmt::Write as _;
 use ricemath_chem_props::{self as chem, Float};
+use std::io::Write as _;
 use std::{fs, path::Path};
 
 fn samples<T: Float>() -> Vec<(String, T)> {
     let mut out = Vec::new();
     for (point, t) in [300.0, 350.0, 400.0].into_iter().enumerate() {
-        let v = T::from_f64;
-        macro_rules! pin {
+        sample_vapor(point, t, &mut out);
+        sample_properties(point, t, &mut out);
+        sample_estimates(point, t, &mut out);
+        sample_extra(point, t, &mut out);
+    }
+    out
+}
+
+fn sample_vapor<T: Float>(point: usize, t: f64, out: &mut Vec<(String, T)>) {
+    let v = T::from_f64;
+    macro_rules! pin {
             ($name:ident, $($arg:expr),+ $(,)?) => {
                 out.push((format!("{}:{point}", stringify!($name)), chem::$name($($arg),+).unwrap()));
             };
         }
-        pin!(antoine_pressure, v(4.5), v(1500.0), v(-60.0), v(t));
-        pin!(antoine_temperature, v(4.5), v(1500.0), v(-60.0), v(t));
-        let w = [-7.8, 1.6, -2.1, -2.9].map(v);
-        pin!(wagner_pressure, &w, v(560.0), v(4.5e6), v(t));
-        pin!(wagner36_pressure, &w, v(560.0), v(4.5e6), v(t));
-        pin!(lee_kesler_pressure, v(560.0), v(4.5e6), v(0.2), v(t));
-        pin!(ambrose_walton_pressure, v(560.0), v(4.5e6), v(0.2), v(t));
-        pin!(acentric_factor, v(4.5e6), v(t));
-        pin!(lee_kesler_acentric, v(560.0), v(4.5e6), v(t));
-        pin!(dippr_100, &[2.0, 0.5, 0.001, 0.0, 0.0].map(v), v(t));
-        pin!(dippr_101, &[2.0, -500.0, 0.2, 0.0, 1.0].map(v), v(t));
-        pin!(dippr_102, &[1.0, 0.5, 1.0, 1.0].map(v), v(t));
-        pin!(dippr_104, &[2.0, 100.0, 200.0, 300.0, 400.0].map(v), v(t));
-        pin!(dippr_105, &[1.0, 0.3, 600.0, 0.3].map(v), v(t));
-        pin!(
-            dippr_106,
-            &[100.0, 0.4, 0.1, 0.0, 0.0].map(v),
-            v(560.0),
-            v(t)
-        );
-        pin!(dippr_107, &[2.0, 1.0, 300.0, 2.0, 200.0].map(v), v(t));
-        let a7 = [3.0, 0.001, 0.000_001, 0.0, 0.0, 100.0, 2.0].map(v);
-        pin!(nasa7_cp_r, &a7, v(t));
-        pin!(nasa7_h_rt, &a7, v(t));
-        pin!(nasa7_s_r, &a7, v(t));
-        let a9 = [100.0, 2.0, 3.0, 0.001, 0.000_001, 0.0, 0.0, 100.0, 2.0].map(v);
-        pin!(nasa9_cp_r, &a9, v(t));
-        pin!(nasa9_h_rt, &a9, v(t));
-        pin!(nasa9_s_r, &a9, v(t));
-        let sh = [30.0, 1.0, 2.0, 3.0, 0.1, 4.0, 5.0, 6.0].map(v);
-        pin!(shomate_cp, &sh, v(t));
-        pin!(shomate_enthalpy, &sh, v(t));
-        pin!(shomate_entropy, &sh, v(t));
-        pin!(rackett_volume, v(560.0), v(4.5e6), v(0.27), v(t));
-        pin!(
-            rackett_volume_ref,
-            v(560.0),
-            v(0.27),
-            v(300.0),
-            v(0.0001),
-            v(t)
-        );
-        pin!(costald_volume, v(560.0), v(0.0002), v(0.2), v(t));
-        pin!(
-            letsou_stiel_viscosity,
-            v(560.0),
-            v(4.5e6),
-            v(0.2),
-            v(44.0),
-            v(t)
-        );
-        pin!(chapman_enskog_viscosity, v(44.0), v(3.5), v(200.0), v(t));
-        pin!(sato_riedel_conductivity, v(560.0), v(300.0), v(44.0), v(t));
-        pin!(eucken_conductivity, v(44.0), v(t), v(0.000_01));
-        pin!(eucken_modified_conductivity, v(44.0), v(t), v(0.000_01));
-        pin!(
-            watson_enthalpy,
-            v(560.0),
-            v(300.0),
-            v(30000.0),
-            v(0.38),
-            v(t)
-        );
-        pin!(pitzer_enthalpy, v(560.0), v(0.2), v(t));
-        pin!(riedel_enthalpy, v(560.0), v(4.5e6), v(t));
-        pin!(chen_enthalpy, v(560.0), v(4.5e6), v(t));
-        pin!(joback_tb, v(t));
-        pin!(joback_tm, v(t));
-        pin!(joback_tc, v(t), v(0.2));
-        pin!(joback_pc, v(t / 20.0), v(0.01));
-        pin!(joback_vc, v(t));
-        pin!(joback_hf, v(t));
-        pin!(joback_gf, v(t));
-        pin!(joback_hvap, v(t));
-        pin!(joback_hfus, v(t));
-        pin!(joback_cp, &[30.0, 0.1, 0.001, 0.000_001].map(v), v(t));
-        pin!(joback_viscosity, v(44.0), &[500.0, -10.0].map(v), v(t));
-        pin!(lydersen_tc, v(t), v(0.2));
-        pin!(lydersen_pc, v(t), v(0.2));
-        pin!(lydersen_vc, v(t));
-        pin!(cg_tc, v(t / 100.0));
-        pin!(cg_pc, v(t / 100.0));
-        pin!(cg_vc, v(t / 100.0));
-        pin!(cg_tb, v(t / 100.0));
-        pin!(cg_tm, v(t / 100.0));
-        pin!(cg_omega, v(t / 100.0));
-        pin!(group_sum, &[v(1.0), v(2.0)], &[v(t), v(3.0)]);
-        let record = chem::parse_record("invented;;1;cp;dippr100;200;500;2 0.5 0 0 0")
-            .unwrap()
-            .unwrap();
-        pin!(record_eval, &record, v(t));
-        use chem::mixture::{berthelot_epsilon, kay_omega, kay_pc, kay_tc, lorentz_sigma};
-        macro_rules! extra {
+    pin!(antoine_pressure, v(4.5), v(1500.0), v(-60.0), v(t));
+    pin!(antoine_temperature, v(4.5), v(1500.0), v(-60.0), v(t));
+    let w = [-7.8, 1.6, -2.1, -2.9].map(v);
+    pin!(wagner_pressure, &w, v(560.0), v(4.5e6), v(t));
+    pin!(wagner36_pressure, &w, v(560.0), v(4.5e6), v(t));
+    pin!(lee_kesler_pressure, v(560.0), v(4.5e6), v(0.2), v(t));
+    pin!(ambrose_walton_pressure, v(560.0), v(4.5e6), v(0.2), v(t));
+    pin!(acentric_factor, v(4.5e6), v(t));
+    pin!(lee_kesler_acentric, v(560.0), v(4.5e6), v(t));
+    pin!(dippr_100, &[2.0, 0.5, 0.001, 0.0, 0.0].map(v), v(t));
+    pin!(dippr_101, &[2.0, -500.0, 0.2, 0.0, 1.0].map(v), v(t));
+    pin!(dippr_102, &[1.0, 0.5, 1.0, 1.0].map(v), v(t));
+    pin!(dippr_104, &[2.0, 100.0, 200.0, 300.0, 400.0].map(v), v(t));
+    pin!(dippr_105, &[1.0, 0.3, 600.0, 0.3].map(v), v(t));
+    pin!(
+        dippr_106,
+        &[100.0, 0.4, 0.1, 0.0, 0.0].map(v),
+        v(560.0),
+        v(t)
+    );
+    pin!(dippr_107, &[2.0, 1.0, 300.0, 2.0, 200.0].map(v), v(t));
+}
+
+fn sample_properties<T: Float>(point: usize, t: f64, out: &mut Vec<(String, T)>) {
+    let v = T::from_f64;
+    macro_rules! pin {
+            ($name:ident, $($arg:expr),+ $(,)?) => {
+                out.push((format!("{}:{point}", stringify!($name)), chem::$name($($arg),+).unwrap()));
+            };
+        }
+    let a7 = [3.0, 0.001, 0.000_001, 0.0, 0.0, 100.0, 2.0].map(v);
+    pin!(nasa7_cp_r, &a7, v(t));
+    pin!(nasa7_h_rt, &a7, v(t));
+    pin!(nasa7_s_r, &a7, v(t));
+    let a9 = [100.0, 2.0, 3.0, 0.001, 0.000_001, 0.0, 0.0, 100.0, 2.0].map(v);
+    pin!(nasa9_cp_r, &a9, v(t));
+    pin!(nasa9_h_rt, &a9, v(t));
+    pin!(nasa9_s_r, &a9, v(t));
+    let sh = [30.0, 1.0, 2.0, 3.0, 0.1, 4.0, 5.0, 6.0].map(v);
+    pin!(shomate_cp, &sh, v(t));
+    pin!(shomate_enthalpy, &sh, v(t));
+    pin!(shomate_entropy, &sh, v(t));
+    pin!(rackett_volume, v(560.0), v(4.5e6), v(0.27), v(t));
+    pin!(
+        rackett_volume_ref,
+        v(560.0),
+        v(0.27),
+        v(300.0),
+        v(0.0001),
+        v(t)
+    );
+    pin!(costald_volume, v(560.0), v(0.0002), v(0.2), v(t));
+    pin!(
+        letsou_stiel_viscosity,
+        v(560.0),
+        v(4.5e6),
+        v(0.2),
+        v(44.0),
+        v(t)
+    );
+    pin!(chapman_enskog_viscosity, v(44.0), v(3.5), v(200.0), v(t));
+    pin!(sato_riedel_conductivity, v(560.0), v(300.0), v(44.0), v(t));
+    pin!(eucken_conductivity, v(44.0), v(t), v(0.000_01));
+    pin!(eucken_modified_conductivity, v(44.0), v(t), v(0.000_01));
+    pin!(
+        watson_enthalpy,
+        v(560.0),
+        v(300.0),
+        v(30000.0),
+        v(0.38),
+        v(t)
+    );
+    pin!(pitzer_enthalpy, v(560.0), v(0.2), v(t));
+    pin!(riedel_enthalpy, v(560.0), v(4.5e6), v(t));
+    pin!(chen_enthalpy, v(560.0), v(4.5e6), v(t));
+}
+
+fn sample_estimates<T: Float>(point: usize, t: f64, out: &mut Vec<(String, T)>) {
+    let v = T::from_f64;
+    macro_rules! pin {
+            ($name:ident, $($arg:expr),+ $(,)?) => {
+                out.push((format!("{}:{point}", stringify!($name)), chem::$name($($arg),+).unwrap()));
+            };
+        }
+    pin!(joback_tb, v(t));
+    pin!(joback_tm, v(t));
+    pin!(joback_tc, v(t), v(0.2));
+    pin!(joback_pc, v(t / 20.0), v(0.01));
+    pin!(joback_vc, v(t));
+    pin!(joback_hf, v(t));
+    pin!(joback_gf, v(t));
+    pin!(joback_hvap, v(t));
+    pin!(joback_hfus, v(t));
+    pin!(joback_cp, &[30.0, 0.1, 0.001, 0.000_001].map(v), v(t));
+    pin!(joback_viscosity, v(44.0), &[500.0, -10.0].map(v), v(t));
+    pin!(lydersen_tc, v(t), v(0.2));
+    pin!(lydersen_pc, v(t), v(0.2));
+    pin!(lydersen_vc, v(t));
+    pin!(cg_tc, v(t / 100.0));
+    pin!(cg_pc, v(t / 100.0));
+    pin!(cg_vc, v(t / 100.0));
+    pin!(cg_tb, v(t / 100.0));
+    pin!(cg_tm, v(t / 100.0));
+    pin!(cg_omega, v(t / 100.0));
+    pin!(group_sum, &[v(1.0), v(2.0)], &[v(t), v(3.0)]);
+    let record = chem::parse_record("invented;;1;cp;dippr100;200;500;2 0.5 0 0 0")
+        .unwrap()
+        .unwrap();
+    pin!(record_eval, &record, v(t));
+}
+
+fn sample_extra<T: Float>(point: usize, t: f64, out: &mut Vec<(String, T)>) {
+    use chem::inverse::*;
+    use chem::mixture::{berthelot_epsilon, kay_omega, kay_pc, kay_tc, lorentz_sigma};
+    let v = T::from_f64;
+    macro_rules! extra {
             ($name:ident, $($arg:expr),+ $(,)?) => {
                 out.push((format!("{}:{point}", stringify!($name)), $name($($arg),+).unwrap()));
             };
         }
-        extra!(lorentz_sigma, v(t / 100.0), v(4.0));
-        extra!(berthelot_epsilon, v(t), v(200.0), v(0.1));
-        extra!(kay_tc, &[v(0.25), v(0.75)], &[v(t), v(600.0)]);
-        extra!(kay_pc, &[v(0.25), v(0.75)], &[v(t), v(600.0)]);
-        extra!(kay_omega, &[v(0.25), v(0.75)], &[v(t / 1000.0), v(0.2)]);
-        use chem::inverse::*;
-        let p = chem::wagner_pressure(&w, v(560.0), v(4.5e6), v(t)).unwrap();
-        extra!(
-            wagner_temperature,
-            &w,
-            v(560.0),
-            v(4.5e6),
-            p,
-            v(250.0),
-            v(450.0)
-        );
-        let p = chem::wagner36_pressure(&w, v(560.0), v(4.5e6), v(t)).unwrap();
-        extra!(
-            wagner36_temperature,
-            &w,
-            v(560.0),
-            v(4.5e6),
-            p,
-            v(250.0),
-            v(450.0)
-        );
-        macro_rules! inverse {
+    extra!(lorentz_sigma, v(t / 100.0), v(4.0));
+    extra!(berthelot_epsilon, v(t), v(200.0), v(0.1));
+    extra!(kay_tc, &[v(0.25), v(0.75)], &[v(t), v(600.0)]);
+    extra!(kay_pc, &[v(0.25), v(0.75)], &[v(t), v(600.0)]);
+    extra!(kay_omega, &[v(0.25), v(0.75)], &[v(t / 1000.0), v(0.2)]);
+    let w = [-7.8, 1.6, -2.1, -2.9].map(v);
+    let p = chem::wagner_pressure(&w, v(560.0), v(4.5e6), v(t)).unwrap();
+    extra!(
+        wagner_temperature,
+        &w,
+        v(560.0),
+        v(4.5e6),
+        p,
+        v(250.0),
+        v(450.0)
+    );
+    let p = chem::wagner36_pressure(&w, v(560.0), v(4.5e6), v(t)).unwrap();
+    extra!(
+        wagner36_temperature,
+        &w,
+        v(560.0),
+        v(4.5e6),
+        p,
+        v(250.0),
+        v(450.0)
+    );
+    macro_rules! inverse {
             ($forward:ident, $back:ident, $c:expr $(, $tc:expr)?) => {{
                 let c = $c.map(v);
                 let y = chem::$forward(&c, $(v($tc),)? v(t)).unwrap();
                 extra!($back, &c, $(v($tc),)? y, v(250.0), v(450.0));
             }};
         }
-        inverse!(dippr_100, dippr_100_temperature, [2.0, 0.5, 0.0, 0.0, 0.0]);
-        inverse!(
-            dippr_101,
-            dippr_101_temperature,
-            [2.0, -500.0, 0.2, 0.0, 1.0]
-        );
-        inverse!(dippr_102, dippr_102_temperature, [1.0, 0.5, 1.0, 1.0]);
-        inverse!(
-            dippr_104,
-            dippr_104_temperature,
-            [2.0, 100.0, 200.0, 300.0, 400.0]
-        );
-        inverse!(dippr_105, dippr_105_temperature, [1.0, 0.3, 600.0, 0.3]);
-        inverse!(
-            dippr_106,
-            dippr_106_temperature,
-            [100.0, 0.4, 0.1, 0.0, 0.0],
-            560.0
-        );
-        inverse!(
-            dippr_107,
-            dippr_107_temperature,
-            [2.0, 1.0, 300.0, 2.0, 200.0]
-        );
-    }
-    out
+    inverse!(dippr_100, dippr_100_temperature, [2.0, 0.5, 0.0, 0.0, 0.0]);
+    inverse!(
+        dippr_101,
+        dippr_101_temperature,
+        [2.0, -500.0, 0.2, 0.0, 1.0]
+    );
+    inverse!(dippr_102, dippr_102_temperature, [1.0, 0.5, 1.0, 1.0]);
+    inverse!(
+        dippr_104,
+        dippr_104_temperature,
+        [2.0, 100.0, 200.0, 300.0, 400.0]
+    );
+    inverse!(dippr_105, dippr_105_temperature, [1.0, 0.3, 600.0, 0.3]);
+    inverse!(
+        dippr_106,
+        dippr_106_temperature,
+        [100.0, 0.4, 0.1, 0.0, 0.0],
+        560.0
+    );
+    inverse!(
+        dippr_107,
+        dippr_107_temperature,
+        [2.0, 1.0, 300.0, 2.0, 200.0]
+    );
 }
 
 fn read(path: &str) -> String {
@@ -256,7 +287,7 @@ fn missing(pinned: &str, actual: &[String]) -> Vec<String> {
 fn plain_signatures_and_result_bits_are_unchanged() {
     // Given pinned calls, when replayed, then every old signature and result bit remains.
     let pins = read("tests/data/plain_api.txt");
-    assert!(!pins.is_empty());
+    assert_ne!(pins, "");
     let absent = missing(&pins, &snapshot());
     assert!(
         absent.is_empty(),
@@ -282,7 +313,7 @@ fn changed_or_missing_pin_names_the_function_and_additions_are_allowed() {
     assert_eq!(missing(old, &[]).len(), 2);
     let mut actual: Vec<String> = old.lines().map(str::to_owned).collect();
     actual.push("new function".into());
-    assert!(missing(old, &actual).is_empty());
+    assert_eq!(missing(old, &actual), Vec::<String>::new());
 }
 
 #[test]
@@ -312,6 +343,5 @@ fn emit_plain_api_snapshot() {
     for line in snapshot() {
         writeln!(output, "PIN {line}").unwrap();
     }
-    use std::io::Write as _;
     std::io::stdout().write_all(output.as_bytes()).unwrap();
 }
