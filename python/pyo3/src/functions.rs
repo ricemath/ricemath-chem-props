@@ -181,6 +181,20 @@ macro_rules! functions {
 }
 
 functions! {
+    wagner_temperature wagner_temperature_f32 (coef: 4, tc: r, pc: r, p: r, t_lo: r, t_hi: r);
+    wagner36_temperature wagner36_temperature_f32 (coef: 4, tc: r, pc: r, p: r, t_lo: r, t_hi: r);
+    dippr_100_temperature dippr_100_temperature_f32 (c: 5, y: r, t_lo: r, t_hi: r);
+    dippr_101_temperature dippr_101_temperature_f32 (c: 5, y: r, t_lo: r, t_hi: r);
+    dippr_102_temperature dippr_102_temperature_f32 (c: 4, y: r, t_lo: r, t_hi: r);
+    dippr_104_temperature dippr_104_temperature_f32 (c: 5, y: r, t_lo: r, t_hi: r);
+    dippr_105_temperature dippr_105_temperature_f32 (c: 4, y: r, t_lo: r, t_hi: r);
+    dippr_106_temperature dippr_106_temperature_f32 (c: 5, tc: r, y: r, t_lo: r, t_hi: r);
+    dippr_107_temperature dippr_107_temperature_f32 (c: 5, y: r, t_lo: r, t_hi: r);
+    kay_tc kay_tc_f32 (x: s, tc: s);
+    kay_pc kay_pc_f32 (x: s, pc: s);
+    kay_omega kay_omega_f32 (x: s, omega: s);
+    lorentz_sigma lorentz_sigma_f32 (sigma_i: r, sigma_j: r);
+    berthelot_epsilon berthelot_epsilon_f32 (eps_i: r, eps_j: r, k_ij: r);
     // constantinou_gani
     cg_tc cg_tc_f32 (sum: r);
     cg_pc cg_pc_f32 (sum: r);

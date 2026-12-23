@@ -14,6 +14,20 @@ our %SPEC;
 
 # Names (C function rm_chemprops_<name>[_f32]) and arguments: name:N array of N, name* list, name$ text.
 my @TABLE = (
+    [ 'wagner_temperature', 'coef:4 tc pc p t_lo t_hi' ],
+    [ 'wagner36_temperature', 'coef:4 tc pc p t_lo t_hi' ],
+    [ 'dippr_100_temperature', 'c:5 y t_lo t_hi' ],
+    [ 'dippr_101_temperature', 'c:5 y t_lo t_hi' ],
+    [ 'dippr_102_temperature', 'c:4 y t_lo t_hi' ],
+    [ 'dippr_104_temperature', 'c:5 y t_lo t_hi' ],
+    [ 'dippr_105_temperature', 'c:4 y t_lo t_hi' ],
+    [ 'dippr_106_temperature', 'c:5 tc y t_lo t_hi' ],
+    [ 'dippr_107_temperature', 'c:5 y t_lo t_hi' ],
+    [ 'kay_tc', 'x* tc*' ],
+    [ 'kay_pc', 'x* pc*' ],
+    [ 'kay_omega', 'x* omega*' ],
+    [ 'lorentz_sigma', 'sigma_i sigma_j' ],
+    [ 'berthelot_epsilon', 'eps_i eps_j k_ij' ],
     [ 'is_inchikey',                             'key$' ],
     [ 'cg_tc cg_pc cg_vc cg_tb cg_tm cg_omega',  'sum' ],
     [ 'rackett_volume',                          'tc pc zra t' ],
@@ -1940,6 +1954,188 @@ Printed result:
 =head2 watson_enthalpy_f32
 
 The single-precision twin of L</watson_enthalpy>. It takes the same arguments, rounds each real input to a C C<float>, and returns the result as a Perl number.
+
+=head2 wagner_temperature
+
+    my $value = wagner_temperature($coef, $tc, $pc, $p, $t_lo, $t_hi);
+
+Returns one number. Temperatures and bounds are in K. Kay pressure uses the input
+pressure unit; Kay omega is dimensionless. Combining rules keep the input unit.
+Invalid inputs raise an InvalidInput error; no inverse value raises NoValue.
+The C<wagner_temperature_f32> form uses single precision.
+
+=head2 wagner_temperature_f32
+
+The single precision form of L</wagner_temperature> with the same inputs and result units.
+
+=head2 wagner36_temperature
+
+    my $value = wagner36_temperature($coef, $tc, $pc, $p, $t_lo, $t_hi);
+
+Returns one number. Temperatures and bounds are in K. Kay pressure uses the input
+pressure unit; Kay omega is dimensionless. Combining rules keep the input unit.
+Invalid inputs raise an InvalidInput error; no inverse value raises NoValue.
+The C<wagner36_temperature_f32> form uses single precision.
+
+=head2 wagner36_temperature_f32
+
+The single precision form of L</wagner36_temperature> with the same inputs and result units.
+
+=head2 dippr_100_temperature
+
+    my $value = dippr_100_temperature($c, $y, $t_lo, $t_hi);
+
+Returns one number. Temperatures and bounds are in K. Kay pressure uses the input
+pressure unit; Kay omega is dimensionless. Combining rules keep the input unit.
+Invalid inputs raise an InvalidInput error; no inverse value raises NoValue.
+The C<dippr_100_temperature_f32> form uses single precision.
+
+=head2 dippr_100_temperature_f32
+
+The single precision form of L</dippr_100_temperature> with the same inputs and result units.
+
+=head2 dippr_101_temperature
+
+    my $value = dippr_101_temperature($c, $y, $t_lo, $t_hi);
+
+Returns one number. Temperatures and bounds are in K. Kay pressure uses the input
+pressure unit; Kay omega is dimensionless. Combining rules keep the input unit.
+Invalid inputs raise an InvalidInput error; no inverse value raises NoValue.
+The C<dippr_101_temperature_f32> form uses single precision.
+
+=head2 dippr_101_temperature_f32
+
+The single precision form of L</dippr_101_temperature> with the same inputs and result units.
+
+=head2 dippr_102_temperature
+
+    my $value = dippr_102_temperature($c, $y, $t_lo, $t_hi);
+
+Returns one number. Temperatures and bounds are in K. Kay pressure uses the input
+pressure unit; Kay omega is dimensionless. Combining rules keep the input unit.
+Invalid inputs raise an InvalidInput error; no inverse value raises NoValue.
+The C<dippr_102_temperature_f32> form uses single precision.
+
+=head2 dippr_102_temperature_f32
+
+The single precision form of L</dippr_102_temperature> with the same inputs and result units.
+
+=head2 dippr_104_temperature
+
+    my $value = dippr_104_temperature($c, $y, $t_lo, $t_hi);
+
+Returns one number. Temperatures and bounds are in K. Kay pressure uses the input
+pressure unit; Kay omega is dimensionless. Combining rules keep the input unit.
+Invalid inputs raise an InvalidInput error; no inverse value raises NoValue.
+The C<dippr_104_temperature_f32> form uses single precision.
+
+=head2 dippr_104_temperature_f32
+
+The single precision form of L</dippr_104_temperature> with the same inputs and result units.
+
+=head2 dippr_105_temperature
+
+    my $value = dippr_105_temperature($c, $y, $t_lo, $t_hi);
+
+Returns one number. Temperatures and bounds are in K. Kay pressure uses the input
+pressure unit; Kay omega is dimensionless. Combining rules keep the input unit.
+Invalid inputs raise an InvalidInput error; no inverse value raises NoValue.
+The C<dippr_105_temperature_f32> form uses single precision.
+
+=head2 dippr_105_temperature_f32
+
+The single precision form of L</dippr_105_temperature> with the same inputs and result units.
+
+=head2 dippr_106_temperature
+
+    my $value = dippr_106_temperature($c, $tc, $y, $t_lo, $t_hi);
+
+Returns one number. Temperatures and bounds are in K. Kay pressure uses the input
+pressure unit; Kay omega is dimensionless. Combining rules keep the input unit.
+Invalid inputs raise an InvalidInput error; no inverse value raises NoValue.
+The C<dippr_106_temperature_f32> form uses single precision.
+
+=head2 dippr_106_temperature_f32
+
+The single precision form of L</dippr_106_temperature> with the same inputs and result units.
+
+=head2 dippr_107_temperature
+
+    my $value = dippr_107_temperature($c, $y, $t_lo, $t_hi);
+
+Returns one number. Temperatures and bounds are in K. Kay pressure uses the input
+pressure unit; Kay omega is dimensionless. Combining rules keep the input unit.
+Invalid inputs raise an InvalidInput error; no inverse value raises NoValue.
+The C<dippr_107_temperature_f32> form uses single precision.
+
+=head2 dippr_107_temperature_f32
+
+The single precision form of L</dippr_107_temperature> with the same inputs and result units.
+
+=head2 kay_tc
+
+    my $value = kay_tc($x, $tc);
+
+Returns one number. Temperatures and bounds are in K. Kay pressure uses the input
+pressure unit; Kay omega is dimensionless. Combining rules keep the input unit.
+Invalid inputs raise an InvalidInput error; no inverse value raises NoValue.
+The C<kay_tc_f32> form uses single precision.
+
+=head2 kay_tc_f32
+
+The single precision form of L</kay_tc> with the same inputs and result units.
+
+=head2 kay_pc
+
+    my $value = kay_pc($x, $pc);
+
+Returns one number. Temperatures and bounds are in K. Kay pressure uses the input
+pressure unit; Kay omega is dimensionless. Combining rules keep the input unit.
+Invalid inputs raise an InvalidInput error; no inverse value raises NoValue.
+The C<kay_pc_f32> form uses single precision.
+
+=head2 kay_pc_f32
+
+The single precision form of L</kay_pc> with the same inputs and result units.
+
+=head2 kay_omega
+
+    my $value = kay_omega($x, $omega);
+
+Returns one number. Temperatures and bounds are in K. Kay pressure uses the input
+pressure unit; Kay omega is dimensionless. Combining rules keep the input unit.
+Invalid inputs raise an InvalidInput error; no inverse value raises NoValue.
+The C<kay_omega_f32> form uses single precision.
+
+=head2 kay_omega_f32
+
+The single precision form of L</kay_omega> with the same inputs and result units.
+
+=head2 lorentz_sigma
+
+    my $value = lorentz_sigma($sigma_i, $sigma_j);
+
+Returns one number. Temperatures and bounds are in K. Kay pressure uses the input
+pressure unit; Kay omega is dimensionless. Combining rules keep the input unit.
+Invalid inputs raise an InvalidInput error; no inverse value raises NoValue.
+The C<lorentz_sigma_f32> form uses single precision.
+
+=head2 lorentz_sigma_f32
+
+The single precision form of L</lorentz_sigma> with the same inputs and result units.
+
+=head2 berthelot_epsilon
+
+    my $value = berthelot_epsilon($eps_i, $eps_j, $k_ij);
+
+Returns one number. Temperatures and bounds are in K. Kay pressure uses the input
+pressure unit; Kay omega is dimensionless. Combining rules keep the input unit.
+Invalid inputs raise an InvalidInput error; no inverse value raises NoValue.
+The C<berthelot_epsilon_f32> form uses single precision.
+
+=head2 berthelot_epsilon_f32
+
+The single precision form of L</berthelot_epsilon> with the same inputs and result units.
 
 =head1 ERRORS
 
