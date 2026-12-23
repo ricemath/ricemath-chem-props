@@ -75,7 +75,7 @@ fn samples<T: Float>() -> Vec<(String, T)> {
         pin!(cg_tm, v(t / 100.0));
         pin!(cg_omega, v(t / 100.0));
         pin!(group_sum, &[v(1.0), v(2.0)], &[v(t), v(3.0)]);
-        let record = chem::parse_record("invented;;1;cp;dippr100;200;500;2,0.5,0,0,0").unwrap().unwrap();
+        let record = chem::parse_record("invented;;1;cp;dippr100;200;500;2 0.5 0 0 0").unwrap().unwrap();
         pin!(record_eval, &record, v(t));
         use chem::mixture::{berthelot_epsilon, kay_omega, kay_pc, kay_tc, lorentz_sigma};
         macro_rules! extra {
