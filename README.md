@@ -220,6 +220,32 @@ Index of the functions:
 - [`nasa7_cp_r_batch`](#nasa7_cp_r_batch): `nasa7_cp_r` for many temperatures in one call
 - [`shomate_cp_batch`](#shomate_cp_batch): `shomate_cp` for many temperatures in one call
 - [`batch_kernel`](#batch_kernel): The name of the kernel that the batch functions use
+- [`cg_tc_u`](#cg_tc_u): `cg_tc` for numbers with an uncertainty
+- [`cg_tc_propagate`](#cg_tc_propagate): `cg_tc_u` with arrays and the gradient
+- [`cg_pc_u`](#cg_pc_u): `cg_pc` for numbers with an uncertainty
+- [`cg_pc_propagate`](#cg_pc_propagate): `cg_pc_u` with arrays and the gradient
+- [`cg_vc_u`](#cg_vc_u): `cg_vc` for numbers with an uncertainty
+- [`cg_vc_propagate`](#cg_vc_propagate): `cg_vc_u` with arrays and the gradient
+- [`cg_tb_u`](#cg_tb_u): `cg_tb` for numbers with an uncertainty
+- [`cg_tb_propagate`](#cg_tb_propagate): `cg_tb_u` with arrays and the gradient
+- [`cg_tm_u`](#cg_tm_u): `cg_tm` for numbers with an uncertainty
+- [`cg_tm_propagate`](#cg_tm_propagate): `cg_tm_u` with arrays and the gradient
+- [`cg_omega_u`](#cg_omega_u): `cg_omega` for numbers with an uncertainty
+- [`cg_omega_propagate`](#cg_omega_propagate): `cg_omega_u` with arrays and the gradient
+- [`rackett_volume_u`](#rackett_volume_u): `rackett_volume` for numbers with an uncertainty
+- [`rackett_volume_propagate`](#rackett_volume_propagate): `rackett_volume_u` with arrays and the gradient
+- [`rackett_volume_ref_u`](#rackett_volume_ref_u): `rackett_volume_ref` for numbers with an uncertainty
+- [`rackett_volume_ref_propagate`](#rackett_volume_ref_propagate): `rackett_volume_ref_u` with arrays and the gradient
+- [`costald_volume_u`](#costald_volume_u): `costald_volume` for numbers with an uncertainty
+- [`costald_volume_propagate`](#costald_volume_propagate): `costald_volume_u` with arrays and the gradient
+- [`joback_tb_u`](#joback_tb_u): `joback_tb` for numbers with an uncertainty
+- [`joback_tb_propagate`](#joback_tb_propagate): `joback_tb_u` with arrays and the gradient
+- [`joback_tm_u`](#joback_tm_u): `joback_tm` for numbers with an uncertainty
+- [`joback_tm_propagate`](#joback_tm_propagate): `joback_tm_u` with arrays and the gradient
+- [`joback_tc_u`](#joback_tc_u): `joback_tc` for numbers with an uncertainty
+- [`joback_tc_propagate`](#joback_tc_propagate): `joback_tc_u` with arrays and the gradient
+- [`joback_pc_u`](#joback_pc_u): `joback_pc` for numbers with an uncertainty
+- [`joback_pc_propagate`](#joback_pc_propagate): `joback_pc_u` with arrays and the gradient
 
 The shared root API also has `Compound`, `Form`, `Record`, `Float`, `Error`, `GAS_CONSTANT`, `INCHIKEY_LEN` and `VERSION`. `GAS_CONSTANT` is 8.31446261815324 J/(mol K). `INCHIKEY_LEN` is 27. `VERSION` is the crate version text.
 
