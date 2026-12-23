@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: constantinou_gani_uncertain
+module: constantinou_gani
+status: implemented
+row: CHEMPROPS-UNCERTAIN-02-RUST-U-FUNCTIONS
+functions: [cg_tc_u, cg_tc_propagate, cg_pc_u, cg_pc_propagate, cg_vc_u, cg_vc_propagate, cg_tb_u, cg_tb_propagate, cg_tm_u, cg_tm_propagate, cg_omega_u, cg_omega_propagate]
+signatures: |
+  pub fn cg_tc_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn cg_tc_propagate<T: Float>(x: [T; 1], u: [T; 1], r: Option<&[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn cg_pc_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn cg_pc_propagate<T: Float>(x: [T; 1], u: [T; 1], r: Option<&[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn cg_vc_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn cg_vc_propagate<T: Float>(x: [T; 1], u: [T; 1], r: Option<&[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn cg_tb_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn cg_tb_propagate<T: Float>(x: [T; 1], u: [T; 1], r: Option<&[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn cg_tm_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn cg_tm_propagate<T: Float>(x: [T; 1], u: [T; 1], r: Option<&[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn cg_omega_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn cg_omega_propagate<T: Float>(x: [T; 1], u: [T; 1], r: Option<&[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+summary: "the _u and _propagate forms of the constantinou_gani functions: numbers with a standard deviation in, value, std_dev and warning out"
+fixture: uncertain_reference.tsv cg_tc_u
+formula: "the formulas of the plain functions; derivatives by hand, checked against mpmath at 50 digits"
+range_note: "as the plain functions; a nominal value outside the range is an error; within 2 standard deviations of a limit gives the near_limit warning"
+citations:
+  - source: "the plain functions of this module (spec/constantinou_gani.yaml); no new source"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits of tools/oracle/uncertain_reference.py, replayed from tests/data/uncertain_reference.tsv"
+    test: tests/uncertain_chem.rs
+  - route: S
+    what: "the _propagate gradient and the _u value agree with the same reference rows"
+    test: tests/uncertain_chem.rs
+  - route: P
+    what: "the value of the _u form has the bits of the plain result; std_dev 0 gives std_dev 0"
+    test: tests/uncertain_chem.rs
+types: [f32, f64]

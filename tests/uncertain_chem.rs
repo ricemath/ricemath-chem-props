@@ -54,7 +54,11 @@ fn reference_tsv_replay() {
         let n: usize = f[1].parse().unwrap();
         let x: Vec<f64> = f[2..2 + n].iter().map(|v| v.parse().unwrap()).collect();
         let value: f64 = f[2 + n].parse().unwrap();
-        let (v, g) = propagate(f[0], &x).unwrap_or_else(|| panic!("{} {:?}", f[0], x));
+        let base = f[0]
+            .strip_suffix("_propagate")
+            .or_else(|| f[0].strip_suffix("_u"))
+            .unwrap_or(f[0]);
+        let (v, g) = propagate(base, &x).unwrap_or_else(|| panic!("{} {:?}", f[0], x));
         assert!(close(v, value, 1e-9), "{} value {v} {value}", f[0]);
         for (k, gk) in g.iter().enumerate() {
             let want: f64 = f[3 + n + k].parse().unwrap();
@@ -62,7 +66,7 @@ fn reference_tsv_replay() {
         }
         rows += 1;
     }
-    assert_eq!(rows, 29);
+    assert_eq!(rows, 58);
 }
 
 #[test]

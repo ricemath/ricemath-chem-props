@@ -105,8 +105,10 @@ def main():
             x = [mp.mpf(v) for v in p]
             val = fn(*x)
             grad = [mp.diff(lambda t, k=k: fn(*(x[:k] + [t] + x[k + 1 :])), x[k]) for k in range(len(x))]
-            row = [fn.__name__, str(len(x))] + p + [mp.nstr(val, 30)] + [mp.nstr(g, 30) for g in grad]
-            lines.append("\t".join(row))
+            tail = [str(len(x))] + p + [mp.nstr(val, 30)] + [mp.nstr(g, 30) for g in grad]
+            # one row for the _u form and one for the _propagate form (the specs name both)
+            for suffix in ("_u", "_propagate"):
+                lines.append("\t".join([fn.__name__ + suffix] + tail))
     out.write_text("\n".join(lines) + "\n")
 
 
