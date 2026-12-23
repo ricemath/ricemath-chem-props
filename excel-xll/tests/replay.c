@@ -31,7 +31,7 @@ void coverage(void) {
         for (size_t i = 0; i < row_count; ++i) { if (strcmp(exported, rows[i].symbol) == 0) { found = 1; break; } }
         if (!found) { printf("Missing UDF for rm_chemprops_%s\n", name); } harness_check(found); ++count;
     }
-    harness_check(count == 60); harness_check(fclose(file) == 0);
+    harness_check(count == 74); harness_check(fclose(file) == 0);
 }
 static size_t unhex(char *text, double *out, size_t capacity) {
     size_t n = 0;
@@ -47,6 +47,18 @@ static size_t unhex(char *text, double *out, size_t capacity) {
 static XLOPER12 multi(const double *numbers, size_t n, XLOPER12 *cells) {
     for (size_t i = 0; i < n; ++i) { cells[i] = (XLOPER12){.val.num = numbers[i], .xltype = xltypeNum}; }
     return (XLOPER12){.val.array = {cells, 1, (int32_t)n}, .xltype = xltypeMulti};
+}
+static const XLOPER12 *call_qbbb5(FARPROC address, const double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf);
+    if (n != 8) { return NULL; } XLOPER12 cells[5]; XLOPER12 input = multi(a, 5, cells); return udf(&input, a[5], a[6], a[7]);
+}
+static const XLOPER12 *call_qbbbb5(FARPROC address, const double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf);
+    if (n != 9) { return NULL; } XLOPER12 cells[5]; XLOPER12 input = multi(a, 5, cells); return udf(&input, a[5], a[6], a[7], a[8]);
+}
+static const XLOPER12 *call_qbbbbb4(FARPROC address, const double *a, size_t n) {
+    typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf);
+    if (n != 9) { return NULL; } XLOPER12 cells[4]; XLOPER12 input = multi(a, 4, cells); return udf(&input, a[4], a[5], a[6], a[7], a[8]);
 }
 static const XLOPER12 *call_text(FARPROC address, const double *a, size_t n) { (void)address; (void)a; (void)n; return NULL; }
 static const XLOPER12 *call_scalar(FARPROC address, const double *a, size_t n) {

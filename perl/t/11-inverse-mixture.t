@@ -11,6 +11,8 @@ use Math::RiceMath::ChemProps ();
 
 # Given the generated rows, when each named binding runs, then both precisions agree
 # with the reference and invalid input raises an error.
+plan(skip_all => 'repository reference files required')
+    if !-f File::Spec->catfile($FindBin::Bin, File::Spec->updir, File::Spec->updir, 'tests', 'data', 'inverse.tsv');
 my %seen;
 for my $file (qw(inverse mixture)) {
     my $path = File::Spec->catfile($FindBin::Bin, File::Spec->updir, File::Spec->updir,

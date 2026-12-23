@@ -6,6 +6,9 @@ const source = String.raw`
 import importlib, math, os
 from pathlib import Path
 backend = os.environ.get('CHEMPROPS_TEST_BACKEND', 'ctypes')
+if backend == 'pyo3':
+    import pyrmathchemprops
+    pyrmathchemprops.__path__.append(os.environ.get('RICEMATH_CHEM_PROPS_PYO3_DIR', 'target/pyo3/pkg'))
 m = importlib.import_module('pyrmathchemprops._functions' if backend == 'ctypes' else 'pyrmathchemprops._native_pyo3')
 functions = m.FUNCTIONS if backend == 'ctypes' else vars(m)
 seen = set()
