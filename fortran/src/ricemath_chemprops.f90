@@ -44,6 +44,20 @@ module ricemath_chemprops
   public :: watson_enthalpy, watson_enthalpy_f32, pitzer_enthalpy, pitzer_enthalpy_f32
   public :: riedel_enthalpy, riedel_enthalpy_f32, chen_enthalpy, chen_enthalpy_f32
   public :: parse_record, parse_record_f32, record_eval, record_eval_f32
+  public :: wagner_temperature, wagner_temperature_f32
+  public :: wagner36_temperature, wagner36_temperature_f32
+  public :: dippr_100_temperature, dippr_100_temperature_f32
+  public :: dippr_101_temperature, dippr_101_temperature_f32
+  public :: dippr_102_temperature, dippr_102_temperature_f32
+  public :: dippr_104_temperature, dippr_104_temperature_f32
+  public :: dippr_105_temperature, dippr_105_temperature_f32
+  public :: dippr_106_temperature, dippr_106_temperature_f32
+  public :: dippr_107_temperature, dippr_107_temperature_f32
+  public :: kay_tc, kay_tc_f32
+  public :: kay_pc, kay_pc_f32
+  public :: kay_omega, kay_omega_f32
+  public :: lorentz_sigma, lorentz_sigma_f32
+  public :: berthelot_epsilon, berthelot_epsilon_f32
 contains
   function error_kind(code) result(r)
     integer(c_int32_t), intent(in) :: code
@@ -1661,6 +1675,315 @@ contains
     out = 0
     r = rm_record_c(record%present, record%form, record%count, record%tmin, record%tmax, record%coefficients)
     status = rm_chemprops_record_eval_f32(r, t, out, d)
+    call fill_field(d, field)
+  end subroutine
+  logical function wrong_length(actual, expected, name, status, field) result(wrong)
+    integer, intent(in) :: actual, expected
+    character(len=*), intent(in) :: name
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    wrong = actual /= expected
+    status = 0
+    if (.not. wrong) return
+    status = 257
+    if (present(field)) field = name
+  end function
+  subroutine wagner_temperature(coef, tc, pc, p, t_lo, t_hi, out, status, field)
+    real(c_double), intent(in) :: coef(:), tc, pc, p, t_lo, t_hi
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    if (wrong_length(size(coef), 4, 'coef', status, field)) return
+    status = rm_chemprops_wagner_temperature(coef, tc, pc, p, t_lo, t_hi, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine wagner_temperature_f32(coef, tc, pc, p, t_lo, t_hi, out, status, field)
+    real(c_float), intent(in) :: coef(:), tc, pc, p, t_lo, t_hi
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    if (wrong_length(size(coef), 4, 'coef', status, field)) return
+    status = rm_chemprops_wagner_temperature_f32(coef, tc, pc, p, t_lo, t_hi, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine wagner36_temperature(coef, tc, pc, p, t_lo, t_hi, out, status, field)
+    real(c_double), intent(in) :: coef(:), tc, pc, p, t_lo, t_hi
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    if (wrong_length(size(coef), 4, 'coef', status, field)) return
+    status = rm_chemprops_wagner36_temperature(coef, tc, pc, p, t_lo, t_hi, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine wagner36_temperature_f32(coef, tc, pc, p, t_lo, t_hi, out, status, field)
+    real(c_float), intent(in) :: coef(:), tc, pc, p, t_lo, t_hi
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    if (wrong_length(size(coef), 4, 'coef', status, field)) return
+    status = rm_chemprops_wagner36_temperature_f32(coef, tc, pc, p, t_lo, t_hi, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine dippr_100_temperature(c, y, t_lo, t_hi, out, status, field)
+    real(c_double), intent(in) :: c(:), y, t_lo, t_hi
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    if (wrong_length(size(c), 5, 'c', status, field)) return
+    status = rm_chemprops_dippr_100_temperature(c, y, t_lo, t_hi, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine dippr_100_temperature_f32(c, y, t_lo, t_hi, out, status, field)
+    real(c_float), intent(in) :: c(:), y, t_lo, t_hi
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    if (wrong_length(size(c), 5, 'c', status, field)) return
+    status = rm_chemprops_dippr_100_temperature_f32(c, y, t_lo, t_hi, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine dippr_101_temperature(c, y, t_lo, t_hi, out, status, field)
+    real(c_double), intent(in) :: c(:), y, t_lo, t_hi
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    if (wrong_length(size(c), 5, 'c', status, field)) return
+    status = rm_chemprops_dippr_101_temperature(c, y, t_lo, t_hi, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine dippr_101_temperature_f32(c, y, t_lo, t_hi, out, status, field)
+    real(c_float), intent(in) :: c(:), y, t_lo, t_hi
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    if (wrong_length(size(c), 5, 'c', status, field)) return
+    status = rm_chemprops_dippr_101_temperature_f32(c, y, t_lo, t_hi, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine dippr_102_temperature(c, y, t_lo, t_hi, out, status, field)
+    real(c_double), intent(in) :: c(:), y, t_lo, t_hi
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    if (wrong_length(size(c), 4, 'c', status, field)) return
+    status = rm_chemprops_dippr_102_temperature(c, y, t_lo, t_hi, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine dippr_102_temperature_f32(c, y, t_lo, t_hi, out, status, field)
+    real(c_float), intent(in) :: c(:), y, t_lo, t_hi
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    if (wrong_length(size(c), 4, 'c', status, field)) return
+    status = rm_chemprops_dippr_102_temperature_f32(c, y, t_lo, t_hi, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine dippr_104_temperature(c, y, t_lo, t_hi, out, status, field)
+    real(c_double), intent(in) :: c(:), y, t_lo, t_hi
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    if (wrong_length(size(c), 5, 'c', status, field)) return
+    status = rm_chemprops_dippr_104_temperature(c, y, t_lo, t_hi, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine dippr_104_temperature_f32(c, y, t_lo, t_hi, out, status, field)
+    real(c_float), intent(in) :: c(:), y, t_lo, t_hi
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    if (wrong_length(size(c), 5, 'c', status, field)) return
+    status = rm_chemprops_dippr_104_temperature_f32(c, y, t_lo, t_hi, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine dippr_105_temperature(c, y, t_lo, t_hi, out, status, field)
+    real(c_double), intent(in) :: c(:), y, t_lo, t_hi
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    if (wrong_length(size(c), 4, 'c', status, field)) return
+    status = rm_chemprops_dippr_105_temperature(c, y, t_lo, t_hi, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine dippr_105_temperature_f32(c, y, t_lo, t_hi, out, status, field)
+    real(c_float), intent(in) :: c(:), y, t_lo, t_hi
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    if (wrong_length(size(c), 4, 'c', status, field)) return
+    status = rm_chemprops_dippr_105_temperature_f32(c, y, t_lo, t_hi, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine dippr_106_temperature(c, tc, y, t_lo, t_hi, out, status, field)
+    real(c_double), intent(in) :: c(:), tc, y, t_lo, t_hi
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    if (wrong_length(size(c), 5, 'c', status, field)) return
+    status = rm_chemprops_dippr_106_temperature(c, tc, y, t_lo, t_hi, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine dippr_106_temperature_f32(c, tc, y, t_lo, t_hi, out, status, field)
+    real(c_float), intent(in) :: c(:), tc, y, t_lo, t_hi
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    if (wrong_length(size(c), 5, 'c', status, field)) return
+    status = rm_chemprops_dippr_106_temperature_f32(c, tc, y, t_lo, t_hi, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine dippr_107_temperature(c, y, t_lo, t_hi, out, status, field)
+    real(c_double), intent(in) :: c(:), y, t_lo, t_hi
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    if (wrong_length(size(c), 5, 'c', status, field)) return
+    status = rm_chemprops_dippr_107_temperature(c, y, t_lo, t_hi, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine dippr_107_temperature_f32(c, y, t_lo, t_hi, out, status, field)
+    real(c_float), intent(in) :: c(:), y, t_lo, t_hi
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    if (wrong_length(size(c), 5, 'c', status, field)) return
+    status = rm_chemprops_dippr_107_temperature_f32(c, y, t_lo, t_hi, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine kay_tc(x, tc, out, status, field)
+    real(c_double), intent(in) :: x(:), tc(:)
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    status = rm_chemprops_kay_tc(x, size(x, kind=c_size_t), tc, size(tc, kind=c_size_t), out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine kay_tc_f32(x, tc, out, status, field)
+    real(c_float), intent(in) :: x(:), tc(:)
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    status = rm_chemprops_kay_tc_f32(x, size(x, kind=c_size_t), tc, size(tc, kind=c_size_t), out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine kay_pc(x, pc, out, status, field)
+    real(c_double), intent(in) :: x(:), pc(:)
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    status = rm_chemprops_kay_pc(x, size(x, kind=c_size_t), pc, size(pc, kind=c_size_t), out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine kay_pc_f32(x, pc, out, status, field)
+    real(c_float), intent(in) :: x(:), pc(:)
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    status = rm_chemprops_kay_pc_f32(x, size(x, kind=c_size_t), pc, size(pc, kind=c_size_t), out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine kay_omega(x, omega, out, status, field)
+    real(c_double), intent(in) :: x(:), omega(:)
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    status = rm_chemprops_kay_omega(x, size(x, kind=c_size_t), omega, size(omega, kind=c_size_t), out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine kay_omega_f32(x, omega, out, status, field)
+    real(c_float), intent(in) :: x(:), omega(:)
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    status = rm_chemprops_kay_omega_f32(x, size(x, kind=c_size_t), omega, size(omega, kind=c_size_t), out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine lorentz_sigma(sigma_i, sigma_j, out, status, field)
+    real(c_double), intent(in) :: sigma_i, sigma_j
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    status = rm_chemprops_lorentz_sigma(sigma_i, sigma_j, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine lorentz_sigma_f32(sigma_i, sigma_j, out, status, field)
+    real(c_float), intent(in) :: sigma_i, sigma_j
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    status = rm_chemprops_lorentz_sigma_f32(sigma_i, sigma_j, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine berthelot_epsilon(eps_i, eps_j, k_ij, out, status, field)
+    real(c_double), intent(in) :: eps_i, eps_j, k_ij
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    status = rm_chemprops_berthelot_epsilon(eps_i, eps_j, k_ij, out, d)
+    call fill_field(d, field)
+  end subroutine
+  subroutine berthelot_epsilon_f32(eps_i, eps_j, k_ij, out, status, field)
+    real(c_float), intent(in) :: eps_i, eps_j, k_ij
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    type(rm_detail_c) :: d
+    out = 0
+    status = rm_chemprops_berthelot_epsilon_f32(eps_i, eps_j, k_ij, out, d)
     call fill_field(d, field)
   end subroutine
 end module ricemath_chemprops

@@ -1,5 +1,8 @@
 #ifndef RICEMATH_XLL_SHAPES
 #define RICEMATH_XLL_SHAPES
+#define TYPE_qbbb5 "QQBBB$"
+#define TYPE_qbbbb5 "QQBBBB$"
+#define TYPE_qbbbbb4 "QQBBBBB$"
 #define TYPE_scalar "QB$"
 #define TYPE_bbbb "QBBBB$"
 #define TYPE_bbbbb "QBBBBB$"
@@ -78,3 +81,17 @@ UDF(riedel_enthalpy, RIEDEL_ENTHALPY, bbb, "tc,pc,tb; riedel_enthalpy; result in
 UDF(chen_enthalpy, CHEN_ENTHALPY, bbb, "tc,pc,tb; chen_enthalpy; result in J/mol.")
 UDF(parse_record, PARSE_RECORD, parse, "line; parse_record; reads line_len UTF-8 bytes, writes the numeric record (K, caller units).")
 UDF(record_eval, RECORD_EVAL, record, "record,t; record_eval; result in the unit of the record form.")
+UDF(wagner_temperature, WAGNER_TEMPERATURE, qbbbbb4, "coef,tc,pc,p,t_lo,t_hi; wagner_temperature; result in K.")
+UDF(wagner36_temperature, WAGNER36_TEMPERATURE, qbbbbb4, "coef,tc,pc,p,t_lo,t_hi; wagner36_temperature; result in K.")
+UDF(dippr_100_temperature, DIPPR_100_TEMPERATURE, qbbb5, "c,y,t_lo,t_hi; dippr_100_temperature; result in K.")
+UDF(dippr_101_temperature, DIPPR_101_TEMPERATURE, qbbb5, "c,y,t_lo,t_hi; dippr_101_temperature; result in K.")
+UDF(dippr_102_temperature, DIPPR_102_TEMPERATURE, qbbb4, "c,y,t_lo,t_hi; dippr_102_temperature; result in K.")
+UDF(dippr_104_temperature, DIPPR_104_TEMPERATURE, qbbb5, "c,y,t_lo,t_hi; dippr_104_temperature; result in K.")
+UDF(dippr_105_temperature, DIPPR_105_TEMPERATURE, qbbb4, "c,y,t_lo,t_hi; dippr_105_temperature; result in K.")
+UDF(dippr_106_temperature, DIPPR_106_TEMPERATURE, qbbbb5, "c,tc,y,t_lo,t_hi; dippr_106_temperature; result in K.")
+UDF(dippr_107_temperature, DIPPR_107_TEMPERATURE, qbbb5, "c,y,t_lo,t_hi; dippr_107_temperature; result in K.")
+UDF(kay_tc, KAY_TC, group, "x,tc; kay_tc; result in K.")
+UDF(kay_pc, KAY_PC, group, "x,pc; kay_pc; result in caller units.")
+UDF(kay_omega, KAY_OMEGA, group, "x,omega; kay_omega; result in caller units.")
+UDF(lorentz_sigma, LORENTZ_SIGMA, bb, "sigma_i,sigma_j; lorentz_sigma; result in caller units.")
+UDF(berthelot_epsilon, BERTHELOT_EPSILON, bbb, "eps_i,eps_j,k_ij; berthelot_epsilon; result in caller units.")

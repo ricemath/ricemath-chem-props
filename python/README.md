@@ -1969,6 +1969,312 @@ True
 
 - **Method:** The function checks the length and the character classes of the three parts of the key.
 
+### `wagner_temperature`
+
+- **Call:** `wagner_temperature(coef, tc, pc, p, t_lo, t_hi)`
+- **In plain words:** Finds a temperature from a property value or combines caller component values.
+- **Inputs:** `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: finite caller values; `p`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K.
+- **Result:** one number in K.
+- **Errors:** Invalid input raises `InvalidInputError`; an unbracketed or non-monotone inverse raises `NoValueError`.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+
+print(
+    f"{chem.wagner_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0):.6f}"
+)
+```
+
+```text
+250.000000
+```
+
+- **Method:** Uses the core bracketed inverse or combining rule. `wagner_temperature_f32` takes the same inputs in single precision.
+
+### `wagner36_temperature`
+
+- **Call:** `wagner36_temperature(coef, tc, pc, p, t_lo, t_hi)`
+- **In plain words:** Finds a temperature from a property value or combines caller component values.
+- **Inputs:** `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: finite caller values; `p`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K.
+- **Result:** one number in K.
+- **Errors:** Invalid input raises `InvalidInputError`; an unbracketed or non-monotone inverse raises `NoValueError`.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+
+print(
+    f"{chem.wagner36_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0):.6f}"
+)
+```
+
+```text
+250.000000
+```
+
+- **Method:** Uses the core bracketed inverse or combining rule. `wagner36_temperature_f32` takes the same inputs in single precision.
+
+### `dippr_100_temperature`
+
+- **Call:** `dippr_100_temperature(c, y, t_lo, t_hi)`
+- **In plain words:** Finds a temperature from a property value or combines caller component values.
+- **Inputs:** `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K.
+- **Result:** one number in K.
+- **Errors:** Invalid input raises `InvalidInputError`; an unbracketed or non-monotone inverse raises `NoValueError`.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+
+print(f"{chem.dippr_100_temperature([2.0, 0.5, 0.0, 0.0, 0.0], 127.0, 200.0, 450.0):.6f}")
+```
+
+```text
+250.000000
+```
+
+- **Method:** Uses the core bracketed inverse or combining rule. `dippr_100_temperature_f32` takes the same inputs in single precision.
+
+### `dippr_101_temperature`
+
+- **Call:** `dippr_101_temperature(c, y, t_lo, t_hi)`
+- **In plain words:** Finds a temperature from a property value or combines caller component values.
+- **Inputs:** `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K.
+- **Result:** one number in K.
+- **Errors:** Invalid input raises `InvalidInputError`; an unbracketed or non-monotone inverse raises `NoValueError`.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+
+print(
+    f"{chem.dippr_101_temperature([1.0, -100.0, 0.0, 0.0, 0.0], 1.8221188003905089, 200.0, 450.0):.6f}"
+)
+```
+
+```text
+250.000000
+```
+
+- **Method:** Uses the core bracketed inverse or combining rule. `dippr_101_temperature_f32` takes the same inputs in single precision.
+
+### `dippr_102_temperature`
+
+- **Call:** `dippr_102_temperature(c, y, t_lo, t_hi)`
+- **In plain words:** Finds a temperature from a property value or combines caller component values.
+- **Inputs:** `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K.
+- **Result:** one number in K.
+- **Errors:** Invalid input raises `InvalidInputError`; an unbracketed or non-monotone inverse raises `NoValueError`.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+
+print(f"{chem.dippr_102_temperature([1.0, 1.0, 0.0, 0.0], 250.0, 200.0, 450.0):.6f}")
+```
+
+```text
+250.000000
+```
+
+- **Method:** Uses the core bracketed inverse or combining rule. `dippr_102_temperature_f32` takes the same inputs in single precision.
+
+### `dippr_104_temperature`
+
+- **Call:** `dippr_104_temperature(c, y, t_lo, t_hi)`
+- **In plain words:** Finds a temperature from a property value or combines caller component values.
+- **Inputs:** `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K.
+- **Result:** one number in K.
+- **Errors:** Invalid input raises `InvalidInputError`; an unbracketed or non-monotone inverse raises `NoValueError`.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+
+print(f"{chem.dippr_104_temperature([1.0, 100.0, 0.0, 0.0, 0.0], 1.4, 200.0, 450.0):.6f}")
+```
+
+```text
+250.000000
+```
+
+- **Method:** Uses the core bracketed inverse or combining rule. `dippr_104_temperature_f32` takes the same inputs in single precision.
+
+### `dippr_105_temperature`
+
+- **Call:** `dippr_105_temperature(c, y, t_lo, t_hi)`
+- **In plain words:** Finds a temperature from a property value or combines caller component values.
+- **Inputs:** `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K.
+- **Result:** one number in K.
+- **Errors:** Invalid input raises `InvalidInputError`; an unbracketed or non-monotone inverse raises `NoValueError`.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+
+print(
+    f"{chem.dippr_105_temperature([1.0, 0.25, 600.0, 0.3], 13.008606632701007, 200.0, 450.0):.6f}"
+)
+```
+
+```text
+250.000000
+```
+
+- **Method:** Uses the core bracketed inverse or combining rule. `dippr_105_temperature_f32` takes the same inputs in single precision.
+
+### `dippr_106_temperature`
+
+- **Call:** `dippr_106_temperature(c, tc, y, t_lo, t_hi)`
+- **In plain words:** Finds a temperature from a property value or combines caller component values.
+- **Inputs:** `c`: finite coefficients; `tc`: positive temperature in K; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K.
+- **Result:** one number in K.
+- **Errors:** Invalid input raises `InvalidInputError`; an unbracketed or non-monotone inverse raises `NoValueError`.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+
+print(
+    f"{chem.dippr_106_temperature([0.5, 0.3, 0.0, 0.0, 0.0], 600.0, 0.4253486341099755, 200.0, 450.0):.6f}"
+)
+```
+
+```text
+250.000000
+```
+
+- **Method:** Uses the core bracketed inverse or combining rule. `dippr_106_temperature_f32` takes the same inputs in single precision.
+
+### `dippr_107_temperature`
+
+- **Call:** `dippr_107_temperature(c, y, t_lo, t_hi)`
+- **In plain words:** Finds a temperature from a property value or combines caller component values.
+- **Inputs:** `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K.
+- **Result:** one number in K.
+- **Errors:** Invalid input raises `InvalidInputError`; an unbracketed or non-monotone inverse raises `NoValueError`.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+
+print(
+    f"{chem.dippr_107_temperature([1.0, 100.0, 500.0, 0.0, 300.0], 31.408731935228438, 200.0, 450.0):.6f}"
+)
+```
+
+```text
+250.000000
+```
+
+- **Method:** Uses the core bracketed inverse or combining rule. `dippr_107_temperature_f32` takes the same inputs in single precision.
+
+### `kay_tc`
+
+- **Call:** `kay_tc(x, tc)`
+- **In plain words:** Finds a temperature from a property value or combines caller component values.
+- **Inputs:** `x`: nonnegative fractions that sum to one; `tc`: finite caller values.
+- **Result:** one number in K.
+- **Errors:** Invalid input raises `InvalidInputError`; an unbracketed or non-monotone inverse raises `NoValueError`.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+
+print(f"{chem.kay_tc([0.25, 0.75], [400.0, 520.0]):.6f}")
+```
+
+```text
+490.000000
+```
+
+- **Method:** Uses the core bracketed inverse or combining rule. `kay_tc_f32` takes the same inputs in single precision.
+
+### `kay_pc`
+
+- **Call:** `kay_pc(x, pc)`
+- **In plain words:** Finds a temperature from a property value or combines caller component values.
+- **Inputs:** `x`: nonnegative fractions that sum to one; `pc`: finite caller values.
+- **Result:** one number in the input pressure unit.
+- **Errors:** Invalid input raises `InvalidInputError`; an unbracketed or non-monotone inverse raises `NoValueError`.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+
+print(f"{chem.kay_pc([0.25, 0.75], [4000000.0, 3100000.0]):.6f}")
+```
+
+```text
+3325000.000000
+```
+
+- **Method:** Uses the core bracketed inverse or combining rule. `kay_pc_f32` takes the same inputs in single precision.
+
+### `kay_omega`
+
+- **Call:** `kay_omega(x, omega)`
+- **In plain words:** Finds a temperature from a property value or combines caller component values.
+- **Inputs:** `x`: nonnegative fractions that sum to one; `omega`: finite caller values.
+- **Result:** one number in dimensionless.
+- **Errors:** Invalid input raises `InvalidInputError`; an unbracketed or non-monotone inverse raises `NoValueError`.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+
+print(f"{chem.kay_omega([0.25, 0.75], [0.1, 0.3]):.6f}")
+```
+
+```text
+0.250000
+```
+
+- **Method:** Uses the core bracketed inverse or combining rule. `kay_omega_f32` takes the same inputs in single precision.
+
+### `lorentz_sigma`
+
+- **Call:** `lorentz_sigma(sigma_i, sigma_j)`
+- **In plain words:** Finds a temperature from a property value or combines caller component values.
+- **Inputs:** `sigma_i`: finite caller values; `sigma_j`: finite caller values.
+- **Result:** one number in the input length unit.
+- **Errors:** Invalid input raises `InvalidInputError`; an unbracketed or non-monotone inverse raises `NoValueError`.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+
+print(f"{chem.lorentz_sigma(3.0, 4.0):.6f}")
+```
+
+```text
+3.500000
+```
+
+- **Method:** Uses the core bracketed inverse or combining rule. `lorentz_sigma_f32` takes the same inputs in single precision.
+
+### `berthelot_epsilon`
+
+- **Call:** `berthelot_epsilon(eps_i, eps_j, k_ij)`
+- **In plain words:** Finds a temperature from a property value or combines caller component values.
+- **Inputs:** `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: finite caller values.
+- **Result:** one number in the input energy or temperature unit.
+- **Errors:** Invalid input raises `InvalidInputError`; an unbracketed or non-monotone inverse raises `NoValueError`.
+- **Example:**
+
+```python
+import pyrmathchemprops as chem
+
+print(f"{chem.berthelot_epsilon(100.0, 400.0, 0.0):.6f}")
+```
+
+```text
+200.000000
+```
+
+- **Method:** Uses the core bracketed inverse or combining rule. `berthelot_epsilon_f32` takes the same inputs in single precision.
+
 ## Errors
 
 A failed calculation raises a subclass of `ChemPropsError`:
@@ -2053,3 +2359,4 @@ Not in this language: batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_c
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+

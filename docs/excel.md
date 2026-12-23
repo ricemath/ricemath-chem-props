@@ -152,6 +152,20 @@ A cell or a range holds the value. A range of cells (for example `{1,2,3}` or `A
 | [`CHEMPROPS.CHEN_ENTHALPY`](#chempropschen_enthalpy) | Tells you the heat that turns one mole of liquid into gas at the normal boiling point. It is another way to do what `riedel_enthalpy` does. |
 | [`CHEMPROPS.PARSE_RECORD`](#chempropsparse_record) | Reads one line of text with the coefficients of one chemical and one property. Use it to load your own data file line by line. |
 | [`CHEMPROPS.RECORD_EVAL`](#chempropsrecord_eval) | Works out the property of a record at a temperature. It picks the right equation from the form of the record. |
+| [`CHEMPROPS.WAGNER_TEMPERATURE`](#chempropswagner_temperature) | Invert Wagner 2.5-5 vapor pressure for temperature by bracketed bisection. |
+| [`CHEMPROPS.WAGNER36_TEMPERATURE`](#chempropswagner36_temperature) | Invert Wagner 3-6 vapor pressure for temperature by bracketed bisection. |
+| [`CHEMPROPS.DIPPR_100_TEMPERATURE`](#chempropsdippr_100_temperature) | Invert DIPPR form 100 for temperature by bracketed bisection. |
+| [`CHEMPROPS.DIPPR_101_TEMPERATURE`](#chempropsdippr_101_temperature) | Invert DIPPR form 101 for temperature by bracketed bisection. |
+| [`CHEMPROPS.DIPPR_102_TEMPERATURE`](#chempropsdippr_102_temperature) | Invert DIPPR form 102 for temperature by bracketed bisection. |
+| [`CHEMPROPS.DIPPR_104_TEMPERATURE`](#chempropsdippr_104_temperature) | Invert DIPPR form 104 for temperature by bracketed bisection. |
+| [`CHEMPROPS.DIPPR_105_TEMPERATURE`](#chempropsdippr_105_temperature) | Invert DIPPR form 105 for temperature by bracketed bisection. |
+| [`CHEMPROPS.DIPPR_106_TEMPERATURE`](#chempropsdippr_106_temperature) | Invert DIPPR form 106 for temperature by bracketed bisection. |
+| [`CHEMPROPS.DIPPR_107_TEMPERATURE`](#chempropsdippr_107_temperature) | Invert DIPPR form 107 for temperature by bracketed bisection. |
+| [`CHEMPROPS.KAY_TC`](#chempropskay_tc) | Combine mole-fraction-weighted critical temperature in K with Kay's rule. |
+| [`CHEMPROPS.KAY_PC`](#chempropskay_pc) | Combine mole-fraction-weighted critical pressure in Pa with Kay's rule. |
+| [`CHEMPROPS.KAY_OMEGA`](#chempropskay_omega) | Combine mole-fraction-weighted unitless acentric factor with Kay's rule. |
+| [`CHEMPROPS.LORENTZ_SIGMA`](#chempropslorentz_sigma) | Combine two Lennard-Jones diameters with the Lorentz rule. |
+| [`CHEMPROPS.BERTHELOT_EPSILON`](#chempropsberthelot_epsilon) | Combine two Lennard-Jones well depths with the Berthelot rule. |
 
 ### `CHEMPROPS.IS_INCHIKEY`
 
@@ -1673,6 +1687,324 @@ A cell or a range holds the value. A range of cells (for example `{1,2,3}` or `A
   ```
 
 - **Method:** The function calls the function of the form of the record (Antoine, Wagner, DIPPR, NASA 7 or Shomate).
+
+### `CHEMPROPS.WAGNER_TEMPERATURE`
+
+- **Call:** `=CHEMPROPS.WAGNER_TEMPERATURE(coef, tc, pc, p, t_lo, t_hi)`
+- **In plain words:** Invert Wagner 2.5-5 vapor pressure for temperature by bracketed bisection.
+- **Inputs:**
+
+  - `coef`: 4 finite unitless caller coefficients A, B, C, D in row order.
+  - `tc`: Critical temperature in K, finite and positive.
+  - `pc`: Critical pressure in Pa, finite and positive.
+  - `p`: Pressure in Pa, finite and positive.
+  - `t_lo`: Lower bracket temperature in K, finite and positive.
+  - `t_hi`: Upper bracket temperature in K, finite, above t_lo and at most tc.
+
+- **Result:** Temperature in K.
+- **Errors:** `#NUM!` reports invalid inputs or an unrepresentable result. The finite positive temperature bounds must increase and bracket the requested property; critical-temperature forms require the upper bound at most the critical temperature. A wrong range length gives `#VALUE!`. Correct the input named in the error.
+- **Example:**
+
+  ```excel
+  =CHEMPROPS.WAGNER_TEMPERATURE({-6.9,1.2,-1.5,-1.8},450.0,3000000.0,1870189.3113367215,200.0,450.0)
+  ```
+
+  ```text
+  420.000000000
+  ```
+
+### `CHEMPROPS.WAGNER36_TEMPERATURE`
+
+- **Call:** `=CHEMPROPS.WAGNER36_TEMPERATURE(coef, tc, pc, p, t_lo, t_hi)`
+- **In plain words:** Invert Wagner 3-6 vapor pressure for temperature by bracketed bisection.
+- **Inputs:**
+
+  - `coef`: 4 finite unitless caller coefficients A, B, C, D in row order.
+  - `tc`: Critical temperature in K, finite and positive.
+  - `pc`: Critical pressure in Pa, finite and positive.
+  - `p`: Pressure in Pa, finite and positive.
+  - `t_lo`: Lower bracket temperature in K, finite and positive.
+  - `t_hi`: Upper bracket temperature in K, finite, above t_lo and at most tc.
+
+- **Result:** Temperature in K.
+- **Errors:** `#NUM!` reports invalid inputs or an unrepresentable result. The finite positive temperature bounds must increase and bracket the requested property; critical-temperature forms require the upper bound at most the critical temperature. A wrong range length gives `#VALUE!`. Correct the input named in the error.
+- **Example:**
+
+  ```excel
+  =CHEMPROPS.WAGNER36_TEMPERATURE({-7.8,1.6,-2.1,-2.9},560.0,4500000.0,417299.976802671,200.0,450.0)
+  ```
+
+  ```text
+  420.000000000
+  ```
+
+### `CHEMPROPS.DIPPR_100_TEMPERATURE`
+
+- **Call:** `=CHEMPROPS.DIPPR_100_TEMPERATURE(c, y, t_lo, t_hi)`
+- **In plain words:** Invert DIPPR form 100 for temperature by bracketed bisection.
+- **Inputs:**
+
+  - `c`: 5 finite caller coefficients in row order, in the caller's units.
+  - `y`: Property value in the caller coefficients' units, finite.
+  - `t_lo`: Lower bracket temperature in K, finite and positive.
+  - `t_hi`: Upper bracket temperature in K, finite and above t_lo.
+
+- **Result:** Temperature in K.
+- **Errors:** `#NUM!` reports invalid inputs or an unrepresentable result. The finite positive temperature bounds must increase and bracket the requested property; critical-temperature forms require the upper bound at most the critical temperature. A wrong range length gives `#VALUE!`. Correct the input named in the error.
+- **Example:**
+
+  ```excel
+  =CHEMPROPS.DIPPR_100_TEMPERATURE({1.0,0.5,0.001,0.0,0.0},387.4,200.0,450.0)
+  ```
+
+  ```text
+  420.000000000
+  ```
+
+### `CHEMPROPS.DIPPR_101_TEMPERATURE`
+
+- **Call:** `=CHEMPROPS.DIPPR_101_TEMPERATURE(c, y, t_lo, t_hi)`
+- **In plain words:** Invert DIPPR form 101 for temperature by bracketed bisection.
+- **Inputs:**
+
+  - `c`: 5 finite caller coefficients in row order, in the caller's units.
+  - `y`: Property value in the caller coefficients' units, finite.
+  - `t_lo`: Lower bracket temperature in K, finite and positive.
+  - `t_hi`: Upper bracket temperature in K, finite and above t_lo.
+
+- **Result:** Temperature in K.
+- **Errors:** `#NUM!` reports invalid inputs or an unrepresentable result. The finite positive temperature bounds must increase and bracket the requested property; critical-temperature forms require the upper bound at most the critical temperature. A wrong range length gives `#VALUE!`. Correct the input named in the error.
+- **Example:**
+
+  ```excel
+  =CHEMPROPS.DIPPR_101_TEMPERATURE({1.0,-100.0,0.0,0.0,0.0},2.1423530090066136,200.0,450.0)
+  ```
+
+  ```text
+  420.000000000
+  ```
+
+### `CHEMPROPS.DIPPR_102_TEMPERATURE`
+
+- **Call:** `=CHEMPROPS.DIPPR_102_TEMPERATURE(c, y, t_lo, t_hi)`
+- **In plain words:** Invert DIPPR form 102 for temperature by bracketed bisection.
+- **Inputs:**
+
+  - `c`: 4 finite caller coefficients in row order, in the caller's units.
+  - `y`: Property value in the caller coefficients' units, finite.
+  - `t_lo`: Lower bracket temperature in K, finite and positive.
+  - `t_hi`: Upper bracket temperature in K, finite and above t_lo.
+
+- **Result:** Temperature in K.
+- **Errors:** `#NUM!` reports invalid inputs or an unrepresentable result. The finite positive temperature bounds must increase and bracket the requested property; critical-temperature forms require the upper bound at most the critical temperature. A wrong range length gives `#VALUE!`. Correct the input named in the error.
+- **Example:**
+
+  ```excel
+  =CHEMPROPS.DIPPR_102_TEMPERATURE({0.5,0.8,20.0,0.0},59.89161864199581,200.0,450.0)
+  ```
+
+  ```text
+  420.000000000
+  ```
+
+### `CHEMPROPS.DIPPR_104_TEMPERATURE`
+
+- **Call:** `=CHEMPROPS.DIPPR_104_TEMPERATURE(c, y, t_lo, t_hi)`
+- **In plain words:** Invert DIPPR form 104 for temperature by bracketed bisection.
+- **Inputs:**
+
+  - `c`: 5 finite caller coefficients in row order, in the caller's units.
+  - `y`: Property value in the caller coefficients' units, finite.
+  - `t_lo`: Lower bracket temperature in K, finite and positive.
+  - `t_hi`: Upper bracket temperature in K, finite and above t_lo.
+
+- **Result:** Temperature in K.
+- **Errors:** `#NUM!` reports invalid inputs or an unrepresentable result. The finite positive temperature bounds must increase and bracket the requested property; critical-temperature forms require the upper bound at most the critical temperature. A wrong range length gives `#VALUE!`. Correct the input named in the error.
+- **Example:**
+
+  ```excel
+  =CHEMPROPS.DIPPR_104_TEMPERATURE({1.0,100.0,0.0,0.0,0.0},1.2380952380952381,200.0,450.0)
+  ```
+
+  ```text
+  420.000000000
+  ```
+
+### `CHEMPROPS.DIPPR_105_TEMPERATURE`
+
+- **Call:** `=CHEMPROPS.DIPPR_105_TEMPERATURE(c, y, t_lo, t_hi)`
+- **In plain words:** Invert DIPPR form 105 for temperature by bracketed bisection.
+- **Inputs:**
+
+  - `c`: 4 finite caller coefficients in row order, in the caller's units.
+  - `y`: Property value in the caller coefficients' units, finite.
+  - `t_lo`: Lower bracket temperature in K, finite and positive.
+  - `t_hi`: Upper bracket temperature in K, finite and above t_lo.
+
+- **Result:** Temperature in K.
+- **Errors:** `#NUM!` reports invalid inputs or an unrepresentable result. The finite positive temperature bounds must increase and bracket the requested property; critical-temperature forms require the upper bound at most the critical temperature. A wrong range length gives `#VALUE!`. Correct the input named in the error.
+- **Example:**
+
+  ```excel
+  =CHEMPROPS.DIPPR_105_TEMPERATURE({1.0,0.25,600.0,0.3},10.50999883210495,200.0,450.0)
+  ```
+
+  ```text
+  420.000000000
+  ```
+
+### `CHEMPROPS.DIPPR_106_TEMPERATURE`
+
+- **Call:** `=CHEMPROPS.DIPPR_106_TEMPERATURE(c, tc, y, t_lo, t_hi)`
+- **In plain words:** Invert DIPPR form 106 for temperature by bracketed bisection.
+- **Inputs:**
+
+  - `c`: 5 finite caller coefficients in row order, in the caller's units.
+  - `tc`: Critical temperature in K, finite and positive.
+  - `y`: Property value in the caller coefficients' units, finite.
+  - `t_lo`: Lower bracket temperature in K, finite and positive.
+  - `t_hi`: Upper bracket temperature in K, finite and above t_lo.
+
+- **Result:** Temperature in K.
+- **Errors:** `#NUM!` reports invalid inputs or an unrepresentable result. The finite positive temperature bounds must increase and bracket the requested property; critical-temperature forms require the upper bound at most the critical temperature. A wrong range length gives `#VALUE!`. Correct the input named in the error.
+- **Example:**
+
+  ```excel
+  =CHEMPROPS.DIPPR_106_TEMPERATURE({0.5,0.3,0.0,0.0,0.0},600.0,0.3484226509679745,200.0,450.0)
+  ```
+
+  ```text
+  420.000000000
+  ```
+
+### `CHEMPROPS.DIPPR_107_TEMPERATURE`
+
+- **Call:** `=CHEMPROPS.DIPPR_107_TEMPERATURE(c, y, t_lo, t_hi)`
+- **In plain words:** Invert DIPPR form 107 for temperature by bracketed bisection.
+- **Inputs:**
+
+  - `c`: 5 finite caller coefficients in row order, in the caller's units.
+  - `y`: Property value in the caller coefficients' units, finite.
+  - `t_lo`: Lower bracket temperature in K, finite and positive.
+  - `t_hi`: Upper bracket temperature in K, finite and above t_lo.
+
+- **Result:** Temperature in K.
+- **Errors:** `#NUM!` reports invalid inputs or an unrepresentable result. The finite positive temperature bounds must increase and bracket the requested property; critical-temperature forms require the upper bound at most the critical temperature. A wrong range length gives `#VALUE!`. Correct the input named in the error.
+- **Example:**
+
+  ```excel
+  =CHEMPROPS.DIPPR_107_TEMPERATURE({1.0,100.0,500.0,0.0,300.0},64.64111160892033,200.0,450.0)
+  ```
+
+  ```text
+  420.000000000
+  ```
+
+### `CHEMPROPS.KAY_TC`
+
+- **Call:** `=CHEMPROPS.KAY_TC(x, tc)`
+- **In plain words:** Combine mole-fraction-weighted critical temperature in K with Kay's rule.
+- **Inputs:**
+
+  - `x`: Mole fractions in one row or column, finite, nonnegative, summing to 1.
+  - `tc`: Pure-component values, same count and order as x, in K.
+
+- **Result:** A number in the input property units.
+- **Errors:** `#NUM!` reports invalid inputs or an unrepresentable result. Kay fractions must be finite, nonnegative and sum to one; component values must have the same count. Diameters must be positive; well depths must be nonnegative and the interaction parameter below one. A wrong range length gives `#VALUE!`. Correct the input named in the error.
+- **Example:**
+
+  ```excel
+  =CHEMPROPS.KAY_TC({0.125,0.375,0.25,0.25},{400.0,520.0,610.0,330.0})
+  ```
+
+  ```text
+  480.000000000
+  ```
+
+### `CHEMPROPS.KAY_PC`
+
+- **Call:** `=CHEMPROPS.KAY_PC(x, pc)`
+- **In plain words:** Combine mole-fraction-weighted critical pressure in Pa with Kay's rule.
+- **Inputs:**
+
+  - `x`: Mole fractions in one row or column, finite, nonnegative, summing to 1.
+  - `pc`: Pure-component values, same count and order as x, in Pa.
+
+- **Result:** A number in the input property units.
+- **Errors:** `#NUM!` reports invalid inputs or an unrepresentable result. Kay fractions must be finite, nonnegative and sum to one; component values must have the same count. Diameters must be positive; well depths must be nonnegative and the interaction parameter below one. A wrong range length gives `#VALUE!`. Correct the input named in the error.
+- **Example:**
+
+  ```excel
+  =CHEMPROPS.KAY_PC({0.125,0.375,0.25,0.25},{4000000.0,3100000.0,5500000.0,2200000.0})
+  ```
+
+  ```text
+  3587500.00000
+  ```
+
+### `CHEMPROPS.KAY_OMEGA`
+
+- **Call:** `=CHEMPROPS.KAY_OMEGA(x, omega)`
+- **In plain words:** Combine mole-fraction-weighted unitless acentric factor with Kay's rule.
+- **Inputs:**
+
+  - `x`: Mole fractions in one row or column, finite, nonnegative, summing to 1.
+  - `omega`: Pure-component values, same count and order as x, in unitless.
+
+- **Result:** A number in the input property units.
+- **Errors:** `#NUM!` reports invalid inputs or an unrepresentable result. Kay fractions must be finite, nonnegative and sum to one; component values must have the same count. Diameters must be positive; well depths must be nonnegative and the interaction parameter below one. A wrong range length gives `#VALUE!`. Correct the input named in the error.
+- **Example:**
+
+  ```excel
+  =CHEMPROPS.KAY_OMEGA({0.125,0.375,0.25,0.25},{0.1,0.3,-0.05,0.22})
+  ```
+
+  ```text
+  0.167500000000
+  ```
+
+### `CHEMPROPS.LORENTZ_SIGMA`
+
+- **Call:** `=CHEMPROPS.LORENTZ_SIGMA(sigma_i, sigma_j)`
+- **In plain words:** Combine two Lennard-Jones diameters with the Lorentz rule.
+- **Inputs:**
+
+  - `sigma_i`: Diameter of component i, finite and positive, in caller units.
+  - `sigma_j`: Diameter of component j, finite and positive, in the same units.
+
+- **Result:** A number in the input property units.
+- **Errors:** `#NUM!` reports invalid inputs or an unrepresentable result. Kay fractions must be finite, nonnegative and sum to one; component values must have the same count. Diameters must be positive; well depths must be nonnegative and the interaction parameter below one. A wrong range length gives `#VALUE!`. Correct the input named in the error.
+- **Example:**
+
+  ```excel
+  =CHEMPROPS.LORENTZ_SIGMA(1e-10,3e-10)
+  ```
+
+  ```text
+  2.00000000000e-10
+  ```
+
+### `CHEMPROPS.BERTHELOT_EPSILON`
+
+- **Call:** `=CHEMPROPS.BERTHELOT_EPSILON(eps_i, eps_j, k_ij)`
+- **In plain words:** Combine two Lennard-Jones well depths with the Berthelot rule.
+- **Inputs:**
+
+  - `eps_i`: Well depth of component i, finite and nonnegative, in caller units.
+  - `eps_j`: Well depth of component j, finite and nonnegative, in the same units.
+  - `k_ij`: Unitless binary interaction parameter, finite and below 1.
+
+- **Result:** A number in the input property units.
+- **Errors:** `#NUM!` reports invalid inputs or an unrepresentable result. Kay fractions must be finite, nonnegative and sum to one; component values must have the same count. Diameters must be positive; well depths must be nonnegative and the interaction parameter below one. A wrong range length gives `#VALUE!`. Correct the input named in the error.
+- **Example:**
+
+  ```excel
+  =CHEMPROPS.BERTHELOT_EPSILON(0.0,5.0,0.2)
+  ```
+
+  ```text
+  0.00000000000
+  ```
 
 ## Errors
 

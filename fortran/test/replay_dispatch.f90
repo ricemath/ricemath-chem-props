@@ -88,7 +88,8 @@ contains
         out(1) = real(o64, c_double)
       end if
       if (is32) then
-        call rackett_volume_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), o32, status, field)
+        call rackett_volume_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), &
+      & o32, status, field)
         out(1) = real(o32, c_double)
       end if
     case (8)
@@ -97,7 +98,8 @@ contains
         out(1) = real(o64, c_double)
       end if
       if (is32) then
-        call rackett_volume_ref_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), real(a(5), c_float), o32, status, field)
+        call rackett_volume_ref_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), &
+      & c_float), real(a(5), c_float), o32, status, field)
         out(1) = real(o32, c_double)
       end if
     case (9)
@@ -106,7 +108,8 @@ contains
         out(1) = real(o64, c_double)
       end if
       if (is32) then
-        call costald_volume_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), o32, status, field)
+        call costald_volume_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), &
+      & o32, status, field)
         out(1) = real(o32, c_double)
       end if
     case (10)
@@ -396,7 +399,8 @@ contains
         out(1) = real(o64, c_double)
       end if
       if (is32) then
-        call letsou_stiel_viscosity_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), real(a(5), c_float), o32, status, field)
+        call letsou_stiel_viscosity_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), &
+      & c_float), real(a(5), c_float), o32, status, field)
         out(1) = real(o32, c_double)
       end if
     case (42)
@@ -405,7 +409,8 @@ contains
         out(1) = real(o64, c_double)
       end if
       if (is32) then
-        call chapman_enskog_viscosity_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), o32, status, field)
+        call chapman_enskog_viscosity_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), &
+      & c_float), o32, status, field)
         out(1) = real(o32, c_double)
       end if
     case (43)
@@ -414,7 +419,8 @@ contains
         out(1) = real(o64, c_double)
       end if
       if (is32) then
-        call sato_riedel_conductivity_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), o32, status, field)
+        call sato_riedel_conductivity_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), &
+      & c_float), o32, status, field)
         out(1) = real(o32, c_double)
       end if
     case (44)
@@ -432,7 +438,8 @@ contains
         out(1) = real(o64, c_double)
       end if
       if (is32) then
-        call eucken_modified_conductivity_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), o32, status, field)
+        call eucken_modified_conductivity_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), o32, &
+      & status, field)
         out(1) = real(o32, c_double)
       end if
     case (46)
@@ -441,7 +448,8 @@ contains
         out(1) = real(o64, c_double)
       end if
       if (is32) then
-        call antoine_pressure_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), o32, status, field)
+        call antoine_pressure_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), &
+      & o32, status, field)
         out(1) = real(o32, c_double)
       end if
     case (47)
@@ -450,7 +458,8 @@ contains
         out(1) = real(o64, c_double)
       end if
       if (is32) then
-        call antoine_temperature_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), o32, status, field)
+        call antoine_temperature_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), &
+      & c_float), o32, status, field)
         out(1) = real(o32, c_double)
       end if
     case (48)
@@ -459,7 +468,8 @@ contains
         out(1) = real(o64, c_double)
       end if
       if (is32) then
-        call wagner_pressure_f32(real(a(1:4), c_float), real(a(5), c_float), real(a(6), c_float), real(a(7), c_float), o32, status, field)
+        call wagner_pressure_f32(real(a(1:4), c_float), real(a(5), c_float), real(a(6), c_float), real(a(7), c_float), &
+      & o32, status, field)
         out(1) = real(o32, c_double)
       end if
     case (49)
@@ -468,7 +478,8 @@ contains
         out(1) = real(o64, c_double)
       end if
       if (is32) then
-        call wagner36_pressure_f32(real(a(1:4), c_float), real(a(5), c_float), real(a(6), c_float), real(a(7), c_float), o32, status, field)
+        call wagner36_pressure_f32(real(a(1:4), c_float), real(a(5), c_float), real(a(6), c_float), real(a(7), &
+      & c_float), o32, status, field)
         out(1) = real(o32, c_double)
       end if
     case (50)
@@ -477,7 +488,8 @@ contains
         out(1) = real(o64, c_double)
       end if
       if (is32) then
-        call lee_kesler_pressure_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), o32, status, field)
+        call lee_kesler_pressure_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), &
+      & c_float), o32, status, field)
         out(1) = real(o32, c_double)
       end if
     case (51)
@@ -486,7 +498,8 @@ contains
         out(1) = real(o64, c_double)
       end if
       if (is32) then
-        call ambrose_walton_pressure_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), o32, status, field)
+        call ambrose_walton_pressure_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), &
+      & c_float), o32, status, field)
         out(1) = real(o32, c_double)
       end if
     case (52)
@@ -513,7 +526,8 @@ contains
         out(1) = real(o64, c_double)
       end if
       if (is32) then
-        call watson_enthalpy_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), real(a(5), c_float), o32, status, field)
+        call watson_enthalpy_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), &
+      & real(a(5), c_float), o32, status, field)
         out(1) = real(o32, c_double)
       end if
     case (55)

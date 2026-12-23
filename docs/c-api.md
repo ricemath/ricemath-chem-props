@@ -141,6 +141,8 @@ How to call every function:
 
 Index of functions. Each name links to its section.
 
+**Inverse functions and mixture rules:** [`wagner_temperature`](#wagner_temperature), [`wagner36_temperature`](#wagner36_temperature), [`dippr_100_temperature`](#dippr_100_temperature), [`dippr_101_temperature`](#dippr_101_temperature), [`dippr_102_temperature`](#dippr_102_temperature), [`dippr_104_temperature`](#dippr_104_temperature), [`dippr_105_temperature`](#dippr_105_temperature), [`dippr_106_temperature`](#dippr_106_temperature), [`dippr_107_temperature`](#dippr_107_temperature), [`kay_tc`](#kay_tc), [`kay_pc`](#kay_pc), [`kay_omega`](#kay_omega), [`lorentz_sigma`](#lorentz_sigma), [`berthelot_epsilon`](#berthelot_epsilon).
+
 **Vapor pressure and boiling:** [`antoine_pressure`](#antoine_pressure), [`antoine_temperature`](#antoine_temperature), [`wagner_pressure`](#wagner_pressure), [`wagner36_pressure`](#wagner36_pressure), [`lee_kesler_pressure`](#lee_kesler_pressure), [`ambrose_walton_pressure`](#ambrose_walton_pressure), [`acentric_factor`](#acentric_factor), [`lee_kesler_acentric`](#lee_kesler_acentric)
 
 **Liquid volume:** [`rackett_volume`](#rackett_volume), [`rackett_volume_ref`](#rackett_volume_ref), [`costald_volume`](#costald_volume)
@@ -160,6 +162,363 @@ Index of functions. Each name links to its section.
 **Compound names:** [`is_inchikey`](#is_inchikey)
 
 Helpers: [`rm_chemprops_error_kind`](#helpers), [`rm_chemprops_error_kind_name`](#helpers), [`rm_chemprops_version`](#helpers).
+
+### `wagner_temperature`
+
+Array layout: `rm_chemprops_wagner_temperature` (array: 4 elements).
+
+- **Call:** `rm_chemprops_wagner_temperature(a0, 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0, &out, &detail)`
+- **In plain words:** Finds the temperature that gives the requested vapor pressure.
+- **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
+- **Result:** Temperature in K. Returns status 0 and writes `out` on success.
+- **Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. A null required pointer returns the null-pointer kind. Failure leaves `out` unchanged. Optional `detail` receives the error field and reason.
+- **Example:**
+
+<!-- example -->
+```c
+double a0[] = {-7.8, 1.6, -2.1, -2.9};
+double out;
+int32_t status = rm_chemprops_wagner_temperature(a0, 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0, &out, NULL);
+if (status != 0) abort();
+printf("%.6f\n", out);
+```
+
+```text
+250.000000
+```
+
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_wagner_temperature_f32` export takes float inputs and output with the same argument order.
+
+### `wagner36_temperature`
+
+Array layout: `rm_chemprops_wagner36_temperature` (array: 4 elements).
+
+- **Call:** `rm_chemprops_wagner36_temperature(a0, 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0, &out, &detail)`
+- **In plain words:** Finds the temperature that gives the requested vapor pressure.
+- **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
+- **Result:** Temperature in K. Returns status 0 and writes `out` on success.
+- **Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. A null required pointer returns the null-pointer kind. Failure leaves `out` unchanged. Optional `detail` receives the error field and reason.
+- **Example:**
+
+<!-- example -->
+```c
+double a0[] = {-7.8, 1.6, -2.1, -2.9};
+double out;
+int32_t status = rm_chemprops_wagner36_temperature(a0, 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0, &out, NULL);
+if (status != 0) abort();
+printf("%.6f\n", out);
+```
+
+```text
+250.000000
+```
+
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_wagner36_temperature_f32` export takes float inputs and output with the same argument order.
+
+### `dippr_100_temperature`
+
+Array layout: `rm_chemprops_dippr_100_temperature` (array: 5 elements).
+
+- **Call:** `rm_chemprops_dippr_100_temperature(a0, 127.0, 200.0, 450.0, &out, &detail)`
+- **In plain words:** Finds the temperature that gives the requested DIPPR property value.
+- **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
+- **Result:** Temperature in K. Returns status 0 and writes `out` on success.
+- **Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. A null required pointer returns the null-pointer kind. Failure leaves `out` unchanged. Optional `detail` receives the error field and reason.
+- **Example:**
+
+<!-- example -->
+```c
+double a0[] = {2.0, 0.5, 0.0, 0.0, 0.0};
+double out;
+int32_t status = rm_chemprops_dippr_100_temperature(a0, 127.0, 200.0, 450.0, &out, NULL);
+if (status != 0) abort();
+printf("%.6f\n", out);
+```
+
+```text
+250.000000
+```
+
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_dippr_100_temperature_f32` export takes float inputs and output with the same argument order.
+
+### `dippr_101_temperature`
+
+Array layout: `rm_chemprops_dippr_101_temperature` (array: 5 elements).
+
+- **Call:** `rm_chemprops_dippr_101_temperature(a0, 1.8221188003905089, 200.0, 450.0, &out, &detail)`
+- **In plain words:** Finds the temperature that gives the requested DIPPR property value.
+- **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
+- **Result:** Temperature in K. Returns status 0 and writes `out` on success.
+- **Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. A null required pointer returns the null-pointer kind. Failure leaves `out` unchanged. Optional `detail` receives the error field and reason.
+- **Example:**
+
+<!-- example -->
+```c
+double a0[] = {1.0, -100.0, 0.0, 0.0, 0.0};
+double out;
+int32_t status = rm_chemprops_dippr_101_temperature(a0, 1.8221188003905089, 200.0, 450.0, &out, NULL);
+if (status != 0) abort();
+printf("%.6f\n", out);
+```
+
+```text
+250.000000
+```
+
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_dippr_101_temperature_f32` export takes float inputs and output with the same argument order.
+
+### `dippr_102_temperature`
+
+Array layout: `rm_chemprops_dippr_102_temperature` (array: 4 elements).
+
+- **Call:** `rm_chemprops_dippr_102_temperature(a0, 250.0, 200.0, 450.0, &out, &detail)`
+- **In plain words:** Finds the temperature that gives the requested DIPPR property value.
+- **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
+- **Result:** Temperature in K. Returns status 0 and writes `out` on success.
+- **Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. A null required pointer returns the null-pointer kind. Failure leaves `out` unchanged. Optional `detail` receives the error field and reason.
+- **Example:**
+
+<!-- example -->
+```c
+double a0[] = {1.0, 1.0, 0.0, 0.0};
+double out;
+int32_t status = rm_chemprops_dippr_102_temperature(a0, 250.0, 200.0, 450.0, &out, NULL);
+if (status != 0) abort();
+printf("%.6f\n", out);
+```
+
+```text
+250.000000
+```
+
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_dippr_102_temperature_f32` export takes float inputs and output with the same argument order.
+
+### `dippr_104_temperature`
+
+Array layout: `rm_chemprops_dippr_104_temperature` (array: 5 elements).
+
+- **Call:** `rm_chemprops_dippr_104_temperature(a0, 1.4, 200.0, 450.0, &out, &detail)`
+- **In plain words:** Finds the temperature that gives the requested DIPPR property value.
+- **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
+- **Result:** Temperature in K. Returns status 0 and writes `out` on success.
+- **Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. A null required pointer returns the null-pointer kind. Failure leaves `out` unchanged. Optional `detail` receives the error field and reason.
+- **Example:**
+
+<!-- example -->
+```c
+double a0[] = {1.0, 100.0, 0.0, 0.0, 0.0};
+double out;
+int32_t status = rm_chemprops_dippr_104_temperature(a0, 1.4, 200.0, 450.0, &out, NULL);
+if (status != 0) abort();
+printf("%.6f\n", out);
+```
+
+```text
+250.000000
+```
+
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_dippr_104_temperature_f32` export takes float inputs and output with the same argument order.
+
+### `dippr_105_temperature`
+
+Array layout: `rm_chemprops_dippr_105_temperature` (array: 4 elements).
+
+- **Call:** `rm_chemprops_dippr_105_temperature(a0, 13.008606632701007, 200.0, 450.0, &out, &detail)`
+- **In plain words:** Finds the temperature that gives the requested DIPPR property value.
+- **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
+- **Result:** Temperature in K. Returns status 0 and writes `out` on success.
+- **Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. A null required pointer returns the null-pointer kind. Failure leaves `out` unchanged. Optional `detail` receives the error field and reason.
+- **Example:**
+
+<!-- example -->
+```c
+double a0[] = {1.0, 0.25, 600.0, 0.3};
+double out;
+int32_t status = rm_chemprops_dippr_105_temperature(a0, 13.008606632701007, 200.0, 450.0, &out, NULL);
+if (status != 0) abort();
+printf("%.6f\n", out);
+```
+
+```text
+250.000000
+```
+
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_dippr_105_temperature_f32` export takes float inputs and output with the same argument order.
+
+### `dippr_106_temperature`
+
+Array layout: `rm_chemprops_dippr_106_temperature` (array: 5 elements).
+
+- **Call:** `rm_chemprops_dippr_106_temperature(a0, 600.0, 0.4253486341099755, 200.0, 450.0, &out, &detail)`
+- **In plain words:** Finds the temperature that gives the requested DIPPR property value.
+- **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
+- **Result:** Temperature in K. Returns status 0 and writes `out` on success.
+- **Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. A null required pointer returns the null-pointer kind. Failure leaves `out` unchanged. Optional `detail` receives the error field and reason.
+- **Example:**
+
+<!-- example -->
+```c
+double a0[] = {0.5, 0.3, 0.0, 0.0, 0.0};
+double out;
+int32_t status = rm_chemprops_dippr_106_temperature(a0, 600.0, 0.4253486341099755, 200.0, 450.0, &out, NULL);
+if (status != 0) abort();
+printf("%.6f\n", out);
+```
+
+```text
+250.000000
+```
+
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_dippr_106_temperature_f32` export takes float inputs and output with the same argument order.
+
+### `dippr_107_temperature`
+
+Array layout: `rm_chemprops_dippr_107_temperature` (array: 5 elements).
+
+- **Call:** `rm_chemprops_dippr_107_temperature(a0, 31.408731935228438, 200.0, 450.0, &out, &detail)`
+- **In plain words:** Finds the temperature that gives the requested DIPPR property value.
+- **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
+- **Result:** Temperature in K. Returns status 0 and writes `out` on success.
+- **Errors:** Invalid input reports the first invalid argument. No value reports a target outside the range, a form that is not strictly monotone on the sampled range, or an unrepresentable result. A null required pointer returns the null-pointer kind. Failure leaves `out` unchanged. Optional `detail` receives the error field and reason.
+- **Example:**
+
+<!-- example -->
+```c
+double a0[] = {1.0, 100.0, 500.0, 0.0, 300.0};
+double out;
+int32_t status = rm_chemprops_dippr_107_temperature(a0, 31.408731935228438, 200.0, 450.0, &out, NULL);
+if (status != 0) abort();
+printf("%.6f\n", out);
+```
+
+```text
+250.000000
+```
+
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_dippr_107_temperature_f32` export takes float inputs and output with the same argument order.
+
+### `kay_tc`
+
+- **Call:** `rm_chemprops_kay_tc(a0, 2, a1, 2, &out, &detail)`
+- **In plain words:** Combines component values with mole fractions.
+- **Inputs:** Equal nonempty arrays x and component values. Mole fractions are nonnegative and sum to 1 within the core tolerance; all inputs are finite. Component tc (K) and pc (one consistent pressure unit) are positive; omega is dimensionless and may be negative. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
+- **Result:** Critical temperature in K. Returns status 0 and writes `out` on success.
+- **Errors:** Invalid input reports an invalid fraction, length, component value or interaction factor. No value reports an unrepresentable result. A null required pointer returns the null-pointer kind. Failure leaves `out` unchanged. Optional `detail` receives the error field and reason.
+- **Example:**
+
+<!-- example -->
+```c
+double a0[] = {0.25, 0.75};
+double a1[] = {400.0, 520.0};
+double out;
+int32_t status = rm_chemprops_kay_tc(a0, 2, a1, 2, &out, NULL);
+if (status != 0) abort();
+printf("%.6f\n", out);
+```
+
+```text
+490.000000
+```
+
+- **Method:** The core applies the Kay weighted sum. The `rm_chemprops_kay_tc_f32` export takes float inputs and output with the same argument order.
+
+### `kay_pc`
+
+- **Call:** `rm_chemprops_kay_pc(a0, 2, a1, 2, &out, &detail)`
+- **In plain words:** Combines component values with mole fractions.
+- **Inputs:** Equal nonempty arrays x and component values. Mole fractions are nonnegative and sum to 1 within the core tolerance; all inputs are finite. Component tc (K) and pc (one consistent pressure unit) are positive; omega is dimensionless and may be negative. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
+- **Result:** Critical pressure in the units of pc. Returns status 0 and writes `out` on success.
+- **Errors:** Invalid input reports an invalid fraction, length, component value or interaction factor. No value reports an unrepresentable result. A null required pointer returns the null-pointer kind. Failure leaves `out` unchanged. Optional `detail` receives the error field and reason.
+- **Example:**
+
+<!-- example -->
+```c
+double a0[] = {0.25, 0.75};
+double a1[] = {4000000.0, 3100000.0};
+double out;
+int32_t status = rm_chemprops_kay_pc(a0, 2, a1, 2, &out, NULL);
+if (status != 0) abort();
+printf("%.6f\n", out);
+```
+
+```text
+3325000.000000
+```
+
+- **Method:** The core applies the Kay weighted sum. The `rm_chemprops_kay_pc_f32` export takes float inputs and output with the same argument order.
+
+### `kay_omega`
+
+- **Call:** `rm_chemprops_kay_omega(a0, 2, a1, 2, &out, &detail)`
+- **In plain words:** Combines component values with mole fractions.
+- **Inputs:** Equal nonempty arrays x and component values. Mole fractions are nonnegative and sum to 1 within the core tolerance; all inputs are finite. Component tc (K) and pc (one consistent pressure unit) are positive; omega is dimensionless and may be negative. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
+- **Result:** Dimensionless acentric factor. Returns status 0 and writes `out` on success.
+- **Errors:** Invalid input reports an invalid fraction, length, component value or interaction factor. No value reports an unrepresentable result. A null required pointer returns the null-pointer kind. Failure leaves `out` unchanged. Optional `detail` receives the error field and reason.
+- **Example:**
+
+<!-- example -->
+```c
+double a0[] = {0.25, 0.75};
+double a1[] = {0.1, 0.3};
+double out;
+int32_t status = rm_chemprops_kay_omega(a0, 2, a1, 2, &out, NULL);
+if (status != 0) abort();
+printf("%.6f\n", out);
+```
+
+```text
+0.250000
+```
+
+- **Method:** The core applies the Kay weighted sum. The `rm_chemprops_kay_omega_f32` export takes float inputs and output with the same argument order.
+
+### `lorentz_sigma`
+
+- **Call:** `rm_chemprops_lorentz_sigma(3.0, 4.0, &out, &detail)`
+- **In plain words:** Combines the two component sizes.
+- **Inputs:** Two positive finite sizes in one unit. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
+- **Result:** Size in the units of sigma_i and sigma_j. Returns status 0 and writes `out` on success.
+- **Errors:** Invalid input reports an invalid fraction, length, component value or interaction factor. No value reports an unrepresentable result. A null required pointer returns the null-pointer kind. Failure leaves `out` unchanged. Optional `detail` receives the error field and reason.
+- **Example:**
+
+<!-- example -->
+```c
+
+double out;
+int32_t status = rm_chemprops_lorentz_sigma(3.0, 4.0, &out, NULL);
+if (status != 0) abort();
+printf("%.6f\n", out);
+```
+
+```text
+3.500000
+```
+
+- **Method:** The core applies the Lorentz arithmetic mean. The `rm_chemprops_lorentz_sigma_f32` export takes float inputs and output with the same argument order.
+
+### `berthelot_epsilon`
+
+- **Call:** `rm_chemprops_berthelot_epsilon(100.0, 400.0, 0.0, &out, &detail)`
+- **In plain words:** Combines the two component energies with an interaction correction.
+- **Inputs:** Positive finite energies in one unit; finite dimensionless k_ij < 1. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
+- **Result:** Energy in the units of eps_i and eps_j. Returns status 0 and writes `out` on success.
+- **Errors:** Invalid input reports an invalid fraction, length, component value or interaction factor. No value reports an unrepresentable result. A null required pointer returns the null-pointer kind. Failure leaves `out` unchanged. Optional `detail` receives the error field and reason.
+- **Example:**
+
+<!-- example -->
+```c
+
+double out;
+int32_t status = rm_chemprops_berthelot_epsilon(100.0, 400.0, 0.0, &out, NULL);
+if (status != 0) abort();
+printf("%.6f\n", out);
+```
+
+```text
+200.000000
+```
+
+- **Method:** The core applies the Berthelot geometric mean and interaction factor. The `rm_chemprops_berthelot_epsilon_f32` export takes float inputs and output with the same argument order.
 
 ### `antoine_pressure`
 

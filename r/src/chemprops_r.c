@@ -15,6 +15,8 @@ typedef int32_t (*SC5)(double, double, double, double, double, double *, Det *);
 typedef int32_t (*SA1)(const double *, double, double *, Det *);
 typedef int32_t (*SA2)(const double *, double, double, double *, Det *);
 typedef int32_t (*SA3)(const double *, double, double, double, double *, Det *);
+typedef int32_t (*SA4)(const double *, double, double, double, double, double *, Det *);
+typedef int32_t (*SA5)(const double *, double, double, double, double, double, double *, Det *);
 typedef int32_t (*SMA)(double, const double *, double, double *, Det *);
 
 typedef struct {
@@ -24,11 +26,11 @@ typedef struct {
   int total;
   union {
     SC1 c1; SC2 c2; SC3 c3; SC4 c4; SC5 c5;
-    SA1 a1; SA2 a2; SA3 a3; SMA ma;
+    SA1 a1; SA2 a2; SA3 a3; SA4 a4; SA5 a5; SMA ma;
   } f;
 } Entry;
 
-enum { K_SC1 = 1, K_SC2, K_SC3, K_SC4, K_SC5, K_SA1, K_SA2, K_SA3, K_SMA };
+enum { K_SC1 = 1, K_SC2, K_SC3, K_SC4, K_SC5, K_SA1, K_SA2, K_SA3, K_SA4, K_SA5, K_SMA };
 
 static const Entry TABLE[] = {
   { "cg_tc", K_SC1, 0, 1, { .c1 = rm_chemprops_cg_tc } },
@@ -87,6 +89,17 @@ static const Entry TABLE[] = {
   { "chen_enthalpy", K_SC3, 0, 3, { .c3 = rm_chemprops_chen_enthalpy } },
   { "watson_enthalpy", K_SC5, 0, 5, { .c5 = rm_chemprops_watson_enthalpy } },
   { "pitzer_enthalpy", K_SC3, 0, 3, { .c3 = rm_chemprops_pitzer_enthalpy } },
+  { "wagner_temperature", K_SA5, 4, 9, { .a5 = rm_chemprops_wagner_temperature } },
+  { "wagner36_temperature", K_SA5, 4, 9, { .a5 = rm_chemprops_wagner36_temperature } },
+  { "dippr_100_temperature", K_SA3, 5, 8, { .a3 = rm_chemprops_dippr_100_temperature } },
+  { "dippr_101_temperature", K_SA3, 5, 8, { .a3 = rm_chemprops_dippr_101_temperature } },
+  { "dippr_102_temperature", K_SA3, 4, 7, { .a3 = rm_chemprops_dippr_102_temperature } },
+  { "dippr_104_temperature", K_SA3, 5, 8, { .a3 = rm_chemprops_dippr_104_temperature } },
+  { "dippr_105_temperature", K_SA3, 4, 7, { .a3 = rm_chemprops_dippr_105_temperature } },
+  { "dippr_106_temperature", K_SA4, 5, 9, { .a4 = rm_chemprops_dippr_106_temperature } },
+  { "dippr_107_temperature", K_SA3, 5, 8, { .a3 = rm_chemprops_dippr_107_temperature } },
+  { "lorentz_sigma", K_SC2, 0, 2, { .c2 = rm_chemprops_lorentz_sigma } },
+  { "berthelot_epsilon", K_SC3, 0, 3, { .c3 = rm_chemprops_berthelot_epsilon } },
 };
 #define NENTRY ((int)(sizeof TABLE / sizeof TABLE[0]))
 
@@ -129,14 +142,19 @@ SEXP chemprops_call(SEXP id, SEXP args) {
   case K_SA1: code = e->f.a1(a, a[n], &out, &d); break;
   case K_SA2: code = e->f.a2(a, a[n], a[n + 1], &out, &d); break;
   case K_SA3: code = e->f.a3(a, a[n], a[n + 1], a[n + 2], &out, &d); break;
+  case K_SA4: code = e->f.a4(a, a[n], a[n + 1], a[n + 2], a[n + 3], &out, &d); break;
+  case K_SA5: code = e->f.a5(a, a[n], a[n + 1], a[n + 2], a[n + 3], a[n + 4], &out, &d); break;
   default: code = e->f.ma(a[0], a + 1, a[1 + n], &out, &d); break;
   }
   return make_result(code, out, &d);
 }
 
 SEXP chemprops_names(void) {
-  SEXP r = PROTECT(allocVector(STRSXP, NENTRY));
+  SEXP r = PROTECT(allocVector(STRSXP, NENTRY + 3));
   for (int i = 0; i < NENTRY; i++) SET_STRING_ELT(r, i, mkChar(TABLE[i].name));
+  SET_STRING_ELT(r, NENTRY, mkChar("kay_tc"));
+  SET_STRING_ELT(r, NENTRY + 1, mkChar("kay_pc"));
+  SET_STRING_ELT(r, NENTRY + 2, mkChar("kay_omega"));
   UNPROTECT(1);
   return r;
 }
@@ -205,7 +223,22 @@ SEXP chemprops_record_eval(SEXP record, SEXP t) {
   return make_result(code, out, &d);
 }
 
+SEXP chemprops_kay(SEXP id, SEXP x, SEXP values) {
+  Det d;
+  double out = 0.0;
+  if (TYPEOF(id) != INTSXP || XLENGTH(id) != 1) error("bad Kay id");
+  if (TYPEOF(x) != REALSXP || TYPEOF(values) != REALSXP) error("inputs must be numeric");
+  int k = INTEGER(id)[0];
+  if (k < 0 || k > 2) error("bad Kay id");
+  typedef int32_t (*Kay)(const double *, size_t, const double *, size_t, double *, Det *);
+  const Kay calls[] = {rm_chemprops_kay_tc, rm_chemprops_kay_pc, rm_chemprops_kay_omega};
+  memset(&d, 0, sizeof d);
+  int32_t code = calls[k](REAL(x), (size_t)XLENGTH(x), REAL(values), (size_t)XLENGTH(values), &out, &d);
+  return make_result(code, out, &d);
+}
+
 static const R_CallMethodDef CALLS[] = {
+  {"chemprops_kay", (DL_FUNC)&chemprops_kay, 3},
   {"chemprops_call", (DL_FUNC)&chemprops_call, 2},
   {"chemprops_names", (DL_FUNC)&chemprops_names, 0},
   {"chemprops_version", (DL_FUNC)&chemprops_version, 0},

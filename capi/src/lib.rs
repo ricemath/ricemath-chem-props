@@ -469,6 +469,55 @@ export!("Core `record_eval`; result in the unit of the record form.", rm_chempro
     unsafe { put(out, value); }
     Ok(())
 });
+
+export!("Core `wagner_temperature`; result in K.", rm_chemprops_wagner_temperature, rm_chemprops_wagner_temperature_f32, (coef: c4, tc: real, pc: real, p: real, t_lo: real, t_hi: real, out: output), fixed!(inverse, wagner_temperature, (), coef, 4, (tc, pc, p, t_lo, t_hi), out));
+export!("Core `wagner36_temperature`; result in K.", rm_chemprops_wagner36_temperature, rm_chemprops_wagner36_temperature_f32, (coef: c4, tc: real, pc: real, p: real, t_lo: real, t_hi: real, out: output), fixed!(inverse, wagner36_temperature, (), coef, 4, (tc, pc, p, t_lo, t_hi), out));
+export!("Core `dippr_100_temperature`; result in K.", rm_chemprops_dippr_100_temperature, rm_chemprops_dippr_100_temperature_f32, (c: c5, y: real, t_lo: real, t_hi: real, out: output), fixed!(inverse, dippr_100_temperature, (), c, 5, (y, t_lo, t_hi), out));
+export!("Core `dippr_101_temperature`; result in K.", rm_chemprops_dippr_101_temperature, rm_chemprops_dippr_101_temperature_f32, (c: c5, y: real, t_lo: real, t_hi: real, out: output), fixed!(inverse, dippr_101_temperature, (), c, 5, (y, t_lo, t_hi), out));
+export!("Core `dippr_102_temperature`; result in K.", rm_chemprops_dippr_102_temperature, rm_chemprops_dippr_102_temperature_f32, (c: c4, y: real, t_lo: real, t_hi: real, out: output), fixed!(inverse, dippr_102_temperature, (), c, 4, (y, t_lo, t_hi), out));
+export!("Core `dippr_104_temperature`; result in K.", rm_chemprops_dippr_104_temperature, rm_chemprops_dippr_104_temperature_f32, (c: c5, y: real, t_lo: real, t_hi: real, out: output), fixed!(inverse, dippr_104_temperature, (), c, 5, (y, t_lo, t_hi), out));
+export!("Core `dippr_105_temperature`; result in K.", rm_chemprops_dippr_105_temperature, rm_chemprops_dippr_105_temperature_f32, (c: c4, y: real, t_lo: real, t_hi: real, out: output), fixed!(inverse, dippr_105_temperature, (), c, 4, (y, t_lo, t_hi), out));
+export!("Core `dippr_106_temperature`; result in K.", rm_chemprops_dippr_106_temperature, rm_chemprops_dippr_106_temperature_f32, (c: c5, tc: real, y: real, t_lo: real, t_hi: real, out: output), fixed!(inverse, dippr_106_temperature, (), c, 5, (tc, y, t_lo, t_hi), out));
+export!("Core `dippr_107_temperature`; result in K.", rm_chemprops_dippr_107_temperature, rm_chemprops_dippr_107_temperature_f32, (c: c5, y: real, t_lo: real, t_hi: real, out: output), fixed!(inverse, dippr_107_temperature, (), c, 5, (y, t_lo, t_hi), out));
+export!("Core `kay_tc`; result in the units of `tc`.", rm_chemprops_kay_tc, rm_chemprops_kay_tc_f32,
+(x: slice, x_len: len, tc: slice, tc_len: len, out: output), {
+    // SAFETY: run checked null; the caller guarantees x_len readable elements.
+    let xs = unsafe { core::slice::from_raw_parts(x, x_len) };
+    // SAFETY: run checked null; the caller guarantees tc_len readable elements.
+    let values = unsafe { core::slice::from_raw_parts(tc, tc_len) };
+    let value = ricemath_chem_props::mixture::kay_tc(xs, values).map_err(|e|
+        fault_of(&e, &[names!(x), names!(x_len), names!(tc), names!(tc_len), names!(out)]))?;
+    // SAFETY: run checked null; the caller guarantees a writable output.
+    unsafe { put(out, value); }
+    Ok(())
+});
+export!("Core `kay_pc`; result in the units of `pc`.", rm_chemprops_kay_pc, rm_chemprops_kay_pc_f32,
+(x: slice, x_len: len, pc: slice, pc_len: len, out: output), {
+    // SAFETY: run checked null; the caller guarantees x_len readable elements.
+    let xs = unsafe { core::slice::from_raw_parts(x, x_len) };
+    // SAFETY: run checked null; the caller guarantees pc_len readable elements.
+    let values = unsafe { core::slice::from_raw_parts(pc, pc_len) };
+    let value = ricemath_chem_props::mixture::kay_pc(xs, values).map_err(|e|
+        fault_of(&e, &[names!(x), names!(x_len), names!(pc), names!(pc_len), names!(out)]))?;
+    // SAFETY: run checked null; the caller guarantees a writable output.
+    unsafe { put(out, value); }
+    Ok(())
+});
+export!("Core `kay_omega`; result in the units of `omega`.", rm_chemprops_kay_omega, rm_chemprops_kay_omega_f32,
+(x: slice, x_len: len, omega: slice, omega_len: len, out: output), {
+    // SAFETY: run checked null; the caller guarantees x_len readable elements.
+    let xs = unsafe { core::slice::from_raw_parts(x, x_len) };
+    // SAFETY: run checked null; the caller guarantees omega_len readable elements.
+    let values = unsafe { core::slice::from_raw_parts(omega, omega_len) };
+    let value = ricemath_chem_props::mixture::kay_omega(xs, values).map_err(|e|
+        fault_of(&e, &[names!(x), names!(x_len), names!(omega), names!(omega_len), names!(out)]))?;
+    // SAFETY: run checked null; the caller guarantees a writable output.
+    unsafe { put(out, value); }
+    Ok(())
+});
+export!("Core `lorentz_sigma`; result in caller input units.", rm_chemprops_lorentz_sigma, rm_chemprops_lorentz_sigma_f32, (sigma_i: real, sigma_j: real, out: output), scalar!(mixture, lorentz_sigma, out, (sigma_i, sigma_j)));
+export!("Core `berthelot_epsilon`; result in caller input units.", rm_chemprops_berthelot_epsilon, rm_chemprops_berthelot_epsilon_f32, (eps_i: real, eps_j: real, k_ij: real, out: output), scalar!(mixture, berthelot_epsilon, out, (eps_i, eps_j, k_ij)));
+
 #[cfg(test)]
 mod tests {
     use super::*;

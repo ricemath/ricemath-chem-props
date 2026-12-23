@@ -57,7 +57,7 @@ function installedCopy() {
 
 test('each example block runs on the built package and prints the text block after it', () => {
   const all = pairs();
-  assert.ok(all.length >= 62, `the page has the quick start, the error example and 60 function examples (found ${all.length})`);
+  assert.ok(all.length >= 76, `the page has the quick start, the error example and 74 function examples (found ${all.length})`);
   const folder = installedCopy();
   try {
     for (const { code, expected, line } of all) {
@@ -76,7 +76,7 @@ test('each public function has a section with the parts of the row', () => {
   const start = dts.indexOf('export interface Functions');
   const body = dts.slice(start, dts.indexOf('\n}', start));
   const names = [...body.matchAll(/^ {2}(\w+)\(/gm)].map((x) => x[1]).filter((n) => n !== 'call');
-  assert.equal(names.length, 60);
+  assert.equal(names.length, 74);
   const text = lines.join('\n');
   for (const name of names) {
     const at = lines.indexOf(`### \`${name}\``);

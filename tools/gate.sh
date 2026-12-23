@@ -565,6 +565,9 @@ mkdir -p target/pyo3/pkg
 cp target/pyo3/release/lib_native_pyo3.so target/pyo3/pkg/_native_pyo3.abi3.so
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" RICEMATH_CHEM_PROPS_PYO3_DIR="$PWD/target/pyo3/pkg" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 
+step "Python: inverse and mixture reference replay, ctypes and pyo3"
+node python/tests/inverse-mixture.mjs
+
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
 python3 -I -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
 REPO=$PWD
