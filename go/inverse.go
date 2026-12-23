@@ -75,14 +75,14 @@ func inverseBisect(f func(float64) (float64, error), y, a, fa, b float64) (float
 	return a + (b-a)/2, nil
 }
 
-func inverseRange[T Float](y, tLo, tHi T) (float64, float64, float64, error) {
-	if err := checkArgument("y", float64(y), false); err != nil {
+func inverseRange[T Float](y, tLo, tHi T) (yv, lo, hi float64, err error) {
+	if err = checkArgument("y", float64(y), false); err != nil {
 		return 0, 0, 0, err
 	}
-	if err := checkArgument("t_lo", float64(tLo), true); err != nil {
+	if err = checkArgument("t_lo", float64(tLo), true); err != nil {
 		return 0, 0, 0, err
 	}
-	if err := checkArgument("t_hi", float64(tHi), true); err != nil {
+	if err = checkArgument("t_hi", float64(tHi), true); err != nil {
 		return 0, 0, 0, err
 	}
 	if !(float64(tLo) < float64(tHi)) {
@@ -115,8 +115,8 @@ func wagnerInverse[T Float](coef [4]T, tc, pc, p, tLo, tHi T, e3, e4 float64) (T
 		return 0, err
 	}
 	for i, v := range []T{tc, pc, p} {
-		if err := checkArgument([]string{"tc", "pc", "p"}[i], float64(v), true); err != nil {
-			return 0, err
+		if cerr := checkArgument([]string{"tc", "pc", "p"}[i], float64(v), true); cerr != nil {
+			return 0, cerr
 		}
 	}
 	_, lo, hi, err := inverseRange(p, tLo, tHi)
@@ -149,8 +149,8 @@ func dipprInverse[T Float](c []T, tc T, form int, y, tLo, tHi T) (T, error) {
 		return 0, err
 	}
 	if form == 106 {
-		if err := checkArgument("tc", float64(tc), true); err != nil {
-			return 0, err
+		if cerr := checkArgument("tc", float64(tc), true); cerr != nil {
+			return 0, cerr
 		}
 	}
 	yv, lo, hi, err := inverseRange(y, tLo, tHi)
