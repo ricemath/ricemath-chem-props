@@ -66,10 +66,6 @@ For f32, replace `rm_chemprops_` with `rm_cobol_` and append `_f32`. Link `cobol
 
 ### `wagner_temperature`
 
-`wagner_temperature(coef, tc, pc, p, t_lo, t_hi)`
-
-Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: finite caller values; `p`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
-
 ```cobol
     move -7.8 to v-coef(1)
     move 1.6 to v-coef(2)
@@ -86,13 +82,13 @@ Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: fini
     end-call
 ```
 
+Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: finite caller values; `p`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
 Result (six decimal places): `250.000000`.
 
 ### `wagner36_temperature`
-
-`wagner36_temperature(coef, tc, pc, p, t_lo, t_hi)`
-
-Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: finite caller values; `p`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
 
 ```cobol
     move -7.8 to v-coef(1)
@@ -110,13 +106,13 @@ Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: fini
     end-call
 ```
 
+Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: finite caller values; `p`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
 Result (six decimal places): `250.000000`.
 
 ### `dippr_100_temperature`
-
-`dippr_100_temperature(c, y, t_lo, t_hi)`
-
-Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
 
 ```cobol
     move 2.0 to v-c(1)
@@ -130,13 +126,13 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     end-call
 ```
 
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
 Result (six decimal places): `250.000000`.
 
 ### `dippr_101_temperature`
-
-`dippr_101_temperature(c, y, t_lo, t_hi)`
-
-Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
 
 ```cobol
     move 1.0 to v-c(1)
@@ -150,13 +146,13 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     end-call
 ```
 
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
 Result (six decimal places): `250.000000`.
 
 ### `dippr_102_temperature`
-
-`dippr_102_temperature(c, y, t_lo, t_hi)`
-
-Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
 
 ```cobol
     move 1.0 to v-c(1)
@@ -170,13 +166,13 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     end-call
 ```
 
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
 Result (six decimal places): `250.000000`.
 
 ### `dippr_104_temperature`
-
-`dippr_104_temperature(c, y, t_lo, t_hi)`
-
-Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
 
 ```cobol
     move 1.0 to v-c(1)
@@ -190,13 +186,13 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     end-call
 ```
 
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
 Result (six decimal places): `250.000000`.
 
 ### `dippr_105_temperature`
-
-`dippr_105_temperature(c, y, t_lo, t_hi)`
-
-Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
 
 ```cobol
     move 1.0 to v-c(1)
@@ -212,13 +208,13 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     end-call
 ```
 
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
 Result (six decimal places): `250.000000`.
 
 ### `dippr_106_temperature`
-
-`dippr_106_temperature(c, tc, y, t_lo, t_hi)`
-
-Inputs: `c`: finite coefficients; `tc`: positive temperature in K; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
 
 ```cobol
     move 0.5 to v-c(1)
@@ -233,13 +229,13 @@ Inputs: `c`: finite coefficients; `tc`: positive temperature in K; `y`: finite c
     end-call
 ```
 
+Inputs: `c`: finite coefficients; `tc`: positive temperature in K; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
 Result (six decimal places): `250.000000`.
 
 ### `dippr_107_temperature`
-
-`dippr_107_temperature(c, y, t_lo, t_hi)`
-
-Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
 
 ```cobol
     move 1.0 to v-c(1)
@@ -255,13 +251,13 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     end-call
 ```
 
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
 Result (six decimal places): `250.000000`.
 
 ### `kay_tc`
-
-`kay_tc(x, tc)`
-
-Inputs: `x`: nonnegative fractions that sum to one; `tc`: finite caller values. Result: one number in K.
 
 ```cobol
     move 0.25 to v-x(1)
@@ -280,13 +276,13 @@ Inputs: `x`: nonnegative fractions that sum to one; `tc`: finite caller values. 
     end-call
 ```
 
+Inputs: `x`: nonnegative fractions that sum to one; `tc`: finite caller values. Result: one number in K.
+
+
+
 Result (six decimal places): `490.000000`.
 
 ### `kay_pc`
-
-`kay_pc(x, pc)`
-
-Inputs: `x`: nonnegative fractions that sum to one; `pc`: finite caller values. Result: one number in the input pressure unit.
 
 ```cobol
     move 0.25 to v-x(1)
@@ -305,13 +301,13 @@ Inputs: `x`: nonnegative fractions that sum to one; `pc`: finite caller values. 
     end-call
 ```
 
+Inputs: `x`: nonnegative fractions that sum to one; `pc`: finite caller values. Result: one number in the input pressure unit.
+
+
+
 Result (six decimal places): `3325000.000000`.
 
 ### `kay_omega`
-
-`kay_omega(x, omega)`
-
-Inputs: `x`: nonnegative fractions that sum to one; `omega`: finite caller values. Result: one number in dimensionless.
 
 ```cobol
     move 0.25 to v-x(1)
@@ -330,13 +326,13 @@ Inputs: `x`: nonnegative fractions that sum to one; `omega`: finite caller value
     end-call
 ```
 
+Inputs: `x`: nonnegative fractions that sum to one; `omega`: finite caller values. Result: one number in dimensionless.
+
+
+
 Result (six decimal places): `0.250000`.
 
 ### `lorentz_sigma`
-
-`lorentz_sigma(sigma_i, sigma_j)`
-
-Inputs: `sigma_i`: finite caller values; `sigma_j`: finite caller values. Result: one number in the input length unit.
 
 ```cobol
     move 3.0 to v-sigma-i
@@ -348,13 +344,13 @@ Inputs: `sigma_i`: finite caller values; `sigma_j`: finite caller values. Result
     end-call
 ```
 
+Inputs: `sigma_i`: finite caller values; `sigma_j`: finite caller values. Result: one number in the input length unit.
+
+
+
 Result (six decimal places): `3.500000`.
 
 ### `berthelot_epsilon`
-
-`berthelot_epsilon(eps_i, eps_j, k_ij)`
-
-Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: finite caller values. Result: one number in the input energy or temperature unit.
 
 ```cobol
     move 100.0 to v-eps-i
@@ -366,6 +362,10 @@ Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: fi
         returning status-code
     end-call
 ```
+
+Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: finite caller values. Result: one number in the input energy or temperature unit.
+
+
 
 Result (six decimal places): `200.000000`.
 
