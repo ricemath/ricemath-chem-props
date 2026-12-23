@@ -19,3 +19,4 @@ Second gate run has passed Rust, lint, documentation and platform checks again. 
 Second gate run passed C, Java and WebAssembly, including all expansion references; Python and later binding checks continue without a new failure.
 Second run passed Python suites and wheel installation; Perl is running. Waiting for MATLAB, Excel and XLL to complete the full gate.
 Full gate passed MATLAB and all 21 Excel tests, Excel formatting and add-in build. XLL build, lint and Wine harness are the remaining checks.
+XLL cross compilation and static checks passed. The final Wine UDF harness is starting with its local test prefix.
