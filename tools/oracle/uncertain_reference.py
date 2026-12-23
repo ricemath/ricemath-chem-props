@@ -9,12 +9,13 @@ Usage: python3 tools/oracle/uncertain_reference.py
 
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 
 mp.mp.dps = 50
 R = mp.mpf("8.31446261815324")
-Num = mp.mpf
+Num = Any
 
 
 def cg_tc(s: Num) -> Num:
