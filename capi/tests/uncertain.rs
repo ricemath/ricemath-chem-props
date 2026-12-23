@@ -56,275 +56,277 @@ macro_rules! entry {
     };
 }
 
-fn table() -> Vec<Entry> {
-    vec![
-        entry!(
-            "cg_tc",
-            rm_chemprops_cg_tc_propagate,
-            rm_chemprops_cg_tc_propagate_f32,
-            A1,
-            rm_chemprops_cg_tc_u
-        ),
-        entry!(
-            "cg_pc",
-            rm_chemprops_cg_pc_propagate,
-            rm_chemprops_cg_pc_propagate_f32,
-            A1,
-            rm_chemprops_cg_pc_u
-        ),
-        entry!(
-            "cg_vc",
-            rm_chemprops_cg_vc_propagate,
-            rm_chemprops_cg_vc_propagate_f32,
-            A1,
-            rm_chemprops_cg_vc_u
-        ),
-        entry!(
-            "cg_tb",
-            rm_chemprops_cg_tb_propagate,
-            rm_chemprops_cg_tb_propagate_f32,
-            A1,
-            rm_chemprops_cg_tb_u
-        ),
-        entry!(
-            "cg_tm",
-            rm_chemprops_cg_tm_propagate,
-            rm_chemprops_cg_tm_propagate_f32,
-            A1,
-            rm_chemprops_cg_tm_u
-        ),
-        entry!(
-            "cg_omega",
-            rm_chemprops_cg_omega_propagate,
-            rm_chemprops_cg_omega_propagate_f32,
-            A1,
-            rm_chemprops_cg_omega_u
-        ),
-        entry!(
-            "rackett_volume",
-            rm_chemprops_rackett_volume_propagate,
-            rm_chemprops_rackett_volume_propagate_f32,
-            A4,
-            rm_chemprops_rackett_volume_u
-        ),
-        entry!(
-            "rackett_volume_ref",
-            rm_chemprops_rackett_volume_ref_propagate,
-            rm_chemprops_rackett_volume_ref_propagate_f32,
-            A5,
-            rm_chemprops_rackett_volume_ref_u
-        ),
-        entry!(
-            "costald_volume",
-            rm_chemprops_costald_volume_propagate,
-            rm_chemprops_costald_volume_propagate_f32,
-            A4,
-            rm_chemprops_costald_volume_u
-        ),
-        entry!(
-            "joback_tb",
-            rm_chemprops_joback_tb_propagate,
-            rm_chemprops_joback_tb_propagate_f32,
-            A1,
-            rm_chemprops_joback_tb_u
-        ),
-        entry!(
-            "joback_tm",
-            rm_chemprops_joback_tm_propagate,
-            rm_chemprops_joback_tm_propagate_f32,
-            A1,
-            rm_chemprops_joback_tm_u
-        ),
-        entry!(
-            "joback_tc",
-            rm_chemprops_joback_tc_propagate,
-            rm_chemprops_joback_tc_propagate_f32,
-            A2,
-            rm_chemprops_joback_tc_u
-        ),
-        entry!(
-            "joback_pc",
-            rm_chemprops_joback_pc_propagate,
-            rm_chemprops_joback_pc_propagate_f32,
-            A2,
-            rm_chemprops_joback_pc_u
-        ),
-        entry!(
-            "joback_vc",
-            rm_chemprops_joback_vc_propagate,
-            rm_chemprops_joback_vc_propagate_f32,
-            A1,
-            rm_chemprops_joback_vc_u
-        ),
-        entry!(
-            "joback_hf",
-            rm_chemprops_joback_hf_propagate,
-            rm_chemprops_joback_hf_propagate_f32,
-            A1,
-            rm_chemprops_joback_hf_u
-        ),
-        entry!(
-            "joback_gf",
-            rm_chemprops_joback_gf_propagate,
-            rm_chemprops_joback_gf_propagate_f32,
-            A1,
-            rm_chemprops_joback_gf_u
-        ),
-        entry!(
-            "joback_hvap",
-            rm_chemprops_joback_hvap_propagate,
-            rm_chemprops_joback_hvap_propagate_f32,
-            A1,
-            rm_chemprops_joback_hvap_u
-        ),
-        entry!(
-            "joback_hfus",
-            rm_chemprops_joback_hfus_propagate,
-            rm_chemprops_joback_hfus_propagate_f32,
-            A1,
-            rm_chemprops_joback_hfus_u
-        ),
-        entry!(
-            "lydersen_tc",
-            rm_chemprops_lydersen_tc_propagate,
-            rm_chemprops_lydersen_tc_propagate_f32,
-            A2,
-            rm_chemprops_lydersen_tc_u
-        ),
-        entry!(
-            "lydersen_pc",
-            rm_chemprops_lydersen_pc_propagate,
-            rm_chemprops_lydersen_pc_propagate_f32,
-            A2,
-            rm_chemprops_lydersen_pc_u
-        ),
-        entry!(
-            "lydersen_vc",
-            rm_chemprops_lydersen_vc_propagate,
-            rm_chemprops_lydersen_vc_propagate_f32,
-            A1,
-            rm_chemprops_lydersen_vc_u
-        ),
-        entry!(
-            "letsou_stiel_viscosity",
-            rm_chemprops_letsou_stiel_viscosity_propagate,
-            rm_chemprops_letsou_stiel_viscosity_propagate_f32,
-            A5,
-            rm_chemprops_letsou_stiel_viscosity_u
-        ),
-        entry!(
-            "chapman_enskog_viscosity",
-            rm_chemprops_chapman_enskog_viscosity_propagate,
-            rm_chemprops_chapman_enskog_viscosity_propagate_f32,
-            A4,
-            rm_chemprops_chapman_enskog_viscosity_u
-        ),
-        entry!(
-            "sato_riedel_conductivity",
-            rm_chemprops_sato_riedel_conductivity_propagate,
-            rm_chemprops_sato_riedel_conductivity_propagate_f32,
-            A4,
-            rm_chemprops_sato_riedel_conductivity_u
-        ),
-        entry!(
-            "eucken_conductivity",
-            rm_chemprops_eucken_conductivity_propagate,
-            rm_chemprops_eucken_conductivity_propagate_f32,
-            A3,
-            rm_chemprops_eucken_conductivity_u
-        ),
-        entry!(
-            "eucken_modified_conductivity",
-            rm_chemprops_eucken_modified_conductivity_propagate,
-            rm_chemprops_eucken_modified_conductivity_propagate_f32,
-            A3,
-            rm_chemprops_eucken_modified_conductivity_u
-        ),
-        entry!(
-            "antoine_pressure",
-            rm_chemprops_antoine_pressure_propagate,
-            rm_chemprops_antoine_pressure_propagate_f32,
-            A4,
-            rm_chemprops_antoine_pressure_u
-        ),
-        entry!(
-            "antoine_temperature",
-            rm_chemprops_antoine_temperature_propagate,
-            rm_chemprops_antoine_temperature_propagate_f32,
-            A4,
-            rm_chemprops_antoine_temperature_u
-        ),
-        entry!(
-            "lee_kesler_pressure",
-            rm_chemprops_lee_kesler_pressure_propagate,
-            rm_chemprops_lee_kesler_pressure_propagate_f32,
-            A4,
-            rm_chemprops_lee_kesler_pressure_u
-        ),
-        entry!(
-            "ambrose_walton_pressure",
-            rm_chemprops_ambrose_walton_pressure_propagate,
-            rm_chemprops_ambrose_walton_pressure_propagate_f32,
-            A4,
-            rm_chemprops_ambrose_walton_pressure_u
-        ),
-        entry!(
-            "acentric_factor",
-            rm_chemprops_acentric_factor_propagate,
-            rm_chemprops_acentric_factor_propagate_f32,
-            A2,
-            rm_chemprops_acentric_factor_u
-        ),
-        entry!(
-            "lee_kesler_acentric",
-            rm_chemprops_lee_kesler_acentric_propagate,
-            rm_chemprops_lee_kesler_acentric_propagate_f32,
-            A3,
-            rm_chemprops_lee_kesler_acentric_u
-        ),
-        entry!(
-            "watson_enthalpy",
-            rm_chemprops_watson_enthalpy_propagate,
-            rm_chemprops_watson_enthalpy_propagate_f32,
-            A5,
-            rm_chemprops_watson_enthalpy_u
-        ),
-        entry!(
-            "pitzer_enthalpy",
-            rm_chemprops_pitzer_enthalpy_propagate,
-            rm_chemprops_pitzer_enthalpy_propagate_f32,
-            A3,
-            rm_chemprops_pitzer_enthalpy_u
-        ),
-        entry!(
-            "riedel_enthalpy",
-            rm_chemprops_riedel_enthalpy_propagate,
-            rm_chemprops_riedel_enthalpy_propagate_f32,
-            A3,
-            rm_chemprops_riedel_enthalpy_u
-        ),
-        entry!(
-            "chen_enthalpy",
-            rm_chemprops_chen_enthalpy_propagate,
-            rm_chemprops_chen_enthalpy_propagate_f32,
-            A3,
-            rm_chemprops_chen_enthalpy_u
-        ),
-        entry!(
-            "lorentz_sigma",
-            rm_chemprops_lorentz_sigma_propagate,
-            rm_chemprops_lorentz_sigma_propagate_f32,
-            A2,
-            rm_chemprops_lorentz_sigma_u
-        ),
-        entry!(
-            "berthelot_epsilon",
-            rm_chemprops_berthelot_epsilon_propagate,
-            rm_chemprops_berthelot_epsilon_propagate_f32,
-            A3,
-            rm_chemprops_berthelot_epsilon_u
-        ),
-    ]
+static TABLE: [Entry; 38] = [
+    entry!(
+        "cg_tc",
+        rm_chemprops_cg_tc_propagate,
+        rm_chemprops_cg_tc_propagate_f32,
+        A1,
+        rm_chemprops_cg_tc_u
+    ),
+    entry!(
+        "cg_pc",
+        rm_chemprops_cg_pc_propagate,
+        rm_chemprops_cg_pc_propagate_f32,
+        A1,
+        rm_chemprops_cg_pc_u
+    ),
+    entry!(
+        "cg_vc",
+        rm_chemprops_cg_vc_propagate,
+        rm_chemprops_cg_vc_propagate_f32,
+        A1,
+        rm_chemprops_cg_vc_u
+    ),
+    entry!(
+        "cg_tb",
+        rm_chemprops_cg_tb_propagate,
+        rm_chemprops_cg_tb_propagate_f32,
+        A1,
+        rm_chemprops_cg_tb_u
+    ),
+    entry!(
+        "cg_tm",
+        rm_chemprops_cg_tm_propagate,
+        rm_chemprops_cg_tm_propagate_f32,
+        A1,
+        rm_chemprops_cg_tm_u
+    ),
+    entry!(
+        "cg_omega",
+        rm_chemprops_cg_omega_propagate,
+        rm_chemprops_cg_omega_propagate_f32,
+        A1,
+        rm_chemprops_cg_omega_u
+    ),
+    entry!(
+        "rackett_volume",
+        rm_chemprops_rackett_volume_propagate,
+        rm_chemprops_rackett_volume_propagate_f32,
+        A4,
+        rm_chemprops_rackett_volume_u
+    ),
+    entry!(
+        "rackett_volume_ref",
+        rm_chemprops_rackett_volume_ref_propagate,
+        rm_chemprops_rackett_volume_ref_propagate_f32,
+        A5,
+        rm_chemprops_rackett_volume_ref_u
+    ),
+    entry!(
+        "costald_volume",
+        rm_chemprops_costald_volume_propagate,
+        rm_chemprops_costald_volume_propagate_f32,
+        A4,
+        rm_chemprops_costald_volume_u
+    ),
+    entry!(
+        "joback_tb",
+        rm_chemprops_joback_tb_propagate,
+        rm_chemprops_joback_tb_propagate_f32,
+        A1,
+        rm_chemprops_joback_tb_u
+    ),
+    entry!(
+        "joback_tm",
+        rm_chemprops_joback_tm_propagate,
+        rm_chemprops_joback_tm_propagate_f32,
+        A1,
+        rm_chemprops_joback_tm_u
+    ),
+    entry!(
+        "joback_tc",
+        rm_chemprops_joback_tc_propagate,
+        rm_chemprops_joback_tc_propagate_f32,
+        A2,
+        rm_chemprops_joback_tc_u
+    ),
+    entry!(
+        "joback_pc",
+        rm_chemprops_joback_pc_propagate,
+        rm_chemprops_joback_pc_propagate_f32,
+        A2,
+        rm_chemprops_joback_pc_u
+    ),
+    entry!(
+        "joback_vc",
+        rm_chemprops_joback_vc_propagate,
+        rm_chemprops_joback_vc_propagate_f32,
+        A1,
+        rm_chemprops_joback_vc_u
+    ),
+    entry!(
+        "joback_hf",
+        rm_chemprops_joback_hf_propagate,
+        rm_chemprops_joback_hf_propagate_f32,
+        A1,
+        rm_chemprops_joback_hf_u
+    ),
+    entry!(
+        "joback_gf",
+        rm_chemprops_joback_gf_propagate,
+        rm_chemprops_joback_gf_propagate_f32,
+        A1,
+        rm_chemprops_joback_gf_u
+    ),
+    entry!(
+        "joback_hvap",
+        rm_chemprops_joback_hvap_propagate,
+        rm_chemprops_joback_hvap_propagate_f32,
+        A1,
+        rm_chemprops_joback_hvap_u
+    ),
+    entry!(
+        "joback_hfus",
+        rm_chemprops_joback_hfus_propagate,
+        rm_chemprops_joback_hfus_propagate_f32,
+        A1,
+        rm_chemprops_joback_hfus_u
+    ),
+    entry!(
+        "lydersen_tc",
+        rm_chemprops_lydersen_tc_propagate,
+        rm_chemprops_lydersen_tc_propagate_f32,
+        A2,
+        rm_chemprops_lydersen_tc_u
+    ),
+    entry!(
+        "lydersen_pc",
+        rm_chemprops_lydersen_pc_propagate,
+        rm_chemprops_lydersen_pc_propagate_f32,
+        A2,
+        rm_chemprops_lydersen_pc_u
+    ),
+    entry!(
+        "lydersen_vc",
+        rm_chemprops_lydersen_vc_propagate,
+        rm_chemprops_lydersen_vc_propagate_f32,
+        A1,
+        rm_chemprops_lydersen_vc_u
+    ),
+    entry!(
+        "letsou_stiel_viscosity",
+        rm_chemprops_letsou_stiel_viscosity_propagate,
+        rm_chemprops_letsou_stiel_viscosity_propagate_f32,
+        A5,
+        rm_chemprops_letsou_stiel_viscosity_u
+    ),
+    entry!(
+        "chapman_enskog_viscosity",
+        rm_chemprops_chapman_enskog_viscosity_propagate,
+        rm_chemprops_chapman_enskog_viscosity_propagate_f32,
+        A4,
+        rm_chemprops_chapman_enskog_viscosity_u
+    ),
+    entry!(
+        "sato_riedel_conductivity",
+        rm_chemprops_sato_riedel_conductivity_propagate,
+        rm_chemprops_sato_riedel_conductivity_propagate_f32,
+        A4,
+        rm_chemprops_sato_riedel_conductivity_u
+    ),
+    entry!(
+        "eucken_conductivity",
+        rm_chemprops_eucken_conductivity_propagate,
+        rm_chemprops_eucken_conductivity_propagate_f32,
+        A3,
+        rm_chemprops_eucken_conductivity_u
+    ),
+    entry!(
+        "eucken_modified_conductivity",
+        rm_chemprops_eucken_modified_conductivity_propagate,
+        rm_chemprops_eucken_modified_conductivity_propagate_f32,
+        A3,
+        rm_chemprops_eucken_modified_conductivity_u
+    ),
+    entry!(
+        "antoine_pressure",
+        rm_chemprops_antoine_pressure_propagate,
+        rm_chemprops_antoine_pressure_propagate_f32,
+        A4,
+        rm_chemprops_antoine_pressure_u
+    ),
+    entry!(
+        "antoine_temperature",
+        rm_chemprops_antoine_temperature_propagate,
+        rm_chemprops_antoine_temperature_propagate_f32,
+        A4,
+        rm_chemprops_antoine_temperature_u
+    ),
+    entry!(
+        "lee_kesler_pressure",
+        rm_chemprops_lee_kesler_pressure_propagate,
+        rm_chemprops_lee_kesler_pressure_propagate_f32,
+        A4,
+        rm_chemprops_lee_kesler_pressure_u
+    ),
+    entry!(
+        "ambrose_walton_pressure",
+        rm_chemprops_ambrose_walton_pressure_propagate,
+        rm_chemprops_ambrose_walton_pressure_propagate_f32,
+        A4,
+        rm_chemprops_ambrose_walton_pressure_u
+    ),
+    entry!(
+        "acentric_factor",
+        rm_chemprops_acentric_factor_propagate,
+        rm_chemprops_acentric_factor_propagate_f32,
+        A2,
+        rm_chemprops_acentric_factor_u
+    ),
+    entry!(
+        "lee_kesler_acentric",
+        rm_chemprops_lee_kesler_acentric_propagate,
+        rm_chemprops_lee_kesler_acentric_propagate_f32,
+        A3,
+        rm_chemprops_lee_kesler_acentric_u
+    ),
+    entry!(
+        "watson_enthalpy",
+        rm_chemprops_watson_enthalpy_propagate,
+        rm_chemprops_watson_enthalpy_propagate_f32,
+        A5,
+        rm_chemprops_watson_enthalpy_u
+    ),
+    entry!(
+        "pitzer_enthalpy",
+        rm_chemprops_pitzer_enthalpy_propagate,
+        rm_chemprops_pitzer_enthalpy_propagate_f32,
+        A3,
+        rm_chemprops_pitzer_enthalpy_u
+    ),
+    entry!(
+        "riedel_enthalpy",
+        rm_chemprops_riedel_enthalpy_propagate,
+        rm_chemprops_riedel_enthalpy_propagate_f32,
+        A3,
+        rm_chemprops_riedel_enthalpy_u
+    ),
+    entry!(
+        "chen_enthalpy",
+        rm_chemprops_chen_enthalpy_propagate,
+        rm_chemprops_chen_enthalpy_propagate_f32,
+        A3,
+        rm_chemprops_chen_enthalpy_u
+    ),
+    entry!(
+        "lorentz_sigma",
+        rm_chemprops_lorentz_sigma_propagate,
+        rm_chemprops_lorentz_sigma_propagate_f32,
+        A2,
+        rm_chemprops_lorentz_sigma_u
+    ),
+    entry!(
+        "berthelot_epsilon",
+        rm_chemprops_berthelot_epsilon_propagate,
+        rm_chemprops_berthelot_epsilon_propagate_f32,
+        A3,
+        rm_chemprops_berthelot_epsilon_u
+    ),
+];
+
+fn table() -> &'static [Entry] {
+    &TABLE
 }
 
 const RECORDS: [(&str, &str); 12] = [
@@ -358,7 +360,7 @@ fn record_c(form: &str) -> CRecord {
             line.as_ptr().cast(),
             line.len(),
             &raw mut out,
-            std::ptr::null_mut(),
+            core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
@@ -375,7 +377,7 @@ fn call(e: &Entry, x: &[f64], u: &[f64], r: Option<&[f64]>) -> (i32, Out<f64>, V
     let mut out = NOTHING;
     let mut g = vec![-7.0; x.len()];
     let mut d = Detail::default();
-    let rp = r.map_or(std::ptr::null(), <[f64]>::as_ptr);
+    let rp = r.map_or(core::ptr::null(), <[f64]>::as_ptr);
     // SAFETY: arrays have one element for each input; outputs are writable.
     let code = unsafe {
         (e.prop)(
@@ -398,15 +400,17 @@ fn call_u(e: &Entry, x: &[f64], u: &[f64]) -> (i32, Out<f64>, Detail) {
     let mut out = NOTHING;
     let mut d = Detail::default();
     let (o, p) = (&raw mut out, &raw mut d);
-    // SAFETY: the outputs are writable.
-    let code = unsafe {
-        match e.u {
-            Ucall::A1(f) => f(m(0), o, p),
-            Ucall::A2(f) => f(m(0), m(1), o, p),
-            Ucall::A3(f) => f(m(0), m(1), m(2), o, p),
-            Ucall::A4(f) => f(m(0), m(1), m(2), m(3), o, p),
-            Ucall::A5(f) => f(m(0), m(1), m(2), m(3), m(4), o, p),
-        }
+    let code = match e.u {
+        // SAFETY: the outputs are writable.
+        Ucall::A1(f) => unsafe { f(m(0), o, p) },
+        // SAFETY: the outputs are writable.
+        Ucall::A2(f) => unsafe { f(m(0), m(1), o, p) },
+        // SAFETY: the outputs are writable.
+        Ucall::A3(f) => unsafe { f(m(0), m(1), m(2), o, p) },
+        // SAFETY: the outputs are writable.
+        Ucall::A4(f) => unsafe { f(m(0), m(1), m(2), m(3), o, p) },
+        // SAFETY: the outputs are writable.
+        Ucall::A5(f) => unsafe { f(m(0), m(1), m(2), m(3), m(4), o, p) },
     };
     (code, out, d)
 }
@@ -445,8 +449,10 @@ fn rows() -> Vec<(String, Vec<f64>, f64, Vec<f64>)> {
         .collect()
 }
 
+type RecordRows = ((i32, Out<f64>, f64), (i32, Out<f64>));
+
 /// Calls a record form through the C `_propagate` and `_u` entries.
-fn record_rows(form: &str, x: f64) -> ((i32, Out<f64>, f64), (i32, Out<f64>)) {
+fn record_rows(form: &str, x: f64) -> RecordRows {
     let rec = record_c(form);
     let mut out = NOTHING;
     let mut g = [-7.0];
@@ -456,10 +462,10 @@ fn record_rows(form: &str, x: f64) -> ((i32, Out<f64>, f64), (i32, Out<f64>)) {
             &raw const rec,
             [x].as_ptr(),
             [0.0].as_ptr(),
-            std::ptr::null(),
+            core::ptr::null(),
             &raw mut out,
             g.as_mut_ptr(),
-            std::ptr::null_mut(),
+            core::ptr::null_mut(),
         )
     };
     let first = (a, out, g[0]);
@@ -473,7 +479,7 @@ fn record_rows(form: &str, x: f64) -> ((i32, Out<f64>, f64), (i32, Out<f64>)) {
                 std_dev: 0.0,
             },
             &raw mut out2,
-            std::ptr::null_mut(),
+            core::ptr::null_mut(),
         )
     };
     (first, (b, out2))
@@ -541,10 +547,10 @@ fn single_precision_rounds_once() {
             (e.prop32)(
                 x32.as_ptr(),
                 zero32.as_ptr(),
-                std::ptr::null(),
+                core::ptr::null(),
                 &raw mut out,
                 g.as_mut_ptr(),
-                std::ptr::null_mut(),
+                core::ptr::null_mut(),
             )
         };
         let (code64, out64, g64, _) = call(e, &x64, &zero, None);
@@ -567,7 +573,7 @@ fn entry_named<'a>(t: &'a [Entry], name: &str) -> &'a Entry {
 #[test]
 fn correlated_variance_matches_the_pair_sum() {
     let t = table();
-    let e = entry_named(&t, "joback_pc");
+    let e = entry_named(t, "joback_pc");
     let x = [30.0, 0.1];
     let u = [0.4, 0.002];
     let (_, _, g, _) = call(e, &x, &[0.0, 0.0], None);
@@ -594,7 +600,7 @@ fn correlated_variance_matches_the_pair_sum() {
 #[test]
 fn exact_inputs_keep_their_derivatives() {
     let t = table();
-    let e = entry_named(&t, "joback_pc");
+    let e = entry_named(t, "joback_pc");
     let x = [30.0, 0.1];
     let (_, all_exact, g, _) = call(e, &x, &[0.0, 0.0], None);
     assert_eq!(all_exact.std_dev, 0.0);
@@ -607,23 +613,22 @@ fn exact_inputs_keep_their_derivatives() {
 #[test]
 fn near_limit_note_names_the_input() {
     let t = table();
-    let (code, out, _) = call_u(entry_named(&t, "cg_tc"), &[1.05], &[0.05]);
+    let (code, out, _) = call_u(entry_named(t, "cg_tc"), &[1.05], &[0.05]);
     assert_eq!((code, out.note), (0, 1 + 256));
-    let (code, out, _) = call_u(entry_named(&t, "joback_tc"), &[10.0, 0.3], &[6.0, 0.0]);
+    let (code, out, _) = call_u(entry_named(t, "joback_tc"), &[10.0, 0.3], &[6.0, 0.0]);
     assert_eq!((code, out.note), (0, 1 + 256));
-    let (_, calm, _) = call_u(entry_named(&t, "cg_tc"), &[2.0], &[0.05]);
+    let (_, calm, _) = call_u(entry_named(t, "cg_tc"), &[2.0], &[0.05]);
     assert_eq!(calm.note, 0);
-    let (_, _, _, _) = call(entry_named(&t, "cg_tc"), &[1.05], &[0.05], None);
     let kind = c::rm_chemprops_note_text(out.note);
     // SAFETY: the text is static and zero-terminated.
-    let kind = unsafe { std::ffi::CStr::from_ptr(kind) };
+    let kind = unsafe { core::ffi::CStr::from_ptr(kind) };
     assert_eq!(kind.to_str().unwrap(), "near_limit");
 }
 
 #[test]
 fn unavailable_single_output_fails_and_commits_nothing() {
     let t = table();
-    let e = entry_named(&t, "cg_pc");
+    let e = entry_named(t, "cg_pc");
     let (code, out, g, d) = call(e, &[-0.1], &[0.01], None);
     assert_eq!(code & 255, c::RM_CHEMPROPS_NO_VALUE);
     assert_eq!((out, g[0]), (NOTHING, -7.0));
@@ -633,7 +638,7 @@ fn unavailable_single_output_fails_and_commits_nothing() {
 #[test]
 fn invalid_inputs_are_named_and_commit_nothing() {
     let t = table();
-    let e = entry_named(&t, "joback_pc");
+    let e = entry_named(t, "joback_pc");
     for bad in [-1.0, f64::INFINITY, f64::NAN] {
         let (code, out, g, d) = call(e, &[30.0, 0.1], &[0.1, bad], None);
         assert_eq!(code, 1 + 256 * 2);
@@ -643,7 +648,7 @@ fn invalid_inputs_are_named_and_commit_nothing() {
         assert_eq!((code_u, text(&d_u)), (1 + 256, "std_dev".to_string()));
         assert_eq!(out_u, NOTHING);
     }
-    let cg = entry_named(&t, "cg_tc");
+    let cg = entry_named(t, "cg_tc");
     let (code, out, _, d) = call(cg, &[0.5], &[0.0], None);
     let mut plain = 0.0;
     let mut pd = Detail::default();
@@ -663,12 +668,12 @@ fn null_required_pointers_are_refused() {
     // SAFETY: a null required pointer is reported before any access.
     let code = unsafe {
         c::rm_chemprops_cg_tc_propagate(
-            std::ptr::null(),
+            core::ptr::null(),
             [0.0].as_ptr(),
-            std::ptr::null(),
+            core::ptr::null(),
             &raw mut out,
             g.as_mut_ptr(),
-            std::ptr::null_mut(),
+            core::ptr::null_mut(),
         )
     };
     assert_eq!(code & 255, c::RM_CHEMPROPS_NULL_POINTER);
