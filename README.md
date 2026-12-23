@@ -133,18 +133,24 @@ Index of the functions:
 
 - [`antoine_pressure`](#antoine_pressure): The vapor pressure, in the pressure unit of your numbers
 - [`antoine_pressure_u`](#antoine_pressure_u): `antoine_pressure` for numbers with an uncertainty
+- [`antoine_pressure_propagate`](#antoine_pressure_propagate): `antoine_pressure_u` with arrays and the gradient
 - [`antoine_temperature`](#antoine_temperature): The temperature, in the unit of your numbers
 - [`antoine_temperature_u`](#antoine_temperature_u): `antoine_temperature` for numbers with an uncertainty
+- [`antoine_temperature_propagate`](#antoine_temperature_propagate): `antoine_temperature_u` with arrays and the gradient
 - [`wagner_pressure`](#wagner_pressure): The vapor pressure, in the unit of `pc`
 - [`wagner36_pressure`](#wagner36_pressure): The vapor pressure, in the unit of `pc`
 - [`lee_kesler_pressure`](#lee_kesler_pressure): The vapor pressure in Pa
 - [`lee_kesler_pressure_u`](#lee_kesler_pressure_u): `lee_kesler_pressure` for numbers with an uncertainty
+- [`lee_kesler_pressure_propagate`](#lee_kesler_pressure_propagate): `lee_kesler_pressure_u` with arrays and the gradient
 - [`ambrose_walton_pressure`](#ambrose_walton_pressure): The vapor pressure in Pa
 - [`ambrose_walton_pressure_u`](#ambrose_walton_pressure_u): `ambrose_walton_pressure` for numbers with an uncertainty
+- [`ambrose_walton_pressure_propagate`](#ambrose_walton_pressure_propagate): `ambrose_walton_pressure_u` with arrays and the gradient
 - [`acentric_factor`](#acentric_factor): The acentric factor
 - [`acentric_factor_u`](#acentric_factor_u): `acentric_factor` for numbers with an uncertainty
+- [`acentric_factor_propagate`](#acentric_factor_propagate): `acentric_factor_u` with arrays and the gradient
 - [`lee_kesler_acentric`](#lee_kesler_acentric): The acentric factor
 - [`lee_kesler_acentric_u`](#lee_kesler_acentric_u): `lee_kesler_acentric` for numbers with an uncertainty
+- [`lee_kesler_acentric_propagate`](#lee_kesler_acentric_propagate): `lee_kesler_acentric_u` with arrays and the gradient
 
 **Liquid volume**
 
@@ -156,12 +162,16 @@ Index of the functions:
 
 - [`watson_enthalpy`](#watson_enthalpy): The enthalpy of vaporization at `t`, in the unit of `h_ref`
 - [`watson_enthalpy_u`](#watson_enthalpy_u): `watson_enthalpy` for numbers with an uncertainty
+- [`watson_enthalpy_propagate`](#watson_enthalpy_propagate): `watson_enthalpy_u` with arrays and the gradient
 - [`pitzer_enthalpy`](#pitzer_enthalpy): The enthalpy of vaporization in J/mol
 - [`pitzer_enthalpy_u`](#pitzer_enthalpy_u): `pitzer_enthalpy` for numbers with an uncertainty
+- [`pitzer_enthalpy_propagate`](#pitzer_enthalpy_propagate): `pitzer_enthalpy_u` with arrays and the gradient
 - [`riedel_enthalpy`](#riedel_enthalpy): The enthalpy of vaporization at `tb` in J/mol
 - [`riedel_enthalpy_u`](#riedel_enthalpy_u): `riedel_enthalpy` for numbers with an uncertainty
+- [`riedel_enthalpy_propagate`](#riedel_enthalpy_propagate): `riedel_enthalpy_u` with arrays and the gradient
 - [`chen_enthalpy`](#chen_enthalpy): The enthalpy of vaporization at `tb` in J/mol
 - [`chen_enthalpy_u`](#chen_enthalpy_u): `chen_enthalpy` for numbers with an uncertainty
+- [`chen_enthalpy_propagate`](#chen_enthalpy_propagate): `chen_enthalpy_u` with arrays and the gradient
 
 **DIPPR equation forms**
 
@@ -192,8 +202,10 @@ Index of the functions:
 - [`sato_riedel_conductivity`](#sato_riedel_conductivity): The thermal conductivity in W/(m K)
 - [`eucken_conductivity`](#eucken_conductivity): The thermal conductivity in W/(m K)
 - [`eucken_conductivity_u`](#eucken_conductivity_u): `eucken_conductivity` for numbers with an uncertainty
+- [`eucken_conductivity_propagate`](#eucken_conductivity_propagate): `eucken_conductivity_u` with arrays and the gradient
 - [`eucken_modified_conductivity`](#eucken_modified_conductivity): The thermal conductivity in W/(m K)
 - [`eucken_modified_conductivity_u`](#eucken_modified_conductivity_u): `eucken_modified_conductivity` for numbers with an uncertainty
+- [`eucken_modified_conductivity_propagate`](#eucken_modified_conductivity_propagate): `eucken_modified_conductivity_u` with arrays and the gradient
 
 **Group contributions**
 
@@ -224,6 +236,7 @@ Index of the functions:
 - [`parse_record`](#parse_record): A record, or nothing for an empty line or a line that starts with `#`
 - [`record_eval`](#record_eval): The property, in the unit of the coefficients of the record
 - [`record_eval_u`](#record_eval_u): `record_eval` for numbers with an uncertainty
+- [`record_eval_propagate`](#record_eval_propagate): `record_eval_u` with arrays and the gradient
 
 **Compound names**
 
