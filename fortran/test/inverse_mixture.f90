@@ -32,7 +32,7 @@ program inverse_mixture
         end if
       end do
       col(j) = line(start:len_trim(line))
-      name = col(1)
+      name = col(1)(1:64)
       n = count_numbers(col(2))
       a = 0
       b = 0

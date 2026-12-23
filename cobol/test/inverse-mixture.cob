@@ -16,8 +16,8 @@
        copy RMCPDET.
        01 file-path pic x(128).
        01 fs pic xx.
-       01 cols.
-          02 col pic x(512) occurs 6.
+       01 ws-columns.
+          02 ws-column pic x(512) occurs 6.
        01 av.
           02 a usage comp-2 occurs 16.
        01 bv.
@@ -82,39 +82,39 @@
            end-if
            stop run.
        one-row.
-           initialize cols av bv ev
+           initialize ws-columns av bv ev
            unstring ref-line delimited by x"09" into
-               col(1) col(2) col(3) col(4) col(5) col(6)
+               ws-column(1) ws-column(2) ws-column(3) ws-column(4) ws-column(5) ws-column(6)
            end-unstring
            move 1 to p
            move 0 to n
-           perform until p > function length(function trim(col(2)))
-               unstring col(2) delimited by all space into token
+           perform until p > function length(function trim(ws-column(2)))
+               unstring ws-column(2) delimited by all space into token
                    with pointer p
                end-unstring
                add 1 to n
                compute a(n) = function numval(token)
            end-perform
            if file-kind = 1
-               compute want = function numval(col(3))
+               compute want = function numval(ws-column(3))
                perform varying i from 1 by 1 until i > 3
                    compute j = i + 3
-                   compute e(i) = function numval(col(j))
+                   compute e(i) = function numval(ws-column(j))
                end-perform
            else
                move 1 to p
                move 0 to m
-               perform until p > function length(function trim(col(3)))
-                   unstring col(3) delimited by all space into token
+               perform until p > function length(function trim(ws-column(3)))
+                   unstring ws-column(3) delimited by all space into token
                        with pointer p
                    end-unstring
                    add 1 to m
                    compute b(m) = function numval(token)
                end-perform
-               if col(4) not = "-"
-                   compute e(1) = function numval(col(4))
+               if ws-column(4) not = "-"
+                   compute e(1) = function numval(ws-column(4))
                end-if
-               compute want = function numval(col(5))
+               compute want = function numval(ws-column(5))
            end-if
            perform varying precision-kind from 1 by 1 until precision-kind > 2
                perform varying i from 1 by 1 until i > 16
@@ -157,7 +157,7 @@
                            end-if
                        end-if
                        if rc not = 0 or function abs(out64 - want) > tolerance
-                           display "reference differs: " function trim(col(1))
+                           display "reference differs: " function trim(ws-column(1))
                            add 1 to problems
                        end-if
                    end-if
@@ -165,16 +165,16 @@
                *> Restore arguments changed for the invalid call.
                move 1 to p
                perform varying i from 1 by 1 until i > n
-                   unstring col(2) delimited by all space into token
+                   unstring ws-column(2) delimited by all space into token
                        with pointer p
                    end-unstring
                    compute a(i) = function numval(token)
                end-perform
-               if file-kind = 1 compute e(3) = function numval(col(6)) end-if
+               if file-kind = 1 compute e(3) = function numval(ws-column(6)) end-if
            end-perform
            add 1 to rows.
        call-double.
-           evaluate function trim(col(1))
+           evaluate function trim(ws-column(1))
              when "wagner_temperature"
                call "rm_chemprops_wagner_temperature" using
                    by reference a(1)
@@ -261,7 +261,7 @@
                add 1 to problems
            end-evaluate.
        call-single.
-           evaluate function trim(col(1))
+           evaluate function trim(ws-column(1))
              when "wagner_temperature"
                call "rm_chemprops_wagner_temperature_f32" using
                    by reference af(1)

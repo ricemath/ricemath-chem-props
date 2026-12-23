@@ -1,8 +1,8 @@
-# Run from the repository root after building target/r/chemprops_r.so.
+# Run from the repository root after building target/r/ricemathchemprops.so.
 library(testthat)
 root <- normalizePath(".")
 Sys.setenv(RICEMATH_CHEMPROPS_ROOT = root)
-dll <- dyn.load(file.path(root, "target/r/chemprops_r.so"))
+dll <- dyn.load(file.path(root, "target/r/ricemathchemprops.so"))
 chemprops_test_env <- new.env(parent = globalenv())
 for (name in names(getDLLRegisteredRoutines(dll)$.Call)) {
   assign(paste0("C_", name), getNativeSymbolInfo(name, dll), envir = chemprops_test_env)
