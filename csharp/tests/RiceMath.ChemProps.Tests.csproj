@@ -9,8 +9,12 @@
     <RootNamespace>RiceMath.ChemProps.Tests</RootNamespace>
   </PropertyGroup>
 
-  <ItemGroup>
+  <!-- The gate and nuget.yml set ChemPropsPackageVersion to run the replay against the packed package. -->
+  <ItemGroup Condition="'$(ChemPropsPackageVersion)' == ''">
     <ProjectReference Include="../src/RiceMath.ChemProps.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(ChemPropsPackageVersion)' != ''">
+    <PackageReference Include="RiceMath.ChemProps" Version="$(ChemPropsPackageVersion)" />
   </ItemGroup>
 
 </Project>
