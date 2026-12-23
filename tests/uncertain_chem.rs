@@ -40,8 +40,7 @@ fn record_line(form: &str) -> String {
     let body = RECORDS
         .iter()
         .find(|r| r.0 == form)
-        .map(|r| r.1)
-        .unwrap_or("");
+        .map_or("", |r| r.1);
     let mut parts = body.splitn(3, ';');
     let (lo, hi, c) = (
         parts.next().unwrap_or(""),
@@ -58,6 +57,7 @@ fn close(a: f64, b: f64, tol: f64) -> bool {
 }
 
 /// Gradient and value of the `_propagate` form for a function name and its inputs.
+#[expect(clippy::cognitive_complexity, reason = "one flat table of function names")]
 fn propagate(name: &str, x: &[f64]) -> Option<(f64, Vec<f64>)> {
     macro_rules! one {
         ($f:ident) => {{
@@ -386,8 +386,9 @@ fn monte_carlo_agreement() {
 }
 
 /// Given any test point, when a `_u` function of this part runs, then its value has the bits of
-/// the plain result, and all inputs exact give std_dev 0.
+/// the plain result, and all inputs exact give `std_dev` 0.
 #[test]
+#[expect(clippy::too_many_lines, reason = "one flat table of cases")]
 fn part3_value_bits_and_exact_inputs() {
     for sd in [0.0, 0.001] {
         let mm = |v: f64| m(v, sd * v.abs());
@@ -497,8 +498,9 @@ fn part3_value_bits_and_exact_inputs() {
 }
 
 /// Given a nominal point within 2 standard deviations of an input limit, when the `_u` function
-/// runs, then the result has the near_limit warning that names the input.
+/// runs, then the result has the `near_limit` warning that names the input.
 #[test]
+#[expect(clippy::too_many_lines, clippy::cognitive_complexity, reason = "one flat list of asserts")]
 fn part3_near_limit() {
     assert_eq!(
         w(eucken_conductivity_u(
@@ -675,7 +677,7 @@ fn part3_near_limit() {
 }
 
 /// Given a pole within 2 standard deviations, or an infinite slope with an uncertain input, when
-/// the function runs, then the output is unavailable; an exact input gives std_dev 0; the plain
+/// the function runs, then the output is unavailable; an exact input gives `std_dev` 0; the plain
 /// error stays an error.
 #[test]
 fn part3_poles_and_no_slope() {
@@ -764,7 +766,7 @@ fn part3_bad_std_dev_and_correlation() {
     assert!(Measured::new(1.0_f64, f64::INFINITY).is_err());
 }
 
-/// Given 5 functions of this part, when std_dev is compared with a fixed-seed Monte Carlo run
+/// Given 5 functions of this part, when `std_dev` is compared with a fixed-seed Monte Carlo run
 /// through the plain function (one with correlated inputs), then they agree.
 #[test]
 fn part3_monte_carlo() {

@@ -105,7 +105,6 @@ def costald_volume(tc: Num, v_star: Num, omega: Num, t: Num) -> Num:
     return v_star * v0 * (1 - omega * vd)
 
 
-
 def joback_vc(s: Num) -> Num:
     """Joback critical volume."""
     return (mp.mpf("17.5") + s) * mp.mpf("1e-6")
@@ -192,7 +191,7 @@ def eucken_conductivity(mw: Num, cv: Num, eta: Num) -> Num:
 
 
 def eucken_modified_conductivity(mw: Num, cv: Num, eta: Num) -> Num:
-    """Modified Eucken gas conductivity."""
+    """Return the modified Eucken gas conductivity."""
     return eta * (mp.mpf("1.32") * cv + mp.mpf("1.77") * R) / (mw * mp.mpf("1e-3"))
 
 
@@ -262,7 +261,11 @@ def watson_enthalpy(tc: Num, t_ref: Num, h_ref: Num, n: Num, t: Num) -> Num:
 def pitzer_enthalpy(tc: Num, omega: Num, t: Num) -> Num:
     """Pitzer enthalpy of vaporization."""
     w = (tc - t) / tc
-    return R * tc * (mp.mpf("7.08") * w ** mp.mpf("0.354") + mp.mpf("10.95") * omega * w ** mp.mpf("0.456"))
+    return (
+        R
+        * tc
+        * (mp.mpf("7.08") * w ** mp.mpf("0.354") + mp.mpf("10.95") * omega * w ** mp.mpf("0.456"))
+    )
 
 
 def riedel_enthalpy(tc: Num, pc: Num, tb: Num) -> Num:
@@ -306,7 +309,13 @@ def record_eval_wagner36(t: Num) -> Num:
 
 def record_eval_dippr100(t: Num) -> Num:
     """Record form dippr100: 2, 0.5, 1e-3, 1e-6, 1e-9."""
-    return 2 + mp.mpf("0.5") * t + mp.mpf("1e-3") * t**2 + mp.mpf("1e-6") * t**3 + mp.mpf("1e-9") * t**4
+    return (
+        2
+        + mp.mpf("0.5") * t
+        + mp.mpf("1e-3") * t**2
+        + mp.mpf("1e-6") * t**3
+        + mp.mpf("1e-9") * t**4
+    )
 
 
 def record_eval_dippr101(t: Num) -> Num:
@@ -322,7 +331,11 @@ def record_eval_dippr102(t: Num) -> Num:
 def record_eval_dippr104(t: Num) -> Num:
     """Record form dippr104: 0.1, -50, 1e6, -1e18, 1e20."""
     return (
-        mp.mpf("0.1") - 50 / t + mp.mpf("1e6") / t**3 - mp.mpf("1e18") / t**8 + mp.mpf("1e20") / t**9
+        mp.mpf("0.1")
+        - 50 / t
+        + mp.mpf("1e6") / t**3
+        - mp.mpf("1e18") / t**8
+        + mp.mpf("1e20") / t**9
     )
 
 
@@ -350,7 +363,11 @@ def record_eval_dippr107(t: Num) -> Num:
 def record_eval_nasa7(t: Num) -> Num:
     """Record form nasa7: 3.5, 1e-3, -2e-7, 1e-10, -1e-14."""
     return (
-        mp.mpf("3.5") + mp.mpf("1e-3") * t - mp.mpf("2e-7") * t**2 + mp.mpf("1e-10") * t**3 - mp.mpf("1e-14") * t**4
+        mp.mpf("3.5")
+        + mp.mpf("1e-3") * t
+        - mp.mpf("2e-7") * t**2
+        + mp.mpf("1e-10") * t**3
+        - mp.mpf("1e-14") * t**4
     )
 
 
@@ -364,7 +381,10 @@ POINTS: list[tuple[Callable[..., Num], list[list[str]]]] = [
     (eucken_conductivity, [["44.0", "30.0", "1.0e-5"], ["16.0", "25.0", "2.0e-5"]]),
     (eucken_modified_conductivity, [["44.0", "30.0", "1.0e-5"], ["16.0", "25.0", "2.0e-5"]]),
     (antoine_pressure, [["5.0", "1200.0", "-40.0", "350.0"], ["8.0", "1500.0", "20.0", "300.0"]]),
-    (antoine_temperature, [["5.0", "1200.0", "-40.0", "1.0e3"], ["8.0", "1500.0", "20.0", "1.0e4"]]),
+    (
+        antoine_temperature,
+        [["5.0", "1200.0", "-40.0", "1.0e3"], ["8.0", "1500.0", "20.0", "1.0e4"]],
+    ),
     (
         lee_kesler_pressure,
         [["560.0", "4.5e6", "0.35", "300.0"], ["560.0", "4.5e6", "0.2", "559.0"]],
@@ -377,7 +397,10 @@ POINTS: list[tuple[Callable[..., Num], list[list[str]]]] = [
     (lee_kesler_acentric, [["640.0", "3.2e6", "400.0"], ["560.0", "4.5e6", "350.0"]]),
     (
         watson_enthalpy,
-        [["560.0", "350.0", "30000.0", "0.38", "300.0"], ["560.0", "350.0", "30000.0", "1.2", "400.0"]],
+        [
+            ["560.0", "350.0", "30000.0", "0.38", "300.0"],
+            ["560.0", "350.0", "30000.0", "1.2", "400.0"],
+        ],
     ),
     (pitzer_enthalpy, [["560.0", "0.35", "300.0"], ["560.0", "0.1", "500.0"]]),
     (riedel_enthalpy, [["560.0", "4.5e6", "350.0"], ["600.0", "3.0e6", "400.0"]]),
