@@ -1132,13 +1132,13 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 A batch function runs one single-value function for many temperatures in one call. You give a list of temperatures and a list for the results. `batch_kernel` tells you which kernel does the work.
 
 ### batch_kernel
-**In plain words:** Tells you the name of the batch code.
-**More detail:** The batch functions run the same maths as the single-value functions on many values at once. This function tells you which kernel does the work: `scalar`, `avx2` or `neon`. The names `avx2` and `neon` are for the cargo feature `simd` ([SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data), which means one instruction works on several numbers) on a suitable processor. Without that feature the name is `scalar`.
+**In plain words:** Tells you which kernel the batch functions use.
+**More detail:** The batch functions run the same maths as the single-value functions on many values at once. Without the cargo feature `simd`, the kernel is `scalar`. With `simd`, the kernel is `avx2` when the processor supports AVX2, `neon` on ARM64, or `scalar` when neither supported SIMD kernel is available.
 **How it fits:** Use it to log which kernel runs the batch functions, for example [`dippr_100_batch`](#dippr_100_batch).
 **Inputs:** None.
-**Result:** The text `scalar`.
+**Result:** The text `scalar` without `simd`; with `simd`, `avx2` on a processor with AVX2, `neon` on ARM64, or `scalar` when no supported SIMD kernel is available.
 **It fails when:** It does not fail.
-**Method:** It returns a fixed name.
+**Method:** It returns `scalar` without `simd`. With `simd`, it returns `avx2` when AVX2 is available, `neon` on ARM64, and `scalar` otherwise.
 
 ### dippr_100_batch
 **In plain words:** Runs `dippr_100` for many temperatures in one call.
