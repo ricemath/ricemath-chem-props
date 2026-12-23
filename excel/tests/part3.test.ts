@@ -18,7 +18,7 @@ function specialArgs(name: string, t: number): unknown[] | undefined {
   return undefined;
 }
 await test("Given two valid inputs per member, when Excel calls part 3, then wrapper bits match", (): void => {
-  for (const name of module.functionNames.slice(32)) {
+  for (const name of module.functionNames.slice(32, module.functionNames.indexOf("wagner_temperature"))) {
     const fn = Object.entries(functions).find(([key]): boolean => key === name)?.[1];
     assert.ok(fn, name);
     for (const t of [300, 400]) {

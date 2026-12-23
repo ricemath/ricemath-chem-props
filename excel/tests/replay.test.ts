@@ -48,7 +48,7 @@ await test("Given fixture tables, when read, then every row is retained", (): vo
 function argumentsFor(name: string, args: number[]): (number | string | number[][])[] {
   if (name === "parse_record") return [new TextDecoder().decode(Uint8Array.from(args))];
   if (name === "record_eval") return [[args.slice(0, 13)], ...args.slice(13)];
-  if (name.endsWith("_temperature")) {
+  if (name.endsWith("_temperature") && name !== "antoine_temperature") {
     const n = /^(wagner|dippr_10[25]_)/.test(name) ? 4 : 5;
     const k = name.startsWith("wagner") ? 4 : n;
     return [[args.slice(0, k)], ...args.slice(k)];
@@ -126,4 +126,41 @@ await test("Given worksheet ranges, when flattened, then row order and shape che
   assert.equal(functions.group_sum([], []), 0);
   assert.throws(() => functions.group_sum([[1]], []), /#NUM!.*values/);
   assert.throws(() => functions.dippr_100([[1]], 300), /#VALUE!/);
+});
+
+/** Read generated expansion references in place without changing their values. */
+function referenceRows(file: string): string[][] {
+  return readFileSync(`tests/data/${file}.tsv`, "utf8")
+    .trim().split("\n").filter((line) => !line.startsWith("#"))
+    .map((line) => line.split("\t"));
+}
+await test("Given inverse and mixture references, when every added Excel function runs, then values and invalid inputs agree", (): void => {
+  const seen = new Set<string>();
+  for (const [name, params, t, y, lo, hi] of referenceRows("inverse")) {
+    assert.ok(name && params && t && y && lo && hi);
+    const p = params.split(" ").map(Number);
+    const n = name.startsWith("wagner") || /10[25]_/.test(name) ? 4 : 5;
+    const args = [[p.slice(0, n)], ...p.slice(n), Number(y), Number(lo), Number(hi)];
+    const fn = Object.entries(functions).find(([key]) => key === name)?.[1];
+    assert.ok(fn, name);
+    const actual: unknown = Reflect.apply(fn, undefined, args);
+    assert.ok(typeof actual === "number");
+    assert.ok(Math.abs(actual - Number(t)) <= 1e-8 * Number(t), name);
+    assert.throws(() => Reflect.apply(fn, undefined, [...args.slice(0, -1), 0]), /#NUM!.*invalid_input/);
+    seen.add(name);
+  }
+  for (const [name, a, b, c, expected] of referenceRows("mixture")) {
+    assert.ok(name && a && b && c && expected);
+    const args = name.startsWith("kay_")
+      ? [[a.split(" ").map(Number)], [b.split(" ").map(Number)]]
+      : [Number(a), Number(b), ...(c === "-" ? [] : [Number(c)])];
+    const fn = Object.entries(functions).find(([key]) => key === name)?.[1];
+    assert.ok(fn, name);
+    const actual: unknown = Reflect.apply(fn, undefined, args);
+    assert.ok(typeof actual === "number");
+    assert.ok(Math.abs(actual - Number(expected)) <= 4 * Number.EPSILON * Math.max(Math.abs(Number(expected)), 1e-300), name);
+    assert.throws(() => Reflect.apply(fn, undefined, [name.startsWith("kay_") ? [] : -1, ...args.slice(1)]), /#NUM!.*invalid_input/);
+    seen.add(name);
+  }
+  assert.equal(seen.size, 14);
 });

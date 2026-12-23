@@ -12,3 +12,4 @@ Go and existing Ada suites passed. C generated header, exported symbols, C/C++ v
 Java replay, coverage, error, thread and page tests passed. WebAssembly replay passed all 14 additions and 2228 bit-for-bit fixtures; Python ctypes passed 116 tests.
 PyO3 passed 187 tests; both Python bindings passed all 14 inverse/mixture reference and invalid-input checks. Wheel installation tests passed; Perl checks are running.
 Perl passed 1416 tests and standalone-package tests. MATLAB generated-file and lint checks passed; Octave replay is running before Excel and XLL.
+Gate passed formatting and exposed four further Excel failures: stale count, missing documentation, old part-3 argument construction applied to new functions, and Antoine inverse wrongly treated as an array inverse. Correcting tests and adding all 14 expansion reference/error checks and checked page examples.

@@ -64,3 +64,18 @@ await test("Given the document, when checked, then its source, sections and all 
   for (const { id } of metadata.functions)
     assert.ok(document.includes(`\`CHEMPROPS.${id}\``), `Missing function ${id}`);
 });
+
+await test("Given worksheet examples, when evaluated, then every documented output matches", async (): Promise<void> => {
+  const { loadEngine, evaluateFormula } = await import("./lib/formula.ts");
+  const wasm = process.env.RICEMATH_CHEM_PROPS_WASM;
+  assert.ok(wasm);
+  await loadEngine(wasm);
+  let checked = 0;
+  for (const match of document.matchAll(/```excel\n\s*(=CHEMPROPS\.[^\n]+)\n\s*```\s*```text\n\s*([^\n]+)\n\s*```/g)) {
+    const [, formula, expected] = match;
+    assert.ok(formula && expected);
+    assert.equal(evaluateFormula(formula), expected, formula);
+    checked++;
+  }
+  assert.ok(checked >= 76, `Only ${String(checked)} worksheet examples checked`);
+});
