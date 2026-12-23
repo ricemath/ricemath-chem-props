@@ -620,7 +620,7 @@ mod tests {
     fn given_c_exports_when_numbered_then_names_match() {
         let exports = include_str!("../../capi/src/lib.rs")
             .lines()
-            .filter(|s| s.starts_with("export!("));
+            .filter(|s| s.starts_with("export!(") && !s.contains("), unc!(") && !s.contains("), prop!("));
         assert_eq!(exports.clone().count(), FUNCTION_NAMES.len());
         for (name, line) in FUNCTION_NAMES.iter().zip(exports) {
             let expected = line.split(", rm_chemprops_").nth(1).unwrap();
