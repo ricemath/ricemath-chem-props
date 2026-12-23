@@ -93,13 +93,13 @@
                    with pointer p
                end-unstring
                add 1 to n
-               compute a(n) = function numval(token)
+               compute a(n) = function numval-f(token)
            end-perform
            if file-kind = 1
-               compute want = function numval(ws-column(3))
+               compute want = function numval-f(ws-column(3))
                perform varying i from 1 by 1 until i > 3
                    compute j = i + 3
-                   compute e(i) = function numval(ws-column(j))
+                   compute e(i) = function numval-f(ws-column(j))
                end-perform
            else
                move 1 to p
@@ -109,12 +109,12 @@
                        with pointer p
                    end-unstring
                    add 1 to m
-                   compute b(m) = function numval(token)
+                   compute b(m) = function numval-f(token)
                end-perform
                if ws-column(4) not = "-"
-                   compute e(1) = function numval(ws-column(4))
+                   compute e(1) = function numval-f(ws-column(4))
                end-if
-               compute want = function numval(ws-column(5))
+               compute want = function numval-f(ws-column(5))
            end-if
            perform varying precision-kind from 1 by 1 until precision-kind > 2
                perform varying i from 1 by 1 until i > 16
@@ -170,9 +170,9 @@
                    unstring ws-column(2) delimited by all space into token
                        with pointer p
                    end-unstring
-                   compute a(i) = function numval(token)
+                   compute a(i) = function numval-f(token)
                end-perform
-               if file-kind = 1 compute e(3) = function numval(ws-column(6)) end-if
+               if file-kind = 1 compute e(3) = function numval-f(ws-column(6)) end-if
            end-perform
            add 1 to rows.
        call-double.
