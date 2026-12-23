@@ -4875,8 +4875,13 @@ pub fn record_eval_u<T: Float>(
 use ricemath_chem_props::loader::{parse_record, record_eval_u};
 use ricemath_chem_props::uncertain::Measured;
 // Invented test coefficients, not property data.
-let rec = parse_record("example;;;cp;dippr100;200;400;2 0.5 0 0 0").unwrap().unwrap();
-let r = record_eval_u(&rec, Measured::new(300.0, 1.0).unwrap()).unwrap();
+let rec = parse_record(
+    "example;;;cp;dippr100;200;400;2 0.5 0 0 0").unwrap(,
+).unwrap();
+let r = record_eval_u(
+    &rec,
+    Measured::new(300.0, 1.0).unwrap(),
+).unwrap();
 assert!((r.std_dev - 0.5).abs() < 1e-12);
 ```
 
@@ -4910,7 +4915,9 @@ pub fn record_eval_propagate<T: Float>(
 ```rust
 use ricemath_chem_props::loader::{parse_record, record_eval_propagate};
 // Invented test coefficients, not property data.
-let rec = parse_record("example;;;cp;dippr100;200;400;2 0.5 0 0 0").unwrap().unwrap();
+let rec = parse_record(
+    "example;;;cp;dippr100;200;400;2 0.5 0 0 0").unwrap(,
+).unwrap();
 let p = record_eval_propagate(&rec, [300.0], [1.0], None).unwrap();
 assert!((p.gradient[0] - 0.5).abs() < 1e-12);
 ```
@@ -4982,7 +4989,11 @@ pub fn eucken_conductivity_propagate<T: Float>(
 ```rust
 use ricemath_chem_props::transport::eucken_conductivity_propagate;
 // Invented inputs, not property data.
-let p = eucken_conductivity_propagate([44.0, 30.0, 1.0e-5], [0.1, 0.5, 1.0e-7], None).unwrap();
+let p = eucken_conductivity_propagate(
+    [44.0, 30.0, 1.0e-5],
+    [0.1, 0.5, 1.0e-7],
+    None,
+).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
 
@@ -5051,9 +5062,15 @@ pub fn eucken_modified_conductivity_propagate<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_chem_props::transport::eucken_modified_conductivity_propagate;
+use ricemath_chem_props::transport::{
+    eucken_modified_conductivity_propagate,
+};
 // Invented inputs, not property data.
-let p = eucken_modified_conductivity_propagate([44.0, 30.0, 1.0e-5], [0.1, 0.5, 1.0e-7], None).unwrap();
+let p = eucken_modified_conductivity_propagate(
+    [44.0, 30.0, 1.0e-5],
+    [0.1, 0.5, 1.0e-7],
+    None,
+).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
 
@@ -5127,7 +5144,11 @@ pub fn antoine_pressure_propagate<T: Float>(
 ```rust
 use ricemath_chem_props::vapor::antoine_pressure_propagate;
 // Invented inputs, not property data.
-let p = antoine_pressure_propagate([5.0, 1200.0, -40.0, 350.0], [0.01, 5.0, 0.5, 0.5], None).unwrap();
+let p = antoine_pressure_propagate(
+    [5.0, 1200.0, -40.0, 350.0],
+    [0.01, 5.0, 0.5, 0.5],
+    None,
+).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
 
@@ -5201,7 +5222,11 @@ pub fn antoine_temperature_propagate<T: Float>(
 ```rust
 use ricemath_chem_props::vapor::antoine_temperature_propagate;
 // Invented inputs, not property data.
-let p = antoine_temperature_propagate([5.0, 1200.0, -40.0, 1.0e3], [0.01, 5.0, 0.5, 10.0], None).unwrap();
+let p = antoine_temperature_propagate(
+    [5.0, 1200.0, -40.0, 1.0e3],
+    [0.01, 5.0, 0.5, 10.0],
+    None,
+).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
 
@@ -5275,7 +5300,11 @@ pub fn lee_kesler_pressure_propagate<T: Float>(
 ```rust
 use ricemath_chem_props::vapor_cs::lee_kesler_pressure_propagate;
 // Invented inputs, not property data.
-let p = lee_kesler_pressure_propagate([560.0, 4.5e6, 0.35, 300.0], [2.0, 1.0e4, 0.01, 1.0], None).unwrap();
+let p = lee_kesler_pressure_propagate(
+    [560.0, 4.5e6, 0.35, 300.0],
+    [2.0, 1.0e4, 0.01, 1.0],
+    None,
+).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
 
@@ -5349,7 +5378,11 @@ pub fn ambrose_walton_pressure_propagate<T: Float>(
 ```rust
 use ricemath_chem_props::vapor_cs::ambrose_walton_pressure_propagate;
 // Invented inputs, not property data.
-let p = ambrose_walton_pressure_propagate([560.0, 4.5e6, 0.35, 300.0], [2.0, 1.0e4, 0.01, 1.0], None).unwrap();
+let p = ambrose_walton_pressure_propagate(
+    [560.0, 4.5e6, 0.35, 300.0],
+    [2.0, 1.0e4, 0.01, 1.0],
+    None,
+).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
 
@@ -5417,7 +5450,11 @@ pub fn acentric_factor_propagate<T: Float>(
 ```rust
 use ricemath_chem_props::vapor_cs::acentric_factor_propagate;
 // Invented inputs, not property data.
-let p = acentric_factor_propagate([4.5e6, 5.0e5], [1.0e4, 1.0e3], None).unwrap();
+let p = acentric_factor_propagate(
+    [4.5e6, 5.0e5],
+    [1.0e4, 1.0e3],
+    None,
+).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
 
@@ -5488,7 +5525,11 @@ pub fn lee_kesler_acentric_propagate<T: Float>(
 ```rust
 use ricemath_chem_props::vapor_cs::lee_kesler_acentric_propagate;
 // Invented inputs, not property data.
-let p = lee_kesler_acentric_propagate([640.0, 3.2e6, 400.0], [2.0, 1.0e4, 1.0], None).unwrap();
+let p = lee_kesler_acentric_propagate(
+    [640.0, 3.2e6, 400.0],
+    [2.0, 1.0e4, 1.0],
+    None,
+).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
 
@@ -5565,7 +5606,11 @@ pub fn watson_enthalpy_propagate<T: Float>(
 ```rust
 use ricemath_chem_props::vaporization::watson_enthalpy_propagate;
 // Invented inputs, not property data.
-let p = watson_enthalpy_propagate([560.0, 350.0, 30000.0, 0.38, 300.0], [1.0, 0.5, 100.0, 0.01, 0.5], None).unwrap();
+let p = watson_enthalpy_propagate(
+    [560.0, 350.0, 30000.0, 0.38, 300.0],
+    [1.0, 0.5, 100.0, 0.01, 0.5],
+    None,
+).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
 
@@ -5636,7 +5681,11 @@ pub fn pitzer_enthalpy_propagate<T: Float>(
 ```rust
 use ricemath_chem_props::vaporization::pitzer_enthalpy_propagate;
 // Invented inputs, not property data.
-let p = pitzer_enthalpy_propagate([560.0, 0.35, 300.0], [1.0, 0.01, 0.5], None).unwrap();
+let p = pitzer_enthalpy_propagate(
+    [560.0, 0.35, 300.0],
+    [1.0, 0.01, 0.5],
+    None,
+).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
 
@@ -5707,7 +5756,11 @@ pub fn riedel_enthalpy_propagate<T: Float>(
 ```rust
 use ricemath_chem_props::vaporization::riedel_enthalpy_propagate;
 // Invented inputs, not property data.
-let p = riedel_enthalpy_propagate([560.0, 4.5e6, 350.0], [1.0, 1.0e4, 0.5], None).unwrap();
+let p = riedel_enthalpy_propagate(
+    [560.0, 4.5e6, 350.0],
+    [1.0, 1.0e4, 0.5],
+    None,
+).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
 
@@ -5778,7 +5831,11 @@ pub fn chen_enthalpy_propagate<T: Float>(
 ```rust
 use ricemath_chem_props::vaporization::chen_enthalpy_propagate;
 // Invented inputs, not property data.
-let p = chen_enthalpy_propagate([560.0, 4.5e6, 350.0], [1.0, 1.0e4, 0.5], None).unwrap();
+let p = chen_enthalpy_propagate(
+    [560.0, 4.5e6, 350.0],
+    [1.0, 1.0e4, 0.5],
+    None,
+).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
 
