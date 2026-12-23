@@ -2,9 +2,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_chem_props::loader::{Form, Record};
-use ricemath_chem_props::uncertain::{
-    Measured, Propagated, Uncertain, UncertainError, Warning,
-};
+use ricemath_chem_props::uncertain::{Measured, Propagated, Uncertain, UncertainError, Warning};
 use ricemath_chem_props::{Compound, Error, Float};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
