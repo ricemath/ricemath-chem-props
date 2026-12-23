@@ -11,3 +11,4 @@ Go race tests, benchmarks and cross builds passed; the standalone-module check i
 Go and existing Ada suites passed. C generated header, exported symbols, C/C++ validity, 2253 smoke checks and documented examples passed; Java is running.
 Java replay, coverage, error, thread and page tests passed. WebAssembly replay passed all 14 additions and 2228 bit-for-bit fixtures; Python ctypes passed 116 tests.
 PyO3 passed 187 tests; both Python bindings passed all 14 inverse/mixture reference and invalid-input checks. Wheel installation tests passed; Perl checks are running.
+Perl passed 1416 tests and standalone-package tests. MATLAB generated-file and lint checks passed; Octave replay is running before Excel and XLL.
