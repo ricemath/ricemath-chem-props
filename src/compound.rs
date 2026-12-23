@@ -83,6 +83,10 @@ impl<'a> Compound<'a> {
     /// assert!(Compound::new(" ", None, None).is_err());
     /// ```
     ///
+    /// # How it fits
+    ///
+    /// It uses [`is_inchikey`] to check the InChIKey. [`parse_record`](crate::parse_record) makes the key for each record of your file. Read about the [PubChem](https://en.wikipedia.org/wiki/PubChem).
+    ///
     /// # See also
     ///
     /// - [`is_inchikey`]: check only the identifier syntax.
@@ -126,6 +130,10 @@ impl<'a> Compound<'a> {
     /// assert_eq!(compound.name(), "test liquid");
     /// ```
     ///
+    /// # How it fits
+    ///
+    /// Call [`Compound::new`] first to build the value. Call [`Compound::inchikey`] or [`Compound::cid`] for the other identifiers. Read about the [chemical name](https://en.wikipedia.org/wiki/Chemical_nomenclature).
+    ///
     /// # See also
     ///
     /// - [`Self::new`]: validate and borrow the name.
@@ -154,6 +162,10 @@ impl<'a> Compound<'a> {
     /// assert_eq!(compound.inchikey(), Some(key));
     /// ```
     ///
+    /// # How it fits
+    ///
+    /// Call [`Compound::new`] first, which checks the key with [`is_inchikey`]. Read about the [InChIKey](https://en.wikipedia.org/wiki/International_Chemical_Identifier).
+    ///
     /// # See also
     ///
     /// - [`is_inchikey`]: check syntax before constructing a compound.
@@ -179,6 +191,10 @@ impl<'a> Compound<'a> {
     /// let compound = Compound::new("test liquid", None, Some(1234)).unwrap();
     /// assert_eq!(compound.cid(), Some(1234));
     /// ```
+    ///
+    /// # How it fits
+    ///
+    /// Call [`Compound::new`] first, which checks that the CID is positive. Read about the [PubChem](https://en.wikipedia.org/wiki/PubChem) compound identifier.
     ///
     /// # See also
     ///

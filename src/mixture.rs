@@ -89,6 +89,10 @@ fn any(name: &'static str, v: f64) -> Result<f64, Error> {
 /// assert!((t - 550.0).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// Get the values of each component from your own data, or from [`joback_tc`](crate::joback_tc) and [`cg_tc`](crate::cg_tc). As a rough step, you can pass the mixture values to [`lee_kesler_pressure`](crate::lee_kesler_pressure), as if the mixture were one fluid. Read about the [mole fractions](https://en.wikipedia.org/wiki/Mole_fraction).
+///
 /// # See also
 ///
 /// - [`kay_pc`]: the same rule for the critical pressure.
@@ -116,6 +120,10 @@ pub fn kay_tc<T: Float>(x: &[T], tc: &[T]) -> Result<T, Error> {
 /// assert!((p - 5.0e6).abs() < 1e-6);
 /// ```
 ///
+/// # How it fits
+///
+/// Get the values of each component from your own data, or from [`joback_tc`](crate::joback_tc) and [`cg_tc`](crate::cg_tc). As a rough step, you can pass the mixture values to [`lee_kesler_pressure`](crate::lee_kesler_pressure), as if the mixture were one fluid. Read about the [mole fractions](https://en.wikipedia.org/wiki/Mole_fraction).
+///
 /// # See also
 ///
 /// - [`kay_tc`]: the same rule for the critical temperature.
@@ -141,6 +149,10 @@ pub fn kay_pc<T: Float>(x: &[T], pc: &[T]) -> Result<T, Error> {
 /// let w = kay_omega(&[0.5_f64, 0.5], &[0.1, 0.3]).unwrap();
 /// assert!((w - 0.2).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// Get the values of each component from your own data, or from [`joback_tc`](crate::joback_tc) and [`cg_tc`](crate::cg_tc). As a rough step, you can pass the mixture values to [`lee_kesler_pressure`](crate::lee_kesler_pressure), as if the mixture were one fluid. Read about the [mole fractions](https://en.wikipedia.org/wiki/Mole_fraction).
 ///
 /// # See also
 ///
