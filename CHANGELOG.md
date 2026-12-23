@@ -1,6 +1,6 @@
 # Release notes
 
-- Add C, Java and WebAssembly bindings for the nine inverse functions and five simple mixture rules.
+- Add C, Java, WebAssembly and MATLAB/Octave bindings for the nine inverse functions and five simple mixture rules.
 This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased

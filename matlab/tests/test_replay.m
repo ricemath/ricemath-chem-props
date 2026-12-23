@@ -50,7 +50,6 @@ function test_replay()
 end
 
 function expansion_replay(root)
-    classes = {'double', 'single'};
     count = 0;
     for precision = 1:2
         for table = {'inverse', 'mixture'}
@@ -61,47 +60,51 @@ function expansion_replay(root)
                 if rows{k}(1) == '#'
                     continue
                 end
-                f = strsplit(rows{k}, char(9));
-                name = f{1};
-                convert = @(x) cast(x, classes{precision});
-                if inverse
-                    p = sscanf(f{2}, '%f').';
-                    n = 5;
-                    if strncmp(name, 'wagner', 6) || ~isempty(regexp(name, '10[25]_', 'once'))
-                        n = 4;
-                    end
-                    args = [{convert(p(1:n))}, num2cell(convert(p(n + 1:end))), ...
-                            num2cell(convert(cellfun(@str2double, f(4:6))))];
-                    want = str2double(f{3});
-                    tolerance = 1e-8;
-                    if precision == 2
-                        tolerance = 1e-5;
-                    end
-                else
-                    if strncmp(name, 'kay_', 4)
-                        args = {convert(sscanf(f{2}, '%f').'), convert(sscanf(f{3}, '%f').')};
-                    else
-                        args = {convert(str2double(f{2})), convert(str2double(f{3}))};
-                        if ~strcmp(f{4}, '-')
-                            args{3} = convert(str2double(f{4}));
-                        end
-                    end
-                    want = str2double(f{5});
-                    tolerance = 4 * double(eps(classes{precision}));
-                end
-                fn = str2func(['ricemath.chemprops.' name]);
-                got = fn(args{:});
-                assert(abs(double(got) - want) <= tolerance * max(abs(want), 1e-300), ...
-                       'expansion reference differs: %s', name);
-                bad = args;
-                bad{1}(1) = NaN;
-                [out, err] = fn(bad{:});
-                assert(isempty(out) && strcmp(err.kind, 'invalid_input'));
+                expansion_case(strsplit(rows{k}, char(9)), precision, inverse);
                 count = count + 1;
             end
         end
     end
     assert(count == 134, 'expansion reference row count');
+end
+
+function expansion_case(f, precision, inverse)
+    classes = {'double', 'single'};
+    name = f{1};
+    convert = @(x) cast(x, classes{precision});
+    if inverse
+        p = sscanf(f{2}, '%f').';
+        n = 5;
+        if strncmp(name, 'wagner', 6) || ~isempty(regexp(name, '10[25]_', 'once'))
+            n = 4;
+        end
+        args = [{convert(p(1:n))}, num2cell(convert(p(n + 1:end))), ...
+                num2cell(convert(cellfun(@str2double, f(4:6))))];
+        want = str2double(f{3});
+        tolerance = 1e-8;
+        if precision == 2
+            tolerance = 1e-5;
+        end
+    else
+        if strncmp(name, 'kay_', 4)
+            args = {convert(sscanf(f{2}, '%f').'), convert(sscanf(f{3}, '%f').')};
+        else
+            args = {convert(str2double(f{2})), convert(str2double(f{3}))};
+            if ~strcmp(f{4}, '-')
+                args{3} = convert(str2double(f{4}));
+            end
+        end
+        want = str2double(f{5});
+        tolerance = 4 * double(eps(classes{precision}));
+    end
+    fn = str2func(['ricemath.chemprops.' name]);
+    got = fn(args{:});
+    assert(abs(double(got) - want) <= tolerance * max(abs(want), 1e-300), ...
+           'expansion reference differs: %s', name);
+    bad = args;
+    bad{1}(1) = NaN;
+    [out, err] = fn(bad{:});
+    assert(isempty(out) && err.status == 257);
 end
 
 function values = hex_values(text)
