@@ -182,61 +182,6 @@ func dippr107Slope(b, c, d, e, t float64) float64 {
 	}
 	return b*(2*ru*dru)*(-c/(t*t)) + d*(2*rv*drv)*(-e/(t*t))
 }
-
-// recordSlope returns the derivative of the record value in t and the lowest and highest
-// t that the form adds to [Tmin, Tmax].
-func recordSlope[T Float](r *Record[T], t float64) (slope, lo, hi float64) {
-	a, b, c, d, e, f := r.Coefficients[0], r.Coefficients[1], r.Coefficients[2], r.Coefficients[3], r.Coefficients[4], r.Coefficients[5]
-	lo, hi = r.Tmin, r.Tmax
-	switch r.Form {
-	case FormAntoine:
-		dd := t + c
-		p := math.Pow(10, a-b/dd)
-		return p * math.Ln10 * b / (dd * dd), math.Max(lo, -c), hi
-	case FormWagner25, FormWagner36:
-		e3, e4 := 2.5, 5.0
-		if r.Form == FormWagner36 {
-			e3, e4 = 3.0, 6.0
-		}
-		tau := (e - t) / e
-		s := ((a*tau + b*math.Pow(tau, 1.5)) + c*math.Pow(tau, e3)) + d*math.Pow(tau, e4)
-		ds := ((a + 1.5*b*math.Sqrt(tau)) + (e3*c)*math.Pow(tau, e3-1)) + (e4*d)*math.Pow(tau, e4-1)
-		p := f * math.Exp((e/t)*s)
-		return p * (-(e/(t*t))*s - ds/t), lo, math.Min(hi, e)
-	case FormDippr100, FormNasa7:
-		return ((4*e*t+3*d)*t+2*c)*t + b, lo, hi
-	case FormDippr101:
-		y := math.Exp(((a + b/t) + c*math.Log(t)) + d*math.Pow(t, e))
-		return y * ((-b/(t*t) + c/t) + (d*e)*math.Pow(t, e-1)), lo, hi
-	case FormDippr102:
-		q := (1 + c/t) + d/(t*t)
-		dq := -c/(t*t) - (2*d)/(t*t*t)
-		y := (a * math.Pow(t, b)) / q
-		return y*b/t - y*dq/q, lo, hi
-	case FormDippr104:
-		t2 := t * t
-		t4 := t2 * t2
-		t9 := t4 * t4 * t
-		return ((-b/t2 - (3*c)/t4) - (8*d)/t9) - (9*e)/(t9*t), lo, hi
-	case FormDippr105:
-		w := (c - t) / c
-		y := a / math.Pow(b, 1+math.Pow(w, d))
-		return y * math.Log(b) * d * math.Pow(w, d-1) / c, lo, math.Min(hi, c)
-	case FormDippr106:
-		w := (f - t) / f
-		tr := t / f
-		ex := ((b + c*tr) + d*(tr*tr)) + e*(tr*tr*tr)
-		dex := ((c + 2*d*tr) + 3*e*(tr*tr)) / f
-		y := a * math.Pow(w, ex)
-		return y * (dex*math.Log(w) - ex/(f*w)), lo, math.Min(hi, f)
-	case FormDippr107:
-		return dippr107Slope(b, c, d, e, t), lo, hi
-	default: // FormShomate
-		s := t / 1000
-		return (b + s*(2*c+3*s*d) - (2*e)/(s*s*s)) / 1000, lo, hi
-	}
-}
-
 func recordSpec[T Float](r *Record[T]) chemSpec {
 	var lo, hi float64
 	return chemSpec{
