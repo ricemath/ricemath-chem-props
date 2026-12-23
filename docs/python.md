@@ -194,6 +194,21 @@ The remaining public names describe records, version information, and errors:
 | `UnknownError` | Kind 5 or an unrecognized kind | Unknown failure |
 | `LibraryNotFoundError` | No C call | Import-time missing library; an `OSError` |
 
+| `wagner_temperature`, `wagner_temperature_f32` | Inverse temperature or mixture rule; caller inputs. |
+| `wagner36_temperature`, `wagner36_temperature_f32` | Inverse temperature or mixture rule; caller inputs. |
+| `dippr_100_temperature`, `dippr_100_temperature_f32` | Inverse temperature or mixture rule; caller inputs. |
+| `dippr_101_temperature`, `dippr_101_temperature_f32` | Inverse temperature or mixture rule; caller inputs. |
+| `dippr_102_temperature`, `dippr_102_temperature_f32` | Inverse temperature or mixture rule; caller inputs. |
+| `dippr_104_temperature`, `dippr_104_temperature_f32` | Inverse temperature or mixture rule; caller inputs. |
+| `dippr_105_temperature`, `dippr_105_temperature_f32` | Inverse temperature or mixture rule; caller inputs. |
+| `dippr_106_temperature`, `dippr_106_temperature_f32` | Inverse temperature or mixture rule; caller inputs. |
+| `dippr_107_temperature`, `dippr_107_temperature_f32` | Inverse temperature or mixture rule; caller inputs. |
+| `kay_tc`, `kay_tc_f32` | Inverse temperature or mixture rule; caller inputs. |
+| `kay_pc`, `kay_pc_f32` | Inverse temperature or mixture rule; caller inputs. |
+| `kay_omega`, `kay_omega_f32` | Inverse temperature or mixture rule; caller inputs. |
+| `lorentz_sigma`, `lorentz_sigma_f32` | Inverse temperature or mixture rule; caller inputs. |
+| `berthelot_epsilon`, `berthelot_epsilon_f32` | Inverse temperature or mixture rule; caller inputs. |
+
 Every `ChemPropsError` copies these fields from its call; no later call changes them:
 
 | Field | Python type | Meaning |
@@ -219,63 +234,7 @@ no compound metadata or borrowed strings. See the [C record description](c-api.m
 for form codes and the [loader guide](guide/load-and-evaluate-caller-coefficients.md)
 for the eight-field text format and temperature bounds.
 
-## Threads
-
-The C library has no stored state. Every Python call creates its own output and
-error detail struct, and ctypes releases the Python lock during the C call.
-Threads can share immutable inputs. Do not mutate input sequences or a `Record`
-while another thread uses them. Calls do not retain references to output details.
-
-`test_threads_equal_serial_bits` in `python/tests/test_threads.py` uses
-`ThreadPoolExecutor(max_workers=8)` to run every R-line call four times, including
-both precisions, successful calls, invalid inputs, and numeric failures. It checks
-result bits and exception classes and fields against serial calls, within 20 s.
-The replay file has no `is_inchikey` rows; its two entries have separate package tests.
-
-## Equal bits
-
-`python/tests/test_replay.py` decodes every native R line from
-`RICEMATH_CHEM_PROPS_RESULTS`, reconstructs the Python arguments, and compares
-result bits, status and field name with the Rust results. This includes signed
-zero and all numeric record fields. It also checks the END count and coverage.
-These checks measure equation evaluation with invented inputs, not physical accuracy.
-
-The project gate builds the C library, generates native results, and runs all
-Python tests when pytest is installed. To repeat just that Python step after building:
-
-```sh
-mkdir -p target/python
-cargo run --offline --locked -j 2 --quiet -p ricemath-chem-props-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-```
-
-## Example
-
-[`python/examples/example.py`](../python/examples/example.py) imports only the
-package and `sys`. It uses the invented inputs of the [C example](c-api.md),
-prints double results with `.15g` and the float result with `.6g`, then catches
-an invalid-temperature error and prints its detail fields.
-
-`test_example_output` in `python/tests/test_example.py` runs the script in a
-subprocess and checks its stdout against this nonempty block and the C example
-block. `test_document_sections_and_api` checks the guide sections and every
-`__all__` name in the API tables. `test_project_document_entries` checks the Python
-README section placement, changelog entry, and plan row. The existing gate runs
-these tests.
-
-<!-- expected output of python/examples/example.py -->
-
-```text
-antoine_pressure = 1.22527985738286
-dippr_100 = 152
-rackett_volume = 0.00011503150432343
-joback_tb_f32 = 298
-eucken_conductivity = 0.0129025136302816
-error code=1025 kind=1 name=invalid_input position=3 field=t reason=must be finite and greater than 0
-```
-
-
-## Inverse functions and mixture rules
+### Inverse functions and mixture rules
 
 ### `wagner_temperature`
 
@@ -472,4 +431,60 @@ cp.berthelot_epsilon(100.0, 400.0, 0.0)
 ```
 
 Result (six decimal places): `200.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `InvalidInputError`; a failed inverse raises `NoValueError`.
+
+
+## Threads
+
+The C library has no stored state. Every Python call creates its own output and
+error detail struct, and ctypes releases the Python lock during the C call.
+Threads can share immutable inputs. Do not mutate input sequences or a `Record`
+while another thread uses them. Calls do not retain references to output details.
+
+`test_threads_equal_serial_bits` in `python/tests/test_threads.py` uses
+`ThreadPoolExecutor(max_workers=8)` to run every R-line call four times, including
+both precisions, successful calls, invalid inputs, and numeric failures. It checks
+result bits and exception classes and fields against serial calls, within 20 s.
+The replay file has no `is_inchikey` rows; its two entries have separate package tests.
+
+## Equal bits
+
+`python/tests/test_replay.py` decodes every native R line from
+`RICEMATH_CHEM_PROPS_RESULTS`, reconstructs the Python arguments, and compares
+result bits, status and field name with the Rust results. This includes signed
+zero and all numeric record fields. It also checks the END count and coverage.
+These checks measure equation evaluation with invented inputs, not physical accuracy.
+
+The project gate builds the C library, generates native results, and runs all
+Python tests when pytest is installed. To repeat just that Python step after building:
+
+```sh
+mkdir -p target/python
+cargo run --offline --locked -j 2 --quiet -p ricemath-chem-props-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+```
+
+## Example
+
+[`python/examples/example.py`](../python/examples/example.py) imports only the
+package and `sys`. It uses the invented inputs of the [C example](c-api.md),
+prints double results with `.15g` and the float result with `.6g`, then catches
+an invalid-temperature error and prints its detail fields.
+
+`test_example_output` in `python/tests/test_example.py` runs the script in a
+subprocess and checks its stdout against this nonempty block and the C example
+block. `test_document_sections_and_api` checks the guide sections and every
+`__all__` name in the API tables. `test_project_document_entries` checks the Python
+README section placement, changelog entry, and plan row. The existing gate runs
+these tests.
+
+<!-- expected output of python/examples/example.py -->
+
+```text
+antoine_pressure = 1.22527985738286
+dippr_100 = 152
+rackett_volume = 0.00011503150432343
+joback_tb_f32 = 298
+eucken_conductivity = 0.0129025136302816
+error code=1025 kind=1 name=invalid_input position=3 field=t reason=must be finite and greater than 0
+```
 

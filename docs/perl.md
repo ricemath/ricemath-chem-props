@@ -2076,88 +2076,6 @@ Newest first. This list holds only what a Perl user can see. The full list is in
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-chem-props/issues).
 
-## Technical notes
-
-This part is for people who maintain the binding.
-
-### Why this route
-
-FFI::Platypus calls the [C library](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/c-api.md), which computes results in the Rust
-core. The binding has no separate implementation of the correlations and needs
-no Perl XS extension of its own. FFI::Platypus 2.00 or newer is the only runtime
-dependency beyond Perl 5.20 and its core modules. Tests use Test2::V0.
-
-### Build and library location
-
-From the repository root, with those Perl dependencies already installed:
-
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-chem-props-capi
-perl -Iperl/lib perl/examples/example.pl
-```
-
-`-Iperl/lib` makes the checkout's module importable. On Linux the default library
-is `target/release/libricemath_chem_props_capi.so`; on macOS it is
-`target/release/libricemath_chem_props_capi.dylib`. The default is relative to the
-module's checkout, not the working directory. For another library location, set
-`RICEMATH_CHEM_PROPS_LIB` to an existing shared-library file before the first call:
-
-```sh
-RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" perl -Iperl/lib perl/examples/example.pl
-```
-
-If the environment path does not exist, the loader tries the checkout default.
-If neither exists, the first library call throws `LibraryNotFound`. A library
-that exists but cannot load, or lacks a symbol, can produce an FFI loader error.
-A packaged installation still needs the separately built C library and usually
-an explicit environment path. To build/install the Perl modules locally, use
-`perl Makefile.PL`, `make`, and `make install` inside `perl/` with a suitable Perl
-installation prefix. The distribution does not bundle the C library.
-
-The C library is described in [the C page](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/c-api.md). Codes and details of the C errors are in [C codes and details](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/c-api.md#codes-and-details). Domains and the order of coefficients are in [the specifications](https://github.com/ricemath/ricemath-chem-props/blob/main/spec/).
-
-### Lint and tests
-
-Run `tools/gate.sh` from the repository root; successful completion ends with
-`GATE GREEN`. Its Perl steps check every `.pm`, `.t`, `.pl`, and `Makefile.PL`
-with `perl -c`, check module POD with `podchecker`, run `perlcritic` at severity 3
-with `perl/.perlcriticrc` when available, and compare `perltidy -st` output with
-each file using `perl/.perltidyrc` when available. A lint exception must use
-`## no critic (Policy::Name) -- reason`, naming the precise policy and reason.
-
-When FFI::Platypus and Test2::V0 are available, the gate builds the C library and
-Rust fixture replay helper, sets `RICEMATH_CHEM_PROPS_LIB` and
-`RICEMATH_CHEM_PROPS_RESULTS`, and runs `prove -I perl/lib -r perl/t`. When either
-Perl dependency is missing, that prove step prints a reason and is skipped.
-The existing replay tests compare generated fixtures against Rust results;
-no expected property values are handwritten in fixtures.
-
-For the documentation and packaging checks alone, after building the C library:
-
-```sh
-prove -I perl/lib perl/t/20-docs.t perl/t/21-dist.t
-```
-
-`20-docs.t` checks every optional export is in the API table, the Perl block below
-is exactly the example script, and each output line matches the marked block.
-A difference names the output line. `21-dist.t` copies `perl/` to a temporary
-directory outside the checkout, runs `perl Makefile.PL`, `make distcheck`, and
-`make dist`, and checks the manifest and resulting tarball. It cleans up the
-copy and skips with a reason when `make` is unavailable. These checks publish
-nothing and leave no build or archive files in `perl/`.
-
-The page test `perl/t/20-docs.t` checks that every export is in the function table, that the full script is the block of this page, and that each output line matches. It also runs each block marked `perl example` and compares its output with the block after it. The Rust test `tests/perl_page_examples.rs` replays each example call through the Rust core and compares the result with the page.
-
-Not in this language: batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch (the batch functions of the Rust crate).
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
-
 ## Inverse functions and mixture rules
 
 ### `wagner_temperature`
@@ -2373,3 +2291,85 @@ Result (six decimal places): `200.000000`. The `_f32` function takes the same ar
 | `kay_omega` / `kay_omega_f32` | double / float |
 | `lorentz_sigma` / `lorentz_sigma_f32` | double / float |
 | `berthelot_epsilon` / `berthelot_epsilon_f32` | double / float |
+
+## Technical notes
+
+This part is for people who maintain the binding.
+
+### Why this route
+
+FFI::Platypus calls the [C library](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/c-api.md), which computes results in the Rust
+core. The binding has no separate implementation of the correlations and needs
+no Perl XS extension of its own. FFI::Platypus 2.00 or newer is the only runtime
+dependency beyond Perl 5.20 and its core modules. Tests use Test2::V0.
+
+### Build and library location
+
+From the repository root, with those Perl dependencies already installed:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-chem-props-capi
+perl -Iperl/lib perl/examples/example.pl
+```
+
+`-Iperl/lib` makes the checkout's module importable. On Linux the default library
+is `target/release/libricemath_chem_props_capi.so`; on macOS it is
+`target/release/libricemath_chem_props_capi.dylib`. The default is relative to the
+module's checkout, not the working directory. For another library location, set
+`RICEMATH_CHEM_PROPS_LIB` to an existing shared-library file before the first call:
+
+```sh
+RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" perl -Iperl/lib perl/examples/example.pl
+```
+
+If the environment path does not exist, the loader tries the checkout default.
+If neither exists, the first library call throws `LibraryNotFound`. A library
+that exists but cannot load, or lacks a symbol, can produce an FFI loader error.
+A packaged installation still needs the separately built C library and usually
+an explicit environment path. To build/install the Perl modules locally, use
+`perl Makefile.PL`, `make`, and `make install` inside `perl/` with a suitable Perl
+installation prefix. The distribution does not bundle the C library.
+
+The C library is described in [the C page](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/c-api.md). Codes and details of the C errors are in [C codes and details](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/c-api.md#codes-and-details). Domains and the order of coefficients are in [the specifications](https://github.com/ricemath/ricemath-chem-props/blob/main/spec/).
+
+### Lint and tests
+
+Run `tools/gate.sh` from the repository root; successful completion ends with
+`GATE GREEN`. Its Perl steps check every `.pm`, `.t`, `.pl`, and `Makefile.PL`
+with `perl -c`, check module POD with `podchecker`, run `perlcritic` at severity 3
+with `perl/.perlcriticrc` when available, and compare `perltidy -st` output with
+each file using `perl/.perltidyrc` when available. A lint exception must use
+`## no critic (Policy::Name) -- reason`, naming the precise policy and reason.
+
+When FFI::Platypus and Test2::V0 are available, the gate builds the C library and
+Rust fixture replay helper, sets `RICEMATH_CHEM_PROPS_LIB` and
+`RICEMATH_CHEM_PROPS_RESULTS`, and runs `prove -I perl/lib -r perl/t`. When either
+Perl dependency is missing, that prove step prints a reason and is skipped.
+The existing replay tests compare generated fixtures against Rust results;
+no expected property values are handwritten in fixtures.
+
+For the documentation and packaging checks alone, after building the C library:
+
+```sh
+prove -I perl/lib perl/t/20-docs.t perl/t/21-dist.t
+```
+
+`20-docs.t` checks every optional export is in the API table, the Perl block below
+is exactly the example script, and each output line matches the marked block.
+A difference names the output line. `21-dist.t` copies `perl/` to a temporary
+directory outside the checkout, runs `perl Makefile.PL`, `make distcheck`, and
+`make dist`, and checks the manifest and resulting tarball. It cleans up the
+copy and skips with a reason when `make` is unavailable. These checks publish
+nothing and leave no build or archive files in `perl/`.
+
+The page test `perl/t/20-docs.t` checks that every export is in the function table, that the full script is the block of this page, and that each output line matches. It also runs each block marked `perl example` and compares its output with the block after it. The Rust test `tests/perl_page_examples.rs` replays each example call through the Rust core and compares the result with the page.
+
+Not in this language: batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch (the batch functions of the Rust crate).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+

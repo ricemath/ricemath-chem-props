@@ -19,7 +19,9 @@ for my $file (qw(inverse mixture)) {
     my $path = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir,
         'tests', 'data', "$file.tsv" );
     open my $fh, '<', $path or croak "open references: $!";
-    while ( my $line = <$fh> ) {
+    my @lines = <$fh>;
+    close $fh or croak "close references: $!";
+    for my $line (@lines) {
         next if $line =~ /^\#/msx;
         chomp $line;
         my @row  = split /\t/msx, $line;
@@ -56,7 +58,8 @@ for my $file (qw(inverse mixture)) {
         }
         $seen{$name} = 1;
     }
-    close $fh or croak "close references: $!";
 }
 is( scalar keys %seen, 14, 'all fourteen functions' );
 done_testing;
+
+1;
