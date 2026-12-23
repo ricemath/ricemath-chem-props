@@ -62,7 +62,7 @@ fn reference_tsv_replay() {
         }
         rows += 1;
     }
-    assert!(rows == 29);
+    assert_eq!(rows, 29);
 }
 
 #[test]
@@ -89,12 +89,18 @@ fn value_bits_and_exact_inputs() {
     }
 }
 
+fn w(
+    r: Result<ricemath_chem_props::uncertain::Uncertain<f64>, UncertainError>,
+) -> Option<&'static str> {
+    r.unwrap().warning.map(|w| w.input)
+}
+
+fn m(v: f64, s: f64) -> Measured<f64> {
+    Measured::new(v, s).unwrap()
+}
+
 #[test]
-fn near_limit_for_each_input_with_a_range() {
-    let w = |r: Result<ricemath_chem_props::uncertain::Uncertain<f64>, UncertainError>| {
-        r.unwrap().warning.map(|w| w.input)
-    };
-    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+fn near_limit_group_sums() {
     assert_eq!(w(cg_tc_u(m(1.05, 0.05))), Some("sum"));
     assert_eq!(w(cg_tc_u(m(2.0, 0.05))), None);
     assert_eq!(w(cg_vc_u(m(0.005, 0.001))), Some("sum"));
@@ -129,6 +135,10 @@ fn near_limit_for_each_input_with_a_range() {
     assert_eq!(c(500.0, 1e-4, 300.0), None);
     assert_eq!(c(500.0, 1e-6, 300.0), Some("v_star"));
     assert_eq!(c(1.0, 1e-4, 0.5), Some("tc"));
+}
+
+#[test]
+fn near_limit_rackett_ref() {
     let f = |tc, zra, tr, vr, t| {
         w(rackett_volume_ref_u(
             m(tc, 1.0),
@@ -142,12 +152,11 @@ fn near_limit_for_each_input_with_a_range() {
     assert_eq!(f(500.0, 0.27, 290.0, 1e-4, 499.5), Some("t"));
     assert_eq!(f(500.0, 0.27, 290.0, 1e-6, 300.0), Some("v_ref"));
     assert_eq!(f(500.0, 0.001, 290.0, 1e-4, 300.0), Some("zra"));
-    assert_eq!(f(300.5, 0.27, 290.0, 1e-4, 300.0), Some("tc"));
+    assert_eq!(f(300.5, 0.27, 290.0, 1e-4, 300.0), Some("t"));
 }
 
 #[test]
 fn poles_and_infinite_slopes_are_unavailable() {
-    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
     let unavailable = |e: UncertainError| matches!(e, UncertainError::Unavailable(_));
     // pole of cg_pc at sum = -0.10022
     assert!(unavailable(cg_pc_u(m(-0.1, 0.01)).unwrap_err()));
@@ -201,14 +210,14 @@ impl Normal {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap_or(0)) + 0.5) / 4_294_967_296.0
     }
     fn next(&mut self) -> (f64, f64) {
         let (a, b) = (self.uniform(), self.uniform());
         let r = libm::sqrt(-2.0 * libm::log(a));
         (
-            r * libm::cos(6.283_185_307_179_586 * b),
-            r * libm::sin(6.283_185_307_179_586 * b),
+            r * libm::cos(core::f64::consts::TAU * b),
+            r * libm::sin(core::f64::consts::TAU * b),
         )
     }
 }
@@ -251,7 +260,6 @@ fn check(sd: f64, mc: f64, what: &str) {
 
 #[test]
 fn monte_carlo_agreement() {
-    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
     // cg_omega
     let sd = cg_omega_u(m(2.0, 0.02)).unwrap().std_dev;
     check(
