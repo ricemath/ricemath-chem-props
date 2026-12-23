@@ -95,12 +95,8 @@ static TABLE: [Entry; 38] = [
     entry!("riedel_enthalpy", rm_chemprops_riedel_enthalpy_propagate, rm_chemprops_riedel_enthalpy_propagate_f32, A3, rm_chemprops_riedel_enthalpy_u),
     entry!("chen_enthalpy", rm_chemprops_chen_enthalpy_propagate, rm_chemprops_chen_enthalpy_propagate_f32, A3, rm_chemprops_chen_enthalpy_u),
     entry!("lorentz_sigma", rm_chemprops_lorentz_sigma_propagate, rm_chemprops_lorentz_sigma_propagate_f32, A2, rm_chemprops_lorentz_sigma_u),
-    entry!("berthelot_epsilon", rm_chemprops_berthelot_epsilon_propagate, rm_chemprops_berthelot_epsilon_propagate_f32, A3, rm_chemprops_berthelot_epsilon_u)),
+    entry!("berthelot_epsilon", rm_chemprops_berthelot_epsilon_propagate, rm_chemprops_berthelot_epsilon_propagate_f32, A3, rm_chemprops_berthelot_epsilon_u),
 ];
-
-fn table() -> &'static [Entry] {
-    &TABLE
-}
 
 const RECORDS: [(&str, &str); 12] = [
     ("antoine", "250;450;5.0 1200.0 -40.0"),
@@ -125,7 +121,10 @@ fn record_c(form: &str) -> CRecord {
         parts.next().unwrap_or(""),
         parts.next().unwrap_or(""),
     );
-    let line = format!("example;;;p;{form};{lo};{hi};{k}");
+    parse_c(&format!("example;;;p;{form};{lo};{hi};{k}"))
+}
+
+fn parse_c(line: &str) -> CRecord {
     let mut out = CRecord::default();
     // SAFETY: the line bytes and the output are valid for this call.
     let code = unsafe {
@@ -225,16 +224,15 @@ fn rows() -> Vec<(String, Vec<f64>, f64, Vec<f64>)> {
 type RecordRows = ((i32, Out<f64>, f64), (i32, Out<f64>));
 
 /// Calls a record form through the C `_propagate` and `_u` entries.
-fn record_rows(form: &str, x: f64) -> RecordRows {
-    let rec = record_c(form);
+fn record_rows(rec: &CRecord, x: f64, s: f64) -> RecordRows {
     let mut out = NOTHING;
     let mut g = [-7.0];
     // SAFETY: the record, the arrays and the outputs are valid for this call.
     let a = unsafe {
         c::rm_chemprops_record_eval_propagate(
-            &raw const rec,
+            rec,
             [x].as_ptr(),
-            [0.0].as_ptr(),
+            [s].as_ptr(),
             core::ptr::null(),
             &raw mut out,
             g.as_mut_ptr(),
@@ -246,10 +244,10 @@ fn record_rows(form: &str, x: f64) -> RecordRows {
     // SAFETY: the record and the output are valid for this call.
     let b = unsafe {
         c::rm_chemprops_record_eval_u(
-            &raw const rec,
+            rec,
             M {
                 value: x,
-                std_dev: 0.0,
+                std_dev: s,
             },
             &raw mut out2,
             core::ptr::null_mut(),
@@ -260,7 +258,7 @@ fn record_rows(form: &str, x: f64) -> RecordRows {
 
 #[test]
 fn reference_propagation_both_forms() {
-    let t = table();
+    let t = &TABLE;
     let mut seen = 0;
     for (name, x, value, grad) in rows() {
         let zero = vec![0.0; x.len()];
@@ -301,7 +299,7 @@ fn reference_propagation_both_forms() {
 
 #[test]
 fn single_precision_rounds_once() {
-    let t = table();
+    let t = &TABLE;
     for (name, x, _, _) in rows() {
         let Some(base) = name.strip_suffix("_propagate") else {
             continue;
@@ -345,7 +343,7 @@ fn entry_named<'a>(t: &'a [Entry], name: &str) -> &'a Entry {
 
 #[test]
 fn correlated_variance_matches_the_pair_sum() {
-    let t = table();
+    let t = &TABLE;
     let e = entry_named(t, "joback_pc");
     let x = [30.0, 0.1];
     let u = [0.4, 0.002];
@@ -372,7 +370,7 @@ fn correlated_variance_matches_the_pair_sum() {
 
 #[test]
 fn exact_inputs_keep_their_derivatives() {
-    let t = table();
+    let t = &TABLE;
     let e = entry_named(t, "joback_pc");
     let x = [30.0, 0.1];
     let (_, all_exact, g, _) = call(e, &x, &[0.0, 0.0], None);
@@ -385,7 +383,7 @@ fn exact_inputs_keep_their_derivatives() {
 
 #[test]
 fn near_limit_note_names_the_input() {
-    let t = table();
+    let t = &TABLE;
     let (code, out, _) = call_u(entry_named(t, "cg_tc"), &[1.05], &[0.05]);
     assert_eq!((code, out.note), (0, 1 + 256));
     let (code, out, _) = call_u(entry_named(t, "joback_tc"), &[10.0, 0.3], &[6.0, 0.0]);
@@ -400,7 +398,7 @@ fn near_limit_note_names_the_input() {
 
 #[test]
 fn unavailable_single_output_fails_and_commits_nothing() {
-    let t = table();
+    let t = &TABLE;
     let e = entry_named(t, "cg_pc");
     let (code, out, g, d) = call(e, &[-0.1], &[0.01], None);
     assert_eq!(code & 255, c::RM_CHEMPROPS_NO_VALUE);
@@ -410,7 +408,7 @@ fn unavailable_single_output_fails_and_commits_nothing() {
 
 #[test]
 fn invalid_inputs_are_named_and_commit_nothing() {
-    let t = table();
+    let t = &TABLE;
     let e = entry_named(t, "joback_pc");
     for bad in [-1.0, f64::INFINITY, f64::NAN] {
         let (code, out, g, d) = call(e, &[30.0, 0.1], &[0.1, bad], None);
