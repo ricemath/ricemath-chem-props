@@ -263,7 +263,7 @@ pub fn lydersen_tc_propagate<T: Float>(
 fn grad_ly_pc(x: [f64; 2]) -> [f64; 2] {
     let [mw, s] = x;
     let d = 0.34 + s;
-    [101325.0 / (d * d), -2.0 * 101325.0 * mw / (d * d * d)]
+    [101_325.0 / (d * d), -2.0 * 101_325.0 * mw / (d * d * d)]
 }
 
 /// Pole at `d = 0.34 + sum = 0`.
