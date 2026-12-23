@@ -11,9 +11,16 @@ fn sections() -> Vec<(String, Vec<String>)> {
         let mut parts = block.split("\n\n");
         let name = parts.next().unwrap_or("").trim().to_string();
         let paras: Vec<String> = parts.map(|p| p.to_string()).collect();
+        if !paras.first().is_some_and(|p| p.starts_with("**In plain words:**")) {
+            continue;
+        }
         out.push((name, paras));
     }
     out
+}
+
+fn anchor(h: &str) -> String {
+    h.to_lowercase().chars().filter(|c| c.is_alphanumeric() || *c == '_' || *c == '-').collect()
 }
 
 fn sentences(p: &str) -> usize {
@@ -47,16 +54,16 @@ fn each_function_has_ordered_detail_paragraphs() {
 #[test]
 fn how_it_fits_links_a_real_anchor() {
     let secs = sections();
-    let names: HashSet<&str> = secs.iter().map(|s| s.0.as_str()).collect();
+    let names: HashSet<String> = secs.iter().map(|s| anchor(&s.0)).collect();
     for (name, paras) in &secs {
         let fits = &paras[2];
         let ok = fits.split("](#").skip(1).any(|r| {
             let a = r.split(')').next().unwrap_or("");
-            a != name && names.contains(a)
+            a != anchor(name) && names.contains(a)
         });
         assert!(ok, "{name} links no other function");
         let n = sentences(fits);
-        assert!((1..=3).contains(&n) || n <= 5, "{name} fits has {n} sentences");
+        assert!((1..=3).contains(&n), "{name} fits has {n} sentences");
     }
 }
 
