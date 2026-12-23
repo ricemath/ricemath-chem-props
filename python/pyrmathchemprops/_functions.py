@@ -97,22 +97,33 @@ _PART2 = {
     "parse_record": (("line",), ("text",)),
     "record_eval": (("record", "t"), ("record", "real")),
 }
-_PART2.update({
-    "wagner_temperature": (('coef', 'tc', 'pc', 'p', 't_lo', 't_hi'), ('a4', 'real', 'real', 'real', 'real', 'real')),
-    "wagner36_temperature": (('coef', 'tc', 'pc', 'p', 't_lo', 't_hi'), ('a4', 'real', 'real', 'real', 'real', 'real')),
-    "dippr_100_temperature": (('c', 'y', 't_lo', 't_hi'), ('a5', 'real', 'real', 'real')),
-    "dippr_101_temperature": (('c', 'y', 't_lo', 't_hi'), ('a5', 'real', 'real', 'real')),
-    "dippr_102_temperature": (('c', 'y', 't_lo', 't_hi'), ('a4', 'real', 'real', 'real')),
-    "dippr_104_temperature": (('c', 'y', 't_lo', 't_hi'), ('a5', 'real', 'real', 'real')),
-    "dippr_105_temperature": (('c', 'y', 't_lo', 't_hi'), ('a4', 'real', 'real', 'real')),
-    "dippr_106_temperature": (('c', 'tc', 'y', 't_lo', 't_hi'), ('a5', 'real', 'real', 'real', 'real')),
-    "dippr_107_temperature": (('c', 'y', 't_lo', 't_hi'), ('a5', 'real', 'real', 'real')),
-    "kay_tc": (('x', 'tc'), ('slice', 'slice')),
-    "kay_pc": (('x', 'pc'), ('slice', 'slice')),
-    "kay_omega": (('x', 'omega'), ('slice', 'slice')),
-    "lorentz_sigma": (('sigma_i', 'sigma_j'), ('real', 'real')),
-    "berthelot_epsilon": (('eps_i', 'eps_j', 'k_ij'), ('real', 'real', 'real')),
-})
+_PART2.update(
+    {
+        "wagner_temperature": (
+            ("coef", "tc", "pc", "p", "t_lo", "t_hi"),
+            ("a4", "real", "real", "real", "real", "real"),
+        ),
+        "wagner36_temperature": (
+            ("coef", "tc", "pc", "p", "t_lo", "t_hi"),
+            ("a4", "real", "real", "real", "real", "real"),
+        ),
+        "dippr_100_temperature": (("c", "y", "t_lo", "t_hi"), ("a5", "real", "real", "real")),
+        "dippr_101_temperature": (("c", "y", "t_lo", "t_hi"), ("a5", "real", "real", "real")),
+        "dippr_102_temperature": (("c", "y", "t_lo", "t_hi"), ("a4", "real", "real", "real")),
+        "dippr_104_temperature": (("c", "y", "t_lo", "t_hi"), ("a5", "real", "real", "real")),
+        "dippr_105_temperature": (("c", "y", "t_lo", "t_hi"), ("a4", "real", "real", "real")),
+        "dippr_106_temperature": (
+            ("c", "tc", "y", "t_lo", "t_hi"),
+            ("a5", "real", "real", "real", "real"),
+        ),
+        "dippr_107_temperature": (("c", "y", "t_lo", "t_hi"), ("a5", "real", "real", "real")),
+        "kay_tc": (("x", "tc"), ("slice", "slice")),
+        "kay_pc": (("x", "pc"), ("slice", "slice")),
+        "kay_omega": (("x", "omega"), ("slice", "slice")),
+        "lorentz_sigma": (("sigma_i", "sigma_j"), ("real", "real")),
+        "berthelot_epsilon": (("eps_i", "eps_j", "k_ij"), ("real", "real", "real")),
+    }
+)
 PARAMETERS.update({name: params for name, (params, _) in _PART2.items()})
 PROTOTYPES.update(
     {

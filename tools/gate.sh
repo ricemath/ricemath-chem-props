@@ -530,6 +530,9 @@ mkdir -p target/pyo3/pkg
 cp target/pyo3/release/lib_native_pyo3.so target/pyo3/pkg/_native_pyo3.abi3.so
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" RICEMATH_CHEM_PROPS_PYO3_DIR="$PWD/target/pyo3/pkg" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 
+step "Python: inverse and mixture reference replay, ctypes and pyo3"
+node python/tests/inverse-mixture.mjs
+
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
 python3 -I -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
 REPO=$PWD
@@ -587,6 +590,24 @@ cp -R perl/. "$PERL_SRC_TMP/"
 tar -xzf "$PERL_SRC_TMP/Math-RiceMath-ChemProps-v0.1.2.tar.gz" -C "$PERL_UNPACK_TMP"
 (cd "$PERL_UNPACK_TMP/Math-RiceMath-ChemProps-v0.1.2" && perl Makefile.PL && RICEMATH_CHEM_PROPS_LIB="$PERL_LIB_FILE" make test)
 rm -rf "$PERL_SRC_TMP" "$PERL_UNPACK_TMP"
+
+step "R, Fortran and COBOL: inverse and mixture reference replay"
+# The R package metadata has no maintainer email. Exercise its registered C boundary
+# and public wrappers directly, without substituting contact information.
+R_BINDING_HOME="${RICEMATH_R_HOME:-$HOME/.local/rlang}"
+R_BINDING_SCRIPT="$R_BINDING_HOME/bin/Rscript"
+[ -x "$R_BINDING_SCRIPT" ] || fail "required Rscript is missing"
+require_tool gfortran
+require_tool fpm
+require_tool cobc
+mkdir -p target/r target/cobol
+cc -shared -fPIC -std=c99 -I"$R_BINDING_HOME/lib/R/include" -Icapi/include   r/src/chemprops_r.c -Ltarget/release -Wl,-rpath,"$PWD/target/release"   -lricemath_chem_props_capi -L"$R_BINDING_HOME/lib/R/lib" -lR -o target/r/ricemathchemprops.so
+"$R_BINDING_SCRIPT" r/tests/inverse-mixture.R
+REPO=$PWD
+(cd fortran && fpm test --compiler gfortran --target inverse_mixture   --flag "-Wall -Wextra -Werror -std=f2018"   --link-flag "-L$REPO/target/release -Wl,-rpath,$REPO/target/release")
+cc -std=c99 -Wall -Wextra -Werror -Icapi/include -c cobol/src/f32.c -o target/cobol/f32.o
+cobc -x -free -Wall -fstatic-call -Icobol/copy -o target/cobol/inverse-mixture   cobol/test/inverse-mixture.cob target/cobol/f32.o -Ltarget/release -lricemath_chem_props_capi   -Q "-Wl,-rpath,$PWD/target/release"
+target/cobol/inverse-mixture
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

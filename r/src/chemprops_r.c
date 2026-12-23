@@ -150,8 +150,11 @@ SEXP chemprops_call(SEXP id, SEXP args) {
 }
 
 SEXP chemprops_names(void) {
-  SEXP r = PROTECT(allocVector(STRSXP, NENTRY));
+  SEXP r = PROTECT(allocVector(STRSXP, NENTRY + 3));
   for (int i = 0; i < NENTRY; i++) SET_STRING_ELT(r, i, mkChar(TABLE[i].name));
+  SET_STRING_ELT(r, NENTRY, mkChar("kay_tc"));
+  SET_STRING_ELT(r, NENTRY + 1, mkChar("kay_pc"));
+  SET_STRING_ELT(r, NENTRY + 2, mkChar("kay_omega"));
   UNPROTECT(1);
   return r;
 }
