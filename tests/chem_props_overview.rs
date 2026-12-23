@@ -124,3 +124,29 @@ fn overview_links_are_english_wikipedia_only() {
         assert!(part.ends_with("en.wikipedia.org"));
     }
 }
+
+#[test]
+fn first_terms_have_hover_definitions() {
+    // Given the introduction, when terms first appear, then the reader can hover for their meaning.
+    let page = page();
+    let intro = section(&page, "## In plain words");
+    for term in ["pure chemical", "mole", "ideal gas", "coefficient", "Antoine"] {
+        assert!(intro.contains(&format!(">{term}</abbr>")), "missing hover for {term}");
+    }
+    assert!(intro.contains("t + c` must be above 0"));
+    assert!(intro.contains("temperature unit"));
+}
+
+#[test]
+fn group_drawing_follows_the_inputs() {
+    // Given the group map, when the arrows are read, then sums feed estimates and coefficients feed heat calls.
+    let drawing = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/docs/images/function-groups.svg"
+    ))
+    .unwrap();
+    for label in ["Counts + contributions", "group_sum", "Property estimates", "Your coefficients", "Ideal-gas heat"] {
+        assert!(drawing.contains(label), "missing input or step: {label}");
+    }
+    assert!(!drawing.contains("Group sum feeds constants"));
+}
