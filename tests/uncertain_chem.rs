@@ -30,6 +30,12 @@ const RECORDS: [(&str, &str); 12] = [
     ("shomate", "200;1000;25 50 -20 5 0.1 0 0 0"),
 ];
 
+/// The record of a form; the text is leaked, which a test may do.
+fn record(form: &str) -> ricemath_chem_props::loader::Record<'static> {
+    let line: &'static str = Box::leak(record_line(form).into_boxed_str());
+    parse_record(line).unwrap().unwrap()
+}
+
 fn record_line(form: &str) -> String {
     let body = RECORDS
         .iter()
@@ -593,10 +599,10 @@ fn part3_near_limit() {
     assert_eq!(
         w(lee_kesler_acentric_u(
             m(640.0, 1.0),
-            m(3.2e6, 1e4),
-            m(639.0, 1.0)
+            m(3.2e6, 3e6),
+            m(400.0, 1.0)
         )),
-        Some("tb")
+        Some("pc")
     );
     assert_eq!(
         w(lee_kesler_acentric_u(
@@ -691,8 +697,22 @@ fn part3_poles_and_no_slope() {
         record_eval_propagate(&rec, [600.0], [0.0], None).unwrap_err()
     ));
     // the plain error stays an error
+    // at t = tc the slope of Pitzer is infinite: unavailable with an uncertain input, std_dev 0 with exact inputs
+    assert!(unavailable(
+        pitzer_enthalpy_u(m(560.0, 1.0), m(0.35, 0.01), m(560.0, 0.1)).unwrap_err()
+    ));
+    assert_eq!(
+        pitzer_enthalpy_u(m(560.0, 0.0), m(0.35, 0.0), m(560.0, 0.0))
+            .unwrap()
+            .std_dev,
+        0.0
+    );
+    // f1(tb / tc) has its zero at tb = tc: a pole within 2 standard deviations of it
+    assert!(unavailable(
+        lee_kesler_acentric_u(m(640.0, 1.0), m(3.2e6, 1e4), m(639.0, 1.0)).unwrap_err()
+    ));
     assert!(matches!(
-        pitzer_enthalpy_u(m(560.0, 1.0), m(0.35, 0.01), m(560.0, 0.1)).unwrap_err(),
+        pitzer_enthalpy_u(m(560.0, 1.0), m(0.35, 0.01), m(561.0, 0.1)).unwrap_err(),
         UncertainError::Plain(_)
     ));
     assert!(matches!(
@@ -735,7 +755,7 @@ fn part3_bad_std_dev_and_correlation() {
         .unwrap_err(),
         UncertainError::BadCorrelation { .. }
     ));
-    let rec = parse_record(&record_line("dippr100")).unwrap().unwrap();
+    let rec = record("dippr100");
     assert_eq!(
         record_eval_propagate(&rec, [300.0], [-1.0], None).unwrap_err(),
         UncertainError::BadStdDev { input: "t" }
