@@ -160,6 +160,14 @@ class Specs:
         self.status(where, top, listed, tests)
 
 
+def plain_name(name: str) -> str:
+    """Map `<name>_u`, `<name>_u_f32` and `<name>_propagate` to `<name>`."""
+    for suffix in ("_u_f32", "_u", "_propagate"):
+        if name.endswith(suffix):
+            return name[: -len(suffix)]
+    return name
+
+
 def main() -> int:
     """Check every spec; return the exit code."""
     state = Specs()
@@ -170,12 +178,12 @@ def main() -> int:
     errors += [
         f"src/{m}.rs: pub fn {n} is in no spec"
         for n, m in state.fns.items()
-        if n not in state.owner
+        if n not in state.owner and plain_name(n) not in state.owner
     ]
     errors += [
         f"tests/fixtures: function {n} is in no spec"
         for n in sorted(state.fixture_functions - {"function"})
-        if n not in state.owner
+        if n not in state.owner and plain_name(n) not in state.owner
     ]
     for e in errors:
         print(f"check_specs: {e}", file=sys.stderr)
