@@ -186,7 +186,214 @@ def sato_riedel_conductivity(tc: Num, tb: Num, mw: Num, t: Num) -> Num:
     return (mp.mpf("1.11") / mp.sqrt(mw)) * (3 + 20 * mp.power(w, e)) / (3 + 20 * mp.power(wb, e))
 
 
+def eucken_conductivity(mw: Num, cv: Num, eta: Num) -> Num:
+    """Eucken gas conductivity."""
+    return eta * (cv + mp.mpf("2.25") * R) / (mw * mp.mpf("1e-3"))
+
+
+def eucken_modified_conductivity(mw: Num, cv: Num, eta: Num) -> Num:
+    """Modified Eucken gas conductivity."""
+    return eta * (mp.mpf("1.32") * cv + mp.mpf("1.77") * R) / (mw * mp.mpf("1e-3"))
+
+
+def antoine_pressure(a: Num, b: Num, c: Num, t: Num) -> Num:
+    """Antoine vapor pressure, base 10."""
+    return mp.power(10, a - b / (t + c))
+
+
+def antoine_temperature(a: Num, b: Num, c: Num, p: Num) -> Num:
+    """Antoine temperature from the pressure."""
+    return b / (a - mp.log10(p)) - c
+
+
+def _lk_terms(tr: Num) -> tuple[Num, Num]:
+    """Lee-Kesler f0 and f1."""
+    f0 = mp.mpf("5.92714") - mp.mpf("6.09648") / tr - mp.mpf("1.28862") * mp.log(tr)
+    f0 += mp.mpf("0.169347") * tr**6
+    f1 = mp.mpf("15.2518") - mp.mpf("15.6875") / tr - mp.mpf("13.4721") * mp.log(tr)
+    f1 += mp.mpf("0.43577") * tr**6
+    return f0, f1
+
+
+def lee_kesler_pressure(tc: Num, pc: Num, omega: Num, t: Num) -> Num:
+    """Lee-Kesler vapor pressure."""
+    f0, f1 = _lk_terms(t / tc)
+    return pc * mp.exp(f0 + omega * f1)
+
+
+def ambrose_walton_pressure(tc: Num, pc: Num, omega: Num, t: Num) -> Num:
+    """Ambrose-Walton vapor pressure."""
+    tau = (tc - t) / tc
+    tr = t / tc
+    rows = [
+        ("-5.97616", "1.29874", "-0.60394", "-1.06841"),
+        ("-5.03365", "1.11505", "-5.41217", "-7.46628"),
+        ("-0.64771", "2.41539", "-4.26979", "3.25259"),
+    ]
+    g = [
+        (
+            mp.mpf(q0) * tau
+            + mp.mpf(q1) * tau ** mp.mpf("1.5")
+            + mp.mpf(q2) * tau ** mp.mpf("2.5")
+            + mp.mpf(q3) * tau**5
+        )
+        / tr
+        for q0, q1, q2, q3 in rows
+    ]
+    return pc * mp.exp(g[0] + omega * g[1] + omega * omega * g[2])
+
+
+def acentric_factor(pc: Num, psat: Num) -> Num:
+    """Acentric factor from a pressure at 0.7 tc."""
+    return -mp.log10(psat / pc) - 1
+
+
+def lee_kesler_acentric(tc: Num, pc: Num, tb: Num) -> Num:
+    """Lee-Kesler acentric factor."""
+    f0, f1 = _lk_terms(tb / tc)
+    return (mp.log(mp.mpf(101325) / pc) - f0) / f1
+
+
+def watson_enthalpy(tc: Num, t_ref: Num, h_ref: Num, n: Num, t: Num) -> Num:
+    """Watson scaling."""
+    return h_ref * mp.power((tc - t) / (tc - t_ref), n)
+
+
+def pitzer_enthalpy(tc: Num, omega: Num, t: Num) -> Num:
+    """Pitzer enthalpy of vaporization."""
+    w = (tc - t) / tc
+    return R * tc * (mp.mpf("7.08") * w ** mp.mpf("0.354") + mp.mpf("10.95") * omega * w ** mp.mpf("0.456"))
+
+
+def riedel_enthalpy(tc: Num, pc: Num, tb: Num) -> Num:
+    """Riedel enthalpy of vaporization at tb."""
+    tbr = tb / tc
+    k = mp.mpf("1.093") * R * tc * tbr
+    return k * (mp.log(pc / mp.mpf("1e5")) - mp.mpf("1.013")) / (mp.mpf("0.930") - tbr)
+
+
+def chen_enthalpy(tc: Num, pc: Num, tb: Num) -> Num:
+    """Chen enthalpy of vaporization at tb."""
+    tbr = tb / tc
+    k = R * tc * tbr
+    num = mp.mpf("3.978") * tbr - mp.mpf("3.958") + mp.mpf("1.555") * mp.log(pc / mp.mpf("1e5"))
+    return k * num / (mp.mpf("1.07") - tbr)
+
+
+def record_eval_antoine(t: Num) -> Num:
+    """Record form antoine: 5.0, 1200.0, -40.0."""
+    return antoine_pressure(mp.mpf("5.0"), mp.mpf("1200.0"), mp.mpf("-40.0"), t)
+
+
+def _wagner(t: Num, e3: Num, e4: Num) -> Num:
+    """Wagner form of a record: [-7.5, 1.6, -2.5, -3.0], tc 560, pc 4.5e6."""
+    tc = mp.mpf(560)
+    tau = (tc - t) / tc
+    s = mp.mpf("-7.5") * tau + mp.mpf("1.6") * tau ** mp.mpf("1.5")
+    s += mp.mpf("-2.5") * tau**e3 + mp.mpf("-3.0") * tau**e4
+    return mp.mpf("4.5e6") * mp.exp(tc / t * s)
+
+
+def record_eval_wagner25(t: Num) -> Num:
+    """Record form wagner25."""
+    return _wagner(t, mp.mpf("2.5"), mp.mpf(5))
+
+
+def record_eval_wagner36(t: Num) -> Num:
+    """Record form wagner36."""
+    return _wagner(t, mp.mpf(3), mp.mpf(6))
+
+
+def record_eval_dippr100(t: Num) -> Num:
+    """Record form dippr100: 2, 0.5, 1e-3, 1e-6, 1e-9."""
+    return 2 + mp.mpf("0.5") * t + mp.mpf("1e-3") * t**2 + mp.mpf("1e-6") * t**3 + mp.mpf("1e-9") * t**4
+
+
+def record_eval_dippr101(t: Num) -> Num:
+    """Record form dippr101: 20, -2000, -1.5, 1e-5, 2."""
+    return mp.exp(20 + mp.mpf(-2000) / t + mp.mpf("-1.5") * mp.log(t) + mp.mpf("1e-5") * t**2)
+
+
+def record_eval_dippr102(t: Num) -> Num:
+    """Record form dippr102: 1e-6, 0.8, 100, 1000."""
+    return mp.mpf("1e-6") * t ** mp.mpf("0.8") / (1 + mp.mpf(100) / t + mp.mpf(1000) / (t * t))
+
+
+def record_eval_dippr104(t: Num) -> Num:
+    """Record form dippr104: 0.1, -50, 1e6, -1e18, 1e20."""
+    return (
+        mp.mpf("0.1") - 50 / t + mp.mpf("1e6") / t**3 - mp.mpf("1e18") / t**8 + mp.mpf("1e20") / t**9
+    )
+
+
+def record_eval_dippr105(t: Num) -> Num:
+    """Record form dippr105: 100, 0.25, 600, 0.28."""
+    w = (600 - t) / 600
+    return 100 / mp.power(mp.mpf("0.25"), 1 + mp.power(w, mp.mpf("0.28")))
+
+
+def record_eval_dippr106(t: Num) -> Num:
+    """Record form dippr106: 5e4, 0.38, 0.1, -0.05, 0.02, tc 500."""
+    w = (500 - t) / 500
+    tr = t / 500
+    e = mp.mpf("0.38") + mp.mpf("0.1") * tr - mp.mpf("0.05") * tr**2 + mp.mpf("0.02") * tr**3
+    return mp.mpf("5e4") * mp.power(w, e)
+
+
+def record_eval_dippr107(t: Num) -> Num:
+    """Record form dippr107: 29000, 90000, 2000, 60000, 900."""
+    u = mp.mpf(2000) / t
+    v = mp.mpf(900) / t
+    return 29000 + 90000 * (u / mp.sinh(u)) ** 2 + 60000 * (v / mp.cosh(v)) ** 2
+
+
+def record_eval_nasa7(t: Num) -> Num:
+    """Record form nasa7: 3.5, 1e-3, -2e-7, 1e-10, -1e-14."""
+    return (
+        mp.mpf("3.5") + mp.mpf("1e-3") * t - mp.mpf("2e-7") * t**2 + mp.mpf("1e-10") * t**3 - mp.mpf("1e-14") * t**4
+    )
+
+
+def record_eval_shomate(t: Num) -> Num:
+    """Record form shomate: 25, 50, -20, 5, 0.1."""
+    s = t / 1000
+    return 25 + 50 * s - 20 * s**2 + 5 * s**3 + mp.mpf("0.1") / s**2
+
+
 POINTS: list[tuple[Callable[..., Num], list[list[str]]]] = [
+    (eucken_conductivity, [["44.0", "30.0", "1.0e-5"], ["16.0", "25.0", "2.0e-5"]]),
+    (eucken_modified_conductivity, [["44.0", "30.0", "1.0e-5"], ["16.0", "25.0", "2.0e-5"]]),
+    (antoine_pressure, [["5.0", "1200.0", "-40.0", "350.0"], ["8.0", "1500.0", "20.0", "300.0"]]),
+    (antoine_temperature, [["5.0", "1200.0", "-40.0", "1.0e3"], ["8.0", "1500.0", "20.0", "1.0e4"]]),
+    (
+        lee_kesler_pressure,
+        [["560.0", "4.5e6", "0.35", "300.0"], ["560.0", "4.5e6", "0.2", "559.0"]],
+    ),
+    (
+        ambrose_walton_pressure,
+        [["560.0", "4.5e6", "0.35", "300.0"], ["560.0", "4.5e6", "0.2", "559.0"]],
+    ),
+    (acentric_factor, [["4.5e6", "5.0e5"], ["3.0e6", "1.0e6"]]),
+    (lee_kesler_acentric, [["640.0", "3.2e6", "400.0"], ["560.0", "4.5e6", "350.0"]]),
+    (
+        watson_enthalpy,
+        [["560.0", "350.0", "30000.0", "0.38", "300.0"], ["560.0", "350.0", "30000.0", "1.2", "400.0"]],
+    ),
+    (pitzer_enthalpy, [["560.0", "0.35", "300.0"], ["560.0", "0.1", "500.0"]]),
+    (riedel_enthalpy, [["560.0", "4.5e6", "350.0"], ["600.0", "3.0e6", "400.0"]]),
+    (chen_enthalpy, [["560.0", "4.5e6", "350.0"], ["600.0", "3.0e6", "400.0"]]),
+    (record_eval_antoine, [["350.0"], ["400.0"]]),
+    (record_eval_wagner25, [["400.0"], ["300.0"]]),
+    (record_eval_wagner36, [["400.0"], ["300.0"]]),
+    (record_eval_dippr100, [["300.0"], ["350.0"]]),
+    (record_eval_dippr101, [["300.0"], ["350.0"]]),
+    (record_eval_dippr102, [["300.0"], ["350.0"]]),
+    (record_eval_dippr104, [["300.0"], ["350.0"]]),
+    (record_eval_dippr105, [["400.0"], ["300.0"]]),
+    (record_eval_dippr106, [["300.0"], ["400.0"]]),
+    (record_eval_dippr107, [["300.0"], ["350.0"]]),
+    (record_eval_nasa7, [["500.0"], ["800.0"]]),
+    (record_eval_shomate, [["500.0"], ["800.0"]]),
     (cg_tc, [["2.0"], ["5.5"], ["1.3"]]),
     (cg_tb, [["2.0"], ["7.1"]]),
     (cg_tm, [["2.0"], ["3.3"]]),
