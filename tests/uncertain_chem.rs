@@ -433,6 +433,7 @@ fn part3_value_bits_and_exact_inputs() {
 /// Given a nominal point within 2 standard deviations of an input limit, when the `_u` function
 /// runs, then the result has the `near_limit` warning that names the input.
 #[test]
+#[expect(clippy::cognitive_complexity, reason = "one flat list of asserts")]
 fn part3_near_limit() {
     macro_rules! nl {
         ($f:ident ($(($v:expr, $s:expr)),+) => $want:expr) => {
