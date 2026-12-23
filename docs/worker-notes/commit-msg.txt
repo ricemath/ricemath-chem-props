@@ -1,0 +1,3 @@
+CHEMPROPS-JAVA-2: README for the Maven dependency and the platform list
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
