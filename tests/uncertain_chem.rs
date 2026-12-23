@@ -37,10 +37,7 @@ fn record(form: &str) -> ricemath_chem_props::loader::Record<'static> {
 }
 
 fn record_line(form: &str) -> String {
-    let body = RECORDS
-        .iter()
-        .find(|r| r.0 == form)
-        .map_or("", |r| r.1);
+    let body = RECORDS.iter().find(|r| r.0 == form).map_or("", |r| r.1);
     let mut parts = body.splitn(3, ';');
     let (lo, hi, c) = (
         parts.next().unwrap_or(""),
@@ -57,7 +54,10 @@ fn close(a: f64, b: f64, tol: f64) -> bool {
 }
 
 /// Gradient and value of the `_propagate` form for a function name and its inputs.
-#[expect(clippy::cognitive_complexity, reason = "one flat table of function names")]
+#[expect(
+    clippy::cognitive_complexity,
+    reason = "one flat table of function names"
+)]
 fn propagate(name: &str, x: &[f64]) -> Option<(f64, Vec<f64>)> {
     macro_rules! one {
         ($f:ident) => {{
@@ -500,7 +500,11 @@ fn part3_value_bits_and_exact_inputs() {
 /// Given a nominal point within 2 standard deviations of an input limit, when the `_u` function
 /// runs, then the result has the `near_limit` warning that names the input.
 #[test]
-#[expect(clippy::too_many_lines, clippy::cognitive_complexity, reason = "one flat list of asserts")]
+#[expect(
+    clippy::too_many_lines,
+    clippy::cognitive_complexity,
+    reason = "one flat list of asserts"
+)]
 fn part3_near_limit() {
     assert_eq!(
         w(eucken_conductivity_u(
