@@ -150,11 +150,15 @@ fn maven_jdk_selection_accepts_supported_and_rejects_old_compilers() {
         "{}",
         String::from_utf8_lossy(&supported.stderr)
     );
-    assert!(fs::read_to_string(root.join("environment"))
-        .unwrap()
-        .contains("jdk25"));
-    assert!(fs::read_to_string(root.join("path"))
-        .unwrap()
-        .contains("jdk25/bin"));
+    assert!(
+        fs::read_to_string(root.join("environment"))
+            .unwrap()
+            .contains("jdk25")
+    );
+    assert!(
+        fs::read_to_string(root.join("path"))
+            .unwrap()
+            .contains("jdk25/bin")
+    );
     fs::remove_dir_all(root).unwrap();
 }
