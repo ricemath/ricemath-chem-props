@@ -217,8 +217,7 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_rackett_volume_f32(tc, pc, zra, t, out, detail) bind(C, &
-      & name='rm_chemprops_rackett_volume_f32') result(r)
+    function rm_chemprops_rackett_volume_f32(tc, pc, zra, t, out, detail) bind(C, name='rm_chemprops_rackett_volume_f32') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_float), value :: tc
       real(c_float), value :: pc
@@ -228,8 +227,7 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_rackett_volume_ref(tc, zra, t_ref, v_ref, t, out, detail) bind(C, &
-      & name='rm_chemprops_rackett_volume_ref') result(r)
+    function rm_chemprops_rackett_volume_ref(tc, zra, t_ref, v_ref, t, out, detail) bind(C, name='rm_chemprops_rackett_volume_ref') result(r)
       import :: c_int32_t, c_size_t, c_double, c_float, c_char, rm_detail_c, rm_record_c
       real(c_double), value :: tc
       real(c_double), value :: zra
