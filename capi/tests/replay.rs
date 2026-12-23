@@ -396,7 +396,7 @@ fn threads_match_serial() {
 }
 
 macro_rules! expansion_replay {
-    ($test:ident, $ty:ty, $eps:expr, $($name:literal => $export:ident($($arg:expr),*);)*) => {
+    ($test:ident, $ty:ty, $eps:expr, ($a:ident, $b:ident, $e:ident), $($name:literal => $export:ident($($arg:expr),*);)*) => {
         #[test]
         fn $test() {
             let mut rows = 0;
@@ -415,7 +415,7 @@ macro_rules! expansion_replay {
                     let mut detail = Detail::default();
                     // SAFETY: arrays are live for each call and outputs are writable and disjoint.
                     let code = unsafe { match (f[0], &a, &b, &extra) {
-                        $(($name, a, b, e) => c::$export($($arg,)* &mut out, &mut detail),)*
+                        $(($name, $a, $b, $e) => { let _ = ($a, $b, $e); c::$export($($arg,)* &mut out, &mut detail) },)*
                         _ => panic!("unknown expansion function"),
                     }};
                     assert_eq!(code, 0, "{line}: {detail:?}");
@@ -428,7 +428,7 @@ macro_rules! expansion_replay {
                     let before = out.to_bits();
                     // SAFETY: the same live buffers are reused, with a non-finite first input.
                     let code = unsafe { match (f[0], &a, &b, &extra) {
-                        $(($name, a, b, e) => c::$export($($arg,)* &mut out, &mut detail),)*
+                        $(($name, $a, $b, $e) => { let _ = ($a, $b, $e); c::$export($($arg,)* &mut out, &mut detail) },)*
                         _ => unreachable!(),
                     }};
                     assert_eq!(code, 257, "{line}: {detail:?}");
@@ -440,7 +440,7 @@ macro_rules! expansion_replay {
         }
     };
 }
-expansion_replay!(given_expansion_f64_when_called_then_references_and_errors, f64, f64::EPSILON,
+expansion_replay!(given_expansion_f64_when_called_then_references_and_errors, f64, f64::EPSILON, (a, b, e),
     "wagner_temperature" => rm_chemprops_wagner_temperature(a.as_ptr(), a[4], a[5], e[0], e[1], e[2]);
     "wagner36_temperature" => rm_chemprops_wagner36_temperature(a.as_ptr(), a[4], a[5], e[0], e[1], e[2]);
     "dippr_100_temperature" => rm_chemprops_dippr_100_temperature(a.as_ptr(), e[0], e[1], e[2]);
@@ -456,7 +456,7 @@ expansion_replay!(given_expansion_f64_when_called_then_references_and_errors, f6
     "lorentz_sigma" => rm_chemprops_lorentz_sigma(a[0], b[0]);
     "berthelot_epsilon" => rm_chemprops_berthelot_epsilon(a[0], b[0], e[0]);
 );
-expansion_replay!(given_expansion_f32_when_called_then_references_and_errors, f32, f64::from(f32::EPSILON),
+expansion_replay!(given_expansion_f32_when_called_then_references_and_errors, f32, f64::from(f32::EPSILON), (a, b, e),
     "wagner_temperature" => rm_chemprops_wagner_temperature_f32(a.as_ptr(), a[4], a[5], e[0], e[1], e[2]);
     "wagner36_temperature" => rm_chemprops_wagner36_temperature_f32(a.as_ptr(), a[4], a[5], e[0], e[1], e[2]);
     "dippr_100_temperature" => rm_chemprops_dippr_100_temperature_f32(a.as_ptr(), e[0], e[1], e[2]);
