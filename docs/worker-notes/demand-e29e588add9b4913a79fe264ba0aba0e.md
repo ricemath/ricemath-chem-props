@@ -8,3 +8,4 @@ Standard Rust tests and all 88 doctests passed; validation measurements match. G
 SIMD tests and ARM64 NEON checks passed. Gate is running the no_std host suite before the binding checks.
 No_std tests, documentation, microcontroller build and Go lint checks passed. Remaining gate checks cover language bindings and Excel/XLL.
 Go race tests, benchmarks and cross builds passed; the standalone-module check is running. No new failure or code change.
+Go and existing Ada suites passed. C generated header, exported symbols, C/C++ validity, 2253 smoke checks and documented examples passed; Java is running.
