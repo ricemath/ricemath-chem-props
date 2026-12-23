@@ -117,7 +117,13 @@ pub fn rackett_volume<T: Float>(tc: T, pc: T, zra: T, t: T) -> Result<T, Error> 
 /// ```
 /// use ricemath_chem_props::density::rackett_volume_ref;
 /// // Invented inputs, not property data.
-/// let value = rackett_volume_ref(640.0_f64, 0.27, 320.0, 0.0001, 400.0).unwrap();
+/// let value = rackett_volume_ref(
+///     640.0_f64,
+///     0.27,
+///     320.0,
+///     0.0001,
+///     400.0,
+/// ).unwrap();
 /// assert!(value.is_finite());
 /// ```
 ///
@@ -424,7 +430,11 @@ pub fn rackett_volume_u<T: Float>(
 /// ```
 /// use ricemath_chem_props::density::rackett_volume_propagate;
 /// // Invented inputs, not property data.
-/// let p = rackett_volume_propagate([500.0, 4.0e6, 0.27, 300.0], [1.0, 1.0e4, 0.002, 1.0], None).unwrap();
+/// let p = rackett_volume_propagate(
+///     [500.0, 4.0e6, 0.27, 300.0],
+///     [1.0, 1.0e4, 0.002, 1.0],
+///     None,
+/// ).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
 ///
@@ -485,7 +495,13 @@ const RACKETT_VOLUME_REF_SPEC: Spec<5> = Spec {
 /// use ricemath_chem_props::uncertain::Measured;
 /// use ricemath_chem_props::density::rackett_volume_ref_u;
 /// // Invented inputs, not property data.
-/// let r = rackett_volume_ref_u(Measured::new(500.0, 1.0).unwrap(), Measured::new(0.27, 0.002).unwrap(), Measured::new(290.0, 0.5).unwrap(), Measured::new(1.0e-4, 1.0e-6).unwrap(), Measured::new(350.0, 1.0).unwrap()).unwrap();
+/// let r = rackett_volume_ref_u(
+///     Measured::new(500.0, 1.0).unwrap(),
+///     Measured::new(0.27, 0.002).unwrap(),
+///     Measured::new(290.0, 0.5).unwrap(),
+///     Measured::new(1.0e-4, 1.0e-6).unwrap(),
+///     Measured::new(350.0, 1.0).unwrap(),
+/// ).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 ///
@@ -534,7 +550,11 @@ pub fn rackett_volume_ref_u<T: Float>(
 /// ```
 /// use ricemath_chem_props::density::rackett_volume_ref_propagate;
 /// // Invented inputs, not property data.
-/// let p = rackett_volume_ref_propagate([500.0, 0.27, 290.0, 1.0e-4, 350.0], [1.0, 0.002, 0.5, 1.0e-6, 1.0], None).unwrap();
+/// let p = rackett_volume_ref_propagate(
+///     [500.0, 0.27, 290.0, 1.0e-4, 350.0],
+///     [1.0, 0.002, 0.5, 1.0e-6, 1.0],
+///     None,
+/// ).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
 ///
@@ -594,7 +614,12 @@ const COSTALD_VOLUME_SPEC: Spec<4> = Spec {
 /// use ricemath_chem_props::uncertain::Measured;
 /// use ricemath_chem_props::density::costald_volume_u;
 /// // Invented inputs, not property data.
-/// let r = costald_volume_u(Measured::new(500.0, 1.0).unwrap(), Measured::new(1.0e-4, 1.0e-6).unwrap(), Measured::new(0.3, 0.01).unwrap(), Measured::new(300.0, 1.0).unwrap()).unwrap();
+/// let r = costald_volume_u(
+///     Measured::new(500.0, 1.0).unwrap(),
+///     Measured::new(1.0e-4, 1.0e-6).unwrap(),
+///     Measured::new(0.3, 0.01).unwrap(),
+///     Measured::new(300.0, 1.0).unwrap(),
+/// ).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 ///
@@ -636,7 +661,11 @@ pub fn costald_volume_u<T: Float>(
 /// ```
 /// use ricemath_chem_props::density::costald_volume_propagate;
 /// // Invented inputs, not property data.
-/// let p = costald_volume_propagate([500.0, 1.0e-4, 0.3, 300.0], [1.0, 1.0e-6, 0.01, 1.0], None).unwrap();
+/// let p = costald_volume_propagate(
+///     [500.0, 1.0e-4, 0.3, 300.0],
+///     [1.0, 1.0e-6, 0.01, 1.0],
+///     None,
+/// ).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
 ///

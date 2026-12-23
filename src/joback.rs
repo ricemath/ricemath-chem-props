@@ -687,7 +687,10 @@ const JOBACK_TC_SPEC: Spec<2> = Spec {
 /// use ricemath_chem_props::uncertain::Measured;
 /// use ricemath_chem_props::joback::joback_tc_u;
 /// // Invented inputs, not property data.
-/// let r = joback_tc_u(Measured::new(400.0, 2.0).unwrap(), Measured::new(0.3, 0.01).unwrap()).unwrap();
+/// let r = joback_tc_u(
+///     Measured::new(400.0, 2.0).unwrap(),
+///     Measured::new(0.3, 0.01).unwrap(),
+/// ).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 ///
@@ -779,7 +782,10 @@ const JOBACK_PC_SPEC: Spec<2> = Spec {
 /// use ricemath_chem_props::uncertain::Measured;
 /// use ricemath_chem_props::joback::joback_pc_u;
 /// // Invented inputs, not property data.
-/// let r = joback_pc_u(Measured::new(10.0, 0.0).unwrap(), Measured::new(0.1, 0.001).unwrap()).unwrap();
+/// let r = joback_pc_u(
+///     Measured::new(10.0, 0.0).unwrap(),
+///     Measured::new(0.1, 0.001).unwrap(),
+/// ).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 ///
