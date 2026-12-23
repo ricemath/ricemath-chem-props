@@ -67,7 +67,7 @@ fn maven_replay_uses_the_uploaded_artifact_layout() {
         .map(str::trim)
         .collect::<Vec<_>>()
         .join("\n");
-    assert!(!script.is_empty());
+    assert_ne!(script, "");
     let result = std::process::Command::new("bash")
         .args(["-e", "-o", "pipefail", "-c", &script])
         .current_dir(&root)
