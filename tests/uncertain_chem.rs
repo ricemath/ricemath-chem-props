@@ -251,8 +251,8 @@ fn monte_carlo(x: &[f64], u: &[f64], rho: f64, f: &dyn Fn(&[f64]) -> f64) -> f64
         s += v;
         s2 += v * v;
     }
-    let mean = s / n as f64;
-    libm::sqrt((s2 / n as f64 - mean * mean).max(0.0))
+    let mean = s / f64::from(n);
+    libm::sqrt((s2 / f64::from(n) - mean * mean).max(0.0))
 }
 
 fn check(sd: f64, mc: f64, what: &str) {
