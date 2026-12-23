@@ -68,94 +68,66 @@ program inverse_mixture
           if (precision == 1) then
             select case(trim(name))
             case('wagner_temperature')
-              call wagner_temperature( &
-                a(1:4), a(5), a(6), extra(1), extra(2), extra(3), out, status)
+              call wagner_temperature(a(1:4), a(5), a(6), extra(1), extra(2), extra(3), out, status)
             case('wagner36_temperature')
-              call wagner36_temperature( &
-                a(1:4), a(5), a(6), extra(1), extra(2), extra(3), out, status)
+              call wagner36_temperature(a(1:4), a(5), a(6), extra(1), extra(2), extra(3), out, status)
             case('dippr_100_temperature')
-              call dippr_100_temperature( &
-                a(1:5), extra(1), extra(2), extra(3), out, status)
+              call dippr_100_temperature(a(1:5), extra(1), extra(2), extra(3), out, status)
             case('dippr_101_temperature')
-              call dippr_101_temperature( &
-                a(1:5), extra(1), extra(2), extra(3), out, status)
+              call dippr_101_temperature(a(1:5), extra(1), extra(2), extra(3), out, status)
             case('dippr_102_temperature')
-              call dippr_102_temperature( &
-                a(1:4), extra(1), extra(2), extra(3), out, status)
+              call dippr_102_temperature(a(1:4), extra(1), extra(2), extra(3), out, status)
             case('dippr_104_temperature')
-              call dippr_104_temperature( &
-                a(1:5), extra(1), extra(2), extra(3), out, status)
+              call dippr_104_temperature(a(1:5), extra(1), extra(2), extra(3), out, status)
             case('dippr_105_temperature')
-              call dippr_105_temperature( &
-                a(1:4), extra(1), extra(2), extra(3), out, status)
+              call dippr_105_temperature(a(1:4), extra(1), extra(2), extra(3), out, status)
             case('dippr_106_temperature')
-              call dippr_106_temperature( &
-                a(1:5), a(6), extra(1), extra(2), extra(3), out, status)
+              call dippr_106_temperature(a(1:5), a(6), extra(1), extra(2), extra(3), out, status)
             case('dippr_107_temperature')
-              call dippr_107_temperature( &
-                a(1:5), extra(1), extra(2), extra(3), out, status)
+              call dippr_107_temperature(a(1:5), extra(1), extra(2), extra(3), out, status)
             case('kay_tc')
-              call kay_tc( &
-                a(1:n), b(1:m), out, status)
+              call kay_tc(a(1:n), b(1:m), out, status)
             case('kay_pc')
-              call kay_pc( &
-                a(1:n), b(1:m), out, status)
+              call kay_pc(a(1:n), b(1:m), out, status)
             case('kay_omega')
-              call kay_omega( &
-                a(1:n), b(1:m), out, status)
+              call kay_omega(a(1:n), b(1:m), out, status)
             case('lorentz_sigma')
-              call lorentz_sigma( &
-                a(1), b(1), out, status)
+              call lorentz_sigma(a(1), b(1), out, status)
             case('berthelot_epsilon')
-              call berthelot_epsilon( &
-                a(1), b(1), extra(1), out, status)
+              call berthelot_epsilon(a(1), b(1), extra(1), out, status)
             case default
               error stop 'unknown reference function'
             end select
           else
             select case(trim(name))
             case('wagner_temperature')
-              call wagner_temperature_f32( &
-                af(1:4), af(5), af(6), ef(1), ef(2), ef(3), out32, status)
+              call wagner_temperature_f32(af(1:4), af(5), af(6), ef(1), ef(2), ef(3), out32, status)
             case('wagner36_temperature')
-              call wagner36_temperature_f32( &
-                af(1:4), af(5), af(6), ef(1), ef(2), ef(3), out32, status)
+              call wagner36_temperature_f32(af(1:4), af(5), af(6), ef(1), ef(2), ef(3), out32, status)
             case('dippr_100_temperature')
-              call dippr_100_temperature_f32( &
-                af(1:5), ef(1), ef(2), ef(3), out32, status)
+              call dippr_100_temperature_f32(af(1:5), ef(1), ef(2), ef(3), out32, status)
             case('dippr_101_temperature')
-              call dippr_101_temperature_f32( &
-                af(1:5), ef(1), ef(2), ef(3), out32, status)
+              call dippr_101_temperature_f32(af(1:5), ef(1), ef(2), ef(3), out32, status)
             case('dippr_102_temperature')
-              call dippr_102_temperature_f32( &
-                af(1:4), ef(1), ef(2), ef(3), out32, status)
+              call dippr_102_temperature_f32(af(1:4), ef(1), ef(2), ef(3), out32, status)
             case('dippr_104_temperature')
-              call dippr_104_temperature_f32( &
-                af(1:5), ef(1), ef(2), ef(3), out32, status)
+              call dippr_104_temperature_f32(af(1:5), ef(1), ef(2), ef(3), out32, status)
             case('dippr_105_temperature')
-              call dippr_105_temperature_f32( &
-                af(1:4), ef(1), ef(2), ef(3), out32, status)
+              call dippr_105_temperature_f32(af(1:4), ef(1), ef(2), ef(3), out32, status)
             case('dippr_106_temperature')
-              call dippr_106_temperature_f32( &
-                af(1:5), af(6), ef(1), ef(2), ef(3), out32, status)
+              call dippr_106_temperature_f32(af(1:5), af(6), ef(1), ef(2), ef(3), out32, status)
             case('dippr_107_temperature')
-              call dippr_107_temperature_f32( &
-                af(1:5), ef(1), ef(2), ef(3), out32, status)
+              call dippr_107_temperature_f32(af(1:5), ef(1), ef(2), ef(3), out32, status)
             case('kay_tc')
-              call kay_tc_f32( &
-                af(1:n), bf(1:m), out32, status)
+              call kay_tc_f32(af(1:n), bf(1:m), out32, status)
             case('kay_pc')
-              call kay_pc_f32( &
-                af(1:n), bf(1:m), out32, status)
+              call kay_pc_f32(af(1:n), bf(1:m), out32, status)
             case('kay_omega')
-              call kay_omega_f32( &
-                af(1:n), bf(1:m), out32, status)
+              call kay_omega_f32(af(1:n), bf(1:m), out32, status)
             case('lorentz_sigma')
-              call lorentz_sigma_f32( &
-                af(1), bf(1), out32, status)
+              call lorentz_sigma_f32(af(1), bf(1), out32, status)
             case('berthelot_epsilon')
-              call berthelot_epsilon_f32( &
-                af(1), bf(1), ef(1), out32, status)
+              call berthelot_epsilon_f32(af(1), bf(1), ef(1), out32, status)
             case default
               error stop 'unknown reference function'
             end select

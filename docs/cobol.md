@@ -80,11 +80,7 @@ Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: fini
     move 450.0 to v-t-hi
     call "rm_chemprops_wagner_temperature" using
         by reference v-coef(1)
-        by value v-tc
-        by value v-pc
-        by value v-p
-        by value v-t-lo
-        by value v-t-hi
+        by value v-tc v-pc v-p v-t-lo v-t-hi
         by reference result-value RM-DETAIL
         returning status-code
     end-call
@@ -110,11 +106,7 @@ Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: fini
     move 450.0 to v-t-hi
     call "rm_chemprops_wagner36_temperature" using
         by reference v-coef(1)
-        by value v-tc
-        by value v-pc
-        by value v-p
-        by value v-t-lo
-        by value v-t-hi
+        by value v-tc v-pc v-p v-t-lo v-t-hi
         by reference result-value RM-DETAIL
         returning status-code
     end-call
@@ -139,9 +131,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     move 450.0 to v-t-hi
     call "rm_chemprops_dippr_100_temperature" using
         by reference v-c(1)
-        by value v-y
-        by value v-t-lo
-        by value v-t-hi
+        by value v-y v-t-lo v-t-hi
         by reference result-value RM-DETAIL
         returning status-code
     end-call
@@ -166,9 +156,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     move 450.0 to v-t-hi
     call "rm_chemprops_dippr_101_temperature" using
         by reference v-c(1)
-        by value v-y
-        by value v-t-lo
-        by value v-t-hi
+        by value v-y v-t-lo v-t-hi
         by reference result-value RM-DETAIL
         returning status-code
     end-call
@@ -192,9 +180,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     move 450.0 to v-t-hi
     call "rm_chemprops_dippr_102_temperature" using
         by reference v-c(1)
-        by value v-y
-        by value v-t-lo
-        by value v-t-hi
+        by value v-y v-t-lo v-t-hi
         by reference result-value RM-DETAIL
         returning status-code
     end-call
@@ -219,9 +205,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     move 450.0 to v-t-hi
     call "rm_chemprops_dippr_104_temperature" using
         by reference v-c(1)
-        by value v-y
-        by value v-t-lo
-        by value v-t-hi
+        by value v-y v-t-lo v-t-hi
         by reference result-value RM-DETAIL
         returning status-code
     end-call
@@ -245,9 +229,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     move 450.0 to v-t-hi
     call "rm_chemprops_dippr_105_temperature" using
         by reference v-c(1)
-        by value v-y
-        by value v-t-lo
-        by value v-t-hi
+        by value v-y v-t-lo v-t-hi
         by reference result-value RM-DETAIL
         returning status-code
     end-call
@@ -273,10 +255,7 @@ Inputs: `c`: finite coefficients; `tc`: positive temperature in K; `y`: finite c
     move 450.0 to v-t-hi
     call "rm_chemprops_dippr_106_temperature" using
         by reference v-c(1)
-        by value v-tc
-        by value v-y
-        by value v-t-lo
-        by value v-t-hi
+        by value v-tc v-y v-t-lo v-t-hi
         by reference result-value RM-DETAIL
         returning status-code
     end-call
@@ -301,9 +280,7 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
     move 450.0 to v-t-hi
     call "rm_chemprops_dippr_107_temperature" using
         by reference v-c(1)
-        by value v-y
-        by value v-t-lo
-        by value v-t-hi
+        by value v-y v-t-lo v-t-hi
         by reference result-value RM-DETAIL
         returning status-code
     end-call
@@ -396,8 +373,7 @@ Inputs: `sigma_i`: finite caller values; `sigma_j`: finite caller values. Result
     move 3.0 to v-sigma-i
     move 4.0 to v-sigma-j
     call "rm_chemprops_lorentz_sigma" using
-        by value v-sigma-i
-        by value v-sigma-j
+        by value v-sigma-i v-sigma-j
         by reference result-value RM-DETAIL
         returning status-code
     end-call
@@ -416,9 +392,7 @@ Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: fi
     move 400.0 to v-eps-j
     move 0.0 to v-k-ij
     call "rm_chemprops_berthelot_epsilon" using
-        by value v-eps-i
-        by value v-eps-j
-        by value v-k-ij
+        by value v-eps-i v-eps-j v-k-ij
         by reference result-value RM-DETAIL
         returning status-code
     end-call

@@ -64,34 +64,17 @@ module ricemath_chemprops_c
     real(c_double) :: tmax
     real(c_double) :: coefficients(8)
   end type rm_record_c
-  public :: rm_chemprops_wagner_temperature
-  public :: rm_chemprops_wagner_temperature_f32
-  public :: rm_chemprops_wagner36_temperature
-  public :: rm_chemprops_wagner36_temperature_f32
-  public :: rm_chemprops_dippr_100_temperature
-  public :: rm_chemprops_dippr_100_temperature_f32
-  public :: rm_chemprops_dippr_101_temperature
-  public :: rm_chemprops_dippr_101_temperature_f32
-  public :: rm_chemprops_dippr_102_temperature
-  public :: rm_chemprops_dippr_102_temperature_f32
-  public :: rm_chemprops_dippr_104_temperature
-  public :: rm_chemprops_dippr_104_temperature_f32
-  public :: rm_chemprops_dippr_105_temperature
-  public :: rm_chemprops_dippr_105_temperature_f32
-  public :: rm_chemprops_dippr_106_temperature
-  public :: rm_chemprops_dippr_106_temperature_f32
-  public :: rm_chemprops_dippr_107_temperature
-  public :: rm_chemprops_dippr_107_temperature_f32
-  public :: rm_chemprops_kay_tc
-  public :: rm_chemprops_kay_tc_f32
-  public :: rm_chemprops_kay_pc
-  public :: rm_chemprops_kay_pc_f32
-  public :: rm_chemprops_kay_omega
-  public :: rm_chemprops_kay_omega_f32
-  public :: rm_chemprops_lorentz_sigma
-  public :: rm_chemprops_lorentz_sigma_f32
-  public :: rm_chemprops_berthelot_epsilon
-  public :: rm_chemprops_berthelot_epsilon_f32
+  public :: rm_chemprops_wagner_temperature, rm_chemprops_wagner_temperature_f32, rm_chemprops_wagner36_temperature
+  public :: rm_chemprops_wagner36_temperature_f32, rm_chemprops_dippr_100_temperature
+  public :: rm_chemprops_dippr_100_temperature_f32, rm_chemprops_dippr_101_temperature
+  public :: rm_chemprops_dippr_101_temperature_f32, rm_chemprops_dippr_102_temperature
+  public :: rm_chemprops_dippr_102_temperature_f32, rm_chemprops_dippr_104_temperature
+  public :: rm_chemprops_dippr_104_temperature_f32, rm_chemprops_dippr_105_temperature
+  public :: rm_chemprops_dippr_105_temperature_f32, rm_chemprops_dippr_106_temperature
+  public :: rm_chemprops_dippr_106_temperature_f32, rm_chemprops_dippr_107_temperature
+  public :: rm_chemprops_dippr_107_temperature_f32, rm_chemprops_kay_tc, rm_chemprops_kay_tc_f32, rm_chemprops_kay_pc
+  public :: rm_chemprops_kay_pc_f32, rm_chemprops_kay_omega, rm_chemprops_kay_omega_f32, rm_chemprops_lorentz_sigma
+  public :: rm_chemprops_lorentz_sigma_f32, rm_chemprops_berthelot_epsilon, rm_chemprops_berthelot_epsilon_f32
   interface
     function rm_chemprops_error_kind(code) bind(C, name='rm_chemprops_error_kind') result(r)
       import :: c_int32_t
