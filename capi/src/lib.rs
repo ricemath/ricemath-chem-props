@@ -2,7 +2,10 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_chem_props::loader::{Form, Record};
-use ricemath_chem_props::{Compound, Error};
+use ricemath_chem_props::uncertain::{
+    Measured, Propagated, Uncertain, UncertainError, Warning,
+};
+use ricemath_chem_props::{Compound, Error, Float};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -190,12 +193,21 @@ macro_rules! abi {
     (c7, $ty:ty) => { *const $ty }; (c8, $ty:ty) => { *const $ty };
     (c9, $ty:ty) => { *const $ty };
     (rec_in, $ty:ty) => { *const RmChempropsRecord }; (rec_out, $ty:ty) => { *mut RmChempropsRecord };
+    (meas, $ty:ty) => { RmMeasured<$ty> }; (m_out, $ty:ty) => { *mut RmMeasuredOut<$ty> };
+    (x_in, $ty:ty) => { *const $ty }; (r_in, $ty:ty) => { *const $ty };
+    (g_out, $ty:ty) => { *mut $ty };
 }
 macro_rules! null {
     ($p:ident, real) => {
         false
     };
     ($p:ident, len) => {
+        false
+    };
+    ($p:ident, meas) => {
+        false
+    };
+    ($p:ident, r_in) => {
         false
     };
     ($p:ident, $kind:ident) => {
@@ -256,6 +268,145 @@ macro_rules! fixed {
         unsafe { put($out, value); }
         Ok(())
     }};
+}
+/// A measured number: a value and its standard deviation (C `rm_measured`).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmMeasured<T> {
+    /// The value.
+    pub value: T,
+    /// The standard deviation; finite and not negative.
+    pub std_dev: T,
+}
+/// An uncertain result: value, standard deviation and note (C `rm_measured_out`).
+/// A note of 0 reports nothing; else it is kind + 256 * (input position + 1).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmMeasuredOut<T> {
+    /// The value.
+    pub value: T,
+    /// The standard deviation.
+    pub std_dev: T,
+    /// The note: 0, or kind + 256 * (input position + 1).
+    pub note: i32,
+}
+/// Note kind: an input interval of two standard deviations leaves its range.
+pub const RM_CHEMPROPS_NOTE_NEAR_LIMIT: i32 = 1;
+/// Note kind: the output is unavailable (value and std_dev are NaN).
+pub const RM_CHEMPROPS_NOTE_UNAVAILABLE: i32 = 2;
+const BAD_STD_DEV: &str = "must be finite and not negative";
+fn std_dev_fault(position: Option<usize>) -> Fault {
+    Fault {
+        code: located(RM_CHEMPROPS_INVALID_INPUT, position),
+        field: "std_dev",
+        reason: BAD_STD_DEV,
+    }
+}
+fn measured<T: Float, const N: usize>(m: [RmMeasured<T>; N]) -> Result<[Measured<T>; N], Fault> {
+    let mut out = [Measured::exact(T::from_f64(0.0)); N];
+    for (i, (slot, a)) in out.iter_mut().zip(m).enumerate() {
+        *slot = Measured::new(a.value, a.std_dev).map_err(|_| std_dev_fault(Some(i)))?;
+    }
+    Ok(out)
+}
+fn unc_fault(e: UncertainError, names: &[&str]) -> Fault {
+    let at = |name: &str| names.iter().position(|n| *n == name);
+    match e {
+        UncertainError::BadStdDev { input } => std_dev_fault(at(input)),
+        UncertainError::BadCorrelation { reason } => Fault {
+            code: located(RM_CHEMPROPS_INVALID_INPUT, Some(2)),
+            field: "r",
+            reason,
+        },
+        UncertainError::Unavailable(u) => Fault {
+            code: RM_CHEMPROPS_NO_VALUE,
+            field: "",
+            reason: u.reason,
+        },
+        UncertainError::Plain(Error::InvalidInput { name, reason }) => Fault {
+            code: located(RM_CHEMPROPS_INVALID_INPUT, at(name)),
+            field: name,
+            reason,
+        },
+        UncertainError::Plain(other) => fault_of(&other, &[]),
+        _ => Fault {
+            code: RM_CHEMPROPS_UNKNOWN_ERROR,
+            field: "",
+            reason: "unknown error",
+        },
+    }
+}
+fn note_of(names: &[&str], warning: Option<Warning>) -> i32 {
+    warning.map_or(0, |w| {
+        located(
+            RM_CHEMPROPS_NOTE_NEAR_LIMIT,
+            names.iter().position(|n| *n == w.input),
+        )
+    })
+}
+unsafe fn put_unc<T: Float>(
+    result: Result<Uncertain<T>, UncertainError>,
+    names: &[&str],
+    out: *mut RmMeasuredOut<T>,
+) -> Result<(), Fault> {
+    let u = result.map_err(|e| unc_fault(e, names))?;
+    let value = RmMeasuredOut {
+        value: u.value,
+        std_dev: u.std_dev,
+        note: note_of(names, u.warning),
+    };
+    // SAFETY: run checked null; the caller guarantees a writable output.
+    unsafe { put(out, value) };
+    Ok(())
+}
+unsafe fn put_prop<T: Float, const N: usize>(
+    result: Result<Propagated<T, N>, UncertainError>,
+    names: &[&str],
+    out: *mut RmMeasuredOut<T>,
+    gradient: *mut T,
+) -> Result<(), Fault> {
+    let p = result.map_err(|e| unc_fault(e, names))?;
+    // SAFETY: run checked null; the caller guarantees N writable gradient elements.
+    unsafe { put(gradient.cast::<[T; N]>(), p.gradient) };
+    // SAFETY: run checked null; the caller guarantees a writable output.
+    unsafe { put_unc(Ok(p.output), names, out) }
+}
+unsafe fn arr<T: Copy, const N: usize>(p: *const T) -> [T; N] {
+    // SAFETY: the caller guarantees N readable aligned elements.
+    unsafe { *p.cast::<[T; N]>() }
+}
+unsafe fn mat<'a, T, const N: usize>(p: *const T) -> Option<&'a [[T; N]; N]> {
+    // SAFETY: the caller guarantees null or N * N readable aligned elements.
+    unsafe { p.cast::<[[T; N]; N]>().as_ref() }
+}
+macro_rules! unc {
+    ($module:ident, $function:ident, $out:ident, ($($p:ident),*)) => {{
+        let names: &[&str] = &[$(stringify!($p)),*];
+        let [$($p),*] = measured([$($p),*])?;
+        let result = ricemath_chem_props::$module::$function($($p),*);
+        // SAFETY: the caller guarantees a writable output, checked for null by run.
+        unsafe { put_unc(result, names, $out) }
+    }};
+}
+macro_rules! prop {
+    ($module:ident, $function:ident, $n:literal, $x:ident, $u:ident, $r:ident, $out:ident, $g:ident, ($($p:ident),*)) => {{
+        let names: &[&str] = &[$(stringify!($p)),*];
+        // SAFETY: run checked null; the caller guarantees readable arrays of the stated length.
+        let (xs, us, rs) = unsafe { (arr::<_, $n>($x), arr::<_, $n>($u), mat::<_, $n>($r)) };
+        let result = ricemath_chem_props::$module::$function(xs, us, rs);
+        // SAFETY: run checked null; the caller guarantees writable outputs.
+        unsafe { put_prop(result, names, $out, $g) }
+    }};
+}
+/// Returns a static zero-terminated text for the kind of a note, without units.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_chemprops_note_text(note: i32) -> *const c_char {
+    match note & 255 {
+        0 => c"".as_ptr(),
+        RM_CHEMPROPS_NOTE_NEAR_LIMIT => c"near_limit".as_ptr(),
+        RM_CHEMPROPS_NOTE_UNAVAILABLE => c"unavailable".as_ptr(),
+        _ => c"unknown".as_ptr(),
+    }
 }
 /// Returns the low-byte error kind, without units.
 #[unsafe(no_mangle)]
@@ -373,6 +524,105 @@ export!("Core `watson_enthalpy`; result in the unit of `h_ref`.", rm_chemprops_w
 export!("Core `pitzer_enthalpy`; result in J/mol.", rm_chemprops_pitzer_enthalpy, rm_chemprops_pitzer_enthalpy_f32, (tc: real, omega: real, t: real, out: output), scalar!(vaporization, pitzer_enthalpy, out, (tc, omega, t)));
 export!("Core `riedel_enthalpy`; result in J/mol.", rm_chemprops_riedel_enthalpy, rm_chemprops_riedel_enthalpy_f32, (tc: real, pc: real, tb: real, out: output), scalar!(vaporization, riedel_enthalpy, out, (tc, pc, tb)));
 export!("Core `chen_enthalpy`; result in J/mol.", rm_chemprops_chen_enthalpy, rm_chemprops_chen_enthalpy_f32, (tc: real, pc: real, tb: real, out: output), scalar!(vaporization, chen_enthalpy, out, (tc, pc, tb)));
+export!("Uncertain `cg_tc`; one measured number per input; result in K.", rm_chemprops_cg_tc_u, rm_chemprops_cg_tc_u_f32, (sum: meas, out: m_out), unc!(constantinou_gani, cg_tc_u, out, (sum)));
+export!("Propagation of `cg_tc`; 1 values, 1 standard deviations, optional 1x1 row-major correlation, full gradient; result in K.", rm_chemprops_cg_tc_propagate, rm_chemprops_cg_tc_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(constantinou_gani, cg_tc_propagate, 1, x, u, r, out, gradient, (sum)));
+export!("Uncertain `cg_pc`; one measured number per input; result in Pa.", rm_chemprops_cg_pc_u, rm_chemprops_cg_pc_u_f32, (sum: meas, out: m_out), unc!(constantinou_gani, cg_pc_u, out, (sum)));
+export!("Propagation of `cg_pc`; 1 values, 1 standard deviations, optional 1x1 row-major correlation, full gradient; result in Pa.", rm_chemprops_cg_pc_propagate, rm_chemprops_cg_pc_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(constantinou_gani, cg_pc_propagate, 1, x, u, r, out, gradient, (sum)));
+export!("Uncertain `cg_vc`; one measured number per input; result in m^3/mol.", rm_chemprops_cg_vc_u, rm_chemprops_cg_vc_u_f32, (sum: meas, out: m_out), unc!(constantinou_gani, cg_vc_u, out, (sum)));
+export!("Propagation of `cg_vc`; 1 values, 1 standard deviations, optional 1x1 row-major correlation, full gradient; result in m^3/mol.", rm_chemprops_cg_vc_propagate, rm_chemprops_cg_vc_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(constantinou_gani, cg_vc_propagate, 1, x, u, r, out, gradient, (sum)));
+export!("Uncertain `cg_tb`; one measured number per input; result in K.", rm_chemprops_cg_tb_u, rm_chemprops_cg_tb_u_f32, (sum: meas, out: m_out), unc!(constantinou_gani, cg_tb_u, out, (sum)));
+export!("Propagation of `cg_tb`; 1 values, 1 standard deviations, optional 1x1 row-major correlation, full gradient; result in K.", rm_chemprops_cg_tb_propagate, rm_chemprops_cg_tb_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(constantinou_gani, cg_tb_propagate, 1, x, u, r, out, gradient, (sum)));
+export!("Uncertain `cg_tm`; one measured number per input; result in K.", rm_chemprops_cg_tm_u, rm_chemprops_cg_tm_u_f32, (sum: meas, out: m_out), unc!(constantinou_gani, cg_tm_u, out, (sum)));
+export!("Propagation of `cg_tm`; 1 values, 1 standard deviations, optional 1x1 row-major correlation, full gradient; result in K.", rm_chemprops_cg_tm_propagate, rm_chemprops_cg_tm_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(constantinou_gani, cg_tm_propagate, 1, x, u, r, out, gradient, (sum)));
+export!("Uncertain `cg_omega`; one measured number per input; result in dimensionless.", rm_chemprops_cg_omega_u, rm_chemprops_cg_omega_u_f32, (sum: meas, out: m_out), unc!(constantinou_gani, cg_omega_u, out, (sum)));
+export!("Propagation of `cg_omega`; 1 values, 1 standard deviations, optional 1x1 row-major correlation, full gradient; result in dimensionless.", rm_chemprops_cg_omega_propagate, rm_chemprops_cg_omega_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(constantinou_gani, cg_omega_propagate, 1, x, u, r, out, gradient, (sum)));
+export!("Uncertain `rackett_volume`; one measured number per input; result in m^3/mol.", rm_chemprops_rackett_volume_u, rm_chemprops_rackett_volume_u_f32, (tc: meas, pc: meas, zra: meas, t: meas, out: m_out), unc!(density, rackett_volume_u, out, (tc, pc, zra, t)));
+export!("Propagation of `rackett_volume`; 4 values, 4 standard deviations, optional 4x4 row-major correlation, full gradient; result in m^3/mol.", rm_chemprops_rackett_volume_propagate, rm_chemprops_rackett_volume_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(density, rackett_volume_propagate, 4, x, u, r, out, gradient, (tc, pc, zra, t)));
+export!("Uncertain `rackett_volume_ref`; one measured number per input; result in m^3/mol.", rm_chemprops_rackett_volume_ref_u, rm_chemprops_rackett_volume_ref_u_f32, (tc: meas, zra: meas, t_ref: meas, v_ref: meas, t: meas, out: m_out), unc!(density, rackett_volume_ref_u, out, (tc, zra, t_ref, v_ref, t)));
+export!("Propagation of `rackett_volume_ref`; 5 values, 5 standard deviations, optional 5x5 row-major correlation, full gradient; result in m^3/mol.", rm_chemprops_rackett_volume_ref_propagate, rm_chemprops_rackett_volume_ref_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(density, rackett_volume_ref_propagate, 5, x, u, r, out, gradient, (tc, zra, t_ref, v_ref, t)));
+export!("Uncertain `costald_volume`; one measured number per input; result in m^3/mol.", rm_chemprops_costald_volume_u, rm_chemprops_costald_volume_u_f32, (tc: meas, v_star: meas, omega: meas, t: meas, out: m_out), unc!(density, costald_volume_u, out, (tc, v_star, omega, t)));
+export!("Propagation of `costald_volume`; 4 values, 4 standard deviations, optional 4x4 row-major correlation, full gradient; result in m^3/mol.", rm_chemprops_costald_volume_propagate, rm_chemprops_costald_volume_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(density, costald_volume_propagate, 4, x, u, r, out, gradient, (tc, v_star, omega, t)));
+export!("Uncertain `joback_tb`; one measured number per input; result in K.", rm_chemprops_joback_tb_u, rm_chemprops_joback_tb_u_f32, (sum: meas, out: m_out), unc!(joback, joback_tb_u, out, (sum)));
+export!("Propagation of `joback_tb`; 1 values, 1 standard deviations, optional 1x1 row-major correlation, full gradient; result in K.", rm_chemprops_joback_tb_propagate, rm_chemprops_joback_tb_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(joback, joback_tb_propagate, 1, x, u, r, out, gradient, (sum)));
+export!("Uncertain `joback_tm`; one measured number per input; result in K.", rm_chemprops_joback_tm_u, rm_chemprops_joback_tm_u_f32, (sum: meas, out: m_out), unc!(joback, joback_tm_u, out, (sum)));
+export!("Propagation of `joback_tm`; 1 values, 1 standard deviations, optional 1x1 row-major correlation, full gradient; result in K.", rm_chemprops_joback_tm_propagate, rm_chemprops_joback_tm_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(joback, joback_tm_propagate, 1, x, u, r, out, gradient, (sum)));
+export!("Uncertain `joback_tc`; one measured number per input; result in K.", rm_chemprops_joback_tc_u, rm_chemprops_joback_tc_u_f32, (tb: meas, sum: meas, out: m_out), unc!(joback, joback_tc_u, out, (tb, sum)));
+export!("Propagation of `joback_tc`; 2 values, 2 standard deviations, optional 2x2 row-major correlation, full gradient; result in K.", rm_chemprops_joback_tc_propagate, rm_chemprops_joback_tc_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(joback, joback_tc_propagate, 2, x, u, r, out, gradient, (tb, sum)));
+export!("Uncertain `joback_pc`; one measured number per input; result in Pa.", rm_chemprops_joback_pc_u, rm_chemprops_joback_pc_u_f32, (atoms: meas, sum: meas, out: m_out), unc!(joback, joback_pc_u, out, (atoms, sum)));
+export!("Propagation of `joback_pc`; 2 values, 2 standard deviations, optional 2x2 row-major correlation, full gradient; result in Pa.", rm_chemprops_joback_pc_propagate, rm_chemprops_joback_pc_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(joback, joback_pc_propagate, 2, x, u, r, out, gradient, (atoms, sum)));
+export!("Uncertain `joback_vc`; one measured number per input; result in m^3/mol.", rm_chemprops_joback_vc_u, rm_chemprops_joback_vc_u_f32, (sum: meas, out: m_out), unc!(joback, joback_vc_u, out, (sum)));
+export!("Propagation of `joback_vc`; 1 values, 1 standard deviations, optional 1x1 row-major correlation, full gradient; result in m^3/mol.", rm_chemprops_joback_vc_propagate, rm_chemprops_joback_vc_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(joback, joback_vc_propagate, 1, x, u, r, out, gradient, (sum)));
+export!("Uncertain `joback_hf`; one measured number per input; result in J/mol.", rm_chemprops_joback_hf_u, rm_chemprops_joback_hf_u_f32, (sum: meas, out: m_out), unc!(joback, joback_hf_u, out, (sum)));
+export!("Propagation of `joback_hf`; 1 values, 1 standard deviations, optional 1x1 row-major correlation, full gradient; result in J/mol.", rm_chemprops_joback_hf_propagate, rm_chemprops_joback_hf_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(joback, joback_hf_propagate, 1, x, u, r, out, gradient, (sum)));
+export!("Uncertain `joback_gf`; one measured number per input; result in J/mol.", rm_chemprops_joback_gf_u, rm_chemprops_joback_gf_u_f32, (sum: meas, out: m_out), unc!(joback, joback_gf_u, out, (sum)));
+export!("Propagation of `joback_gf`; 1 values, 1 standard deviations, optional 1x1 row-major correlation, full gradient; result in J/mol.", rm_chemprops_joback_gf_propagate, rm_chemprops_joback_gf_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(joback, joback_gf_propagate, 1, x, u, r, out, gradient, (sum)));
+export!("Uncertain `joback_hvap`; one measured number per input; result in J/mol.", rm_chemprops_joback_hvap_u, rm_chemprops_joback_hvap_u_f32, (sum: meas, out: m_out), unc!(joback, joback_hvap_u, out, (sum)));
+export!("Propagation of `joback_hvap`; 1 values, 1 standard deviations, optional 1x1 row-major correlation, full gradient; result in J/mol.", rm_chemprops_joback_hvap_propagate, rm_chemprops_joback_hvap_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(joback, joback_hvap_propagate, 1, x, u, r, out, gradient, (sum)));
+export!("Uncertain `joback_hfus`; one measured number per input; result in J/mol.", rm_chemprops_joback_hfus_u, rm_chemprops_joback_hfus_u_f32, (sum: meas, out: m_out), unc!(joback, joback_hfus_u, out, (sum)));
+export!("Propagation of `joback_hfus`; 1 values, 1 standard deviations, optional 1x1 row-major correlation, full gradient; result in J/mol.", rm_chemprops_joback_hfus_propagate, rm_chemprops_joback_hfus_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(joback, joback_hfus_propagate, 1, x, u, r, out, gradient, (sum)));
+export!("Uncertain `lydersen_tc`; one measured number per input; result in K.", rm_chemprops_lydersen_tc_u, rm_chemprops_lydersen_tc_u_f32, (tb: meas, sum: meas, out: m_out), unc!(lydersen, lydersen_tc_u, out, (tb, sum)));
+export!("Propagation of `lydersen_tc`; 2 values, 2 standard deviations, optional 2x2 row-major correlation, full gradient; result in K.", rm_chemprops_lydersen_tc_propagate, rm_chemprops_lydersen_tc_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(lydersen, lydersen_tc_propagate, 2, x, u, r, out, gradient, (tb, sum)));
+export!("Uncertain `lydersen_pc`; one measured number per input; result in Pa.", rm_chemprops_lydersen_pc_u, rm_chemprops_lydersen_pc_u_f32, (mw: meas, sum: meas, out: m_out), unc!(lydersen, lydersen_pc_u, out, (mw, sum)));
+export!("Propagation of `lydersen_pc`; 2 values, 2 standard deviations, optional 2x2 row-major correlation, full gradient; result in Pa.", rm_chemprops_lydersen_pc_propagate, rm_chemprops_lydersen_pc_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(lydersen, lydersen_pc_propagate, 2, x, u, r, out, gradient, (mw, sum)));
+export!("Uncertain `lydersen_vc`; one measured number per input; result in m^3/mol.", rm_chemprops_lydersen_vc_u, rm_chemprops_lydersen_vc_u_f32, (sum: meas, out: m_out), unc!(lydersen, lydersen_vc_u, out, (sum)));
+export!("Propagation of `lydersen_vc`; 1 values, 1 standard deviations, optional 1x1 row-major correlation, full gradient; result in m^3/mol.", rm_chemprops_lydersen_vc_propagate, rm_chemprops_lydersen_vc_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(lydersen, lydersen_vc_propagate, 1, x, u, r, out, gradient, (sum)));
+export!("Uncertain `letsou_stiel_viscosity`; one measured number per input; result in Pa s.", rm_chemprops_letsou_stiel_viscosity_u, rm_chemprops_letsou_stiel_viscosity_u_f32, (tc: meas, pc: meas, omega: meas, mw: meas, t: meas, out: m_out), unc!(transport, letsou_stiel_viscosity_u, out, (tc, pc, omega, mw, t)));
+export!("Propagation of `letsou_stiel_viscosity`; 5 values, 5 standard deviations, optional 5x5 row-major correlation, full gradient; result in Pa s.", rm_chemprops_letsou_stiel_viscosity_propagate, rm_chemprops_letsou_stiel_viscosity_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(transport, letsou_stiel_viscosity_propagate, 5, x, u, r, out, gradient, (tc, pc, omega, mw, t)));
+export!("Uncertain `chapman_enskog_viscosity`; one measured number per input; result in Pa s.", rm_chemprops_chapman_enskog_viscosity_u, rm_chemprops_chapman_enskog_viscosity_u_f32, (mw: meas, sigma: meas, eps_k: meas, t: meas, out: m_out), unc!(transport, chapman_enskog_viscosity_u, out, (mw, sigma, eps_k, t)));
+export!("Propagation of `chapman_enskog_viscosity`; 4 values, 4 standard deviations, optional 4x4 row-major correlation, full gradient; result in Pa s.", rm_chemprops_chapman_enskog_viscosity_propagate, rm_chemprops_chapman_enskog_viscosity_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(transport, chapman_enskog_viscosity_propagate, 4, x, u, r, out, gradient, (mw, sigma, eps_k, t)));
+export!("Uncertain `sato_riedel_conductivity`; one measured number per input; result in W/(m K).", rm_chemprops_sato_riedel_conductivity_u, rm_chemprops_sato_riedel_conductivity_u_f32, (tc: meas, tb: meas, mw: meas, t: meas, out: m_out), unc!(transport, sato_riedel_conductivity_u, out, (tc, tb, mw, t)));
+export!("Propagation of `sato_riedel_conductivity`; 4 values, 4 standard deviations, optional 4x4 row-major correlation, full gradient; result in W/(m K).", rm_chemprops_sato_riedel_conductivity_propagate, rm_chemprops_sato_riedel_conductivity_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(transport, sato_riedel_conductivity_propagate, 4, x, u, r, out, gradient, (tc, tb, mw, t)));
+export!("Uncertain `eucken_conductivity`; one measured number per input; result in W/(m K).", rm_chemprops_eucken_conductivity_u, rm_chemprops_eucken_conductivity_u_f32, (mw: meas, cv: meas, eta: meas, out: m_out), unc!(transport, eucken_conductivity_u, out, (mw, cv, eta)));
+export!("Propagation of `eucken_conductivity`; 3 values, 3 standard deviations, optional 3x3 row-major correlation, full gradient; result in W/(m K).", rm_chemprops_eucken_conductivity_propagate, rm_chemprops_eucken_conductivity_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(transport, eucken_conductivity_propagate, 3, x, u, r, out, gradient, (mw, cv, eta)));
+export!("Uncertain `eucken_modified_conductivity`; one measured number per input; result in W/(m K).", rm_chemprops_eucken_modified_conductivity_u, rm_chemprops_eucken_modified_conductivity_u_f32, (mw: meas, cv: meas, eta: meas, out: m_out), unc!(transport, eucken_modified_conductivity_u, out, (mw, cv, eta)));
+export!("Propagation of `eucken_modified_conductivity`; 3 values, 3 standard deviations, optional 3x3 row-major correlation, full gradient; result in W/(m K).", rm_chemprops_eucken_modified_conductivity_propagate, rm_chemprops_eucken_modified_conductivity_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(transport, eucken_modified_conductivity_propagate, 3, x, u, r, out, gradient, (mw, cv, eta)));
+export!("Uncertain `antoine_pressure`; one measured number per input; result in Pa.", rm_chemprops_antoine_pressure_u, rm_chemprops_antoine_pressure_u_f32, (a: meas, b: meas, c: meas, t: meas, out: m_out), unc!(vapor, antoine_pressure_u, out, (a, b, c, t)));
+export!("Propagation of `antoine_pressure`; 4 values, 4 standard deviations, optional 4x4 row-major correlation, full gradient; result in Pa.", rm_chemprops_antoine_pressure_propagate, rm_chemprops_antoine_pressure_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(vapor, antoine_pressure_propagate, 4, x, u, r, out, gradient, (a, b, c, t)));
+export!("Uncertain `antoine_temperature`; one measured number per input; result in K.", rm_chemprops_antoine_temperature_u, rm_chemprops_antoine_temperature_u_f32, (a: meas, b: meas, c: meas, p: meas, out: m_out), unc!(vapor, antoine_temperature_u, out, (a, b, c, p)));
+export!("Propagation of `antoine_temperature`; 4 values, 4 standard deviations, optional 4x4 row-major correlation, full gradient; result in K.", rm_chemprops_antoine_temperature_propagate, rm_chemprops_antoine_temperature_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(vapor, antoine_temperature_propagate, 4, x, u, r, out, gradient, (a, b, c, p)));
+export!("Uncertain `lee_kesler_pressure`; one measured number per input; result in Pa.", rm_chemprops_lee_kesler_pressure_u, rm_chemprops_lee_kesler_pressure_u_f32, (tc: meas, pc: meas, omega: meas, t: meas, out: m_out), unc!(vapor_cs, lee_kesler_pressure_u, out, (tc, pc, omega, t)));
+export!("Propagation of `lee_kesler_pressure`; 4 values, 4 standard deviations, optional 4x4 row-major correlation, full gradient; result in Pa.", rm_chemprops_lee_kesler_pressure_propagate, rm_chemprops_lee_kesler_pressure_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(vapor_cs, lee_kesler_pressure_propagate, 4, x, u, r, out, gradient, (tc, pc, omega, t)));
+export!("Uncertain `ambrose_walton_pressure`; one measured number per input; result in Pa.", rm_chemprops_ambrose_walton_pressure_u, rm_chemprops_ambrose_walton_pressure_u_f32, (tc: meas, pc: meas, omega: meas, t: meas, out: m_out), unc!(vapor_cs, ambrose_walton_pressure_u, out, (tc, pc, omega, t)));
+export!("Propagation of `ambrose_walton_pressure`; 4 values, 4 standard deviations, optional 4x4 row-major correlation, full gradient; result in Pa.", rm_chemprops_ambrose_walton_pressure_propagate, rm_chemprops_ambrose_walton_pressure_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(vapor_cs, ambrose_walton_pressure_propagate, 4, x, u, r, out, gradient, (tc, pc, omega, t)));
+export!("Uncertain `acentric_factor`; one measured number per input; result dimensionless.", rm_chemprops_acentric_factor_u, rm_chemprops_acentric_factor_u_f32, (pc: meas, psat: meas, out: m_out), unc!(vapor_cs, acentric_factor_u, out, (pc, psat)));
+export!("Propagation of `acentric_factor`; 2 values, 2 standard deviations, optional 2x2 row-major correlation, full gradient; result dimensionless.", rm_chemprops_acentric_factor_propagate, rm_chemprops_acentric_factor_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(vapor_cs, acentric_factor_propagate, 2, x, u, r, out, gradient, (pc, psat)));
+export!("Uncertain `lee_kesler_acentric`; one measured number per input; result dimensionless.", rm_chemprops_lee_kesler_acentric_u, rm_chemprops_lee_kesler_acentric_u_f32, (tc: meas, pc: meas, tb: meas, out: m_out), unc!(vapor_cs, lee_kesler_acentric_u, out, (tc, pc, tb)));
+export!("Propagation of `lee_kesler_acentric`; 3 values, 3 standard deviations, optional 3x3 row-major correlation, full gradient; result dimensionless.", rm_chemprops_lee_kesler_acentric_propagate, rm_chemprops_lee_kesler_acentric_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(vapor_cs, lee_kesler_acentric_propagate, 3, x, u, r, out, gradient, (tc, pc, tb)));
+export!("Uncertain `watson_enthalpy`; one measured number per input; result in the unit of `h_ref`.", rm_chemprops_watson_enthalpy_u, rm_chemprops_watson_enthalpy_u_f32, (tc: meas, t_ref: meas, h_ref: meas, n: meas, t: meas, out: m_out), unc!(vaporization, watson_enthalpy_u, out, (tc, t_ref, h_ref, n, t)));
+export!("Propagation of `watson_enthalpy`; 5 values, 5 standard deviations, optional 5x5 row-major correlation, full gradient; result in the unit of `h_ref`.", rm_chemprops_watson_enthalpy_propagate, rm_chemprops_watson_enthalpy_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(vaporization, watson_enthalpy_propagate, 5, x, u, r, out, gradient, (tc, t_ref, h_ref, n, t)));
+export!("Uncertain `pitzer_enthalpy`; one measured number per input; result in J/mol.", rm_chemprops_pitzer_enthalpy_u, rm_chemprops_pitzer_enthalpy_u_f32, (tc: meas, omega: meas, t: meas, out: m_out), unc!(vaporization, pitzer_enthalpy_u, out, (tc, omega, t)));
+export!("Propagation of `pitzer_enthalpy`; 3 values, 3 standard deviations, optional 3x3 row-major correlation, full gradient; result in J/mol.", rm_chemprops_pitzer_enthalpy_propagate, rm_chemprops_pitzer_enthalpy_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(vaporization, pitzer_enthalpy_propagate, 3, x, u, r, out, gradient, (tc, omega, t)));
+export!("Uncertain `riedel_enthalpy`; one measured number per input; result in J/mol.", rm_chemprops_riedel_enthalpy_u, rm_chemprops_riedel_enthalpy_u_f32, (tc: meas, pc: meas, tb: meas, out: m_out), unc!(vaporization, riedel_enthalpy_u, out, (tc, pc, tb)));
+export!("Propagation of `riedel_enthalpy`; 3 values, 3 standard deviations, optional 3x3 row-major correlation, full gradient; result in J/mol.", rm_chemprops_riedel_enthalpy_propagate, rm_chemprops_riedel_enthalpy_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(vaporization, riedel_enthalpy_propagate, 3, x, u, r, out, gradient, (tc, pc, tb)));
+export!("Uncertain `chen_enthalpy`; one measured number per input; result in J/mol.", rm_chemprops_chen_enthalpy_u, rm_chemprops_chen_enthalpy_u_f32, (tc: meas, pc: meas, tb: meas, out: m_out), unc!(vaporization, chen_enthalpy_u, out, (tc, pc, tb)));
+export!("Propagation of `chen_enthalpy`; 3 values, 3 standard deviations, optional 3x3 row-major correlation, full gradient; result in J/mol.", rm_chemprops_chen_enthalpy_propagate, rm_chemprops_chen_enthalpy_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(vaporization, chen_enthalpy_propagate, 3, x, u, r, out, gradient, (tc, pc, tb)));
+export!("Uncertain `lorentz_sigma`; one measured number per input; result in caller input units.", rm_chemprops_lorentz_sigma_u, rm_chemprops_lorentz_sigma_u_f32, (sigma_i: meas, sigma_j: meas, out: m_out), unc!(mixture, lorentz_sigma_u, out, (sigma_i, sigma_j)));
+export!("Propagation of `lorentz_sigma`; 2 values, 2 standard deviations, optional 2x2 row-major correlation, full gradient; result in caller input units.", rm_chemprops_lorentz_sigma_propagate, rm_chemprops_lorentz_sigma_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(mixture, lorentz_sigma_propagate, 2, x, u, r, out, gradient, (sigma_i, sigma_j)));
+export!("Uncertain `berthelot_epsilon`; one measured number per input; result in caller input units.", rm_chemprops_berthelot_epsilon_u, rm_chemprops_berthelot_epsilon_u_f32, (eps_i: meas, eps_j: meas, k_ij: meas, out: m_out), unc!(mixture, berthelot_epsilon_u, out, (eps_i, eps_j, k_ij)));
+export!("Propagation of `berthelot_epsilon`; 3 values, 3 standard deviations, optional 3x3 row-major correlation, full gradient; result in caller input units.", rm_chemprops_berthelot_epsilon_propagate, rm_chemprops_berthelot_epsilon_propagate_f32, (x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), prop!(mixture, berthelot_epsilon_propagate, 3, x, u, r, out, gradient, (eps_i, eps_j, k_ij)));
+export!("Uncertain `record_eval`; one measured temperature; result in the unit of the record form.", rm_chemprops_record_eval_u, rm_chemprops_record_eval_u_f32,
+(record: rec_in, t: meas, out: m_out), {
+    // SAFETY: run checked null; the caller guarantees an aligned readable record.
+    let source = unsafe { &*record };
+    let params: &[&[&str]] = &[names!(record), names!(t), names!(out)];
+    let parsed = record_from_c(source, params)?;
+    let [tm] = measured([t])?;
+    let result = ricemath_chem_props::loader::record_eval_u(&parsed, tm);
+    // SAFETY: run checked null; the caller guarantees a writable output.
+    unsafe { put_unc(result, &["t"], out) }
+});
+export!("Propagation of `record_eval`; 1 value, 1 standard deviation, optional 1x1 correlation, full gradient; result in the unit of the record form.", rm_chemprops_record_eval_propagate, rm_chemprops_record_eval_propagate_f32,
+(record: rec_in, x: x_in, u: x_in, r: r_in, out: m_out, gradient: g_out), {
+    // SAFETY: run checked null; the caller guarantees an aligned readable record.
+    let source = unsafe { &*record };
+    let params: &[&[&str]] = &[names!(record), names!(x), names!(u), names!(r), names!(out), names!(gradient)];
+    let parsed = record_from_c(source, params)?;
+    // SAFETY: run checked null; the caller guarantees readable arrays of one element.
+    let (xs, us, rs) = unsafe { (arr::<_, 1>(x), arr::<_, 1>(u), mat::<_, 1>(r)) };
+    let result = ricemath_chem_props::loader::record_eval_propagate(&parsed, xs, us, rs);
+    // SAFETY: run checked null; the caller guarantees writable outputs.
+    unsafe { put_prop(result, &["t"], out, gradient) }
+});
 /// Numeric part of a parsed loader record; `present` is 0 for a blank or comment line.
 /// Texts of the line are not copied. Form codes follow the core order, 0 `antoine` to 11 `shomate`.
 #[repr(C)]
