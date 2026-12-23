@@ -141,6 +141,8 @@ How to call every function:
 
 Index of functions. Each name links to its section.
 
+**Inverse functions and mixture rules:** [`wagner_temperature`](#wagner_temperature), [`wagner36_temperature`](#wagner36_temperature), [`dippr_100_temperature`](#dippr_100_temperature), [`dippr_101_temperature`](#dippr_101_temperature), [`dippr_102_temperature`](#dippr_102_temperature), [`dippr_104_temperature`](#dippr_104_temperature), [`dippr_105_temperature`](#dippr_105_temperature), [`dippr_106_temperature`](#dippr_106_temperature), [`dippr_107_temperature`](#dippr_107_temperature), [`kay_tc`](#kay_tc), [`kay_pc`](#kay_pc), [`kay_omega`](#kay_omega), [`lorentz_sigma`](#lorentz_sigma), [`berthelot_epsilon`](#berthelot_epsilon).
+
 **Vapor pressure and boiling:** [`antoine_pressure`](#antoine_pressure), [`antoine_temperature`](#antoine_temperature), [`wagner_pressure`](#wagner_pressure), [`wagner36_pressure`](#wagner36_pressure), [`lee_kesler_pressure`](#lee_kesler_pressure), [`ambrose_walton_pressure`](#ambrose_walton_pressure), [`acentric_factor`](#acentric_factor), [`lee_kesler_acentric`](#lee_kesler_acentric)
 
 **Liquid volume:** [`rackett_volume`](#rackett_volume), [`rackett_volume_ref`](#rackett_volume_ref), [`costald_volume`](#costald_volume)

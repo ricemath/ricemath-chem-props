@@ -79,7 +79,7 @@ Call `args(count)`, obtain a fresh view of `memory.buffer`, write `count` f64 va
 Status 0 is success. Core failures use the [C API codes and fields](c-api.md#codes-and-details), including C parameter positions (which count C length arguments). Status `RM_CHEMPROPS_WASM_BAD_CALL = 100` has name `bad_call`: unknown/reserved number, wrong argument count, malformed byte/length, or too many values. Every failed call leaves an empty result list. Each call resets details; numeric presence fields are zero. `is_inchikey` is a predicate and has no core error.
 The detail record is the C `RmChempropsErrorDetail`, little-endian: `code: i32` at 0, `set: u32` at 4, `expected`, `found`, `index` as u64 at 8/16/24; `expected_value`, `found_value` as f64 at 32/40; zero-terminated `field: char[32]` at 48 and `reason: char[128]` at 80. Total size 208 bytes, alignment 8. No property result in this part is a struct; each success returns one f64. Future result structs will flatten fields in declaration order. C symbols linked from the dependency are not part of this numbered ABI.
 
-Function numbers follow the 74 C export declarations. Array notation gives the exact element count. Numeric results below are one scalar; units and domains are those of the [core API](../src/lib.rs).
+Function numbers follow the 74 C export declarations. Numbers 0 through 59 retain their existing meanings. Numbers 60 through 73 are appended below. For Kay calls, pass `[n, ...x, ...values]`, where n is the length of x; the remaining values form the component array. Array notation gives the exact element count. Numeric results below are one scalar; units and domains are those of the [core API](../src/lib.rs).
 
 | Number: function | Flattened arguments | Result |
 |---|---|---|
@@ -241,3 +241,20 @@ JS
 | `recordEval` | `record_eval` | record, t |
 
 The 14 inverse and mixture functions are available in both precisions. See the [JavaScript function calls and checked examples](../wasm/js/README.md#functions).
+
+| Number | Function | Flat arguments |
+|---|---|---|
+| 60 | `wagner_temperature` | `coef[4], tc, pc, p, t_lo, t_hi` |
+| 61 | `wagner36_temperature` | `coef[4], tc, pc, p, t_lo, t_hi` |
+| 62 | `dippr_100_temperature` | `c[5], y, t_lo, t_hi` |
+| 63 | `dippr_101_temperature` | `c[5], y, t_lo, t_hi` |
+| 64 | `dippr_102_temperature` | `c[4], y, t_lo, t_hi` |
+| 65 | `dippr_104_temperature` | `c[5], y, t_lo, t_hi` |
+| 66 | `dippr_105_temperature` | `c[4], y, t_lo, t_hi` |
+| 67 | `dippr_106_temperature` | `c[5], tc, y, t_lo, t_hi` |
+| 68 | `dippr_107_temperature` | `c[5], y, t_lo, t_hi` |
+| 69 | `kay_tc` | `n, x[n], tc[]` |
+| 70 | `kay_pc` | `n, x[n], pc[]` |
+| 71 | `kay_omega` | `n, x[n], omega[]` |
+| 72 | `lorentz_sigma` | `sigma_i, sigma_j` |
+| 73 | `berthelot_epsilon` | `eps_i, eps_j, k_ij` |
