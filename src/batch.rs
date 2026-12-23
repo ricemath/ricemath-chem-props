@@ -40,6 +40,8 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
+/// It tells you the name of the batch code.
+///
 /// The name of the batch kernel in use: `"scalar"`, or `"avx2"` with the feature `simd`
 /// on a processor with AVX2, or `"neon"` on ARM64.
 ///
@@ -51,6 +53,11 @@ impl core::error::Error for BatchError {}
 /// assert!(["scalar", "avx2", "neon"].contains(&ricemath_chem_props::batch_kernel()));
 /// ```
 ///
+/// # How it fits
+///
+/// Use it to log which kernel runs the batch functions, for example [`dippr_100_batch`]. Read more:
+/// [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
 /// # See also
 /// [`dippr_100_batch`] for a batch function.
 #[must_use]
@@ -61,6 +68,8 @@ pub fn batch_kernel() -> &'static str {
     "scalar"
 }
 
+/// It runs [`dippr_100`] for many temperatures in one call.
+///
 /// [`dippr_100`] for many temperatures `t` (K); `out[i]` is the result for `t[i]`.
 ///
 /// # Usage
@@ -78,6 +87,11 @@ pub fn batch_kernel() -> &'static str {
 /// assert!(out[1].is_err());
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`dippr_100`] for one temperature. [`batch_kernel`] tells you which kernel runs. Read more:
+/// [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
 /// # See also
 /// [`dippr_100`] for one temperature.
 pub fn dippr_100_batch<T: Float>(
@@ -88,6 +102,8 @@ pub fn dippr_100_batch<T: Float>(
     kernel::run_poly("c", c, false, t, out, |ti| dippr_100(c, ti))
 }
 
+/// It runs [`nasa7_cp_r`] for many temperatures in one call.
+///
 /// [`nasa7_cp_r`] for many temperatures `t` (K); `out[i]` is the result for `t[i]`.
 ///
 /// # Usage
@@ -104,6 +120,11 @@ pub fn dippr_100_batch<T: Float>(
 /// assert!((out[0].unwrap() - 3.5).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`nasa7_cp_r`] for one temperature. [`batch_kernel`] tells you which kernel runs. Read more:
+/// [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
 /// # See also
 /// [`nasa7_cp_r`] for one temperature.
 pub fn nasa7_cp_r_batch<T: Float>(
@@ -114,6 +135,8 @@ pub fn nasa7_cp_r_batch<T: Float>(
     kernel::run_poly("a", a, false, t, out, |ti| nasa7_cp_r(a, ti))
 }
 
+/// It runs [`shomate_cp`] for many temperatures in one call.
+///
 /// [`shomate_cp`] for many temperatures `t` (K); `out[i]` is the result for `t[i]`.
 ///
 /// # Usage
@@ -129,6 +152,11 @@ pub fn nasa7_cp_r_batch<T: Float>(
 /// shomate_cp_batch(&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[300.0], &mut out).unwrap();
 /// assert_eq!(out[0], Ok(3.0));
 /// ```
+///
+/// # How it fits
+///
+/// Use [`shomate_cp`] for one temperature. [`batch_kernel`] tells you which kernel runs. Read more:
+/// [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 ///
 /// # See also
 /// [`shomate_cp`] for one temperature.

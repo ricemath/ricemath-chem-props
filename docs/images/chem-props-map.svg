@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 500" width="780" height="500" role="img" font-family="sans-serif">
+  <title>Map of the function groups of ricemath-chem-props</title>
+  <desc>Boxes and arrows. Group counts go through group_sum and the group estimates to give critical constants. Critical constants feed the corresponding-states estimates and the mixture rules. Fitted equations, the loader, the inverse functions and the batch functions work on your own coefficients.</desc>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="780" height="500" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="390" y="28" font-size="16" font-weight="bold" text-anchor="middle" fill="#1f2937">How the function groups connect (illustration, not to scale)</text>
+
+  <rect x="20" y="50" width="220" height="86" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+  <text x="130" y="78" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f2937">1. Group sums</text>
+  <text x="130" y="100" font-size="14" text-anchor="middle" fill="#1f2937">group_sum</text>
+  <text x="130" y="120" font-size="13" text-anchor="middle" fill="#374151">counts x values from a paper</text>
+
+  <rect x="280" y="50" width="220" height="86" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+  <text x="390" y="78" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f2937">2. Group estimates</text>
+  <text x="390" y="100" font-size="14" text-anchor="middle" fill="#1f2937">joback_*  lydersen_*  cg_*</text>
+  <text x="390" y="120" font-size="13" text-anchor="middle" fill="#374151">sum in, one property out</text>
+
+  <rect x="540" y="50" width="220" height="86" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="650" y="78" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f2937">3. Key numbers</text>
+  <text x="650" y="100" font-size="14" text-anchor="middle" fill="#1f2937">tc  pc  tb  omega</text>
+  <text x="650" y="120" font-size="13" text-anchor="middle" fill="#374151">acentric_factor if you know psat</text>
+
+  <rect x="20" y="210" width="220" height="86" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="130" y="238" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f2937">4. Fitted equations</text>
+  <text x="130" y="260" font-size="14" text-anchor="middle" fill="#1f2937">antoine  wagner  dippr_*</text>
+  <text x="130" y="280" font-size="14" text-anchor="middle" fill="#1f2937">nasa7  nasa9  shomate</text>
+
+  <rect x="280" y="210" width="220" height="86" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="390" y="238" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f2937">5. Corresponding states</text>
+  <text x="390" y="260" font-size="14" text-anchor="middle" fill="#1f2937">lee_kesler  ambrose_walton</text>
+  <text x="390" y="280" font-size="13" text-anchor="middle" fill="#374151">rackett  costald  pitzer  ...</text>
+
+  <rect x="540" y="210" width="220" height="86" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="650" y="238" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f2937">6. Mixture rules</text>
+  <text x="650" y="260" font-size="14" text-anchor="middle" fill="#1f2937">kay_tc  kay_pc  kay_omega</text>
+  <text x="650" y="280" font-size="13" text-anchor="middle" fill="#374151">lorentz_sigma  berthelot_epsilon</text>
+
+  <rect x="20" y="370" width="220" height="86" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="130" y="398" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f2937">7. Loader</text>
+  <text x="130" y="420" font-size="14" text-anchor="middle" fill="#1f2937">parse_record, record_eval</text>
+  <text x="130" y="440" font-size="13" text-anchor="middle" fill="#374151">one text line per record</text>
+
+  <rect x="280" y="370" width="220" height="86" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="390" y="398" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f2937">8. Inverse functions</text>
+  <text x="390" y="420" font-size="14" text-anchor="middle" fill="#1f2937">*_temperature</text>
+  <text x="390" y="440" font-size="13" text-anchor="middle" fill="#374151">value in, temperature out</text>
+
+  <rect x="540" y="370" width="220" height="86" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="650" y="398" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f2937">9. Batch functions</text>
+  <text x="650" y="420" font-size="14" text-anchor="middle" fill="#1f2937">dippr_100_batch ...</text>
+  <text x="650" y="440" font-size="13" text-anchor="middle" fill="#374151">many temperatures, one call</text>
+
+  <g stroke="#374151" stroke-width="2" fill="none" marker-end="url(#ah)">
+    <line x1="240" y1="93" x2="278" y2="93"/>
+    <line x1="500" y1="93" x2="538" y2="93"/>
+    <line x1="590" y1="138" x2="450" y2="208"/>
+    <line x1="650" y1="138" x2="650" y2="208"/>
+    <line x1="130" y1="372" x2="130" y2="298"/>
+    <line x1="170" y1="298" x2="360" y2="368"/>
+    <line x1="210" y1="298" x2="610" y2="368"/>
+  </g>
+  <text x="390" y="484" font-size="13" text-anchor="middle" fill="#374151">Arrows show which result feeds which group. Boxes 4 and 5 give the property values.</text>
+</svg>

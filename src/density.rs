@@ -48,6 +48,9 @@
 use crate::error::{Error, at_most, finite, invalid, positive, value_positive};
 use crate::float::Float;
 
+/// It tells you the volume of one mole of a liquid at a given temperature. You need the critical
+/// point and the Rackett factor of the liquid.
+///
 /// Saturated liquid molar volume by Rackett (Spencer-Danner).
 ///
 /// `v = (R tc / pc) zra^(1 + w^(2/7))`, where `w = (tc - t) / tc`.
@@ -73,6 +76,13 @@ use crate::float::Float;
 /// assert!(v > 0.00001 && v < 0.001);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`rackett_volume_ref`] when you know the volume at one temperature, and [`costald_volume`]
+/// when you have a characteristic volume. [`dippr_105`](crate::dippr_105) gives a liquid density
+/// from a fitted equation. Read more about the [molar
+/// volume](https://en.wikipedia.org/wiki/Molar_volume).
+///
 /// # See also
 ///
 /// [`rackett_volume_ref`] for a related calculation.
@@ -87,6 +97,9 @@ pub fn rackett_volume<T: Float>(tc: T, pc: T, zra: T, t: T) -> Result<T, Error> 
     )
 }
 
+/// It tells you the volume of one mole of a liquid at a new temperature. You know its volume at one
+/// other temperature.
+///
 /// Saturated liquid molar volume from a Rackett reference point.
 ///
 /// `v = v_ref zra^(w^(2/7) - wr^(2/7))`, with `w = (tc - t) / tc` and
@@ -113,6 +126,12 @@ pub fn rackett_volume<T: Float>(tc: T, pc: T, zra: T, t: T) -> Result<T, Error> 
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`rackett_volume`] when you have no measured volume. [`costald_volume`] is another way to
+/// get a liquid volume. Read more about the [molar
+/// volume](https://en.wikipedia.org/wiki/Molar_volume).
+///
 /// # See also
 ///
 /// [`costald_volume`] for a related calculation.
@@ -127,6 +146,9 @@ pub fn rackett_volume_ref<T: Float>(tc: T, zra: T, t_ref: T, v_ref: T, t: T) -> 
     value_positive(v_ref * libm::pow(zra, libm::pow(w, 2.0 / 7.0) - libm::pow(wr, 2.0 / 7.0)))
 }
 
+/// It tells you the volume of one mole of a liquid at a given temperature. Use it when you have the
+/// COSTALD characteristic volume and the acentric factor.
+///
 /// Saturated liquid molar volume by COSTALD: `v = (v_star v0) (1 - omega vd)`.
 ///
 /// `v0` and `vd` are the reduced-volume functions defined in the module method.
@@ -153,6 +175,11 @@ pub fn rackett_volume_ref<T: Float>(tc: T, zra: T, t_ref: T, v_ref: T, t: T) -> 
 /// let value = costald_volume(640.0_f64, 0.0002, 0.2, 320.0).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// It is an alternative to [`rackett_volume`] and [`rackett_volume_ref`]. Read more about the
+/// [molar volume](https://en.wikipedia.org/wiki/Molar_volume).
 ///
 /// # See also
 ///

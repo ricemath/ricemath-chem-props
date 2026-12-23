@@ -23,6 +23,9 @@ pub struct Compound<'a> {
     cid: Option<u64>,
 }
 
+/// It tells you if a text has the form of an `InChIKey`. Use it to catch a typing mistake before
+/// you look up a chemical.
+///
 /// Returns true when `key` has the form of a standard `InChIKey`: 14 upper-case letters, `-`,
 /// 10 upper-case letters, `-`, 1 upper-case letter. The check digit is not verified.
 ///
@@ -41,6 +44,12 @@ pub struct Compound<'a> {
 /// assert!(!is_inchikey("invalid key"));
 /// ```
 ///
+/// # How it fits
+///
+/// [`Compound::new`] calls it to check an `InChIKey`. You can call it alone to check text before
+/// you build a key. Read more:
+/// [InChIKey](https://en.wikipedia.org/wiki/International_Chemical_Identifier).
+///
 /// # See also
 ///
 /// - [`Compound::new`]: validate the name and optional identifiers together.
@@ -55,6 +64,9 @@ pub fn is_inchikey(key: &str) -> bool {
 }
 
 impl<'a> Compound<'a> {
+    /// It makes a checked key for a chemical from its name and, if you have them, its `InChIKey`
+    /// and `PubChem` CID. Use it to label your records.
+    ///
     /// Makes a checked key.
     ///
     /// # Usage
@@ -78,6 +90,12 @@ impl<'a> Compound<'a> {
     /// assert_eq!(c.cid(), Some(1234));
     /// assert!(Compound::new(" ", None, None).is_err());
     /// ```
+    ///
+    /// # How it fits
+    ///
+    /// It uses [`is_inchikey`] to check the `InChIKey`. [`parse_record`](crate::parse_record) makes
+    /// the key for each record of your file. Read more:
+    /// [InChIKey](https://en.wikipedia.org/wiki/International_Chemical_Identifier).
     ///
     /// # See also
     ///

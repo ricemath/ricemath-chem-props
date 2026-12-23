@@ -40,6 +40,9 @@
 use crate::error::{Error, finite, positive, value_positive};
 use crate::float::Float;
 
+/// It estimates the critical temperature of a chemical. You need its boiling point and its Lydersen
+/// group sum.
+///
 /// Critical temperature in K: `tb / ((0.567 + sum) - sum * sum)`.
 ///
 /// `tb` is the boiling temperature in K, finite and positive; `sum` is finite.
@@ -62,6 +65,12 @@ use crate::float::Float;
 /// assert!(tc > 390.0 && tc < 400.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Compare it with [`joback_tc`](crate::joback_tc) and [`cg_tc`](crate::cg_tc). Get `tb` from
+/// [`joback_tb`](crate::joback_tb) or from your own data. Read more about the [group-contribution
+/// method](https://en.wikipedia.org/wiki/Group-contribution_method).
+///
 /// # See also
 ///
 /// [`lydersen_pc`] for a related calculation.
@@ -71,6 +80,9 @@ pub fn lydersen_tc<T: Float>(tb: T, sum: T) -> Result<T, Error> {
     value_positive(tb / ((0.567 + sum) - sum * sum))
 }
 
+/// It estimates the critical pressure of a chemical. You need its molar mass and its Lydersen group
+/// sum.
+///
 /// Critical pressure in Pa: `(101325 * mw) / (d * d)`, with `d = 0.34 + sum`.
 ///
 /// `mw` is the molar mass in g/mol, finite and positive; `sum` is finite.
@@ -93,6 +105,12 @@ pub fn lydersen_tc<T: Float>(tb: T, sum: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// Compare it with [`joback_pc`](crate::joback_pc) and [`cg_pc`](crate::cg_pc). It goes with
+/// [`lydersen_tc`]. Read more about the [group-contribution
+/// method](https://en.wikipedia.org/wiki/Group-contribution_method).
+///
 /// # See also
 ///
 /// [`lydersen_vc`] for a related calculation.
@@ -103,6 +121,8 @@ pub fn lydersen_pc<T: Float>(mw: T, sum: T) -> Result<T, Error> {
     value_positive((101_325.0 * mw) / (d * d))
 }
 
+/// It estimates the volume of one mole of a chemical at its critical point.
+///
 /// Critical volume in m^3/mol: `(40 + sum) * 1e-6`, for finite `sum`.
 ///
 /// # Usage
@@ -122,6 +142,12 @@ pub fn lydersen_pc<T: Float>(mw: T, sum: T) -> Result<T, Error> {
 /// let value = lydersen_vc(20.0_f64).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// It goes with [`lydersen_tc`] and [`lydersen_pc`]. [`joback_vc`](crate::joback_vc) and
+/// [`cg_vc`](crate::cg_vc) are other estimates. Read more about the [group-contribution
+/// method](https://en.wikipedia.org/wiki/Group-contribution_method).
 ///
 /// # See also
 ///

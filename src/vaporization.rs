@@ -44,6 +44,9 @@ use crate::GAS_CONSTANT;
 use crate::error::{Error, at_most, finite, invalid, positive, value_positive};
 use crate::float::Float;
 
+/// It tells you the heat that turns one mole of liquid into gas at a new temperature. You know this
+/// heat at one other temperature.
+///
 /// The enthalpy of vaporization by Watson scaling:
 /// `h = h_ref * ((tc - t) / (tc - t_ref))^n`.
 ///
@@ -69,6 +72,13 @@ use crate::float::Float;
 /// assert_eq!(h, 3.0e4);
 /// ```
 ///
+/// # How it fits
+///
+/// Get `h_ref` from [`riedel_enthalpy`] or [`chen_enthalpy`]: they give the value at the normal
+/// boiling point, so pass `tb` as `t_ref`. Use [`pitzer_enthalpy`] when you have no known value.
+/// Read more about the [enthalpy of
+/// vaporization](https://en.wikipedia.org/wiki/Enthalpy_of_vaporization).
+///
 /// # See also
 ///
 /// [`pitzer_enthalpy`] for a related calculation.
@@ -84,6 +94,9 @@ pub fn watson_enthalpy<T: Float>(tc: T, t_ref: T, h_ref: T, n: T, t: T) -> Resul
     value_positive(h_ref * libm::pow((tc - t) / (tc - t_ref), n))
 }
 
+/// It tells you the heat that turns one mole of liquid into gas at a given temperature. You need
+/// only the critical temperature and the acentric factor.
+///
 /// The enthalpy of vaporization by Pitzer corresponding states:
 /// `h = R tc (7.08 w^0.354 + 10.95 omega w^0.456)`, `w = (tc - t) / tc`.
 ///
@@ -106,6 +119,12 @@ pub fn watson_enthalpy<T: Float>(tc: T, t_ref: T, h_ref: T, n: T, t: T) -> Resul
 /// assert_eq!(pitzer_enthalpy(560.0_f64, 0.3, 560.0).unwrap(), 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`watson_enthalpy`] when you know the value at one temperature. [`riedel_enthalpy`] and
+/// [`chen_enthalpy`] give the value at the normal boiling point only. Read more about the [law of
+/// corresponding states](https://en.wikipedia.org/wiki/Law_of_corresponding_states).
+///
 /// # See also
 ///
 /// [`riedel_enthalpy`] for a related calculation.
@@ -118,6 +137,9 @@ pub fn pitzer_enthalpy<T: Float>(tc: T, omega: T, t: T) -> Result<T, Error> {
     value_positive((GAS_CONSTANT * tc) * s)
 }
 
+/// It tells you the heat that turns one mole of liquid into gas at the normal boiling point. You
+/// need the critical point and the boiling point.
+///
 /// The enthalpy of vaporization at the normal boiling point by Riedel:
 /// `h = 1.093 R tc tbr (ln(pc / 1e5) - 1.013) / (0.930 - tbr)`, `tbr = tb / tc`.
 ///
@@ -141,6 +163,12 @@ pub fn pitzer_enthalpy<T: Float>(tc: T, omega: T, t: T) -> Result<T, Error> {
 /// assert!(h > 1e4 && h < 1e5);
 /// ```
 ///
+/// # How it fits
+///
+/// [`chen_enthalpy`] does the same job with another equation, so you can compare the two. Pass the
+/// result to [`watson_enthalpy`] to move it to other temperatures. Read more about the [enthalpy of
+/// vaporization](https://en.wikipedia.org/wiki/Enthalpy_of_vaporization).
+///
 /// # See also
 ///
 /// [`chen_enthalpy`] for a related calculation.
@@ -151,6 +179,9 @@ pub fn riedel_enthalpy<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error> {
     value_positive(k * ((libm::log(pc / 1e5) - 1.013) / (0.930 - tbr)))
 }
 
+/// It tells you the heat that turns one mole of liquid into gas at the normal boiling point. It is
+/// another way to do what [`riedel_enthalpy`] does.
+///
 /// The enthalpy of vaporization at the normal boiling point by Chen:
 /// `h = R tc tbr (3.978 tbr - 3.958 + 1.555 ln(pc / 1e5)) / (1.07 - tbr)`, `tbr = tb / tc`.
 ///
@@ -172,6 +203,12 @@ pub fn riedel_enthalpy<T: Float>(tc: T, pc: T, tb: T) -> Result<T, Error> {
 /// let h = chen_enthalpy(560.0_f64, 4.5e6, 336.0).unwrap();
 /// assert!(h > 1e4 && h < 1e5);
 /// ```
+///
+/// # How it fits
+///
+/// Compare it with [`riedel_enthalpy`]. To get the value at another temperature, pass the result to
+/// [`watson_enthalpy`]. You can get `tb` from [`joback_tb`](crate::joback_tb). Read more about the
+/// [enthalpy of vaporization](https://en.wikipedia.org/wiki/Enthalpy_of_vaporization).
 ///
 /// # See also
 ///

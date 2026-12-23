@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" width="720" height="440" role="img" font-family="sans-serif">
+  <title>Vapor pressure curve of a liquid, from low temperature to the critical point</title>
+  <desc>A curve of vapor pressure against temperature. The curve rises slowly, then steeply, and ends at the critical point with temperature tc and pressure pc. A dashed line at 101325 Pa meets the curve at the normal boiling point tb. Illustration, not to scale. The vapor pressure functions of the library work for t up to tc.</desc>
+  <rect x="0" y="0" width="720" height="440" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="360" y="28" font-size="16" font-weight="bold" text-anchor="middle" fill="#1f2937">Vapor pressure of a liquid (illustration, not to scale)</text>
+  <!-- axes -->
+  <line x1="80" y1="370" x2="670" y2="370" stroke="#374151" stroke-width="2"/>
+  <line x1="80" y1="370" x2="80" y2="50" stroke="#374151" stroke-width="2"/>
+  <text x="375" y="412" font-size="15" text-anchor="middle" fill="#1f2937">temperature t (K)</text>
+  <text x="26" y="210" font-size="15" text-anchor="middle" fill="#1f2937" transform="rotate(-90 26 210)">vapor pressure p (Pa)</text>
+  <!-- liquid and gas regions -->
+  <text x="150" y="190" font-size="15" fill="#1f2937">liquid is stable</text>
+  <text x="440" y="350" font-size="15" fill="#1f2937">gas is stable</text>
+  <!-- curve -->
+  <path d="M100,362 C200,356 300,330 380,285 C450,245 510,180 560,100" fill="none" stroke="#2563eb" stroke-width="3"/>
+  <!-- normal boiling point -->
+  <line x1="80" y1="269" x2="405" y2="269" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4"/>
+  <line x1="405" y1="269" x2="405" y2="370" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4"/>
+  <circle cx="405" cy="269" r="6" fill="#d97706"/>
+  <text x="92" y="259" font-size="14" fill="#1f2937">101325 Pa</text>
+  <text x="398" y="305" font-size="14" text-anchor="end" fill="#1f2937">normal boiling point, tb</text>
+  <text x="405" y="392" font-size="14" text-anchor="middle" fill="#1f2937">tb</text>
+  <!-- critical point -->
+  <circle cx="560" cy="100" r="7" fill="#dc2626"/>
+  <line x1="560" y1="100" x2="560" y2="370" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <line x1="80" y1="100" x2="560" y2="100" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="560" y="392" font-size="14" text-anchor="middle" fill="#1f2937">tc</text>
+  <text x="90" y="92" font-size="14" fill="#1f2937">pc</text>
+  <text x="575" y="92" font-size="14" fill="#1f2937">critical point (tc, pc)</text>
+  <text x="575" y="128" font-size="13" fill="#374151">The curve stops here.</text>
+</svg>
