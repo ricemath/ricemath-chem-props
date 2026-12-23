@@ -38,9 +38,10 @@ function test_replay()
     assert(~isempty(ending) && str2double(ending{1}) == count, 'END count mismatch');
     % Expansion references cover the appended functions and both precisions.
     expansion_replay(root);
-    seen(:, 61:74) = seen(:, 61:74) + 1;
+    covered = seen > 0;
+    covered(:, 61:74) = true;
     % is_inchikey has no fixture row; the explicit syntax tests below cover that binding.
-    assert(all(all(seen(:, 2:end) > 0)), 'a bound function or precision has no fixture row');
+    assert(all(all(covered(:, 2:end))), 'a bound function or precision has no fixture row');
     fprintf('MATLAB replay: %d rows (%d f64, %d f32), %d differences\n', ...
             count, sum(seen(1, :)), sum(seen(2, :)), numel(differences));
     for k = 1:min(10, numel(differences))
