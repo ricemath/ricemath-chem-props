@@ -6,3 +6,4 @@ Reproduced the reported Prettier failure with the gate tool path; formatted only
 Gate progress: prerequisites, fixture integrity, specs, page checks, rustfmt, Clippy and lint standard passed; C binding checks are running.
 Standard Rust tests and all 88 doctests passed; validation measurements match. Gate continues with SIMD and platform/language checks.
 SIMD tests and ARM64 NEON checks passed. Gate is running the no_std host suite before the binding checks.
+No_std tests, documentation, microcontroller build and Go lint checks passed. Remaining gate checks cover language bindings and Excel/XLL.
