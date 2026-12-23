@@ -59,3 +59,38 @@ The test `batch_benchmark_table_and_repeat_command` in `tests/fn_docs.rs`
 checks the table format. The test `simd_feature_instructions_and_result_bits`
 in `tests/readme_for_users.rs` checks the README instructions. Existing batch tests check
 scalar and SIMD result bits, including invalid inputs and slice tails.
+
+## Plain scalar calls before uncertainty support
+
+Measured on 2026-12-23 against source head
+`a306af38fbd1a73e0f48988ad6f19b82c11a69bc` (library sources unchanged).
+Compiler: rustc 1.100.0 (0ef1bc386 2026-11-09), Cargo bench profile,
+default features, no target CPU flags. No extra dependency is needed.
+These three common scalar entry points cover vapor pressure, general property
+polynomials and ideal-gas heat capacity. The repository has no caller telemetry
+to establish a usage ranking.
+
+Repeat from the repository root:
+
+```sh
+nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls -- --test --ignored --nocapture
+```
+
+The stable Rust harness runs one explicit ignored timing test. Each row reports
+the median of seven samples of 200000 calls, in nanoseconds per call. Warm-up
+runs before timing. Inputs and results pass through `black_box`; the timings
+include scalar input and output checks and exclude allocation and output text.
+Invented inputs use t=350 K, Antoine coefficients (4.5,1500,-60), DIPPR100
+coefficients (2,0.5,0.001,0,0), and NASA7 coefficients
+(3,0.001,0.000001,0,0,100,2). Both f32 and f64 use f64 internally.
+The complete timing test took 0.13 s. Clock speed and system load affect results;
+these are observations, not performance thresholds.
+
+| Function | Type | Plain call (ns) |
+|---|---|---:|
+| `antoine_pressure` | f64 | 15.20 |
+| `dippr_100` | f64 | 5.24 |
+| `nasa7_cp_r` | f64 | 9.65 |
+| `antoine_pressure` | f32 | 30.07 |
+| `dippr_100` | f32 | 16.35 |
+| `nasa7_cp_r` | f32 | 10.42 |

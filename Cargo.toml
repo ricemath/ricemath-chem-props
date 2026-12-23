@@ -20,7 +20,7 @@ include = [
     "/python/pyrmathchemprops/_errors.py",
     # Repository-only tests: they check tools/gate.sh and the workspace lint tables, which a
     # packed Cargo.toml no longer holds.
-    "!/tests/lint_standard.rs", "!/tests/fn_docs.rs",
+    "!/tests/lint_standard.rs", "!/tests/fn_docs.rs", "!/tests/plain_api_unchanged.rs",
 ]
 
 [lib]
