@@ -433,36 +433,36 @@ pub fn joback_viscosity<T: Float>(mw: T, sums: &[T; 2], t: T) -> Result<T, Error
 
 // ---- uncertain forms ----
 
-fn grad_one(_x: &[f64; 1]) -> [f64; 1] {
+fn grad_one(_x: [f64; 1]) -> [f64; 1] {
     [1.0]
 }
 
-fn limits_tb(x: &[f64; 1], u: &[f64; 1], _r: &[[f64; 1]; 1]) -> Limits {
-    let ([s], [us]) = (*x, *u);
+fn limits_tb(x: [f64; 1], u: [f64; 1], _r: [[f64; 1]; 1]) -> Limits {
+    let ([s], [us]) = (x, u);
     Limits {
         warning: near(s, us, -198.0, f64::INFINITY).then_some("sum"),
         pole: None,
     }
 }
 
-fn limits_tm(x: &[f64; 1], u: &[f64; 1], _r: &[[f64; 1]; 1]) -> Limits {
-    let ([s], [us]) = (*x, *u);
+fn limits_tm(x: [f64; 1], u: [f64; 1], _r: [[f64; 1]; 1]) -> Limits {
+    let ([s], [us]) = (x, u);
     Limits {
         warning: near(s, us, -122.5, f64::INFINITY).then_some("sum"),
         pole: None,
     }
 }
 
-fn grad_tc(x: &[f64; 2]) -> [f64; 2] {
-    let [tb, s] = *x;
+fn grad_tc(x: [f64; 2]) -> [f64; 2] {
+    let [tb, s] = x;
     let q = (0.584 + 0.965 * s) - s * s;
     [1.0 / q, -tb * (0.965 - 2.0 * s) / (q * q)]
 }
 
 /// Poles at the zeros of `q = 0.584 + 0.965 sum - sum^2`; `q` is concave, so it is positive on
 /// the interval when it is positive at both ends.
-fn limits_tc(x: &[f64; 2], u: &[f64; 2], _r: &[[f64; 2]; 2]) -> Limits {
-    let ([tb, s], [utb, us]) = (*x, *u);
+fn limits_tc(x: [f64; 2], u: [f64; 2], _r: [[f64; 2]; 2]) -> Limits {
+    let ([tb, s], [utb, us]) = (x, u);
     let q = |v: f64| (0.584 + 0.965 * v) - v * v;
     let pole = (q(s - 2.0 * us) <= 0.0 || q(s + 2.0 * us) <= 0.0)
         .then_some("sum is within 2 std_dev of a zero of the denominator");
@@ -472,16 +472,16 @@ fn limits_tc(x: &[f64; 2], u: &[f64; 2], _r: &[[f64; 2]; 2]) -> Limits {
     }
 }
 
-fn grad_pc(x: &[f64; 2]) -> [f64; 2] {
-    let [atoms, s] = *x;
+fn grad_pc(x: [f64; 2]) -> [f64; 2] {
+    let [atoms, s] = x;
     let d = (0.113 + 0.0032 * atoms) - s;
     let k = -2.0e5 / (d * d * d);
     [k * 0.0032, -k]
 }
 
-/// Pole at `d = 0.113 + 0.0032 atoms - sum = 0`; the std_dev of `d` uses the correlation.
-fn limits_pc(x: &[f64; 2], u: &[f64; 2], r: &[[f64; 2]; 2]) -> Limits {
-    let ([atoms, s], [uat, _]) = (*x, *u);
+/// Pole at `d = 0.113 + 0.0032 atoms - sum = 0`; the standard deviation of `d` uses the correlation.
+fn limits_pc(x: [f64; 2], u: [f64; 2], r: [[f64; 2]; 2]) -> Limits {
+    let ([atoms, s], [uat, _]) = (x, u);
     let d = (0.113 + 0.0032 * atoms) - s;
     let sd = lin_sd(&[0.0032, -1.0], u, r);
     Limits {

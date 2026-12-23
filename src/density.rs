@@ -210,8 +210,8 @@ fn mul0(a: f64, b: f64) -> f64 {
     if a == 0.0 { 0.0 } else { a * b }
 }
 
-fn grad_rackett(x: &[f64; 4]) -> [f64; 4] {
-    let [tc, pc, zra, t] = *x;
+fn grad_rackett(x: [f64; 4]) -> [f64; 4] {
+    let [tc, pc, zra, t] = x;
     let w = (tc - t) / tc;
     let (we, dwe) = pow_e(w);
     let p = 1.0 + we;
@@ -222,9 +222,9 @@ fn grad_rackett(x: &[f64; 4]) -> [f64; 4] {
     [dtc, -v / pc, v * p / zra, dt]
 }
 
-fn limits_rackett(x: &[f64; 4], u: &[f64; 4], r: &[[f64; 4]; 4]) -> Limits {
-    let [tc, pc, zra, t] = *x;
-    let [utc, upc, uzra, ut] = *u;
+fn limits_rackett(x: [f64; 4], u: [f64; 4], r: [[f64; 4]; 4]) -> Limits {
+    let [tc, pc, zra, t] = x;
+    let [utc, upc, uzra, ut] = u;
     let wsd = lin_sd(&[1.0, 0.0, 0.0, -1.0], u, r);
     let warning = if near(tc, utc, 0.0, f64::INFINITY) {
         Some("tc")
@@ -243,37 +243,37 @@ fn limits_rackett(x: &[f64; 4], u: &[f64; 4], r: &[[f64; 4]; 4]) -> Limits {
     }
 }
 
-fn grad_ref(x: &[f64; 5]) -> [f64; 5] {
-    let [tc, zra, t_ref, v_ref, t] = *x;
+fn grad_ref(x: [f64; 5]) -> [f64; 5] {
+    let [tc, zra, t_ref, v_ref, t] = x;
     let w = (tc - t) / tc;
     let wr = (tc - t_ref) / tc;
     let (we, dwe) = pow_e(w);
-    let (wre, dwre) = pow_e(wr);
-    let z = libm::pow(zra, we - wre);
+    let (wr_pow, dwr_pow) = pow_e(wr);
+    let z = libm::pow(zra, we - wr_pow);
     let v = v_ref * z;
     let dv_de = v * libm::log(zra);
     let de_dt = dwe * (-1.0 / tc);
-    let de_dtref = -(dwre * (-1.0 / tc));
-    let de_dtc = dwe * (t / (tc * tc)) - dwre * (t_ref / (tc * tc));
+    let de_dtref = -(dwr_pow * (-1.0 / tc));
+    let de_dtc = dwe * (t / (tc * tc)) - dwr_pow * (t_ref / (tc * tc));
     [
         mul0(dv_de, de_dtc),
-        v_ref * (we - wre) * libm::pow(zra, we - wre - 1.0),
+        v_ref * (we - wr_pow) * libm::pow(zra, we - wr_pow - 1.0),
         mul0(dv_de, de_dtref),
         z,
         mul0(dv_de, de_dt),
     ]
 }
 
-fn limits_ref(x: &[f64; 5], u: &[f64; 5], r: &[[f64; 5]; 5]) -> Limits {
-    let [tc, zra, t_ref, v_ref, t] = *x;
-    let [utc, uzra, utr, uv, ut] = *u;
+fn limits_ref(x: [f64; 5], u: [f64; 5], r: [[f64; 5]; 5]) -> Limits {
+    let [tc, zra, t_ref, v_ref, t] = x;
+    let [utc, uzra, utr, uv, ut] = u;
     let wsd = lin_sd(&[1.0, 0.0, 0.0, 0.0, -1.0], u, r);
-    let wrsd = lin_sd(&[1.0, 0.0, -1.0, 0.0, 0.0], u, r);
+    let sd_ref = lin_sd(&[1.0, 0.0, -1.0, 0.0, 0.0], u, r);
     let warning = if near(tc, utc, 0.0, f64::INFINITY) {
         Some("tc")
     } else if near(zra, uzra, 0.0, f64::INFINITY) {
         Some("zra")
-    } else if near(t_ref, utr, 0.0, f64::INFINITY) || tc - t_ref - 2.0 * wrsd < 0.0 {
+    } else if near(t_ref, utr, 0.0, f64::INFINITY) || tc - t_ref - 2.0 * sd_ref < 0.0 {
         Some("t_ref")
     } else if near(v_ref, uv, 0.0, f64::INFINITY) {
         Some("v_ref")
@@ -309,8 +309,8 @@ fn vd_of(tr: f64) -> (f64, f64) {
     (n / den, (dn * den - n) / (den * den))
 }
 
-fn grad_costald(x: &[f64; 4]) -> [f64; 4] {
-    let [tc, v_star, omega, t] = *x;
+fn grad_costald(x: [f64; 4]) -> [f64; 4] {
+    let [tc, v_star, omega, t] = x;
     let tr = t / tc;
     let (v0, dv0) = v0_of((tc - t) / tc);
     let (vd, dvd) = vd_of(tr);
@@ -324,9 +324,9 @@ fn grad_costald(x: &[f64; 4]) -> [f64; 4] {
     ]
 }
 
-fn limits_costald(x: &[f64; 4], u: &[f64; 4], r: &[[f64; 4]; 4]) -> Limits {
-    let [tc, v_star, _omega, t] = *x;
-    let [utc, uvs, _uo, ut] = *u;
+fn limits_costald(x: [f64; 4], u: [f64; 4], r: [[f64; 4]; 4]) -> Limits {
+    let [tc, v_star, _omega, t] = x;
+    let [utc, uvs, _uo, ut] = u;
     let tr = t / tc;
     let sd = lin_sd(&[-t / (tc * tc), 0.0, 0.0, 1.0 / tc], u, r);
     let warning = if near(tc, utc, 0.0, f64::INFINITY) {

@@ -191,6 +191,9 @@ pub(crate) struct Limits {
     pub(crate) pole: Option<&'static str>,
 }
 
+/// The check of a point: values, standard deviations, correlation.
+pub(crate) type LimitsFn<const N: usize> = fn([f64; N], [f64; N], [[f64; N]; N]) -> Limits;
+
 /// The fixed description of one function for the engine.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Spec<const N: usize> {
@@ -199,9 +202,9 @@ pub(crate) struct Spec<const N: usize> {
     /// The reason when the slope of an input is not finite.
     pub(crate) noslope: [&'static str; N],
     /// The partial derivatives (infinite or NaN when there is no single finite slope).
-    pub(crate) grad: fn(&[f64; N]) -> [f64; N],
+    pub(crate) grad: fn([f64; N]) -> [f64; N],
     /// The warning and the pole check: values, standard deviations, correlation.
-    pub(crate) limits: fn(&[f64; N], &[f64; N], &[[f64; N]; N]) -> Limits,
+    pub(crate) limits: LimitsFn<N>,
 }
 
 /// How a call was made.
@@ -307,7 +310,7 @@ pub(crate) fn run<T: Float, const N: usize>(
         check_correlation(&rm)?;
     }
     let value = call.plain?;
-    let g = (spec.grad)(&xs);
+    let g = (spec.grad)(xs);
     let zero = T::from_f64(0.0);
     let mut out = Propagated {
         output: Uncertain {
@@ -330,7 +333,7 @@ pub(crate) fn run<T: Float, const N: usize>(
     if !any_u {
         return Ok(out);
     }
-    let lim = (spec.limits)(&xs, &us, &rm);
+    let lim = (spec.limits)(xs, us, rm);
     if let Some(reason) = lim.pole {
         return Err(unavailable(reason));
     }
@@ -391,11 +394,11 @@ pub(crate) fn run_propagate<T: Float, const N: usize>(
 }
 
 /// The standard deviation of the linear combination `sum c[i] x[i]` with the correlation `r`.
-pub(crate) fn lin_sd<const N: usize>(c: &[f64; N], u: &[f64; N], r: &[[f64; N]; N]) -> f64 {
+pub(crate) fn lin_sd<const N: usize>(c: &[f64; N], u: [f64; N], r: [[f64; N]; N]) -> f64 {
     let mut v = 0.0;
     for (i, (ci, ui)) in c.iter().zip(u.iter()).enumerate() {
         for (j, (cj, uj)) in c.iter().zip(u.iter()).enumerate() {
-            v += ci * cj * ui * uj * at(r, i, j);
+            v += ci * cj * ui * uj * at(&r, i, j);
         }
     }
     v.max(0.0).sqrt()

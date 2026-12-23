@@ -248,39 +248,39 @@ pub fn cg_omega<T: Float>(sum: T) -> Result<T, Error> {
 
 // ---- uncertain forms ----
 
-fn grad_log_tc(x: &[f64; 1]) -> [f64; 1] {
-    let [s] = *x;
+fn grad_log_tc(x: [f64; 1]) -> [f64; 1] {
+    let [s] = x;
     [181.128 / s]
 }
 
-fn grad_log_tb(x: &[f64; 1]) -> [f64; 1] {
-    let [s] = *x;
+fn grad_log_tb(x: [f64; 1]) -> [f64; 1] {
+    let [s] = x;
     [204.359 / s]
 }
 
-fn grad_log_tm(x: &[f64; 1]) -> [f64; 1] {
-    let [s] = *x;
+fn grad_log_tm(x: [f64; 1]) -> [f64; 1] {
+    let [s] = x;
     [102.425 / s]
 }
 
 /// The result is 0 at sum = 1 and less than 0 below: that is the limit of the range.
-fn limits_log(x: &[f64; 1], u: &[f64; 1], _r: &[[f64; 1]; 1]) -> Limits {
-    let ([s], [us]) = (*x, *u);
+fn limits_log(x: [f64; 1], u: [f64; 1], _r: [[f64; 1]; 1]) -> Limits {
+    let ([s], [us]) = (x, u);
     Limits {
         warning: near(s, us, 1.0, f64::INFINITY).then_some("sum"),
         pole: None,
     }
 }
 
-fn grad_pc(x: &[f64; 1]) -> [f64; 1] {
-    let [s] = *x;
+fn grad_pc(x: [f64; 1]) -> [f64; 1] {
+    let [s] = x;
     let d = s + 0.10022;
     [-2.0e5 / (d * d * d)]
 }
 
 /// Pole at sum = -0.10022: the output is infinite there.
-fn limits_pc(x: &[f64; 1], u: &[f64; 1], _r: &[[f64; 1]; 1]) -> Limits {
-    let ([s], [us]) = (*x, *u);
+fn limits_pc(x: [f64; 1], u: [f64; 1], _r: [[f64; 1]; 1]) -> Limits {
+    let ([s], [us]) = (x, u);
     Limits {
         warning: None,
         pole: ((s + 0.10022).abs() <= 2.0 * us)
@@ -288,27 +288,27 @@ fn limits_pc(x: &[f64; 1], u: &[f64; 1], _r: &[[f64; 1]; 1]) -> Limits {
     }
 }
 
-fn grad_vc(_x: &[f64; 1]) -> [f64; 1] {
+fn grad_vc(_x: [f64; 1]) -> [f64; 1] {
     [1e-3]
 }
 
-fn limits_vc(x: &[f64; 1], u: &[f64; 1], _r: &[[f64; 1]; 1]) -> Limits {
-    let ([s], [us]) = (*x, *u);
+fn limits_vc(x: [f64; 1], u: [f64; 1], _r: [[f64; 1]; 1]) -> Limits {
+    let ([s], [us]) = (x, u);
     Limits {
         warning: near(s, us, 0.00435, f64::INFINITY).then_some("sum"),
         pole: None,
     }
 }
 
-fn grad_omega(x: &[f64; 1]) -> [f64; 1] {
-    let [s] = *x;
+fn grad_omega(x: [f64; 1]) -> [f64; 1] {
+    let [s] = x;
     let a = s + 1.1507;
     let p = 1.0 / 0.5050;
     [0.4085 * p * libm::pow(libm::log(a), p - 1.0) / a]
 }
 
-fn limits_omega(x: &[f64; 1], u: &[f64; 1], _r: &[[f64; 1]; 1]) -> Limits {
-    let ([s], [us]) = (*x, *u);
+fn limits_omega(x: [f64; 1], u: [f64; 1], _r: [[f64; 1]; 1]) -> Limits {
+    let ([s], [us]) = (x, u);
     Limits {
         warning: near(s, us, 0.0, f64::INFINITY).then_some("sum"),
         pole: None,
@@ -322,7 +322,7 @@ const CG_TC_SPEC: Spec<1> = Spec {
     limits: limits_log,
 };
 
-/// Uncertain form of [`cg_tc`]: critical temperature with the std_dev of the sum
+/// Uncertain form of [`cg_tc`]: critical temperature with the standard deviation of the sum
 ///
 /// One [`Measured`] for each input, in the order of the plain function. The value has the same
 /// bits as the plain result.
@@ -396,7 +396,7 @@ const CG_PC_SPEC: Spec<1> = Spec {
     limits: limits_pc,
 };
 
-/// Uncertain form of [`cg_pc`]: critical pressure with the std_dev of the sum
+/// Uncertain form of [`cg_pc`]: critical pressure with the standard deviation of the sum
 ///
 /// One [`Measured`] for each input, in the order of the plain function. The value has the same
 /// bits as the plain result.
@@ -470,7 +470,7 @@ const CG_VC_SPEC: Spec<1> = Spec {
     limits: limits_vc,
 };
 
-/// Uncertain form of [`cg_vc`]: critical volume with the std_dev of the sum
+/// Uncertain form of [`cg_vc`]: critical volume with the standard deviation of the sum
 ///
 /// One [`Measured`] for each input, in the order of the plain function. The value has the same
 /// bits as the plain result.
@@ -544,7 +544,7 @@ const CG_TB_SPEC: Spec<1> = Spec {
     limits: limits_log,
 };
 
-/// Uncertain form of [`cg_tb`]: normal boiling temperature with the std_dev of the sum
+/// Uncertain form of [`cg_tb`]: normal boiling temperature with the standard deviation of the sum
 ///
 /// One [`Measured`] for each input, in the order of the plain function. The value has the same
 /// bits as the plain result.
@@ -618,7 +618,7 @@ const CG_TM_SPEC: Spec<1> = Spec {
     limits: limits_log,
 };
 
-/// Uncertain form of [`cg_tm`]: melting temperature with the std_dev of the sum
+/// Uncertain form of [`cg_tm`]: melting temperature with the standard deviation of the sum
 ///
 /// One [`Measured`] for each input, in the order of the plain function. The value has the same
 /// bits as the plain result.
@@ -692,7 +692,7 @@ const CG_OMEGA_SPEC: Spec<1> = Spec {
     limits: limits_omega,
 };
 
-/// Uncertain form of [`cg_omega`]: acentric factor with the std_dev of the sum
+/// Uncertain form of [`cg_omega`]: acentric factor with the standard deviation of the sum
 ///
 /// One [`Measured`] for each input, in the order of the plain function. The value has the same
 /// bits as the plain result.
