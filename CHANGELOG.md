@@ -7,6 +7,8 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased
 
+- New: a C# and .NET package, `RiceMath.ChemProps`, in `csharp/`. It calls the C library and has a method for every function except the two that split a status code.
+
 - New in the Rust crate: the temperature for a given value of the Wagner and DIPPR forms (`inverse` module), and the Kay and Lorentz-Berthelot mixture rules (`mixture` module).
 - New in the Go module: the same 14 functions (`WagnerTemperature`, `Wagner36Temperature`, `Dippr100Temperature` to `Dippr107Temperature`, `KayTc`, `KayPc`, `KayOmega`, `LorentzSigma`, `BerthelotEpsilon`).
 
