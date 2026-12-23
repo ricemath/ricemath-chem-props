@@ -67,7 +67,7 @@ in [error.rs](../src/error.rs). No table of physical parameters is embedded.
 | `joback::joback_viscosity` | Out: array or slice input | See source argument checks | Excluded from scalar uncertainty pilot | [joback.rs](../src/joback.rs) |
 | `lib::force_scalar_kernel` | Out: helper, metadata or exact text/integer operation | Not a real-valued correlation | Not applicable | [lib.rs](../src/lib.rs) |
 | `loader::parse_record` | Out: helper, metadata or exact text/integer operation | Not a real-valued correlation | Not applicable | [loader.rs](../src/loader.rs) |
-| `loader::record_eval` | In scope | fixed Record; t>0; tmin<=t<=tmax; selected form's limits also apply | No interior seam. tmin,tmax: validity edges; fixed record form; no temperature dispatch | [loader.rs](../src/loader.rs) |
+| `loader::record_eval` | In scope | fixed Record; t>0; tmin<=t<=tmax; selected form's limits also apply | Inherited numerical clamps. tmin,tmax validity edges; Dippr107 inherits hyperbolic-overflow clamps (below) | [loader.rs](../src/loader.rs) |
 | `lydersen::lydersen_tc` | In scope | tb>0; sum finite; 0.567+sum-sum^2>0 | No interior seam. zeros of denominator: poles; negative result rejected | [lydersen.rs](../src/lydersen.rs) |
 | `lydersen::lydersen_pc` | In scope | mw>0; sum finite; sum!=-0.34 | No interior seam. sum=-0.34: pole | [lydersen.rs](../src/lydersen.rs) |
 | `lydersen::lydersen_vc` | In scope | sum finite; sum>=-40 | No interior seam. Smooth on each successful domain component | [lydersen.rs](../src/lydersen.rs) |
@@ -108,8 +108,10 @@ in [error.rs](../src/error.rs). No table of physical parameters is embedded.
 ## Seam rule and the two sides
 
 A seam is a switch between successful real-valued formulas, table rows, clamps,
-or regimes. There are **no interior seams in the in-scope functions**. They each
-evaluate one formula. In particular, COSTALD does not clamp outside its range,
+or regimes. The in-scope analytic correlations have no interior model seams.
+One numerical clamp is inherited by `record_eval` with `Form::Dippr107`:
+its hyperbolic overflow branches replace the corresponding ratio with zero.
+In particular, COSTALD does not clamp outside its range,
 Letsou-Stiel does not switch viscosity models, and record_eval does not choose a
 record by temperature. The caller chooses a fixed record and its form.
 
@@ -118,9 +120,9 @@ At a genuine seam compare the two limiting values: classify a corner if
 A useful illustrative standard deviation is 1% of the local output magnitude
 (or 0.01 in its output unit when the value is zero). This is an example caller
 assumption, not a claim about a fluid or the accuracy of a correlation.
-With no interior seam the limiting step is zero and both slopes equal the
-ordinary derivative wherever finite; hence the threshold test cannot produce
-a jump. No artificial continuation or clamp is assumed at a validity edge.
+Away from the inherited numerical clamps, the limiting step is zero and both
+slopes equal the ordinary derivative wherever finite. The inherited clamps are
+classified below. No artificial continuation or clamp is assumed at a validity edge.
 
 A pole has no finite step or finite slopes. A rejected side has no numerical
 value, step, or slope, so a boundary is neither a corner nor a jump under this
@@ -154,3 +156,30 @@ Lee-Kesler and Ambrose-Walton have finite one-sided slopes.
 | `pitzer_enthalpy` at t=560 | 0.0 | -8.41895645238e-8 | -2.98043189307e+22 | undefined (InvalidInput) | boundary; neither corner nor jump |
 | `lee_kesler_pressure` at t=560 | 4500094.50099 | 5.45632118868e-26 | 54563.2118868 | undefined (InvalidInput) | boundary; neither corner nor jump |
 | `ambrose_walton_pressure` at t=560 | 4500000.0 | 5.63207014286e-26 | 56320.7014286 | undefined (InvalidInput) | boundary; neither corner nor jump |
+
+
+## Inherited numerical clamp in record_eval
+
+For a fixed Dippr107 record, [dippr.rs](../src/dippr.rs) sets u/sinh(u) or
+v/cosh(v) to zero if the hyperbolic function is infinite. Here u=C/t and v=E/t.
+The table uses 50-digit mpmath and the analytic overflow estimate
+asinh(M) or acosh(M), M=(2-2^-52)*2^1023 (largest finite f64). The exact libm
+transition is rounded on the binary64 input lattice near this estimate.
+Invented records isolate one term: A=2, B=1, C=300, D=0, E=200 for sinh;
+A=2, B=0, C=300, D=1, E=200 for cosh, with a valid record range around the edge.
+As t increases the left side is clamped and the right side is analytic.
+
+The high-precision gap column is the isolated analytic ratio squared; it is
+computed separately to avoid subtracting it from A at insufficient precision.
+The slope is its right temperature derivative; the clamped left slope is zero.
+With a typical output std_dev=0.02 (1% of A), the corner threshold is 0.0002.
+Both gaps are below that threshold. In actual f64 arithmetic the ratio squared
+has already underflowed to zero before the hyperbolic overflow branch, so the
+actual result step and both actual local slopes are zero on either side.
+The f32 route shares that computation. This is a numerical corner by the stated
+threshold rule, with no observable jump in either plain output type.
+
+| Branch | Ratio argument | Temperature K | Analytic gap | Left slope | Analytic right slope | Class |
+|---|---:|---:|---:|---:|---:|---|
+| sinh | 710.475860073944 | 0.422252207089453 | 1.56195145873e-611 | 0 | 5.24883866073e-608 | corner |
+| cosh | 710.475860073944 | 0.281501471392968 | 1.56195145873e-611 | 0 | 7.87325799109e-608 | corner |

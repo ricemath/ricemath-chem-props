@@ -74,7 +74,7 @@ BOUNDARIES = {
     "lydersen_pc": "sum=-0.34: pole",
     "cg_pc": "sum=-0.10022: pole",
     "berthelot_epsilon": "eps_i=0 or eps_j=0: square-root boundary",
-    "record_eval": "tmin,tmax: validity edges; fixed record form; no temperature dispatch",
+    "record_eval": "tmin,tmax validity edges; Dippr107 inherits hyperbolic-overflow clamps (below)",
 }
 
 
@@ -94,9 +94,11 @@ def inventory() -> list[str]:
             elif name in RULES:
                 decision = "In scope"
                 limits = RULES[name]
-                seams = "No interior seam. " + BOUNDARIES.get(
-                    name, "Smooth on each successful domain component"
-                )
+                seams = (
+                    "Inherited numerical clamps. "
+                    if name == "record_eval"
+                    else "No interior seam. "
+                ) + BOUNDARIES.get(name, "Smooth on each successful domain component")
             else:
                 decision = "Out: helper, metadata or exact text/integer operation"
                 limits, seams = "Not a real-valued correlation", "Not applicable"
@@ -211,6 +213,30 @@ def edge_rows() -> list[str]:
     return rows
 
 
+def clamp_rows() -> str:
+    """Calculate the two inherited hyperbolic clamp diagnostics at 50 digits."""
+    mp.mp.dps = 50
+    largest = (2 - mp.mpf(2) ** -52) * mp.mpf(2) ** 1023
+    rows = []
+    for name, coefficient, hyperbolic, inverse in (
+        ("sinh", 300, mp.sinh, mp.asinh),
+        ("cosh", 200, mp.cosh, mp.acosh),
+    ):
+        limit = inverse(largest)
+        temperature = coefficient / limit
+
+        def term(t: mp.mpf, c: int = coefficient, f=hyperbolic) -> mp.mpf:
+            return (c / t / f(c / t)) ** 2
+
+        gap = term(temperature)
+        slope = mp.diff(term, temperature)
+        rows.append(
+            f"| {name} | {mp.nstr(limit, 15)} | {mp.nstr(temperature, 15)} | "
+            f"{mp.nstr(gap, 12)} | 0 | {mp.nstr(slope, 12)} | corner |"
+        )
+    return "\n".join(rows)
+
+
 def main() -> None:
     """Write a reproducible source inventory and high-precision boundary report."""
     text = """# Uncertainty scope of the plain Rust API
@@ -241,8 +267,10 @@ in [error.rs](../src/error.rs). No table of physical parameters is embedded.
 ## Seam rule and the two sides
 
 A seam is a switch between successful real-valued formulas, table rows, clamps,
-or regimes. There are **no interior seams in the in-scope functions**. They each
-evaluate one formula. In particular, COSTALD does not clamp outside its range,
+or regimes. The in-scope analytic correlations have no interior model seams.
+One numerical clamp is inherited by `record_eval` with `Form::Dippr107`:
+its hyperbolic overflow branches replace the corresponding ratio with zero.
+In particular, COSTALD does not clamp outside its range,
 Letsou-Stiel does not switch viscosity models, and record_eval does not choose a
 record by temperature. The caller chooses a fixed record and its form.
 
@@ -251,9 +279,9 @@ At a genuine seam compare the two limiting values: classify a corner if
 A useful illustrative standard deviation is 1% of the local output magnitude
 (or 0.01 in its output unit when the value is zero). This is an example caller
 assumption, not a claim about a fluid or the accuracy of a correlation.
-With no interior seam the limiting step is zero and both slopes equal the
-ordinary derivative wherever finite; hence the threshold test cannot produce
-a jump. No artificial continuation or clamp is assumed at a validity edge.
+Away from the inherited numerical clamps, the limiting step is zero and both
+slopes equal the ordinary derivative wherever finite. The inherited clamps are
+classified below. No artificial continuation or clamp is assumed at a validity edge.
 
 A pole has no finite step or finite slopes. A rejected side has no numerical
 value, step, or slope, so a boundary is neither a corner nor a jump under this
@@ -282,6 +310,33 @@ Lee-Kesler and Ambrose-Walton have finite one-sided slopes.
 |---|---:|---:|---:|---|---|
 """
     text += "\n".join(edge_rows()) + "\n"
+    text += """
+
+## Inherited numerical clamp in record_eval
+
+For a fixed Dippr107 record, [dippr.rs](../src/dippr.rs) sets u/sinh(u) or
+v/cosh(v) to zero if the hyperbolic function is infinite. Here u=C/t and v=E/t.
+The table uses 50-digit mpmath and the analytic overflow estimate
+asinh(M) or acosh(M), M=(2-2^-52)*2^1023 (largest finite f64). The exact libm
+transition is rounded on the binary64 input lattice near this estimate.
+Invented records isolate one term: A=2, B=1, C=300, D=0, E=200 for sinh;
+A=2, B=0, C=300, D=1, E=200 for cosh, with a valid record range around the edge.
+As t increases the left side is clamped and the right side is analytic.
+
+The high-precision gap column is the isolated analytic ratio squared; it is
+computed separately to avoid subtracting it from A at insufficient precision.
+The slope is its right temperature derivative; the clamped left slope is zero.
+With a typical output std_dev=0.02 (1% of A), the corner threshold is 0.0002.
+Both gaps are below that threshold. In actual f64 arithmetic the ratio squared
+has already underflowed to zero before the hyperbolic overflow branch, so the
+actual result step and both actual local slopes are zero on either side.
+The f32 route shares that computation. This is a numerical corner by the stated
+threshold rule, with no observable jump in either plain output type.
+
+| Branch | Ratio argument | Temperature K | Analytic gap | Left slope | Analytic right slope | Class |
+|---|---:|---:|---:|---:|---:|---|
+"""
+    text += clamp_rows() + "\n"
     (ROOT / "docs/uncertainty-scope.md").write_text(text, encoding="utf-8")
 
 
