@@ -28,8 +28,8 @@ test_that("inverse and mixture bindings replay reference rows and reject invalid
         bad <- args
         bad[[1]] <- if (startsWith(name, "kay_")) numeric() else -1
       }
-      expect_lte(abs(do.call(f, args) - expected), tolerance, info = name)
-      expect_error(do.call(f, bad), class = "chemprops_error", info = name)
+      expect_lte(abs(do.call(f, args) - expected), tolerance)
+      expect_error(do.call(f, bad), class = "chemprops_error")
       seen <- union(seen, name)
     }
   }
