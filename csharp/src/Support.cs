@@ -14,6 +14,14 @@ public static partial class ChemProps
     /// <returns>The version text.</returns>
     public static string Version() => Marshal.PtrToStringUTF8(Native.rm_chemprops_version()) ?? string.Empty;
 
+    private static void Check(int status, in NativeDetail detail)
+    {
+        if (status != 0)
+        {
+            throw ChempropsException.From(status, in detail);
+        }
+    }
+
     private static void RequireLength(int actual, int expected, string name)
     {
         if (actual != expected)
