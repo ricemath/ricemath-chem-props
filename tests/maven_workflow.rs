@@ -96,3 +96,65 @@ fn maven_jobs_select_a_jdk_that_can_compile_the_binding() {
     let pom = read("java/pom.xml").unwrap();
     assert!(pom.contains("<artifactId>maven-compiler-plugin</artifactId>"));
 }
+
+#[cfg(unix)]
+#[test]
+fn maven_jdk_selection_accepts_supported_and_rejects_old_compilers() {
+    use std::os::unix::fs::PermissionsExt;
+
+    // Given installed JDKs, when selection runs, then Java 21 fails and Java 25 is selected.
+    let Some(maven) = read(".github/workflows/maven.yml") else {
+        return;
+    };
+    let step = maven
+        .split_once("- name: Select a JDK with Java 22 support")
+        .unwrap()
+        .1;
+    let script = step
+        .split_once("        run: |\n")
+        .unwrap()
+        .1
+        .lines()
+        .take_while(|line| line.starts_with("          "))
+        .map(str::trim)
+        .collect::<Vec<_>>()
+        .join("\n");
+    let root = std::env::temp_dir().join(format!("chemprops-maven-jdk-{}", std::process::id()));
+    for major in [21, 25] {
+        let home = root.join(format!("jdk{major}"));
+        fs::create_dir_all(home.join("bin")).unwrap();
+        let compiler = home.join("bin/javac");
+        fs::write(&compiler, format!("#!/bin/sh\necho 'javac {major}.0.1'\n")).unwrap();
+        fs::set_permissions(&compiler, fs::Permissions::from_mode(0o700)).unwrap();
+    }
+    let run = |supported: bool| {
+        let mut cmd = std::process::Command::new("bash");
+        cmd.args(["-e", "-o", "pipefail", "-c", &script])
+            .env_clear()
+            .env("PATH", "/usr/bin:/bin")
+            .env("RUNNER_OS", "Linux")
+            .env("JAVA_HOME", root.join("jdk21"))
+            .env("GITHUB_ENV", root.join("environment"))
+            .env("GITHUB_PATH", root.join("path"));
+        if supported {
+            cmd.env("JAVA_HOME_25_X64", root.join("jdk25"));
+        }
+        cmd.output().unwrap()
+    };
+    let old = run(false);
+    assert!(!old.status.success());
+    assert!(String::from_utf8_lossy(&old.stderr).contains("no JDK 22 or later"));
+    let supported = run(true);
+    assert!(
+        supported.status.success(),
+        "{}",
+        String::from_utf8_lossy(&supported.stderr)
+    );
+    assert!(fs::read_to_string(root.join("environment"))
+        .unwrap()
+        .contains("jdk25"));
+    assert!(fs::read_to_string(root.join("path"))
+        .unwrap()
+        .contains("jdk25/bin"));
+    fs::remove_dir_all(root).unwrap();
+}
