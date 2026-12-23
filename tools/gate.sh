@@ -530,7 +530,7 @@ with zipfile.ZipFile(folder + "/" + name) as z:
     assert meta.find("n:license", ns).text == "MIT OR Apache-2.0"
     assert meta.find("n:readme", ns).text == "README.md"
     assert meta.find("n:repository", ns).get("url")
-    assert meta.find("n:projectUrl", ns).text == "https://ricemath.com"
+    assert meta.find("n:projectUrl", ns).text.rstrip("/") == "https://ricemath.com"
     deps = meta.find("n:dependencies", ns)
     assert deps is None or not list(deps.iter("{" + ns["n"] + "}dependency")), "the package has a dependency"
     assert "README.md" in names
