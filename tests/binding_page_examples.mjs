@@ -34,7 +34,8 @@ for (const language of ['fortran', 'cobol', 'perl']) {
     } else {
       const source = join(build, 'example.cob');
       const executable = join(build, 'example-cobol');
-      writeFileSync(source, body);
+      const scaffolding = [...text.matchAll(/```cobol\n([\s\S]*?)\n```/g)];
+      writeFileSync(source, `${scaffolding[0][1]}\n${body}\n${scaffolding[1][1]}\n`);
       run('cobc', ['-x', '-free', '-fstatic-call', '-Icobol/copy', source,
         '-Ltarget/release', '-lricemath_chem_props_capi', '-Q', `-Wl,-rpath,${root}/target/release`, '-o', executable],
         { env: { ...process.env, COB_CC: '/usr/bin/gcc' } });

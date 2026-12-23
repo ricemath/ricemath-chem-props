@@ -1678,12 +1678,7 @@ contains
     call fill_field(d, field)
   end subroutine
   subroutine wagner_temperature(coef, tc, pc, p, t_lo, t_hi, out, status, field)
-    real(c_double), intent(in) :: coef(:)
-    real(c_double), intent(in) :: tc
-    real(c_double), intent(in) :: pc
-    real(c_double), intent(in) :: p
-    real(c_double), intent(in) :: t_lo
-    real(c_double), intent(in) :: t_hi
+    real(c_double), intent(in) :: coef(:), tc, pc, p, t_lo, t_hi
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
@@ -1694,17 +1689,11 @@ contains
       if (present(field)) field = 'coef'
       return
     end if
-    status = rm_chemprops_wagner_temperature( &
-      coef, tc, pc, p, t_lo, t_hi, out, d)
+    status = rm_chemprops_wagner_temperature(coef, tc, pc, p, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine wagner_temperature_f32(coef, tc, pc, p, t_lo, t_hi, out, status, field)
-    real(c_float), intent(in) :: coef(:)
-    real(c_float), intent(in) :: tc
-    real(c_float), intent(in) :: pc
-    real(c_float), intent(in) :: p
-    real(c_float), intent(in) :: t_lo
-    real(c_float), intent(in) :: t_hi
+    real(c_float), intent(in) :: coef(:), tc, pc, p, t_lo, t_hi
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
@@ -1715,17 +1704,11 @@ contains
       if (present(field)) field = 'coef'
       return
     end if
-    status = rm_chemprops_wagner_temperature_f32( &
-      coef, tc, pc, p, t_lo, t_hi, out, d)
+    status = rm_chemprops_wagner_temperature_f32(coef, tc, pc, p, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine wagner36_temperature(coef, tc, pc, p, t_lo, t_hi, out, status, field)
-    real(c_double), intent(in) :: coef(:)
-    real(c_double), intent(in) :: tc
-    real(c_double), intent(in) :: pc
-    real(c_double), intent(in) :: p
-    real(c_double), intent(in) :: t_lo
-    real(c_double), intent(in) :: t_hi
+    real(c_double), intent(in) :: coef(:), tc, pc, p, t_lo, t_hi
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
@@ -1736,17 +1719,11 @@ contains
       if (present(field)) field = 'coef'
       return
     end if
-    status = rm_chemprops_wagner36_temperature( &
-      coef, tc, pc, p, t_lo, t_hi, out, d)
+    status = rm_chemprops_wagner36_temperature(coef, tc, pc, p, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine wagner36_temperature_f32(coef, tc, pc, p, t_lo, t_hi, out, status, field)
-    real(c_float), intent(in) :: coef(:)
-    real(c_float), intent(in) :: tc
-    real(c_float), intent(in) :: pc
-    real(c_float), intent(in) :: p
-    real(c_float), intent(in) :: t_lo
-    real(c_float), intent(in) :: t_hi
+    real(c_float), intent(in) :: coef(:), tc, pc, p, t_lo, t_hi
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
@@ -1757,15 +1734,11 @@ contains
       if (present(field)) field = 'coef'
       return
     end if
-    status = rm_chemprops_wagner36_temperature_f32( &
-      coef, tc, pc, p, t_lo, t_hi, out, d)
+    status = rm_chemprops_wagner36_temperature_f32(coef, tc, pc, p, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine dippr_100_temperature(c, y, t_lo, t_hi, out, status, field)
-    real(c_double), intent(in) :: c(:)
-    real(c_double), intent(in) :: y
-    real(c_double), intent(in) :: t_lo
-    real(c_double), intent(in) :: t_hi
+    real(c_double), intent(in) :: c(:), y, t_lo, t_hi
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
@@ -1776,15 +1749,11 @@ contains
       if (present(field)) field = 'c'
       return
     end if
-    status = rm_chemprops_dippr_100_temperature( &
-      c, y, t_lo, t_hi, out, d)
+    status = rm_chemprops_dippr_100_temperature(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine dippr_100_temperature_f32(c, y, t_lo, t_hi, out, status, field)
-    real(c_float), intent(in) :: c(:)
-    real(c_float), intent(in) :: y
-    real(c_float), intent(in) :: t_lo
-    real(c_float), intent(in) :: t_hi
+    real(c_float), intent(in) :: c(:), y, t_lo, t_hi
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
@@ -1795,15 +1764,11 @@ contains
       if (present(field)) field = 'c'
       return
     end if
-    status = rm_chemprops_dippr_100_temperature_f32( &
-      c, y, t_lo, t_hi, out, d)
+    status = rm_chemprops_dippr_100_temperature_f32(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine dippr_101_temperature(c, y, t_lo, t_hi, out, status, field)
-    real(c_double), intent(in) :: c(:)
-    real(c_double), intent(in) :: y
-    real(c_double), intent(in) :: t_lo
-    real(c_double), intent(in) :: t_hi
+    real(c_double), intent(in) :: c(:), y, t_lo, t_hi
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
@@ -1814,15 +1779,11 @@ contains
       if (present(field)) field = 'c'
       return
     end if
-    status = rm_chemprops_dippr_101_temperature( &
-      c, y, t_lo, t_hi, out, d)
+    status = rm_chemprops_dippr_101_temperature(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine dippr_101_temperature_f32(c, y, t_lo, t_hi, out, status, field)
-    real(c_float), intent(in) :: c(:)
-    real(c_float), intent(in) :: y
-    real(c_float), intent(in) :: t_lo
-    real(c_float), intent(in) :: t_hi
+    real(c_float), intent(in) :: c(:), y, t_lo, t_hi
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
@@ -1833,15 +1794,11 @@ contains
       if (present(field)) field = 'c'
       return
     end if
-    status = rm_chemprops_dippr_101_temperature_f32( &
-      c, y, t_lo, t_hi, out, d)
+    status = rm_chemprops_dippr_101_temperature_f32(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine dippr_102_temperature(c, y, t_lo, t_hi, out, status, field)
-    real(c_double), intent(in) :: c(:)
-    real(c_double), intent(in) :: y
-    real(c_double), intent(in) :: t_lo
-    real(c_double), intent(in) :: t_hi
+    real(c_double), intent(in) :: c(:), y, t_lo, t_hi
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
@@ -1852,15 +1809,11 @@ contains
       if (present(field)) field = 'c'
       return
     end if
-    status = rm_chemprops_dippr_102_temperature( &
-      c, y, t_lo, t_hi, out, d)
+    status = rm_chemprops_dippr_102_temperature(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine dippr_102_temperature_f32(c, y, t_lo, t_hi, out, status, field)
-    real(c_float), intent(in) :: c(:)
-    real(c_float), intent(in) :: y
-    real(c_float), intent(in) :: t_lo
-    real(c_float), intent(in) :: t_hi
+    real(c_float), intent(in) :: c(:), y, t_lo, t_hi
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
@@ -1871,15 +1824,11 @@ contains
       if (present(field)) field = 'c'
       return
     end if
-    status = rm_chemprops_dippr_102_temperature_f32( &
-      c, y, t_lo, t_hi, out, d)
+    status = rm_chemprops_dippr_102_temperature_f32(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine dippr_104_temperature(c, y, t_lo, t_hi, out, status, field)
-    real(c_double), intent(in) :: c(:)
-    real(c_double), intent(in) :: y
-    real(c_double), intent(in) :: t_lo
-    real(c_double), intent(in) :: t_hi
+    real(c_double), intent(in) :: c(:), y, t_lo, t_hi
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
@@ -1890,15 +1839,11 @@ contains
       if (present(field)) field = 'c'
       return
     end if
-    status = rm_chemprops_dippr_104_temperature( &
-      c, y, t_lo, t_hi, out, d)
+    status = rm_chemprops_dippr_104_temperature(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine dippr_104_temperature_f32(c, y, t_lo, t_hi, out, status, field)
-    real(c_float), intent(in) :: c(:)
-    real(c_float), intent(in) :: y
-    real(c_float), intent(in) :: t_lo
-    real(c_float), intent(in) :: t_hi
+    real(c_float), intent(in) :: c(:), y, t_lo, t_hi
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
@@ -1909,15 +1854,11 @@ contains
       if (present(field)) field = 'c'
       return
     end if
-    status = rm_chemprops_dippr_104_temperature_f32( &
-      c, y, t_lo, t_hi, out, d)
+    status = rm_chemprops_dippr_104_temperature_f32(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine dippr_105_temperature(c, y, t_lo, t_hi, out, status, field)
-    real(c_double), intent(in) :: c(:)
-    real(c_double), intent(in) :: y
-    real(c_double), intent(in) :: t_lo
-    real(c_double), intent(in) :: t_hi
+    real(c_double), intent(in) :: c(:), y, t_lo, t_hi
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
@@ -1928,15 +1869,11 @@ contains
       if (present(field)) field = 'c'
       return
     end if
-    status = rm_chemprops_dippr_105_temperature( &
-      c, y, t_lo, t_hi, out, d)
+    status = rm_chemprops_dippr_105_temperature(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine dippr_105_temperature_f32(c, y, t_lo, t_hi, out, status, field)
-    real(c_float), intent(in) :: c(:)
-    real(c_float), intent(in) :: y
-    real(c_float), intent(in) :: t_lo
-    real(c_float), intent(in) :: t_hi
+    real(c_float), intent(in) :: c(:), y, t_lo, t_hi
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
@@ -1947,16 +1884,11 @@ contains
       if (present(field)) field = 'c'
       return
     end if
-    status = rm_chemprops_dippr_105_temperature_f32( &
-      c, y, t_lo, t_hi, out, d)
+    status = rm_chemprops_dippr_105_temperature_f32(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine dippr_106_temperature(c, tc, y, t_lo, t_hi, out, status, field)
-    real(c_double), intent(in) :: c(:)
-    real(c_double), intent(in) :: tc
-    real(c_double), intent(in) :: y
-    real(c_double), intent(in) :: t_lo
-    real(c_double), intent(in) :: t_hi
+    real(c_double), intent(in) :: c(:), tc, y, t_lo, t_hi
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
@@ -1967,16 +1899,11 @@ contains
       if (present(field)) field = 'c'
       return
     end if
-    status = rm_chemprops_dippr_106_temperature( &
-      c, tc, y, t_lo, t_hi, out, d)
+    status = rm_chemprops_dippr_106_temperature(c, tc, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine dippr_106_temperature_f32(c, tc, y, t_lo, t_hi, out, status, field)
-    real(c_float), intent(in) :: c(:)
-    real(c_float), intent(in) :: tc
-    real(c_float), intent(in) :: y
-    real(c_float), intent(in) :: t_lo
-    real(c_float), intent(in) :: t_hi
+    real(c_float), intent(in) :: c(:), tc, y, t_lo, t_hi
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
@@ -1987,15 +1914,11 @@ contains
       if (present(field)) field = 'c'
       return
     end if
-    status = rm_chemprops_dippr_106_temperature_f32( &
-      c, tc, y, t_lo, t_hi, out, d)
+    status = rm_chemprops_dippr_106_temperature_f32(c, tc, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine dippr_107_temperature(c, y, t_lo, t_hi, out, status, field)
-    real(c_double), intent(in) :: c(:)
-    real(c_double), intent(in) :: y
-    real(c_double), intent(in) :: t_lo
-    real(c_double), intent(in) :: t_hi
+    real(c_double), intent(in) :: c(:), y, t_lo, t_hi
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
@@ -2006,15 +1929,11 @@ contains
       if (present(field)) field = 'c'
       return
     end if
-    status = rm_chemprops_dippr_107_temperature( &
-      c, y, t_lo, t_hi, out, d)
+    status = rm_chemprops_dippr_107_temperature(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine dippr_107_temperature_f32(c, y, t_lo, t_hi, out, status, field)
-    real(c_float), intent(in) :: c(:)
-    real(c_float), intent(in) :: y
-    real(c_float), intent(in) :: t_lo
-    real(c_float), intent(in) :: t_hi
+    real(c_float), intent(in) :: c(:), y, t_lo, t_hi
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
@@ -2025,130 +1944,107 @@ contains
       if (present(field)) field = 'c'
       return
     end if
-    status = rm_chemprops_dippr_107_temperature_f32( &
-      c, y, t_lo, t_hi, out, d)
+    status = rm_chemprops_dippr_107_temperature_f32(c, y, t_lo, t_hi, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine kay_tc(x, tc, out, status, field)
-    real(c_double), intent(in) :: x(:)
-    real(c_double), intent(in) :: tc(:)
+    real(c_double), intent(in) :: x(:), tc(:)
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    status = rm_chemprops_kay_tc( &
-      x, size(x, kind=c_size_t), tc, size(tc, kind=c_size_t), out, d)
+    status = rm_chemprops_kay_tc(x, size(x, kind=c_size_t), tc, size(tc, kind=c_size_t), out, d)
     call fill_field(d, field)
   end subroutine
   subroutine kay_tc_f32(x, tc, out, status, field)
-    real(c_float), intent(in) :: x(:)
-    real(c_float), intent(in) :: tc(:)
+    real(c_float), intent(in) :: x(:), tc(:)
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    status = rm_chemprops_kay_tc_f32( &
-      x, size(x, kind=c_size_t), tc, size(tc, kind=c_size_t), out, d)
+    status = rm_chemprops_kay_tc_f32(x, size(x, kind=c_size_t), tc, size(tc, kind=c_size_t), out, d)
     call fill_field(d, field)
   end subroutine
   subroutine kay_pc(x, pc, out, status, field)
-    real(c_double), intent(in) :: x(:)
-    real(c_double), intent(in) :: pc(:)
+    real(c_double), intent(in) :: x(:), pc(:)
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    status = rm_chemprops_kay_pc( &
-      x, size(x, kind=c_size_t), pc, size(pc, kind=c_size_t), out, d)
+    status = rm_chemprops_kay_pc(x, size(x, kind=c_size_t), pc, size(pc, kind=c_size_t), out, d)
     call fill_field(d, field)
   end subroutine
   subroutine kay_pc_f32(x, pc, out, status, field)
-    real(c_float), intent(in) :: x(:)
-    real(c_float), intent(in) :: pc(:)
+    real(c_float), intent(in) :: x(:), pc(:)
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    status = rm_chemprops_kay_pc_f32( &
-      x, size(x, kind=c_size_t), pc, size(pc, kind=c_size_t), out, d)
+    status = rm_chemprops_kay_pc_f32(x, size(x, kind=c_size_t), pc, size(pc, kind=c_size_t), out, d)
     call fill_field(d, field)
   end subroutine
   subroutine kay_omega(x, omega, out, status, field)
-    real(c_double), intent(in) :: x(:)
-    real(c_double), intent(in) :: omega(:)
+    real(c_double), intent(in) :: x(:), omega(:)
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    status = rm_chemprops_kay_omega( &
-      x, size(x, kind=c_size_t), omega, size(omega, kind=c_size_t), out, d)
+    status = rm_chemprops_kay_omega(x, size(x, kind=c_size_t), omega, size(omega, kind=c_size_t), out, d)
     call fill_field(d, field)
   end subroutine
   subroutine kay_omega_f32(x, omega, out, status, field)
-    real(c_float), intent(in) :: x(:)
-    real(c_float), intent(in) :: omega(:)
+    real(c_float), intent(in) :: x(:), omega(:)
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    status = rm_chemprops_kay_omega_f32( &
-      x, size(x, kind=c_size_t), omega, size(omega, kind=c_size_t), out, d)
+    status = rm_chemprops_kay_omega_f32(x, size(x, kind=c_size_t), omega, size(omega, kind=c_size_t), out, d)
     call fill_field(d, field)
   end subroutine
   subroutine lorentz_sigma(sigma_i, sigma_j, out, status, field)
-    real(c_double), intent(in) :: sigma_i
-    real(c_double), intent(in) :: sigma_j
+    real(c_double), intent(in) :: sigma_i, sigma_j
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    status = rm_chemprops_lorentz_sigma( &
-      sigma_i, sigma_j, out, d)
+    status = rm_chemprops_lorentz_sigma(sigma_i, sigma_j, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine lorentz_sigma_f32(sigma_i, sigma_j, out, status, field)
-    real(c_float), intent(in) :: sigma_i
-    real(c_float), intent(in) :: sigma_j
+    real(c_float), intent(in) :: sigma_i, sigma_j
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    status = rm_chemprops_lorentz_sigma_f32( &
-      sigma_i, sigma_j, out, d)
+    status = rm_chemprops_lorentz_sigma_f32(sigma_i, sigma_j, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine berthelot_epsilon(eps_i, eps_j, k_ij, out, status, field)
-    real(c_double), intent(in) :: eps_i
-    real(c_double), intent(in) :: eps_j
-    real(c_double), intent(in) :: k_ij
+    real(c_double), intent(in) :: eps_i, eps_j, k_ij
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    status = rm_chemprops_berthelot_epsilon( &
-      eps_i, eps_j, k_ij, out, d)
+    status = rm_chemprops_berthelot_epsilon(eps_i, eps_j, k_ij, out, d)
     call fill_field(d, field)
   end subroutine
   subroutine berthelot_epsilon_f32(eps_i, eps_j, k_ij, out, status, field)
-    real(c_float), intent(in) :: eps_i
-    real(c_float), intent(in) :: eps_j
-    real(c_float), intent(in) :: k_ij
+    real(c_float), intent(in) :: eps_i, eps_j, k_ij
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     character(len=*), intent(inout), optional :: field
     type(rm_detail_c) :: d
     out = 0
-    status = rm_chemprops_berthelot_epsilon_f32( &
-      eps_i, eps_j, k_ij, out, d)
+    status = rm_chemprops_berthelot_epsilon_f32(eps_i, eps_j, k_ij, out, d)
     call fill_field(d, field)
   end subroutine
 end module ricemath_chemprops

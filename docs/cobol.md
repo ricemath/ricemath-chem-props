@@ -5,13 +5,8 @@ Compile examples with `cobc -x -free -fstatic-call -Icobol/copy`, and link the C
 
 ## Inverse functions and mixture rules
 
-### `wagner_temperature`
-
-`wagner_temperature(coef, tc, pc, p, t_lo, t_hi)`
-
-Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: finite caller values; `p`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
-
-Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
+Use this common program setup, followed by one call below and the common finish.
+All examples use double precision. Each call shows its output after rounding to six decimal places.
 
 ```cobol
 identification division.
@@ -23,13 +18,55 @@ copy RMCPDET.
 01 shown-result pic -(12)9.999999.
 01 status-code usage binary-long.
 01 v-coef-area.
-   02 v-coef usage comp-2 occurs 4.
 01 v-tc usage comp-2.
 01 v-pc usage comp-2.
 01 v-p usage comp-2.
 01 v-t-lo usage comp-2.
 01 v-t-hi usage comp-2.
+01 v-c-area.
+   02 v-c usage comp-2 occurs 5.
+01 v-y usage comp-2.
+01 v-x-area.
+   02 v-x usage comp-2 occurs 2.
+01 v-x-len usage binary-double unsigned.
+01 v-tc-area.
+   02 v-tc usage comp-2 occurs 2.
+01 v-tc-len usage binary-double unsigned.
+01 v-pc-area.
+   02 v-pc usage comp-2 occurs 2.
+01 v-pc-len usage binary-double unsigned.
+01 v-omega-area.
+   02 v-omega usage comp-2 occurs 2.
+01 v-omega-len usage binary-double unsigned.
+01 v-sigma-i usage comp-2.
+01 v-sigma-j usage comp-2.
+01 v-eps-i usage comp-2.
+01 v-eps-j usage comp-2.
+01 v-k-ij usage comp-2.
 procedure division.
+```
+
+Common finish:
+
+```cobol
+    if status-code not = 0
+        move 1 to return-code
+        stop run
+    end-if
+    compute shown-result rounded = result-value
+    display function trim(shown-result)
+    stop run.
+```
+
+### `wagner_temperature`
+
+`wagner_temperature(coef, tc, pc, p, t_lo, t_hi)`
+
+Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: finite caller values; `p`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
+
+```cobol
     move -7.8 to v-coef(1)
     move 1.6 to v-coef(2)
     move -2.1 to v-coef(3)
@@ -49,13 +86,6 @@ procedure division.
         by reference result-value RM-DETAIL
         returning status-code
     end-call
-    if status-code not = 0
-        move 1 to return-code
-        stop run
-    end-if
-    compute shown-result rounded = result-value
-    display function trim(shown-result)
-    stop run.
 ```
 
 Result (six decimal places): `250.000000`. For f32, use `rm_cobol_wagner_temperature_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
@@ -69,22 +99,6 @@ Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: fini
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```cobol
-identification division.
-program-id. example-call.
-data division.
-working-storage section.
-copy RMCPDET.
-01 result-value usage comp-2.
-01 shown-result pic -(12)9.999999.
-01 status-code usage binary-long.
-01 v-coef-area.
-   02 v-coef usage comp-2 occurs 4.
-01 v-tc usage comp-2.
-01 v-pc usage comp-2.
-01 v-p usage comp-2.
-01 v-t-lo usage comp-2.
-01 v-t-hi usage comp-2.
-procedure division.
     move -7.8 to v-coef(1)
     move 1.6 to v-coef(2)
     move -2.1 to v-coef(3)
@@ -104,13 +118,6 @@ procedure division.
         by reference result-value RM-DETAIL
         returning status-code
     end-call
-    if status-code not = 0
-        move 1 to return-code
-        stop run
-    end-if
-    compute shown-result rounded = result-value
-    display function trim(shown-result)
-    stop run.
 ```
 
 Result (six decimal places): `250.000000`. For f32, use `rm_cobol_wagner36_temperature_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
@@ -124,20 +131,6 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```cobol
-identification division.
-program-id. example-call.
-data division.
-working-storage section.
-copy RMCPDET.
-01 result-value usage comp-2.
-01 shown-result pic -(12)9.999999.
-01 status-code usage binary-long.
-01 v-c-area.
-   02 v-c usage comp-2 occurs 5.
-01 v-y usage comp-2.
-01 v-t-lo usage comp-2.
-01 v-t-hi usage comp-2.
-procedure division.
     move 2.0 to v-c(1)
     move 0.5 to v-c(2)
     move 0.0 to v-c(3)
@@ -154,13 +147,6 @@ procedure division.
         by reference result-value RM-DETAIL
         returning status-code
     end-call
-    if status-code not = 0
-        move 1 to return-code
-        stop run
-    end-if
-    compute shown-result rounded = result-value
-    display function trim(shown-result)
-    stop run.
 ```
 
 Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_100_temperature_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
@@ -174,20 +160,6 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```cobol
-identification division.
-program-id. example-call.
-data division.
-working-storage section.
-copy RMCPDET.
-01 result-value usage comp-2.
-01 shown-result pic -(12)9.999999.
-01 status-code usage binary-long.
-01 v-c-area.
-   02 v-c usage comp-2 occurs 5.
-01 v-y usage comp-2.
-01 v-t-lo usage comp-2.
-01 v-t-hi usage comp-2.
-procedure division.
     move 1.0 to v-c(1)
     move -100.0 to v-c(2)
     move 0.0 to v-c(3)
@@ -204,13 +176,6 @@ procedure division.
         by reference result-value RM-DETAIL
         returning status-code
     end-call
-    if status-code not = 0
-        move 1 to return-code
-        stop run
-    end-if
-    compute shown-result rounded = result-value
-    display function trim(shown-result)
-    stop run.
 ```
 
 Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_101_temperature_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
@@ -224,20 +189,6 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```cobol
-identification division.
-program-id. example-call.
-data division.
-working-storage section.
-copy RMCPDET.
-01 result-value usage comp-2.
-01 shown-result pic -(12)9.999999.
-01 status-code usage binary-long.
-01 v-c-area.
-   02 v-c usage comp-2 occurs 4.
-01 v-y usage comp-2.
-01 v-t-lo usage comp-2.
-01 v-t-hi usage comp-2.
-procedure division.
     move 1.0 to v-c(1)
     move 1.0 to v-c(2)
     move 0.0 to v-c(3)
@@ -253,13 +204,6 @@ procedure division.
         by reference result-value RM-DETAIL
         returning status-code
     end-call
-    if status-code not = 0
-        move 1 to return-code
-        stop run
-    end-if
-    compute shown-result rounded = result-value
-    display function trim(shown-result)
-    stop run.
 ```
 
 Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_102_temperature_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
@@ -273,20 +217,6 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```cobol
-identification division.
-program-id. example-call.
-data division.
-working-storage section.
-copy RMCPDET.
-01 result-value usage comp-2.
-01 shown-result pic -(12)9.999999.
-01 status-code usage binary-long.
-01 v-c-area.
-   02 v-c usage comp-2 occurs 5.
-01 v-y usage comp-2.
-01 v-t-lo usage comp-2.
-01 v-t-hi usage comp-2.
-procedure division.
     move 1.0 to v-c(1)
     move 100.0 to v-c(2)
     move 0.0 to v-c(3)
@@ -303,13 +233,6 @@ procedure division.
         by reference result-value RM-DETAIL
         returning status-code
     end-call
-    if status-code not = 0
-        move 1 to return-code
-        stop run
-    end-if
-    compute shown-result rounded = result-value
-    display function trim(shown-result)
-    stop run.
 ```
 
 Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_104_temperature_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
@@ -323,20 +246,6 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```cobol
-identification division.
-program-id. example-call.
-data division.
-working-storage section.
-copy RMCPDET.
-01 result-value usage comp-2.
-01 shown-result pic -(12)9.999999.
-01 status-code usage binary-long.
-01 v-c-area.
-   02 v-c usage comp-2 occurs 4.
-01 v-y usage comp-2.
-01 v-t-lo usage comp-2.
-01 v-t-hi usage comp-2.
-procedure division.
     move 1.0 to v-c(1)
     move 0.25 to v-c(2)
     move 600.0 to v-c(3)
@@ -352,13 +261,6 @@ procedure division.
         by reference result-value RM-DETAIL
         returning status-code
     end-call
-    if status-code not = 0
-        move 1 to return-code
-        stop run
-    end-if
-    compute shown-result rounded = result-value
-    display function trim(shown-result)
-    stop run.
 ```
 
 Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_105_temperature_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
@@ -372,21 +274,6 @@ Inputs: `c`: finite coefficients; `tc`: positive temperature in K; `y`: finite c
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```cobol
-identification division.
-program-id. example-call.
-data division.
-working-storage section.
-copy RMCPDET.
-01 result-value usage comp-2.
-01 shown-result pic -(12)9.999999.
-01 status-code usage binary-long.
-01 v-c-area.
-   02 v-c usage comp-2 occurs 5.
-01 v-tc usage comp-2.
-01 v-y usage comp-2.
-01 v-t-lo usage comp-2.
-01 v-t-hi usage comp-2.
-procedure division.
     move 0.5 to v-c(1)
     move 0.3 to v-c(2)
     move 0.0 to v-c(3)
@@ -405,13 +292,6 @@ procedure division.
         by reference result-value RM-DETAIL
         returning status-code
     end-call
-    if status-code not = 0
-        move 1 to return-code
-        stop run
-    end-if
-    compute shown-result rounded = result-value
-    display function trim(shown-result)
-    stop run.
 ```
 
 Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_106_temperature_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
@@ -425,20 +305,6 @@ Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive te
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
 
 ```cobol
-identification division.
-program-id. example-call.
-data division.
-working-storage section.
-copy RMCPDET.
-01 result-value usage comp-2.
-01 shown-result pic -(12)9.999999.
-01 status-code usage binary-long.
-01 v-c-area.
-   02 v-c usage comp-2 occurs 5.
-01 v-y usage comp-2.
-01 v-t-lo usage comp-2.
-01 v-t-hi usage comp-2.
-procedure division.
     move 1.0 to v-c(1)
     move 100.0 to v-c(2)
     move 500.0 to v-c(3)
@@ -455,13 +321,6 @@ procedure division.
         by reference result-value RM-DETAIL
         returning status-code
     end-call
-    if status-code not = 0
-        move 1 to return-code
-        stop run
-    end-if
-    compute shown-result rounded = result-value
-    display function trim(shown-result)
-    stop run.
 ```
 
 Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_107_temperature_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
@@ -475,21 +334,6 @@ Inputs: `x`: nonnegative fractions that sum to one; `tc`: finite caller values. 
 Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```cobol
-identification division.
-program-id. example-call.
-data division.
-working-storage section.
-copy RMCPDET.
-01 result-value usage comp-2.
-01 shown-result pic -(12)9.999999.
-01 status-code usage binary-long.
-01 v-x-area.
-   02 v-x usage comp-2 occurs 2.
-01 v-x-len usage binary-double unsigned.
-01 v-tc-area.
-   02 v-tc usage comp-2 occurs 2.
-01 v-tc-len usage binary-double unsigned.
-procedure division.
     move 0.25 to v-x(1)
     move 0.75 to v-x(2)
     move 2 to v-x-len
@@ -504,13 +348,6 @@ procedure division.
         by reference result-value RM-DETAIL
         returning status-code
     end-call
-    if status-code not = 0
-        move 1 to return-code
-        stop run
-    end-if
-    compute shown-result rounded = result-value
-    display function trim(shown-result)
-    stop run.
 ```
 
 Result (six decimal places): `490.000000`. For f32, use `rm_cobol_kay_tc_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
@@ -524,21 +361,6 @@ Inputs: `x`: nonnegative fractions that sum to one; `pc`: finite caller values. 
 Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```cobol
-identification division.
-program-id. example-call.
-data division.
-working-storage section.
-copy RMCPDET.
-01 result-value usage comp-2.
-01 shown-result pic -(12)9.999999.
-01 status-code usage binary-long.
-01 v-x-area.
-   02 v-x usage comp-2 occurs 2.
-01 v-x-len usage binary-double unsigned.
-01 v-pc-area.
-   02 v-pc usage comp-2 occurs 2.
-01 v-pc-len usage binary-double unsigned.
-procedure division.
     move 0.25 to v-x(1)
     move 0.75 to v-x(2)
     move 2 to v-x-len
@@ -553,13 +375,6 @@ procedure division.
         by reference result-value RM-DETAIL
         returning status-code
     end-call
-    if status-code not = 0
-        move 1 to return-code
-        stop run
-    end-if
-    compute shown-result rounded = result-value
-    display function trim(shown-result)
-    stop run.
 ```
 
 Result (six decimal places): `3325000.000000`. For f32, use `rm_cobol_kay_pc_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
@@ -573,21 +388,6 @@ Inputs: `x`: nonnegative fractions that sum to one; `omega`: finite caller value
 Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```cobol
-identification division.
-program-id. example-call.
-data division.
-working-storage section.
-copy RMCPDET.
-01 result-value usage comp-2.
-01 shown-result pic -(12)9.999999.
-01 status-code usage binary-long.
-01 v-x-area.
-   02 v-x usage comp-2 occurs 2.
-01 v-x-len usage binary-double unsigned.
-01 v-omega-area.
-   02 v-omega usage comp-2 occurs 2.
-01 v-omega-len usage binary-double unsigned.
-procedure division.
     move 0.25 to v-x(1)
     move 0.75 to v-x(2)
     move 2 to v-x-len
@@ -602,13 +402,6 @@ procedure division.
         by reference result-value RM-DETAIL
         returning status-code
     end-call
-    if status-code not = 0
-        move 1 to return-code
-        stop run
-    end-if
-    compute shown-result rounded = result-value
-    display function trim(shown-result)
-    stop run.
 ```
 
 Result (six decimal places): `0.250000`. For f32, use `rm_cobol_kay_omega_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
@@ -622,17 +415,6 @@ Inputs: `sigma_i`: finite caller values; `sigma_j`: finite caller values. Result
 Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```cobol
-identification division.
-program-id. example-call.
-data division.
-working-storage section.
-copy RMCPDET.
-01 result-value usage comp-2.
-01 shown-result pic -(12)9.999999.
-01 status-code usage binary-long.
-01 v-sigma-i usage comp-2.
-01 v-sigma-j usage comp-2.
-procedure division.
     move 3.0 to v-sigma-i
     move 4.0 to v-sigma-j
     call "rm_chemprops_lorentz_sigma" using
@@ -641,13 +423,6 @@ procedure division.
         by reference result-value RM-DETAIL
         returning status-code
     end-call
-    if status-code not = 0
-        move 1 to return-code
-        stop run
-    end-if
-    compute shown-result rounded = result-value
-    display function trim(shown-result)
-    stop run.
 ```
 
 Result (six decimal places): `3.500000`. For f32, use `rm_cobol_lorentz_sigma_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.
@@ -661,18 +436,6 @@ Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: fi
 Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```cobol
-identification division.
-program-id. example-call.
-data division.
-working-storage section.
-copy RMCPDET.
-01 result-value usage comp-2.
-01 shown-result pic -(12)9.999999.
-01 status-code usage binary-long.
-01 v-eps-i usage comp-2.
-01 v-eps-j usage comp-2.
-01 v-k-ij usage comp-2.
-procedure division.
     move 100.0 to v-eps-i
     move 400.0 to v-eps-j
     move 0.0 to v-k-ij
@@ -683,13 +446,6 @@ procedure division.
         by reference result-value RM-DETAIL
         returning status-code
     end-call
-    if status-code not = 0
-        move 1 to return-code
-        stop run
-    end-if
-    compute shown-result rounded = result-value
-    display function trim(shown-result)
-    stop run.
 ```
 
 Result (six decimal places): `200.000000`. For f32, use `rm_cobol_berthelot_epsilon_f32` from `cobol/src/f32.c`: COMP-1 arrays and output, promoted double scalar arguments. Status zero means success; outputs are only valid on success.

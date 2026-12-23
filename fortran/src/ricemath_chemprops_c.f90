@@ -1154,234 +1154,169 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_wagner_temperature( &
-      coef, tc, pc, p, t_lo, t_hi, out, detail) &
+    function rm_chemprops_wagner_temperature(coef, tc, pc, p, t_lo, t_hi, out, detail) &
       bind(C, name='rm_chemprops_wagner_temperature') result(r)
       import :: c_int32_t, c_size_t, c_double, rm_detail_c
       real(c_double), intent(in) :: coef(*)
-      real(c_double), value :: tc
-      real(c_double), value :: pc
-      real(c_double), value :: p
-      real(c_double), value :: t_lo
-      real(c_double), value :: t_hi
+      real(c_double), value :: tc, pc, p, t_lo, t_hi
       real(c_double), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_wagner_temperature_f32( &
-      coef, tc, pc, p, t_lo, t_hi, out, detail) &
+    function rm_chemprops_wagner_temperature_f32(coef, tc, pc, p, t_lo, t_hi, out, detail) &
       bind(C, name='rm_chemprops_wagner_temperature_f32') result(r)
       import :: c_int32_t, c_size_t, c_float, rm_detail_c
       real(c_float), intent(in) :: coef(*)
-      real(c_float), value :: tc
-      real(c_float), value :: pc
-      real(c_float), value :: p
-      real(c_float), value :: t_lo
-      real(c_float), value :: t_hi
+      real(c_float), value :: tc, pc, p, t_lo, t_hi
       real(c_float), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_wagner36_temperature( &
-      coef, tc, pc, p, t_lo, t_hi, out, detail) &
+    function rm_chemprops_wagner36_temperature(coef, tc, pc, p, t_lo, t_hi, out, detail) &
       bind(C, name='rm_chemprops_wagner36_temperature') result(r)
       import :: c_int32_t, c_size_t, c_double, rm_detail_c
       real(c_double), intent(in) :: coef(*)
-      real(c_double), value :: tc
-      real(c_double), value :: pc
-      real(c_double), value :: p
-      real(c_double), value :: t_lo
-      real(c_double), value :: t_hi
+      real(c_double), value :: tc, pc, p, t_lo, t_hi
       real(c_double), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_wagner36_temperature_f32( &
-      coef, tc, pc, p, t_lo, t_hi, out, detail) &
+    function rm_chemprops_wagner36_temperature_f32(coef, tc, pc, p, t_lo, t_hi, out, detail) &
       bind(C, name='rm_chemprops_wagner36_temperature_f32') result(r)
       import :: c_int32_t, c_size_t, c_float, rm_detail_c
       real(c_float), intent(in) :: coef(*)
-      real(c_float), value :: tc
-      real(c_float), value :: pc
-      real(c_float), value :: p
-      real(c_float), value :: t_lo
-      real(c_float), value :: t_hi
+      real(c_float), value :: tc, pc, p, t_lo, t_hi
       real(c_float), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_dippr_100_temperature( &
-      c, y, t_lo, t_hi, out, detail) &
+    function rm_chemprops_dippr_100_temperature(c, y, t_lo, t_hi, out, detail) &
       bind(C, name='rm_chemprops_dippr_100_temperature') result(r)
       import :: c_int32_t, c_size_t, c_double, rm_detail_c
       real(c_double), intent(in) :: c(*)
-      real(c_double), value :: y
-      real(c_double), value :: t_lo
-      real(c_double), value :: t_hi
+      real(c_double), value :: y, t_lo, t_hi
       real(c_double), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_dippr_100_temperature_f32( &
-      c, y, t_lo, t_hi, out, detail) &
+    function rm_chemprops_dippr_100_temperature_f32(c, y, t_lo, t_hi, out, detail) &
       bind(C, name='rm_chemprops_dippr_100_temperature_f32') result(r)
       import :: c_int32_t, c_size_t, c_float, rm_detail_c
       real(c_float), intent(in) :: c(*)
-      real(c_float), value :: y
-      real(c_float), value :: t_lo
-      real(c_float), value :: t_hi
+      real(c_float), value :: y, t_lo, t_hi
       real(c_float), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_dippr_101_temperature( &
-      c, y, t_lo, t_hi, out, detail) &
+    function rm_chemprops_dippr_101_temperature(c, y, t_lo, t_hi, out, detail) &
       bind(C, name='rm_chemprops_dippr_101_temperature') result(r)
       import :: c_int32_t, c_size_t, c_double, rm_detail_c
       real(c_double), intent(in) :: c(*)
-      real(c_double), value :: y
-      real(c_double), value :: t_lo
-      real(c_double), value :: t_hi
+      real(c_double), value :: y, t_lo, t_hi
       real(c_double), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_dippr_101_temperature_f32( &
-      c, y, t_lo, t_hi, out, detail) &
+    function rm_chemprops_dippr_101_temperature_f32(c, y, t_lo, t_hi, out, detail) &
       bind(C, name='rm_chemprops_dippr_101_temperature_f32') result(r)
       import :: c_int32_t, c_size_t, c_float, rm_detail_c
       real(c_float), intent(in) :: c(*)
-      real(c_float), value :: y
-      real(c_float), value :: t_lo
-      real(c_float), value :: t_hi
+      real(c_float), value :: y, t_lo, t_hi
       real(c_float), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_dippr_102_temperature( &
-      c, y, t_lo, t_hi, out, detail) &
+    function rm_chemprops_dippr_102_temperature(c, y, t_lo, t_hi, out, detail) &
       bind(C, name='rm_chemprops_dippr_102_temperature') result(r)
       import :: c_int32_t, c_size_t, c_double, rm_detail_c
       real(c_double), intent(in) :: c(*)
-      real(c_double), value :: y
-      real(c_double), value :: t_lo
-      real(c_double), value :: t_hi
+      real(c_double), value :: y, t_lo, t_hi
       real(c_double), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_dippr_102_temperature_f32( &
-      c, y, t_lo, t_hi, out, detail) &
+    function rm_chemprops_dippr_102_temperature_f32(c, y, t_lo, t_hi, out, detail) &
       bind(C, name='rm_chemprops_dippr_102_temperature_f32') result(r)
       import :: c_int32_t, c_size_t, c_float, rm_detail_c
       real(c_float), intent(in) :: c(*)
-      real(c_float), value :: y
-      real(c_float), value :: t_lo
-      real(c_float), value :: t_hi
+      real(c_float), value :: y, t_lo, t_hi
       real(c_float), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_dippr_104_temperature( &
-      c, y, t_lo, t_hi, out, detail) &
+    function rm_chemprops_dippr_104_temperature(c, y, t_lo, t_hi, out, detail) &
       bind(C, name='rm_chemprops_dippr_104_temperature') result(r)
       import :: c_int32_t, c_size_t, c_double, rm_detail_c
       real(c_double), intent(in) :: c(*)
-      real(c_double), value :: y
-      real(c_double), value :: t_lo
-      real(c_double), value :: t_hi
+      real(c_double), value :: y, t_lo, t_hi
       real(c_double), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_dippr_104_temperature_f32( &
-      c, y, t_lo, t_hi, out, detail) &
+    function rm_chemprops_dippr_104_temperature_f32(c, y, t_lo, t_hi, out, detail) &
       bind(C, name='rm_chemprops_dippr_104_temperature_f32') result(r)
       import :: c_int32_t, c_size_t, c_float, rm_detail_c
       real(c_float), intent(in) :: c(*)
-      real(c_float), value :: y
-      real(c_float), value :: t_lo
-      real(c_float), value :: t_hi
+      real(c_float), value :: y, t_lo, t_hi
       real(c_float), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_dippr_105_temperature( &
-      c, y, t_lo, t_hi, out, detail) &
+    function rm_chemprops_dippr_105_temperature(c, y, t_lo, t_hi, out, detail) &
       bind(C, name='rm_chemprops_dippr_105_temperature') result(r)
       import :: c_int32_t, c_size_t, c_double, rm_detail_c
       real(c_double), intent(in) :: c(*)
-      real(c_double), value :: y
-      real(c_double), value :: t_lo
-      real(c_double), value :: t_hi
+      real(c_double), value :: y, t_lo, t_hi
       real(c_double), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_dippr_105_temperature_f32( &
-      c, y, t_lo, t_hi, out, detail) &
+    function rm_chemprops_dippr_105_temperature_f32(c, y, t_lo, t_hi, out, detail) &
       bind(C, name='rm_chemprops_dippr_105_temperature_f32') result(r)
       import :: c_int32_t, c_size_t, c_float, rm_detail_c
       real(c_float), intent(in) :: c(*)
-      real(c_float), value :: y
-      real(c_float), value :: t_lo
-      real(c_float), value :: t_hi
+      real(c_float), value :: y, t_lo, t_hi
       real(c_float), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_dippr_106_temperature( &
-      c, tc, y, t_lo, t_hi, out, detail) &
+    function rm_chemprops_dippr_106_temperature(c, tc, y, t_lo, t_hi, out, detail) &
       bind(C, name='rm_chemprops_dippr_106_temperature') result(r)
       import :: c_int32_t, c_size_t, c_double, rm_detail_c
       real(c_double), intent(in) :: c(*)
-      real(c_double), value :: tc
-      real(c_double), value :: y
-      real(c_double), value :: t_lo
-      real(c_double), value :: t_hi
+      real(c_double), value :: tc, y, t_lo, t_hi
       real(c_double), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_dippr_106_temperature_f32( &
-      c, tc, y, t_lo, t_hi, out, detail) &
+    function rm_chemprops_dippr_106_temperature_f32(c, tc, y, t_lo, t_hi, out, detail) &
       bind(C, name='rm_chemprops_dippr_106_temperature_f32') result(r)
       import :: c_int32_t, c_size_t, c_float, rm_detail_c
       real(c_float), intent(in) :: c(*)
-      real(c_float), value :: tc
-      real(c_float), value :: y
-      real(c_float), value :: t_lo
-      real(c_float), value :: t_hi
+      real(c_float), value :: tc, y, t_lo, t_hi
       real(c_float), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_dippr_107_temperature( &
-      c, y, t_lo, t_hi, out, detail) &
+    function rm_chemprops_dippr_107_temperature(c, y, t_lo, t_hi, out, detail) &
       bind(C, name='rm_chemprops_dippr_107_temperature') result(r)
       import :: c_int32_t, c_size_t, c_double, rm_detail_c
       real(c_double), intent(in) :: c(*)
-      real(c_double), value :: y
-      real(c_double), value :: t_lo
-      real(c_double), value :: t_hi
+      real(c_double), value :: y, t_lo, t_hi
       real(c_double), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_dippr_107_temperature_f32( &
-      c, y, t_lo, t_hi, out, detail) &
+    function rm_chemprops_dippr_107_temperature_f32(c, y, t_lo, t_hi, out, detail) &
       bind(C, name='rm_chemprops_dippr_107_temperature_f32') result(r)
       import :: c_int32_t, c_size_t, c_float, rm_detail_c
       real(c_float), intent(in) :: c(*)
-      real(c_float), value :: y
-      real(c_float), value :: t_lo
-      real(c_float), value :: t_hi
+      real(c_float), value :: y, t_lo, t_hi
       real(c_float), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_kay_tc( &
-      x, x_len, tc, tc_len, out, detail) &
+    function rm_chemprops_kay_tc(x, x_len, tc, tc_len, out, detail) &
       bind(C, name='rm_chemprops_kay_tc') result(r)
       import :: c_int32_t, c_size_t, c_double, rm_detail_c
       real(c_double), intent(in) :: x(*)
@@ -1392,8 +1327,7 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_kay_tc_f32( &
-      x, x_len, tc, tc_len, out, detail) &
+    function rm_chemprops_kay_tc_f32(x, x_len, tc, tc_len, out, detail) &
       bind(C, name='rm_chemprops_kay_tc_f32') result(r)
       import :: c_int32_t, c_size_t, c_float, rm_detail_c
       real(c_float), intent(in) :: x(*)
@@ -1404,8 +1338,7 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_kay_pc( &
-      x, x_len, pc, pc_len, out, detail) &
+    function rm_chemprops_kay_pc(x, x_len, pc, pc_len, out, detail) &
       bind(C, name='rm_chemprops_kay_pc') result(r)
       import :: c_int32_t, c_size_t, c_double, rm_detail_c
       real(c_double), intent(in) :: x(*)
@@ -1416,8 +1349,7 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_kay_pc_f32( &
-      x, x_len, pc, pc_len, out, detail) &
+    function rm_chemprops_kay_pc_f32(x, x_len, pc, pc_len, out, detail) &
       bind(C, name='rm_chemprops_kay_pc_f32') result(r)
       import :: c_int32_t, c_size_t, c_float, rm_detail_c
       real(c_float), intent(in) :: x(*)
@@ -1428,8 +1360,7 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_kay_omega( &
-      x, x_len, omega, omega_len, out, detail) &
+    function rm_chemprops_kay_omega(x, x_len, omega, omega_len, out, detail) &
       bind(C, name='rm_chemprops_kay_omega') result(r)
       import :: c_int32_t, c_size_t, c_double, rm_detail_c
       real(c_double), intent(in) :: x(*)
@@ -1440,8 +1371,7 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_kay_omega_f32( &
-      x, x_len, omega, omega_len, out, detail) &
+    function rm_chemprops_kay_omega_f32(x, x_len, omega, omega_len, out, detail) &
       bind(C, name='rm_chemprops_kay_omega_f32') result(r)
       import :: c_int32_t, c_size_t, c_float, rm_detail_c
       real(c_float), intent(in) :: x(*)
@@ -1452,44 +1382,34 @@ module ricemath_chemprops_c
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_lorentz_sigma( &
-      sigma_i, sigma_j, out, detail) &
+    function rm_chemprops_lorentz_sigma(sigma_i, sigma_j, out, detail) &
       bind(C, name='rm_chemprops_lorentz_sigma') result(r)
       import :: c_int32_t, c_size_t, c_double, rm_detail_c
-      real(c_double), value :: sigma_i
-      real(c_double), value :: sigma_j
+      real(c_double), value :: sigma_i, sigma_j
       real(c_double), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_lorentz_sigma_f32( &
-      sigma_i, sigma_j, out, detail) &
+    function rm_chemprops_lorentz_sigma_f32(sigma_i, sigma_j, out, detail) &
       bind(C, name='rm_chemprops_lorentz_sigma_f32') result(r)
       import :: c_int32_t, c_size_t, c_float, rm_detail_c
-      real(c_float), value :: sigma_i
-      real(c_float), value :: sigma_j
+      real(c_float), value :: sigma_i, sigma_j
       real(c_float), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_berthelot_epsilon( &
-      eps_i, eps_j, k_ij, out, detail) &
+    function rm_chemprops_berthelot_epsilon(eps_i, eps_j, k_ij, out, detail) &
       bind(C, name='rm_chemprops_berthelot_epsilon') result(r)
       import :: c_int32_t, c_size_t, c_double, rm_detail_c
-      real(c_double), value :: eps_i
-      real(c_double), value :: eps_j
-      real(c_double), value :: k_ij
+      real(c_double), value :: eps_i, eps_j, k_ij
       real(c_double), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
     end function
-    function rm_chemprops_berthelot_epsilon_f32( &
-      eps_i, eps_j, k_ij, out, detail) &
+    function rm_chemprops_berthelot_epsilon_f32(eps_i, eps_j, k_ij, out, detail) &
       bind(C, name='rm_chemprops_berthelot_epsilon_f32') result(r)
       import :: c_int32_t, c_size_t, c_float, rm_detail_c
-      real(c_float), value :: eps_i
-      real(c_float), value :: eps_j
-      real(c_float), value :: k_ij
+      real(c_float), value :: eps_i, eps_j, k_ij
       real(c_float), intent(out) :: out
       type(rm_detail_c), intent(out) :: detail
       integer(c_int32_t) :: r
