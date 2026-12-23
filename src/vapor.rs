@@ -28,6 +28,10 @@ use crate::error::{
     Error, at_most, finite, finite_array, invalid, positive, value, value_positive,
 };
 use crate::float::Float;
+use crate::uncertain::{
+    Limits, Measured, Propagated, Spec, Uncertain, UncertainError, lin_sd, near, run_propagate,
+    run_u,
+};
 
 /// The vapor pressure by the Antoine equation, base 10: `p = 10^(a - b / (t + c))`.
 ///
@@ -220,4 +224,264 @@ pub fn wagner_pressure<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T) -> Result<T,
 /// - [`antoine_pressure`]: use a base-10 Antoine fit without critical constants.
 pub fn wagner36_pressure<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T) -> Result<T, Error> {
     wagner(coef, tc, pc, t, 3.0, 6.0)
+}
+
+fn grad_antoine_pressure(x: [f64; 4]) -> [f64; 4] {
+    let [a, b, c, t] = x;
+    let d = t + c;
+    let p = libm::exp10(a - b / d);
+    let k = p * core::f64::consts::LN_10;
+    [k, -k / d, (k * b) / (d * d), (k * b) / (d * d)]
+}
+
+fn limits_antoine_pressure(x: [f64; 4], u: [f64; 4], r: [[f64; 4]; 4]) -> Limits {
+    let ([_, _, x2, x3], [_, _, _, u3]) = (x, u);
+    let sd_d = lin_sd(&[0.0, 0.0, 1.0, 1.0], u, r);
+    Limits {
+        warning: (near(x3, u3, 0.0, f64::INFINITY) || near(x3 + x2, sd_d, 0.0, f64::INFINITY))
+            .then_some("t"),
+        pole: None,
+    }
+}
+
+const ANTOINE_PRESSURE_SPEC: Spec<4> = Spec {
+    names: ["a", "b", "c", "t"],
+    noslope: [
+        "the slope for input `a` is not finite here",
+        "the slope for input `b` is not finite here",
+        "the slope for input `c` is not finite here",
+        "the slope for input `t` is not finite here",
+    ],
+    grad: grad_antoine_pressure,
+    limits: limits_antoine_pressure,
+};
+
+/// Uncertain form of [`antoine_pressure`]: vapor pressure in the unit of the fit
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names `t` when `t` or `t + c` is within 2 standard deviations of 0. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::BadStdDev`] for a bad
+/// standard deviation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::vapor::antoine_pressure_u;
+/// // Invented inputs, not property data.
+/// let r = antoine_pressure_u(
+///     Measured::new(5.0, 0.01).unwrap(),
+///     Measured::new(1200.0, 5.0).unwrap(),
+///     Measured::new(-40.0, 0.5).unwrap(),
+///     Measured::new(350.0, 0.5).unwrap(),
+/// ).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`antoine_pressure_propagate`] for arrays, correlation and the gradient.
+///
+/// # See also
+///
+/// [`antoine_pressure_propagate`] for arrays, correlation and the gradient.
+pub fn antoine_pressure_u<T: Float>(
+    a: Measured<T>,
+    b: Measured<T>,
+    c: Measured<T>,
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_u(
+        &ANTOINE_PRESSURE_SPEC,
+        antoine_pressure(a.value(), b.value(), c.value(), t.value()),
+        [a, b, c, t],
+    )
+}
+
+/// Lower-level form of [`antoine_pressure_u`]: arrays of values and standard deviations, an
+/// optional correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::vapor::antoine_pressure_propagate;
+/// // Invented inputs, not property data.
+/// let p = antoine_pressure_propagate([5.0, 1200.0, -40.0, 350.0], [0.01, 5.0, 0.5, 0.5], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`antoine_pressure_u`] for the form with one measured number per input.
+///
+/// # See also
+///
+/// [`antoine_pressure_u`] for the form with one measured number per input.
+pub fn antoine_pressure_propagate<T: Float>(
+    x: [T; 4],
+    u: [T; 4],
+    r: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let [xv0, xv1, xv2, xv3] = x;
+    run_propagate(
+        &ANTOINE_PRESSURE_SPEC,
+        antoine_pressure(xv0, xv1, xv2, xv3),
+        x,
+        u,
+        r,
+    )
+}
+
+fn grad_antoine_temperature(x: [f64; 4]) -> [f64; 4] {
+    let [a, b, _c, p] = x;
+    let s = a - libm::log10(p);
+    let q = b / s;
+    [
+        -q / s,
+        1.0 / s,
+        -1.0,
+        q / (s * p * core::f64::consts::LN_10),
+    ]
+}
+
+fn limits_antoine_temperature(x: [f64; 4], u: [f64; 4], r: [[f64; 4]; 4]) -> Limits {
+    let ([x0, x1, _, x3], [_, u1, _, u3]) = (x, u);
+    let s = x0 - libm::log10(x3);
+    let sd_s = lin_sd(
+        &[1.0, 0.0, 0.0, -1.0 / (x3 * core::f64::consts::LN_10)],
+        u,
+        r,
+    );
+    Limits {
+        warning: near(x3, u3, 0.0, f64::INFINITY)
+            .then_some("p")
+            .or_else(|| (x1.abs() <= 2.0 * u1).then_some("b")),
+        pole: (s.abs() <= 2.0 * sd_s)
+            .then_some("a - log10(p) is within 2 standard deviations of 0: the slope is not finite"),
+    }
+}
+
+const ANTOINE_TEMPERATURE_SPEC: Spec<4> = Spec {
+    names: ["a", "b", "c", "p"],
+    noslope: [
+        "the slope for input `a` is not finite here",
+        "the slope for input `b` is not finite here",
+        "the slope for input `c` is not finite here",
+        "the slope for input `p` is not finite here",
+    ],
+    grad: grad_antoine_temperature,
+    limits: limits_antoine_temperature,
+};
+
+/// Uncertain form of [`antoine_temperature`]: the temperature in the unit of the fit
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names `p` when `p` is within 2 standard deviations of 0, and `b` when `b` is
+/// within 2 standard deviations of 0. See `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// `a - log10(p)` is within 2 standard deviations of 0 (a pole).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::vapor::antoine_temperature_u;
+/// // Invented inputs, not property data.
+/// let r = antoine_temperature_u(
+///     Measured::new(5.0, 0.01).unwrap(),
+///     Measured::new(1200.0, 5.0).unwrap(),
+///     Measured::new(-40.0, 0.5).unwrap(),
+///     Measured::new(1.0e3, 10.0).unwrap(),
+/// ).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`antoine_temperature_propagate`] for arrays, correlation and the gradient.
+///
+/// # See also
+///
+/// [`antoine_temperature_propagate`] for arrays, correlation and the gradient.
+pub fn antoine_temperature_u<T: Float>(
+    a: Measured<T>,
+    b: Measured<T>,
+    c: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_u(
+        &ANTOINE_TEMPERATURE_SPEC,
+        antoine_temperature(a.value(), b.value(), c.value(), p.value()),
+        [a, b, c, p],
+    )
+}
+
+/// Lower-level form of [`antoine_temperature_u`]: arrays of values and standard deviations, an
+/// optional correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] at a pole.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::vapor::antoine_temperature_propagate;
+/// // Invented inputs, not property data.
+/// let p = antoine_temperature_propagate([5.0, 1200.0, -40.0, 1.0e3], [0.01, 5.0, 0.5, 10.0], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`antoine_temperature_u`] for the form with one measured number per input.
+///
+/// # See also
+///
+/// [`antoine_temperature_u`] for the form with one measured number per input.
+pub fn antoine_temperature_propagate<T: Float>(
+    x: [T; 4],
+    u: [T; 4],
+    r: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let [xv0, xv1, xv2, xv3] = x;
+    run_propagate(
+        &ANTOINE_TEMPERATURE_SPEC,
+        antoine_temperature(xv0, xv1, xv2, xv3),
+        x,
+        u,
+        r,
+    )
 }
