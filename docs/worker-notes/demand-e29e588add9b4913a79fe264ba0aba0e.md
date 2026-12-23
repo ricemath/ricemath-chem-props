@@ -20,3 +20,4 @@ Second gate run passed C, Java and WebAssembly, including all expansion referenc
 Second run passed Python suites and wheel installation; Perl is running. Waiting for MATLAB, Excel and XLL to complete the full gate.
 Full gate passed MATLAB and all 21 Excel tests, Excel formatting and add-in build. XLL build, lint and Wine harness are the remaining checks.
 XLL cross compilation and static checks passed. The final Wine UDF harness is starting with its local test prefix.
+Completed: nice -n 10 tools/gate.sh exited 0 with final line GATE GREEN. XLL replay had 0 differences and 0 failures. All 21 Excel tests passed; no remaining review failure.
