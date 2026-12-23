@@ -507,17 +507,14 @@ fn dippr107_overflow_corner_matches_rust() {
                         assert_eq!((out.note, g), (NOTHING.note, -7.0));
                     }
                 }
-                match &want_u {
-                    Ok(w) => {
-                        assert_eq!(b, 0);
-                        assert_eq!(out2.value.to_bits(), w.value.to_bits());
-                        assert_eq!(out2.std_dev.to_bits(), w.std_dev.to_bits());
-                        assert_eq!(out2.note, note(w.warning));
-                    }
-                    Err(_) => {
-                        assert_ne!(b, 0);
-                        assert_eq!(out2.note, NOTHING.note);
-                    }
+                if let Ok(w) = &want_u {
+                    assert_eq!(b, 0);
+                    assert_eq!(out2.value.to_bits(), w.value.to_bits());
+                    assert_eq!(out2.std_dev.to_bits(), w.std_dev.to_bits());
+                    assert_eq!(out2.note, note(w.warning));
+                } else {
+                    assert_ne!(b, 0);
+                    assert_eq!(out2.note, NOTHING.note);
                 }
             }
         }
