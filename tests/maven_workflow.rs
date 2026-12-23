@@ -48,8 +48,37 @@ fn maven_replay_uses_the_uploaded_artifact_layout() {
     let Some(maven) = read(".github/workflows/maven.yml") else {
         return;
     };
-    assert!(maven.contains("jar_file=jarfile/target/ricemath-chem-props-${version}.jar"));
-    assert!(!maven.contains("ls jarfile/java/target/"));
+    let root = std::env::temp_dir().join(format!("chemprops-maven-layout-{}", std::process::id()));
+    fs::create_dir_all(root.join("jarfile/target")).unwrap();
+    fs::write(root.join("jarfile/pom.xml"), read("java/pom.xml").unwrap()).unwrap();
+    let jar = format!(
+        "jarfile/target/ricemath-chem-props-{}.jar",
+        env!("CARGO_PKG_VERSION")
+    );
+    fs::write(root.join(jar), []).unwrap();
+    let replay = maven
+        .split_once("- name: Run the Java replay from the jar")
+        .unwrap()
+        .1;
+    let script = replay
+        .lines()
+        .skip_while(|line| !line.contains("jar_file=") && !line.contains("version=$("))
+        .take_while(|line| !line.contains("javac "))
+        .map(str::trim)
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(!script.is_empty());
+    let result = std::process::Command::new("bash")
+        .args(["-e", "-o", "pipefail", "-c", &script])
+        .current_dir(&root)
+        .output()
+        .unwrap();
+    fs::remove_dir_all(root).unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
 }
 
 #[test]
@@ -58,7 +87,12 @@ fn maven_jobs_select_a_jdk_that_can_compile_the_binding() {
     let Some(maven) = read(".github/workflows/maven.yml") else {
         return;
     };
-    assert_eq!(maven.matches("name: Select a JDK with Java 22 support").count(), 3);
+    assert_eq!(
+        maven
+            .matches("name: Select a JDK with Java 22 support")
+            .count(),
+        3
+    );
     let pom = read("java/pom.xml").unwrap();
     assert!(pom.contains("<artifactId>maven-compiler-plugin</artifactId>"));
 }
