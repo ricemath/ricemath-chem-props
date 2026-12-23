@@ -9,7 +9,6 @@ import (
 // A StdDev of 0 is an exact input.
 type Measured struct{ Value, StdDev float64 }
 
-
 // WarningNearLimit is the kind of a warning about a range edge or a seam.
 const WarningNearLimit = "near_limit"
 
