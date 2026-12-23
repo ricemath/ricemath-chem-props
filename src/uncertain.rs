@@ -502,7 +502,9 @@ pub(crate) fn near(x: f64, u: f64, lo: f64, hi: f64) -> bool {
 
 #[cfg(test)]
 mod tests {
+    extern crate std;
     use super::{Measured, Uncertain, UncertainError, check_correlation};
+    use std::string::ToString;
 
     #[test]
     fn std_dev_checks_and_display() {
