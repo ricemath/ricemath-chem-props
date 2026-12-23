@@ -112,127 +112,129 @@ def inventory() -> list[str]:
     return rows
 
 
-@mp.workdps(50)
 def edge_rows() -> list[str]:
     """Compute one-sided critical-edge diagnostics at 50 decimal digits."""
-    tc = mp.mpf(560)
-    h = mp.mpf("1e-30")
-    r = mp.mpf("8.31446261815324")
-    z = mp.mpf("0.27")
-    e = mp.mpf(2) / 7
-    funcs = {
-        "rackett_volume": lambda t: r * tc / mp.mpf("4.5e6") * z ** (1 + ((tc - t) / tc) ** e),
-        "rackett_volume_ref": lambda t: (
-            mp.mpf("0.0001") * z ** (((tc - t) / tc) ** e - (mp.mpf(260) / tc) ** e)
-        ),
-        "sato_riedel_conductivity": lambda t: (
-            mp.mpf("1.11")
-            / mp.sqrt(44)
-            * (3 + 20 * ((tc - t) / tc) ** (mp.mpf(2) / 3))
-            / (3 + 20 * (mp.mpf(260) / tc) ** (mp.mpf(2) / 3))
-        ),
-        "watson_enthalpy": lambda t: 30000 * ((tc - t) / 260) ** mp.mpf("0.38"),
-        "pitzer_enthalpy": lambda t: (
-            r
-            * tc
-            * (
-                mp.mpf("7.08") * ((tc - t) / tc) ** mp.mpf("0.354")
-                + mp.mpf("2.19") * ((tc - t) / tc) ** mp.mpf("0.456")
-            )
-        ),
-        "lee_kesler_pressure": lambda t: (
-            mp.mpf("4.5e6")
-            * mp.exp(
-                mp.mpf("5.92714")
-                - mp.mpf("6.09648") / (t / tc)
-                - mp.mpf("1.28862") * mp.log(t / tc)
-                + mp.mpf("0.169347") * (t / tc) ** 6
-                + mp.mpf("0.2")
+    with mp.workdps(50):
+        tc = mp.mpf(560)
+        h = mp.mpf("1e-30")
+        r = mp.mpf("8.31446261815324")
+        z = mp.mpf("0.27")
+        e = mp.mpf(2) / 7
+        funcs = {
+            "rackett_volume": lambda t: r * tc / mp.mpf("4.5e6") * z ** (1 + ((tc - t) / tc) ** e),
+            "rackett_volume_ref": lambda t: (
+                mp.mpf("0.0001") * z ** (((tc - t) / tc) ** e - (mp.mpf(260) / tc) ** e)
+            ),
+            "sato_riedel_conductivity": lambda t: (
+                mp.mpf("1.11")
+                / mp.sqrt(44)
+                * (3 + 20 * ((tc - t) / tc) ** (mp.mpf(2) / 3))
+                / (3 + 20 * (mp.mpf(260) / tc) ** (mp.mpf(2) / 3))
+            ),
+            "watson_enthalpy": lambda t: 30000 * ((tc - t) / 260) ** mp.mpf("0.38"),
+            "pitzer_enthalpy": lambda t: (
+                r
+                * tc
                 * (
-                    mp.mpf("15.2518")
-                    - mp.mpf("15.6875") / (t / tc)
-                    - mp.mpf("13.4721") * mp.log(t / tc)
-                    + mp.mpf("0.43577") * (t / tc) ** 6
+                    mp.mpf("7.08") * ((tc - t) / tc) ** mp.mpf("0.354")
+                    + mp.mpf("2.19") * ((tc - t) / tc) ** mp.mpf("0.456")
                 )
-            )
-        ),
-        "ambrose_walton_pressure": lambda t: (
-            mp.mpf("4.5e6")
-            * mp.exp(
-                sum(
-                    weight
+            ),
+            "lee_kesler_pressure": lambda t: (
+                mp.mpf("4.5e6")
+                * mp.exp(
+                    mp.mpf("5.92714")
+                    - mp.mpf("6.09648") / (t / tc)
+                    - mp.mpf("1.28862") * mp.log(t / tc)
+                    + mp.mpf("0.169347") * (t / tc) ** 6
+                    + mp.mpf("0.2")
                     * (
-                        a * ((tc - t) / tc)
-                        + b * ((tc - t) / tc) ** mp.mpf("1.5")
-                        + c * ((tc - t) / tc) ** mp.mpf("2.5")
-                        + d * ((tc - t) / tc) ** 5
-                    )
-                    / (t / tc)
-                    for weight, (a, b, c, d) in (
-                        (
-                            mp.mpf(1),
-                            tuple(
-                                map(
-                                    mp.mpf,
-                                    ("-5.97616", "1.29874", "-0.60394", "-1.06841"),
-                                )
-                            ),
-                        ),
-                        (
-                            mp.mpf("0.2"),
-                            tuple(
-                                map(
-                                    mp.mpf,
-                                    ("-5.03365", "1.11505", "-5.41217", "-7.46628"),
-                                )
-                            ),
-                        ),
-                        (
-                            mp.mpf("0.04"),
-                            tuple(
-                                map(
-                                    mp.mpf,
-                                    ("-0.64771", "2.41539", "-4.26979", "3.25259"),
-                                )
-                            ),
-                        ),
+                        mp.mpf("15.2518")
+                        - mp.mpf("15.6875") / (t / tc)
+                        - mp.mpf("13.4721") * mp.log(t / tc)
+                        + mp.mpf("0.43577") * (t / tc) ** 6
                     )
                 )
+            ),
+            "ambrose_walton_pressure": lambda t: (
+                mp.mpf("4.5e6")
+                * mp.exp(
+                    sum(
+                        weight
+                        * (
+                            a * ((tc - t) / tc)
+                            + b * ((tc - t) / tc) ** mp.mpf("1.5")
+                            + c * ((tc - t) / tc) ** mp.mpf("2.5")
+                            + d * ((tc - t) / tc) ** 5
+                        )
+                        / (t / tc)
+                        for weight, (a, b, c, d) in (
+                            (
+                                mp.mpf(1),
+                                tuple(
+                                    map(
+                                        mp.mpf,
+                                        ("-5.97616", "1.29874", "-0.60394", "-1.06841"),
+                                    )
+                                ),
+                            ),
+                            (
+                                mp.mpf("0.2"),
+                                tuple(
+                                    map(
+                                        mp.mpf,
+                                        ("-5.03365", "1.11505", "-5.41217", "-7.46628"),
+                                    )
+                                ),
+                            ),
+                            (
+                                mp.mpf("0.04"),
+                                tuple(
+                                    map(
+                                        mp.mpf,
+                                        ("-0.64771", "2.41539", "-4.26979", "3.25259"),
+                                    )
+                                ),
+                            ),
+                        )
+                    )
+                )
+            ),
+        }
+        rows = []
+        for name, f in funcs.items():
+            value = f(tc)
+            step = value - f(tc - h)
+            slope = mp.diff(f, tc - h)
+            rows.append(
+                f"| `{name}` at t=560 | {mp.nstr(value, 12)} | {mp.nstr(step, 12)} | "
+                f"{mp.nstr(slope, 12)} | undefined (InvalidInput) | boundary; neither corner nor jump |"
             )
-        ),
-    }
-    rows = []
-    for name, f in funcs.items():
-        value = f(tc)
-        step = value - f(tc - h)
-        slope = mp.diff(f, tc - h)
-        rows.append(
-            f"| `{name}` at t=560 | {mp.nstr(value, 12)} | {mp.nstr(step, 12)} | "
-            f"{mp.nstr(slope, 12)} | undefined (InvalidInput) | boundary; neither corner nor jump |"
-        )
-    return rows
+        return rows
 
 
-@mp.workdps(50)
 def clamp_rows() -> str:
     """Calculate the two inherited hyperbolic clamp diagnostics at 50 digits."""
-    largest = (2 - mp.mpf(2) ** -52) * mp.mpf(2) ** 1023
-    rows = []
-    for name, coefficient, hyperbolic, inverse in (
-        ("sinh", 300, mp.sinh, mp.asinh),
-        ("cosh", 200, mp.cosh, mp.acosh),
-    ):
-        limit = inverse(largest)
-        temperature = coefficient / limit
+    with mp.workdps(50):
+        largest = (2 - mp.mpf(2) ** -52) * mp.mpf(2) ** 1023
+        rows = []
+        for name, coefficient, hyperbolic, inverse in (
+            ("sinh", 300, mp.sinh, mp.asinh),
+            ("cosh", 200, mp.cosh, mp.acosh),
+        ):
+            limit = inverse(largest)
+            temperature = coefficient / limit
 
-        ratio = coefficient / temperature
-        gap = (ratio / hyperbolic(ratio)) ** 2
-        slope = mp.diff(lambda t: (coefficient / t / hyperbolic(coefficient / t)) ** 2, temperature)
-        rows.append(
-            f"| {name} | {mp.nstr(limit, 15)} | {mp.nstr(temperature, 15)} | "
-            f"{mp.nstr(gap, 12)} | 0 | {mp.nstr(slope, 12)} | corner |"
-        )
-    return "\n".join(rows)
+            ratio = coefficient / temperature
+            gap = (ratio / hyperbolic(ratio)) ** 2
+            slope = mp.diff(
+                lambda t, c=coefficient, f=hyperbolic: (c / t / f(c / t)) ** 2, temperature
+            )
+            rows.append(
+                f"| {name} | {mp.nstr(limit, 15)} | {mp.nstr(temperature, 15)} | "
+                f"{mp.nstr(gap, 12)} | 0 | {mp.nstr(slope, 12)} | corner |"
+            )
+        return "\n".join(rows)
 
 
 def main() -> None:
