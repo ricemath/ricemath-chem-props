@@ -2,3 +2,4 @@ Read the required plan and batch-kernel implementation before editing.
 Confirm the kernel names and identify repeated stale documentation across language pages.
 Update only documentation and keep source code behavior unchanged.
 Run the page checker and repository gate, then record their results.
+- 2026-12-23T07:17:23Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: README.md, docs/pages/functions.md, docs/worker-notes/demand-687abbdd2b1246dbb22b44c11edba9bc.md.
