@@ -1,5 +1,5 @@
 //! Plain API compatibility pins. Regenerate explicitly with:
-//! `python3 tools/oracle/gen_plain_api.py`.
+//! `nice -n 10 cargo test --offline --locked -j 2 --test plain_api_unchanged -- --ignored --nocapture | python3 tools/oracle/gen_plain_api.py`.
 //! The tests read sources and pins; they never write the data file.
 use core::fmt::Write as _;
 use ricemath_chem_props::{self as chem, Float};
@@ -75,7 +75,7 @@ fn samples<T: Float>() -> Vec<(String, T)> {
         pin!(cg_tm, v(t / 100.0));
         pin!(cg_omega, v(t / 100.0));
         pin!(group_sum, &[v(1.0), v(2.0)], &[v(t), v(3.0)]);
-        let record = chem::parse_record("invented;;1;cp;DIPPR100;200;500;2,0.5,0,0,0").unwrap().unwrap();
+        let record = chem::parse_record("invented;;1;cp;dippr100;200;500;2,0.5,0,0,0").unwrap().unwrap();
         pin!(record_eval, &record, v(t));
         use chem::mixture::{berthelot_epsilon, kay_omega, kay_pc, kay_tc, lorentz_sigma};
         macro_rules! extra {
@@ -137,18 +137,15 @@ fn signatures() -> Vec<String> {
             out.push(format!("rust:{}:{}", path.file_stem().unwrap().to_str().unwrap(), normalized(declaration)));
         }
     }
+    let float = read("src/float.rs");
+    for line in float.lines().filter(|line| line.trim_start().starts_with("fn ") && line.trim_end().ends_with(';')) {
+        out.push(format!("trait:Float:{}", normalized(line)));
+    }
     let header = read("capi/include/ricemath_chemprops.h");
-    let mut declaration = String::new();
     for line in header.lines() {
-        let line = line.trim();
-        if line.starts_with("/*") || line.starts_with('*') || line.starts_with('#') { continue; }
-        declaration.push(' ');
-        declaration.push_str(line);
-        if line.ends_with(';') || line.ends_with('{') || line == "}" {
-            if declaration.contains("ricemath_") && declaration.contains('(') {
-                out.push(format!("c:{}", normalized(&declaration)));
-            }
-            declaration.clear();
+        let declaration = line.split("/*").next().unwrap().trim();
+        if declaration.contains("rm_chemprops_") && declaration.contains('(') && declaration.ends_with(';') {
+            out.push(format!("c:{}", normalized(declaration)));
         }
     }
     out.sort();
