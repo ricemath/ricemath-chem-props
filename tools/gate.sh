@@ -486,6 +486,41 @@ for t in ReplayTest CoverageTest ErrorTest ThreadTest ReadmeTest; do
     -cp target/java/classes:target/java/test-classes "$t"
 done
 
+step "Java: pom.xml is well formed with the Central fields and the Cargo.toml version; jar with the library replays with no property"
+python3 -I - java/pom.xml Cargo.toml <<'PY'
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+root = ET.parse(sys.argv[1]).getroot()
+need = ["groupId", "artifactId", "version", "name", "description", "url", "licenses", "developers", "scm"]
+for tag in need:
+    assert root.find("m:" + tag, ns) is not None, "pom.xml lacks " + tag
+assert root.find("m:groupId", ns).text == "com.ricemath"
+assert root.find("m:artifactId", ns).text == "ricemath-chem-props"
+assert len(root.findall("m:licenses/m:license", ns)) == 2, "two licences"
+assert root.findall("m:dependencies/m:dependency", ns) == [], "no dependency"
+plugins = " ".join(p.text for p in root.iter("{%s}artifactId" % ns["m"]))
+assert "maven-source-plugin" in plugins and "maven-javadoc-plugin" in plugins
+cargo = re.search(r'^version = "([^"]*)"', open(sys.argv[2]).read(), re.M).group(1)
+assert root.find("m:version", ns).text == cargo, "pom.xml version differs from Cargo.toml"
+PY
+rm -rf target/java-jar
+mkdir -p target/java-jar/stage
+case "$(uname -m)" in
+  x86_64) jar_platform=linux-x86_64 ;;
+  aarch64|arm64) jar_platform=linux-aarch64 ;;
+  *) echo "gate: unsupported machine for the Java jar" >&2; exit 1 ;;
+esac
+mkdir -p "target/java-jar/stage/native/$jar_platform"
+cp target/release/libricemath_chem_props_capi.so "target/java-jar/stage/native/$jar_platform/"
+jar --create --file target/java-jar/ricemath-chem-props.jar -C target/java/classes . -C target/java-jar/stage native
+for t in ReplayTest CoverageTest ErrorTest; do
+  env -u RICEMATH_CHEM_PROPS_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED \
+    -cp "target/java-jar/ricemath-chem-props.jar:target/java/test-classes" "$t"
+done
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-chem-props-wasm
 mkdir -p target/wasm

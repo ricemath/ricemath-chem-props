@@ -43,7 +43,13 @@ final class Library {
     String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
     String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
     String family = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux";
-    return family + "-" + arch;
+    String normal = arch;
+    if (arch.equals("amd64") || arch.equals("x86-64") || arch.equals("x64")) {
+      normal = "x86_64";
+    } else if (arch.equals("arm64")) {
+      normal = "aarch64";
+    }
+    return family + "-" + normal;
   }
 
   private static SymbolLookup load() {
@@ -75,7 +81,13 @@ final class Library {
     throw new UnsatisfiedLinkError(
         "cannot load the chemprops C library "
             + name
-            + ". Set the system property "
+            + " for the platform "
+            + platform()
+            + " (the jar holds no native/"
+            + platform()
+            + "/"
+            + name
+            + "). Set the system property "
             + PROPERTY
             + " or the environment variable "
             + ENVIRONMENT
@@ -103,8 +115,9 @@ final class Library {
       Path dir = Files.createTempDirectory("chemprops");
       Path file = dir.resolve(name);
       Files.copy(in, file);
-      file.toFile().deleteOnExit();
+      // The last entry registered runs first: the file goes, then the private folder.
       dir.toFile().deleteOnExit();
+      file.toFile().deleteOnExit();
       return tryPath(file, faults);
     } catch (IOException e) {
       faults.add("jar resource " + resource + ": " + e.getMessage());

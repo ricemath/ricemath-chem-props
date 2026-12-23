@@ -9,7 +9,32 @@ You bring the numbers of your chemical. The library does the maths and gives you
 This Java package calls the same C library as the other languages, so the answers are the same.
 It uses the Foreign Function and Memory API of Java. It needs Java 22 or later. It has no other package.
 
-## Install
+## Install from Maven Central
+
+The jar holds the C library for each platform. Add one dependency and install nothing else.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-chem-props</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-chem-props:0.1.2'
+```
+
+Platforms in the jar (`native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64.
+The loader writes the file for your platform to a private temporary folder, loads it, and removes it at the end.
+On another platform the error names the platform and the property `ricemath.chem-props.lib`.
+Start Java with `--enable-native-access=ALL-UNNAMED`.
+
+## Install from source
 
 1. Get the C library file `libricemath_chem_props_capi.so` (on macOS `libricemath_chem_props_capi.dylib`, on Windows `ricemath_chem_props_capi.dll`).
    Build it with `cargo build --release --manifest-path capi/Cargo.toml`. The file is then in `target/release/`.

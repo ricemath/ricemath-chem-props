@@ -61,16 +61,19 @@ public final class ErrorTest {
     check(ChemProps.isInchikey("AAAAAAAAAAAAAA-BBBBBBBBBB-N"), "inchikey");
     check(!ChemProps.isInchikey("nope"), "not an inchikey");
     check(!ChemProps.version().isEmpty(), "version");
-    loaderMessage();
+    loaderMessage("-Dricemath.chem-props.lib=/nonexistent/none.so");
+    // Given a platform that the jar does not hold, when the loader runs, then the error names it.
+    String text = loaderMessage("-Dos.arch=riscv64");
+    check(text.contains("linux-riscv64") || text.contains("-riscv64"), "platform in message: " + text);
     System.out.println("ErrorTest OK");
   }
 
-  private static void loaderMessage() throws IOException, InterruptedException {
+  private static String loaderMessage(String option) throws IOException, InterruptedException {
     String javaBin = ProcessHandle.current().info().command().orElse("java");
     ArrayList<String> cmd = new ArrayList<>();
     cmd.add(javaBin);
     cmd.add("--enable-native-access=ALL-UNNAMED");
-    cmd.add("-Dricemath.chem-props.lib=/nonexistent/none.so");
+    cmd.add(option);
     cmd.add("-cp");
     cmd.add(System.getProperty("java.class.path"));
     cmd.add("ErrorTest");
@@ -82,8 +85,18 @@ public final class ErrorTest {
     Process p = pb.start();
     String text = new String(p.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
     p.waitFor();
-    check(text.contains("ricemath.chem-props.lib") && text.contains("libricemath_chem_props_capi.so"),
+    if (text.trim().equals("loaded")) {
+      // A bad property falls back to the library packed in the jar, which must then hold a native folder.
+      check(ErrorTest.class.getClassLoader().getResource("native") != null, "loaded without a packed library");
+      return text;
+    }
+    String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+    String file = os.contains("win") ? "ricemath_chem_props_capi.dll"
+        : os.contains("mac") ? "libricemath_chem_props_capi.dylib"
+        : "libricemath_chem_props_capi.so";
+    check(text.contains("ricemath.chem-props.lib") && text.contains(file),
         "loader message: " + text);
+    return text;
   }
 
   private static ChempropsException expect(Runnable call) {
