@@ -1,0 +1,58 @@
+//! The C calling forms of the uncertainty propagation: `_u` and `_propagate`, both precisions.
+#![cfg(test)]
+use c::{RmChempropsErrorDetail as Detail, RmChempropsRecord as CRecord};
+use c::{RmMeasured as M, RmMeasuredOut as Out};
+use core::mem::{offset_of, size_of};
+use ricemath_chem_props::Float;
+use ricemath_chem_props_capi as c;
+
+type Prop = unsafe extern "C" fn(
+    *const f64,
+    *const f64,
+    *const f64,
+    *mut Out<f64>,
+    *mut f64,
+    *mut Detail,
+) -> i32;
+type Prop32 = unsafe extern "C" fn(
+    *const f32,
+    *const f32,
+    *const f32,
+    *mut Out<f32>,
+    *mut f32,
+    *mut Detail,
+) -> i32;
+type U1 = unsafe extern "C" fn(M<f64>, *mut Out<f64>, *mut Detail) -> i32;
+type U2 = unsafe extern "C" fn(M<f64>, M<f64>, *mut Out<f64>, *mut Detail) -> i32;
+type U3 = unsafe extern "C" fn(M<f64>, M<f64>, M<f64>, *mut Out<f64>, *mut Detail) -> i32;
+type U4 = unsafe extern "C" fn(M<f64>, M<f64>, M<f64>, M<f64>, *mut Out<f64>, *mut Detail) -> i32;
+type U5 =
+    unsafe extern "C" fn(M<f64>, M<f64>, M<f64>, M<f64>, M<f64>, *mut Out<f64>, *mut Detail) -> i32;
+
+#[derive(Clone, Copy)]
+enum Ucall {
+    A1(U1),
+    A2(U2),
+    A3(U3),
+    A4(U4),
+    A5(U5),
+}
+
+struct Entry {
+    name: &'static str,
+    prop: Prop,
+    prop32: Prop32,
+    u: Ucall,
+}
+
+macro_rules! entry {
+    ($name:literal, $p:ident, $p32:ident, $arity:ident, $u:ident) => {
+        Entry {
+            name: $name,
+            prop: c::$p,
+            prop32: c::$p32,
+            u: Ucall::$arity(c::$u),
+        }
+    };
+}
+
