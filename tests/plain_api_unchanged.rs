@@ -260,16 +260,15 @@ fn signatures() -> Vec<String> {
 
 fn snapshot() -> Vec<String> {
     let mut lines = signatures();
-    lines.extend(
-        samples::<f64>()
-            .into_iter()
-            .map(|(name, value)| format!("f64:{name}:{:016x}", value.to_bits())),
-    );
-    lines.extend(
-        samples::<f32>()
-            .into_iter()
-            .map(|(name, value)| format!("f32:{name}:{:08x}", value.to_bits())),
-    );
+    for ((name64, value64), (name32, value32)) in samples::<f64>().into_iter().zip(samples::<f32>())
+    {
+        assert_eq!(name64, name32);
+        lines.push(format!(
+            "bits:{name64}:{:016x}:{:08x}",
+            value64.to_bits(),
+            value32.to_bits()
+        ));
+    }
     lines
 }
 
@@ -298,10 +297,11 @@ fn plain_signatures_and_result_bits_are_unchanged() {
 
 #[test]
 fn changed_or_missing_pin_names_the_function_and_additions_are_allowed() {
-    let old = "rust:vapor:pub fn antoine_pressure(a: f64) -> f64\nf64:antoine_pressure:0:1234";
+    let old =
+        "rust:vapor:pub fn antoine_pressure(a: f64) -> f64\nbits:antoine_pressure:0:1234:5678";
     let actual = vec![
         "rust:vapor:pub fn antoine_pressure(a: f32) -> f32".into(),
-        "f64:antoine_pressure:0:1235".into(),
+        "bits:antoine_pressure:0:1235:5678".into(),
         "new function".into(),
     ];
     assert_eq!(missing(old, &actual).len(), 2);
@@ -325,25 +325,21 @@ fn each_pinned_scalar_has_three_points_for_both_types() {
     {
         let (_, declaration) = signature.split_once(":pub fn ").unwrap();
         let name = declaration.split(['<', '(']).next().unwrap();
-        for kind in ["f64", "f32"] {
-            let prefix = format!("{kind}:{name}:");
-            let points: Vec<_> = pins
-                .lines()
-                .filter(|line| line.starts_with(&prefix))
-                .collect();
-            assert_eq!(
-                points.len(),
-                3,
-                "{kind} {name}: three normal points required"
-            );
-            for point in 0..3 {
-                assert!(
-                    points
-                        .iter()
-                        .any(|line| line.starts_with(&format!("{prefix}{point}:"))),
-                    "{kind} {name}: missing point {point}"
-                );
-            }
+        let prefix = format!("bits:{name}:");
+        let points: Vec<_> = pins
+            .lines()
+            .filter(|line| line.starts_with(&prefix))
+            .collect();
+        assert_eq!(points.len(), 3, "{name}: three normal points required");
+        for point in 0..3 {
+            let row = points
+                .iter()
+                .find(|line| line.starts_with(&format!("{prefix}{point}:")))
+                .unwrap_or_else(|| panic!("{name}: missing point {point}"));
+            let (_, bits) = row.strip_prefix(&prefix).unwrap().split_once(':').unwrap();
+            let (bits64, bits32) = bits.split_once(':').unwrap();
+            assert_eq!(bits64.len(), 16, "{name}: missing f64 bits");
+            assert_eq!(bits32.len(), 8, "{name}: missing f32 bits");
         }
     }
 }

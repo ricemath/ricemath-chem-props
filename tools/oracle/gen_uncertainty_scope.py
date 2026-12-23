@@ -5,7 +5,6 @@ Only the optional report generation needs mpmath; Rust tests need no Python pack
 """
 
 import re
-from collections.abc import Callable
 from pathlib import Path
 
 import mpmath as mp
@@ -113,9 +112,9 @@ def inventory() -> list[str]:
     return rows
 
 
+@mp.workdps(50)
 def edge_rows() -> list[str]:
     """Compute one-sided critical-edge diagnostics at 50 decimal digits."""
-    mp.mp.dps = 50
     tc = mp.mpf(560)
     h = mp.mpf("1e-30")
     r = mp.mpf("8.31446261815324")
@@ -169,7 +168,7 @@ def edge_rows() -> list[str]:
                         + d * ((tc - t) / tc) ** 5
                     )
                     / (t / tc)
-                    for weight, (a, b, c, d) in [
+                    for weight, (a, b, c, d) in (
                         (
                             mp.mpf(1),
                             tuple(
@@ -197,7 +196,7 @@ def edge_rows() -> list[str]:
                                 )
                             ),
                         ),
-                    ]
+                    )
                 )
             )
         ),
@@ -214,9 +213,9 @@ def edge_rows() -> list[str]:
     return rows
 
 
+@mp.workdps(50)
 def clamp_rows() -> str:
     """Calculate the two inherited hyperbolic clamp diagnostics at 50 digits."""
-    mp.mp.dps = 50
     largest = (2 - mp.mpf(2) ** -52) * mp.mpf(2) ** 1023
     rows = []
     for name, coefficient, hyperbolic, inverse in (
@@ -226,13 +225,9 @@ def clamp_rows() -> str:
         limit = inverse(largest)
         temperature = coefficient / limit
 
-        def term(
-            t: mp.mpf, c: int = coefficient, f: Callable[[mp.mpf], mp.mpf] = hyperbolic
-        ) -> mp.mpf:
-            return (c / t / f(c / t)) ** 2
-
-        gap = term(temperature)
-        slope = mp.diff(term, temperature)
+        ratio = coefficient / temperature
+        gap = (ratio / hyperbolic(ratio)) ** 2
+        slope = mp.diff(lambda t: (coefficient / t / hyperbolic(coefficient / t)) ** 2, temperature)
         rows.append(
             f"| {name} | {mp.nstr(limit, 15)} | {mp.nstr(temperature, 15)} | "
             f"{mp.nstr(gap, 12)} | 0 | {mp.nstr(slope, 12)} | corner |"
