@@ -57,6 +57,10 @@
 use crate::compound::Compound;
 use crate::error::{Error, finite, invalid, positive, value};
 use crate::float::Float;
+use crate::uncertain::{
+    Measured, Propagated, Uncertain, UncertainError, Unavailable, Warning, WarningKind,
+    check_correlation, near,
+};
 use crate::{dippr, nasa, vapor};
 
 /// The caller's correlation, with coefficients and units listed in the module documentation.
@@ -276,4 +280,229 @@ pub fn record_eval<T: Float>(record: &Record<'_>, t: T) -> Result<T, Error> {
         Form::Shomate => nasa::shomate_cp(&[a, b, c, d, e, f, g, h], t),
     }?;
     value(result)
+}
+
+/// The derivative of the value of `record` with respect to `t` and the limits of the range of
+/// `t` that the form adds to `[tmin, tmax]`: `(slope, lowest, highest)`.
+fn record_slope(record: &Record<'_>, t: f64) -> (f64, f64, f64) {
+    let [a, b, c, d, e, f, _g, _h] = record.coefficients;
+    let ln10 = core::f64::consts::LN_10;
+    let (lo, hi) = (record.tmin, record.tmax);
+    match record.form {
+        Form::Antoine => {
+            let dd = t + c;
+            let p = libm::exp10(a - b / dd);
+            (p * ln10 * b / (dd * dd), lo.max(-c), hi)
+        }
+        Form::Wagner25 | Form::Wagner36 => {
+            let (e3, e4) = if record.form == Form::Wagner25 {
+                (2.5, 5.0)
+            } else {
+                (3.0, 6.0)
+            };
+            let tau = (e - t) / e;
+            let s = ((a * tau + b * libm::pow(tau, 1.5)) + c * libm::pow(tau, e3))
+                + d * libm::pow(tau, e4);
+            let ds = ((a + 1.5 * b * libm::sqrt(tau)) + (e3 * c) * libm::pow(tau, e3 - 1.0))
+                + (e4 * d) * libm::pow(tau, e4 - 1.0);
+            let p = f * libm::exp((e / t) * s);
+            (p * (-(e / (t * t)) * s - ds / t), lo, hi.min(e))
+        }
+        Form::Dippr100 => (((4.0 * e * t + 3.0 * d) * t + 2.0 * c) * t + b, lo, hi),
+        Form::Dippr101 => {
+            let y = libm::exp(((a + b / t) + c * libm::log(t)) + d * libm::pow(t, e));
+            (
+                y * ((-b / (t * t) + c / t) + (d * e) * libm::pow(t, e - 1.0)),
+                lo,
+                hi,
+            )
+        }
+        Form::Dippr102 => {
+            let den = (1.0 + c / t) + d / (t * t);
+            let dden = -c / (t * t) - (2.0 * d) / (t * t * t);
+            let y = (a * libm::pow(t, b)) / den;
+            (y * b / t - y * dden / den, lo, hi)
+        }
+        Form::Dippr104 => {
+            let t2 = t * t;
+            let t4 = t2 * t2;
+            let t9 = t4 * t4 * t;
+            (
+                (((-b / t2 - (3.0 * c) / t4) - (8.0 * d) / t9) - (9.0 * e) / (t9 * t)),
+                lo,
+                hi,
+            )
+        }
+        Form::Dippr105 => {
+            let w = (c - t) / c;
+            let y = a / libm::pow(b, 1.0 + libm::pow(w, d));
+            (
+                y * libm::log(b) * d * libm::pow(w, d - 1.0) / c,
+                lo,
+                hi.min(c),
+            )
+        }
+        Form::Dippr106 => {
+            let w = (f - t) / f;
+            let tr = t / f;
+            let ex = ((b + c * tr) + d * (tr * tr)) + e * (tr * tr * tr);
+            let dex = ((c + 2.0 * d * tr) + 3.0 * e * (tr * tr)) / f;
+            let y = a * libm::pow(w, ex);
+            (y * (dex * libm::log(w) - ex / (f * w)), lo, hi.min(f))
+        }
+        Form::Dippr107 => {
+            let u = c / t;
+            let v = e / t;
+            let sh = libm::sinh(u);
+            let ch = libm::cosh(v);
+            let (ru, dru) = if sh.is_infinite() {
+                (0.0, 0.0)
+            } else {
+                (u / sh, (sh - u * libm::cosh(u)) / (sh * sh))
+            };
+            let (rv, drv) = if ch.is_infinite() {
+                (0.0, 0.0)
+            } else {
+                (v / ch, (ch - v * libm::sinh(v)) / (ch * ch))
+            };
+            (
+                b * (2.0 * ru * dru) * (-c / (t * t)) + d * (2.0 * rv * drv) * (-e / (t * t)),
+                lo,
+                hi,
+            )
+        }
+        Form::Nasa7 => (((4.0 * e * t + 3.0 * d) * t + 2.0 * c) * t + b, lo, hi),
+        Form::Shomate => {
+            let s = t / 1000.0;
+            ((b + s * (2.0 * c + 3.0 * s * d) - (2.0 * e) / (s * s * s)) / 1000.0, lo, hi)
+        }
+    }
+}
+
+fn record_uncertain<T: Float>(
+    record: &Record<'_>,
+    x: T,
+    u: T,
+    r: Option<&[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let us = u.to_f64();
+    if !(us.is_finite() && us >= 0.0) {
+        return Err(UncertainError::BadStdDev { input: "t" });
+    }
+    if let Some([[rv]]) = r {
+        check_correlation(&[[rv.to_f64()]])?;
+    }
+    let result = record_eval(record, x)?;
+    let xs = x.to_f64();
+    let (slope, lo, hi) = record_slope(record, xs);
+    let zero = T::from_f64(0.0);
+    let unavailable = |reason| UncertainError::Unavailable(Unavailable { reason });
+    if !slope.is_finite() && (full || us > 0.0) {
+        return Err(unavailable("the slope for input `t` is not finite here"));
+    }
+    let slope = if slope.is_finite() { slope } else { 0.0 };
+    let mut out = Propagated {
+        output: Uncertain {
+            value: result,
+            std_dev: zero,
+            warning: None,
+        },
+        gradient: [T::from_f64(slope)],
+    };
+    if us > 0.0 {
+        let sd = slope.abs() * us;
+        if !sd.is_finite() || !T::from_f64(sd).to_f64().is_finite() {
+            return Err(unavailable("the std_dev is not finite"));
+        }
+        out.output.std_dev = T::from_f64(sd);
+        out.output.warning = near(xs, us, lo.max(0.0), hi).then_some(Warning {
+            kind: WarningKind::NearLimit,
+            input: "t",
+        });
+    }
+    Ok(out)
+}
+
+/// Uncertain form of [`record_eval`]: the value of the record at a measured temperature
+///
+/// The record is fixed; only `t` is measured. The value has the same bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(t, std_dev)`. A warning `near_limit` names `t` when `t` is within 2
+/// standard deviations of the range of the record, or of the range of its form (`t > 0`,
+/// `t + c > 0` for Antoine, `t <= tc` for Wagner and DIPPR 106, `t <= C` for DIPPR 105). The
+/// coefficients of the record are exact. See `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when the
+/// slope is not finite and the std_dev is above 0; [`UncertainError::BadStdDev`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::loader::{parse_record, record_eval_u};
+/// use ricemath_chem_props::uncertain::Measured;
+/// // Invented test coefficients, not property data.
+/// let rec = parse_record("example;;;cp;dippr100;200;400;2 0.5 0 0 0").unwrap().unwrap();
+/// let r = record_eval_u(&rec, Measured::new(300.0, 1.0).unwrap()).unwrap();
+/// assert!((r.std_dev - 0.5).abs() < 1e-12);
+/// ```
+///
+/// # How it fits
+///
+/// [`record_eval_propagate`] for the array form with the gradient.
+///
+/// # See also
+///
+/// [`record_eval_propagate`] for the array form with the gradient.
+pub fn record_eval_u<T: Float>(
+    record: &Record<'_>,
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    record_uncertain(record, t.value(), t.std_dev(), None, false).map(|p| p.output)
+}
+
+/// Lower-level form of [`record_eval_u`]: arrays of one value and one standard deviation, an
+/// optional correlation matrix, and the gradient.
+///
+/// # Usage
+///
+/// `r` is the 1 by 1 correlation matrix (it must be `[[1.0]]` when given).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`],
+/// [`UncertainError::Plain`], [`UncertainError::Unavailable`] when the slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::loader::{parse_record, record_eval_propagate};
+/// // Invented record, not property data.
+/// let line = "AAAAAAAAAAAAAA-BBBBBBBBBB-N\t1\ttest\tvapor_pressure\tantoine\t250\t450\t5.0\t1200.0\t-40.0";
+/// if let Ok(Some(rec)) = parse_record(line) {
+///     let p = record_eval_propagate(&rec, [350.0], [0.5], None).unwrap();
+///     assert!(p.output.std_dev >= 0.0);
+/// }
+/// ```
+///
+/// # How it fits
+///
+/// [`record_eval_u`] for the form with one measured number.
+///
+/// # See also
+///
+/// [`record_eval_u`] for the form with one measured number.
+pub fn record_eval_propagate<T: Float>(
+    record: &Record<'_>,
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [xv] = x;
+    let [uv] = u;
+    record_uncertain(record, xv, uv, r, true)
 }
