@@ -17,7 +17,7 @@ fn ms(v: f64, sd: f64) -> Measured<f64> {
 }
 
 /// Given test points, when the _u function runs, then the value bits equal the plain bits and
-/// all inputs exact give std_dev 0.
+/// all inputs exact give `std_dev` 0.
 #[test]
 fn value_bits_and_exact_inputs() {
     for rel in [0.0, 0.01] {
@@ -70,7 +70,7 @@ fn value_bits_and_exact_inputs() {
     }
 }
 
-/// Given a std_dev that is negative or NaN, or a bad matrix, when called, then an error.
+/// Given a `std_dev` that is negative or NaN, or a bad matrix, when called, then an error.
 #[test]
 fn bad_std_dev_and_correlation() {
     assert!(Measured::new(1.0_f64, -1.0).is_err());
@@ -89,8 +89,8 @@ fn warned(r: Result<Uncertain<f64>, UncertainError>) -> Option<&'static str> {
     r.unwrap().warning.map(|w| w.input)
 }
 
-/// Given a nominal point within 2 std_dev of an input limit, when called, then the result has
-/// the near_limit warning that names the input.
+/// Given a nominal point within 2 `std_dev` of an input limit, when called, then the result has
+/// the `near_limit` warning that names the input.
 #[test]
 fn near_limit_warnings() {
     assert_eq!(warned(joback_vc_u(ms(-17.0, 0.5))), Some("sum"));
@@ -163,14 +163,16 @@ impl Lcg {
     fn unit(&mut self) -> f64 {
         self.0 = self
             .0
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        (((self.0 >> 11) as f64) + 0.5) / 9007199254740992.0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        let hi = u32::try_from(self.0 >> 43).unwrap();
+        let lo = u32::try_from((self.0 >> 22) & 0x1F_FFFF).unwrap();
+        (f64::from(hi) * 2_097_152.0 + f64::from(lo) + 0.5) / 4_398_046_511_104.0
     }
 
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.unit(), self.unit());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 
@@ -178,7 +180,7 @@ impl Lcg {
 /// correlation `rho01`.
 fn mc<const N: usize>(f: impl Fn([f64; N]) -> f64, x: [f64; N], u: [f64; N], rho01: f64) -> f64 {
     let mut g = Lcg(12345);
-    let n = 40000;
+    let n = 40000_i32;
     let (mut s, mut s2) = (0.0, 0.0);
     for _ in 0..n {
         let z: Vec<f64> = (0..N).map(|_| g.normal()).collect();
@@ -193,12 +195,12 @@ fn mc<const N: usize>(f: impl Fn([f64; N]) -> f64, x: [f64; N], u: [f64; N], rho
         s += v;
         s2 += v * v;
     }
-    let mean = s / n as f64;
-    (s2 / n as f64 - mean * mean).sqrt()
+    let mean = s / f64::from(n);
+    (s2 / f64::from(n) - mean * mean).sqrt()
 }
 
 /// Given small standard deviations, when compared with a fixed-seed Monte Carlo run, then the
-/// std_dev agrees within 5 percent (one function has correlated inputs).
+/// `std_dev` agrees within 5 percent (one function has correlated inputs).
 #[test]
 fn monte_carlo_agreement() {
     let close = |a: f64, b: f64| (a - b).abs() <= 0.05 * b;
