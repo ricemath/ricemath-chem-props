@@ -185,7 +185,7 @@ printf("%.6f\n", out);
 250.000000
 ```
 
-- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `_f32` export takes float inputs and output with the same argument order.
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_wagner_temperature_f32` export takes float inputs and output with the same argument order.
 
 ### `wagner36_temperature`
 
@@ -209,7 +209,7 @@ printf("%.6f\n", out);
 250.000000
 ```
 
-- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `_f32` export takes float inputs and output with the same argument order.
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_wagner36_temperature_f32` export takes float inputs and output with the same argument order.
 
 ### `dippr_100_temperature`
 
@@ -233,7 +233,7 @@ printf("%.6f\n", out);
 250.000000
 ```
 
-- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `_f32` export takes float inputs and output with the same argument order.
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_dippr_100_temperature_f32` export takes float inputs and output with the same argument order.
 
 ### `dippr_101_temperature`
 
@@ -257,7 +257,7 @@ printf("%.6f\n", out);
 250.000000
 ```
 
-- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `_f32` export takes float inputs and output with the same argument order.
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_dippr_101_temperature_f32` export takes float inputs and output with the same argument order.
 
 ### `dippr_102_temperature`
 
@@ -281,7 +281,7 @@ printf("%.6f\n", out);
 250.000000
 ```
 
-- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `_f32` export takes float inputs and output with the same argument order.
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_dippr_102_temperature_f32` export takes float inputs and output with the same argument order.
 
 ### `dippr_104_temperature`
 
@@ -305,7 +305,7 @@ printf("%.6f\n", out);
 250.000000
 ```
 
-- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `_f32` export takes float inputs and output with the same argument order.
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_dippr_104_temperature_f32` export takes float inputs and output with the same argument order.
 
 ### `dippr_105_temperature`
 
@@ -329,7 +329,7 @@ printf("%.6f\n", out);
 250.000000
 ```
 
-- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `_f32` export takes float inputs and output with the same argument order.
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_dippr_105_temperature_f32` export takes float inputs and output with the same argument order.
 
 ### `dippr_106_temperature`
 
@@ -353,7 +353,7 @@ printf("%.6f\n", out);
 250.000000
 ```
 
-- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `_f32` export takes float inputs and output with the same argument order.
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_dippr_106_temperature_f32` export takes float inputs and output with the same argument order.
 
 ### `dippr_107_temperature`
 
@@ -377,7 +377,7 @@ printf("%.6f\n", out);
 250.000000
 ```
 
-- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `_f32` export takes float inputs and output with the same argument order.
+- **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_dippr_107_temperature_f32` export takes float inputs and output with the same argument order.
 
 ### `kay_tc`
 
@@ -402,7 +402,7 @@ printf("%.6f\n", out);
 490.000000
 ```
 
-- **Method:** The core applies the Kay weighted sum. The `_f32` export takes float inputs and output with the same argument order.
+- **Method:** The core applies the Kay weighted sum. The `rm_chemprops_kay_tc_f32` export takes float inputs and output with the same argument order.
 
 ### `kay_pc`
 
@@ -427,7 +427,7 @@ printf("%.6f\n", out);
 3325000.000000
 ```
 
-- **Method:** The core applies the Kay weighted sum. The `_f32` export takes float inputs and output with the same argument order.
+- **Method:** The core applies the Kay weighted sum. The `rm_chemprops_kay_pc_f32` export takes float inputs and output with the same argument order.
 
 ### `kay_omega`
 
@@ -452,7 +452,7 @@ printf("%.6f\n", out);
 0.250000
 ```
 
-- **Method:** The core applies the Kay weighted sum. The `_f32` export takes float inputs and output with the same argument order.
+- **Method:** The core applies the Kay weighted sum. The `rm_chemprops_kay_omega_f32` export takes float inputs and output with the same argument order.
 
 ### `lorentz_sigma`
 
@@ -476,7 +476,7 @@ printf("%.6f\n", out);
 3.500000
 ```
 
-- **Method:** The core applies the Lorentz arithmetic mean. The `_f32` export takes float inputs and output with the same argument order.
+- **Method:** The core applies the Lorentz arithmetic mean. The `rm_chemprops_lorentz_sigma_f32` export takes float inputs and output with the same argument order.
 
 ### `berthelot_epsilon`
 
@@ -500,7 +500,7 @@ printf("%.6f\n", out);
 200.000000
 ```
 
-- **Method:** The core applies the Berthelot geometric mean and interaction factor. The `_f32` export takes float inputs and output with the same argument order.
+- **Method:** The core applies the Berthelot geometric mean and interaction factor. The `rm_chemprops_berthelot_epsilon_f32` export takes float inputs and output with the same argument order.
 
 ### `antoine_pressure`
 

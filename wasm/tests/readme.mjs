@@ -57,7 +57,7 @@ function installedCopy() {
 
 test('each example block runs on the built package and prints the text block after it', () => {
   const all = pairs();
-  assert.ok(all.length >= 62, `the page has the quick start, the error example and 60 function examples (found ${all.length})`);
+  assert.ok(all.length >= 76, `the page has the quick start, the error example and 74 function examples (found ${all.length})`);
   const folder = installedCopy();
   try {
     for (const { code, expected, line } of all) {
