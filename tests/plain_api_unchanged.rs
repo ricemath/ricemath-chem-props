@@ -352,10 +352,17 @@ fn each_pinned_scalar_has_three_points_for_both_types() {
 fn uncertainty_table_covers_public_functions() {
     // Given the source API, when the table is checked, then each function has a decision.
     let table = read("docs/uncertainty-scope.md");
-    for signature in signatures().iter().filter(|s| s.starts_with("rust:")) {
-        let (prefix, rest) = signature.split_once(":pub fn ").unwrap();
+    for signature in signatures()
+        .iter()
+        .filter(|s| s.starts_with("rust:") || s.starts_with("trait:"))
+    {
+        let (module, rest) = if let Some(rest) = signature.strip_prefix("trait:Float:fn ") {
+            ("float", rest)
+        } else {
+            let (prefix, rest) = signature.split_once(":pub fn ").unwrap();
+            (prefix.strip_prefix("rust:").unwrap(), rest)
+        };
         let name = rest.split(['<', '(']).next().unwrap();
-        let module = prefix.strip_prefix("rust:").unwrap();
         let key = format!("| `{module}::{name}` |");
         let row = table
             .lines()
@@ -384,7 +391,7 @@ fn inherited_hyperbolic_clamps_have_no_plain_jump() {
     ] {
         let record = chem::parse_record(line).unwrap().unwrap();
         for t in temperatures {
-            let y = chem::record_eval(&record, t).unwrap();
+            let y: f64 = chem::record_eval(&record, t).unwrap();
             assert_eq!(y.to_bits(), 2.0_f64.to_bits());
             let y = chem::record_eval(&record, <f32 as Float>::from_f64(t)).unwrap();
             assert_eq!(y.to_bits(), 2.0_f32.to_bits());
