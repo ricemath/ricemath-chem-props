@@ -14,9 +14,6 @@
 use crate::error::{Error, finite, invalid, non_negative, value};
 use crate::float::Float;
 
-/// It adds up the parts of a molecule. For each kind of group you give the count and the amount
-/// that one group adds.
-///
 /// The sum `sum_k counts[k] * values[k]`, in index order.
 ///
 /// # Usage
@@ -44,12 +41,6 @@ use crate::float::Float;
 /// let s = group_sum(&[2.0_f64, 1.0], &[0.25, -0.125]).unwrap();
 /// assert_eq!(s, 0.375);
 /// ```
-///
-/// # How it fits
-///
-/// Call it once for each property. Pass the sum to [`joback_tb`](crate::joback_tb) and the other
-/// `joback_` functions, to the `lydersen_` functions or to the `cg_` functions. Read more about the
-/// [group-contribution method](https://en.wikipedia.org/wiki/Group-contribution_method).
 ///
 /// # See also
 ///

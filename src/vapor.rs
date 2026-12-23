@@ -29,9 +29,6 @@ use crate::error::{
 };
 use crate::float::Float;
 
-/// It tells you the vapor pressure of a liquid at a given temperature. You need the three Antoine
-/// numbers of the liquid.
-///
 /// The vapor pressure by the Antoine equation, base 10: `p = 10^(a - b / (t + c))`.
 ///
 /// # Usage
@@ -60,14 +57,6 @@ use crate::float::Float;
 /// assert!((p - 0.316_227_766_016_837_94).abs() < 1e-15); // 10^-0.5
 /// ```
 ///
-/// # How it fits
-///
-/// Use [`antoine_temperature`] to go from a pressure back to a temperature. Use [`wagner_pressure`]
-/// when you have a Wagner fit, or [`lee_kesler_pressure`](crate::lee_kesler_pressure) when you know
-/// only the critical point and the acentric factor. [`record_eval`](crate::record_eval) calls this
-/// function for a loaded Antoine record. Read more: [Antoine
-/// equation](https://en.wikipedia.org/wiki/Antoine_equation).
-///
 /// # See also
 ///
 /// - [`antoine_temperature`]: invert the same base-10 fit.
@@ -84,9 +73,6 @@ pub fn antoine_pressure<T: Float>(a: T, b: T, c: T, t: T) -> Result<T, Error> {
     value_positive(libm::exp10(a - b / d))
 }
 
-/// It tells you at which temperature a liquid has a given vapor pressure. It is the reverse of
-/// [`antoine_pressure`]. You need the same three Antoine numbers.
-///
 /// The temperature at which the Antoine equation gives `p`: `t = b / (a - log10(p)) - c`.
 ///
 /// # Usage
@@ -117,13 +103,6 @@ pub fn antoine_pressure<T: Float>(a: T, b: T, c: T, t: T) -> Result<T, Error> {
 /// assert!((t - 360.0).abs() <= 256.0 * f64::EPSILON * 360.0);
 /// ```
 ///
-/// # How it fits
-///
-/// It is the reverse of [`antoine_pressure`] and uses the same three numbers. For a Wagner or DIPPR
-/// fit, use [`wagner_temperature`](crate::inverse::wagner_temperature) or
-/// [`dippr_101_temperature`](crate::inverse::dippr_101_temperature) instead. Read more: [Antoine
-/// equation](https://en.wikipedia.org/wiki/Antoine_equation).
-///
 /// # See also
 ///
 /// - [`antoine_pressure`]: evaluate pressure with the same coefficients.
@@ -153,9 +132,6 @@ fn wagner<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T, e3: f64, e4: f64) -> Resu
     value_positive(pc * libm::exp((tc / t) * s))
 }
 
-/// It tells you the vapor pressure of a liquid from its critical point and four Wagner numbers. Use
-/// it when you have a Wagner fit and not an Antoine fit.
-///
 /// The vapor pressure by the Wagner equation in the 2.5-5 form.
 ///
 /// # Usage
@@ -186,13 +162,6 @@ fn wagner<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T, e3: f64, e4: f64) -> Resu
 /// assert!(p > 1e3 && p < 1e5);
 /// ```
 ///
-/// # How it fits
-///
-/// Use [`wagner36_pressure`] when your fit has the powers 3 and 6 and not 2.5 and 5. Never swap the
-/// numbers of the two forms. Use [`antoine_pressure`] when you have an Antoine fit, and
-/// [`wagner_temperature`](crate::inverse::wagner_temperature) to find the temperature for a given
-/// pressure. Read more about the [vapor pressure](https://en.wikipedia.org/wiki/Vapor_pressure).
-///
 /// # See also
 ///
 /// - [`wagner36_pressure`]: use the 3-6 exponents with their own fitted coefficients.
@@ -201,9 +170,6 @@ pub fn wagner_pressure<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T) -> Result<T,
     wagner(coef, tc, pc, t, 2.5, 5.0)
 }
 
-/// It tells you the vapor pressure from the critical point and four Wagner numbers of the second
-/// form. Use it when your Wagner fit is of the 3-6 form.
-///
 /// The vapor pressure by the Wagner equation in the 3-6 form.
 ///
 /// # Usage
@@ -231,13 +197,6 @@ pub fn wagner_pressure<T: Float>(coef: &[T; 4], tc: T, pc: T, t: T) -> Result<T,
 /// let coef = [-7.8_f64, 1.6, -2.1, -2.9]; // test coefficients, not property data
 /// assert_eq!(wagner36_pressure(&coef, 560.0, 4.5e6, 560.0).unwrap(), 4.5e6);
 /// ```
-///
-/// # How it fits
-///
-/// It is the partner of [`wagner_pressure`]. The reverse function is
-/// [`wagner36_temperature`](crate::inverse::wagner36_temperature). [`antoine_pressure`] is the
-/// choice when your source gives Antoine numbers. Read more about the [vapor
-/// pressure](https://en.wikipedia.org/wiki/Vapor_pressure).
 ///
 /// # See also
 ///

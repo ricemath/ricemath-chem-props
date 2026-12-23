@@ -77,9 +77,6 @@ fn pressure_args<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<(f64, f64, f6
     Ok((tc, pc, omega, t))
 }
 
-/// It gives a rough vapor pressure when you know only the critical point and the acentric factor.
-/// You need no fitted numbers.
-///
 /// The vapor pressure by the Lee-Kesler correlation: `p = pc exp(f0(tr) + omega f1(tr))`, with
 /// `tr = t / tc` and `f0`, `f1` as in the module doc.
 ///
@@ -105,14 +102,6 @@ fn pressure_args<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<(f64, f64, f6
 /// assert!(p > 1e2 && p < 1e5);
 /// ```
 ///
-/// # How it fits
-///
-/// Use [`ambrose_walton_pressure`] for a second estimate from the same inputs. Get `omega` from
-/// [`acentric_factor`] or [`lee_kesler_acentric`], and the critical point from
-/// [`joback_tc`](crate::joback_tc) and [`joback_pc`](crate::joback_pc) when you have no data.
-/// [`antoine_pressure`](crate::antoine_pressure) is better when you have a fit. Read more:
-/// [Lee-Kesler method](https://en.wikipedia.org/wiki/Lee%E2%80%93Kesler_method).
-///
 /// # See also
 ///
 /// [`ambrose_walton_pressure`] for a related calculation.
@@ -122,9 +111,6 @@ pub fn lee_kesler_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<T, 
     value_positive(pc * libm::exp(f0 + omega * f1))
 }
 
-/// It gives a rough vapor pressure from the critical point and the acentric factor. It is another
-/// way to do what [`lee_kesler_pressure`] does.
-///
 /// The vapor pressure by the Ambrose-Walton correlation:
 /// `p = pc exp(g0 + omega g1 + omega^2 g2)`, where each `g` is
 /// `(q0 tau + q1 tau^1.5 + q2 tau^2.5 + q3 tau^5) / tr` with its row of the module doc,
@@ -149,12 +135,6 @@ pub fn lee_kesler_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result<T, 
 /// assert_eq!(ambrose_walton_pressure(560.0_f64, 4.5e6, 0.35, 560.0).unwrap(), 4.5e6);
 /// ```
 ///
-/// # How it fits
-///
-/// Use it beside [`lee_kesler_pressure`] to see how far two methods differ for your chemical. Get
-/// `omega` from [`acentric_factor`] or [`lee_kesler_acentric`]. Read more about the [law of
-/// corresponding states](https://en.wikipedia.org/wiki/Law_of_corresponding_states).
-///
 /// # See also
 ///
 /// [`acentric_factor`] for a related calculation.
@@ -172,9 +152,6 @@ pub fn ambrose_walton_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result
     value_positive(pc * libm::exp((g0 + omega * g1) + (omega * omega) * g2))
 }
 
-/// It tells you the acentric factor of a chemical. You need its critical pressure and its vapor
-/// pressure at 0.7 times its critical temperature.
-///
 /// The acentric factor by its definition: `omega = -log10(psat / pc) - 1`.
 ///
 /// `psat` is the vapor pressure at `t = 0.7 tc`, in the unit of `pc` (Pa). The result has no
@@ -198,14 +175,6 @@ pub fn ambrose_walton_pressure<T: Float>(tc: T, pc: T, omega: T, t: T) -> Result
 /// assert!(value.is_finite());
 /// ```
 ///
-/// # How it fits
-///
-/// Use [`lee_kesler_acentric`] when you do not know `psat`. The result is the `omega` input of
-/// [`lee_kesler_pressure`], [`ambrose_walton_pressure`],
-/// [`pitzer_enthalpy`](crate::pitzer_enthalpy), [`costald_volume`](crate::costald_volume) and
-/// [`letsou_stiel_viscosity`](crate::letsou_stiel_viscosity). Read more about the [acentric
-/// factor](https://en.wikipedia.org/wiki/Acentric_factor).
-///
 /// # See also
 ///
 /// [`lee_kesler_acentric`] for a related calculation.
@@ -215,9 +184,6 @@ pub fn acentric_factor<T: Float>(pc: T, psat: T) -> Result<T, Error> {
     value(-libm::log10(psat / pc) - 1.0)
 }
 
-/// It estimates the acentric factor when you know the critical point and the normal boiling point.
-/// Use it when you have no vapor pressure at 0.7 times the critical temperature.
-///
 /// The Lee-Kesler estimate of the acentric factor from the normal boiling temperature:
 /// `omega = (ln(101325 / pc) - f0(th)) / f1(th)`, with `th = tb / tc`.
 ///
@@ -242,13 +208,6 @@ pub fn acentric_factor<T: Float>(pc: T, psat: T) -> Result<T, Error> {
 /// let value = lee_kesler_acentric(640.0_f64, 3.2e6, 400.0).unwrap();
 /// assert!(value.is_finite());
 /// ```
-///
-/// # How it fits
-///
-/// It is the choice when you know `tb` but not the pressure at 0.7 `tc`. If you know that pressure,
-/// use [`acentric_factor`]. You can get `tb` from [`joback_tb`](crate::joback_tb) or
-/// [`cg_tb`](crate::cg_tb). Read more: [Lee-Kesler
-/// method](https://en.wikipedia.org/wiki/Lee%E2%80%93Kesler_method).
 ///
 /// # See also
 ///

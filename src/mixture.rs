@@ -66,8 +66,6 @@ fn any(name: &'static str, v: f64) -> Result<f64, Error> {
     finite(name, v)
 }
 
-/// It gives the mole-fraction average of the critical temperature of the components.
-///
 /// The Kay mixture critical temperature, the mole-fraction average of `tc`.
 ///
 /// # Usage
@@ -91,13 +89,6 @@ fn any(name: &'static str, v: f64) -> Result<f64, Error> {
 /// assert!((t - 550.0).abs() < 1e-12);
 /// ```
 ///
-/// # How it fits
-///
-/// Get the values of each component from your own data, or from [`joback_tc`](crate::joback_tc) and
-/// [`cg_tc`](crate::cg_tc). As a rough step, you can pass the mixture values to
-/// [`lee_kesler_pressure`](crate::lee_kesler_pressure), as if the mixture were one fluid. Read more
-/// about the [mole fraction](https://en.wikipedia.org/wiki/Mole_fraction).
-///
 /// # See also
 ///
 /// - [`kay_pc`]: the same rule for the critical pressure.
@@ -106,8 +97,6 @@ pub fn kay_tc<T: Float>(x: &[T], tc: &[T]) -> Result<T, Error> {
     kay(x, tc, "tc", gt0)
 }
 
-/// It gives the mole-fraction average of the critical pressure of the components.
-///
 /// The Kay mixture critical pressure, the mole-fraction average of `pc`.
 ///
 /// # Usage
@@ -127,13 +116,6 @@ pub fn kay_tc<T: Float>(x: &[T], tc: &[T]) -> Result<T, Error> {
 /// assert!((p - 5.0e6).abs() < 1e-6);
 /// ```
 ///
-/// # How it fits
-///
-/// Get the value of each component from your own data, or from [`joback_pc`](crate::joback_pc) and
-/// [`cg_pc`](crate::cg_pc). As a rough step, you can pass the mixture values to
-/// [`lee_kesler_pressure`](crate::lee_kesler_pressure), as if the mixture were one fluid. Read more
-/// about the [mole fraction](https://en.wikipedia.org/wiki/Mole_fraction).
-///
 /// # See also
 ///
 /// - [`kay_tc`]: the same rule for the critical temperature.
@@ -141,8 +123,6 @@ pub fn kay_pc<T: Float>(x: &[T], pc: &[T]) -> Result<T, Error> {
     kay(x, pc, "pc", gt0)
 }
 
-/// It gives the mole-fraction average of the acentric factor of the components.
-///
 /// The Kay mixture acentric factor, the mole-fraction average of `omega`.
 ///
 /// # Usage
@@ -162,14 +142,6 @@ pub fn kay_pc<T: Float>(x: &[T], pc: &[T]) -> Result<T, Error> {
 /// assert!((w - 0.2).abs() < 1e-15);
 /// ```
 ///
-/// # How it fits
-///
-/// Get the value of each component from your own data, or from
-/// [`acentric_factor`](crate::acentric_factor) and [`cg_omega`](crate::cg_omega). As a rough step,
-/// you can pass the mixture value to [`lee_kesler_pressure`](crate::lee_kesler_pressure), as if the
-/// mixture were one fluid. Read more about the [mole
-/// fraction](https://en.wikipedia.org/wiki/Mole_fraction).
-///
 /// # See also
 ///
 /// - [`kay_tc`]: the same rule for the critical temperature.
@@ -177,8 +149,6 @@ pub fn kay_omega<T: Float>(x: &[T], omega: &[T]) -> Result<T, Error> {
     kay(x, omega, "omega", any)
 }
 
-/// It gives the collision diameter of an unlike pair: the mean of the two diameters.
-///
 /// The Lorentz combining rule for the collision diameter of an unlike pair.
 ///
 /// # Usage
@@ -198,11 +168,6 @@ pub fn kay_omega<T: Float>(x: &[T], omega: &[T]) -> Result<T, Error> {
 /// assert_eq!(lorentz_sigma(3.0_f64, 4.0).unwrap(), 3.5);
 /// ```
 ///
-/// # How it fits
-///
-/// Use it with [`berthelot_epsilon`]. Read more about the [combining
-/// rules](https://en.wikipedia.org/wiki/Combining_rules).
-///
 /// # See also
 ///
 /// - [`berthelot_epsilon`]: the rule for the energy parameter.
@@ -212,8 +177,6 @@ pub fn lorentz_sigma<T: Float>(sigma_i: T, sigma_j: T) -> Result<T, Error> {
     value(f64::midpoint(a, b))
 }
 
-/// It gives the energy parameter of an unlike pair, with an interaction parameter that you choose.
-///
 /// The Berthelot combining rule for the energy parameter of an unlike pair, with an
 /// interaction parameter.
 ///
@@ -236,11 +199,6 @@ pub fn lorentz_sigma<T: Float>(sigma_i: T, sigma_j: T) -> Result<T, Error> {
 /// let e = berthelot_epsilon(100.0_f64, 400.0, 0.0).unwrap();
 /// assert!((e - 200.0).abs() < 1e-12);
 /// ```
-///
-/// # How it fits
-///
-/// Use it with [`lorentz_sigma`]. Both functions give the values for a pair. Read more about the
-/// [combining rules](https://en.wikipedia.org/wiki/Combining_rules).
 ///
 /// # See also
 ///

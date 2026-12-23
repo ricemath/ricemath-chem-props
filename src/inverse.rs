@@ -137,9 +137,6 @@ fn wagner_inv<T: Float>(
     value(solve(|t| f(&k, tcv, pcv, t), pv, lo, hi)?)
 }
 
-/// It gives the temperature at which the Wagner 2.5-5 vapor pressure equals `p`. It is the reverse
-/// of the forward function of the same name without `_temperature`.
-///
 /// The temperature for a vapor pressure by the Wagner equation in the 2.5-5 form.
 ///
 /// # Usage
@@ -167,12 +164,6 @@ fn wagner_inv<T: Float>(
 /// assert!((t - 400.0).abs() < 1e-6);
 /// ```
 ///
-/// # How it fits
-///
-/// It is the reverse of [`wagner_pressure`]. For a 3-6 fit use [`wagner36_temperature`]. For an
-/// Antoine fit, [`antoine_temperature`](crate::antoine_temperature) gives the answer in one step.
-/// Read more about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method).
-///
 /// # See also
 ///
 /// - [`wagner36_temperature`]: the inverse of the 3-6 form.
@@ -190,9 +181,6 @@ pub fn wagner_temperature<T: Float>(
     })
 }
 
-/// It gives the temperature at which the Wagner 3-6 vapor pressure equals `p`. It is the reverse of
-/// the forward function of the same name without `_temperature`.
-///
 /// The temperature for a vapor pressure by the Wagner equation in the 3-6 form.
 ///
 /// # Usage
@@ -214,11 +202,6 @@ pub fn wagner_temperature<T: Float>(
 /// assert!((t - 400.0).abs() < 1e-6);
 /// ```
 ///
-/// # How it fits
-///
-/// It is the reverse of [`wagner36_pressure`]. For a 2.5-5 fit use [`wagner_temperature`]. Read
-/// more about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method).
-///
 /// # See also
 ///
 /// - [`wagner_temperature`]: the inverse of the 2.5-5 form.
@@ -236,9 +219,6 @@ pub fn wagner36_temperature<T: Float>(
     })
 }
 
-/// It gives the temperature at which DIPPR form 100 has the value `y`. It is the reverse of the
-/// forward function of the same name without `_temperature`.
-///
 /// The temperature at which DIPPR form 100 has the value `y`.
 ///
 /// # Usage
@@ -266,11 +246,6 @@ pub fn wagner36_temperature<T: Float>(
 /// assert!((t - 300.0).abs() < 1e-6);
 /// ```
 ///
-/// # How it fits
-///
-/// It is the reverse of [`dippr_100`]. The forward function and its coefficients must be the same.
-/// Read more about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method).
-///
 /// # See also
 ///
 /// - [`dippr_100`]: the forward function.
@@ -280,9 +255,6 @@ pub fn dippr_100_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Re
     value(solve(|t| to64(dippr_100::<f64>(&k, t)), y, lo, hi)?)
 }
 
-/// It gives the temperature at which DIPPR form 101 has the value `y`. It is the reverse of the
-/// forward function of the same name without `_temperature`.
-///
 /// The temperature at which DIPPR form 101 has the value `y`.
 ///
 /// # Usage
@@ -310,11 +282,6 @@ pub fn dippr_100_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Re
 /// assert!((t - 300.0).abs() < 1e-6);
 /// ```
 ///
-/// # How it fits
-///
-/// It is the reverse of [`dippr_101`]. The forward function and its coefficients must be the same.
-/// Read more about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method).
-///
 /// # See also
 ///
 /// - [`dippr_101`]: the forward function.
@@ -324,9 +291,6 @@ pub fn dippr_101_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Re
     value(solve(|t| to64(dippr_101::<f64>(&k, t)), y, lo, hi)?)
 }
 
-/// It gives the temperature at which DIPPR form 102 has the value `y`. It is the reverse of the
-/// forward function of the same name without `_temperature`.
-///
 /// The temperature at which DIPPR form 102 has the value `y`.
 ///
 /// # Usage
@@ -354,11 +318,6 @@ pub fn dippr_101_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Re
 /// assert!((t - 300.0).abs() < 1e-6);
 /// ```
 ///
-/// # How it fits
-///
-/// It is the reverse of [`dippr_102`]. The forward function and its coefficients must be the same.
-/// Read more about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method).
-///
 /// # See also
 ///
 /// - [`dippr_102`]: the forward function.
@@ -368,9 +327,6 @@ pub fn dippr_102_temperature<T: Float>(c: &[T; 4], y: T, t_lo: T, t_hi: T) -> Re
     value(solve(|t| to64(dippr_102::<f64>(&k, t)), y, lo, hi)?)
 }
 
-/// It gives the temperature at which DIPPR form 104 has the value `y`. It is the reverse of the
-/// forward function of the same name without `_temperature`.
-///
 /// The temperature at which DIPPR form 104 has the value `y`.
 ///
 /// # Usage
@@ -398,11 +354,6 @@ pub fn dippr_102_temperature<T: Float>(c: &[T; 4], y: T, t_lo: T, t_hi: T) -> Re
 /// assert!((t - 300.0).abs() < 1e-6);
 /// ```
 ///
-/// # How it fits
-///
-/// It is the reverse of [`dippr_104`]. The forward function and its coefficients must be the same.
-/// Read more about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method).
-///
 /// # See also
 ///
 /// - [`dippr_104`]: the forward function.
@@ -412,9 +363,6 @@ pub fn dippr_104_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Re
     value(solve(|t| to64(dippr_104::<f64>(&k, t)), y, lo, hi)?)
 }
 
-/// It gives the temperature at which DIPPR form 105 has the value `y`. It is the reverse of the
-/// forward function of the same name without `_temperature`.
-///
 /// The temperature at which DIPPR form 105 has the value `y`.
 ///
 /// # Usage
@@ -442,11 +390,6 @@ pub fn dippr_104_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Re
 /// assert!((t - 300.0).abs() < 1e-6);
 /// ```
 ///
-/// # How it fits
-///
-/// It is the reverse of [`dippr_105`]. The forward function and its coefficients must be the same.
-/// Read more about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method).
-///
 /// # See also
 ///
 /// - [`dippr_105`]: the forward function.
@@ -456,9 +399,6 @@ pub fn dippr_105_temperature<T: Float>(c: &[T; 4], y: T, t_lo: T, t_hi: T) -> Re
     value(solve(|t| to64(dippr_105::<f64>(&k, t)), y, lo, hi)?)
 }
 
-/// It gives the temperature at which DIPPR form 107 has the value `y`. It is the reverse of the
-/// forward function of the same name without `_temperature`.
-///
 /// The temperature at which DIPPR form 107 has the value `y`.
 ///
 /// # Usage
@@ -486,11 +426,6 @@ pub fn dippr_105_temperature<T: Float>(c: &[T; 4], y: T, t_lo: T, t_hi: T) -> Re
 /// assert!((t - 300.0).abs() < 1e-6);
 /// ```
 ///
-/// # How it fits
-///
-/// It is the reverse of [`dippr_107`]. The forward function and its coefficients must be the same.
-/// Read more about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method).
-///
 /// # See also
 ///
 /// - [`dippr_107`]: the forward function.
@@ -500,9 +435,6 @@ pub fn dippr_107_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Re
     value(solve(|t| to64(dippr_107::<f64>(&k, t)), y, lo, hi)?)
 }
 
-/// It gives the temperature at which DIPPR form 106 has the value `y`. It is the reverse of the
-/// forward function of the same name without `_temperature`.
-///
 /// The temperature at which DIPPR form 106 has the value `y`.
 ///
 /// # Usage
@@ -526,11 +458,6 @@ pub fn dippr_107_temperature<T: Float>(c: &[T; 5], y: T, t_lo: T, t_hi: T) -> Re
 /// let t = dippr_106_temperature(&c, 600.0, y, 200.0, 500.0).unwrap();
 /// assert!((t - 300.0).abs() < 1e-6);
 /// ```
-///
-/// # How it fits
-///
-/// It is the reverse of [`dippr_106`]. The forward function and its coefficients must be the same.
-/// Read more about the [bisection method](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # See also
 ///

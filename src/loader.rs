@@ -111,9 +111,6 @@ pub struct Record<'a> {
     pub count: usize,
 }
 
-/// It reads one line of text with the coefficients of one chemical and one property. Use it to load
-/// your own data file line by line.
-///
 /// Parses eight semicolon-separated fields, borrowing text and reading numbers as `f64`.
 ///
 /// Blank and comment lines return `None`. Temperatures are in K; coefficients and output
@@ -138,13 +135,6 @@ pub struct Record<'a> {
 ///     .unwrap().unwrap();
 /// assert!((record_eval(&r, 300.0_f64).unwrap() - 152.0).abs() <= f64::EPSILON * 152.0);
 /// ```
-///
-/// # How it fits
-///
-/// Read your file line by line and call this function on each line. Then call [`record_eval`] on
-/// each record. [`Compound::new`](crate::Compound::new) makes the key inside the record, and
-/// [`is_inchikey`](crate::is_inchikey) checks the `InChIKey`. Read more:
-/// [InChIKey](https://en.wikipedia.org/wiki/International_Chemical_Identifier).
 ///
 /// # See also
 ///
@@ -229,9 +219,6 @@ pub fn parse_record<'a>(line: &'a str) -> Result<Option<Record<'a>>, Error> {
     }))
 }
 
-/// It works out the property of a record at a temperature. It picks the right equation from the
-/// form of the record.
-///
 /// Evaluates the record's formula in `f64`, then rounds once to `T`.
 ///
 /// `t` is finite and positive in K and must be in `[tmin, tmax]`. The selected form's
@@ -256,14 +243,6 @@ pub fn parse_record<'a>(line: &'a str) -> Result<Option<Record<'a>>, Error> {
 ///     .unwrap().unwrap();
 /// assert!(record_eval(&record, 300.0_f64).unwrap().is_finite());
 /// ```
-///
-/// # How it fits
-///
-/// It is the second half of the loader. The forms call
-/// [`antoine_pressure`](crate::antoine_pressure), [`wagner_pressure`](crate::wagner_pressure),
-/// [`wagner36_pressure`](crate::wagner36_pressure), the DIPPR functions,
-/// [`nasa7_cp_r`](crate::nasa7_cp_r) and [`shomate_cp`](crate::shomate_cp). Read more:
-/// [InChIKey](https://en.wikipedia.org/wiki/International_Chemical_Identifier).
 ///
 /// # See also
 ///

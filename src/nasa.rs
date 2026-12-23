@@ -57,9 +57,6 @@
 use crate::error::{Error, finite_array, positive, value};
 use crate::float::Float;
 
-/// It tells you how much heat an ideal gas needs to warm up by 1 K, as a ratio to the gas constant.
-/// You need the 7 NASA numbers of the right temperature range.
-///
 /// Dimensionless NASA 7 heat capacity: `cp/R = a0 + a1 t + a2 t² + a3 t³ + a4 t⁴`.
 ///
 /// Caller coefficients must be finite; `t` is finite and positive in K.
@@ -82,12 +79,6 @@ use crate::float::Float;
 /// assert!((nasa7_cp_r(&a, 500.0).unwrap() - 3.5).abs() < 1e-14);
 /// ```
 ///
-/// # How it fits
-///
-/// The same seven numbers give the enthalpy with [`nasa7_h_rt`] and the entropy with [`nasa7_s_r`].
-/// [`nasa7_cp_r_batch`](crate::nasa7_cp_r_batch) runs it for many temperatures. [`nasa9_cp_r`] is
-/// the 9-number form. Read more about the [ideal gas](https://en.wikipedia.org/wiki/Ideal_gas).
-///
 /// # See also
 ///
 /// [`nasa7_h_rt`] for a related calculation.
@@ -97,9 +88,6 @@ pub fn nasa7_cp_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error> {
     value((((a4 * t + a3) * t + a2) * t + a1) * t + a0)
 }
 
-/// It tells you the enthalpy of an ideal gas, as a ratio to `R t`. Use it to find the heat that a
-/// gas stream carries.
-///
 /// Dimensionless NASA 7 enthalpy: `h/(R t) = a0 + a1 t/2 + a2 t²/3 + a3 t³/4 + a4 t⁴/5 + a5/t`.
 ///
 /// All coefficients must be finite; `t` must be finite and positive in K.
@@ -123,12 +111,6 @@ pub fn nasa7_cp_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
-/// # How it fits
-///
-/// It uses the same seven numbers as [`nasa7_cp_r`] and [`nasa7_s_r`]. Use [`nasa9_h_rt`] for 9
-/// numbers and [`shomate_enthalpy`] for Shomate numbers. Read more about the [ideal
-/// gas](https://en.wikipedia.org/wiki/Ideal_gas).
-///
 /// # See also
 ///
 /// [`nasa7_s_r`] for a related calculation.
@@ -138,9 +120,6 @@ pub fn nasa7_h_rt<T: Float>(a: &[T; 7], t: T) -> Result<T, Error> {
     value(((((a4 / 5.0) * t + a3 / 4.0) * t + a2 / 3.0) * t + a1 / 2.0) * t + a0 + a5 / t)
 }
 
-/// It tells you the entropy of an ideal gas, as a ratio to the gas constant. Use it for balances of
-/// energy that need entropy.
-///
 /// Dimensionless NASA 7 entropy: `s/R = a0 ln(t) + a1 t + a2 t²/2 + a3 t³/3 + a4 t⁴/4 + a6`.
 ///
 /// All coefficients must be finite; `t` must be finite and positive in K.
@@ -164,12 +143,6 @@ pub fn nasa7_h_rt<T: Float>(a: &[T; 7], t: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
-/// # How it fits
-///
-/// It uses the same seven numbers as [`nasa7_cp_r`] and [`nasa7_h_rt`]. The 9-number form is
-/// [`nasa9_s_r`], and the Shomate form is [`shomate_entropy`]. Read more about the [ideal
-/// gas](https://en.wikipedia.org/wiki/Ideal_gas).
-///
 /// # See also
 ///
 /// [`nasa9_cp_r`] for a related calculation.
@@ -179,9 +152,6 @@ pub fn nasa7_s_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error> {
     value((a0 * libm::log(t) + ((((a4 / 4.0) * t + a3 / 3.0) * t + a2 / 2.0) * t + a1) * t) + a6)
 }
 
-/// It tells you how much heat an ideal gas needs to warm up by 1 K, as a ratio to the gas constant.
-/// Use it when your source gives 9 NASA numbers.
-///
 /// Dimensionless NASA 9 heat capacity: `cp/R = a0/t² + a1/t + a2 + a3 t + a4 t² + a5 t³ + a6 t⁴`.
 ///
 /// All coefficients must be finite; `t` must be finite and positive in K.
@@ -205,11 +175,6 @@ pub fn nasa7_s_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
-/// # How it fits
-///
-/// [`nasa9_h_rt`] and [`nasa9_s_r`] use the same nine numbers. The 7-number form is [`nasa7_cp_r`].
-/// Read more about the [ideal gas](https://en.wikipedia.org/wiki/Ideal_gas).
-///
 /// # See also
 ///
 /// [`nasa9_h_rt`] for a related calculation.
@@ -219,9 +184,6 @@ pub fn nasa9_cp_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
     value(((a0 / t + a1) / t + a2) + t * (a3 + t * (a4 + t * (a5 + t * a6))))
 }
 
-/// It tells you the enthalpy of an ideal gas, as a ratio to `R t`. Use it when your source gives 9
-/// NASA numbers.
-///
 /// Dimensionless NASA 9 enthalpy: `h/(R t) = -a0/t² + a1 ln(t)/t + a2 + a3 t/2 + a4 t²/3 + a5 t³/4 + a6 t⁴/5 + a7/t`.
 ///
 /// All coefficients must be finite; `t` must be finite and positive in K.
@@ -245,11 +207,6 @@ pub fn nasa9_cp_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
-/// # How it fits
-///
-/// Use it with [`nasa9_cp_r`] and [`nasa9_s_r`], which share the nine numbers. The 7-number form is
-/// [`nasa7_h_rt`]. Read more about the [ideal gas](https://en.wikipedia.org/wiki/Ideal_gas).
-///
 /// # See also
 ///
 /// [`nasa9_s_r`] for a related calculation.
@@ -263,9 +220,6 @@ pub fn nasa9_h_rt<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
     )
 }
 
-/// It tells you the entropy of an ideal gas, as a ratio to the gas constant. Use it when your
-/// source gives 9 NASA numbers.
-///
 /// Dimensionless NASA 9 entropy: `s/R = -a0/(2 t²) - a1/t + a2 ln(t) + a3 t + a4 t²/2 + a5 t³/3 + a6 t⁴/4 + a8`.
 ///
 /// All coefficients must be finite; `t` must be finite and positive in K.
@@ -289,11 +243,6 @@ pub fn nasa9_h_rt<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
-/// # How it fits
-///
-/// Use it with [`nasa9_cp_r`] and [`nasa9_h_rt`]. The 7-number form is [`nasa7_s_r`]. Read more
-/// about the [ideal gas](https://en.wikipedia.org/wiki/Ideal_gas).
-///
 /// # See also
 ///
 /// [`shomate_cp`] for a related calculation.
@@ -307,9 +256,6 @@ pub fn nasa9_s_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
     )
 }
 
-/// It tells you how much heat one mole of an ideal gas needs to warm up by 1 K. Use it when your
-/// source gives Shomate numbers.
-///
 /// Shomate heat capacity in J/(mol K): `cp = A + B s + C s² + D s³ + E/s²`, `s = t/1000`.
 ///
 /// `c = [A, B, C, D, E, F, G, H]` must be finite; `t` must be finite and positive in K.
@@ -332,13 +278,6 @@ pub fn nasa9_s_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
-/// # How it fits
-///
-/// [`shomate_enthalpy`] and [`shomate_entropy`] use the same eight numbers.
-/// [`shomate_cp_batch`](crate::shomate_cp_batch) runs this function for many temperatures.
-/// [`nasa7_cp_r`] is another source for the same property. Read more about the [ideal
-/// gas](https://en.wikipedia.org/wiki/Ideal_gas).
-///
 /// # See also
 ///
 /// [`shomate_enthalpy`] for a related calculation.
@@ -348,9 +287,6 @@ pub fn shomate_cp<T: Float>(c: &[T; 8], t: T) -> Result<T, Error> {
     value((a + s * (b + s * (c + s * d))) + e / (s * s))
 }
 
-/// It tells you how much heat one mole of an ideal gas gains when it warms from 298.15 K to the
-/// temperature `t`.
-///
 /// Shomate enthalpy `H - H(298.15 K)` in kJ/mol:
 /// `A s + B s²/2 + C s³/3 + D s⁴/4 - E/s + F - H`, `s = t/1000`.
 ///
@@ -374,12 +310,6 @@ pub fn shomate_cp<T: Float>(c: &[T; 8], t: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
-/// # How it fits
-///
-/// It uses the same eight numbers as [`shomate_cp`] and [`shomate_entropy`]. [`nasa7_h_rt`] gives
-/// the enthalpy from NASA numbers, but as a ratio to `R t`. Read more about the [ideal
-/// gas](https://en.wikipedia.org/wiki/Ideal_gas).
-///
 /// # See also
 ///
 /// [`shomate_entropy`] for a related calculation.
@@ -389,8 +319,6 @@ pub fn shomate_enthalpy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error> {
     value(((s * (a + s * (b / 2.0 + s * (c / 3.0 + s * (d / 4.0))))) - e / s + f) - h)
 }
 
-/// It tells you the entropy of one mole of an ideal gas at the temperature `t`.
-///
 /// Shomate entropy in J/(mol K): `A ln(s) + B s + C s²/2 + D s³/3 - E/(2 s²) + G`, `s = t/1000`.
 ///
 /// `c = [A, B, C, D, E, F, G, H]` must be finite; `t` must be finite and positive in K.
@@ -412,12 +340,6 @@ pub fn shomate_enthalpy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error> {
 /// let value = shomate_entropy(&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0).unwrap();
 /// assert!(value.is_finite());
 /// ```
-///
-/// # How it fits
-///
-/// It uses the same eight numbers as [`shomate_cp`] and [`shomate_enthalpy`]. [`nasa7_s_r`] is the
-/// NASA form, as a ratio to `R`. Read more about the [ideal
-/// gas](https://en.wikipedia.org/wiki/Ideal_gas).
 ///
 /// # See also
 ///
