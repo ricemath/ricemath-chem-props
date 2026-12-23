@@ -33,7 +33,7 @@ require_target() {
 }
 
 for tool in \
-  c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+  c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint \
   java javac javadoc maturin mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
 do
@@ -485,6 +485,16 @@ for t in ReplayTest CoverageTest ErrorTest ThreadTest ReadmeTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.chem-props.lib="$PWD/target/release/libricemath_chem_props_capi.so" \
     -cp target/java/classes:target/java/test-classes "$t"
 done
+
+step "C#: dotnet build with no package source, dotnet format, tests (replay, header coverage, errors, 4 threads, page)"
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+rm -rf target/csharp
+dotnet restore csharp/tests/RiceMath.ChemProps.Tests.csproj --configfile csharp/nuget.config
+dotnet build --no-restore -warnaserror csharp/tests/RiceMath.ChemProps.Tests.csproj
+dotnet format whitespace csharp/tests/RiceMath.ChemProps.Tests.csproj --verify-no-changes --no-restore
+dotnet format style csharp/tests/RiceMath.ChemProps.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" \
+  dotnet target/csharp/bin/RiceMath.ChemProps.Tests/Debug/net10.0/RiceMath.ChemProps.Tests.dll
 
 step "Java: pom.xml is well formed with the Central fields and the Cargo.toml version; jar with the library replays with no property"
 python3 -I - java/pom.xml Cargo.toml <<'PY'
