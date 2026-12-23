@@ -48,6 +48,16 @@ await test("Given fixture tables, when read, then every row is retained", (): vo
 function argumentsFor(name: string, args: number[]): (number | string | number[][])[] {
   if (name === "parse_record") return [new TextDecoder().decode(Uint8Array.from(args))];
   if (name === "record_eval") return [[args.slice(0, 13)], ...args.slice(13)];
+  if (name.endsWith("_temperature")) {
+    const n = /^(wagner|dippr_10[25]_)/.test(name) ? 4 : 5;
+    const k = name.startsWith("wagner") ? 4 : n;
+    return [[args.slice(0, k)], ...args.slice(k)];
+  }
+  if (name.startsWith("kay_")) {
+    const [count] = args;
+    assert.ok(count !== undefined);
+    return [[args.slice(1, 1 + count)], [args.slice(1 + count)]];
+  }
   const counts: Record<string, number> = { nasa7: 7, nasa9: 9, shomate: 8, wagner: 4, wagner36: 4 };
   const count = counts[name.split("_")[0] ?? ""] ?? 0;
   if (count) return [[args.slice(0, count)], ...args.slice(count)];

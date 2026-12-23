@@ -581,3 +581,139 @@ export function record_eval(record: number[][], t: number): number {
     return engine().f64.recordEval({ present, form, count, tmin, tmax, coefficients }, t);
   });
 }
+/** Invert Wagner 2.5-5 vapor pressure for temperature by bracketed bisection.
+ * @customfunction WAGNER_TEMPERATURE
+ * @param coef 4 finite unitless caller coefficients A, B, C, D in row order.
+ * @param tc Critical temperature in K, finite and positive.
+ * @param pc Critical pressure in Pa, finite and positive.
+ * @param p Pressure in Pa, finite and positive.
+ * @param t_lo Lower bracket temperature in K, finite and positive.
+ * @param t_hi Upper bracket temperature in K, finite, above t_lo and at most tc.
+ * @returns Temperature in K; a pressure outside the bracket is an error. */
+export function wagner_temperature(coef: number[][], tc: number, pc: number, p: number, t_lo: number, t_hi: number): number {
+  return call(() => engine().f64.wagnerTemperature(coef.flat(), tc, pc, p, t_lo, t_hi));
+}
+/** Invert Wagner 3-6 vapor pressure for temperature by bracketed bisection.
+ * @customfunction WAGNER36_TEMPERATURE
+ * @param coef 4 finite unitless caller coefficients A, B, C, D in row order.
+ * @param tc Critical temperature in K, finite and positive.
+ * @param pc Critical pressure in Pa, finite and positive.
+ * @param p Pressure in Pa, finite and positive.
+ * @param t_lo Lower bracket temperature in K, finite and positive.
+ * @param t_hi Upper bracket temperature in K, finite, above t_lo and at most tc.
+ * @returns Temperature in K; a pressure outside the bracket is an error. */
+export function wagner36_temperature(coef: number[][], tc: number, pc: number, p: number, t_lo: number, t_hi: number): number {
+  return call(() => engine().f64.wagner36Temperature(coef.flat(), tc, pc, p, t_lo, t_hi));
+}
+/** Invert DIPPR form 100 for temperature by bracketed bisection.
+ * @customfunction DIPPR_100_TEMPERATURE
+ * @param c 5 finite caller coefficients in row order, in the caller's units.
+ * @param y Property value in the caller coefficients' units, finite.
+ * @param t_lo Lower bracket temperature in K, finite and positive.
+ * @param t_hi Upper bracket temperature in K, finite and above t_lo.
+ * @returns Temperature in K; a value outside the bracket is an error. */
+export function dippr_100_temperature(c: number[][], y: number, t_lo: number, t_hi: number): number {
+  return call(() => engine().f64.dippr100Temperature(c.flat(), y, t_lo, t_hi));
+}
+/** Invert DIPPR form 101 for temperature by bracketed bisection.
+ * @customfunction DIPPR_101_TEMPERATURE
+ * @param c 5 finite caller coefficients in row order, in the caller's units.
+ * @param y Property value in the caller coefficients' units, finite.
+ * @param t_lo Lower bracket temperature in K, finite and positive.
+ * @param t_hi Upper bracket temperature in K, finite and above t_lo.
+ * @returns Temperature in K; a value outside the bracket is an error. */
+export function dippr_101_temperature(c: number[][], y: number, t_lo: number, t_hi: number): number {
+  return call(() => engine().f64.dippr101Temperature(c.flat(), y, t_lo, t_hi));
+}
+/** Invert DIPPR form 102 for temperature by bracketed bisection.
+ * @customfunction DIPPR_102_TEMPERATURE
+ * @param c 4 finite caller coefficients in row order, in the caller's units.
+ * @param y Property value in the caller coefficients' units, finite.
+ * @param t_lo Lower bracket temperature in K, finite and positive.
+ * @param t_hi Upper bracket temperature in K, finite and above t_lo.
+ * @returns Temperature in K; a value outside the bracket is an error. */
+export function dippr_102_temperature(c: number[][], y: number, t_lo: number, t_hi: number): number {
+  return call(() => engine().f64.dippr102Temperature(c.flat(), y, t_lo, t_hi));
+}
+/** Invert DIPPR form 104 for temperature by bracketed bisection.
+ * @customfunction DIPPR_104_TEMPERATURE
+ * @param c 5 finite caller coefficients in row order, in the caller's units.
+ * @param y Property value in the caller coefficients' units, finite.
+ * @param t_lo Lower bracket temperature in K, finite and positive.
+ * @param t_hi Upper bracket temperature in K, finite and above t_lo.
+ * @returns Temperature in K; a value outside the bracket is an error. */
+export function dippr_104_temperature(c: number[][], y: number, t_lo: number, t_hi: number): number {
+  return call(() => engine().f64.dippr104Temperature(c.flat(), y, t_lo, t_hi));
+}
+/** Invert DIPPR form 105 for temperature by bracketed bisection.
+ * @customfunction DIPPR_105_TEMPERATURE
+ * @param c 4 finite caller coefficients in row order, in the caller's units.
+ * @param y Property value in the caller coefficients' units, finite.
+ * @param t_lo Lower bracket temperature in K, finite and positive.
+ * @param t_hi Upper bracket temperature in K, finite and above t_lo.
+ * @returns Temperature in K; a value outside the bracket is an error. */
+export function dippr_105_temperature(c: number[][], y: number, t_lo: number, t_hi: number): number {
+  return call(() => engine().f64.dippr105Temperature(c.flat(), y, t_lo, t_hi));
+}
+/** Invert DIPPR form 106 for temperature by bracketed bisection.
+ * @customfunction DIPPR_106_TEMPERATURE
+ * @param c 5 finite caller coefficients in row order, in the caller's units.
+ * @param tc Critical temperature in K, finite and positive.
+ * @param y Property value in the caller coefficients' units, finite.
+ * @param t_lo Lower bracket temperature in K, finite and positive.
+ * @param t_hi Upper bracket temperature in K, finite and above t_lo.
+ * @returns Temperature in K; a value outside the bracket is an error. */
+export function dippr_106_temperature(c: number[][], tc: number, y: number, t_lo: number, t_hi: number): number {
+  return call(() => engine().f64.dippr106Temperature(c.flat(), tc, y, t_lo, t_hi));
+}
+/** Invert DIPPR form 107 for temperature by bracketed bisection.
+ * @customfunction DIPPR_107_TEMPERATURE
+ * @param c 5 finite caller coefficients in row order, in the caller's units.
+ * @param y Property value in the caller coefficients' units, finite.
+ * @param t_lo Lower bracket temperature in K, finite and positive.
+ * @param t_hi Upper bracket temperature in K, finite and above t_lo.
+ * @returns Temperature in K; a value outside the bracket is an error. */
+export function dippr_107_temperature(c: number[][], y: number, t_lo: number, t_hi: number): number {
+  return call(() => engine().f64.dippr107Temperature(c.flat(), y, t_lo, t_hi));
+}
+/** Combine mole-fraction-weighted critical temperature in K with Kay's rule.
+ * @customfunction KAY_TC
+ * @param x Mole fractions in one row or column, finite, nonnegative, summing to 1.
+ * @param tc Pure-component values, same count and order as x, in K.
+ * @returns Mixture value in the units of tc. */
+export function kay_tc(x: number[][], tc: number[][]): number {
+  return call(() => engine().f64.kayTc(x.flat(), tc.flat()));
+}
+/** Combine mole-fraction-weighted critical pressure in Pa with Kay's rule.
+ * @customfunction KAY_PC
+ * @param x Mole fractions in one row or column, finite, nonnegative, summing to 1.
+ * @param pc Pure-component values, same count and order as x, in Pa.
+ * @returns Mixture value in the units of pc. */
+export function kay_pc(x: number[][], pc: number[][]): number {
+  return call(() => engine().f64.kayPc(x.flat(), pc.flat()));
+}
+/** Combine mole-fraction-weighted unitless acentric factor with Kay's rule.
+ * @customfunction KAY_OMEGA
+ * @param x Mole fractions in one row or column, finite, nonnegative, summing to 1.
+ * @param omega Pure-component values, same count and order as x, in unitless.
+ * @returns Mixture value in the units of omega. */
+export function kay_omega(x: number[][], omega: number[][]): number {
+  return call(() => engine().f64.kayOmega(x.flat(), omega.flat()));
+}
+/** Combine two Lennard-Jones diameters with the Lorentz rule.
+ * @customfunction LORENTZ_SIGMA
+ * @param sigma_i Diameter of component i, finite and positive, in caller units.
+ * @param sigma_j Diameter of component j, finite and positive, in the same units.
+ * @returns Combined diameter in the caller's units. */
+export function lorentz_sigma(sigma_i: number, sigma_j: number): number {
+  return call(() => engine().f64.lorentzSigma(sigma_i, sigma_j));
+}
+/** Combine two Lennard-Jones well depths with the Berthelot rule.
+ * @customfunction BERTHELOT_EPSILON
+ * @param eps_i Well depth of component i, finite and nonnegative, in caller units.
+ * @param eps_j Well depth of component j, finite and nonnegative, in the same units.
+ * @param k_ij Unitless binary interaction parameter, finite and below 1.
+ * @returns Combined well depth in the caller's units. */
+export function berthelot_epsilon(eps_i: number, eps_j: number, k_ij: number): number {
+  return call(() => engine().f64.berthelotEpsilon(eps_i, eps_j, k_ij));
+}

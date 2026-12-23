@@ -1505,6 +1505,472 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "WAGNER_TEMPERATURE",
+      "name": "WAGNER_TEMPERATURE",
+      "description": "Invert Wagner 2.5-5 vapor pressure for temperature by bracketed bisection.",
+      "parameters": [
+        {
+          "name": "coef",
+          "description": "4 finite unitless caller coefficients A, B, C, D in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_lo",
+          "description": "Lower bracket temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hi",
+          "description": "Upper bracket temperature in K, finite, above t_lo and at most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WAGNER36_TEMPERATURE",
+      "name": "WAGNER36_TEMPERATURE",
+      "description": "Invert Wagner 3-6 vapor pressure for temperature by bracketed bisection.",
+      "parameters": [
+        {
+          "name": "coef",
+          "description": "4 finite unitless caller coefficients A, B, C, D in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_lo",
+          "description": "Lower bracket temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hi",
+          "description": "Upper bracket temperature in K, finite, above t_lo and at most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIPPR_100_TEMPERATURE",
+      "name": "DIPPR_100_TEMPERATURE",
+      "description": "Invert DIPPR form 100 for temperature by bracketed bisection.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "5 finite caller coefficients in row order, in the caller's units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Property value in the caller coefficients' units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_lo",
+          "description": "Lower bracket temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hi",
+          "description": "Upper bracket temperature in K, finite and above t_lo.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIPPR_101_TEMPERATURE",
+      "name": "DIPPR_101_TEMPERATURE",
+      "description": "Invert DIPPR form 101 for temperature by bracketed bisection.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "5 finite caller coefficients in row order, in the caller's units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Property value in the caller coefficients' units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_lo",
+          "description": "Lower bracket temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hi",
+          "description": "Upper bracket temperature in K, finite and above t_lo.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIPPR_102_TEMPERATURE",
+      "name": "DIPPR_102_TEMPERATURE",
+      "description": "Invert DIPPR form 102 for temperature by bracketed bisection.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "4 finite caller coefficients in row order, in the caller's units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Property value in the caller coefficients' units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_lo",
+          "description": "Lower bracket temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hi",
+          "description": "Upper bracket temperature in K, finite and above t_lo.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIPPR_104_TEMPERATURE",
+      "name": "DIPPR_104_TEMPERATURE",
+      "description": "Invert DIPPR form 104 for temperature by bracketed bisection.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "5 finite caller coefficients in row order, in the caller's units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Property value in the caller coefficients' units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_lo",
+          "description": "Lower bracket temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hi",
+          "description": "Upper bracket temperature in K, finite and above t_lo.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIPPR_105_TEMPERATURE",
+      "name": "DIPPR_105_TEMPERATURE",
+      "description": "Invert DIPPR form 105 for temperature by bracketed bisection.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "4 finite caller coefficients in row order, in the caller's units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Property value in the caller coefficients' units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_lo",
+          "description": "Lower bracket temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hi",
+          "description": "Upper bracket temperature in K, finite and above t_lo.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIPPR_106_TEMPERATURE",
+      "name": "DIPPR_106_TEMPERATURE",
+      "description": "Invert DIPPR form 106 for temperature by bracketed bisection.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "5 finite caller coefficients in row order, in the caller's units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Property value in the caller coefficients' units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_lo",
+          "description": "Lower bracket temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hi",
+          "description": "Upper bracket temperature in K, finite and above t_lo.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIPPR_107_TEMPERATURE",
+      "name": "DIPPR_107_TEMPERATURE",
+      "description": "Invert DIPPR form 107 for temperature by bracketed bisection.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "5 finite caller coefficients in row order, in the caller's units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Property value in the caller coefficients' units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_lo",
+          "description": "Lower bracket temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hi",
+          "description": "Upper bracket temperature in K, finite and above t_lo.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KAY_TC",
+      "name": "KAY_TC",
+      "description": "Combine mole-fraction-weighted critical temperature in K with Kay's rule.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mole fractions in one row or column, finite, nonnegative, summing to 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tc",
+          "description": "Pure-component values, same count and order as x, in K.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KAY_PC",
+      "name": "KAY_PC",
+      "description": "Combine mole-fraction-weighted critical pressure in Pa with Kay's rule.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mole fractions in one row or column, finite, nonnegative, summing to 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "pc",
+          "description": "Pure-component values, same count and order as x, in Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KAY_OMEGA",
+      "name": "KAY_OMEGA",
+      "description": "Combine mole-fraction-weighted unitless acentric factor with Kay's rule.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mole fractions in one row or column, finite, nonnegative, summing to 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "omega",
+          "description": "Pure-component values, same count and order as x, in unitless.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LORENTZ_SIGMA",
+      "name": "LORENTZ_SIGMA",
+      "description": "Combine two Lennard-Jones diameters with the Lorentz rule.",
+      "parameters": [
+        {
+          "name": "sigma_i",
+          "description": "Diameter of component i, finite and positive, in caller units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma_j",
+          "description": "Diameter of component j, finite and positive, in the same units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BERTHELOT_EPSILON",
+      "name": "BERTHELOT_EPSILON",
+      "description": "Combine two Lennard-Jones well depths with the Berthelot rule.",
+      "parameters": [
+        {
+          "name": "eps_i",
+          "description": "Well depth of component i, finite and nonnegative, in caller units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eps_j",
+          "description": "Well depth of component j, finite and nonnegative, in the same units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_ij",
+          "description": "Unitless binary interaction parameter, finite and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }
