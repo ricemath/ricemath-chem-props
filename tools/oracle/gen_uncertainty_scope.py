@@ -87,18 +87,27 @@ def inventory() -> list[str]:
             name, signature = match.groups()
             if "&[" in signature:
                 decision = "Out: array or slice input"
-                limits, seams = "See source argument checks", "Excluded from scalar uncertainty pilot"
+                limits, seams = (
+                    "See source argument checks",
+                    "Excluded from scalar uncertainty pilot",
+                )
             elif name in RULES:
                 decision = "In scope"
                 limits = RULES[name]
-                seams = "No interior seam. " + BOUNDARIES.get(name, "Smooth on each successful domain component")
+                seams = "No interior seam. " + BOUNDARIES.get(
+                    name, "Smooth on each successful domain component"
+                )
             else:
                 decision = "Out: helper, metadata or exact text/integer operation"
                 limits, seams = "Not a real-valued correlation", "Not applicable"
             source = f"[{path.stem}.rs](../src/{path.name})"
-            rows.append(f"| `{path.stem}::{name}` | {decision} | {limits} | {seams} | {source} |")
+            rows.append(
+                f"| `{path.stem}::{name}` | {decision} | {limits} | {seams} | {source} |"
+            )
     for name in ("from_f64", "to_f64"):
-        rows.append(f"| `float::{name}` | Out: representation helper | Float conversion | Rounding, not a physical model | [float.rs](../src/float.rs) |")
+        rows.append(
+            f"| `float::{name}` | Out: representation helper | Float conversion | Rounding, not a physical model | [float.rs](../src/float.rs) |"
+        )
     return rows
 
 
@@ -111,20 +120,96 @@ def edge_rows() -> list[str]:
     z = mp.mpf("0.27")
     e = mp.mpf(2) / 7
     funcs = {
-        "rackett_volume": lambda t: r * tc / mp.mpf("4.5e6") * z ** (1 + ((tc-t)/tc)**e),
-        "rackett_volume_ref": lambda t: mp.mpf("0.0001") * z ** (((tc-t)/tc)**e - (mp.mpf(260)/tc)**e),
-        "sato_riedel_conductivity": lambda t: mp.mpf("1.11") / mp.sqrt(44) * (3+20*((tc-t)/tc)**(mp.mpf(2)/3)) / (3+20*(mp.mpf(260)/tc)**(mp.mpf(2)/3)),
-        "watson_enthalpy": lambda t: 30000 * ((tc-t)/260)**mp.mpf("0.38"),
-        "pitzer_enthalpy": lambda t: r*tc*(mp.mpf("7.08")*((tc-t)/tc)**mp.mpf("0.354")+mp.mpf("2.19")*((tc-t)/tc)**mp.mpf("0.456")),
-        "lee_kesler_pressure": lambda t: mp.mpf("4.5e6") * mp.exp(mp.mpf("5.92714")-mp.mpf("6.09648")/(t/tc)-mp.mpf("1.28862")*mp.log(t/tc)+mp.mpf("0.169347")*(t/tc)**6+mp.mpf("0.2")*(mp.mpf("15.2518")-mp.mpf("15.6875")/(t/tc)-mp.mpf("13.4721")*mp.log(t/tc)+mp.mpf("0.43577")*(t/tc)**6)),
-        "ambrose_walton_pressure": lambda t: mp.mpf("4.5e6") * mp.exp(sum(weight * (a*((tc-t)/tc)+b*((tc-t)/tc)**mp.mpf("1.5")+c*((tc-t)/tc)**mp.mpf("2.5")+d*((tc-t)/tc)**5)/(t/tc) for weight, (a,b,c,d) in [(mp.mpf(1), tuple(map(mp.mpf, ("-5.97616", "1.29874", "-0.60394", "-1.06841")))), (mp.mpf("0.2"), tuple(map(mp.mpf, ("-5.03365", "1.11505", "-5.41217", "-7.46628")))), (mp.mpf("0.04"), tuple(map(mp.mpf, ("-0.64771", "2.41539", "-4.26979", "3.25259"))))])),
+        "rackett_volume": lambda t: (
+            r * tc / mp.mpf("4.5e6") * z ** (1 + ((tc - t) / tc) ** e)
+        ),
+        "rackett_volume_ref": lambda t: (
+            mp.mpf("0.0001") * z ** (((tc - t) / tc) ** e - (mp.mpf(260) / tc) ** e)
+        ),
+        "sato_riedel_conductivity": lambda t: (
+            mp.mpf("1.11")
+            / mp.sqrt(44)
+            * (3 + 20 * ((tc - t) / tc) ** (mp.mpf(2) / 3))
+            / (3 + 20 * (mp.mpf(260) / tc) ** (mp.mpf(2) / 3))
+        ),
+        "watson_enthalpy": lambda t: 30000 * ((tc - t) / 260) ** mp.mpf("0.38"),
+        "pitzer_enthalpy": lambda t: (
+            r
+            * tc
+            * (
+                mp.mpf("7.08") * ((tc - t) / tc) ** mp.mpf("0.354")
+                + mp.mpf("2.19") * ((tc - t) / tc) ** mp.mpf("0.456")
+            )
+        ),
+        "lee_kesler_pressure": lambda t: (
+            mp.mpf("4.5e6")
+            * mp.exp(
+                mp.mpf("5.92714")
+                - mp.mpf("6.09648") / (t / tc)
+                - mp.mpf("1.28862") * mp.log(t / tc)
+                + mp.mpf("0.169347") * (t / tc) ** 6
+                + mp.mpf("0.2")
+                * (
+                    mp.mpf("15.2518")
+                    - mp.mpf("15.6875") / (t / tc)
+                    - mp.mpf("13.4721") * mp.log(t / tc)
+                    + mp.mpf("0.43577") * (t / tc) ** 6
+                )
+            )
+        ),
+        "ambrose_walton_pressure": lambda t: (
+            mp.mpf("4.5e6")
+            * mp.exp(
+                sum(
+                    weight
+                    * (
+                        a * ((tc - t) / tc)
+                        + b * ((tc - t) / tc) ** mp.mpf("1.5")
+                        + c * ((tc - t) / tc) ** mp.mpf("2.5")
+                        + d * ((tc - t) / tc) ** 5
+                    )
+                    / (t / tc)
+                    for weight, (a, b, c, d) in [
+                        (
+                            mp.mpf(1),
+                            tuple(
+                                map(
+                                    mp.mpf,
+                                    ("-5.97616", "1.29874", "-0.60394", "-1.06841"),
+                                )
+                            ),
+                        ),
+                        (
+                            mp.mpf("0.2"),
+                            tuple(
+                                map(
+                                    mp.mpf,
+                                    ("-5.03365", "1.11505", "-5.41217", "-7.46628"),
+                                )
+                            ),
+                        ),
+                        (
+                            mp.mpf("0.04"),
+                            tuple(
+                                map(
+                                    mp.mpf,
+                                    ("-0.64771", "2.41539", "-4.26979", "3.25259"),
+                                )
+                            ),
+                        ),
+                    ]
+                )
+            )
+        ),
     }
     rows = []
     for name, f in funcs.items():
         value = f(tc)
-        step = value - f(tc-h)
-        slope = mp.diff(f, tc-h)
-        rows.append(f"| `{name}` at t=560 | {mp.nstr(value, 12)} | {mp.nstr(step, 12)} | {mp.nstr(slope, 12)} | undefined (InvalidInput) | boundary; neither corner nor jump |")
+        step = value - f(tc - h)
+        slope = mp.diff(f, tc - h)
+        rows.append(
+            f"| `{name}` at t=560 | {mp.nstr(value, 12)} | {mp.nstr(step, 12)} | {mp.nstr(slope, 12)} | undefined (InvalidInput) | boundary; neither corner nor jump |"
+        )
     return rows
 
 

@@ -10,7 +10,11 @@ from pathlib import Path
 
 def main() -> None:
     """Reject incomplete output, then replace the compatibility data."""
-    lines = [line.removeprefix("PIN ").rstrip() for line in sys.stdin if line.startswith("PIN ")]
+    lines = [
+        line.removeprefix("PIN ").rstrip()
+        for line in sys.stdin
+        if line.startswith("PIN ")
+    ]
     if not lines or not any(line.startswith("c:") for line in lines):
         raise SystemExit("missing Rust snapshot or C signatures; data unchanged")
     if not any(line.startswith("f32:") for line in lines):

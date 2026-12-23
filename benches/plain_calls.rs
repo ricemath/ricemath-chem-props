@@ -25,7 +25,7 @@ mod timings {
     fn report<T: Float>(kind: &str) -> io::Result<()> {
         let v = T::from_f64;
         let polynomial = [2.0, 0.5, 0.001, 0.0, 0.0].map(v);
-        let nasa = [3.0, 0.001, 0.000001, 0.0, 0.0, 100.0, 2.0].map(v);
+        let nasa = [3.0, 0.001, 0.000_001, 0.0, 0.0, 100.0, 2.0].map(v);
         let p = measure(
             || {
                 let _ = black_box(antoine_pressure(

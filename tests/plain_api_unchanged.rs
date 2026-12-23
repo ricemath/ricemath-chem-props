@@ -35,11 +35,11 @@ fn samples<T: Float>() -> Vec<(String, T)> {
             v(t)
         );
         pin!(dippr_107, &[2.0, 1.0, 300.0, 2.0, 200.0].map(v), v(t));
-        let a7 = [3.0, 0.001, 0.000001, 0.0, 0.0, 100.0, 2.0].map(v);
+        let a7 = [3.0, 0.001, 0.000_001, 0.0, 0.0, 100.0, 2.0].map(v);
         pin!(nasa7_cp_r, &a7, v(t));
         pin!(nasa7_h_rt, &a7, v(t));
         pin!(nasa7_s_r, &a7, v(t));
-        let a9 = [100.0, 2.0, 3.0, 0.001, 0.000001, 0.0, 0.0, 100.0, 2.0].map(v);
+        let a9 = [100.0, 2.0, 3.0, 0.001, 0.000_001, 0.0, 0.0, 100.0, 2.0].map(v);
         pin!(nasa9_cp_r, &a9, v(t));
         pin!(nasa9_h_rt, &a9, v(t));
         pin!(nasa9_s_r, &a9, v(t));
@@ -67,8 +67,8 @@ fn samples<T: Float>() -> Vec<(String, T)> {
         );
         pin!(chapman_enskog_viscosity, v(44.0), v(3.5), v(200.0), v(t));
         pin!(sato_riedel_conductivity, v(560.0), v(300.0), v(44.0), v(t));
-        pin!(eucken_conductivity, v(44.0), v(t), v(0.00001));
-        pin!(eucken_modified_conductivity, v(44.0), v(t), v(0.00001));
+        pin!(eucken_conductivity, v(44.0), v(t), v(0.000_01));
+        pin!(eucken_modified_conductivity, v(44.0), v(t), v(0.000_01));
         pin!(
             watson_enthalpy,
             v(560.0),
@@ -89,7 +89,7 @@ fn samples<T: Float>() -> Vec<(String, T)> {
         pin!(joback_gf, v(t));
         pin!(joback_hvap, v(t));
         pin!(joback_hfus, v(t));
-        pin!(joback_cp, &[30.0, 0.1, 0.001, 0.000001].map(v), v(t));
+        pin!(joback_cp, &[30.0, 0.1, 0.001, 0.000_001].map(v), v(t));
         pin!(joback_viscosity, v(44.0), &[500.0, -10.0].map(v), v(t));
         pin!(lydersen_tc, v(t), v(0.2));
         pin!(lydersen_pc, v(t), v(0.2));
