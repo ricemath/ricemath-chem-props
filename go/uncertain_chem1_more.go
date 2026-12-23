@@ -182,6 +182,88 @@ func dippr107Slope(b, c, d, e, t float64) float64 {
 	}
 	return b*(2*ru*dru)*(-c/(t*t)) + d*(2*rv*drv)*(-e/(t*t))
 }
+
+// slopeFunc returns the slope of one form in t, from the coefficients c, and the highest t
+// that the form adds to the range of the record (+Inf for none). The lowest is lowFunc.
+type slopeFunc func(c [8]float64, t float64) (slope, hi float64)
+
+func wagnerSlope(e3, e4 float64) slopeFunc {
+	return func(c [8]float64, t float64) (float64, float64) {
+		a, b, cc, d, e, f := c[0], c[1], c[2], c[3], c[4], c[5]
+		tau := (e - t) / e
+		s := ((a*tau + b*math.Pow(tau, 1.5)) + cc*math.Pow(tau, e3)) + d*math.Pow(tau, e4)
+		ds := ((a + 1.5*b*math.Sqrt(tau)) + (e3*cc)*math.Pow(tau, e3-1)) + (e4*d)*math.Pow(tau, e4-1)
+		p := f * math.Exp((e/t)*s)
+		return p * (-(e/(t*t))*s - ds/t), e
+	}
+}
+
+func noEdge(f func(c [8]float64, t float64) float64) slopeFunc {
+	return func(c [8]float64, t float64) (float64, float64) { return f(c, t), math.Inf(1) }
+}
+
+var recordSlopes = [...]slopeFunc{
+	FormAntoine: func(c [8]float64, t float64) (float64, float64) {
+		dd := t + c[2]
+		p := math.Pow(10, c[0]-c[1]/dd)
+		return p * math.Ln10 * c[1] / (dd * dd), math.Inf(1)
+	},
+	FormWagner25: wagnerSlope(2.5, 5),
+	FormWagner36: wagnerSlope(3, 6),
+	FormDippr100: noEdge(func(c [8]float64, t float64) float64 { return ((4*c[4]*t+3*c[3])*t+2*c[2])*t + c[1] }),
+	FormDippr101: noEdge(func(c [8]float64, t float64) float64 {
+		a, b, cc, d, e := c[0], c[1], c[2], c[3], c[4]
+		y := math.Exp(((a + b/t) + cc*math.Log(t)) + d*math.Pow(t, e))
+		return y * ((-b/(t*t) + cc/t) + (d*e)*math.Pow(t, e-1))
+	}),
+	FormDippr102: noEdge(func(c [8]float64, t float64) float64 {
+		a, b, cc, d := c[0], c[1], c[2], c[3]
+		q := (1 + cc/t) + d/(t*t)
+		dq := -cc/(t*t) - (2*d)/(t*t*t)
+		y := (a * math.Pow(t, b)) / q
+		return y*b/t - y*dq/q
+	}),
+	FormDippr104: noEdge(func(c [8]float64, t float64) float64 {
+		b, cc, d, e := c[1], c[2], c[3], c[4]
+		t2 := t * t
+		t4 := t2 * t2
+		t9 := t4 * t4 * t
+		return ((-b/t2 - (3*cc)/t4) - (8*d)/t9) - (9*e)/(t9*t)
+	}),
+	FormDippr105: func(c [8]float64, t float64) (float64, float64) {
+		a, b, cc, d := c[0], c[1], c[2], c[3]
+		w := (cc - t) / cc
+		y := a / math.Pow(b, 1+math.Pow(w, d))
+		return y * math.Log(b) * d * math.Pow(w, d-1) / cc, cc
+	},
+	FormDippr106: func(c [8]float64, t float64) (float64, float64) {
+		a, b, cc, d, e, f := c[0], c[1], c[2], c[3], c[4], c[5]
+		w := (f - t) / f
+		tr := t / f
+		ex := ((b + cc*tr) + d*(tr*tr)) + e*(tr*tr*tr)
+		dex := ((cc + 2*d*tr) + 3*e*(tr*tr)) / f
+		y := a * math.Pow(w, ex)
+		return y * (dex*math.Log(w) - ex/(f*w)), f
+	},
+	FormDippr107: noEdge(func(c [8]float64, t float64) float64 { return dippr107Slope(c[1], c[2], c[3], c[4], t) }),
+	FormNasa7:    noEdge(func(c [8]float64, t float64) float64 { return ((4*c[4]*t+3*c[3])*t+2*c[2])*t + c[1] }),
+	FormShomate: noEdge(func(c [8]float64, t float64) float64 {
+		s := t / 1000
+		return (c[1] + s*(2*c[2]+3*s*c[3]) - (2*c[4])/(s*s*s)) / 1000
+	}),
+}
+
+// recordSlope returns the derivative of the record value in t and the lowest and highest
+// t that the form adds to [Tmin, Tmax].
+func recordSlope[T Float](r *Record[T], t float64) (slope, lo, hi float64) {
+	slope, edge := recordSlopes[r.Form](r.Coefficients, t)
+	lo, hi = r.Tmin, math.Min(r.Tmax, edge)
+	if r.Form == FormAntoine {
+		lo = math.Max(lo, -r.Coefficients[2])
+	}
+	return slope, lo, hi
+}
+
 func recordSpec[T Float](r *Record[T]) chemSpec {
 	var lo, hi float64
 	return chemSpec{

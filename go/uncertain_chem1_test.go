@@ -49,16 +49,24 @@ func firstGroup() (names []string, table map[string]chemEntry) {
 		"joback_hvap": one(JobackHvapU, JobackHvapPropagate),
 		"joback_hfus": one(JobackHfusU, JobackHfusPropagate),
 		"lydersen_tc": two(LydersenTcU, LydersenTcPropagate),
-		"rackett_volume": {4, func(m []Measured) (Result, error) { return RackettVolumeU(m[0], m[1], m[2], m[3]) },
-			RackettVolumePropagate},
-		"rackett_volume_ref": {5, func(m []Measured) (Result, error) { return RackettVolumeRefU(m[0], m[1], m[2], m[3], m[4]) },
-			RackettVolumeRefPropagate},
-		"costald_volume": {4, func(m []Measured) (Result, error) { return CostaldVolumeU(m[0], m[1], m[2], m[3]) },
-			CostaldVolumePropagate},
+		"rackett_volume": {
+			4, func(m []Measured) (Result, error) { return RackettVolumeU(m[0], m[1], m[2], m[3]) },
+			RackettVolumePropagate,
+		},
+		"rackett_volume_ref": {
+			5, func(m []Measured) (Result, error) { return RackettVolumeRefU(m[0], m[1], m[2], m[3], m[4]) },
+			RackettVolumeRefPropagate,
+		},
+		"costald_volume": {
+			4, func(m []Measured) (Result, error) { return CostaldVolumeU(m[0], m[1], m[2], m[3]) },
+			CostaldVolumePropagate,
+		},
 	}
-	names = []string{"cg_tc", "cg_pc", "cg_vc", "cg_tb", "cg_tm", "cg_omega", "rackett_volume",
+	names = []string{
+		"cg_tc", "cg_pc", "cg_vc", "cg_tb", "cg_tm", "cg_omega", "rackett_volume",
 		"rackett_volume_ref", "costald_volume", "joback_tb", "joback_tm", "joback_tc", "joback_pc",
-		"joback_vc", "joback_hf", "joback_gf", "joback_hvap", "joback_hfus", "record_eval", "lydersen_tc"}
+		"joback_vc", "joback_hf", "joback_gf", "joback_hvap", "joback_hfus", "record_eval", "lydersen_tc",
+	}
 	return names, table
 }
 
@@ -287,7 +295,7 @@ func isUnavailable(err error) bool {
 // Given the Rust warning cases, when the Go functions run on the same inputs, then the same
 // inputs receive the same warning.
 func TestFirstGroupWarnings(t *testing.T) {
-	w := func(r Result, err error) string { return warnOf(r, err) }
+	w := warnOf
 	cases := []struct {
 		name string
 		got  string
@@ -394,7 +402,10 @@ func TestFirstGroupDiagnostics(t *testing.T) {
 	if _, err := RecordEvalU(rec, ms(100, 1)); !errors.Is(err, ErrInvalidInput) {
 		t.Errorf("record outside the range: %v", err)
 	}
-	// Bad standard deviations and matrices.
+}
+
+// Given bad standard deviations and matrices, when the functions run, then they return the typed errors.
+func TestFirstGroupBadInputs(t *testing.T) {
 	var sde *StdDevError
 	if _, err := CgTcPropagate([]float64{2}, []float64{-0.1}, nil); !errors.As(err, &sde) || sde.Input != "sum" {
 		t.Errorf("negative std_dev: %v", err)
@@ -471,6 +482,10 @@ func TestFirstGroupUncertaintyBoundaries(t *testing.T) {
 	if err != nil || cor.Warning != nil {
 		t.Errorf("correlated difference near tc: %v %v", cor, err)
 	}
+}
+
+// Given a pole away from the input and the one-input functions, when U and Propagate run, then they agree.
+func TestFirstGroupPairsAgree(t *testing.T) {
 	// A pole with a correlated matrix: d = 0.113+0.0032 atoms-sum has sd 0 when the deviations
 	// of atoms and sum match 0.0032:1 and move together.
 	sum := 0.113 + 0.0032*10 - 0.05
