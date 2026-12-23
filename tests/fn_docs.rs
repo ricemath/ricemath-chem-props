@@ -165,7 +165,7 @@ fn batch_benchmark_table_and_repeat_command() {
             .unwrap();
     let rows: Vec<Vec<&str>> = document
         .lines()
-        .filter(|line| line.starts_with("| `"))
+        .filter(|line| line.starts_with("| `") && line.contains("_batch` |"))
         .map(|line| line.split('|').map(str::trim).collect())
         .collect();
     assert_eq!(rows.len(), 18);
@@ -195,4 +195,38 @@ fn batch_benchmark_table_and_repeat_command() {
     assert!(document.contains("--test --ignored --nocapture"));
     assert!(document.contains("Processor family:"));
     assert!(document.contains("Compiler: rustc"));
+}
+
+/// Given the plain measurements, when read, then each function and type has one timing.
+#[test]
+fn plain_benchmark_table_and_repeat_command() {
+    let document =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/benchmarks.md"))
+            .unwrap();
+    let (_, section) = document
+        .split_once("## Plain scalar calls before uncertainty support")
+        .unwrap();
+    let rows: Vec<Vec<&str>> = section
+        .lines()
+        .filter(|line| line.starts_with("| `"))
+        .map(|line| line.split('|').map(str::trim).collect())
+        .collect();
+    assert_eq!(rows.len(), 6);
+    for function in ["antoine_pressure", "dippr_100", "nasa7_cp_r"] {
+        for kind in ["f32", "f64"] {
+            let matches: Vec<_> = rows
+                .iter()
+                .filter(|row| row[1] == format!("`{function}`") && row[2] == kind)
+                .collect();
+            assert_eq!(matches.len(), 1, "{function} {kind}");
+            let row = matches[0];
+            assert_eq!(row.len(), 5);
+            let ns: f64 = row[3].parse().unwrap();
+            assert!(ns.is_finite() && ns > 0.0);
+        }
+    }
+    assert!(section.contains("cargo bench --offline --locked -j 2 --bench plain_calls"));
+    assert!(section.contains("--test --ignored --nocapture"));
+    assert!(section.contains("seven samples of 200000 calls"));
+    assert!(section.contains("black_box"));
 }

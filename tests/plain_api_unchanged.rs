@@ -317,6 +317,38 @@ fn changed_or_missing_pin_names_the_function_and_additions_are_allowed() {
 }
 
 #[test]
+fn each_pinned_scalar_has_three_points_for_both_types() {
+    let pins = read("tests/data/plain_api.txt");
+    for signature in pins
+        .lines()
+        .filter(|line| line.starts_with("rust:") && line.contains("-> Result<T, Error>"))
+    {
+        let (_, declaration) = signature.split_once(":pub fn ").unwrap();
+        let name = declaration.split(['<', '(']).next().unwrap();
+        for kind in ["f64", "f32"] {
+            let prefix = format!("{kind}:{name}:");
+            let points: Vec<_> = pins
+                .lines()
+                .filter(|line| line.starts_with(&prefix))
+                .collect();
+            assert_eq!(
+                points.len(),
+                3,
+                "{kind} {name}: three normal points required"
+            );
+            for point in 0..3 {
+                assert!(
+                    points
+                        .iter()
+                        .any(|line| line.starts_with(&format!("{prefix}{point}:"))),
+                    "{kind} {name}: missing point {point}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn uncertainty_table_covers_public_functions() {
     // Given the source API, when the table is checked, then each function has a decision.
     let table = read("docs/uncertainty-scope.md");
@@ -329,10 +361,17 @@ fn uncertainty_table_covers_public_functions() {
             .lines()
             .find(|line| line.starts_with(&key))
             .unwrap_or_else(|| panic!("missing scope row: {module}::{name}"));
+        let columns: Vec<_> = row.split('|').map(str::trim).collect();
+        let decision = columns[2];
         assert!(
-            row.contains("| In scope |") || row.contains("| Out: "),
+            decision == "In scope"
+                || decision
+                    .strip_prefix("Out: ")
+                    .is_some_and(|reason| !reason.trim().is_empty()),
             "missing decision: {row}"
         );
+        assert_ne!(columns[3], "", "missing limits: {row}");
+        assert_ne!(columns[4], "", "missing seams: {row}");
     }
 }
 
