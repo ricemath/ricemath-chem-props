@@ -10,14 +10,14 @@ fn sections() -> Vec<(String, Vec<String>)> {
     for block in text.split("\n### ").skip(1) {
         let mut parts = block.split("\n\n");
         let name = parts.next().unwrap_or("").trim().to_string();
-        let paras: Vec<String> = parts.map(|p| p.to_string()).collect();
-        if !paras
+        let body: Vec<String> = parts.map(str::to_string).collect();
+        if !body
             .first()
             .is_some_and(|p| p.starts_with("**In plain words:**"))
         {
             continue;
         }
-        out.push((name, paras));
+        out.push((name, body));
     }
     out
 }
