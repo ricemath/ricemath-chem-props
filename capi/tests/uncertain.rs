@@ -485,8 +485,8 @@ fn dippr107_overflow_corner_matches_rust() {
             .unwrap()
             .unwrap();
         let next = |x: f64, k: i64| f64::from_bits(x.to_bits().wrapping_add_signed(k));
-        let points = [edge - 0.01, next(edge, -3), edge, next(edge, 3), edge + 0.01];
-        for t in points {
+        let near = [-3, 0, 3].map(|k| next(edge, k));
+        for t in [edge - 0.01, edge + 0.01].into_iter().chain(near) {
             for s in [0.0, 0.01, 0.1] {
                 let want =
                     ricemath_chem_props::loader::record_eval_propagate(&parsed, [t], [s], None);
