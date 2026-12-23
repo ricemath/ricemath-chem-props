@@ -384,6 +384,10 @@ func TestFirstGroupDiagnostics(t *testing.T) {
 			t.Errorf("flat output has gradient %v", g)
 		}
 	}
+}
+
+// Given a record at the edge of its form, when U and Propagate run, then the slope is unavailable.
+func TestFirstGroupRecordDiagnostics(t *testing.T) {
 	// dippr105 at t = C: infinite slope.
 	rec := chemRecord(t, "dippr105")
 	if _, err := RecordEvalU(rec, ms(600, 1)); !isUnavailable(err) {
