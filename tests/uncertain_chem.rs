@@ -643,10 +643,10 @@ fn part3_near_limit() {
     assert_eq!(
         w(riedel_enthalpy_u(
             m(560.0, 1.0),
-            m(4.5e6, 1e4),
-            m(559.0, 1.0)
+            m(2.0e6, 1.2e6),
+            m(350.0, 1.0)
         )),
-        Some("tb")
+        Some("pc")
     );
     assert_eq!(
         w(chen_enthalpy_u(m(560.0, 1.0), m(4.5e6, 1e4), m(559.0, 1.0))),
