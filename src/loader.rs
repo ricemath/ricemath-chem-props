@@ -429,21 +429,15 @@ fn record_uncertain<T: Float>(
 /// Uncertain form of [`record_eval`]: the value of the record at a measured temperature
 ///
 /// The record is fixed; only `t` is measured. The value has the same bits as the plain result.
-///
 /// # Usage
-///
 /// Use `Measured::new(t, std_dev)`. A warning `near_limit` names `t` when `t` is within 2
 /// standard deviations of the range of the record, or of the range of its form (`t > 0`,
 /// `t + c > 0` for Antoine, `t <= tc` for Wagner and DIPPR 106, `t <= C` for DIPPR 105). The
 /// coefficients of the record are exact. See `docs/uncertainty-scope.md` for the limits.
-///
 /// # Errors
-///
 /// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when the
 /// slope is not finite and the `std_dev` is above 0; [`UncertainError::BadStdDev`].
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::loader::{parse_record, record_eval_u};
 /// use ricemath_chem_props::uncertain::Measured;
@@ -452,13 +446,9 @@ fn record_uncertain<T: Float>(
 /// let r = record_eval_u(&rec, Measured::new(300.0_f64, 1.0).unwrap()).unwrap();
 /// assert!((r.std_dev - 0.5).abs() < 1e-12);
 /// ```
-///
 /// # How it fits
-///
 /// [`record_eval_propagate`] for the array form with the gradient.
-///
 /// # See also
-///
 /// [`record_eval_propagate`] for the array form with the gradient.
 pub fn record_eval_u<T: Float>(
     record: &Record<'_>,
@@ -469,18 +459,12 @@ pub fn record_eval_u<T: Float>(
 
 /// Lower-level form of [`record_eval_u`]: arrays of one value and one standard deviation, an
 /// optional correlation matrix, and the gradient.
-///
 /// # Usage
-///
 /// `r` is the 1 by 1 correlation matrix (it must be `[[1.0]]` when given).
-///
 /// # Errors
-///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`],
 /// [`UncertainError::Plain`], [`UncertainError::Unavailable`] when the slope is not finite.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::loader::{parse_record, record_eval_propagate};
 /// // Invented test coefficients, not property data.
@@ -488,13 +472,9 @@ pub fn record_eval_u<T: Float>(
 /// let p = record_eval_propagate(&rec, [300.0_f64], [1.0], None).unwrap();
 /// assert!((p.gradient[0] - 0.5).abs() < 1e-12);
 /// ```
-///
 /// # How it fits
-///
 /// [`record_eval_u`] for the form with one measured number.
-///
 /// # See also
-///
 /// [`record_eval_u`] for the form with one measured number.
 pub fn record_eval_propagate<T: Float>(
     record: &Record<'_>,

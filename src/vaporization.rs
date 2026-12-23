@@ -266,20 +266,14 @@ const WATSON_ENTHALPY_SPEC: Spec<5> = Spec {
 ///
 /// One [`Measured`] for each input, in the order of the plain function. The value has the same
 /// bits as the plain result.
-///
 /// # Usage
-///
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range (`t_ref < tc`, `t <= tc`, all above 0) is within 2
 /// standard deviations. See `docs/uncertainty-scope.md` for the limits.
-///
 /// # Errors
-///
 /// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::BadStdDev`] for a bad
 /// standard deviation.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::uncertain::Measured;
 /// use ricemath_chem_props::vaporization::watson_enthalpy_u;
@@ -293,13 +287,9 @@ const WATSON_ENTHALPY_SPEC: Spec<5> = Spec {
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`watson_enthalpy_propagate`] for arrays, correlation and the gradient.
-///
 /// # See also
-///
 /// [`watson_enthalpy_propagate`] for arrays, correlation and the gradient.
 pub fn watson_enthalpy_u<T: Float>(
     tc: Measured<T>,
@@ -323,31 +313,21 @@ pub fn watson_enthalpy_u<T: Float>(
 
 /// Lower-level form of [`watson_enthalpy_u`]: arrays of values and standard deviations, an
 /// optional correlation matrix, and the full gradient (also of an exact input).
-///
 /// # Usage
-///
 /// `r` is the correlation matrix (identity when `None`).
-///
 /// # Errors
-///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
 /// other than 1, not positive semidefinite), [`UncertainError::Plain`].
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::vaporization::watson_enthalpy_propagate;
 /// // Invented inputs, not property data.
 /// let p = watson_enthalpy_propagate([560.0, 350.0, 30000.0, 0.38, 300.0], [1.0, 0.5, 100.0, 0.01, 0.5], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`watson_enthalpy_u`] for the form with one measured number per input.
-///
 /// # See also
-///
 /// [`watson_enthalpy_u`] for the form with one measured number per input.
 pub fn watson_enthalpy_propagate<T: Float>(
     x: [T; 5],
@@ -406,21 +386,15 @@ const PITZER_ENTHALPY_SPEC: Spec<3> = Spec {
 ///
 /// One [`Measured`] for each input, in the order of the plain function. The value has the same
 /// bits as the plain result.
-///
 /// # Usage
-///
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range (`t <= tc`, all above 0) is within 2 standard
 /// deviations: the slope at the edge `t = tc` is infinite, so a nominal point inside the range
 /// gives the normal result with the warning. See `docs/uncertainty-scope.md` for the limits.
-///
 /// # Errors
-///
 /// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when a
 /// slope of an input with a `std_dev` above 0 is not finite.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::uncertain::Measured;
 /// use ricemath_chem_props::vaporization::pitzer_enthalpy_u;
@@ -432,13 +406,9 @@ const PITZER_ENTHALPY_SPEC: Spec<3> = Spec {
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`pitzer_enthalpy_propagate`] for arrays, correlation and the gradient.
-///
 /// # See also
-///
 /// [`pitzer_enthalpy_propagate`] for arrays, correlation and the gradient.
 pub fn pitzer_enthalpy_u<T: Float>(
     tc: Measured<T>,
@@ -454,32 +424,22 @@ pub fn pitzer_enthalpy_u<T: Float>(
 
 /// Lower-level form of [`pitzer_enthalpy_u`]: arrays of values and standard deviations, an
 /// optional correlation matrix, and the full gradient (also of an exact input).
-///
 /// # Usage
-///
 /// `r` is the correlation matrix (identity when `None`).
-///
 /// # Errors
-///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
 /// other than 1, not positive semidefinite), [`UncertainError::Plain`],
 /// [`UncertainError::Unavailable`] when a slope is not finite.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::vaporization::pitzer_enthalpy_propagate;
 /// // Invented inputs, not property data.
 /// let p = pitzer_enthalpy_propagate([560.0, 0.35, 300.0], [1.0, 0.01, 0.5], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`pitzer_enthalpy_u`] for the form with one measured number per input.
-///
 /// # See also
-///
 /// [`pitzer_enthalpy_u`] for the form with one measured number per input.
 pub fn pitzer_enthalpy_propagate<T: Float>(
     x: [T; 3],
@@ -578,20 +538,14 @@ const CHEN_ENTHALPY_SPEC: Spec<3> = Spec {
 ///
 /// One [`Measured`] for each input, in the order of the plain function. The value has the same
 /// bits as the plain result.
-///
 /// # Usage
-///
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range (`tb < tc`, all above 0) is within 2 standard
 /// deviations. See `docs/uncertainty-scope.md` for the limits.
-///
 /// # Errors
-///
 /// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
 /// `0.930 - tb / tc` is within 2 standard deviations of 0 (a pole).
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::uncertain::Measured;
 /// use ricemath_chem_props::vaporization::riedel_enthalpy_u;
@@ -603,13 +557,9 @@ const CHEN_ENTHALPY_SPEC: Spec<3> = Spec {
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`riedel_enthalpy_propagate`] for arrays, correlation and the gradient.
-///
 /// # See also
-///
 /// [`riedel_enthalpy_propagate`] for arrays, correlation and the gradient.
 pub fn riedel_enthalpy_u<T: Float>(
     tc: Measured<T>,
@@ -625,32 +575,22 @@ pub fn riedel_enthalpy_u<T: Float>(
 
 /// Lower-level form of [`riedel_enthalpy_u`]: arrays of values and standard deviations, an
 /// optional correlation matrix, and the full gradient (also of an exact input).
-///
 /// # Usage
-///
 /// `r` is the correlation matrix (identity when `None`).
-///
 /// # Errors
-///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
 /// other than 1, not positive semidefinite), [`UncertainError::Plain`],
 /// [`UncertainError::Unavailable`] at a pole.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::vaporization::riedel_enthalpy_propagate;
 /// // Invented inputs, not property data.
 /// let p = riedel_enthalpy_propagate([560.0, 4.5e6, 350.0], [1.0, 1.0e4, 0.5], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`riedel_enthalpy_u`] for the form with one measured number per input.
-///
 /// # See also
-///
 /// [`riedel_enthalpy_u`] for the form with one measured number per input.
 pub fn riedel_enthalpy_propagate<T: Float>(
     x: [T; 3],
@@ -671,20 +611,14 @@ pub fn riedel_enthalpy_propagate<T: Float>(
 ///
 /// One [`Measured`] for each input, in the order of the plain function. The value has the same
 /// bits as the plain result.
-///
 /// # Usage
-///
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range (`tb < tc`, all above 0) is within 2 standard
 /// deviations. See `docs/uncertainty-scope.md` for the limits.
-///
 /// # Errors
-///
 /// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::BadStdDev`] for a bad
 /// standard deviation.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::uncertain::Measured;
 /// use ricemath_chem_props::vaporization::chen_enthalpy_u;
@@ -696,13 +630,9 @@ pub fn riedel_enthalpy_propagate<T: Float>(
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`chen_enthalpy_propagate`] for arrays, correlation and the gradient.
-///
 /// # See also
-///
 /// [`chen_enthalpy_propagate`] for arrays, correlation and the gradient.
 pub fn chen_enthalpy_u<T: Float>(
     tc: Measured<T>,
@@ -718,31 +648,21 @@ pub fn chen_enthalpy_u<T: Float>(
 
 /// Lower-level form of [`chen_enthalpy_u`]: arrays of values and standard deviations, an
 /// optional correlation matrix, and the full gradient (also of an exact input).
-///
 /// # Usage
-///
 /// `r` is the correlation matrix (identity when `None`).
-///
 /// # Errors
-///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
 /// other than 1, not positive semidefinite), [`UncertainError::Plain`].
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::vaporization::chen_enthalpy_propagate;
 /// // Invented inputs, not property data.
 /// let p = chen_enthalpy_propagate([560.0, 4.5e6, 350.0], [1.0, 1.0e4, 0.5], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`chen_enthalpy_u`] for the form with one measured number per input.
-///
 /// # See also
-///
 /// [`chen_enthalpy_u`] for the form with one measured number per input.
 pub fn chen_enthalpy_propagate<T: Float>(
     x: [T; 3],

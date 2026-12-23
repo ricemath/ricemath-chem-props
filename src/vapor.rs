@@ -260,20 +260,14 @@ const ANTOINE_PRESSURE_SPEC: Spec<4> = Spec {
 ///
 /// One [`Measured`] for each input, in the order of the plain function. The value has the same
 /// bits as the plain result.
-///
 /// # Usage
-///
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names `t` when `t` or `t + c` is within 2 standard deviations of 0. See
 /// `docs/uncertainty-scope.md` for the limits.
-///
 /// # Errors
-///
 /// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::BadStdDev`] for a bad
 /// standard deviation.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::uncertain::Measured;
 /// use ricemath_chem_props::vapor::antoine_pressure_u;
@@ -286,13 +280,9 @@ const ANTOINE_PRESSURE_SPEC: Spec<4> = Spec {
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`antoine_pressure_propagate`] for arrays, correlation and the gradient.
-///
 /// # See also
-///
 /// [`antoine_pressure_propagate`] for arrays, correlation and the gradient.
 pub fn antoine_pressure_u<T: Float>(
     a: Measured<T>,
@@ -309,31 +299,21 @@ pub fn antoine_pressure_u<T: Float>(
 
 /// Lower-level form of [`antoine_pressure_u`]: arrays of values and standard deviations, an
 /// optional correlation matrix, and the full gradient (also of an exact input).
-///
 /// # Usage
-///
 /// `r` is the correlation matrix (identity when `None`).
-///
 /// # Errors
-///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
 /// other than 1, not positive semidefinite), [`UncertainError::Plain`].
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::vapor::antoine_pressure_propagate;
 /// // Invented inputs, not property data.
 /// let p = antoine_pressure_propagate([5.0, 1200.0, -40.0, 350.0], [0.01, 5.0, 0.5, 0.5], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`antoine_pressure_u`] for the form with one measured number per input.
-///
 /// # See also
-///
 /// [`antoine_pressure_u`] for the form with one measured number per input.
 pub fn antoine_pressure_propagate<T: Float>(
     x: [T; 4],
@@ -396,20 +376,14 @@ const ANTOINE_TEMPERATURE_SPEC: Spec<4> = Spec {
 ///
 /// One [`Measured`] for each input, in the order of the plain function. The value has the same
 /// bits as the plain result.
-///
 /// # Usage
-///
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names `p` when `p` is within 2 standard deviations of 0, and `b` when `b` is
 /// within 2 standard deviations of 0. See `docs/uncertainty-scope.md` for the limits.
-///
 /// # Errors
-///
 /// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
 /// `a - log10(p)` is within 2 standard deviations of 0 (a pole).
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::uncertain::Measured;
 /// use ricemath_chem_props::vapor::antoine_temperature_u;
@@ -422,13 +396,9 @@ const ANTOINE_TEMPERATURE_SPEC: Spec<4> = Spec {
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`antoine_temperature_propagate`] for arrays, correlation and the gradient.
-///
 /// # See also
-///
 /// [`antoine_temperature_propagate`] for arrays, correlation and the gradient.
 pub fn antoine_temperature_u<T: Float>(
     a: Measured<T>,
@@ -445,32 +415,22 @@ pub fn antoine_temperature_u<T: Float>(
 
 /// Lower-level form of [`antoine_temperature_u`]: arrays of values and standard deviations, an
 /// optional correlation matrix, and the full gradient (also of an exact input).
-///
 /// # Usage
-///
 /// `r` is the correlation matrix (identity when `None`).
-///
 /// # Errors
-///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
 /// other than 1, not positive semidefinite), [`UncertainError::Plain`],
 /// [`UncertainError::Unavailable`] at a pole.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::vapor::antoine_temperature_propagate;
 /// // Invented inputs, not property data.
 /// let p = antoine_temperature_propagate([5.0, 1200.0, -40.0, 1.0e3], [0.01, 5.0, 0.5, 10.0], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`antoine_temperature_u`] for the form with one measured number per input.
-///
 /// # See also
-///
 /// [`antoine_temperature_u`] for the form with one measured number per input.
 pub fn antoine_temperature_propagate<T: Float>(
     x: [T; 4],

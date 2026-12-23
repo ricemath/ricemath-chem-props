@@ -346,20 +346,14 @@ const AMBROSE_WALTON_PRESSURE_SPEC: Spec<4> = Spec {
 ///
 /// One [`Measured`] for each input, in the order of the plain function. The value has the same
 /// bits as the plain result.
-///
 /// # Usage
-///
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range (`t <= tc`, all above 0) is within 2 standard
 /// deviations. See `docs/uncertainty-scope.md` for the limits.
-///
 /// # Errors
-///
 /// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::BadStdDev`] for a bad
 /// standard deviation.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::uncertain::Measured;
 /// use ricemath_chem_props::vapor_cs::lee_kesler_pressure_u;
@@ -372,13 +366,9 @@ const AMBROSE_WALTON_PRESSURE_SPEC: Spec<4> = Spec {
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`lee_kesler_pressure_propagate`] for arrays, correlation and the gradient.
-///
 /// # See also
-///
 /// [`lee_kesler_pressure_propagate`] for arrays, correlation and the gradient.
 pub fn lee_kesler_pressure_u<T: Float>(
     tc: Measured<T>,
@@ -395,31 +385,21 @@ pub fn lee_kesler_pressure_u<T: Float>(
 
 /// Lower-level form of [`lee_kesler_pressure_u`]: arrays of values and standard deviations, an
 /// optional correlation matrix, and the full gradient (also of an exact input).
-///
 /// # Usage
-///
 /// `r` is the correlation matrix (identity when `None`).
-///
 /// # Errors
-///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
 /// other than 1, not positive semidefinite), [`UncertainError::Plain`].
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::vapor_cs::lee_kesler_pressure_propagate;
 /// // Invented inputs, not property data.
 /// let p = lee_kesler_pressure_propagate([560.0, 4.5e6, 0.35, 300.0], [2.0, 1.0e4, 0.01, 1.0], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`lee_kesler_pressure_u`] for the form with one measured number per input.
-///
 /// # See also
-///
 /// [`lee_kesler_pressure_u`] for the form with one measured number per input.
 pub fn lee_kesler_pressure_propagate<T: Float>(
     x: [T; 4],
@@ -440,20 +420,14 @@ pub fn lee_kesler_pressure_propagate<T: Float>(
 ///
 /// One [`Measured`] for each input, in the order of the plain function. The value has the same
 /// bits as the plain result.
-///
 /// # Usage
-///
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range (`t <= tc`, all above 0) is within 2 standard
 /// deviations. See `docs/uncertainty-scope.md` for the limits.
-///
 /// # Errors
-///
 /// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::BadStdDev`] for a bad
 /// standard deviation.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::uncertain::Measured;
 /// use ricemath_chem_props::vapor_cs::ambrose_walton_pressure_u;
@@ -466,13 +440,9 @@ pub fn lee_kesler_pressure_propagate<T: Float>(
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`ambrose_walton_pressure_propagate`] for arrays, correlation and the gradient.
-///
 /// # See also
-///
 /// [`ambrose_walton_pressure_propagate`] for arrays, correlation and the gradient.
 pub fn ambrose_walton_pressure_u<T: Float>(
     tc: Measured<T>,
@@ -489,31 +459,21 @@ pub fn ambrose_walton_pressure_u<T: Float>(
 
 /// Lower-level form of [`ambrose_walton_pressure_u`]: arrays of values and standard deviations,
 /// an optional correlation matrix, and the full gradient (also of an exact input).
-///
 /// # Usage
-///
 /// `r` is the correlation matrix (identity when `None`).
-///
 /// # Errors
-///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
 /// other than 1, not positive semidefinite), [`UncertainError::Plain`].
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::vapor_cs::ambrose_walton_pressure_propagate;
 /// // Invented inputs, not property data.
 /// let p = ambrose_walton_pressure_propagate([560.0, 4.5e6, 0.35, 300.0], [2.0, 1.0e4, 0.01, 1.0], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`ambrose_walton_pressure_u`] for the form with one measured number per input.
-///
 /// # See also
-///
 /// [`ambrose_walton_pressure_u`] for the form with one measured number per input.
 pub fn ambrose_walton_pressure_propagate<T: Float>(
     x: [T; 4],
@@ -560,20 +520,14 @@ const ACENTRIC_FACTOR_SPEC: Spec<2> = Spec {
 ///
 /// One [`Measured`] for each input, in the order of the plain function. The value has the same
 /// bits as the plain result.
-///
 /// # Usage
-///
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input that is within 2 standard deviations of 0. See
 /// `docs/uncertainty-scope.md` for the limits.
-///
 /// # Errors
-///
 /// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::BadStdDev`] for a bad
 /// standard deviation.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::uncertain::Measured;
 /// use ricemath_chem_props::vapor_cs::acentric_factor_u;
@@ -584,13 +538,9 @@ const ACENTRIC_FACTOR_SPEC: Spec<2> = Spec {
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`acentric_factor_propagate`] for arrays, correlation and the gradient.
-///
 /// # See also
-///
 /// [`acentric_factor_propagate`] for arrays, correlation and the gradient.
 pub fn acentric_factor_u<T: Float>(
     pc: Measured<T>,
@@ -605,31 +555,21 @@ pub fn acentric_factor_u<T: Float>(
 
 /// Lower-level form of [`acentric_factor_u`]: arrays of values and standard deviations, an
 /// optional correlation matrix, and the full gradient (also of an exact input).
-///
 /// # Usage
-///
 /// `r` is the correlation matrix (identity when `None`).
-///
 /// # Errors
-///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
 /// other than 1, not positive semidefinite), [`UncertainError::Plain`].
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::vapor_cs::acentric_factor_propagate;
 /// // Invented inputs, not property data.
 /// let p = acentric_factor_propagate([4.5e6, 5.0e5], [1.0e4, 1.0e3], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`acentric_factor_u`] for the form with one measured number per input.
-///
 /// # See also
-///
 /// [`acentric_factor_u`] for the form with one measured number per input.
 pub fn acentric_factor_propagate<T: Float>(
     x: [T; 2],
@@ -682,20 +622,14 @@ const LEE_KESLER_ACENTRIC_SPEC: Spec<3> = Spec {
 ///
 /// One [`Measured`] for each input, in the order of the plain function. The value has the same
 /// bits as the plain result.
-///
 /// # Usage
-///
 /// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
 /// `near_limit` names an input whose range (`tb < tc`, all above 0) is within 2 standard
 /// deviations. See `docs/uncertainty-scope.md` for the limits.
-///
 /// # Errors
-///
 /// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
 /// `f1(tb / tc)` is within 2 standard deviations of 0 (a pole).
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::uncertain::Measured;
 /// use ricemath_chem_props::vapor_cs::lee_kesler_acentric_u;
@@ -707,13 +641,9 @@ const LEE_KESLER_ACENTRIC_SPEC: Spec<3> = Spec {
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`lee_kesler_acentric_propagate`] for arrays, correlation and the gradient.
-///
 /// # See also
-///
 /// [`lee_kesler_acentric_propagate`] for arrays, correlation and the gradient.
 pub fn lee_kesler_acentric_u<T: Float>(
     tc: Measured<T>,
@@ -729,32 +659,22 @@ pub fn lee_kesler_acentric_u<T: Float>(
 
 /// Lower-level form of [`lee_kesler_acentric_u`]: arrays of values and standard deviations, an
 /// optional correlation matrix, and the full gradient (also of an exact input).
-///
 /// # Usage
-///
 /// `r` is the correlation matrix (identity when `None`).
-///
 /// # Errors
-///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
 /// other than 1, not positive semidefinite), [`UncertainError::Plain`],
 /// [`UncertainError::Unavailable`] at a pole.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_chem_props::vapor_cs::lee_kesler_acentric_propagate;
 /// // Invented inputs, not property data.
 /// let p = lee_kesler_acentric_propagate([640.0, 3.2e6, 400.0], [2.0, 1.0e4, 1.0], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
-///
 /// [`lee_kesler_acentric_u`] for the form with one measured number per input.
-///
 /// # See also
-///
 /// [`lee_kesler_acentric_u`] for the form with one measured number per input.
 pub fn lee_kesler_acentric_propagate<T: Float>(
     x: [T; 3],
