@@ -234,31 +234,57 @@ Index of the functions:
 - [`shomate_cp_batch`](#shomate_cp_batch): `shomate_cp` for many temperatures in one call
 - [`batch_kernel`](#batch_kernel): The name of the kernel that the batch functions use
 - [`cg_tc_u`](#cg_tc_u): `cg_tc` for numbers with an uncertainty
+- [`cg_tc_propagate`](#cg_tc_propagate): `cg_tc_u` with arrays and the gradient
 - [`cg_pc_u`](#cg_pc_u): `cg_pc` for numbers with an uncertainty
+- [`cg_pc_propagate`](#cg_pc_propagate): `cg_pc_u` with arrays and the gradient
 - [`cg_vc_u`](#cg_vc_u): `cg_vc` for numbers with an uncertainty
+- [`cg_vc_propagate`](#cg_vc_propagate): `cg_vc_u` with arrays and the gradient
 - [`cg_tb_u`](#cg_tb_u): `cg_tb` for numbers with an uncertainty
+- [`cg_tb_propagate`](#cg_tb_propagate): `cg_tb_u` with arrays and the gradient
 - [`cg_tm_u`](#cg_tm_u): `cg_tm` for numbers with an uncertainty
+- [`cg_tm_propagate`](#cg_tm_propagate): `cg_tm_u` with arrays and the gradient
 - [`cg_omega_u`](#cg_omega_u): `cg_omega` for numbers with an uncertainty
+- [`cg_omega_propagate`](#cg_omega_propagate): `cg_omega_u` with arrays and the gradient
 - [`rackett_volume_u`](#rackett_volume_u): `rackett_volume` for numbers with an uncertainty
+- [`rackett_volume_propagate`](#rackett_volume_propagate): `rackett_volume_u` with arrays and the gradient
 - [`rackett_volume_ref_u`](#rackett_volume_ref_u): `rackett_volume_ref` for numbers with an uncertainty
+- [`rackett_volume_ref_propagate`](#rackett_volume_ref_propagate): `rackett_volume_ref_u` with arrays and the gradient
 - [`costald_volume_u`](#costald_volume_u): `costald_volume` for numbers with an uncertainty
+- [`costald_volume_propagate`](#costald_volume_propagate): `costald_volume_u` with arrays and the gradient
 - [`joback_tb_u`](#joback_tb_u): `joback_tb` for numbers with an uncertainty
+- [`joback_tb_propagate`](#joback_tb_propagate): `joback_tb_u` with arrays and the gradient
 - [`joback_tm_u`](#joback_tm_u): `joback_tm` for numbers with an uncertainty
+- [`joback_tm_propagate`](#joback_tm_propagate): `joback_tm_u` with arrays and the gradient
 - [`joback_tc_u`](#joback_tc_u): `joback_tc` for numbers with an uncertainty
+- [`joback_tc_propagate`](#joback_tc_propagate): `joback_tc_u` with arrays and the gradient
 - [`joback_pc_u`](#joback_pc_u): `joback_pc` for numbers with an uncertainty
+- [`joback_pc_propagate`](#joback_pc_propagate): `joback_pc_u` with arrays and the gradient
 - [`joback_vc_u`](#joback_vc_u): `joback_vc` for numbers with an uncertainty
+- [`joback_vc_propagate`](#joback_vc_propagate): `joback_vc_u` with arrays and the gradient
 - [`joback_hf_u`](#joback_hf_u): `joback_hf` for numbers with an uncertainty
+- [`joback_hf_propagate`](#joback_hf_propagate): `joback_hf_u` with arrays and the gradient
 - [`joback_gf_u`](#joback_gf_u): `joback_gf` for numbers with an uncertainty
+- [`joback_gf_propagate`](#joback_gf_propagate): `joback_gf_u` with arrays and the gradient
 - [`joback_hvap_u`](#joback_hvap_u): `joback_hvap` for numbers with an uncertainty
+- [`joback_hvap_propagate`](#joback_hvap_propagate): `joback_hvap_u` with arrays and the gradient
 - [`joback_hfus_u`](#joback_hfus_u): `joback_hfus` for numbers with an uncertainty
+- [`joback_hfus_propagate`](#joback_hfus_propagate): `joback_hfus_u` with arrays and the gradient
 - [`lydersen_tc_u`](#lydersen_tc_u): `lydersen_tc` for numbers with an uncertainty
+- [`lydersen_tc_propagate`](#lydersen_tc_propagate): `lydersen_tc_u` with arrays and the gradient
 - [`lydersen_pc_u`](#lydersen_pc_u): `lydersen_pc` for numbers with an uncertainty
+- [`lydersen_pc_propagate`](#lydersen_pc_propagate): `lydersen_pc_u` with arrays and the gradient
 - [`lydersen_vc_u`](#lydersen_vc_u): `lydersen_vc` for numbers with an uncertainty
+- [`lydersen_vc_propagate`](#lydersen_vc_propagate): `lydersen_vc_u` with arrays and the gradient
 - [`lorentz_sigma_u`](#lorentz_sigma_u): `lorentz_sigma` for numbers with an uncertainty
+- [`lorentz_sigma_propagate`](#lorentz_sigma_propagate): `lorentz_sigma_u` with arrays and the gradient
 - [`berthelot_epsilon_u`](#berthelot_epsilon_u): `berthelot_epsilon` for numbers with an uncertainty
+- [`berthelot_epsilon_propagate`](#berthelot_epsilon_propagate): `berthelot_epsilon_u` with arrays and the gradient
 - [`letsou_stiel_viscosity_u`](#letsou_stiel_viscosity_u): `letsou_stiel_viscosity` for numbers with an uncertainty
+- [`letsou_stiel_viscosity_propagate`](#letsou_stiel_viscosity_propagate): `letsou_stiel_viscosity_u` with arrays and the gradient
 - [`chapman_enskog_viscosity_u`](#chapman_enskog_viscosity_u): `chapman_enskog_viscosity` for numbers with an uncertainty
+- [`chapman_enskog_viscosity_propagate`](#chapman_enskog_viscosity_propagate): `chapman_enskog_viscosity_u` with arrays and the gradient
 - [`sato_riedel_conductivity_u`](#sato_riedel_conductivity_u): `sato_riedel_conductivity` for numbers with an uncertainty
+- [`sato_riedel_conductivity_propagate`](#sato_riedel_conductivity_propagate): `sato_riedel_conductivity_u` with arrays and the gradient
 
 The shared root API also has `Compound`, `Form`, `Record`, `Float`, `Error`, `GAS_CONSTANT`, `INCHIKEY_LEN` and `VERSION`. `GAS_CONSTANT` is 8.31446261815324 J/(mol K). `INCHIKEY_LEN` is 27. `VERSION` is the crate version text.
 
@@ -3024,6 +3050,7 @@ pub fn cg_tc_u<T: Float>(sum: Measured<T>)
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::constantinou_gani::cg_tc_u;
+// Invented inputs, not property data.
 let r = cg_tc_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
 assert!(r.std_dev >= 0.0);
 ```
@@ -3055,6 +3082,7 @@ pub fn cg_tc_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::constantinou_gani::cg_tc_propagate;
+// Invented inputs, not property data.
 let p = cg_tc_propagate([2.0], [0.1], None).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
@@ -3082,6 +3110,7 @@ pub fn cg_pc_u<T: Float>(sum: Measured<T>)
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::constantinou_gani::cg_pc_u;
+// Invented inputs, not property data.
 let r = cg_pc_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
 assert!(r.std_dev >= 0.0);
 ```
@@ -3113,6 +3142,7 @@ pub fn cg_pc_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::constantinou_gani::cg_pc_propagate;
+// Invented inputs, not property data.
 let p = cg_pc_propagate([2.0], [0.1], None).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
@@ -3140,6 +3170,7 @@ pub fn cg_vc_u<T: Float>(sum: Measured<T>)
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::constantinou_gani::cg_vc_u;
+// Invented inputs, not property data.
 let r = cg_vc_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
 assert!(r.std_dev >= 0.0);
 ```
@@ -3171,6 +3202,7 @@ pub fn cg_vc_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::constantinou_gani::cg_vc_propagate;
+// Invented inputs, not property data.
 let p = cg_vc_propagate([2.0], [0.1], None).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
@@ -3198,6 +3230,7 @@ pub fn cg_tb_u<T: Float>(sum: Measured<T>)
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::constantinou_gani::cg_tb_u;
+// Invented inputs, not property data.
 let r = cg_tb_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
 assert!(r.std_dev >= 0.0);
 ```
@@ -3229,6 +3262,7 @@ pub fn cg_tb_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::constantinou_gani::cg_tb_propagate;
+// Invented inputs, not property data.
 let p = cg_tb_propagate([2.0], [0.1], None).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
@@ -3256,6 +3290,7 @@ pub fn cg_tm_u<T: Float>(sum: Measured<T>)
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::constantinou_gani::cg_tm_u;
+// Invented inputs, not property data.
 let r = cg_tm_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
 assert!(r.std_dev >= 0.0);
 ```
@@ -3287,6 +3322,7 @@ pub fn cg_tm_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::constantinou_gani::cg_tm_propagate;
+// Invented inputs, not property data.
 let p = cg_tm_propagate([2.0], [0.1], None).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
@@ -3314,6 +3350,7 @@ pub fn cg_omega_u<T: Float>(sum: Measured<T>)
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::constantinou_gani::cg_omega_u;
+// Invented inputs, not property data.
 let r = cg_omega_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
 assert!(r.std_dev >= 0.0);
 ```
@@ -3345,6 +3382,7 @@ pub fn cg_omega_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::constantinou_gani::cg_omega_propagate;
+// Invented inputs, not property data.
 let p = cg_omega_propagate([2.0], [0.1], None).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
@@ -3379,6 +3417,7 @@ pub fn rackett_volume_u<T: Float>(
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::density::rackett_volume_u;
+// Invented inputs, not property data.
 let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
 let r = rackett_volume_u(
     m(500.0, 1.0), m(4.0e6, 1.0e4),
@@ -3414,6 +3453,7 @@ pub fn rackett_volume_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::density::rackett_volume_propagate;
+// Invented inputs, not property data.
 let p = rackett_volume_propagate(
     [500.0, 4.0e6, 0.27, 300.0],
     [1.0, 1.0e4, 0.002, 1.0],
@@ -3454,6 +3494,7 @@ pub fn rackett_volume_ref_u<T: Float>(
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::density::rackett_volume_ref_u;
+// Invented inputs, not property data.
 let r = rackett_volume_ref_u(
     Measured::new(500.0, 1.0).unwrap(),
     Measured::new(0.27, 0.002).unwrap(),
@@ -3491,6 +3532,7 @@ pub fn rackett_volume_ref_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::density::rackett_volume_ref_propagate;
+// Invented inputs, not property data.
 let p = rackett_volume_ref_propagate(
     [500.0, 0.27, 290.0, 1.0e-4, 350.0],
     [1.0, 0.002, 0.5, 1.0e-6, 1.0],
@@ -3529,6 +3571,7 @@ pub fn costald_volume_u<T: Float>(
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::density::costald_volume_u;
+// Invented inputs, not property data.
 let r = costald_volume_u(
     Measured::new(500.0, 1.0).unwrap(),
     Measured::new(1.0e-4, 1.0e-6).unwrap(),
@@ -3565,6 +3608,7 @@ pub fn costald_volume_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::density::costald_volume_propagate;
+// Invented inputs, not property data.
 let p = costald_volume_propagate(
     [500.0, 1.0e-4, 0.3, 300.0],
     [1.0, 1.0e-6, 0.01, 1.0],
@@ -3596,6 +3640,7 @@ pub fn joback_tb_u<T: Float>(sum: Measured<T>)
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::joback::joback_tb_u;
+// Invented inputs, not property data.
 let r = joback_tb_u(Measured::new(300.0, 5.0).unwrap()).unwrap();
 assert!(r.std_dev >= 0.0);
 ```
@@ -3627,6 +3672,7 @@ pub fn joback_tb_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::joback::joback_tb_propagate;
+// Invented inputs, not property data.
 let p = joback_tb_propagate([300.0], [5.0], None).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
@@ -3654,6 +3700,7 @@ pub fn joback_tm_u<T: Float>(sum: Measured<T>)
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::joback::joback_tm_u;
+// Invented inputs, not property data.
 let r = joback_tm_u(Measured::new(100.0, 5.0).unwrap()).unwrap();
 assert!(r.std_dev >= 0.0);
 ```
@@ -3685,6 +3732,7 @@ pub fn joback_tm_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::joback::joback_tm_propagate;
+// Invented inputs, not property data.
 let p = joback_tm_propagate([100.0], [5.0], None).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
@@ -3715,6 +3763,7 @@ pub fn joback_tc_u<T: Float>(
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::joback::joback_tc_u;
+// Invented inputs, not property data.
 let r = joback_tc_u(
     Measured::new(400.0, 2.0).unwrap(),
     Measured::new(0.3, 0.01).unwrap(),
@@ -3749,6 +3798,7 @@ pub fn joback_tc_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::joback::joback_tc_propagate;
+// Invented inputs, not property data.
 let p = joback_tc_propagate([400.0, 0.3], [2.0, 0.01], None).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
@@ -3779,6 +3829,7 @@ pub fn joback_pc_u<T: Float>(
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::joback::joback_pc_u;
+// Invented inputs, not property data.
 let r = joback_pc_u(
     Measured::new(10.0, 0.0).unwrap(),
     Measured::new(0.1, 0.001).unwrap(),
@@ -3813,6 +3864,7 @@ pub fn joback_pc_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::joback::joback_pc_propagate;
+// Invented inputs, not property data.
 let p = joback_pc_propagate([10.0, 0.1], [0.0, 0.001], None).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
@@ -3922,6 +3974,7 @@ pub fn joback_vc_u<T: Float>(
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::joback::joback_vc_u;
+// Invented inputs, not property data.
 let r = joback_vc_u(Measured::new(3.0, 0.5).unwrap()).unwrap();
 assert!(r.std_dev >= 0.0);
 ```
@@ -3953,6 +4006,7 @@ pub fn joback_vc_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::joback::joback_vc_propagate;
+// Invented inputs, not property data.
 let p = joback_vc_propagate([3.0], [0.5], None).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
@@ -3982,6 +4036,7 @@ pub fn joback_hf_u<T: Float>(
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::joback::joback_hf_u;
+// Invented inputs, not property data.
 let r = joback_hf_u(Measured::new(3.0, 0.5).unwrap()).unwrap();
 assert!(r.std_dev >= 0.0);
 ```
@@ -4013,6 +4068,7 @@ pub fn joback_hf_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::joback::joback_hf_propagate;
+// Invented inputs, not property data.
 let p = joback_hf_propagate([3.0], [0.5], None).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
@@ -4042,6 +4098,7 @@ pub fn joback_gf_u<T: Float>(
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::joback::joback_gf_u;
+// Invented inputs, not property data.
 let r = joback_gf_u(Measured::new(3.0, 0.5).unwrap()).unwrap();
 assert!(r.std_dev >= 0.0);
 ```
@@ -4073,6 +4130,7 @@ pub fn joback_gf_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::joback::joback_gf_propagate;
+// Invented inputs, not property data.
 let p = joback_gf_propagate([3.0], [0.5], None).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
@@ -4102,6 +4160,7 @@ pub fn joback_hvap_u<T: Float>(
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::joback::joback_hvap_u;
+// Invented inputs, not property data.
 let r = joback_hvap_u(Measured::new(3.0, 0.5).unwrap()).unwrap();
 assert!(r.std_dev >= 0.0);
 ```
@@ -4133,6 +4192,7 @@ pub fn joback_hvap_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::joback::joback_hvap_propagate;
+// Invented inputs, not property data.
 let p = joback_hvap_propagate([3.0], [0.5], None).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
@@ -4162,6 +4222,7 @@ pub fn joback_hfus_u<T: Float>(
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::joback::joback_hfus_u;
+// Invented inputs, not property data.
 let r = joback_hfus_u(Measured::new(3.0, 0.5).unwrap()).unwrap();
 assert!(r.std_dev >= 0.0);
 ```
@@ -4193,6 +4254,7 @@ pub fn joback_hfus_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::joback::joback_hfus_propagate;
+// Invented inputs, not property data.
 let p = joback_hfus_propagate([3.0], [0.5], None).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
@@ -4224,6 +4286,7 @@ pub fn lydersen_tc_u<T: Float>(
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::lydersen::lydersen_tc_u;
+// Invented inputs, not property data.
 let r = lydersen_tc_u(
     Measured::new(300.0, 2.0).unwrap(),
     Measured::new(0.25, 0.01).unwrap(),
@@ -4258,6 +4321,7 @@ pub fn lydersen_tc_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::lydersen::lydersen_tc_propagate;
+// Invented inputs, not property data.
 let p = lydersen_tc_propagate(
     [300.0, 0.25],
     [2.0, 0.01],
@@ -4293,6 +4357,7 @@ pub fn lydersen_pc_u<T: Float>(
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::lydersen::lydersen_pc_u;
+// Invented inputs, not property data.
 let r = lydersen_pc_u(
     Measured::new(100.0, 1.0).unwrap(),
     Measured::new(0.2, 0.01).unwrap(),
@@ -4327,6 +4392,7 @@ pub fn lydersen_pc_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::lydersen::lydersen_pc_propagate;
+// Invented inputs, not property data.
 let p = lydersen_pc_propagate([100.0, 0.2], [1.0, 0.01], None).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
@@ -4356,6 +4422,7 @@ pub fn lydersen_vc_u<T: Float>(
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::lydersen::lydersen_vc_u;
+// Invented inputs, not property data.
 let r = lydersen_vc_u(Measured::new(0.2, 0.01).unwrap()).unwrap();
 assert!(r.std_dev >= 0.0);
 ```
@@ -4387,6 +4454,7 @@ pub fn lydersen_vc_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::lydersen::lydersen_vc_propagate;
+// Invented inputs, not property data.
 let p = lydersen_vc_propagate([0.2], [0.01], None).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
@@ -4418,6 +4486,7 @@ pub fn lorentz_sigma_u<T: Float>(
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::mixture::lorentz_sigma_u;
+// Invented inputs, not property data.
 let r = lorentz_sigma_u(
     Measured::new(3.0, 0.1).unwrap(),
     Measured::new(3.5, 0.1).unwrap(),
@@ -4452,6 +4521,7 @@ pub fn lorentz_sigma_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::mixture::lorentz_sigma_propagate;
+// Invented inputs, not property data.
 let p = lorentz_sigma_propagate([3.0, 3.5], [0.1, 0.1], None).unwrap();
 assert!(p.output.std_dev >= 0.0);
 ```
@@ -4485,6 +4555,7 @@ pub fn berthelot_epsilon_u<T: Float>(
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::mixture::berthelot_epsilon_u;
+// Invented inputs, not property data.
 let r = berthelot_epsilon_u(
     Measured::new(100.0, 2.0).unwrap(),
     Measured::new(120.0, 2.0).unwrap(),
@@ -4520,6 +4591,7 @@ pub fn berthelot_epsilon_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::mixture::berthelot_epsilon_propagate;
+// Invented inputs, not property data.
 let p = berthelot_epsilon_propagate(
     [100.0, 120.0, 0.1],
     [2.0, 2.0, 0.01],
@@ -4561,6 +4633,7 @@ pub fn letsou_stiel_viscosity_u<T: Float>(
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::transport::letsou_stiel_viscosity_u;
+// Invented inputs, not property data.
 let r = letsou_stiel_viscosity_u(
     Measured::new(600.0, 5.0).unwrap(),
     Measured::new(3.0e6, 1.0e4).unwrap(),
@@ -4598,6 +4671,7 @@ pub fn letsou_stiel_viscosity_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::transport::letsou_stiel_viscosity_propagate;
+// Invented inputs, not property data.
 let p = letsou_stiel_viscosity_propagate(
     [600.0, 3.0e6, 0.3, 100.0, 350.0],
     [5.0, 1.0e4, 0.01, 1.0, 1.0],
@@ -4637,6 +4711,7 @@ pub fn chapman_enskog_viscosity_u<T: Float>(
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::transport::chapman_enskog_viscosity_u;
+// Invented inputs, not property data.
 let r = chapman_enskog_viscosity_u(
     Measured::new(30.0, 0.5).unwrap(),
     Measured::new(4.0, 0.05).unwrap(),
@@ -4673,6 +4748,7 @@ pub fn chapman_enskog_viscosity_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::transport::chapman_enskog_viscosity_propagate;
+// Invented inputs, not property data.
 let p = chapman_enskog_viscosity_propagate(
     [30.0, 4.0, 200.0, 400.0],
     [0.5, 0.05, 5.0, 2.0],
@@ -4712,6 +4788,7 @@ pub fn sato_riedel_conductivity_u<T: Float>(
 ```rust
 use ricemath_chem_props::uncertain::Measured;
 use ricemath_chem_props::transport::sato_riedel_conductivity_u;
+// Invented inputs, not property data.
 let r = sato_riedel_conductivity_u(
     Measured::new(600.0, 5.0).unwrap(),
     Measured::new(400.0, 2.0).unwrap(),
@@ -4748,6 +4825,7 @@ pub fn sato_riedel_conductivity_propagate<T: Float>(
 
 ```rust
 use ricemath_chem_props::transport::sato_riedel_conductivity_propagate;
+// Invented inputs, not property data.
 let p = sato_riedel_conductivity_propagate(
     [600.0, 400.0, 100.0, 300.0],
     [5.0, 2.0, 1.0, 1.0],
