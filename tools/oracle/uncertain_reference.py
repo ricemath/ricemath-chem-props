@@ -459,7 +459,13 @@ def main() -> None:
             grad = [mp.nstr(partial(fn, x, k), 30) for k in range(len(x))]
             tail = [str(len(x)), *p, mp.nstr(fn(*x), 30), *grad]
             # one row for the _u form and one for the _propagate form (the specs name both)
-            names = (fn.__name__ + "_u", fn.__name__ + "_propagate")
+            # a record form is the function record_eval; its form name is the last column
+            base, _, form = fn.__name__.partition("record_eval_")
+            if fn.__name__.startswith("record_eval_"):
+                base, tail = "record_eval", [*tail, form]
+            else:
+                base = fn.__name__
+            names = (base + "_u", base + "_propagate")
             lines.extend("\t".join([name, *tail]) for name in names)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
