@@ -2241,6 +2241,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **In plain words:** The lower-level form of [`eucken_conductivity_u`](#eucken_conductivity_u). It takes arrays and gives the gradient too.
 
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
 **Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
 
 **Result:** The result of `eucken_conductivity_u` and the full gradient, also for an exact input.
@@ -2266,6 +2268,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 ### eucken_modified_conductivity_propagate
 
 **In plain words:** The lower-level form of [`eucken_modified_conductivity_u`](#eucken_modified_conductivity_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
 
 **Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
 
@@ -2293,6 +2297,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **In plain words:** The lower-level form of [`antoine_pressure_u`](#antoine_pressure_u). It takes arrays and gives the gradient too.
 
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
 **Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
 
 **Result:** The result of `antoine_pressure_u` and the full gradient, also for an exact input.
@@ -2318,6 +2324,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 ### antoine_temperature_propagate
 
 **In plain words:** The lower-level form of [`antoine_temperature_u`](#antoine_temperature_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
 
 **Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
 
@@ -2345,6 +2353,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **In plain words:** The lower-level form of [`record_eval_u`](#record_eval_u). It takes arrays and gives the gradient too.
 
+**More detail:** The array holds one value. A correlation matrix, when given, must be `[[1.0]]`. The gradient holds the derivative with respect to `t`, also for an exact input.
+
 **Inputs:** The record, an array of one value, an array of one standard deviation, and an optional 1 by 1 correlation matrix.
 
 **Result:** The result of `record_eval_u` and the gradient, also for an exact input.
@@ -2370,6 +2380,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 ### lee_kesler_pressure_propagate
 
 **In plain words:** The lower-level form of [`lee_kesler_pressure_u`](#lee_kesler_pressure_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
 
 **Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
 
@@ -2397,6 +2409,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **In plain words:** The lower-level form of [`ambrose_walton_pressure_u`](#ambrose_walton_pressure_u). It takes arrays and gives the gradient too.
 
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
 **Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
 
 **Result:** The result of `ambrose_walton_pressure_u` and the full gradient, also for an exact input.
@@ -2422,6 +2436,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 ### acentric_factor_propagate
 
 **In plain words:** The lower-level form of [`acentric_factor_u`](#acentric_factor_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
 
 **Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
 
@@ -2449,6 +2465,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **In plain words:** The lower-level form of [`lee_kesler_acentric_u`](#lee_kesler_acentric_u). It takes arrays and gives the gradient too.
 
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
 **Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
 
 **Result:** The result of `lee_kesler_acentric_u` and the full gradient, also for an exact input.
@@ -2474,6 +2492,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 ### watson_enthalpy_propagate
 
 **In plain words:** The lower-level form of [`watson_enthalpy_u`](#watson_enthalpy_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
 
 **Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
 
@@ -2501,6 +2521,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **In plain words:** The lower-level form of [`pitzer_enthalpy_u`](#pitzer_enthalpy_u). It takes arrays and gives the gradient too.
 
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
 **Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
 
 **Result:** The result of `pitzer_enthalpy_u` and the full gradient, also for an exact input.
@@ -2527,6 +2549,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **In plain words:** The lower-level form of [`riedel_enthalpy_u`](#riedel_enthalpy_u). It takes arrays and gives the gradient too.
 
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
 **Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
 
 **Result:** The result of `riedel_enthalpy_u` and the full gradient, also for an exact input.
@@ -2552,6 +2576,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 ### chen_enthalpy_propagate
 
 **In plain words:** The lower-level form of [`chen_enthalpy_u`](#chen_enthalpy_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
 
 **Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
 
