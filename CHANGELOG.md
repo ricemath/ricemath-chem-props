@@ -7,6 +7,8 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased
 
+- New in the C library: each in-scope function has a `_u` form (one `rm_measured` for each input) and a `_propagate` form (arrays of values and standard deviations, an optional correlation matrix, the full gradient), in `double` and `_f32`. The result is an `rm_measured_out` with a note: 0, or kind + 256 * (input position + 1). `rm_chemprops_note_text` gives the text of the kind. The plain functions are unchanged.
+
 - New: a C# and .NET package, `RiceMath.ChemProps`, in `csharp/`. It calls the C library and has a method for every function except the two that split a status code.
 
 - New in the Rust crate: the temperature for a given value of the Wagner and DIPPR forms (`inverse` module), and the Kay and Lorentz-Berthelot mixture rules (`mixture` module).
