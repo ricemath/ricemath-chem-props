@@ -3344,6 +3344,2816 @@ is_inchikey = 1
 - `const char *rm_chemprops_error_kind_name(int32_t code);` returns the name of the kind, such as `invalid_input`. The text is static: do not change it and do not free it.
 - `const char *rm_chemprops_version(void);` returns the library version as a static text.
 
+### `cg_tc_u`
+
+- **In plain words:** The uncertainty form of `cg_tc`. Estimates the critical temperature of a chemical from its groups, by the Constantinou-Gani method.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_cg_tc_u(rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_cg_tc_u_f32(rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_cg_tc`. Result in K. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_cg_tc_u((rm_measured){2.0, 0.02}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `cg_tc`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `cg_tc_propagate`
+
+- **In plain words:** The uncertainty form of `cg_tc`. Estimates the critical temperature of a chemical from its groups, by the Constantinou-Gani method.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_cg_tc_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_cg_tc_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_cg_tc`. Result in K. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {2.0};
+double u[] = {0.02};
+double gradient[1];
+if (rm_chemprops_cg_tc_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `cg_tc`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `cg_pc_u`
+
+- **In plain words:** The uncertainty form of `cg_pc`. Estimates the critical pressure of a chemical from its groups, by the Constantinou-Gani method.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_cg_pc_u(rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_cg_pc_u_f32(rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_cg_pc`. Result in Pa. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_cg_pc_u((rm_measured){1.0, 0.01}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `cg_pc`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `cg_pc_propagate`
+
+- **In plain words:** The uncertainty form of `cg_pc`. Estimates the critical pressure of a chemical from its groups, by the Constantinou-Gani method.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_cg_pc_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_cg_pc_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_cg_pc`. Result in Pa. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {1.0};
+double u[] = {0.01};
+double gradient[1];
+if (rm_chemprops_cg_pc_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `cg_pc`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `cg_vc_u`
+
+- **In plain words:** The uncertainty form of `cg_vc`. Estimates the volume of one mole of a chemical at its critical point, by the Constantinou-Gani method.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_cg_vc_u(rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_cg_vc_u_f32(rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_cg_vc`. Result in m^3/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_cg_vc_u((rm_measured){0.3, 0.003}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `cg_vc`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `cg_vc_propagate`
+
+- **In plain words:** The uncertainty form of `cg_vc`. Estimates the volume of one mole of a chemical at its critical point, by the Constantinou-Gani method.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_cg_vc_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_cg_vc_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_cg_vc`. Result in m^3/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {0.3};
+double u[] = {0.003};
+double gradient[1];
+if (rm_chemprops_cg_vc_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `cg_vc`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `cg_tb_u`
+
+- **In plain words:** The uncertainty form of `cg_tb`. Estimates the normal boiling point of a chemical from its groups, by the Constantinou-Gani method.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_cg_tb_u(rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_cg_tb_u_f32(rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_cg_tb`. Result in K. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_cg_tb_u((rm_measured){2.0, 0.02}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `cg_tb`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `cg_tb_propagate`
+
+- **In plain words:** The uncertainty form of `cg_tb`. Estimates the normal boiling point of a chemical from its groups, by the Constantinou-Gani method.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_cg_tb_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_cg_tb_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_cg_tb`. Result in K. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {2.0};
+double u[] = {0.02};
+double gradient[1];
+if (rm_chemprops_cg_tb_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `cg_tb`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `cg_tm_u`
+
+- **In plain words:** The uncertainty form of `cg_tm`. Estimates the melting point of a chemical from its groups, by the Constantinou-Gani method.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_cg_tm_u(rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_cg_tm_u_f32(rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_cg_tm`. Result in K. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_cg_tm_u((rm_measured){2.0, 0.02}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `cg_tm`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `cg_tm_propagate`
+
+- **In plain words:** The uncertainty form of `cg_tm`. Estimates the melting point of a chemical from its groups, by the Constantinou-Gani method.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_cg_tm_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_cg_tm_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_cg_tm`. Result in K. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {2.0};
+double u[] = {0.02};
+double gradient[1];
+if (rm_chemprops_cg_tm_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `cg_tm`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `cg_omega_u`
+
+- **In plain words:** The uncertainty form of `cg_omega`. Estimates the acentric factor of a chemical from its groups, by the Constantinou-Gani method.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_cg_omega_u(rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_cg_omega_u_f32(rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_cg_omega`. Result in dimensionless. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_cg_omega_u((rm_measured){0.5, 0.005}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `cg_omega`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `cg_omega_propagate`
+
+- **In plain words:** The uncertainty form of `cg_omega`. Estimates the acentric factor of a chemical from its groups, by the Constantinou-Gani method.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_cg_omega_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_cg_omega_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_cg_omega`. Result in dimensionless. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {0.5};
+double u[] = {0.005};
+double gradient[1];
+if (rm_chemprops_cg_omega_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `cg_omega`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `rackett_volume_u`
+
+- **In plain words:** The uncertainty form of `rackett_volume`. Tells you the volume of one mole of a liquid at a given temperature. You need the critical point and the Rackett factor of the liquid.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_rackett_volume_u(rm_measured tc, rm_measured pc, rm_measured zra, rm_measured t, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_rackett_volume_u_f32(rm_measured_f32 tc, rm_measured_f32 pc, rm_measured_f32 zra, rm_measured_f32 t, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_rackett_volume`. Result in m^3/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_rackett_volume_u((rm_measured){500.0, 5}, (rm_measured){4.0e6, 4e+04}, (rm_measured){0.27, 0.0027}, (rm_measured){300.0, 3}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `rackett_volume`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `rackett_volume_propagate`
+
+- **In plain words:** The uncertainty form of `rackett_volume`. Tells you the volume of one mole of a liquid at a given temperature. You need the critical point and the Rackett factor of the liquid.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_rackett_volume_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_rackett_volume_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_rackett_volume`. Result in m^3/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {500.0, 4.0e6, 0.27, 300.0};
+double u[] = {5, 4e+04, 0.0027, 3};
+double gradient[4];
+if (rm_chemprops_rackett_volume_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `rackett_volume`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `rackett_volume_ref_u`
+
+- **In plain words:** The uncertainty form of `rackett_volume_ref`. Tells you the volume of one mole of a liquid at a new temperature. You know its volume at one other temperature.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_rackett_volume_ref_u(rm_measured tc, rm_measured zra, rm_measured t_ref, rm_measured v_ref, rm_measured t, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_rackett_volume_ref_u_f32(rm_measured_f32 tc, rm_measured_f32 zra, rm_measured_f32 t_ref, rm_measured_f32 v_ref, rm_measured_f32 t, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_rackett_volume_ref`. Result in m^3/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_rackett_volume_ref_u((rm_measured){500.0, 5}, (rm_measured){0.27, 0.0027}, (rm_measured){290.0, 2.9}, (rm_measured){1.0e-4, 1e-06}, (rm_measured){350.0, 3.5}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `rackett_volume_ref`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `rackett_volume_ref_propagate`
+
+- **In plain words:** The uncertainty form of `rackett_volume_ref`. Tells you the volume of one mole of a liquid at a new temperature. You know its volume at one other temperature.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_rackett_volume_ref_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_rackett_volume_ref_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_rackett_volume_ref`. Result in m^3/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {500.0, 0.27, 290.0, 1.0e-4, 350.0};
+double u[] = {5, 0.0027, 2.9, 1e-06, 3.5};
+double gradient[5];
+if (rm_chemprops_rackett_volume_ref_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `rackett_volume_ref`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `costald_volume_u`
+
+- **In plain words:** The uncertainty form of `costald_volume`. Tells you the volume of one mole of a liquid at a given temperature. Use it when you have the COSTALD characteristic volume and the acentric factor.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_costald_volume_u(rm_measured tc, rm_measured v_star, rm_measured omega, rm_measured t, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_costald_volume_u_f32(rm_measured_f32 tc, rm_measured_f32 v_star, rm_measured_f32 omega, rm_measured_f32 t, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_costald_volume`. Result in m^3/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_costald_volume_u((rm_measured){500.0, 5}, (rm_measured){1.0e-4, 1e-06}, (rm_measured){0.3, 0.003}, (rm_measured){300.0, 3}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `costald_volume`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `costald_volume_propagate`
+
+- **In plain words:** The uncertainty form of `costald_volume`. Tells you the volume of one mole of a liquid at a given temperature. Use it when you have the COSTALD characteristic volume and the acentric factor.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_costald_volume_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_costald_volume_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_costald_volume`. Result in m^3/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {500.0, 1.0e-4, 0.3, 300.0};
+double u[] = {5, 1e-06, 0.003, 3};
+double gradient[4];
+if (rm_chemprops_costald_volume_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `costald_volume`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `joback_tb_u`
+
+- **In plain words:** The uncertainty form of `joback_tb`. Estimates the normal boiling point of a chemical from the groups in its molecule.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_joback_tb_u(rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_tb_u_f32(rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_joback_tb`. Result in K. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_joback_tb_u((rm_measured){100.0, 1}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `joback_tb`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `joback_tb_propagate`
+
+- **In plain words:** The uncertainty form of `joback_tb`. Estimates the normal boiling point of a chemical from the groups in its molecule.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_joback_tb_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_tb_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_joback_tb`. Result in K. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {100.0};
+double u[] = {1};
+double gradient[1];
+if (rm_chemprops_joback_tb_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `joback_tb`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `joback_tm_u`
+
+- **In plain words:** The uncertainty form of `joback_tm`. Estimates the melting point of a chemical from the groups in its molecule.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_joback_tm_u(rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_tm_u_f32(rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_joback_tm`. Result in K. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_joback_tm_u((rm_measured){100.0, 1}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `joback_tm`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `joback_tm_propagate`
+
+- **In plain words:** The uncertainty form of `joback_tm`. Estimates the melting point of a chemical from the groups in its molecule.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_joback_tm_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_tm_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_joback_tm`. Result in K. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {100.0};
+double u[] = {1};
+double gradient[1];
+if (rm_chemprops_joback_tm_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `joback_tm`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `joback_tc_u`
+
+- **In plain words:** The uncertainty form of `joback_tc`. Estimates the critical temperature of a chemical. You need its boiling point and its group sum.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_joback_tc_u(rm_measured tb, rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_tc_u_f32(rm_measured_f32 tb, rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_joback_tc`. Result in K. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_joback_tc_u((rm_measured){400.0, 4}, (rm_measured){0.2, 0.002}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `joback_tc`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `joback_tc_propagate`
+
+- **In plain words:** The uncertainty form of `joback_tc`. Estimates the critical temperature of a chemical. You need its boiling point and its group sum.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_joback_tc_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_tc_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_joback_tc`. Result in K. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {400.0, 0.2};
+double u[] = {4, 0.002};
+double gradient[2];
+if (rm_chemprops_joback_tc_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `joback_tc`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `joback_pc_u`
+
+- **In plain words:** The uncertainty form of `joback_pc`. Estimates the critical pressure of a chemical. You need the number of atoms in a molecule and its group sum.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_joback_pc_u(rm_measured atoms, rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_pc_u_f32(rm_measured_f32 atoms, rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_joback_pc`. Result in Pa. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_joback_pc_u((rm_measured){30.0, 0.3}, (rm_measured){0.1, 0.001}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `joback_pc`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `joback_pc_propagate`
+
+- **In plain words:** The uncertainty form of `joback_pc`. Estimates the critical pressure of a chemical. You need the number of atoms in a molecule and its group sum.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_joback_pc_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_pc_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_joback_pc`. Result in Pa. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {30.0, 0.1};
+double u[] = {0.3, 0.001};
+double gradient[2];
+if (rm_chemprops_joback_pc_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `joback_pc`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `joback_vc_u`
+
+- **In plain words:** The uncertainty form of `joback_vc`. Estimates the volume of one mole of a chemical at its critical point.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_joback_vc_u(rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_vc_u_f32(rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_joback_vc`. Result in m^3/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_joback_vc_u((rm_measured){10.0, 0.1}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `joback_vc`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `joback_vc_propagate`
+
+- **In plain words:** The uncertainty form of `joback_vc`. Estimates the volume of one mole of a chemical at its critical point.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_joback_vc_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_vc_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_joback_vc`. Result in m^3/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {10.0};
+double u[] = {0.1};
+double gradient[1];
+if (rm_chemprops_joback_vc_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `joback_vc`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `joback_hf_u`
+
+- **In plain words:** The uncertainty form of `joback_hf`. Estimates the heat that is set free or taken in when one mole of an ideal gas forms from its elements.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_joback_hf_u(rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_hf_u_f32(rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_joback_hf`. Result in J/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_joback_hf_u((rm_measured){10.0, 0.1}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `joback_hf`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `joback_hf_propagate`
+
+- **In plain words:** The uncertainty form of `joback_hf`. Estimates the heat that is set free or taken in when one mole of an ideal gas forms from its elements.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_joback_hf_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_hf_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_joback_hf`. Result in J/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {10.0};
+double u[] = {0.1};
+double gradient[1];
+if (rm_chemprops_joback_hf_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `joback_hf`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `joback_gf_u`
+
+- **In plain words:** The uncertainty form of `joback_gf`. Estimates the Gibbs energy of formation of an ideal gas. It tells you if a chemical forms on its own from its elements.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_joback_gf_u(rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_gf_u_f32(rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_joback_gf`. Result in J/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_joback_gf_u((rm_measured){10.0, 0.1}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `joback_gf`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `joback_gf_propagate`
+
+- **In plain words:** The uncertainty form of `joback_gf`. Estimates the Gibbs energy of formation of an ideal gas. It tells you if a chemical forms on its own from its elements.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_joback_gf_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_gf_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_joback_gf`. Result in J/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {10.0};
+double u[] = {0.1};
+double gradient[1];
+if (rm_chemprops_joback_gf_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `joback_gf`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `joback_hvap_u`
+
+- **In plain words:** The uncertainty form of `joback_hvap`. Estimates the heat that turns one mole of liquid into gas at the normal boiling point.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_joback_hvap_u(rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_hvap_u_f32(rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_joback_hvap`. Result in J/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_joback_hvap_u((rm_measured){10.0, 0.1}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `joback_hvap`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `joback_hvap_propagate`
+
+- **In plain words:** The uncertainty form of `joback_hvap`. Estimates the heat that turns one mole of liquid into gas at the normal boiling point.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_joback_hvap_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_hvap_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_joback_hvap`. Result in J/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {10.0};
+double u[] = {0.1};
+double gradient[1];
+if (rm_chemprops_joback_hvap_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `joback_hvap`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `joback_hfus_u`
+
+- **In plain words:** The uncertainty form of `joback_hfus`. Estimates the heat that melts one mole of a solid at its melting point.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_joback_hfus_u(rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_hfus_u_f32(rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_joback_hfus`. Result in J/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_joback_hfus_u((rm_measured){10.0, 0.1}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `joback_hfus`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `joback_hfus_propagate`
+
+- **In plain words:** The uncertainty form of `joback_hfus`. Estimates the heat that melts one mole of a solid at its melting point.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_joback_hfus_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_joback_hfus_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_joback_hfus`. Result in J/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {10.0};
+double u[] = {0.1};
+double gradient[1];
+if (rm_chemprops_joback_hfus_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `joback_hfus`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `lydersen_tc_u`
+
+- **In plain words:** The uncertainty form of `lydersen_tc`. Estimates the critical temperature of a chemical. You need its boiling point and its Lydersen group sum.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_lydersen_tc_u(rm_measured tb, rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_lydersen_tc_u_f32(rm_measured_f32 tb, rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_lydersen_tc`. Result in K. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_lydersen_tc_u((rm_measured){300.0, 3}, (rm_measured){0.25, 0.0025}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `lydersen_tc`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `lydersen_tc_propagate`
+
+- **In plain words:** The uncertainty form of `lydersen_tc`. Estimates the critical temperature of a chemical. You need its boiling point and its Lydersen group sum.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_lydersen_tc_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_lydersen_tc_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_lydersen_tc`. Result in K. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {300.0, 0.25};
+double u[] = {3, 0.0025};
+double gradient[2];
+if (rm_chemprops_lydersen_tc_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `lydersen_tc`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `lydersen_pc_u`
+
+- **In plain words:** The uncertainty form of `lydersen_pc`. Estimates the critical pressure of a chemical. You need its molar mass and its Lydersen group sum.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_lydersen_pc_u(rm_measured mw, rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_lydersen_pc_u_f32(rm_measured_f32 mw, rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_lydersen_pc`. Result in Pa. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_lydersen_pc_u((rm_measured){100.0, 1}, (rm_measured){0.2, 0.002}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `lydersen_pc`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `lydersen_pc_propagate`
+
+- **In plain words:** The uncertainty form of `lydersen_pc`. Estimates the critical pressure of a chemical. You need its molar mass and its Lydersen group sum.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_lydersen_pc_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_lydersen_pc_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_lydersen_pc`. Result in Pa. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {100.0, 0.2};
+double u[] = {1, 0.002};
+double gradient[2];
+if (rm_chemprops_lydersen_pc_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `lydersen_pc`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `lydersen_vc_u`
+
+- **In plain words:** The uncertainty form of `lydersen_vc`. Estimates the volume of one mole of a chemical at its critical point.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_lydersen_vc_u(rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_lydersen_vc_u_f32(rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_lydersen_vc`. Result in m^3/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_lydersen_vc_u((rm_measured){0.2, 0.002}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `lydersen_vc`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `lydersen_vc_propagate`
+
+- **In plain words:** The uncertainty form of `lydersen_vc`. Estimates the volume of one mole of a chemical at its critical point.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_lydersen_vc_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_lydersen_vc_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_lydersen_vc`. Result in m^3/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {0.2};
+double u[] = {0.002};
+double gradient[1];
+if (rm_chemprops_lydersen_vc_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `lydersen_vc`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `letsou_stiel_viscosity_u`
+
+- **In plain words:** The uncertainty form of `letsou_stiel_viscosity`. Estimates the viscosity of a liquid at a high temperature. Use it when you know the critical point and the acentric factor.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_letsou_stiel_viscosity_u(rm_measured tc, rm_measured pc, rm_measured omega, rm_measured mw, rm_measured t, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_letsou_stiel_viscosity_u_f32(rm_measured_f32 tc, rm_measured_f32 pc, rm_measured_f32 omega, rm_measured_f32 mw, rm_measured_f32 t, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_letsou_stiel_viscosity`. Result in Pa s. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_letsou_stiel_viscosity_u((rm_measured){600.0, 6}, (rm_measured){3.0e6, 3e+04}, (rm_measured){0.3, 0.003}, (rm_measured){100.0, 1}, (rm_measured){350.0, 3.5}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `letsou_stiel_viscosity`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `letsou_stiel_viscosity_propagate`
+
+- **In plain words:** The uncertainty form of `letsou_stiel_viscosity`. Estimates the viscosity of a liquid at a high temperature. Use it when you know the critical point and the acentric factor.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_letsou_stiel_viscosity_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_letsou_stiel_viscosity_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_letsou_stiel_viscosity`. Result in Pa s. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {600.0, 3.0e6, 0.3, 100.0, 350.0};
+double u[] = {6, 3e+04, 0.003, 1, 3.5};
+double gradient[5];
+if (rm_chemprops_letsou_stiel_viscosity_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `letsou_stiel_viscosity`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `chapman_enskog_viscosity_u`
+
+- **In plain words:** The uncertainty form of `chapman_enskog_viscosity`. Estimates the viscosity of a dilute gas at a given temperature. You need the size and the stickiness of the molecule.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_chapman_enskog_viscosity_u(rm_measured mw, rm_measured sigma, rm_measured eps_k, rm_measured t, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_chapman_enskog_viscosity_u_f32(rm_measured_f32 mw, rm_measured_f32 sigma, rm_measured_f32 eps_k, rm_measured_f32 t, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_chapman_enskog_viscosity`. Result in Pa s. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_chapman_enskog_viscosity_u((rm_measured){30.0, 0.3}, (rm_measured){4.0, 0.04}, (rm_measured){200.0, 2}, (rm_measured){400.0, 4}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `chapman_enskog_viscosity`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `chapman_enskog_viscosity_propagate`
+
+- **In plain words:** The uncertainty form of `chapman_enskog_viscosity`. Estimates the viscosity of a dilute gas at a given temperature. You need the size and the stickiness of the molecule.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_chapman_enskog_viscosity_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_chapman_enskog_viscosity_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_chapman_enskog_viscosity`. Result in Pa s. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {30.0, 4.0, 200.0, 400.0};
+double u[] = {0.3, 0.04, 2, 4};
+double gradient[4];
+if (rm_chemprops_chapman_enskog_viscosity_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `chapman_enskog_viscosity`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `sato_riedel_conductivity_u`
+
+- **In plain words:** The uncertainty form of `sato_riedel_conductivity`. Estimates how well a liquid carries heat. You need its critical and boiling temperatures.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_sato_riedel_conductivity_u(rm_measured tc, rm_measured tb, rm_measured mw, rm_measured t, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_sato_riedel_conductivity_u_f32(rm_measured_f32 tc, rm_measured_f32 tb, rm_measured_f32 mw, rm_measured_f32 t, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_sato_riedel_conductivity`. Result in W/(m K). `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_sato_riedel_conductivity_u((rm_measured){600.0, 6}, (rm_measured){400.0, 4}, (rm_measured){100.0, 1}, (rm_measured){300.0, 3}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `sato_riedel_conductivity`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `sato_riedel_conductivity_propagate`
+
+- **In plain words:** The uncertainty form of `sato_riedel_conductivity`. Estimates how well a liquid carries heat. You need its critical and boiling temperatures.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_sato_riedel_conductivity_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_sato_riedel_conductivity_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_sato_riedel_conductivity`. Result in W/(m K). `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {600.0, 400.0, 100.0, 300.0};
+double u[] = {6, 4, 1, 3};
+double gradient[4];
+if (rm_chemprops_sato_riedel_conductivity_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `sato_riedel_conductivity`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `eucken_conductivity_u`
+
+- **In plain words:** The uncertainty form of `eucken_conductivity`. Estimates how well a dilute gas carries heat. You know its viscosity and its heat capacity.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_eucken_conductivity_u(rm_measured mw, rm_measured cv, rm_measured eta, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_eucken_conductivity_u_f32(rm_measured_f32 mw, rm_measured_f32 cv, rm_measured_f32 eta, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_eucken_conductivity`. Result in W/(m K). `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_eucken_conductivity_u((rm_measured){44.0, 0.44}, (rm_measured){30.0, 0.3}, (rm_measured){1.0e-5, 1e-07}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `eucken_conductivity`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `eucken_conductivity_propagate`
+
+- **In plain words:** The uncertainty form of `eucken_conductivity`. Estimates how well a dilute gas carries heat. You know its viscosity and its heat capacity.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_eucken_conductivity_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_eucken_conductivity_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_eucken_conductivity`. Result in W/(m K). `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {44.0, 30.0, 1.0e-5};
+double u[] = {0.44, 0.3, 1e-07};
+double gradient[3];
+if (rm_chemprops_eucken_conductivity_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `eucken_conductivity`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `eucken_modified_conductivity_u`
+
+- **In plain words:** The uncertainty form of `eucken_modified_conductivity`. Estimates how well a dilute gas carries heat. It is a closer fit than `eucken_conductivity` for molecules with more than one atom.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_eucken_modified_conductivity_u(rm_measured mw, rm_measured cv, rm_measured eta, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_eucken_modified_conductivity_u_f32(rm_measured_f32 mw, rm_measured_f32 cv, rm_measured_f32 eta, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_eucken_modified_conductivity`. Result in W/(m K). `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_eucken_modified_conductivity_u((rm_measured){44.0, 0.44}, (rm_measured){30.0, 0.3}, (rm_measured){1.0e-5, 1e-07}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `eucken_modified_conductivity`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `eucken_modified_conductivity_propagate`
+
+- **In plain words:** The uncertainty form of `eucken_modified_conductivity`. Estimates how well a dilute gas carries heat. It is a closer fit than `eucken_conductivity` for molecules with more than one atom.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_eucken_modified_conductivity_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_eucken_modified_conductivity_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_eucken_modified_conductivity`. Result in W/(m K). `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {44.0, 30.0, 1.0e-5};
+double u[] = {0.44, 0.3, 1e-07};
+double gradient[3];
+if (rm_chemprops_eucken_modified_conductivity_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `eucken_modified_conductivity`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `antoine_pressure_u`
+
+- **In plain words:** The uncertainty form of `antoine_pressure`. Tells you the vapor pressure of a liquid at a given temperature. You need the three Antoine numbers of the liquid.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_antoine_pressure_u(rm_measured a, rm_measured b, rm_measured c, rm_measured t, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_antoine_pressure_u_f32(rm_measured_f32 a, rm_measured_f32 b, rm_measured_f32 c, rm_measured_f32 t, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_antoine_pressure`. Result in Pa. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_antoine_pressure_u((rm_measured){5.0, 0.05}, (rm_measured){1200.0, 12}, (rm_measured){-40.0, 0.4}, (rm_measured){350.0, 3.5}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `antoine_pressure`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `antoine_pressure_propagate`
+
+- **In plain words:** The uncertainty form of `antoine_pressure`. Tells you the vapor pressure of a liquid at a given temperature. You need the three Antoine numbers of the liquid.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_antoine_pressure_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_antoine_pressure_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_antoine_pressure`. Result in Pa. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {5.0, 1200.0, -40.0, 350.0};
+double u[] = {0.05, 12, 0.4, 3.5};
+double gradient[4];
+if (rm_chemprops_antoine_pressure_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `antoine_pressure`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `antoine_temperature_u`
+
+- **In plain words:** The uncertainty form of `antoine_temperature`. Tells you at which temperature a liquid has a given vapor pressure. It is the reverse of `antoine_pressure`. You need the same three Antoine numbers.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_antoine_temperature_u(rm_measured a, rm_measured b, rm_measured c, rm_measured p, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_antoine_temperature_u_f32(rm_measured_f32 a, rm_measured_f32 b, rm_measured_f32 c, rm_measured_f32 p, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_antoine_temperature`. Result in K. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_antoine_temperature_u((rm_measured){5.0, 0.05}, (rm_measured){1200.0, 12}, (rm_measured){-40.0, 0.4}, (rm_measured){1.0e3, 10}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `antoine_temperature`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `antoine_temperature_propagate`
+
+- **In plain words:** The uncertainty form of `antoine_temperature`. Tells you at which temperature a liquid has a given vapor pressure. It is the reverse of `antoine_pressure`. You need the same three Antoine numbers.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_antoine_temperature_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_antoine_temperature_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_antoine_temperature`. Result in K. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {5.0, 1200.0, -40.0, 1.0e3};
+double u[] = {0.05, 12, 0.4, 10};
+double gradient[4];
+if (rm_chemprops_antoine_temperature_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `antoine_temperature`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `lee_kesler_pressure_u`
+
+- **In plain words:** The uncertainty form of `lee_kesler_pressure`. Gives a rough vapor pressure when you know only the critical point and the acentric factor. You need no fitted numbers.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_lee_kesler_pressure_u(rm_measured tc, rm_measured pc, rm_measured omega, rm_measured t, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_lee_kesler_pressure_u_f32(rm_measured_f32 tc, rm_measured_f32 pc, rm_measured_f32 omega, rm_measured_f32 t, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_lee_kesler_pressure`. Result in Pa. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_lee_kesler_pressure_u((rm_measured){560.0, 5.6}, (rm_measured){4.5e6, 4.5e+04}, (rm_measured){0.35, 0.0035}, (rm_measured){300.0, 3}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `lee_kesler_pressure`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `lee_kesler_pressure_propagate`
+
+- **In plain words:** The uncertainty form of `lee_kesler_pressure`. Gives a rough vapor pressure when you know only the critical point and the acentric factor. You need no fitted numbers.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_lee_kesler_pressure_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_lee_kesler_pressure_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_lee_kesler_pressure`. Result in Pa. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {560.0, 4.5e6, 0.35, 300.0};
+double u[] = {5.6, 4.5e+04, 0.0035, 3};
+double gradient[4];
+if (rm_chemprops_lee_kesler_pressure_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `lee_kesler_pressure`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `ambrose_walton_pressure_u`
+
+- **In plain words:** The uncertainty form of `ambrose_walton_pressure`. Gives a rough vapor pressure from the critical point and the acentric factor. It is another way to do what `lee_kesler_pressure` does.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_ambrose_walton_pressure_u(rm_measured tc, rm_measured pc, rm_measured omega, rm_measured t, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_ambrose_walton_pressure_u_f32(rm_measured_f32 tc, rm_measured_f32 pc, rm_measured_f32 omega, rm_measured_f32 t, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_ambrose_walton_pressure`. Result in Pa. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_ambrose_walton_pressure_u((rm_measured){560.0, 5.6}, (rm_measured){4.5e6, 4.5e+04}, (rm_measured){0.35, 0.0035}, (rm_measured){300.0, 3}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `ambrose_walton_pressure`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `ambrose_walton_pressure_propagate`
+
+- **In plain words:** The uncertainty form of `ambrose_walton_pressure`. Gives a rough vapor pressure from the critical point and the acentric factor. It is another way to do what `lee_kesler_pressure` does.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_ambrose_walton_pressure_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_ambrose_walton_pressure_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_ambrose_walton_pressure`. Result in Pa. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {560.0, 4.5e6, 0.35, 300.0};
+double u[] = {5.6, 4.5e+04, 0.0035, 3};
+double gradient[4];
+if (rm_chemprops_ambrose_walton_pressure_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `ambrose_walton_pressure`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `acentric_factor_u`
+
+- **In plain words:** The uncertainty form of `acentric_factor`. Tells you the acentric factor of a chemical. You need its critical pressure and its vapor pressure at 0.7 times its critical temperature.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_acentric_factor_u(rm_measured pc, rm_measured psat, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_acentric_factor_u_f32(rm_measured_f32 pc, rm_measured_f32 psat, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_acentric_factor`. Result dimensionless. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_acentric_factor_u((rm_measured){4.5e6, 4.5e+04}, (rm_measured){5.0e5, 5e+03}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `acentric_factor`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `acentric_factor_propagate`
+
+- **In plain words:** The uncertainty form of `acentric_factor`. Tells you the acentric factor of a chemical. You need its critical pressure and its vapor pressure at 0.7 times its critical temperature.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_acentric_factor_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_acentric_factor_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_acentric_factor`. Result dimensionless. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {4.5e6, 5.0e5};
+double u[] = {4.5e+04, 5e+03};
+double gradient[2];
+if (rm_chemprops_acentric_factor_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `acentric_factor`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `lee_kesler_acentric_u`
+
+- **In plain words:** The uncertainty form of `lee_kesler_acentric`. Estimates the acentric factor when you know the critical point and the normal boiling point. Use it when you have no vapor pressure at 0.7 times the critical temperature.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_lee_kesler_acentric_u(rm_measured tc, rm_measured pc, rm_measured tb, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_lee_kesler_acentric_u_f32(rm_measured_f32 tc, rm_measured_f32 pc, rm_measured_f32 tb, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_lee_kesler_acentric`. Result dimensionless. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_lee_kesler_acentric_u((rm_measured){640.0, 6.4}, (rm_measured){3.2e6, 3.2e+04}, (rm_measured){400.0, 4}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `lee_kesler_acentric`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `lee_kesler_acentric_propagate`
+
+- **In plain words:** The uncertainty form of `lee_kesler_acentric`. Estimates the acentric factor when you know the critical point and the normal boiling point. Use it when you have no vapor pressure at 0.7 times the critical temperature.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_lee_kesler_acentric_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_lee_kesler_acentric_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_lee_kesler_acentric`. Result dimensionless. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {640.0, 3.2e6, 400.0};
+double u[] = {6.4, 3.2e+04, 4};
+double gradient[3];
+if (rm_chemprops_lee_kesler_acentric_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `lee_kesler_acentric`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `watson_enthalpy_u`
+
+- **In plain words:** The uncertainty form of `watson_enthalpy`. Tells you the heat that turns one mole of liquid into gas at a new temperature. You know this heat at one other temperature.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_watson_enthalpy_u(rm_measured tc, rm_measured t_ref, rm_measured h_ref, rm_measured n, rm_measured t, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_watson_enthalpy_u_f32(rm_measured_f32 tc, rm_measured_f32 t_ref, rm_measured_f32 h_ref, rm_measured_f32 n, rm_measured_f32 t, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_watson_enthalpy`. Result in the unit of `h_ref`. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_watson_enthalpy_u((rm_measured){560.0, 5.6}, (rm_measured){350.0, 3.5}, (rm_measured){30000.0, 300}, (rm_measured){0.38, 0.0038}, (rm_measured){300.0, 3}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `watson_enthalpy`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `watson_enthalpy_propagate`
+
+- **In plain words:** The uncertainty form of `watson_enthalpy`. Tells you the heat that turns one mole of liquid into gas at a new temperature. You know this heat at one other temperature.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_watson_enthalpy_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_watson_enthalpy_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_watson_enthalpy`. Result in the unit of `h_ref`. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {560.0, 350.0, 30000.0, 0.38, 300.0};
+double u[] = {5.6, 3.5, 300, 0.0038, 3};
+double gradient[5];
+if (rm_chemprops_watson_enthalpy_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `watson_enthalpy`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `pitzer_enthalpy_u`
+
+- **In plain words:** The uncertainty form of `pitzer_enthalpy`. Tells you the heat that turns one mole of liquid into gas at a given temperature. You need only the critical temperature and the acentric factor.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_pitzer_enthalpy_u(rm_measured tc, rm_measured omega, rm_measured t, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_pitzer_enthalpy_u_f32(rm_measured_f32 tc, rm_measured_f32 omega, rm_measured_f32 t, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_pitzer_enthalpy`. Result in J/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_pitzer_enthalpy_u((rm_measured){560.0, 5.6}, (rm_measured){0.35, 0.0035}, (rm_measured){300.0, 3}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `pitzer_enthalpy`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `pitzer_enthalpy_propagate`
+
+- **In plain words:** The uncertainty form of `pitzer_enthalpy`. Tells you the heat that turns one mole of liquid into gas at a given temperature. You need only the critical temperature and the acentric factor.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_pitzer_enthalpy_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_pitzer_enthalpy_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_pitzer_enthalpy`. Result in J/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {560.0, 0.35, 300.0};
+double u[] = {5.6, 0.0035, 3};
+double gradient[3];
+if (rm_chemprops_pitzer_enthalpy_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `pitzer_enthalpy`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `riedel_enthalpy_u`
+
+- **In plain words:** The uncertainty form of `riedel_enthalpy`. Tells you the heat that turns one mole of liquid into gas at the normal boiling point. You need the critical point and the boiling point.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_riedel_enthalpy_u(rm_measured tc, rm_measured pc, rm_measured tb, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_riedel_enthalpy_u_f32(rm_measured_f32 tc, rm_measured_f32 pc, rm_measured_f32 tb, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_riedel_enthalpy`. Result in J/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_riedel_enthalpy_u((rm_measured){560.0, 5.6}, (rm_measured){4.5e6, 4.5e+04}, (rm_measured){350.0, 3.5}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `riedel_enthalpy`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `riedel_enthalpy_propagate`
+
+- **In plain words:** The uncertainty form of `riedel_enthalpy`. Tells you the heat that turns one mole of liquid into gas at the normal boiling point. You need the critical point and the boiling point.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_riedel_enthalpy_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_riedel_enthalpy_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_riedel_enthalpy`. Result in J/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {560.0, 4.5e6, 350.0};
+double u[] = {5.6, 4.5e+04, 3.5};
+double gradient[3];
+if (rm_chemprops_riedel_enthalpy_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `riedel_enthalpy`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `chen_enthalpy_u`
+
+- **In plain words:** The uncertainty form of `chen_enthalpy`. Tells you the heat that turns one mole of liquid into gas at the normal boiling point. It is another way to do what `riedel_enthalpy` does.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_chen_enthalpy_u(rm_measured tc, rm_measured pc, rm_measured tb, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_chen_enthalpy_u_f32(rm_measured_f32 tc, rm_measured_f32 pc, rm_measured_f32 tb, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_chen_enthalpy`. Result in J/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_chen_enthalpy_u((rm_measured){560.0, 5.6}, (rm_measured){4.5e6, 4.5e+04}, (rm_measured){350.0, 3.5}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `chen_enthalpy`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `chen_enthalpy_propagate`
+
+- **In plain words:** The uncertainty form of `chen_enthalpy`. Tells you the heat that turns one mole of liquid into gas at the normal boiling point. It is another way to do what `riedel_enthalpy` does.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_chen_enthalpy_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_chen_enthalpy_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_chen_enthalpy`. Result in J/mol. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {560.0, 4.5e6, 350.0};
+double u[] = {5.6, 4.5e+04, 3.5};
+double gradient[3];
+if (rm_chemprops_chen_enthalpy_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `chen_enthalpy`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `lorentz_sigma_u`
+
+- **In plain words:** The uncertainty form of `lorentz_sigma`. Computes `lorentz_sigma`.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_lorentz_sigma_u(rm_measured sigma_i, rm_measured sigma_j, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_lorentz_sigma_u_f32(rm_measured_f32 sigma_i, rm_measured_f32 sigma_j, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_lorentz_sigma`. Result in caller input units. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_lorentz_sigma_u((rm_measured){3.0, 0.03}, (rm_measured){3.5, 0.035}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `lorentz_sigma`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `lorentz_sigma_propagate`
+
+- **In plain words:** The uncertainty form of `lorentz_sigma`. Computes `lorentz_sigma`.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_lorentz_sigma_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_lorentz_sigma_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_lorentz_sigma`. Result in caller input units. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {3.0, 3.5};
+double u[] = {0.03, 0.035};
+double gradient[2];
+if (rm_chemprops_lorentz_sigma_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `lorentz_sigma`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `berthelot_epsilon_u`
+
+- **In plain words:** The uncertainty form of `berthelot_epsilon`. Computes `berthelot_epsilon`.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_berthelot_epsilon_u(rm_measured eps_i, rm_measured eps_j, rm_measured k_ij, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_berthelot_epsilon_u_f32(rm_measured_f32 eps_i, rm_measured_f32 eps_j, rm_measured_f32 k_ij, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_berthelot_epsilon`. Result in caller input units. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_berthelot_epsilon_u((rm_measured){100.0, 1}, (rm_measured){120.0, 1.2}, (rm_measured){0.1, 0.001}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `berthelot_epsilon`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `berthelot_epsilon_propagate`
+
+- **In plain words:** The uncertainty form of `berthelot_epsilon`. Computes `berthelot_epsilon`.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_berthelot_epsilon_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_berthelot_epsilon_propagate_f32(const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_berthelot_epsilon`. Result in caller input units. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {100.0, 120.0, 0.1};
+double u[] = {1, 1.2, 0.001};
+double gradient[3];
+if (rm_chemprops_berthelot_epsilon_propagate(x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `berthelot_epsilon`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `record_eval_u`
+
+- **In plain words:** The uncertainty form of `record_eval`. Works out the property of a record at a temperature. It picks the right equation from the form of the record.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_record_eval_u(const RmChempropsRecord *record, rm_measured t, rm_measured_out *out, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_record_eval_u_f32(const RmChempropsRecord *record, rm_measured_f32 t, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. Each input is one `rm_measured` (`value`, `std_dev`). The result is one `rm_measured_out` with the value, the standard deviation and a note.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `std_dev` of each input | `double` | as the input | the standard deviation of the input | finite, not below 0 |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_record_eval`. Result in the unit of the record form. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+/* record: filled by rm_chemprops_parse_record */
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+if (rm_chemprops_record_eval_u(&record, (rm_measured){300.0, 3}, &result, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `record_eval`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
+### `record_eval_propagate`
+
+- **In plain words:** The uncertainty form of `record_eval`. Works out the property of a record at a temperature. It picks the right equation from the form of the record.
+- **Call:**
+
+  ```c
+  int32_t rm_chemprops_record_eval_propagate(const RmChempropsRecord *record, const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail);
+  int32_t rm_chemprops_record_eval_propagate_f32(const RmChempropsRecord *record, const float *x, const float *u, const float *r, rm_measured_out_f32 *out, float *gradient, RmChempropsErrorDetail *detail);
+  ```
+
+  The first form uses `double`. The `_f32` form uses `float`. It computes in `double` and rounds once at the end. `x` holds the values, `u` the standard deviations, and `r` the optional correlation matrix (row-major, `NULL` for no correlation). `gradient` receives all partial derivatives, also those of an input with zero standard deviation.
+- **Inputs:** all pointers must be readable, aligned and not null, except `r` and `detail`. The call writes the outputs only on success. Pass `NULL` for `detail` if you do not need the error detail.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double *` | as the inputs | the input values, in the order of the plain function | each finite |
+  | `u` | `double *` | as the inputs | the standard deviations | finite, not below 0 |
+  | `r` | `double *` | none | the correlation matrix, row-major | may be `NULL`; symmetric, unit diagonal, positive semidefinite |
+  | `out` | `rm_measured_out *` | see Result | Receives value, standard deviation and note | not null |
+  | `gradient` | `double *` | per input | Receives the partial derivatives | not null |
+  | `detail` | `RmChempropsErrorDetail *` | none | Receives the error detail | may be `NULL` |
+
+- **Result:** the function returns an `int32_t` status. The value has the same bits as the plain result of `rm_chemprops_record_eval`. Result in the unit of the record form. `note` is 0, or kind + 256 * (input position + 1): kind 1 `RM_CHEMPROPS_NOTE_NEAR_LIMIT` names an input whose interval of 2 standard deviations leaves its range. `rm_chemprops_note_text` gives the text of the kind.
+- **Errors:** status `RM_CHEMPROPS_NULL_POINTER` (3) when a required pointer is `NULL`. Status `RM_CHEMPROPS_INVALID_INPUT` (1) when a standard deviation is negative, infinite or NaN (`detail.field` is `std_dev`), when the correlation matrix is not valid (`detail.field` is `r`), or as for the plain function. Status `RM_CHEMPROPS_NO_VALUE` (2) when the result has no standard deviation here, for example near a pole. A failed call writes no output.
+- **Example:**
+
+```c
+/* record: filled by rm_chemprops_parse_record */
+RmChempropsErrorDetail detail = {0};
+rm_measured_out result = {0};
+double x[] = {300.0};
+double u[] = {3};
+double gradient[1];
+if (rm_chemprops_record_eval_propagate(&record, x, u, NULL, &result, gradient, &detail) == RM_CHEMPROPS_OK) {
+    printf("%.15g +/- %.15g\n", result.value, result.std_dev);
+}
+```
+
+- **Method:** first-order propagation with the full gradient of `record_eval`: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] over all input pairs.
+
 ## Errors
 
 A status code of 0 means success. Any other code is a failure.
