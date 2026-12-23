@@ -47,10 +47,8 @@ static void expansion_check(HMODULE module) {
         char line[2048];
         while (fgets(line, sizeof line, ref) != NULL) {
             if (line[0] == '#') { continue; }
-            char *col[6] = {0}; size_t columns = 0; char *token = strtok(line, "	
-");
-            while (token != NULL && columns < 6) { col[columns++] = token; token = strtok(NULL, "	
-"); }
+            char *col[6] = {0}; size_t columns = 0; char *token = strtok(line, "\t\r\n");
+            while (token != NULL && columns < 6) { col[columns++] = token; token = strtok(NULL, "\t\r\n"); }
             harness_check(columns == (file == 0 ? 6u : 5u)); if (columns != (file == 0 ? 6u : 5u)) { continue; }
             double a[16] = {0}; double b[16] = {0}; double e[3] = {0};
             size_t n = expansion_numbers(col[1], a); size_t m = file == 0 ? 0 : expansion_numbers(col[2], b);
