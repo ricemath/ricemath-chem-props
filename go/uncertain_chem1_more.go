@@ -4,7 +4,10 @@ import "math"
 
 // The density functions and the record evaluation of the first group.
 
-const rackettExponent = 2.0 / 7.0
+const (
+	rackettExponent    = 2.0 / 7.0
+	rackettGasConstant = 8.31446261815324
+)
 
 // powE returns w^(2/7) and its slope in w; the slope is infinite at w = 0.
 func powE(w float64) (float64, float64) {
@@ -39,7 +42,7 @@ var rackettSpec = chemSpec{
 		w := (tc - t) / tc
 		we, dwe := powE(w)
 		p := 1 + we
-		v := ((gasConstant * tc) / pc) * math.Pow(zra, p)
+		v := ((rackettGasConstant * tc) / pc) * math.Pow(zra, p)
 		dvdp := v * math.Log(zra)
 		dtc := v/tc + mul0(dvdp, dwe*(t/(tc*tc)))
 		dt := mul0(dvdp, dwe*(-1/tc))
@@ -239,7 +242,7 @@ func recordSpec[T Float](r *Record[T]) chemSpec {
 	return chemSpec{
 		names: []string{"t"},
 		plain: func(x []float64) (float64, error) {
-			v, err := RecordEval(r, x[0])
+			v, err := RecordEval(r, T(x[0]))
 			return float64(v), err
 		},
 		grad: func(x []float64) []float64 {
