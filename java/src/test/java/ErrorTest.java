@@ -85,6 +85,11 @@ public final class ErrorTest {
     Process p = pb.start();
     String text = new String(p.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
     p.waitFor();
+    if (text.trim().equals("loaded")) {
+      // A bad property falls back to the library packed in the jar, which must then hold a native folder.
+      check(ErrorTest.class.getClassLoader().getResource("native") != null, "loaded without a packed library");
+      return text;
+    }
     check(text.contains("ricemath.chem-props.lib") && text.contains("libricemath_chem_props_capi.so"),
         "loader message: " + text);
     return text;
