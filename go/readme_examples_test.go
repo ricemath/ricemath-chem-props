@@ -126,7 +126,7 @@ func TestReadmeHasASectionForEveryFunction(t *testing.T) {
 			}
 		}
 	}
-	if count != 75 {
-		t.Errorf("expected 75 exported functions, found %d", count)
+	if count != 115 {
+		t.Errorf("expected 115 exported functions, found %d", count)
 	}
 }

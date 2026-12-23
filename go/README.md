@@ -191,6 +191,46 @@ Each name links to its section. All numerical functions are generic over `T Floa
 | [`RecordEval`](#recordeval) | Works out the property of a record at a temperature. |
 | [`IsInchikey`](#isinchikey) | Tells you if a text has the form of an InChIKey. |
 | [`NewCompound`](#newcompound) | Makes a checked key for a chemical from its name and, if you have them, its InChIKey and PubChem CID. |
+| [`CgTcU`](#cgtcu) | Gives the critical temperature from the Constantinou-Gani group sum with its standard deviation (measured numbers form). |
+| [`CgTcPropagate`](#cgtcpropagate) | Gives the critical temperature from the Constantinou-Gani group sum with its standard deviation (slices and correlation form). |
+| [`CgPcU`](#cgpcu) | Gives the critical pressure from the Constantinou-Gani group sum with its standard deviation (measured numbers form). |
+| [`CgPcPropagate`](#cgpcpropagate) | Gives the critical pressure from the Constantinou-Gani group sum with its standard deviation (slices and correlation form). |
+| [`CgVcU`](#cgvcu) | Gives the critical volume from the Constantinou-Gani group sum with its standard deviation (measured numbers form). |
+| [`CgVcPropagate`](#cgvcpropagate) | Gives the critical volume from the Constantinou-Gani group sum with its standard deviation (slices and correlation form). |
+| [`CgTbU`](#cgtbu) | Gives the normal boiling point from the Constantinou-Gani group sum with its standard deviation (measured numbers form). |
+| [`CgTbPropagate`](#cgtbpropagate) | Gives the normal boiling point from the Constantinou-Gani group sum with its standard deviation (slices and correlation form). |
+| [`CgTmU`](#cgtmu) | Gives the melting point from the Constantinou-Gani group sum with its standard deviation (measured numbers form). |
+| [`CgTmPropagate`](#cgtmpropagate) | Gives the melting point from the Constantinou-Gani group sum with its standard deviation (slices and correlation form). |
+| [`CgOmegaU`](#cgomegau) | Gives the acentric factor from the Constantinou-Gani group sum with its standard deviation (measured numbers form). |
+| [`CgOmegaPropagate`](#cgomegapropagate) | Gives the acentric factor from the Constantinou-Gani group sum with its standard deviation (slices and correlation form). |
+| [`RackettVolumeU`](#rackettvolumeu) | Gives the liquid molar volume from the critical point and the Rackett factor with its standard deviation (measured numbers form). |
+| [`RackettVolumePropagate`](#rackettvolumepropagate) | Gives the liquid molar volume from the critical point and the Rackett factor with its standard deviation (slices and correlation form). |
+| [`RackettVolumeRefU`](#rackettvolumerefu) | Gives the liquid molar volume at a new temperature from one known volume with its standard deviation (measured numbers form). |
+| [`RackettVolumeRefPropagate`](#rackettvolumerefpropagate) | Gives the liquid molar volume at a new temperature from one known volume with its standard deviation (slices and correlation form). |
+| [`CostaldVolumeU`](#costaldvolumeu) | Gives the liquid molar volume from the COSTALD method with its standard deviation (measured numbers form). |
+| [`CostaldVolumePropagate`](#costaldvolumepropagate) | Gives the liquid molar volume from the COSTALD method with its standard deviation (slices and correlation form). |
+| [`JobackTbU`](#jobacktbu) | Gives the normal boiling point from the Joback group sum with its standard deviation (measured numbers form). |
+| [`JobackTbPropagate`](#jobacktbpropagate) | Gives the normal boiling point from the Joback group sum with its standard deviation (slices and correlation form). |
+| [`JobackTmU`](#jobacktmu) | Gives the melting point from the Joback group sum with its standard deviation (measured numbers form). |
+| [`JobackTmPropagate`](#jobacktmpropagate) | Gives the melting point from the Joback group sum with its standard deviation (slices and correlation form). |
+| [`JobackTcU`](#jobacktcu) | Gives the critical temperature from the boiling point and the Joback group sum with its standard deviation (measured numbers form). |
+| [`JobackTcPropagate`](#jobacktcpropagate) | Gives the critical temperature from the boiling point and the Joback group sum with its standard deviation (slices and correlation form). |
+| [`JobackPcU`](#jobackpcu) | Gives the critical pressure from the atom count and the Joback group sum with its standard deviation (measured numbers form). |
+| [`JobackPcPropagate`](#jobackpcpropagate) | Gives the critical pressure from the atom count and the Joback group sum with its standard deviation (slices and correlation form). |
+| [`JobackVcU`](#jobackvcu) | Gives the critical volume from the Joback group sum with its standard deviation (measured numbers form). |
+| [`JobackVcPropagate`](#jobackvcpropagate) | Gives the critical volume from the Joback group sum with its standard deviation (slices and correlation form). |
+| [`JobackHfU`](#jobackhfu) | Gives the enthalpy of formation from the Joback group sum with its standard deviation (measured numbers form). |
+| [`JobackHfPropagate`](#jobackhfpropagate) | Gives the enthalpy of formation from the Joback group sum with its standard deviation (slices and correlation form). |
+| [`JobackGfU`](#jobackgfu) | Gives the Gibbs energy of formation from the Joback group sum with its standard deviation (measured numbers form). |
+| [`JobackGfPropagate`](#jobackgfpropagate) | Gives the Gibbs energy of formation from the Joback group sum with its standard deviation (slices and correlation form). |
+| [`JobackHvapU`](#jobackhvapu) | Gives the enthalpy of vaporization from the Joback group sum with its standard deviation (measured numbers form). |
+| [`JobackHvapPropagate`](#jobackhvappropagate) | Gives the enthalpy of vaporization from the Joback group sum with its standard deviation (slices and correlation form). |
+| [`JobackHfusU`](#jobackhfusu) | Gives the enthalpy of fusion from the Joback group sum with its standard deviation (measured numbers form). |
+| [`JobackHfusPropagate`](#jobackhfuspropagate) | Gives the enthalpy of fusion from the Joback group sum with its standard deviation (slices and correlation form). |
+| [`RecordEvalU`](#recordevalu) | Gives the a record value at a temperature with its standard deviation (measured numbers form). |
+| [`RecordEvalPropagate`](#recordevalpropagate) | Gives the a record value at a temperature with its standard deviation (slices and correlation form). |
+| [`LydersenTcU`](#lydersentcu) | Gives the critical temperature from the boiling point and the Lydersen group sum with its standard deviation (measured numbers form). |
+| [`LydersenTcPropagate`](#lydersentcpropagate) | Gives the critical temperature from the boiling point and the Lydersen group sum with its standard deviation (slices and correlation form). |
 
 ### `AntoinePressure`
 
@@ -2418,6 +2458,1267 @@ example AAAAAAAAAAAAAA-BBBBBBBBBB-N 1
 ```
 
 - **Method:** The function checks the name, then the InChIKey, then the CID, and keeps them without a copy.
+
+### `CgTcU`
+
+- **In plain words:** Tells you the critical temperature from the Constantinou-Gani group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `CgTc`.
+- **Call:** `func CgTcU(sum Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `CgTc`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `Measured` | none | the sum of the group contributions. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+
+- **Result:** `Result`. `Value` is the plain result of `CgTc` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `CgTc` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.CgTcU(chemprops.Measured{Value: 2, StdDev: 0.1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 125.5483625
+std dev: 9.056
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `CgTcPropagate`
+
+- **In plain words:** Tells you the critical temperature from the Constantinou-Gani group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `CgTc`.
+- **Call:** `func CgTcPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `CgTc`: sum. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `CgTc` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `CgTc` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.CgTcPropagate([]float64{2}, []float64{0.1}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 125.5483625
+std dev: 9.056
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `CgPcU`
+
+- **In plain words:** Tells you the critical pressure from the Constantinou-Gani group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `CgPc`.
+- **Call:** `func CgPcU(sum Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `CgPc`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `Measured` | none | the sum of the group contributions. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite, not -0.10022 |
+
+- **Result:** `Result`. `Value` is the plain result of `CgPc` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `CgPc` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.CgPcU(chemprops.Measured{Value: 2, StdDev: 0.1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 159720.9866
+std dev: 2159
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `CgPcPropagate`
+
+- **In plain words:** Tells you the critical pressure from the Constantinou-Gani group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `CgPc`.
+- **Call:** `func CgPcPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `CgPc`: sum. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `CgPc` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `CgPc` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.CgPcPropagate([]float64{2}, []float64{0.1}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 159720.9866
+std dev: 2159
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `CgVcU`
+
+- **In plain words:** Tells you the critical volume from the Constantinou-Gani group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `CgVc`.
+- **Call:** `func CgVcU(sum Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `CgVc`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `Measured` | none | the sum of the group contributions. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite |
+
+- **Result:** `Result`. `Value` is the plain result of `CgVc` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `CgVc` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.CgVcU(chemprops.Measured{Value: 2, StdDev: 0.1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.00199565
+std dev: 0.0001
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `CgVcPropagate`
+
+- **In plain words:** Tells you the critical volume from the Constantinou-Gani group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `CgVc`.
+- **Call:** `func CgVcPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `CgVc`: sum. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `CgVc` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `CgVc` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.CgVcPropagate([]float64{2}, []float64{0.1}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.00199565
+std dev: 0.0001
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `CgTbU`
+
+- **In plain words:** Tells you the normal boiling point from the Constantinou-Gani group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `CgTb`.
+- **Call:** `func CgTbU(sum Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `CgTb`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `Measured` | none | the sum of the group contributions. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+
+- **Result:** `Result`. `Value` is the plain result of `CgTb` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `CgTb` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.CgTbU(chemprops.Measured{Value: 2, StdDev: 0.1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 141.6508647
+std dev: 10.22
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `CgTbPropagate`
+
+- **In plain words:** Tells you the normal boiling point from the Constantinou-Gani group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `CgTb`.
+- **Call:** `func CgTbPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `CgTb`: sum. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `CgTb` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `CgTb` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.CgTbPropagate([]float64{2}, []float64{0.1}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 141.6508647
+std dev: 10.22
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `CgTmU`
+
+- **In plain words:** Tells you the melting point from the Constantinou-Gani group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `CgTm`.
+- **Call:** `func CgTmU(sum Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `CgTm`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `Measured` | none | the sum of the group contributions. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+
+- **Result:** `Result`. `Value` is the plain result of `CgTm` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `CgTm` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.CgTmU(chemprops.Measured{Value: 2, StdDev: 0.1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 70.99559997
+std dev: 5.121
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `CgTmPropagate`
+
+- **In plain words:** Tells you the melting point from the Constantinou-Gani group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `CgTm`.
+- **Call:** `func CgTmPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `CgTm`: sum. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `CgTm` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `CgTm` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.CgTmPropagate([]float64{2}, []float64{0.1}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 70.99559997
+std dev: 5.121
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `CgOmegaU`
+
+- **In plain words:** Tells you the acentric factor from the Constantinou-Gani group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `CgOmega`.
+- **Call:** `func CgOmegaU(sum Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `CgOmega`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `Measured` | none | the sum of the group contributions. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+
+- **Result:** `Result`. `Value` is the plain result of `CgOmega` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `CgOmega` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.CgOmegaU(chemprops.Measured{Value: 2, StdDev: 0.1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.5365468398
+std dev: 0.02938
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `CgOmegaPropagate`
+
+- **In plain words:** Tells you the acentric factor from the Constantinou-Gani group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `CgOmega`.
+- **Call:** `func CgOmegaPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `CgOmega`: sum. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `CgOmega` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `CgOmega` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.CgOmegaPropagate([]float64{2}, []float64{0.1}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.5365468398
+std dev: 0.02938
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `RackettVolumeU`
+
+- **In plain words:** Tells you the liquid molar volume from the critical point and the Rackett factor and how far it can be wrong, from the standard deviations of the inputs. Plain function: `RackettVolume`.
+- **Call:** `func RackettVolumeU(tc, pc, zra, t Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `RackettVolume`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `Measured` | K | critical temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `pc` | `Measured` | Pa | critical pressure in Pa. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `zra` | `Measured` | none | the Rackett factor. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `t` | `Measured` | K | temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0, not above `tc` |
+
+- **Result:** `Result`. `Value` is the plain result of `RackettVolume` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `RackettVolume` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.RackettVolumeU(chemprops.Measured{Value: 500, StdDev: 2}, chemprops.Measured{Value: 4e+06, StdDev: 40000}, chemprops.Measured{Value: 0.27, StdDev: 0.002}, chemprops.Measured{Value: 300, StdDev: 2})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.0001024347774
+std dev: 1.73e-06
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `RackettVolumePropagate`
+
+- **In plain words:** Tells you the liquid molar volume from the critical point and the Rackett factor and how far it can be wrong, from the standard deviations of the inputs. Plain function: `RackettVolume`.
+- **Call:** `func RackettVolumePropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `RackettVolume`: tc, pc, zra, t. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `RackettVolume` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `RackettVolume` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.RackettVolumePropagate([]float64{500, 4e+06, 0.27, 300}, []float64{2, 40000, 0.002, 2}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.0001024347774
+std dev: 1.73e-06
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `RackettVolumeRefU`
+
+- **In plain words:** Tells you the liquid molar volume at a new temperature from one known volume and how far it can be wrong, from the standard deviations of the inputs. Plain function: `RackettVolumeRef`.
+- **Call:** `func RackettVolumeRefU(tc, zra, tRef, vRef, t Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `RackettVolumeRef`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `Measured` | K | critical temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `zra` | `Measured` | none | the Rackett factor. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `tRef` | `Measured` | K | reference temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0, not above `tc` |
+| `vRef` | `Measured` | m³/mol | reference molar volume. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `t` | `Measured` | K | temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0, not above `tc` |
+
+- **Result:** `Result`. `Value` is the plain result of `RackettVolumeRef` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `RackettVolumeRef` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.RackettVolumeRefU(chemprops.Measured{Value: 500, StdDev: 1}, chemprops.Measured{Value: 0.27, StdDev: 0.002}, chemprops.Measured{Value: 290, StdDev: 0.5}, chemprops.Measured{Value: 0.0001, StdDev: 1e-06}, chemprops.Measured{Value: 300, StdDev: 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.0001014246998
+std dev: 1.027e-06
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `RackettVolumeRefPropagate`
+
+- **In plain words:** Tells you the liquid molar volume at a new temperature from one known volume and how far it can be wrong, from the standard deviations of the inputs. Plain function: `RackettVolumeRef`.
+- **Call:** `func RackettVolumeRefPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `RackettVolumeRef`: tc, zra, tRef, vRef, t. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `RackettVolumeRef` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `RackettVolumeRef` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.RackettVolumeRefPropagate([]float64{500, 0.27, 290, 0.0001, 300}, []float64{1, 0.002, 0.5, 1e-06, 1}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.0001014246998
+std dev: 1.027e-06
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `CostaldVolumeU`
+
+- **In plain words:** Tells you the liquid molar volume from the COSTALD method and how far it can be wrong, from the standard deviations of the inputs. Plain function: `CostaldVolume`.
+- **Call:** `func CostaldVolumeU(tc, vStar, omega, t Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `CostaldVolume`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `Measured` | K | critical temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `vStar` | `Measured` | m³/mol | the characteristic volume. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `omega` | `Measured` | none | the acentric factor. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite |
+| `t` | `Measured` | K | temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0, with t/tc from 0.25 to 0.95 |
+
+- **Result:** `Result`. `Value` is the plain result of `CostaldVolume` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `CostaldVolume` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.CostaldVolumeU(chemprops.Measured{Value: 500, StdDev: 1}, chemprops.Measured{Value: 0.0001, StdDev: 1e-06}, chemprops.Measured{Value: 0.3, StdDev: 0.01}, chemprops.Measured{Value: 300, StdDev: 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 3.596825704e-05
+std dev: 3.75e-07
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `CostaldVolumePropagate`
+
+- **In plain words:** Tells you the liquid molar volume from the COSTALD method and how far it can be wrong, from the standard deviations of the inputs. Plain function: `CostaldVolume`.
+- **Call:** `func CostaldVolumePropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `CostaldVolume`: tc, vStar, omega, t. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `CostaldVolume` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `CostaldVolume` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.CostaldVolumePropagate([]float64{500, 0.0001, 0.3, 300}, []float64{1, 1e-06, 0.01, 1}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 3.596825704e-05
+std dev: 3.75e-07
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `JobackTbU`
+
+- **In plain words:** Tells you the normal boiling point from the Joback group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `JobackTb`.
+- **Call:** `func JobackTbU(sum Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `JobackTb`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `Measured` | none | the sum of the group contributions. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite, at least the lower limit of the method |
+
+- **Result:** `Result`. `Value` is the plain result of `JobackTb` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `JobackTb` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.JobackTbU(chemprops.Measured{Value: 3, StdDev: 0.5})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 201
+std dev: 0.5
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `JobackTbPropagate`
+
+- **In plain words:** Tells you the normal boiling point from the Joback group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `JobackTb`.
+- **Call:** `func JobackTbPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `JobackTb`: sum. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `JobackTb` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `JobackTb` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.JobackTbPropagate([]float64{3}, []float64{0.5}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 201
+std dev: 0.5
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `JobackTmU`
+
+- **In plain words:** Tells you the melting point from the Joback group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `JobackTm`.
+- **Call:** `func JobackTmU(sum Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `JobackTm`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `Measured` | none | the sum of the group contributions. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite, at least the lower limit of the method |
+
+- **Result:** `Result`. `Value` is the plain result of `JobackTm` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `JobackTm` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.JobackTmU(chemprops.Measured{Value: 3, StdDev: 0.5})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 125.5
+std dev: 0.5
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `JobackTmPropagate`
+
+- **In plain words:** Tells you the melting point from the Joback group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `JobackTm`.
+- **Call:** `func JobackTmPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `JobackTm`: sum. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `JobackTm` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `JobackTm` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.JobackTmPropagate([]float64{3}, []float64{0.5}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 125.5
+std dev: 0.5
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `JobackTcU`
+
+- **In plain words:** Tells you the critical temperature from the boiling point and the Joback group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `JobackTc`.
+- **Call:** `func JobackTcU(tb, sum Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `JobackTc`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tb` | `Measured` | K | normal boiling point in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `sum` | `Measured` | none | the sum of the group contributions. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite |
+
+- **Result:** `Result`. `Value` is the plain result of `JobackTc` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `JobackTc` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.JobackTcU(chemprops.Measured{Value: 400, StdDev: 2}, chemprops.Measured{Value: 0.3, StdDev: 0.01})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 510.5296745
+std dev: 3.489
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `JobackTcPropagate`
+
+- **In plain words:** Tells you the critical temperature from the boiling point and the Joback group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `JobackTc`.
+- **Call:** `func JobackTcPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `JobackTc`: tb, sum. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `JobackTc` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `JobackTc` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.JobackTcPropagate([]float64{400, 0.3}, []float64{2, 0.01}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 510.5296745
+std dev: 3.489
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `JobackPcU`
+
+- **In plain words:** Tells you the critical pressure from the atom count and the Joback group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `JobackPc`.
+- **Call:** `func JobackPcU(atoms, sum Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `JobackPc`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `atoms` | `Measured` | none | the number of atoms. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `sum` | `Measured` | none | the sum of the group contributions. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite |
+
+- **Result:** `Result`. `Value` is the plain result of `JobackPc` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `JobackPc` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.JobackPcU(chemprops.Measured{Value: 30, StdDev: 0.1}, chemprops.Measured{Value: 0.1, StdDev: 0.005})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 8416799.933
+std dev: 7.738e+05
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `JobackPcPropagate`
+
+- **In plain words:** Tells you the critical pressure from the atom count and the Joback group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `JobackPc`.
+- **Call:** `func JobackPcPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `JobackPc`: atoms, sum. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `JobackPc` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `JobackPc` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.JobackPcPropagate([]float64{30, 0.1}, []float64{0.1, 0.005}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 8416799.933
+std dev: 7.738e+05
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `JobackVcU`
+
+- **In plain words:** Tells you the critical volume from the Joback group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `JobackVc`.
+- **Call:** `func JobackVcU(sum Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `JobackVc`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `Measured` | none | the sum of the group contributions. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite, at least the lower limit of the method |
+
+- **Result:** `Result`. `Value` is the plain result of `JobackVc` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `JobackVc` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.JobackVcU(chemprops.Measured{Value: 3, StdDev: 0.5})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 2.05e-05
+std dev: 5e-07
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `JobackVcPropagate`
+
+- **In plain words:** Tells you the critical volume from the Joback group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `JobackVc`.
+- **Call:** `func JobackVcPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `JobackVc`: sum. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `JobackVc` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `JobackVc` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.JobackVcPropagate([]float64{3}, []float64{0.5}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 2.05e-05
+std dev: 5e-07
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `JobackHfU`
+
+- **In plain words:** Tells you the enthalpy of formation from the Joback group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `JobackHf`.
+- **Call:** `func JobackHfU(sum Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `JobackHf`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `Measured` | none | the sum of the group contributions. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite, at least the lower limit of the method |
+
+- **Result:** `Result`. `Value` is the plain result of `JobackHf` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `JobackHf` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.JobackHfU(chemprops.Measured{Value: 3, StdDev: 0.5})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 71290
+std dev: 500
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `JobackHfPropagate`
+
+- **In plain words:** Tells you the enthalpy of formation from the Joback group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `JobackHf`.
+- **Call:** `func JobackHfPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `JobackHf`: sum. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `JobackHf` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `JobackHf` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.JobackHfPropagate([]float64{3}, []float64{0.5}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 71290
+std dev: 500
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `JobackGfU`
+
+- **In plain words:** Tells you the Gibbs energy of formation from the Joback group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `JobackGf`.
+- **Call:** `func JobackGfU(sum Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `JobackGf`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `Measured` | none | the sum of the group contributions. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite, at least the lower limit of the method |
+
+- **Result:** `Result`. `Value` is the plain result of `JobackGf` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `JobackGf` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.JobackGfU(chemprops.Measured{Value: 3, StdDev: 0.5})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 56880
+std dev: 500
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `JobackGfPropagate`
+
+- **In plain words:** Tells you the Gibbs energy of formation from the Joback group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `JobackGf`.
+- **Call:** `func JobackGfPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `JobackGf`: sum. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `JobackGf` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `JobackGf` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.JobackGfPropagate([]float64{3}, []float64{0.5}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 56880
+std dev: 500
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `JobackHvapU`
+
+- **In plain words:** Tells you the enthalpy of vaporization from the Joback group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `JobackHvap`.
+- **Call:** `func JobackHvapU(sum Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `JobackHvap`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `Measured` | none | the sum of the group contributions. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite, at least the lower limit of the method |
+
+- **Result:** `Result`. `Value` is the plain result of `JobackHvap` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `JobackHvap` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.JobackHvapU(chemprops.Measured{Value: 3, StdDev: 0.5})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 18300
+std dev: 500
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `JobackHvapPropagate`
+
+- **In plain words:** Tells you the enthalpy of vaporization from the Joback group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `JobackHvap`.
+- **Call:** `func JobackHvapPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `JobackHvap`: sum. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `JobackHvap` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `JobackHvap` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.JobackHvapPropagate([]float64{3}, []float64{0.5}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 18300
+std dev: 500
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `JobackHfusU`
+
+- **In plain words:** Tells you the enthalpy of fusion from the Joback group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `JobackHfus`.
+- **Call:** `func JobackHfusU(sum Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `JobackHfus`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `Measured` | none | the sum of the group contributions. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite, at least the lower limit of the method |
+
+- **Result:** `Result`. `Value` is the plain result of `JobackHfus` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `JobackHfus` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.JobackHfusU(chemprops.Measured{Value: 3, StdDev: 0.5})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 2120
+std dev: 500
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `JobackHfusPropagate`
+
+- **In plain words:** Tells you the enthalpy of fusion from the Joback group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `JobackHfus`.
+- **Call:** `func JobackHfusPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `JobackHfus`: sum. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `JobackHfus` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `JobackHfus` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.JobackHfusPropagate([]float64{3}, []float64{0.5}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 2120
+std dev: 500
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `RecordEvalU`
+
+- **In plain words:** Tells you the a record value at a temperature and how far it can be wrong, from the standard deviations of the inputs. Plain function: `RecordEval`.
+- **Call:** `func RecordEvalU[T Float](record *Record[T], t Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `RecordEval`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | `Measured` | K | temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | inside the range of the record |
+
+- **Result:** `Result`. `Value` is the plain result of `RecordEval` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `RecordEval` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+record, err := chemprops.ParseRecord[float64]("example;;;p;dippr100;200;800;2 0.5 1e-3 1e-6 1e-9")
+if err != nil {
+	panic(err)
+}
+result, err := chemprops.RecordEvalU(record, chemprops.Measured{Value: 300, StdDev: 3})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 277.1
+std dev: 4.434
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `RecordEvalPropagate`
+
+- **In plain words:** Tells you the a record value at a temperature and how far it can be wrong, from the standard deviations of the inputs. Plain function: `RecordEval`.
+- **Call:** `func RecordEvalPropagate[T Float](record *Record[T], x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `RecordEval`: t. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `RecordEval` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `RecordEval` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+record, err := chemprops.ParseRecord[float64]("example;;;p;dippr100;200;800;2 0.5 1e-3 1e-6 1e-9")
+if err != nil {
+	panic(err)
+}
+result, err := chemprops.RecordEvalPropagate(record, []float64{300}, []float64{3}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 277.1
+std dev: 4.434
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `LydersenTcU`
+
+- **In plain words:** Tells you the critical temperature from the boiling point and the Lydersen group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `LydersenTc`.
+- **Call:** `func LydersenTcU(tb, sum Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `LydersenTc`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tb` | `Measured` | K | normal boiling point in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `sum` | `Measured` | none | the sum of the group contributions. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite |
+
+- **Result:** `Result`. `Value` is the plain result of `LydersenTc` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `LydersenTc` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.LydersenTcU(chemprops.Measured{Value: 300, StdDev: 2}, chemprops.Measured{Value: 0.25, StdDev: 0.01})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 397.6143141
+std dev: 3.738
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `LydersenTcPropagate`
+
+- **In plain words:** Tells you the critical temperature from the boiling point and the Lydersen group sum and how far it can be wrong, from the standard deviations of the inputs. Plain function: `LydersenTc`.
+- **Call:** `func LydersenTcPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `LydersenTc`: tb, sum. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `LydersenTc` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `LydersenTc` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.LydersenTcPropagate([]float64{300, 0.25}, []float64{2, 0.01}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 397.6143141
+std dev: 3.738
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
 
 ## Errors
 
