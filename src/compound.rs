@@ -43,7 +43,7 @@ pub struct Compound<'a> {
 ///
 /// # How it fits
 ///
-/// [`Compound::new`](#compoundnew) calls it to check an InChIKey. You can call it alone to check text before you build a key. Read about the [InChIKey](https://en.wikipedia.org/wiki/International_Chemical_Identifier).
+/// [`Compound::new`] calls it to check an `InChIKey`. You can call it alone to check text before you build a key. Read about the [InChIKey](https://en.wikipedia.org/wiki/International_Chemical_Identifier).
 ///
 /// # See also
 ///
@@ -85,7 +85,7 @@ impl<'a> Compound<'a> {
     ///
     /// # How it fits
     ///
-    /// It uses [`is_inchikey`] to check the InChIKey. [`parse_record`](crate::parse_record) makes the key for each record of your file. Read about the [PubChem](https://en.wikipedia.org/wiki/PubChem).
+    /// It uses [`is_inchikey`] to check the `InChIKey`. [`parse_record`](crate::parse_record) makes the key for each record of your file. Read about the [PubChem](https://en.wikipedia.org/wiki/PubChem).
     ///
     /// # See also
     ///

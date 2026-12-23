@@ -138,7 +138,7 @@ pub struct Record<'a> {
 ///
 /// # How it fits
 ///
-/// Read your file line by line and call this function on each line. Then call [`record_eval`] on each record. [`Compound::new`](#compoundnew) makes the key inside the record, and [`is_inchikey`](crate::is_inchikey) checks the InChIKey. Read about the [PubChem](https://en.wikipedia.org/wiki/PubChem).
+/// Read your file line by line and call this function on each line. Then call [`record_eval`] on each record. [`Compound::new`] makes the key inside the record, and [`is_inchikey`](crate::is_inchikey) checks the `InChIKey`. Read about the [PubChem](https://en.wikipedia.org/wiki/PubChem).
 ///
 /// # See also
 ///
