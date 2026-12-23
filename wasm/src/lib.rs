@@ -588,6 +588,13 @@ mod tests {
         error(58, &[120.0], 1, "fields");
     }
     #[test]
+    fn given_expansion_when_numbered_then_existing_numbers_stay_and_new_names_follow() {
+        assert_eq!(FUNCTION_NAMES.len(), 74);
+        assert_eq!(FUNCTION_NAMES[59], c"record_eval");
+        assert_eq!(FUNCTION_NAMES[60], c"wagner_temperature");
+        assert_eq!(FUNCTION_NAMES[73], c"berthelot_epsilon");
+    }
+    #[test]
     fn given_c_exports_when_numbered_then_names_match() {
         let exports = include_str!("../../capi/src/lib.rs")
             .lines()
