@@ -58,7 +58,7 @@ use crate::compound::Compound;
 use crate::error::{Error, finite, invalid, positive, value};
 use crate::float::Float;
 use crate::uncertain::{
-    Measured, Propagated, Uncertain, UncertainError, Unavailable, Warning, WarningKind,
+    Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
     check_correlation, near,
 };
 use crate::{dippr, nasa, vapor};
@@ -374,7 +374,11 @@ fn record_slope(record: &Record<'_>, t: f64) -> (f64, f64, f64) {
         Form::Nasa7 => (((4.0 * e * t + 3.0 * d) * t + 2.0 * c) * t + b, lo, hi),
         Form::Shomate => {
             let s = t / 1000.0;
-            ((b + s * (2.0 * c + 3.0 * s * d) - (2.0 * e) / (s * s * s)) / 1000.0, lo, hi)
+            (
+                (b + s * (2.0 * c + 3.0 * s * d) - (2.0 * e) / (s * s * s)) / 1000.0,
+                lo,
+                hi,
+            )
         }
     }
 }

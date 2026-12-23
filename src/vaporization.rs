@@ -236,9 +236,8 @@ fn limits_watson(x: [f64; 5], u: [f64; 5], r: [[f64; 5]; 5]) -> Limits {
         warning: near(x0, u0, 0.0, f64::INFINITY)
             .then_some("tc")
             .or_else(|| {
-                (near(x1, u1, 0.0, f64::INFINITY)
-                    || near(x1 - x0, gap_ref, f64::NEG_INFINITY, 0.0))
-                .then_some("t_ref")
+                (near(x1, u1, 0.0, f64::INFINITY) || near(x1 - x0, gap_ref, f64::NEG_INFINITY, 0.0))
+                    .then_some("t_ref")
             })
             .or_else(|| near(x2, u2, 0.0, f64::INFINITY).then_some("h_ref"))
             .or_else(|| near(x3, u3, 0.0, f64::INFINITY).then_some("n"))
@@ -311,7 +310,13 @@ pub fn watson_enthalpy_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     run_u(
         &WATSON_ENTHALPY_SPEC,
-        watson_enthalpy(tc.value(), t_ref.value(), h_ref.value(), n.value(), t.value()),
+        watson_enthalpy(
+            tc.value(),
+            t_ref.value(),
+            h_ref.value(),
+            n.value(),
+            t.value(),
+        ),
         [tc, t_ref, h_ref, n, t],
     )
 }
@@ -376,10 +381,12 @@ fn limits_pitzer(x: [f64; 3], u: [f64; 3], r: [[f64; 3]; 3]) -> Limits {
     let ([x0, _, x2], [u0, _, u2]) = (x, u);
     let gap = lin_sd(&[-1.0, 0.0, 1.0], u, r);
     Limits {
-        warning: near(x0, u0, 0.0, f64::INFINITY).then_some("tc").or_else(|| {
-            (near(x2, u2, 0.0, f64::INFINITY) || near(x2 - x0, gap, f64::NEG_INFINITY, 0.0))
-                .then_some("t")
-        }),
+        warning: near(x0, u0, 0.0, f64::INFINITY)
+            .then_some("tc")
+            .or_else(|| {
+                (near(x2, u2, 0.0, f64::INFINITY) || near(x2 - x0, gap, f64::NEG_INFINITY, 0.0))
+                    .then_some("t")
+            }),
         pole: None,
     }
 }
@@ -532,8 +539,9 @@ fn limits_riedel(x: [f64; 3], u: [f64; 3], r: [[f64; 3]; 3]) -> Limits {
     let sd_d = lin_sd(&[tb / (tc * tc), 0.0, -1.0 / tc], u, r);
     Limits {
         warning: warn_boiling(x, u, r),
-        pole: (d.abs() <= 2.0 * sd_d)
-            .then_some("0.930 - tb / tc is within 2 standard deviations of 0: the slope is not finite"),
+        pole: (d.abs() <= 2.0 * sd_d).then_some(
+            "0.930 - tb / tc is within 2 standard deviations of 0: the slope is not finite",
+        ),
     }
 }
 
@@ -742,11 +750,5 @@ pub fn chen_enthalpy_propagate<T: Float>(
     r: Option<&[[T; 3]; 3]>,
 ) -> Result<Propagated<T, 3>, UncertainError> {
     let [xv0, xv1, xv2] = x;
-    run_propagate(
-        &CHEN_ENTHALPY_SPEC,
-        chen_enthalpy(xv0, xv1, xv2),
-        x,
-        u,
-        r,
-    )
+    run_propagate(&CHEN_ENTHALPY_SPEC, chen_enthalpy(xv0, xv1, xv2), x, u, r)
 }

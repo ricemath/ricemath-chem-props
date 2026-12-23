@@ -374,8 +374,9 @@ fn limits_antoine_temperature(x: [f64; 4], u: [f64; 4], r: [[f64; 4]; 4]) -> Lim
         warning: near(x3, u3, 0.0, f64::INFINITY)
             .then_some("p")
             .or_else(|| (x1.abs() <= 2.0 * u1).then_some("b")),
-        pole: (s.abs() <= 2.0 * sd_s)
-            .then_some("a - log10(p) is within 2 standard deviations of 0: the slope is not finite"),
+        pole: (s.abs() <= 2.0 * sd_s).then_some(
+            "a - log10(p) is within 2 standard deviations of 0: the slope is not finite",
+        ),
     }
 }
 

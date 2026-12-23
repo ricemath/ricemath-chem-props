@@ -189,9 +189,9 @@ pub use transport::{
     chapman_enskog_viscosity, chapman_enskog_viscosity_propagate, chapman_enskog_viscosity_u,
     eucken_conductivity, eucken_conductivity_propagate, eucken_conductivity_u,
     eucken_modified_conductivity, eucken_modified_conductivity_propagate,
-    eucken_modified_conductivity_u, letsou_stiel_viscosity,
-    letsou_stiel_viscosity_propagate, letsou_stiel_viscosity_u, sato_riedel_conductivity,
-    sato_riedel_conductivity_propagate, sato_riedel_conductivity_u,
+    eucken_modified_conductivity_u, letsou_stiel_viscosity, letsou_stiel_viscosity_propagate,
+    letsou_stiel_viscosity_u, sato_riedel_conductivity, sato_riedel_conductivity_propagate,
+    sato_riedel_conductivity_u,
 };
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.

@@ -286,7 +286,8 @@ fn grad_ambrose_walton_pressure(x: [f64; 4]) -> [f64; 4] {
     let mut dg = [0.0_f64; 3];
     for ((gi, dgi), [q0, q1, q2, q3]) in g.iter_mut().zip(dg.iter_mut()).zip(rows) {
         let num = ((q0 * tau + q1 * p15) + q2 * p25) + q3 * p5;
-        let dnum = ((q0 + 1.5 * q1 * libm::sqrt(tau)) + 2.5 * q2 * p15) + 5.0 * q3 * libm::pow(tau, 4.0);
+        let dnum =
+            ((q0 + 1.5 * q1 * libm::sqrt(tau)) + 2.5 * q2 * p15) + 5.0 * q3 * libm::pow(tau, 4.0);
         *gi = num / tr;
         // d/dtr with tau = 1 - tr
         *dgi = -dnum / tr - num / (tr * tr);
@@ -636,13 +637,7 @@ pub fn acentric_factor_propagate<T: Float>(
     r: Option<&[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
     let [xv0, xv1] = x;
-    run_propagate(
-        &ACENTRIC_FACTOR_SPEC,
-        acentric_factor(xv0, xv1),
-        x,
-        u,
-        r,
-    )
+    run_propagate(&ACENTRIC_FACTOR_SPEC, acentric_factor(xv0, xv1), x, u, r)
 }
 
 fn grad_lee_kesler_acentric(x: [f64; 3]) -> [f64; 3] {
