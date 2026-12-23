@@ -41,3 +41,24 @@ fn maven_workflow_publishes_only_on_version_tags_with_pinned_actions() {
         }
     }
 }
+
+#[test]
+fn maven_replay_uses_the_uploaded_artifact_layout() {
+    // Given the uploaded jar and POM, when replay runs, then it reads their common-root layout.
+    let Some(maven) = read(".github/workflows/maven.yml") else {
+        return;
+    };
+    assert!(maven.contains("jar_file=jarfile/target/ricemath-chem-props-${version}.jar"));
+    assert!(!maven.contains("ls jarfile/java/target/"));
+}
+
+#[test]
+fn maven_jobs_select_a_jdk_that_can_compile_the_binding() {
+    // Given Java 22 sources, when jar, replay and publish run, then each selects a suitable JDK.
+    let Some(maven) = read(".github/workflows/maven.yml") else {
+        return;
+    };
+    assert_eq!(maven.matches("name: Select a JDK with Java 22 support").count(), 3);
+    let pom = read("java/pom.xml").unwrap();
+    assert!(pom.contains("<artifactId>maven-compiler-plugin</artifactId>"));
+}
