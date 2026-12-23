@@ -82,26 +82,26 @@ package body Inverse_Suite is
             C4   : constant Iv.Coefficients_4 :=
               [for I in 1 .. 4 => Real (P (I))];
             C5   : constant Iv.Coefficients_5 :=
-              [for I in 1 .. 5 => Real (P (I))];
+              [for I in 1 .. 5 => (if I <= P'Last then Real (P (I)) else 0.0)];
             Tc   : constant Real := Real (P (P'Last - 1));
             Pc   : constant Real := Real (P (P'Last));
             R    : constant Iv.Result :=
-              (if Name = "wagner_temperature" then
-                 Iv.Wagner_Temperature (C4, Tc, Pc, Y, Lo, Hi)
-               elsif Name = "wagner36_temperature" then
-                 Iv.Wagner36_Temperature (C4, Tc, Pc, Y, Lo, Hi)
-               elsif Name = "dippr_100_temperature" then
-                 Iv.Dippr_100_Temperature (C5, Y, Lo, Hi)
-               elsif Name = "dippr_101_temperature" then
-                 Iv.Dippr_101_Temperature (C5, Y, Lo, Hi)
-               elsif Name = "dippr_102_temperature" then
-                 Iv.Dippr_102_Temperature (C4, Y, Lo, Hi)
-               elsif Name = "dippr_104_temperature" then
-                 Iv.Dippr_104_Temperature (C5, Y, Lo, Hi)
-               elsif Name = "dippr_105_temperature" then
-                 Iv.Dippr_105_Temperature (C4, Y, Lo, Hi)
-               elsif Name = "dippr_106_temperature" then
-                 Iv.Dippr_106_Temperature (C5, Real (P (6)), Y, Lo, Hi)
+              (if Name = "wagner_temperature"
+               then Iv.Wagner_Temperature (C4, Tc, Pc, Y, Lo, Hi)
+               elsif Name = "wagner36_temperature"
+               then Iv.Wagner36_Temperature (C4, Tc, Pc, Y, Lo, Hi)
+               elsif Name = "dippr_100_temperature"
+               then Iv.Dippr_100_Temperature (C5, Y, Lo, Hi)
+               elsif Name = "dippr_101_temperature"
+               then Iv.Dippr_101_Temperature (C5, Y, Lo, Hi)
+               elsif Name = "dippr_102_temperature"
+               then Iv.Dippr_102_Temperature (C4, Y, Lo, Hi)
+               elsif Name = "dippr_104_temperature"
+               then Iv.Dippr_104_Temperature (C5, Y, Lo, Hi)
+               elsif Name = "dippr_105_temperature"
+               then Iv.Dippr_105_Temperature (C4, Y, Lo, Hi)
+               elsif Name = "dippr_106_temperature"
+               then Iv.Dippr_106_Temperature (C5, Real (P (6)), Y, Lo, Hi)
                else Iv.Dippr_107_Temperature (C5, Y, Lo, Hi));
          begin
             Count := Count + 1;
@@ -126,8 +126,7 @@ package body Inverse_Suite is
       Assert (Count = Inverse_Rows, "inverse row count (Float)");
    end Test_Inverse_Rows;
 
-   procedure Test_Inverse_Errors
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Test_Inverse_Errors (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       package Iv is new Ricemath_Chem_Props.Inverse (Long_Float);
@@ -180,11 +179,14 @@ package body Inverse_Suite is
             VA   : constant Mx.Vector := [for X of A => X];
             VB   : constant Mx.Vector := [for X of B => X];
             R    : constant Mx.Result :=
-              (if Name = "kay_tc" then Mx.Kay_Tc (VA, VB)
-               elsif Name = "kay_pc" then Mx.Kay_Pc (VA, VB)
-               elsif Name = "kay_omega" then Mx.Kay_Omega (VA, VB)
-               elsif Name = "lorentz_sigma" then
-                 Mx.Lorentz_Sigma (A (1), B (1))
+              (if Name = "kay_tc"
+               then Mx.Kay_Tc (VA, VB)
+               elsif Name = "kay_pc"
+               then Mx.Kay_Pc (VA, VB)
+               elsif Name = "kay_omega"
+               then Mx.Kay_Omega (VA, VB)
+               elsif Name = "lorentz_sigma"
+               then Mx.Lorentz_Sigma (A (1), B (1))
                else Mx.Berthelot_Epsilon (A (1), B (1), K (1)));
          begin
             Count := Count + 1;
@@ -197,8 +199,7 @@ package body Inverse_Suite is
       Assert (Count >= Mixture_Rows, "mixture row count");
    end Test_Mixture_Rows;
 
-   procedure Test_Mixture_Errors
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Test_Mixture_Errors (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       package Mx is new Ricemath_Chem_Props.Mixture (Long_Float);
