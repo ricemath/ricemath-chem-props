@@ -234,16 +234,36 @@ def parse_record_f32(line: str) -> Record: ...
 def record_eval(record: Record, t: float) -> float: ...
 def record_eval_f32(record: Record, t: float) -> float: ...
 def wagner_temperature(
-    coef: Sequence[float], tc: float, pc: float, p: float, t_lo: float, t_hi: float
+    coef: Sequence[float],
+    tc: float,
+    pc: float,
+    p: float,
+    t_lo: float,
+    t_hi: float,
 ) -> float: ...
 def wagner_temperature_f32(
-    coef: Sequence[float], tc: float, pc: float, p: float, t_lo: float, t_hi: float
+    coef: Sequence[float],
+    tc: float,
+    pc: float,
+    p: float,
+    t_lo: float,
+    t_hi: float,
 ) -> float: ...
 def wagner36_temperature(
-    coef: Sequence[float], tc: float, pc: float, p: float, t_lo: float, t_hi: float
+    coef: Sequence[float],
+    tc: float,
+    pc: float,
+    p: float,
+    t_lo: float,
+    t_hi: float,
 ) -> float: ...
 def wagner36_temperature_f32(
-    coef: Sequence[float], tc: float, pc: float, p: float, t_lo: float, t_hi: float
+    coef: Sequence[float],
+    tc: float,
+    pc: float,
+    p: float,
+    t_lo: float,
+    t_hi: float,
 ) -> float: ...
 def dippr_100_temperature(c: Sequence[float], y: float, t_lo: float, t_hi: float) -> float: ...
 def dippr_100_temperature_f32(c: Sequence[float], y: float, t_lo: float, t_hi: float) -> float: ...
@@ -256,10 +276,18 @@ def dippr_104_temperature_f32(c: Sequence[float], y: float, t_lo: float, t_hi: f
 def dippr_105_temperature(c: Sequence[float], y: float, t_lo: float, t_hi: float) -> float: ...
 def dippr_105_temperature_f32(c: Sequence[float], y: float, t_lo: float, t_hi: float) -> float: ...
 def dippr_106_temperature(
-    c: Sequence[float], tc: float, y: float, t_lo: float, t_hi: float
+    c: Sequence[float],
+    tc: float,
+    y: float,
+    t_lo: float,
+    t_hi: float,
 ) -> float: ...
 def dippr_106_temperature_f32(
-    c: Sequence[float], tc: float, y: float, t_lo: float, t_hi: float
+    c: Sequence[float],
+    tc: float,
+    y: float,
+    t_lo: float,
+    t_hi: float,
 ) -> float: ...
 def dippr_107_temperature(c: Sequence[float], y: float, t_lo: float, t_hi: float) -> float: ...
 def dippr_107_temperature_f32(c: Sequence[float], y: float, t_lo: float, t_hi: float) -> float: ...

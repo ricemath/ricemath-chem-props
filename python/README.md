@@ -1980,7 +1980,10 @@ True
 
 ```python
 import pyrmathchemprops as chem
-print(f"{chem.wagner_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0):.6f}")
+
+print(
+    f"{chem.wagner_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0):.6f}"
+)
 ```
 
 ```text
@@ -2000,7 +2003,10 @@ print(f"{chem.wagner_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 302.
 
 ```python
 import pyrmathchemprops as chem
-print(f"{chem.wagner36_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0):.6f}")
+
+print(
+    f"{chem.wagner36_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0):.6f}"
+)
 ```
 
 ```text
@@ -2020,6 +2026,7 @@ print(f"{chem.wagner36_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 46
 
 ```python
 import pyrmathchemprops as chem
+
 print(f"{chem.dippr_100_temperature([2.0, 0.5, 0.0, 0.0, 0.0], 127.0, 200.0, 450.0):.6f}")
 ```
 
@@ -2040,7 +2047,10 @@ print(f"{chem.dippr_100_temperature([2.0, 0.5, 0.0, 0.0, 0.0], 127.0, 200.0, 450
 
 ```python
 import pyrmathchemprops as chem
-print(f"{chem.dippr_101_temperature([1.0, -100.0, 0.0, 0.0, 0.0], 1.8221188003905089, 200.0, 450.0):.6f}")
+
+print(
+    f"{chem.dippr_101_temperature([1.0, -100.0, 0.0, 0.0, 0.0], 1.8221188003905089, 200.0, 450.0):.6f}"
+)
 ```
 
 ```text
@@ -2060,6 +2070,7 @@ print(f"{chem.dippr_101_temperature([1.0, -100.0, 0.0, 0.0, 0.0], 1.822118800390
 
 ```python
 import pyrmathchemprops as chem
+
 print(f"{chem.dippr_102_temperature([1.0, 1.0, 0.0, 0.0], 250.0, 200.0, 450.0):.6f}")
 ```
 
@@ -2080,6 +2091,7 @@ print(f"{chem.dippr_102_temperature([1.0, 1.0, 0.0, 0.0], 250.0, 200.0, 450.0):.
 
 ```python
 import pyrmathchemprops as chem
+
 print(f"{chem.dippr_104_temperature([1.0, 100.0, 0.0, 0.0, 0.0], 1.4, 200.0, 450.0):.6f}")
 ```
 
@@ -2100,7 +2112,10 @@ print(f"{chem.dippr_104_temperature([1.0, 100.0, 0.0, 0.0, 0.0], 1.4, 200.0, 450
 
 ```python
 import pyrmathchemprops as chem
-print(f"{chem.dippr_105_temperature([1.0, 0.25, 600.0, 0.3], 13.008606632701007, 200.0, 450.0):.6f}")
+
+print(
+    f"{chem.dippr_105_temperature([1.0, 0.25, 600.0, 0.3], 13.008606632701007, 200.0, 450.0):.6f}"
+)
 ```
 
 ```text
@@ -2120,7 +2135,10 @@ print(f"{chem.dippr_105_temperature([1.0, 0.25, 600.0, 0.3], 13.008606632701007,
 
 ```python
 import pyrmathchemprops as chem
-print(f"{chem.dippr_106_temperature([0.5, 0.3, 0.0, 0.0, 0.0], 600.0, 0.4253486341099755, 200.0, 450.0):.6f}")
+
+print(
+    f"{chem.dippr_106_temperature([0.5, 0.3, 0.0, 0.0, 0.0], 600.0, 0.4253486341099755, 200.0, 450.0):.6f}"
+)
 ```
 
 ```text
@@ -2140,7 +2158,10 @@ print(f"{chem.dippr_106_temperature([0.5, 0.3, 0.0, 0.0, 0.0], 600.0, 0.42534863
 
 ```python
 import pyrmathchemprops as chem
-print(f"{chem.dippr_107_temperature([1.0, 100.0, 500.0, 0.0, 300.0], 31.408731935228438, 200.0, 450.0):.6f}")
+
+print(
+    f"{chem.dippr_107_temperature([1.0, 100.0, 500.0, 0.0, 300.0], 31.408731935228438, 200.0, 450.0):.6f}"
+)
 ```
 
 ```text
@@ -2160,6 +2181,7 @@ print(f"{chem.dippr_107_temperature([1.0, 100.0, 500.0, 0.0, 300.0], 31.40873193
 
 ```python
 import pyrmathchemprops as chem
+
 print(f"{chem.kay_tc([0.25, 0.75], [400.0, 520.0]):.6f}")
 ```
 
@@ -2180,6 +2202,7 @@ print(f"{chem.kay_tc([0.25, 0.75], [400.0, 520.0]):.6f}")
 
 ```python
 import pyrmathchemprops as chem
+
 print(f"{chem.kay_pc([0.25, 0.75], [4000000.0, 3100000.0]):.6f}")
 ```
 
@@ -2200,6 +2223,7 @@ print(f"{chem.kay_pc([0.25, 0.75], [4000000.0, 3100000.0]):.6f}")
 
 ```python
 import pyrmathchemprops as chem
+
 print(f"{chem.kay_omega([0.25, 0.75], [0.1, 0.3]):.6f}")
 ```
 
@@ -2220,6 +2244,7 @@ print(f"{chem.kay_omega([0.25, 0.75], [0.1, 0.3]):.6f}")
 
 ```python
 import pyrmathchemprops as chem
+
 print(f"{chem.lorentz_sigma(3.0, 4.0):.6f}")
 ```
 
@@ -2240,6 +2265,7 @@ print(f"{chem.lorentz_sigma(3.0, 4.0):.6f}")
 
 ```python
 import pyrmathchemprops as chem
+
 print(f"{chem.berthelot_epsilon(100.0, 400.0, 0.0):.6f}")
 ```
 
