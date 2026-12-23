@@ -751,11 +751,21 @@ fn dippr107_overflow_corner_matches_rust() {
                         core::ptr::null_mut(),
                     )
                 };
-                assert_eq!(a, 0, "{coefficients} t={t} s={s}");
-                assert_eq!(out.value.to_bits(), want.output.value.to_bits());
-                assert_eq!(out.std_dev.to_bits(), want.output.std_dev.to_bits());
-                assert_eq!(g[0].to_bits(), want.gradient[0].to_bits());
-                assert_eq!(out.note, note(want.output.warning));
+                match &want {
+                    Ok(w) => {
+                        assert_eq!(a, 0, "{coefficients} t={t} s={s}");
+                        assert_eq!(out.value.to_bits(), w.output.value.to_bits());
+                        assert_eq!(out.std_dev.to_bits(), w.output.std_dev.to_bits());
+                        assert_eq!(g[0].to_bits(), w.gradient[0].to_bits());
+                        assert_eq!(out.note, note(w.output.warning));
+                    }
+                    Err(e) => {
+                        // Rust refuses here: C refuses too and commits nothing.
+                        assert_ne!(a, 0, "{coefficients} t={t} s={s}: {e:?}");
+                        assert_eq!(out.note, NOTHING.note);
+                        assert_eq!(g[0].to_bits(), (-7.0_f64).to_bits());
+                    }
+                }
                 let mut out2 = NOTHING;
                 // SAFETY: the record and the output are valid for this call.
                 let b = unsafe {
@@ -769,10 +779,18 @@ fn dippr107_overflow_corner_matches_rust() {
                         core::ptr::null_mut(),
                     )
                 };
-                assert_eq!(b, 0);
-                assert_eq!(out2.value.to_bits(), want_u.value.to_bits());
-                assert_eq!(out2.std_dev.to_bits(), want_u.std_dev.to_bits());
-                assert_eq!(out2.note, note(want_u.warning));
+                match &want_u {
+                    Ok(w) => {
+                        assert_eq!(b, 0);
+                        assert_eq!(out2.value.to_bits(), w.value.to_bits());
+                        assert_eq!(out2.std_dev.to_bits(), w.std_dev.to_bits());
+                        assert_eq!(out2.note, note(w.warning));
+                    }
+                    Err(_) => {
+                        assert_ne!(b, 0);
+                        assert_eq!(out2.note, NOTHING.note);
+                    }
+                }
             }
         }
     }
