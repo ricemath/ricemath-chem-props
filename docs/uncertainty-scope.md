@@ -182,6 +182,32 @@ Lee-Kesler and Ambrose-Walton have finite one-sided slopes.
 | `joback::joback_tc_propagate` | In scope | Same limits as `joback_tc`; near_limit warning within 2 standard deviations | Same seams as `joback_tc` | [joback.rs](../src/joback.rs) |
 | `joback::joback_pc_u` | In scope | Same limits as `joback_pc`; near_limit warning within 2 standard deviations | Same seams as `joback_pc` | [joback.rs](../src/joback.rs) |
 | `joback::joback_pc_propagate` | In scope | Same limits as `joback_pc`; near_limit warning within 2 standard deviations | Same seams as `joback_pc` | [joback.rs](../src/joback.rs) |
+| `joback::joback_vc_u` | In scope | Same limits as `joback_vc`; near_limit warning within 2 standard deviations | Same seams as `joback_vc` | [joback.rs](../src/joback.rs) |
+| `joback::joback_vc_propagate` | In scope | Same limits as `joback_vc`; near_limit warning within 2 standard deviations | Same seams as `joback_vc` | [joback.rs](../src/joback.rs) |
+| `joback::joback_hf_u` | In scope | Same limits as `joback_hf`; near_limit warning within 2 standard deviations | Same seams as `joback_hf` | [joback.rs](../src/joback.rs) |
+| `joback::joback_hf_propagate` | In scope | Same limits as `joback_hf`; near_limit warning within 2 standard deviations | Same seams as `joback_hf` | [joback.rs](../src/joback.rs) |
+| `joback::joback_gf_u` | In scope | Same limits as `joback_gf`; near_limit warning within 2 standard deviations | Same seams as `joback_gf` | [joback.rs](../src/joback.rs) |
+| `joback::joback_gf_propagate` | In scope | Same limits as `joback_gf`; near_limit warning within 2 standard deviations | Same seams as `joback_gf` | [joback.rs](../src/joback.rs) |
+| `joback::joback_hvap_u` | In scope | Same limits as `joback_hvap`; near_limit warning within 2 standard deviations | Same seams as `joback_hvap` | [joback.rs](../src/joback.rs) |
+| `joback::joback_hvap_propagate` | In scope | Same limits as `joback_hvap`; near_limit warning within 2 standard deviations | Same seams as `joback_hvap` | [joback.rs](../src/joback.rs) |
+| `joback::joback_hfus_u` | In scope | Same limits as `joback_hfus`; near_limit warning within 2 standard deviations | Same seams as `joback_hfus` | [joback.rs](../src/joback.rs) |
+| `joback::joback_hfus_propagate` | In scope | Same limits as `joback_hfus`; near_limit warning within 2 standard deviations | Same seams as `joback_hfus` | [joback.rs](../src/joback.rs) |
+| `lydersen::lydersen_tc_u` | In scope | Same limits as `lydersen_tc`; near_limit warning within 2 standard deviations | Same seams as `lydersen_tc` | [lydersen.rs](../src/lydersen.rs) |
+| `lydersen::lydersen_tc_propagate` | In scope | Same limits as `lydersen_tc`; near_limit warning within 2 standard deviations | Same seams as `lydersen_tc` | [lydersen.rs](../src/lydersen.rs) |
+| `lydersen::lydersen_pc_u` | In scope | Same limits as `lydersen_pc`; near_limit warning within 2 standard deviations | Same seams as `lydersen_pc` | [lydersen.rs](../src/lydersen.rs) |
+| `lydersen::lydersen_pc_propagate` | In scope | Same limits as `lydersen_pc`; near_limit warning within 2 standard deviations | Same seams as `lydersen_pc` | [lydersen.rs](../src/lydersen.rs) |
+| `lydersen::lydersen_vc_u` | In scope | Same limits as `lydersen_vc`; near_limit warning within 2 standard deviations | Same seams as `lydersen_vc` | [lydersen.rs](../src/lydersen.rs) |
+| `lydersen::lydersen_vc_propagate` | In scope | Same limits as `lydersen_vc`; near_limit warning within 2 standard deviations | Same seams as `lydersen_vc` | [lydersen.rs](../src/lydersen.rs) |
+| `mixture::lorentz_sigma_u` | In scope | Same limits as `lorentz_sigma`; near_limit warning within 2 standard deviations | Same seams as `lorentz_sigma` | [mixture.rs](../src/mixture.rs) |
+| `mixture::lorentz_sigma_propagate` | In scope | Same limits as `lorentz_sigma`; near_limit warning within 2 standard deviations | Same seams as `lorentz_sigma` | [mixture.rs](../src/mixture.rs) |
+| `mixture::berthelot_epsilon_u` | In scope | Same limits as `berthelot_epsilon`; near_limit warning within 2 standard deviations | Same seams as `berthelot_epsilon` | [mixture.rs](../src/mixture.rs) |
+| `mixture::berthelot_epsilon_propagate` | In scope | Same limits as `berthelot_epsilon`; near_limit warning within 2 standard deviations | Same seams as `berthelot_epsilon` | [mixture.rs](../src/mixture.rs) |
+| `transport::letsou_stiel_viscosity_u` | In scope | Same limits as `letsou_stiel_viscosity`; near_limit warning within 2 standard deviations | Same seams as `letsou_stiel_viscosity` | [transport.rs](../src/transport.rs) |
+| `transport::letsou_stiel_viscosity_propagate` | In scope | Same limits as `letsou_stiel_viscosity`; near_limit warning within 2 standard deviations | Same seams as `letsou_stiel_viscosity` | [transport.rs](../src/transport.rs) |
+| `transport::chapman_enskog_viscosity_u` | In scope | Same limits as `chapman_enskog_viscosity`; near_limit warning within 2 standard deviations | Same seams as `chapman_enskog_viscosity` | [transport.rs](../src/transport.rs) |
+| `transport::chapman_enskog_viscosity_propagate` | In scope | Same limits as `chapman_enskog_viscosity`; near_limit warning within 2 standard deviations | Same seams as `chapman_enskog_viscosity` | [transport.rs](../src/transport.rs) |
+| `transport::sato_riedel_conductivity_u` | In scope | Same limits as `sato_riedel_conductivity`; near_limit warning within 2 standard deviations | Same seams as `sato_riedel_conductivity` | [transport.rs](../src/transport.rs) |
+| `transport::sato_riedel_conductivity_propagate` | In scope | Same limits as `sato_riedel_conductivity`; near_limit warning within 2 standard deviations | Same seams as `sato_riedel_conductivity` | [transport.rs](../src/transport.rs) |
 
 
 ## Inherited numerical clamp in record_eval
