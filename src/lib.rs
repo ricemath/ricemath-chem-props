@@ -161,7 +161,7 @@ pub use joback::{
     joback_tm_propagate, joback_tm_u, joback_vc, joback_vc_propagate, joback_vc_u,
     joback_viscosity,
 };
-pub use loader::{Form, Record, parse_record, record_eval};
+pub use loader::{Form, Record, parse_record, record_eval, record_eval_propagate, record_eval_u};
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
@@ -187,7 +187,9 @@ pub use nasa::{
 #[doc(inline)]
 pub use transport::{
     chapman_enskog_viscosity, chapman_enskog_viscosity_propagate, chapman_enskog_viscosity_u,
-    eucken_conductivity, eucken_modified_conductivity, letsou_stiel_viscosity,
+    eucken_conductivity, eucken_conductivity_propagate, eucken_conductivity_u,
+    eucken_modified_conductivity, eucken_modified_conductivity_propagate,
+    eucken_modified_conductivity_u, letsou_stiel_viscosity,
     letsou_stiel_viscosity_propagate, letsou_stiel_viscosity_u, sato_riedel_conductivity,
     sato_riedel_conductivity_propagate, sato_riedel_conductivity_u,
 };
@@ -196,21 +198,31 @@ pub use transport::{
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
-pub use vapor::{antoine_pressure, antoine_temperature, wagner_pressure, wagner36_pressure};
-
-/// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
-/// Predictive accuracy: agreement with physical measurements is not guaranteed;
-/// it depends on the caller's inputs and the correlation's applicability and range.
-#[doc(inline)]
-pub use vapor_cs::{
-    acentric_factor, ambrose_walton_pressure, lee_kesler_acentric, lee_kesler_pressure,
+pub use vapor::{
+    antoine_pressure, antoine_pressure_propagate, antoine_pressure_u, antoine_temperature,
+    antoine_temperature_propagate, antoine_temperature_u, wagner_pressure, wagner36_pressure,
 };
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
-pub use vaporization::{chen_enthalpy, pitzer_enthalpy, riedel_enthalpy, watson_enthalpy};
+pub use vapor_cs::{
+    acentric_factor, acentric_factor_propagate, acentric_factor_u, ambrose_walton_pressure,
+    ambrose_walton_pressure_propagate, ambrose_walton_pressure_u, lee_kesler_acentric,
+    lee_kesler_acentric_propagate, lee_kesler_acentric_u, lee_kesler_pressure,
+    lee_kesler_pressure_propagate, lee_kesler_pressure_u,
+};
+
+/// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
+/// Predictive accuracy: agreement with physical measurements is not guaranteed;
+/// it depends on the caller's inputs and the correlation's applicability and range.
+#[doc(inline)]
+pub use vaporization::{
+    chen_enthalpy, chen_enthalpy_propagate, chen_enthalpy_u, pitzer_enthalpy,
+    pitzer_enthalpy_propagate, pitzer_enthalpy_u, riedel_enthalpy, riedel_enthalpy_propagate,
+    riedel_enthalpy_u, watson_enthalpy, watson_enthalpy_propagate, watson_enthalpy_u,
+};
 
 /// The molar gas constant `R` in J/(mol K): the product of the exact SI values of the
 /// Avogadro and Boltzmann constants.
