@@ -17,3 +17,4 @@ All 21 Excel tests now pass, including 14 new reference/error checks, original n
 Updated the expansion completion note and changelog for Office.js. Focused Excel tests, TypeScript and ESLint passed; complete gate rerun is in progress.
 Second gate run has passed Rust, lint, documentation and platform checks again. Excel focused suite remains green; waiting for full language suites and XLL.
 Second gate run passed C, Java and WebAssembly, including all expansion references; Python and later binding checks continue without a new failure.
+Second run passed Python suites and wheel installation; Perl is running. Waiting for MATLAB, Excel and XLL to complete the full gate.
