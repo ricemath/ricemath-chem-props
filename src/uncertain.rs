@@ -502,9 +502,26 @@ pub(crate) fn near(x: f64, u: f64, lo: f64, hi: f64) -> bool {
 
 #[cfg(test)]
 mod tests {
-    extern crate std;
     use super::{Measured, Uncertain, UncertainError, check_correlation};
-    use std::string::ToString;
+    use core::fmt::Write;
+
+    struct Buf([u8; 96], usize);
+    impl Write for Buf {
+        fn write_str(&mut self, s: &str) -> core::fmt::Result {
+            let b = s.as_bytes();
+            self.0[self.1..self.1 + b.len()].copy_from_slice(b);
+            self.1 += b.len();
+            Ok(())
+        }
+    }
+    fn shown(d: &dyn core::fmt::Display) -> Buf {
+        let mut out = Buf([0; 96], 0);
+        write!(out, "{d}").unwrap();
+        out
+    }
+    fn is(b: &Buf, want: &str) -> bool {
+        core::str::from_utf8(&b.0[..b.1]) == Ok(want)
+    }
 
     #[test]
     fn std_dev_checks_and_display() {
@@ -512,13 +529,13 @@ mod tests {
         assert!(Measured::new(1.0_f64, f64::INFINITY).is_err());
         assert_eq!(Measured::<f64>::exact(2.0).std_dev(), 0.0);
         let e = UncertainError::BadStdDev { input: "" };
-        assert_eq!(e.to_string(), "std_dev is negative, infinite or NaN");
+        assert!(is(&shown(&e), "std_dev is negative, infinite or NaN"));
         let u = Uncertain {
             value: 1.0_f64,
             std_dev: 0.5,
             warning: None,
         };
-        assert_eq!(u.to_string(), "1 +/- 0.5");
+        assert!(is(&shown(&u), "1 +/- 0.5"));
     }
 
     #[test]
