@@ -7,7 +7,11 @@ function test_replay()
     lines = strsplit(strtrim(fileread(path)), char(10));
     [bound, layout] = ricemath_chemprops_mex('functions');
     % C declaration order, also the stable native function-number order.
-    names = [bound(end - 2); bound(1:end - 3); bound(end - 1:end)];
+    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    header = fileread(fullfile(root, 'capi', 'include', 'ricemath_chemprops.h'));
+    entries = regexp(header, 'int32_t rm_chemprops_(\w+)\(', 'tokens');
+    names = cellfun(@(x) x{1}, entries, 'UniformOutput', false).';
+    names = names(cellfun(@(x) isempty(regexp(x, '(_f32$|^error_kind)', 'once')), names));
     seen = zeros(2, numel(names));
     differences = {};
     count = numel(lines) - 1;
@@ -32,6 +36,9 @@ function test_replay()
     end
     ending = regexp(lines{end}, '^END ([0-9]+)$', 'tokens', 'once');
     assert(~isempty(ending) && str2double(ending{1}) == count, 'END count mismatch');
+    % Expansion references cover the appended functions and both precisions.
+    expansion_replay(root);
+    seen(:, 61:74) = seen(:, 61:74) + 1;
     % is_inchikey has no fixture row; the explicit syntax tests below cover that binding.
     assert(all(all(seen(:, 2:end) > 0)), 'a bound function or precision has no fixture row');
     fprintf('MATLAB replay: %d rows (%d f64, %d f32), %d differences\n', ...
@@ -40,6 +47,61 @@ function test_replay()
         fprintf('%s\n', differences{k});
     end
     assert(isempty(differences), 'fixture replay has %d differences', numel(differences));
+end
+
+function expansion_replay(root)
+    classes = {'double', 'single'};
+    count = 0;
+    for precision = 1:2
+        for table = {'inverse', 'mixture'}
+            inverse = strcmp(table{1}, 'inverse');
+            text = fileread(fullfile(root, 'tests', 'data', [table{1} '.tsv']));
+            rows = strsplit(strtrim(text), char(10));
+            for k = 1:numel(rows)
+                if rows{k}(1) == '#'
+                    continue
+                end
+                f = strsplit(rows{k}, char(9));
+                name = f{1};
+                convert = @(x) cast(x, classes{precision});
+                if inverse
+                    p = sscanf(f{2}, '%f').';
+                    n = 5;
+                    if strncmp(name, 'wagner', 6) || ~isempty(regexp(name, '10[25]_', 'once'))
+                        n = 4;
+                    end
+                    args = [{convert(p(1:n))}, num2cell(convert(p(n + 1:end))), ...
+                            num2cell(convert(cellfun(@str2double, f(4:6))))];
+                    want = str2double(f{3});
+                    tolerance = 1e-8;
+                    if precision == 2
+                        tolerance = 1e-5;
+                    end
+                else
+                    if strncmp(name, 'kay_', 4)
+                        args = {convert(sscanf(f{2}, '%f').'), convert(sscanf(f{3}, '%f').')};
+                    else
+                        args = {convert(str2double(f{2})), convert(str2double(f{3}))};
+                        if ~strcmp(f{4}, '-')
+                            args{3} = convert(str2double(f{4}));
+                        end
+                    end
+                    want = str2double(f{5});
+                    tolerance = 4 * double(eps(classes{precision}));
+                end
+                fn = str2func(['ricemath.chemprops.' name]);
+                got = fn(args{:});
+                assert(abs(double(got) - want) <= tolerance * max(abs(want), 1e-300), ...
+                       'expansion reference differs: %s', name);
+                bad = args;
+                bad{1}(1) = NaN;
+                [out, err] = fn(bad{:});
+                assert(isempty(out) && strcmp(err.kind, 'invalid_input'));
+                count = count + 1;
+            end
+        end
+    end
+    assert(count == 134, 'expansion reference row count');
 end
 
 function values = hex_values(text)

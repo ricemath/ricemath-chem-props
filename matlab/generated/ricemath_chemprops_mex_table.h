@@ -2,7 +2,7 @@
 #ifndef RICEMATH_CHEMPROPS_MEX_TABLE_H
 #define RICEMATH_CHEMPROPS_MEX_TABLE_H
 #include "ricemath_chemprops.h"
-#define MEX_MAX_PARAMS 5
+#define MEX_MAX_PARAMS 6
 #define MEX_MAX_FLAT 16
 typedef int32_t (*MexFn64)(const double *const *a, const size_t *lengths,
                            double *out, RmChempropsErrorDetail *detail);
@@ -239,6 +239,42 @@ static int32_t thunk_chen_enthalpy(const double *const *a, const size_t *lengths
 { (void)lengths; return rm_chemprops_chen_enthalpy(a[0][0], a[1][0], a[2][0], out, detail); }
 static int32_t thunk_chen_enthalpy_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
 { (void)lengths; return rm_chemprops_chen_enthalpy_f32(a[0][0], a[1][0], a[2][0], out, detail); }
+static int32_t thunk_wagner_temperature(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_wagner_temperature(a[0], a[1][0], a[2][0], a[3][0], a[4][0], a[5][0], out, detail); }
+static int32_t thunk_wagner_temperature_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_wagner_temperature_f32(a[0], a[1][0], a[2][0], a[3][0], a[4][0], a[5][0], out, detail); }
+static int32_t thunk_wagner36_temperature(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_wagner36_temperature(a[0], a[1][0], a[2][0], a[3][0], a[4][0], a[5][0], out, detail); }
+static int32_t thunk_wagner36_temperature_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_wagner36_temperature_f32(a[0], a[1][0], a[2][0], a[3][0], a[4][0], a[5][0], out, detail); }
+static int32_t thunk_dippr_100_temperature(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_100_temperature(a[0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_dippr_100_temperature_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_100_temperature_f32(a[0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_dippr_101_temperature(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_101_temperature(a[0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_dippr_101_temperature_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_101_temperature_f32(a[0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_dippr_102_temperature(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_102_temperature(a[0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_dippr_102_temperature_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_102_temperature_f32(a[0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_dippr_104_temperature(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_104_temperature(a[0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_dippr_104_temperature_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_104_temperature_f32(a[0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_dippr_105_temperature(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_105_temperature(a[0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_dippr_105_temperature_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_105_temperature_f32(a[0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_dippr_106_temperature(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_106_temperature(a[0], a[1][0], a[2][0], a[3][0], a[4][0], out, detail); }
+static int32_t thunk_dippr_106_temperature_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_106_temperature_f32(a[0], a[1][0], a[2][0], a[3][0], a[4][0], out, detail); }
+static int32_t thunk_dippr_107_temperature(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_107_temperature(a[0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t thunk_dippr_107_temperature_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
+{ (void)lengths; return rm_chemprops_dippr_107_temperature_f32(a[0], a[1][0], a[2][0], a[3][0], out, detail); }
 static int32_t thunk_kay_tc(const double *const *a, const size_t *lengths, double *out, RmChempropsErrorDetail *detail)
 { return rm_chemprops_kay_tc(a[0], lengths[0], a[1], lengths[1], out, detail); }
 static int32_t thunk_kay_tc_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
@@ -260,68 +296,77 @@ static int32_t thunk_berthelot_epsilon(const double *const *a, const size_t *len
 static int32_t thunk_berthelot_epsilon_f32(const float *const *a, const size_t *lengths, float *out, RmChempropsErrorDetail *detail)
 { (void)lengths; return rm_chemprops_berthelot_epsilon_f32(a[0][0], a[1][0], a[2][0], out, detail); }
 static const MexEntry MEX_TABLE[] = {
-  {"cg_tc", 1, {0, 0, 0, 0, 0}, thunk_cg_tc, thunk_cg_tc_f32},
-  {"cg_pc", 1, {0, 0, 0, 0, 0}, thunk_cg_pc, thunk_cg_pc_f32},
-  {"cg_vc", 1, {0, 0, 0, 0, 0}, thunk_cg_vc, thunk_cg_vc_f32},
-  {"cg_tb", 1, {0, 0, 0, 0, 0}, thunk_cg_tb, thunk_cg_tb_f32},
-  {"cg_tm", 1, {0, 0, 0, 0, 0}, thunk_cg_tm, thunk_cg_tm_f32},
-  {"cg_omega", 1, {0, 0, 0, 0, 0}, thunk_cg_omega, thunk_cg_omega_f32},
-  {"rackett_volume", 4, {0, 0, 0, 0, 0}, thunk_rackett_volume, thunk_rackett_volume_f32},
-  {"rackett_volume_ref", 5, {0, 0, 0, 0, 0}, thunk_rackett_volume_ref, thunk_rackett_volume_ref_f32},
-  {"costald_volume", 4, {0, 0, 0, 0, 0}, thunk_costald_volume, thunk_costald_volume_f32},
-  {"dippr_100", 2, {5, 0, 0, 0, 0}, thunk_dippr_100, thunk_dippr_100_f32},
-  {"dippr_101", 2, {5, 0, 0, 0, 0}, thunk_dippr_101, thunk_dippr_101_f32},
-  {"dippr_102", 2, {4, 0, 0, 0, 0}, thunk_dippr_102, thunk_dippr_102_f32},
-  {"dippr_104", 2, {5, 0, 0, 0, 0}, thunk_dippr_104, thunk_dippr_104_f32},
-  {"dippr_105", 2, {4, 0, 0, 0, 0}, thunk_dippr_105, thunk_dippr_105_f32},
-  {"dippr_106", 3, {5, 0, 0, 0, 0}, thunk_dippr_106, thunk_dippr_106_f32},
-  {"dippr_107", 2, {5, 0, 0, 0, 0}, thunk_dippr_107, thunk_dippr_107_f32},
-  {"group_sum", 2, {-1, -1, 0, 0, 0}, thunk_group_sum, thunk_group_sum_f32},
-  {"joback_tb", 1, {0, 0, 0, 0, 0}, thunk_joback_tb, thunk_joback_tb_f32},
-  {"joback_tm", 1, {0, 0, 0, 0, 0}, thunk_joback_tm, thunk_joback_tm_f32},
-  {"joback_tc", 2, {0, 0, 0, 0, 0}, thunk_joback_tc, thunk_joback_tc_f32},
-  {"joback_pc", 2, {0, 0, 0, 0, 0}, thunk_joback_pc, thunk_joback_pc_f32},
-  {"joback_vc", 1, {0, 0, 0, 0, 0}, thunk_joback_vc, thunk_joback_vc_f32},
-  {"joback_hf", 1, {0, 0, 0, 0, 0}, thunk_joback_hf, thunk_joback_hf_f32},
-  {"joback_gf", 1, {0, 0, 0, 0, 0}, thunk_joback_gf, thunk_joback_gf_f32},
-  {"joback_hvap", 1, {0, 0, 0, 0, 0}, thunk_joback_hvap, thunk_joback_hvap_f32},
-  {"joback_hfus", 1, {0, 0, 0, 0, 0}, thunk_joback_hfus, thunk_joback_hfus_f32},
-  {"joback_cp", 2, {4, 0, 0, 0, 0}, thunk_joback_cp, thunk_joback_cp_f32},
-  {"joback_viscosity", 3, {0, 2, 0, 0, 0}, thunk_joback_viscosity, thunk_joback_viscosity_f32},
-  {"lydersen_tc", 2, {0, 0, 0, 0, 0}, thunk_lydersen_tc, thunk_lydersen_tc_f32},
-  {"lydersen_pc", 2, {0, 0, 0, 0, 0}, thunk_lydersen_pc, thunk_lydersen_pc_f32},
-  {"lydersen_vc", 1, {0, 0, 0, 0, 0}, thunk_lydersen_vc, thunk_lydersen_vc_f32},
-  {"nasa7_cp_r", 2, {7, 0, 0, 0, 0}, thunk_nasa7_cp_r, thunk_nasa7_cp_r_f32},
-  {"nasa7_h_rt", 2, {7, 0, 0, 0, 0}, thunk_nasa7_h_rt, thunk_nasa7_h_rt_f32},
-  {"nasa7_s_r", 2, {7, 0, 0, 0, 0}, thunk_nasa7_s_r, thunk_nasa7_s_r_f32},
-  {"nasa9_cp_r", 2, {9, 0, 0, 0, 0}, thunk_nasa9_cp_r, thunk_nasa9_cp_r_f32},
-  {"nasa9_h_rt", 2, {9, 0, 0, 0, 0}, thunk_nasa9_h_rt, thunk_nasa9_h_rt_f32},
-  {"nasa9_s_r", 2, {9, 0, 0, 0, 0}, thunk_nasa9_s_r, thunk_nasa9_s_r_f32},
-  {"shomate_cp", 2, {8, 0, 0, 0, 0}, thunk_shomate_cp, thunk_shomate_cp_f32},
-  {"shomate_enthalpy", 2, {8, 0, 0, 0, 0}, thunk_shomate_enthalpy, thunk_shomate_enthalpy_f32},
-  {"shomate_entropy", 2, {8, 0, 0, 0, 0}, thunk_shomate_entropy, thunk_shomate_entropy_f32},
-  {"letsou_stiel_viscosity", 5, {0, 0, 0, 0, 0}, thunk_letsou_stiel_viscosity, thunk_letsou_stiel_viscosity_f32},
-  {"chapman_enskog_viscosity", 4, {0, 0, 0, 0, 0}, thunk_chapman_enskog_viscosity, thunk_chapman_enskog_viscosity_f32},
-  {"sato_riedel_conductivity", 4, {0, 0, 0, 0, 0}, thunk_sato_riedel_conductivity, thunk_sato_riedel_conductivity_f32},
-  {"eucken_conductivity", 3, {0, 0, 0, 0, 0}, thunk_eucken_conductivity, thunk_eucken_conductivity_f32},
-  {"eucken_modified_conductivity", 3, {0, 0, 0, 0, 0}, thunk_eucken_modified_conductivity, thunk_eucken_modified_conductivity_f32},
-  {"antoine_pressure", 4, {0, 0, 0, 0, 0}, thunk_antoine_pressure, thunk_antoine_pressure_f32},
-  {"antoine_temperature", 4, {0, 0, 0, 0, 0}, thunk_antoine_temperature, thunk_antoine_temperature_f32},
-  {"wagner_pressure", 4, {4, 0, 0, 0, 0}, thunk_wagner_pressure, thunk_wagner_pressure_f32},
-  {"wagner36_pressure", 4, {4, 0, 0, 0, 0}, thunk_wagner36_pressure, thunk_wagner36_pressure_f32},
-  {"lee_kesler_pressure", 4, {0, 0, 0, 0, 0}, thunk_lee_kesler_pressure, thunk_lee_kesler_pressure_f32},
-  {"ambrose_walton_pressure", 4, {0, 0, 0, 0, 0}, thunk_ambrose_walton_pressure, thunk_ambrose_walton_pressure_f32},
-  {"acentric_factor", 2, {0, 0, 0, 0, 0}, thunk_acentric_factor, thunk_acentric_factor_f32},
-  {"lee_kesler_acentric", 3, {0, 0, 0, 0, 0}, thunk_lee_kesler_acentric, thunk_lee_kesler_acentric_f32},
-  {"watson_enthalpy", 5, {0, 0, 0, 0, 0}, thunk_watson_enthalpy, thunk_watson_enthalpy_f32},
-  {"pitzer_enthalpy", 3, {0, 0, 0, 0, 0}, thunk_pitzer_enthalpy, thunk_pitzer_enthalpy_f32},
-  {"riedel_enthalpy", 3, {0, 0, 0, 0, 0}, thunk_riedel_enthalpy, thunk_riedel_enthalpy_f32},
-  {"chen_enthalpy", 3, {0, 0, 0, 0, 0}, thunk_chen_enthalpy, thunk_chen_enthalpy_f32},
-  {"kay_tc", 2, {-1, -1, 0, 0, 0}, thunk_kay_tc, thunk_kay_tc_f32},
-  {"kay_pc", 2, {-1, -1, 0, 0, 0}, thunk_kay_pc, thunk_kay_pc_f32},
-  {"kay_omega", 2, {-1, -1, 0, 0, 0}, thunk_kay_omega, thunk_kay_omega_f32},
-  {"lorentz_sigma", 2, {0, 0, 0, 0, 0}, thunk_lorentz_sigma, thunk_lorentz_sigma_f32},
-  {"berthelot_epsilon", 3, {0, 0, 0, 0, 0}, thunk_berthelot_epsilon, thunk_berthelot_epsilon_f32},
+  {"cg_tc", 1, {0, 0, 0, 0, 0, 0}, thunk_cg_tc, thunk_cg_tc_f32},
+  {"cg_pc", 1, {0, 0, 0, 0, 0, 0}, thunk_cg_pc, thunk_cg_pc_f32},
+  {"cg_vc", 1, {0, 0, 0, 0, 0, 0}, thunk_cg_vc, thunk_cg_vc_f32},
+  {"cg_tb", 1, {0, 0, 0, 0, 0, 0}, thunk_cg_tb, thunk_cg_tb_f32},
+  {"cg_tm", 1, {0, 0, 0, 0, 0, 0}, thunk_cg_tm, thunk_cg_tm_f32},
+  {"cg_omega", 1, {0, 0, 0, 0, 0, 0}, thunk_cg_omega, thunk_cg_omega_f32},
+  {"rackett_volume", 4, {0, 0, 0, 0, 0, 0}, thunk_rackett_volume, thunk_rackett_volume_f32},
+  {"rackett_volume_ref", 5, {0, 0, 0, 0, 0, 0}, thunk_rackett_volume_ref, thunk_rackett_volume_ref_f32},
+  {"costald_volume", 4, {0, 0, 0, 0, 0, 0}, thunk_costald_volume, thunk_costald_volume_f32},
+  {"dippr_100", 2, {5, 0, 0, 0, 0, 0}, thunk_dippr_100, thunk_dippr_100_f32},
+  {"dippr_101", 2, {5, 0, 0, 0, 0, 0}, thunk_dippr_101, thunk_dippr_101_f32},
+  {"dippr_102", 2, {4, 0, 0, 0, 0, 0}, thunk_dippr_102, thunk_dippr_102_f32},
+  {"dippr_104", 2, {5, 0, 0, 0, 0, 0}, thunk_dippr_104, thunk_dippr_104_f32},
+  {"dippr_105", 2, {4, 0, 0, 0, 0, 0}, thunk_dippr_105, thunk_dippr_105_f32},
+  {"dippr_106", 3, {5, 0, 0, 0, 0, 0}, thunk_dippr_106, thunk_dippr_106_f32},
+  {"dippr_107", 2, {5, 0, 0, 0, 0, 0}, thunk_dippr_107, thunk_dippr_107_f32},
+  {"group_sum", 2, {-1, -1, 0, 0, 0, 0}, thunk_group_sum, thunk_group_sum_f32},
+  {"joback_tb", 1, {0, 0, 0, 0, 0, 0}, thunk_joback_tb, thunk_joback_tb_f32},
+  {"joback_tm", 1, {0, 0, 0, 0, 0, 0}, thunk_joback_tm, thunk_joback_tm_f32},
+  {"joback_tc", 2, {0, 0, 0, 0, 0, 0}, thunk_joback_tc, thunk_joback_tc_f32},
+  {"joback_pc", 2, {0, 0, 0, 0, 0, 0}, thunk_joback_pc, thunk_joback_pc_f32},
+  {"joback_vc", 1, {0, 0, 0, 0, 0, 0}, thunk_joback_vc, thunk_joback_vc_f32},
+  {"joback_hf", 1, {0, 0, 0, 0, 0, 0}, thunk_joback_hf, thunk_joback_hf_f32},
+  {"joback_gf", 1, {0, 0, 0, 0, 0, 0}, thunk_joback_gf, thunk_joback_gf_f32},
+  {"joback_hvap", 1, {0, 0, 0, 0, 0, 0}, thunk_joback_hvap, thunk_joback_hvap_f32},
+  {"joback_hfus", 1, {0, 0, 0, 0, 0, 0}, thunk_joback_hfus, thunk_joback_hfus_f32},
+  {"joback_cp", 2, {4, 0, 0, 0, 0, 0}, thunk_joback_cp, thunk_joback_cp_f32},
+  {"joback_viscosity", 3, {0, 2, 0, 0, 0, 0}, thunk_joback_viscosity, thunk_joback_viscosity_f32},
+  {"lydersen_tc", 2, {0, 0, 0, 0, 0, 0}, thunk_lydersen_tc, thunk_lydersen_tc_f32},
+  {"lydersen_pc", 2, {0, 0, 0, 0, 0, 0}, thunk_lydersen_pc, thunk_lydersen_pc_f32},
+  {"lydersen_vc", 1, {0, 0, 0, 0, 0, 0}, thunk_lydersen_vc, thunk_lydersen_vc_f32},
+  {"nasa7_cp_r", 2, {7, 0, 0, 0, 0, 0}, thunk_nasa7_cp_r, thunk_nasa7_cp_r_f32},
+  {"nasa7_h_rt", 2, {7, 0, 0, 0, 0, 0}, thunk_nasa7_h_rt, thunk_nasa7_h_rt_f32},
+  {"nasa7_s_r", 2, {7, 0, 0, 0, 0, 0}, thunk_nasa7_s_r, thunk_nasa7_s_r_f32},
+  {"nasa9_cp_r", 2, {9, 0, 0, 0, 0, 0}, thunk_nasa9_cp_r, thunk_nasa9_cp_r_f32},
+  {"nasa9_h_rt", 2, {9, 0, 0, 0, 0, 0}, thunk_nasa9_h_rt, thunk_nasa9_h_rt_f32},
+  {"nasa9_s_r", 2, {9, 0, 0, 0, 0, 0}, thunk_nasa9_s_r, thunk_nasa9_s_r_f32},
+  {"shomate_cp", 2, {8, 0, 0, 0, 0, 0}, thunk_shomate_cp, thunk_shomate_cp_f32},
+  {"shomate_enthalpy", 2, {8, 0, 0, 0, 0, 0}, thunk_shomate_enthalpy, thunk_shomate_enthalpy_f32},
+  {"shomate_entropy", 2, {8, 0, 0, 0, 0, 0}, thunk_shomate_entropy, thunk_shomate_entropy_f32},
+  {"letsou_stiel_viscosity", 5, {0, 0, 0, 0, 0, 0}, thunk_letsou_stiel_viscosity, thunk_letsou_stiel_viscosity_f32},
+  {"chapman_enskog_viscosity", 4, {0, 0, 0, 0, 0, 0}, thunk_chapman_enskog_viscosity, thunk_chapman_enskog_viscosity_f32},
+  {"sato_riedel_conductivity", 4, {0, 0, 0, 0, 0, 0}, thunk_sato_riedel_conductivity, thunk_sato_riedel_conductivity_f32},
+  {"eucken_conductivity", 3, {0, 0, 0, 0, 0, 0}, thunk_eucken_conductivity, thunk_eucken_conductivity_f32},
+  {"eucken_modified_conductivity", 3, {0, 0, 0, 0, 0, 0}, thunk_eucken_modified_conductivity, thunk_eucken_modified_conductivity_f32},
+  {"antoine_pressure", 4, {0, 0, 0, 0, 0, 0}, thunk_antoine_pressure, thunk_antoine_pressure_f32},
+  {"antoine_temperature", 4, {0, 0, 0, 0, 0, 0}, thunk_antoine_temperature, thunk_antoine_temperature_f32},
+  {"wagner_pressure", 4, {4, 0, 0, 0, 0, 0}, thunk_wagner_pressure, thunk_wagner_pressure_f32},
+  {"wagner36_pressure", 4, {4, 0, 0, 0, 0, 0}, thunk_wagner36_pressure, thunk_wagner36_pressure_f32},
+  {"lee_kesler_pressure", 4, {0, 0, 0, 0, 0, 0}, thunk_lee_kesler_pressure, thunk_lee_kesler_pressure_f32},
+  {"ambrose_walton_pressure", 4, {0, 0, 0, 0, 0, 0}, thunk_ambrose_walton_pressure, thunk_ambrose_walton_pressure_f32},
+  {"acentric_factor", 2, {0, 0, 0, 0, 0, 0}, thunk_acentric_factor, thunk_acentric_factor_f32},
+  {"lee_kesler_acentric", 3, {0, 0, 0, 0, 0, 0}, thunk_lee_kesler_acentric, thunk_lee_kesler_acentric_f32},
+  {"watson_enthalpy", 5, {0, 0, 0, 0, 0, 0}, thunk_watson_enthalpy, thunk_watson_enthalpy_f32},
+  {"pitzer_enthalpy", 3, {0, 0, 0, 0, 0, 0}, thunk_pitzer_enthalpy, thunk_pitzer_enthalpy_f32},
+  {"riedel_enthalpy", 3, {0, 0, 0, 0, 0, 0}, thunk_riedel_enthalpy, thunk_riedel_enthalpy_f32},
+  {"chen_enthalpy", 3, {0, 0, 0, 0, 0, 0}, thunk_chen_enthalpy, thunk_chen_enthalpy_f32},
+  {"wagner_temperature", 6, {4, 0, 0, 0, 0, 0}, thunk_wagner_temperature, thunk_wagner_temperature_f32},
+  {"wagner36_temperature", 6, {4, 0, 0, 0, 0, 0}, thunk_wagner36_temperature, thunk_wagner36_temperature_f32},
+  {"dippr_100_temperature", 4, {5, 0, 0, 0, 0, 0}, thunk_dippr_100_temperature, thunk_dippr_100_temperature_f32},
+  {"dippr_101_temperature", 4, {5, 0, 0, 0, 0, 0}, thunk_dippr_101_temperature, thunk_dippr_101_temperature_f32},
+  {"dippr_102_temperature", 4, {4, 0, 0, 0, 0, 0}, thunk_dippr_102_temperature, thunk_dippr_102_temperature_f32},
+  {"dippr_104_temperature", 4, {5, 0, 0, 0, 0, 0}, thunk_dippr_104_temperature, thunk_dippr_104_temperature_f32},
+  {"dippr_105_temperature", 4, {4, 0, 0, 0, 0, 0}, thunk_dippr_105_temperature, thunk_dippr_105_temperature_f32},
+  {"dippr_106_temperature", 5, {5, 0, 0, 0, 0, 0}, thunk_dippr_106_temperature, thunk_dippr_106_temperature_f32},
+  {"dippr_107_temperature", 4, {5, 0, 0, 0, 0, 0}, thunk_dippr_107_temperature, thunk_dippr_107_temperature_f32},
+  {"kay_tc", 2, {-1, -1, 0, 0, 0, 0}, thunk_kay_tc, thunk_kay_tc_f32},
+  {"kay_pc", 2, {-1, -1, 0, 0, 0, 0}, thunk_kay_pc, thunk_kay_pc_f32},
+  {"kay_omega", 2, {-1, -1, 0, 0, 0, 0}, thunk_kay_omega, thunk_kay_omega_f32},
+  {"lorentz_sigma", 2, {0, 0, 0, 0, 0, 0}, thunk_lorentz_sigma, thunk_lorentz_sigma_f32},
+  {"berthelot_epsilon", 3, {0, 0, 0, 0, 0, 0}, thunk_berthelot_epsilon, thunk_berthelot_epsilon_f32},
 };
-#define MEX_TABLE_LEN 62
+#define MEX_TABLE_LEN 71
 #endif

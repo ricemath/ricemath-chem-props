@@ -165,6 +165,8 @@ Helpers: [`rm_chemprops_error_kind`](#helpers), [`rm_chemprops_error_kind_name`]
 
 ### `wagner_temperature`
 
+Array layout: `rm_chemprops_wagner_temperature` (array: 4 elements).
+
 - **Call:** `rm_chemprops_wagner_temperature(a0, 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0, &out, &detail)`
 - **In plain words:** Finds the temperature that gives the requested vapor pressure.
 - **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
@@ -188,6 +190,8 @@ printf("%.6f\n", out);
 - **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_wagner_temperature_f32` export takes float inputs and output with the same argument order.
 
 ### `wagner36_temperature`
+
+Array layout: `rm_chemprops_wagner36_temperature` (array: 4 elements).
 
 - **Call:** `rm_chemprops_wagner36_temperature(a0, 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0, &out, &detail)`
 - **In plain words:** Finds the temperature that gives the requested vapor pressure.
@@ -213,6 +217,8 @@ printf("%.6f\n", out);
 
 ### `dippr_100_temperature`
 
+Array layout: `rm_chemprops_dippr_100_temperature` (array: 5 elements).
+
 - **Call:** `rm_chemprops_dippr_100_temperature(a0, 127.0, 200.0, 450.0, &out, &detail)`
 - **In plain words:** Finds the temperature that gives the requested DIPPR property value.
 - **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
@@ -236,6 +242,8 @@ printf("%.6f\n", out);
 - **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_dippr_100_temperature_f32` export takes float inputs and output with the same argument order.
 
 ### `dippr_101_temperature`
+
+Array layout: `rm_chemprops_dippr_101_temperature` (array: 5 elements).
 
 - **Call:** `rm_chemprops_dippr_101_temperature(a0, 1.8221188003905089, 200.0, 450.0, &out, &detail)`
 - **In plain words:** Finds the temperature that gives the requested DIPPR property value.
@@ -261,6 +269,8 @@ printf("%.6f\n", out);
 
 ### `dippr_102_temperature`
 
+Array layout: `rm_chemprops_dippr_102_temperature` (array: 4 elements).
+
 - **Call:** `rm_chemprops_dippr_102_temperature(a0, 250.0, 200.0, 450.0, &out, &detail)`
 - **In plain words:** Finds the temperature that gives the requested DIPPR property value.
 - **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
@@ -284,6 +294,8 @@ printf("%.6f\n", out);
 - **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_dippr_102_temperature_f32` export takes float inputs and output with the same argument order.
 
 ### `dippr_104_temperature`
+
+Array layout: `rm_chemprops_dippr_104_temperature` (array: 5 elements).
 
 - **Call:** `rm_chemprops_dippr_104_temperature(a0, 1.4, 200.0, 450.0, &out, &detail)`
 - **In plain words:** Finds the temperature that gives the requested DIPPR property value.
@@ -309,6 +321,8 @@ printf("%.6f\n", out);
 
 ### `dippr_105_temperature`
 
+Array layout: `rm_chemprops_dippr_105_temperature` (array: 4 elements).
+
 - **Call:** `rm_chemprops_dippr_105_temperature(a0, 13.008606632701007, 200.0, 450.0, &out, &detail)`
 - **In plain words:** Finds the temperature that gives the requested DIPPR property value.
 - **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
@@ -333,6 +347,8 @@ printf("%.6f\n", out);
 
 ### `dippr_106_temperature`
 
+Array layout: `rm_chemprops_dippr_106_temperature` (array: 5 elements).
+
 - **Call:** `rm_chemprops_dippr_106_temperature(a0, 600.0, 0.4253486341099755, 200.0, 450.0, &out, &detail)`
 - **In plain words:** Finds the temperature that gives the requested DIPPR property value.
 - **Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Arrays must be aligned and readable; outputs must be writable and disjoint. Required pointers must be nonnull, even for empty arrays.
@@ -356,6 +372,8 @@ printf("%.6f\n", out);
 - **Method:** The core inverse uses a 64-interval monotonicity check and bracketed bisection. The `rm_chemprops_dippr_106_temperature_f32` export takes float inputs and output with the same argument order.
 
 ### `dippr_107_temperature`
+
+Array layout: `rm_chemprops_dippr_107_temperature` (array: 5 elements).
 
 - **Call:** `rm_chemprops_dippr_107_temperature(a0, 31.408731935228438, 200.0, 450.0, &out, &detail)`
 - **In plain words:** Finds the temperature that gives the requested DIPPR property value.
