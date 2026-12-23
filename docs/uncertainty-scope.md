@@ -156,6 +156,32 @@ Lee-Kesler and Ambrose-Walton have finite one-sided slopes.
 | `pitzer_enthalpy` at t=560 | 0.0 | -8.41895645238e-8 | -2.98043189307e+22 | undefined (InvalidInput) | boundary; neither corner nor jump |
 | `lee_kesler_pressure` at t=560 | 4500094.50099 | 5.45632118868e-26 | 54563.2118868 | undefined (InvalidInput) | boundary; neither corner nor jump |
 | `ambrose_walton_pressure` at t=560 | 4500000.0 | 5.63207014286e-26 | 56320.7014286 | undefined (InvalidInput) | boundary; neither corner nor jump |
+| `constantinou_gani::cg_tc_u` | In scope | Same limits as `cg_tc`; near_limit warning within 2 standard deviations | Same seams as `cg_tc` | [constantinou_gani.rs](../src/constantinou_gani.rs) |
+| `constantinou_gani::cg_tc_propagate` | In scope | Same limits as `cg_tc`; near_limit warning within 2 standard deviations | Same seams as `cg_tc` | [constantinou_gani.rs](../src/constantinou_gani.rs) |
+| `constantinou_gani::cg_pc_u` | In scope | Same limits as `cg_pc`; near_limit warning within 2 standard deviations | Same seams as `cg_pc` | [constantinou_gani.rs](../src/constantinou_gani.rs) |
+| `constantinou_gani::cg_pc_propagate` | In scope | Same limits as `cg_pc`; near_limit warning within 2 standard deviations | Same seams as `cg_pc` | [constantinou_gani.rs](../src/constantinou_gani.rs) |
+| `constantinou_gani::cg_vc_u` | In scope | Same limits as `cg_vc`; near_limit warning within 2 standard deviations | Same seams as `cg_vc` | [constantinou_gani.rs](../src/constantinou_gani.rs) |
+| `constantinou_gani::cg_vc_propagate` | In scope | Same limits as `cg_vc`; near_limit warning within 2 standard deviations | Same seams as `cg_vc` | [constantinou_gani.rs](../src/constantinou_gani.rs) |
+| `constantinou_gani::cg_tb_u` | In scope | Same limits as `cg_tb`; near_limit warning within 2 standard deviations | Same seams as `cg_tb` | [constantinou_gani.rs](../src/constantinou_gani.rs) |
+| `constantinou_gani::cg_tb_propagate` | In scope | Same limits as `cg_tb`; near_limit warning within 2 standard deviations | Same seams as `cg_tb` | [constantinou_gani.rs](../src/constantinou_gani.rs) |
+| `constantinou_gani::cg_tm_u` | In scope | Same limits as `cg_tm`; near_limit warning within 2 standard deviations | Same seams as `cg_tm` | [constantinou_gani.rs](../src/constantinou_gani.rs) |
+| `constantinou_gani::cg_tm_propagate` | In scope | Same limits as `cg_tm`; near_limit warning within 2 standard deviations | Same seams as `cg_tm` | [constantinou_gani.rs](../src/constantinou_gani.rs) |
+| `constantinou_gani::cg_omega_u` | In scope | Same limits as `cg_omega`; near_limit warning within 2 standard deviations | Same seams as `cg_omega` | [constantinou_gani.rs](../src/constantinou_gani.rs) |
+| `constantinou_gani::cg_omega_propagate` | In scope | Same limits as `cg_omega`; near_limit warning within 2 standard deviations | Same seams as `cg_omega` | [constantinou_gani.rs](../src/constantinou_gani.rs) |
+| `density::rackett_volume_u` | In scope | Same limits as `rackett_volume`; near_limit warning within 2 standard deviations | Same seams as `rackett_volume` | [density.rs](../src/density.rs) |
+| `density::rackett_volume_propagate` | In scope | Same limits as `rackett_volume`; near_limit warning within 2 standard deviations | Same seams as `rackett_volume` | [density.rs](../src/density.rs) |
+| `density::rackett_volume_ref_u` | In scope | Same limits as `rackett_volume_ref`; near_limit warning within 2 standard deviations | Same seams as `rackett_volume_ref` | [density.rs](../src/density.rs) |
+| `density::rackett_volume_ref_propagate` | In scope | Same limits as `rackett_volume_ref`; near_limit warning within 2 standard deviations | Same seams as `rackett_volume_ref` | [density.rs](../src/density.rs) |
+| `density::costald_volume_u` | In scope | Same limits as `costald_volume`; near_limit warning within 2 standard deviations | Same seams as `costald_volume` | [density.rs](../src/density.rs) |
+| `density::costald_volume_propagate` | In scope | Same limits as `costald_volume`; near_limit warning within 2 standard deviations | Same seams as `costald_volume` | [density.rs](../src/density.rs) |
+| `joback::joback_tb_u` | In scope | Same limits as `joback_tb`; near_limit warning within 2 standard deviations | Same seams as `joback_tb` | [joback.rs](../src/joback.rs) |
+| `joback::joback_tb_propagate` | In scope | Same limits as `joback_tb`; near_limit warning within 2 standard deviations | Same seams as `joback_tb` | [joback.rs](../src/joback.rs) |
+| `joback::joback_tm_u` | In scope | Same limits as `joback_tm`; near_limit warning within 2 standard deviations | Same seams as `joback_tm` | [joback.rs](../src/joback.rs) |
+| `joback::joback_tm_propagate` | In scope | Same limits as `joback_tm`; near_limit warning within 2 standard deviations | Same seams as `joback_tm` | [joback.rs](../src/joback.rs) |
+| `joback::joback_tc_u` | In scope | Same limits as `joback_tc`; near_limit warning within 2 standard deviations | Same seams as `joback_tc` | [joback.rs](../src/joback.rs) |
+| `joback::joback_tc_propagate` | In scope | Same limits as `joback_tc`; near_limit warning within 2 standard deviations | Same seams as `joback_tc` | [joback.rs](../src/joback.rs) |
+| `joback::joback_pc_u` | In scope | Same limits as `joback_pc`; near_limit warning within 2 standard deviations | Same seams as `joback_pc` | [joback.rs](../src/joback.rs) |
+| `joback::joback_pc_propagate` | In scope | Same limits as `joback_pc`; near_limit warning within 2 standard deviations | Same seams as `joback_pc` | [joback.rs](../src/joback.rs) |
 
 
 ## Inherited numerical clamp in record_eval
@@ -183,3 +209,7 @@ threshold rule, with no observable jump in either plain output type.
 |---|---:|---:|---:|---:|---:|---|
 | sinh | 710.475860073944 | 0.422252207089453 | 1.56195145873e-611 | 0 | 5.24883866073e-608 | corner |
 | cosh | 710.475860073944 | 0.281501471392968 | 1.56195145873e-611 | 0 | 7.87325799109e-608 | corner |
+| `uncertain::new` | Out: it makes a measured number and has no formula | Std_dev must not be negative, infinite or NaN | None | [uncertain.rs](../src/uncertain.rs) |
+| `uncertain::exact` | Out: it makes a measured number and has no formula | None | None | [uncertain.rs](../src/uncertain.rs) |
+| `uncertain::value` | Out: it reads a field and has no formula | None | None | [uncertain.rs](../src/uncertain.rs) |
+| `uncertain::std_dev` | Out: it reads a field and has no formula | None | None | [uncertain.rs](../src/uncertain.rs) |
