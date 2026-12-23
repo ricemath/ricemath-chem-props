@@ -345,7 +345,7 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
         if d < -tol {
             return bad("is not positive semidefinite");
         }
-        let piv = if d > tol { d.sqrt() } else { 0.0 };
+        let piv = if d > tol { libm::sqrt(d) } else { 0.0 };
         for i in j..N {
             let mut s = at(r, i, j);
             for k in 0..j {
@@ -436,7 +436,7 @@ pub(crate) fn run<T: Float, const N: usize>(
             }
         }
     }
-    let sd = var.max(0.0).sqrt();
+    let sd = libm::sqrt(var.max(0.0));
     if !sd.is_finite() || !T::from_f64(sd).to_f64().is_finite() {
         return Err(unavailable("the std_dev is not finite"));
     }
@@ -492,7 +492,7 @@ pub(crate) fn lin_sd<const N: usize>(c: &[f64; N], u: [f64; N], r: [[f64; N]; N]
             v += ci * cj * ui * uj * at(&r, i, j);
         }
     }
-    v.max(0.0).sqrt()
+    libm::sqrt(v.max(0.0))
 }
 
 /// True when `x - 2 u` is below `lo` (a lower limit) or `x + 2 u` is above `hi`.
