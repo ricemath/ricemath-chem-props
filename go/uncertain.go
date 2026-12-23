@@ -9,8 +9,6 @@ import (
 // A StdDev of 0 is an exact input.
 type Measured struct{ Value, StdDev float64 }
 
-// Exact returns a Measured with StdDev 0.
-func Exact(v float64) Measured { return Measured{Value: v} }
 
 // WarningNearLimit is the kind of a warning about a range edge or a seam.
 const WarningNearLimit = "near_limit"
@@ -98,9 +96,9 @@ func nameOf(names []string, i int) string {
 	return fmt.Sprintf("x%d", i)
 }
 
-// CheckCorrelation checks symmetry, unit diagonal, entries in [-1, 1] and
+// checkCorrelation checks symmetry, unit diagonal, entries in [-1, 1] and
 // positive semidefiniteness (tolerance 1e-9).
-func CheckCorrelation(r [][]float64) error {
+func checkCorrelation(r [][]float64) error {
 	const tol = 1e-9
 	n := len(r)
 	bad := func(s string) error { return &CorrelationError{Reason: s} }
@@ -186,7 +184,7 @@ func unavailable(n int, err error) Result {
 // uncertainty. corr is nil for independent inputs. It returns an error for an
 // invalid input, an out-of-range value, an invalid correlation matrix, or when
 // every output is lost. An output lost alone carries NaN and an Err.
-func Propagate(m Model, in []Measured, corr [][]float64) ([]Result, error) {
+func (m Model) Propagate(in []Measured, corr [][]float64) ([]Result, error) {
 	n := len(in)
 	x := make([]float64, n)
 	u := make([]float64, n)
@@ -200,7 +198,7 @@ func Propagate(m Model, in []Measured, corr [][]float64) ([]Result, error) {
 		if len(corr) != n {
 			return nil, &CorrelationError{Reason: "has the wrong size"}
 		}
-		if err := CheckCorrelation(corr); err != nil {
+		if err := checkCorrelation(corr); err != nil {
 			return nil, err
 		}
 	}
