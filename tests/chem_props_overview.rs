@@ -3,7 +3,11 @@ use ricemath_chem_props::antoine_pressure;
 use std::fs;
 
 fn page() -> String {
-    fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/pages/functions.md")).unwrap()
+    fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/docs/pages/functions.md"
+    ))
+    .unwrap()
 }
 
 fn section<'a>(text: &'a str, head: &str) -> &'a str {
@@ -71,10 +75,21 @@ fn safe_referenced_and_readable_drawings() {
         let text = fs::read_to_string(&path).unwrap();
         assert!(text.len() <= 40 * 1024);
         assert!(text.contains("<title>") && text.contains("<desc>"));
-        for bad in ["<script", " on", "http://", "https://", "xlink:href", "<image", "@font-face", "<foreignObject"] {
+        for bad in [
+            "<script",
+            " on",
+            "http://",
+            "https://",
+            "xlink:href",
+            "<image",
+            "@font-face",
+            "<foreignObject",
+        ] {
             let cleaned = text.replace("http://www.w3.org/2000/svg", "");
             let hit = if bad == " on" {
-                cleaned.contains(" onload=") || cleaned.contains(" onclick=") || cleaned.contains(" onmouse")
+                cleaned.contains(" onload=")
+                    || cleaned.contains(" onclick=")
+                    || cleaned.contains(" onmouse")
             } else {
                 cleaned.contains(bad)
             };
@@ -102,7 +117,10 @@ fn overview_links_are_english_wikipedia_only() {
     for part in page.split("wikipedia.org").skip(1) {
         assert!(part.starts_with("/wiki/"));
     }
-    for part in page.split("//").filter(|p| p.ends_with("wikipedia.org") || p.ends_with(".wikipedia.org")) {
+    for part in page
+        .split("//")
+        .filter(|p| p.ends_with("wikipedia.org") || p.ends_with(".wikipedia.org"))
+    {
         assert!(part.ends_with("en.wikipedia.org"));
     }
 }
