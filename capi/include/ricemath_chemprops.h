@@ -30,7 +30,7 @@ extern "C" {
 #define RM_CHEMPROPS_DETAIL_EXPECTED_VALUE 8u /* Expected real value is present. */
 #define RM_CHEMPROPS_DETAIL_FOUND_VALUE 16u /* Found real value is present. */
 #define RM_CHEMPROPS_NOTE_NEAR_LIMIT 1 /* Note kind: an input interval of two standard deviations leaves its range. */
-#define RM_CHEMPROPS_NOTE_UNAVAILABLE 2 /* Note kind: the output is unavailable (value and std_dev are NaN). */
+#define RM_CHEMPROPS_NOTE_UNAVAILABLE 2 /* Note kind: the output is unavailable (value and `std_dev` are NaN). */
 typedef struct RmChempropsErrorDetail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } RmChempropsErrorDetail;
 #ifndef RM_MEASURED_DEFINED
 #define RM_MEASURED_DEFINED

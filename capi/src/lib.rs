@@ -290,7 +290,7 @@ pub struct RmMeasuredOut<T> {
 }
 /// Note kind: an input interval of two standard deviations leaves its range.
 pub const RM_CHEMPROPS_NOTE_NEAR_LIMIT: i32 = 1;
-/// Note kind: the output is unavailable (value and std_dev are NaN).
+/// Note kind: the output is unavailable (value and `std_dev` are NaN).
 pub const RM_CHEMPROPS_NOTE_UNAVAILABLE: i32 = 2;
 const BAD_STD_DEV: &str = "must be finite and not negative";
 fn std_dev_fault(position: Option<usize>) -> Fault {
@@ -369,6 +369,7 @@ unsafe fn put_prop<T: Float, const N: usize>(
     // SAFETY: run checked null; the caller guarantees a writable output.
     unsafe { put_unc(Ok(p.output), names, out) }
 }
+type Inputs<'a, T, const N: usize> = ([T; N], [T; N], Option<&'a [[T; N]; N]>);
 unsafe fn arr<T: Copy, const N: usize>(p: *const T) -> [T; N] {
     // SAFETY: the caller guarantees N readable aligned elements.
     unsafe { *p.cast::<[T; N]>() }
@@ -376,6 +377,19 @@ unsafe fn arr<T: Copy, const N: usize>(p: *const T) -> [T; N] {
 unsafe fn mat<'a, T, const N: usize>(p: *const T) -> Option<&'a [[T; N]; N]> {
     // SAFETY: the caller guarantees null or N * N readable aligned elements.
     unsafe { p.cast::<[[T; N]; N]>().as_ref() }
+}
+unsafe fn inputs<'a, T: Copy, const N: usize>(
+    x: *const T,
+    u: *const T,
+    r: *const T,
+) -> Inputs<'a, T, N> {
+    // SAFETY: the caller guarantees N readable elements at x.
+    let xs = unsafe { arr(x) };
+    // SAFETY: the caller guarantees N readable elements at u.
+    let us = unsafe { arr(u) };
+    // SAFETY: the caller guarantees null or N * N readable elements at r.
+    let rs = unsafe { mat(r) };
+    (xs, us, rs)
 }
 macro_rules! unc {
     ($module:ident, $function:ident, $out:ident, ($($p:ident),*)) => {{
@@ -390,7 +404,7 @@ macro_rules! prop {
     ($module:ident, $function:ident, $n:literal, $x:ident, $u:ident, $r:ident, $out:ident, $g:ident, ($($p:ident),*)) => {{
         let names: &[&str] = &[$(stringify!($p)),*];
         // SAFETY: run checked null; the caller guarantees readable arrays of the stated length.
-        let (xs, us, rs) = unsafe { (arr::<_, $n>($x), arr::<_, $n>($u), mat::<_, $n>($r)) };
+        let (xs, us, rs) = unsafe { inputs::<_, $n>($x, $u, $r) };
         let result = ricemath_chem_props::$module::$function(xs, us, rs);
         // SAFETY: run checked null; the caller guarantees writable outputs.
         unsafe { put_prop(result, names, $out, $g) }
@@ -616,7 +630,7 @@ export!("Propagation of `record_eval`; 1 value, 1 standard deviation, optional 1
     let params: &[&[&str]] = &[names!(record), names!(x), names!(u), names!(r), names!(out), names!(gradient)];
     let parsed = record_from_c(source, params)?;
     // SAFETY: run checked null; the caller guarantees readable arrays of one element.
-    let (xs, us, rs) = unsafe { (arr::<_, 1>(x), arr::<_, 1>(u), mat::<_, 1>(r)) };
+    let (xs, us, rs) = unsafe { inputs::<_, 1>(x, u, r) };
     let result = ricemath_chem_props::loader::record_eval_propagate(&parsed, xs, us, rs);
     // SAFETY: run checked null; the caller guarantees writable outputs.
     unsafe { put_prop(result, &["t"], out, gradient) }
