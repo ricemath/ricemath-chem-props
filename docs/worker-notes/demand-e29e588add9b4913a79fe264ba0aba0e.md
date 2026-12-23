@@ -15,3 +15,4 @@ Perl passed 1416 tests and standalone-package tests. MATLAB generated-file and l
 Gate passed formatting and exposed four further Excel failures: stale count, missing documentation, old part-3 argument construction applied to new functions, and Antoine inverse wrongly treated as an array inverse. Correcting tests and adding all 14 expansion reference/error checks and checked page examples.
 All 21 Excel tests now pass, including 14 new reference/error checks, original native replay and all worksheet examples. Added the missing Excel function sections with outputs computed from the built module; rerunning the full gate.
 Updated the expansion completion note and changelog for Office.js. Focused Excel tests, TypeScript and ESLint passed; complete gate rerun is in progress.
+Second gate run has passed Rust, lint, documentation and platform checks again. Excel focused suite remains green; waiting for full language suites and XLL.
