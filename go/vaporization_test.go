@@ -160,6 +160,21 @@ func pendingGoHas(name string) bool {
 	return false
 }
 
+// isNotFunctionExport reports whether a Rust root export is a type, a constant or a batch name.
+func isNotFunctionExport(name string) bool {
+	return name == "Error" || name == "Float" || name == "Compound" || name == "Form" || name == "Record" || name == "INCHIKEY_LEN" || rustOnlyBatch(name)
+}
+
+// checkPendingSeen fails for a pendingGo name that is no longer a Rust export.
+func checkPendingSeen(t *testing.T, pendingSeen map[string]bool) {
+	t.Helper()
+	for _, name := range pendingGo {
+		if !pendingSeen[name] {
+			t.Errorf("pendingGo name %s is not a Rust export", name)
+		}
+	}
+}
+
 // Given Rust root exports, when compared with callable Go ports, then the function sets are equal.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	data := repoFile(t, "src/lib.rs")
@@ -187,7 +202,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		require(t, ok, export)
 		for _, name := range strings.FieldsFunc(names, func(r rune) bool { return r == '{' || r == '}' || r == ',' || r == ';' || r == ' ' || r == '\n' }) {
 			// Public types and constants are not function exports.
-			if name == "Error" || name == "Float" || name == "Compound" || name == "Form" || name == "Record" || name == "INCHIKEY_LEN" || rustOnlyBatch(name) {
+			if isNotFunctionExport(name) {
 				continue
 			}
 			if pendingGoHas(name) {
@@ -203,11 +218,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			}
 		}
 	}
-	for _, name := range pendingGo {
-		if !pendingSeen[name] {
-			t.Errorf("pendingGo name %s is not a Rust export", name)
-		}
-	}
+	checkPendingSeen(t, pendingSeen)
 	for name := range ports {
 		if !seen[name] {
 			t.Errorf("Go port %s has no Rust export", name)
