@@ -68,6 +68,20 @@ export const registrations = {
   CHEN_ENTHALPY: functions.chen_enthalpy,
   PARSE_RECORD: functions.parse_record,
   RECORD_EVAL: functions.record_eval,
+  WAGNER_TEMPERATURE: functions.wagner_temperature,
+  WAGNER36_TEMPERATURE: functions.wagner36_temperature,
+  DIPPR_100_TEMPERATURE: functions.dippr_100_temperature,
+  DIPPR_101_TEMPERATURE: functions.dippr_101_temperature,
+  DIPPR_102_TEMPERATURE: functions.dippr_102_temperature,
+  DIPPR_104_TEMPERATURE: functions.dippr_104_temperature,
+  DIPPR_105_TEMPERATURE: functions.dippr_105_temperature,
+  DIPPR_106_TEMPERATURE: functions.dippr_106_temperature,
+  DIPPR_107_TEMPERATURE: functions.dippr_107_temperature,
+  KAY_TC: functions.kay_tc,
+  KAY_PC: functions.kay_pc,
+  KAY_OMEGA: functions.kay_omega,
+  LORENTZ_SIGMA: functions.lorentz_sigma,
+  BERTHELOT_EPSILON: functions.berthelot_epsilon,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("ricemath_chem_props_wasm.wasm", import.meta.url));

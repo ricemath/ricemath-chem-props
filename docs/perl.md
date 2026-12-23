@@ -2076,6 +2076,213 @@ Newest first. This list holds only what a Perl user can see. The full list is in
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-chem-props/issues).
 
+## Inverse functions and mixture rules
+
+Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
+
+The `_f32` function takes the same arguments in single precision. Invalid input raises `Math::RiceMath::ChemProps::Error::InvalidInput`; a failed inverse raises `Math::RiceMath::ChemProps::Error::NoValue`.
+
+### `wagner_temperature`
+
+```perl
+use Math::RiceMath::ChemProps qw(wagner_temperature);
+printf "%.6f\n", wagner_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0);
+```
+
+Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: finite caller values; `p`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
+Result (six decimal places): `250.000000`.
+
+### `wagner36_temperature`
+
+```perl
+use Math::RiceMath::ChemProps qw(wagner36_temperature);
+printf "%.6f\n", wagner36_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0);
+```
+
+Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: finite caller values; `p`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
+Result (six decimal places): `250.000000`.
+
+### `dippr_100_temperature`
+
+```perl
+use Math::RiceMath::ChemProps qw(dippr_100_temperature);
+printf "%.6f\n", dippr_100_temperature([2.0, 0.5, 0.0, 0.0, 0.0], 127.0, 200.0, 450.0);
+```
+
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
+Result (six decimal places): `250.000000`.
+
+### `dippr_101_temperature`
+
+```perl
+use Math::RiceMath::ChemProps qw(dippr_101_temperature);
+printf "%.6f\n", dippr_101_temperature([1.0, -100.0, 0.0, 0.0, 0.0], 1.8221188003905089, 200.0, 450.0);
+```
+
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
+Result (six decimal places): `250.000000`.
+
+### `dippr_102_temperature`
+
+```perl
+use Math::RiceMath::ChemProps qw(dippr_102_temperature);
+printf "%.6f\n", dippr_102_temperature([1.0, 1.0, 0.0, 0.0], 250.0, 200.0, 450.0);
+```
+
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
+Result (six decimal places): `250.000000`.
+
+### `dippr_104_temperature`
+
+```perl
+use Math::RiceMath::ChemProps qw(dippr_104_temperature);
+printf "%.6f\n", dippr_104_temperature([1.0, 100.0, 0.0, 0.0, 0.0], 1.4, 200.0, 450.0);
+```
+
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
+Result (six decimal places): `250.000000`.
+
+### `dippr_105_temperature`
+
+```perl
+use Math::RiceMath::ChemProps qw(dippr_105_temperature);
+printf "%.6f\n", dippr_105_temperature([1.0, 0.25, 600.0, 0.3], 13.008606632701007, 200.0, 450.0);
+```
+
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
+Result (six decimal places): `250.000000`.
+
+### `dippr_106_temperature`
+
+```perl
+use Math::RiceMath::ChemProps qw(dippr_106_temperature);
+printf "%.6f\n", dippr_106_temperature([0.5, 0.3, 0.0, 0.0, 0.0], 600.0, 0.4253486341099755, 200.0, 450.0);
+```
+
+Inputs: `c`: finite coefficients; `tc`: positive temperature in K; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
+Result (six decimal places): `250.000000`.
+
+### `dippr_107_temperature`
+
+```perl
+use Math::RiceMath::ChemProps qw(dippr_107_temperature);
+printf "%.6f\n", dippr_107_temperature([1.0, 100.0, 500.0, 0.0, 300.0], 31.408731935228438, 200.0, 450.0);
+```
+
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
+Result (six decimal places): `250.000000`.
+
+### `kay_tc`
+
+```perl
+use Math::RiceMath::ChemProps qw(kay_tc);
+printf "%.6f\n", kay_tc([0.25, 0.75], [400.0, 520.0]);
+```
+
+Inputs: `x`: nonnegative fractions that sum to one; `tc`: finite caller values. Result: one number in K.
+
+
+
+Result (six decimal places): `490.000000`.
+
+### `kay_pc`
+
+```perl
+use Math::RiceMath::ChemProps qw(kay_pc);
+printf "%.6f\n", kay_pc([0.25, 0.75], [4000000.0, 3100000.0]);
+```
+
+Inputs: `x`: nonnegative fractions that sum to one; `pc`: finite caller values. Result: one number in the input pressure unit.
+
+
+
+Result (six decimal places): `3325000.000000`.
+
+### `kay_omega`
+
+```perl
+use Math::RiceMath::ChemProps qw(kay_omega);
+printf "%.6f\n", kay_omega([0.25, 0.75], [0.1, 0.3]);
+```
+
+Inputs: `x`: nonnegative fractions that sum to one; `omega`: finite caller values. Result: one number in dimensionless.
+
+
+
+Result (six decimal places): `0.250000`.
+
+### `lorentz_sigma`
+
+```perl
+use Math::RiceMath::ChemProps qw(lorentz_sigma);
+printf "%.6f\n", lorentz_sigma(3.0, 4.0);
+```
+
+Inputs: `sigma_i`: finite caller values; `sigma_j`: finite caller values. Result: one number in the input length unit.
+
+
+
+Result (six decimal places): `3.500000`.
+
+### `berthelot_epsilon`
+
+```perl
+use Math::RiceMath::ChemProps qw(berthelot_epsilon);
+printf "%.6f\n", berthelot_epsilon(100.0, 400.0, 0.0);
+```
+
+Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: finite caller values. Result: one number in the input energy or temperature unit.
+
+
+
+Result (six decimal places): `200.000000`.
+
+
+| Function | Precision |
+| --- | --- |
+| `wagner_temperature` / `wagner_temperature_f32` | double / float |
+| `wagner36_temperature` / `wagner36_temperature_f32` | double / float |
+| `dippr_100_temperature` / `dippr_100_temperature_f32` | double / float |
+| `dippr_101_temperature` / `dippr_101_temperature_f32` | double / float |
+| `dippr_102_temperature` / `dippr_102_temperature_f32` | double / float |
+| `dippr_104_temperature` / `dippr_104_temperature_f32` | double / float |
+| `dippr_105_temperature` / `dippr_105_temperature_f32` | double / float |
+| `dippr_106_temperature` / `dippr_106_temperature_f32` | double / float |
+| `dippr_107_temperature` / `dippr_107_temperature_f32` | double / float |
+| `kay_tc` / `kay_tc_f32` | double / float |
+| `kay_pc` / `kay_pc_f32` | double / float |
+| `kay_omega` / `kay_omega_f32` | double / float |
+| `lorentz_sigma` / `lorentz_sigma_f32` | double / float |
+| `berthelot_epsilon` / `berthelot_epsilon_f32` | double / float |
+
 ## Technical notes
 
 This part is for people who maintain the binding.
@@ -2156,3 +2363,4 @@ Not in this language: batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_c
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+

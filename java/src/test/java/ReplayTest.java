@@ -141,8 +141,71 @@ public final class ReplayTest {
     return failures;
   }
 
+  // Given expansion references, when both overloads run, then values and rejected inputs agree.
+  static void expansion(Fixtures fx) throws Exception {
+    int count = 0;
+    String page = java.nio.file.Files.readString(fx.root.resolve("java/README.md"));
+    java.util.Set<String> examples = new java.util.HashSet<>();
+    for (boolean single : new boolean[] {false, true}) {
+      Class<?> scalar = single ? float.class : double.class;
+      for (String file : List.of("inverse", "mixture")) {
+        for (String line : java.nio.file.Files.readAllLines(fx.root.resolve("tests/data/" + file + ".tsv"))) {
+          if (line.startsWith("#") || line.isBlank()) continue;
+          String[] f = line.split("\t");
+          List<Object> values = new ArrayList<>();
+          List<Class<?>> types = new ArrayList<>();
+          boolean inverse = file.equals("inverse");
+          if (inverse || f[0].startsWith("kay_")) {
+            double[] a = Fixtures.list(f[1].replace(' ', ','));
+            int n = inverse ? (f[0].startsWith("wagner") || f[0].matches("dippr_10[25]_.*") ? 4 : 5) : a.length;
+            values.add(shape(java.util.Arrays.copyOf(a, n), single));
+            types.add(scalar.arrayType());
+            if (!inverse) {
+              values.add(shape(Fixtures.list(f[2].replace(' ', ',')), single));
+              types.add(scalar.arrayType());
+            } else {
+              for (int i = n; i < a.length; i++) {
+                values.add(single ? (Object) (float) a[i] : (Object) a[i]);
+                types.add(scalar);
+              }
+            }
+          }
+          int first = inverse ? 3 : f[0].startsWith("kay_") ? 4 : 1;
+          int end = inverse ? 6 : f[3].equals("-") ? 3 : 4;
+          for (int i = first; i < end; i++) {
+            double v = Double.parseDouble(f[i]);
+            values.add(single ? (Object) (float) v : (Object) v);
+            types.add(scalar);
+          }
+          Method m = ChemProps.class.getMethod(Fixtures.camel(f[0]), types.toArray(new Class<?>[0]));
+          double got = ((Number) m.invoke(null, values.toArray())).doubleValue();
+          double want = Double.parseDouble(f[inverse ? 2 : 4]);
+          double eps = Math.scalb(1.0, single ? -23 : -52);
+          double tolerance = inverse ? (single ? 1e-5 : 1e-8) * want : 4 * eps * Math.max(Math.abs(want), 1e-300);
+          if (!(Math.abs(got - want) <= tolerance)) throw new AssertionError(line + ": " + got);
+          values.set(0, types.get(0).isArray() ? shape(new double[] {Double.NaN}, single)
+              : single ? (Object) Float.NaN : (Object) Double.NaN);
+          try {
+            m.invoke(null, values.toArray());
+            throw new AssertionError("invalid input accepted: " + f[0]);
+          } catch (InvocationTargetException e) {
+            if (!(e.getCause() instanceof ChempropsException || e.getCause() instanceof IllegalArgumentException)) throw e;
+          }
+          if (!single && examples.add(f[0])) {
+            String output = String.format(java.util.Locale.ROOT, "%.6f", got);
+            if (!page.contains("\n" + output + "\n")) throw new AssertionError("page output missing: " + f[0]);
+          }
+          count++;
+        }
+      }
+    }
+    if (count != 134) throw new AssertionError("expansion rows: " + count);
+    System.out.println("expansion references and invalid inputs: " + count + " passed");
+  }
+
   public static void main(String[] args) throws Exception {
     Fixtures fx = new Fixtures();
+    expansion(fx);
     List<String> failures = new ArrayList<>();
     int[] c64 = new int[2];
     int[] c32 = new int[2];

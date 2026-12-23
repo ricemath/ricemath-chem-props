@@ -129,3 +129,180 @@ CHEMPROPS.RACKETT_VOLUME(500, 4000000, 0.27, 300) = 1.02434777446e-04
 CHEMPROPS.ANTOINE_PRESSURE(10, 1500, 230, 350) = 2.59294379740e+07
 CHEMPROPS.CG_TC(NAN) = #NUM!
 ```
+
+
+## Inverse functions and mixture rules
+
+Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
+
+Excel numbers use double precision; a separate f32 worksheet function is not offered. Errors become `#NUM!` for invalid input or no value.
+
+### `wagner_temperature`
+
+```text
+=CHEMPROPS.WAGNER_TEMPERATURE({-7.8; 1.6; -2.1; -2.9}, 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0)
+```
+
+Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: finite caller values; `p`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
+Result (six decimal places): `250.000000`.
+
+### `wagner36_temperature`
+
+```text
+=CHEMPROPS.WAGNER36_TEMPERATURE({-7.8; 1.6; -2.1; -2.9}, 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0)
+```
+
+Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: finite caller values; `p`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
+Result (six decimal places): `250.000000`.
+
+### `dippr_100_temperature`
+
+```text
+=CHEMPROPS.DIPPR_100_TEMPERATURE({2.0; 0.5; 0.0; 0.0; 0.0}, 127.0, 200.0, 450.0)
+```
+
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
+Result (six decimal places): `250.000000`.
+
+### `dippr_101_temperature`
+
+```text
+=CHEMPROPS.DIPPR_101_TEMPERATURE({1.0; -100.0; 0.0; 0.0; 0.0}, 1.8221188003905089, 200.0, 450.0)
+```
+
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
+Result (six decimal places): `250.000000`.
+
+### `dippr_102_temperature`
+
+```text
+=CHEMPROPS.DIPPR_102_TEMPERATURE({1.0; 1.0; 0.0; 0.0}, 250.0, 200.0, 450.0)
+```
+
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
+Result (six decimal places): `250.000000`.
+
+### `dippr_104_temperature`
+
+```text
+=CHEMPROPS.DIPPR_104_TEMPERATURE({1.0; 100.0; 0.0; 0.0; 0.0}, 1.4, 200.0, 450.0)
+```
+
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
+Result (six decimal places): `250.000000`.
+
+### `dippr_105_temperature`
+
+```text
+=CHEMPROPS.DIPPR_105_TEMPERATURE({1.0; 0.25; 600.0; 0.3}, 13.008606632701007, 200.0, 450.0)
+```
+
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
+Result (six decimal places): `250.000000`.
+
+### `dippr_106_temperature`
+
+```text
+=CHEMPROPS.DIPPR_106_TEMPERATURE({0.5; 0.3; 0.0; 0.0; 0.0}, 600.0, 0.4253486341099755, 200.0, 450.0)
+```
+
+Inputs: `c`: finite coefficients; `tc`: positive temperature in K; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
+Result (six decimal places): `250.000000`.
+
+### `dippr_107_temperature`
+
+```text
+=CHEMPROPS.DIPPR_107_TEMPERATURE({1.0; 100.0; 500.0; 0.0; 300.0}, 31.408731935228438, 200.0, 450.0)
+```
+
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+
+
+Result (six decimal places): `250.000000`.
+
+### `kay_tc`
+
+```text
+=CHEMPROPS.KAY_TC({0.25; 0.75}, {400.0; 520.0})
+```
+
+Inputs: `x`: nonnegative fractions that sum to one; `tc`: finite caller values. Result: one number in K.
+
+
+
+Result (six decimal places): `490.000000`.
+
+### `kay_pc`
+
+```text
+=CHEMPROPS.KAY_PC({0.25; 0.75}, {4000000.0; 3100000.0})
+```
+
+Inputs: `x`: nonnegative fractions that sum to one; `pc`: finite caller values. Result: one number in the input pressure unit.
+
+
+
+Result (six decimal places): `3325000.000000`.
+
+### `kay_omega`
+
+```text
+=CHEMPROPS.KAY_OMEGA({0.25; 0.75}, {0.1; 0.3})
+```
+
+Inputs: `x`: nonnegative fractions that sum to one; `omega`: finite caller values. Result: one number in dimensionless.
+
+
+
+Result (six decimal places): `0.250000`.
+
+### `lorentz_sigma`
+
+```text
+=CHEMPROPS.LORENTZ_SIGMA(3.0, 4.0)
+```
+
+Inputs: `sigma_i`: finite caller values; `sigma_j`: finite caller values. Result: one number in the input length unit.
+
+
+
+Result (six decimal places): `3.500000`.
+
+### `berthelot_epsilon`
+
+```text
+=CHEMPROPS.BERTHELOT_EPSILON(100.0, 400.0, 0.0)
+```
+
+Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: finite caller values. Result: one number in the input energy or temperature unit.
+
+
+
+Result (six decimal places): `200.000000`.
+

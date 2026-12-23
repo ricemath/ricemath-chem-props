@@ -1577,6 +1577,396 @@ public final class ChemProps {
     return Native.f32("rm_chemprops_group_sum_f32", counts, (long) counts.length, values, (long) values.length);
   }
 
+  /**
+   * Calls {@code wagner_temperature}; result in K.
+   * @param coef the coef input array
+   * @param tc the tc input
+   * @param pc the pc input
+   * @param p the p input
+   * @param tLo the t_lo input
+   * @param tHi the t_hi input
+   * @return the double result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static double wagnerTemperature(double[] coef, double tc, double pc, double p, double tLo, double tHi) {
+    require(coef, 4, "coef");
+    return Native.f64("rm_chemprops_wagner_temperature", coef, tc, pc, p, tLo, tHi);
+  }
+
+  /**
+   * Calls {@code wagner_temperature}; result in K.
+   * @param coef the coef input array
+   * @param tc the tc input
+   * @param pc the pc input
+   * @param p the p input
+   * @param tLo the t_lo input
+   * @param tHi the t_hi input
+   * @return the float result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static float wagnerTemperature(float[] coef, float tc, float pc, float p, float tLo, float tHi) {
+    require(coef, 4, "coef");
+    return Native.f32("rm_chemprops_wagner_temperature_f32", coef, tc, pc, p, tLo, tHi);
+  }
+
+  /**
+   * Calls {@code wagner36_temperature}; result in K.
+   * @param coef the coef input array
+   * @param tc the tc input
+   * @param pc the pc input
+   * @param p the p input
+   * @param tLo the t_lo input
+   * @param tHi the t_hi input
+   * @return the double result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static double wagner36Temperature(double[] coef, double tc, double pc, double p, double tLo, double tHi) {
+    require(coef, 4, "coef");
+    return Native.f64("rm_chemprops_wagner36_temperature", coef, tc, pc, p, tLo, tHi);
+  }
+
+  /**
+   * Calls {@code wagner36_temperature}; result in K.
+   * @param coef the coef input array
+   * @param tc the tc input
+   * @param pc the pc input
+   * @param p the p input
+   * @param tLo the t_lo input
+   * @param tHi the t_hi input
+   * @return the float result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static float wagner36Temperature(float[] coef, float tc, float pc, float p, float tLo, float tHi) {
+    require(coef, 4, "coef");
+    return Native.f32("rm_chemprops_wagner36_temperature_f32", coef, tc, pc, p, tLo, tHi);
+  }
+
+  /**
+   * Calls {@code dippr_100_temperature}; result in K.
+   * @param c the c input array
+   * @param y the y input
+   * @param tLo the t_lo input
+   * @param tHi the t_hi input
+   * @return the double result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static double dippr100Temperature(double[] c, double y, double tLo, double tHi) {
+    require(c, 5, "c");
+    return Native.f64("rm_chemprops_dippr_100_temperature", c, y, tLo, tHi);
+  }
+
+  /**
+   * Calls {@code dippr_100_temperature}; result in K.
+   * @param c the c input array
+   * @param y the y input
+   * @param tLo the t_lo input
+   * @param tHi the t_hi input
+   * @return the float result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static float dippr100Temperature(float[] c, float y, float tLo, float tHi) {
+    require(c, 5, "c");
+    return Native.f32("rm_chemprops_dippr_100_temperature_f32", c, y, tLo, tHi);
+  }
+
+  /**
+   * Calls {@code dippr_101_temperature}; result in K.
+   * @param c the c input array
+   * @param y the y input
+   * @param tLo the t_lo input
+   * @param tHi the t_hi input
+   * @return the double result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static double dippr101Temperature(double[] c, double y, double tLo, double tHi) {
+    require(c, 5, "c");
+    return Native.f64("rm_chemprops_dippr_101_temperature", c, y, tLo, tHi);
+  }
+
+  /**
+   * Calls {@code dippr_101_temperature}; result in K.
+   * @param c the c input array
+   * @param y the y input
+   * @param tLo the t_lo input
+   * @param tHi the t_hi input
+   * @return the float result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static float dippr101Temperature(float[] c, float y, float tLo, float tHi) {
+    require(c, 5, "c");
+    return Native.f32("rm_chemprops_dippr_101_temperature_f32", c, y, tLo, tHi);
+  }
+
+  /**
+   * Calls {@code dippr_102_temperature}; result in K.
+   * @param c the c input array
+   * @param y the y input
+   * @param tLo the t_lo input
+   * @param tHi the t_hi input
+   * @return the double result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static double dippr102Temperature(double[] c, double y, double tLo, double tHi) {
+    require(c, 4, "c");
+    return Native.f64("rm_chemprops_dippr_102_temperature", c, y, tLo, tHi);
+  }
+
+  /**
+   * Calls {@code dippr_102_temperature}; result in K.
+   * @param c the c input array
+   * @param y the y input
+   * @param tLo the t_lo input
+   * @param tHi the t_hi input
+   * @return the float result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static float dippr102Temperature(float[] c, float y, float tLo, float tHi) {
+    require(c, 4, "c");
+    return Native.f32("rm_chemprops_dippr_102_temperature_f32", c, y, tLo, tHi);
+  }
+
+  /**
+   * Calls {@code dippr_104_temperature}; result in K.
+   * @param c the c input array
+   * @param y the y input
+   * @param tLo the t_lo input
+   * @param tHi the t_hi input
+   * @return the double result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static double dippr104Temperature(double[] c, double y, double tLo, double tHi) {
+    require(c, 5, "c");
+    return Native.f64("rm_chemprops_dippr_104_temperature", c, y, tLo, tHi);
+  }
+
+  /**
+   * Calls {@code dippr_104_temperature}; result in K.
+   * @param c the c input array
+   * @param y the y input
+   * @param tLo the t_lo input
+   * @param tHi the t_hi input
+   * @return the float result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static float dippr104Temperature(float[] c, float y, float tLo, float tHi) {
+    require(c, 5, "c");
+    return Native.f32("rm_chemprops_dippr_104_temperature_f32", c, y, tLo, tHi);
+  }
+
+  /**
+   * Calls {@code dippr_105_temperature}; result in K.
+   * @param c the c input array
+   * @param y the y input
+   * @param tLo the t_lo input
+   * @param tHi the t_hi input
+   * @return the double result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static double dippr105Temperature(double[] c, double y, double tLo, double tHi) {
+    require(c, 4, "c");
+    return Native.f64("rm_chemprops_dippr_105_temperature", c, y, tLo, tHi);
+  }
+
+  /**
+   * Calls {@code dippr_105_temperature}; result in K.
+   * @param c the c input array
+   * @param y the y input
+   * @param tLo the t_lo input
+   * @param tHi the t_hi input
+   * @return the float result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static float dippr105Temperature(float[] c, float y, float tLo, float tHi) {
+    require(c, 4, "c");
+    return Native.f32("rm_chemprops_dippr_105_temperature_f32", c, y, tLo, tHi);
+  }
+
+  /**
+   * Calls {@code dippr_106_temperature}; result in K.
+   * @param c the c input array
+   * @param tc the tc input
+   * @param y the y input
+   * @param tLo the t_lo input
+   * @param tHi the t_hi input
+   * @return the double result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static double dippr106Temperature(double[] c, double tc, double y, double tLo, double tHi) {
+    require(c, 5, "c");
+    return Native.f64("rm_chemprops_dippr_106_temperature", c, tc, y, tLo, tHi);
+  }
+
+  /**
+   * Calls {@code dippr_106_temperature}; result in K.
+   * @param c the c input array
+   * @param tc the tc input
+   * @param y the y input
+   * @param tLo the t_lo input
+   * @param tHi the t_hi input
+   * @return the float result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static float dippr106Temperature(float[] c, float tc, float y, float tLo, float tHi) {
+    require(c, 5, "c");
+    return Native.f32("rm_chemprops_dippr_106_temperature_f32", c, tc, y, tLo, tHi);
+  }
+
+  /**
+   * Calls {@code dippr_107_temperature}; result in K.
+   * @param c the c input array
+   * @param y the y input
+   * @param tLo the t_lo input
+   * @param tHi the t_hi input
+   * @return the double result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static double dippr107Temperature(double[] c, double y, double tLo, double tHi) {
+    require(c, 5, "c");
+    return Native.f64("rm_chemprops_dippr_107_temperature", c, y, tLo, tHi);
+  }
+
+  /**
+   * Calls {@code dippr_107_temperature}; result in K.
+   * @param c the c input array
+   * @param y the y input
+   * @param tLo the t_lo input
+   * @param tHi the t_hi input
+   * @return the float result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static float dippr107Temperature(float[] c, float y, float tLo, float tHi) {
+    require(c, 5, "c");
+    return Native.f32("rm_chemprops_dippr_107_temperature_f32", c, y, tLo, tHi);
+  }
+
+  /**
+   * Calls {@code kay_tc}; result in K.
+   * @param x the x input array
+   * @param tc the tc input array
+   * @return the double result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static double kayTc(double[] x, double[] tc) {
+    Objects.requireNonNull(x, "x");
+    Objects.requireNonNull(tc, "tc");
+    return Native.f64("rm_chemprops_kay_tc", x, (long) x.length, tc, (long) tc.length);
+  }
+
+  /**
+   * Calls {@code kay_tc}; result in K.
+   * @param x the x input array
+   * @param tc the tc input array
+   * @return the float result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static float kayTc(float[] x, float[] tc) {
+    Objects.requireNonNull(x, "x");
+    Objects.requireNonNull(tc, "tc");
+    return Native.f32("rm_chemprops_kay_tc_f32", x, (long) x.length, tc, (long) tc.length);
+  }
+
+  /**
+   * Calls {@code kay_pc}; result in caller input units.
+   * @param x the x input array
+   * @param pc the pc input array
+   * @return the double result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static double kayPc(double[] x, double[] pc) {
+    Objects.requireNonNull(x, "x");
+    Objects.requireNonNull(pc, "pc");
+    return Native.f64("rm_chemprops_kay_pc", x, (long) x.length, pc, (long) pc.length);
+  }
+
+  /**
+   * Calls {@code kay_pc}; result in caller input units.
+   * @param x the x input array
+   * @param pc the pc input array
+   * @return the float result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static float kayPc(float[] x, float[] pc) {
+    Objects.requireNonNull(x, "x");
+    Objects.requireNonNull(pc, "pc");
+    return Native.f32("rm_chemprops_kay_pc_f32", x, (long) x.length, pc, (long) pc.length);
+  }
+
+  /**
+   * Calls {@code kay_omega}; result in caller input units.
+   * @param x the x input array
+   * @param omega the omega input array
+   * @return the double result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static double kayOmega(double[] x, double[] omega) {
+    Objects.requireNonNull(x, "x");
+    Objects.requireNonNull(omega, "omega");
+    return Native.f64("rm_chemprops_kay_omega", x, (long) x.length, omega, (long) omega.length);
+  }
+
+  /**
+   * Calls {@code kay_omega}; result in caller input units.
+   * @param x the x input array
+   * @param omega the omega input array
+   * @return the float result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static float kayOmega(float[] x, float[] omega) {
+    Objects.requireNonNull(x, "x");
+    Objects.requireNonNull(omega, "omega");
+    return Native.f32("rm_chemprops_kay_omega_f32", x, (long) x.length, omega, (long) omega.length);
+  }
+
+  /**
+   * Calls {@code lorentz_sigma}; result in caller input units.
+   * @param sigmaI the sigma_i input
+   * @param sigmaJ the sigma_j input
+   * @return the double result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static double lorentzSigma(double sigmaI, double sigmaJ) {
+
+    return Native.f64("rm_chemprops_lorentz_sigma", sigmaI, sigmaJ);
+  }
+
+  /**
+   * Calls {@code lorentz_sigma}; result in caller input units.
+   * @param sigmaI the sigma_i input
+   * @param sigmaJ the sigma_j input
+   * @return the float result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static float lorentzSigma(float sigmaI, float sigmaJ) {
+
+    return Native.f32("rm_chemprops_lorentz_sigma_f32", sigmaI, sigmaJ);
+  }
+
+  /**
+   * Calls {@code berthelot_epsilon}; result in caller input units.
+   * @param epsI the eps_i input
+   * @param epsJ the eps_j input
+   * @param kIj the k_ij input
+   * @return the double result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static double berthelotEpsilon(double epsI, double epsJ, double kIj) {
+
+    return Native.f64("rm_chemprops_berthelot_epsilon", epsI, epsJ, kIj);
+  }
+
+  /**
+   * Calls {@code berthelot_epsilon}; result in caller input units.
+   * @param epsI the eps_i input
+   * @param epsJ the eps_j input
+   * @param kIj the k_ij input
+   * @return the float result
+   * @throws ChempropsException when an input is invalid or no value exists
+   */
+  public static float berthelotEpsilon(float epsI, float epsJ, float kIj) {
+
+    return Native.f32("rm_chemprops_berthelot_epsilon_f32", epsI, epsJ, kIj);
+  }
+
   private static final class VersionHolder {
     static final String TEXT = Native.versionText();
   }

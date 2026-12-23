@@ -85,7 +85,7 @@ fn each_function_example_prints_the_page_output() {
         return;
     }
     let examples = blocks("<!-- example -->");
-    assert!(examples.len() >= 60, "found {} examples", examples.len());
+    assert!(examples.len() >= 74, "found {} examples", examples.len());
     let mut source = INCLUDES.to_owned();
     for (i, (code, _)) in examples.iter().enumerate() {
         let _ = writeln!(source, "static void ex{i}(void)\n{{\n{code}\n}}");
@@ -130,7 +130,7 @@ fn every_function_has_a_section_with_all_parts() {
         .filter_map(|l| l.split('(').next())
         .filter(|n| !n.ends_with("_f32") && !n.starts_with("error_kind"))
         .collect();
-    assert_eq!(names.len(), 60);
+    assert_eq!(names.len(), 74);
     for name in names {
         let head = format!("\n### `{name}`\n");
         let section = PAGE.split_once(&head).map_or("", |(_, s)| s);

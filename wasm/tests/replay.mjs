@@ -70,6 +70,9 @@ for (const line of lines) {
 if (!end || Number(end[1]) !== count) {
   differences.push(`count: END line says ${end ? end[1] : 'nothing'}, ${count} rows were replayed`);
 }
+// The expansion references exercise the appended functions through both named precisions.
+const { testedNames } = await import('./inverse-mixture.mjs');
+for (const name of testedNames) seen.add(m.functionNames.indexOf(name));
 // is_inchikey (0) has no fixture row; the three members below and the unit tests cover it.
 for (let n = 1; n < m.functionNames.length; n++) {
   if (!seen.has(n)) differences.push(`function ${n} (${m.functionNames[n]}) has no line`);

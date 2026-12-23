@@ -84,6 +84,20 @@ const MEMBERS = [
   ['chenEnthalpy', 'chen_enthalpy', 'tc pc tb'],
   ['parseRecord', 'parse_record', 'line'],
   ['recordEval', 'record_eval', 'record t'],
+  ['wagnerTemperature', 'wagner_temperature', 'coef tc pc p t_lo t_hi'],
+  ['wagner36Temperature', 'wagner36_temperature', 'coef tc pc p t_lo t_hi'],
+  ['dippr100Temperature', 'dippr_100_temperature', 'c y t_lo t_hi'],
+  ['dippr101Temperature', 'dippr_101_temperature', 'c y t_lo t_hi'],
+  ['dippr102Temperature', 'dippr_102_temperature', 'c y t_lo t_hi'],
+  ['dippr104Temperature', 'dippr_104_temperature', 'c y t_lo t_hi'],
+  ['dippr105Temperature', 'dippr_105_temperature', 'c y t_lo t_hi'],
+  ['dippr106Temperature', 'dippr_106_temperature', 'c tc y t_lo t_hi'],
+  ['dippr107Temperature', 'dippr_107_temperature', 'c y t_lo t_hi'],
+  ['kayTc', 'kay_tc', 'x tc'],
+  ['kayPc', 'kay_pc', 'x pc'],
+  ['kayOmega', 'kay_omega', 'x omega'],
+  ['lorentzSigma', 'lorentz_sigma', 'sigma_i sigma_j'],
+  ['berthelotEpsilon', 'berthelot_epsilon', 'eps_i eps_j k_ij'],
 ];
 
 /** File name of the module that the npm package ships next to this file. */
@@ -184,7 +198,7 @@ export async function load(given) {
             record.tmax, ...record.coefficients, /** @type {number} */ (values[1])]);
         }
         const flat = /** @type {number[]} */ (values.flat());
-        if (name === 'group_sum') flat.unshift(/** @type {readonly number[]} */ (values[0]).length);
+        if (name === 'group_sum' || name.startsWith('kay_')) flat.unshift(/** @type {readonly number[]} */ (values[0]).length);
         return call(name, flat);
       };
     }

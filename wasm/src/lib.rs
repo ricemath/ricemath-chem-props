@@ -1,6 +1,7 @@
 //! Numbered WebAssembly calls with caller-owned linear-memory buffers.
 use core::cell::RefCell;
 use core::ffi::CStr;
+use core_api::mixture::{kay_omega, kay_pc, kay_tc};
 use ricemath_chem_props::{self as core_api, Float};
 use ricemath_chem_props_capi::{self as capi, RmChempropsErrorDetail};
 /// Invalid call number, shape, or buffer size.
@@ -9,7 +10,7 @@ const LIMIT: usize = 16_777_216;
 macro_rules! names {
     ($($name:literal),* $(,)?) => {
         /// Stable function numbers, in C export declaration order.
-        pub const FUNCTION_NAMES: [&CStr; 60] = [$($name),*];
+        pub const FUNCTION_NAMES: [&CStr; 74] = [$($name),*];
     };
 }
 names! {
@@ -21,6 +22,7 @@ names! {
     c"shomate_entropy", c"letsou_stiel_viscosity", c"chapman_enskog_viscosity", c"sato_riedel_conductivity", c"eucken_conductivity", c"eucken_modified_conductivity", c"antoine_pressure", c"antoine_temperature",
     c"wagner_pressure", c"wagner36_pressure", c"lee_kesler_pressure", c"ambrose_walton_pressure", c"acentric_factor", c"lee_kesler_acentric", c"watson_enthalpy", c"pitzer_enthalpy",
     c"riedel_enthalpy", c"chen_enthalpy", c"parse_record", c"record_eval",
+    c"wagner_temperature", c"wagner36_temperature", c"dippr_100_temperature", c"dippr_101_temperature", c"dippr_102_temperature", c"dippr_104_temperature", c"dippr_105_temperature", c"dippr_106_temperature", c"dippr_107_temperature", c"kay_tc", c"kay_pc", c"kay_omega", c"lorentz_sigma", c"berthelot_epsilon",
 }
 
 /// A malformed call or an encoded core failure.
@@ -50,13 +52,13 @@ macro_rules! take {
     };
 }
 macro_rules! dispatch {
-    ($function:ident, $args:ident; $($n:literal => $f:ident($($p:ident: $kind:tt),*);)*) => {
+    ($function:ident, $args:ident; $($n:literal => $($f:ident)::+($($p:ident: $kind:tt),*);)*) => {
         match $function {
             $($n => {
                 let mut a = Args($args);
                 $(let $p = take!(a, $kind);)*
                 if !a.0.is_empty() { return Err(Fault::BadCall("argument count")); }
-                core_api::$f($($p),*).map(Float::to_f64)
+                $($f)::+($($p),*).map(Float::to_f64)
                     .map_err(|e| Fault::Core(capi::fault_of(&e, &[$(&[stringify!($p)]),*])))
             },)*
             _ => Err(Fault::BadCall("function number")),
@@ -82,7 +84,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             }
             f64::from(core_api::is_inchikey(&key))
         }
-        17 => {
+        17 | 69..=71 => {
             let (&count, tail) = args.split_first().ok_or(Fault::BadCall("counts length"))?;
             let n = (0..=tail.len())
                 .find(|&n| {
@@ -92,8 +94,17 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             let (counts, values) = tail.split_at(n);
             let counts: Vec<T> = counts.iter().copied().map(T::from_f64).collect();
             let values: Vec<T> = values.iter().copied().map(T::from_f64).collect();
-            core_api::group_sum(&counts, &values)
-                .map_err(|e| Fault::Core(capi::fault_of(&e, &[&["counts"], &[], &["values"]])))?
+            let (result, params): (_, &[&[&str]]) = match function {
+                69 => (kay_tc(&counts, &values), &[&["x"], &[], &["tc"]]),
+                70 => (kay_pc(&counts, &values), &[&["x"], &[], &["pc"]]),
+                71 => (kay_omega(&counts, &values), &[&["x"], &[], &["omega"]]),
+                _ => (
+                    core_api::group_sum(&counts, &values),
+                    &[&["counts"], &[], &["values"]],
+                ),
+            };
+            result
+                .map_err(|e| Fault::Core(capi::fault_of(&e, params)))?
                 .to_f64()
         }
         58 => return parse_line(args, out),
@@ -106,62 +117,73 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
 
 fn numeric<T: Float>(function: u32, args: &[f64]) -> Result<f64, Fault> {
     dispatch!(function, args;
-            1 => cg_tc(sum: scalar);
-            2 => cg_pc(sum: scalar);
-            3 => cg_vc(sum: scalar);
-            4 => cg_tb(sum: scalar);
-            5 => cg_tm(sum: scalar);
-            6 => cg_omega(sum: scalar);
-            7 => rackett_volume(tc: scalar, pc: scalar, zra: scalar, t: scalar);
-            8 => rackett_volume_ref(tc: scalar, zra: scalar, t_ref: scalar, v_ref: scalar, t: scalar);
-            9 => costald_volume(tc: scalar, v_star: scalar, omega: scalar, t: scalar);
-            10 => dippr_100(c: 5, t: scalar);
-            11 => dippr_101(c: 5, t: scalar);
-            12 => dippr_102(c: 4, t: scalar);
-            13 => dippr_104(c: 5, t: scalar);
-            14 => dippr_105(c: 4, t: scalar);
-            15 => dippr_106(c: 5, tc: scalar, t: scalar);
-            16 => dippr_107(c: 5, t: scalar);
-            18 => joback_tb(sum: scalar);
-            19 => joback_tm(sum: scalar);
-            20 => joback_tc(tb: scalar, sum: scalar);
-            21 => joback_pc(atoms: scalar, sum: scalar);
-            22 => joback_vc(sum: scalar);
-            23 => joback_hf(sum: scalar);
-            24 => joback_gf(sum: scalar);
-            25 => joback_hvap(sum: scalar);
-            26 => joback_hfus(sum: scalar);
-            27 => joback_cp(sums: 4, t: scalar);
-            28 => joback_viscosity(mw: scalar, sums: 2, t: scalar);
-            29 => lydersen_tc(tb: scalar, sum: scalar);
-            30 => lydersen_pc(mw: scalar, sum: scalar);
-            31 => lydersen_vc(sum: scalar);
-            32 => nasa7_cp_r(a: 7, t: scalar);
-            33 => nasa7_h_rt(a: 7, t: scalar);
-            34 => nasa7_s_r(a: 7, t: scalar);
-            35 => nasa9_cp_r(a: 9, t: scalar);
-            36 => nasa9_h_rt(a: 9, t: scalar);
-            37 => nasa9_s_r(a: 9, t: scalar);
-            38 => shomate_cp(c: 8, t: scalar);
-            39 => shomate_enthalpy(c: 8, t: scalar);
-            40 => shomate_entropy(c: 8, t: scalar);
-            41 => letsou_stiel_viscosity(tc: scalar, pc: scalar, omega: scalar, mw: scalar, t: scalar);
-            42 => chapman_enskog_viscosity(mw: scalar, sigma: scalar, eps_k: scalar, t: scalar);
-            43 => sato_riedel_conductivity(tc: scalar, tb: scalar, mw: scalar, t: scalar);
-            44 => eucken_conductivity(mw: scalar, cv: scalar, eta: scalar);
-            45 => eucken_modified_conductivity(mw: scalar, cv: scalar, eta: scalar);
-            46 => antoine_pressure(a: scalar, b: scalar, c: scalar, t: scalar);
-            47 => antoine_temperature(a: scalar, b: scalar, c: scalar, p: scalar);
-            48 => wagner_pressure(coef: 4, tc: scalar, pc: scalar, t: scalar);
-            49 => wagner36_pressure(coef: 4, tc: scalar, pc: scalar, t: scalar);
-            50 => lee_kesler_pressure(tc: scalar, pc: scalar, omega: scalar, t: scalar);
-            51 => ambrose_walton_pressure(tc: scalar, pc: scalar, omega: scalar, t: scalar);
-            52 => acentric_factor(pc: scalar, psat: scalar);
-            53 => lee_kesler_acentric(tc: scalar, pc: scalar, tb: scalar);
-            54 => watson_enthalpy(tc: scalar, t_ref: scalar, h_ref: scalar, n: scalar, t: scalar);
-            55 => pitzer_enthalpy(tc: scalar, omega: scalar, t: scalar);
-            56 => riedel_enthalpy(tc: scalar, pc: scalar, tb: scalar);
-            57 => chen_enthalpy(tc: scalar, pc: scalar, tb: scalar);
+            1 => core_api::cg_tc(sum: scalar);
+            2 => core_api::cg_pc(sum: scalar);
+            3 => core_api::cg_vc(sum: scalar);
+            4 => core_api::cg_tb(sum: scalar);
+            5 => core_api::cg_tm(sum: scalar);
+            6 => core_api::cg_omega(sum: scalar);
+            7 => core_api::rackett_volume(tc: scalar, pc: scalar, zra: scalar, t: scalar);
+            8 => core_api::rackett_volume_ref(tc: scalar, zra: scalar, t_ref: scalar, v_ref: scalar, t: scalar);
+            9 => core_api::costald_volume(tc: scalar, v_star: scalar, omega: scalar, t: scalar);
+            10 => core_api::dippr_100(c: 5, t: scalar);
+            11 => core_api::dippr_101(c: 5, t: scalar);
+            12 => core_api::dippr_102(c: 4, t: scalar);
+            13 => core_api::dippr_104(c: 5, t: scalar);
+            14 => core_api::dippr_105(c: 4, t: scalar);
+            15 => core_api::dippr_106(c: 5, tc: scalar, t: scalar);
+            16 => core_api::dippr_107(c: 5, t: scalar);
+            18 => core_api::joback_tb(sum: scalar);
+            19 => core_api::joback_tm(sum: scalar);
+            20 => core_api::joback_tc(tb: scalar, sum: scalar);
+            21 => core_api::joback_pc(atoms: scalar, sum: scalar);
+            22 => core_api::joback_vc(sum: scalar);
+            23 => core_api::joback_hf(sum: scalar);
+            24 => core_api::joback_gf(sum: scalar);
+            25 => core_api::joback_hvap(sum: scalar);
+            26 => core_api::joback_hfus(sum: scalar);
+            27 => core_api::joback_cp(sums: 4, t: scalar);
+            28 => core_api::joback_viscosity(mw: scalar, sums: 2, t: scalar);
+            29 => core_api::lydersen_tc(tb: scalar, sum: scalar);
+            30 => core_api::lydersen_pc(mw: scalar, sum: scalar);
+            31 => core_api::lydersen_vc(sum: scalar);
+            32 => core_api::nasa7_cp_r(a: 7, t: scalar);
+            33 => core_api::nasa7_h_rt(a: 7, t: scalar);
+            34 => core_api::nasa7_s_r(a: 7, t: scalar);
+            35 => core_api::nasa9_cp_r(a: 9, t: scalar);
+            36 => core_api::nasa9_h_rt(a: 9, t: scalar);
+            37 => core_api::nasa9_s_r(a: 9, t: scalar);
+            38 => core_api::shomate_cp(c: 8, t: scalar);
+            39 => core_api::shomate_enthalpy(c: 8, t: scalar);
+            40 => core_api::shomate_entropy(c: 8, t: scalar);
+            41 => core_api::letsou_stiel_viscosity(tc: scalar, pc: scalar, omega: scalar, mw: scalar, t: scalar);
+            42 => core_api::chapman_enskog_viscosity(mw: scalar, sigma: scalar, eps_k: scalar, t: scalar);
+            43 => core_api::sato_riedel_conductivity(tc: scalar, tb: scalar, mw: scalar, t: scalar);
+            44 => core_api::eucken_conductivity(mw: scalar, cv: scalar, eta: scalar);
+            45 => core_api::eucken_modified_conductivity(mw: scalar, cv: scalar, eta: scalar);
+            46 => core_api::antoine_pressure(a: scalar, b: scalar, c: scalar, t: scalar);
+            47 => core_api::antoine_temperature(a: scalar, b: scalar, c: scalar, p: scalar);
+            48 => core_api::wagner_pressure(coef: 4, tc: scalar, pc: scalar, t: scalar);
+            49 => core_api::wagner36_pressure(coef: 4, tc: scalar, pc: scalar, t: scalar);
+            50 => core_api::lee_kesler_pressure(tc: scalar, pc: scalar, omega: scalar, t: scalar);
+            51 => core_api::ambrose_walton_pressure(tc: scalar, pc: scalar, omega: scalar, t: scalar);
+            52 => core_api::acentric_factor(pc: scalar, psat: scalar);
+            53 => core_api::lee_kesler_acentric(tc: scalar, pc: scalar, tb: scalar);
+            54 => core_api::watson_enthalpy(tc: scalar, t_ref: scalar, h_ref: scalar, n: scalar, t: scalar);
+            55 => core_api::pitzer_enthalpy(tc: scalar, omega: scalar, t: scalar);
+            56 => core_api::riedel_enthalpy(tc: scalar, pc: scalar, tb: scalar);
+            57 => core_api::chen_enthalpy(tc: scalar, pc: scalar, tb: scalar);
+            60 => core_api::inverse::wagner_temperature(coef: 4, tc: scalar, pc: scalar, p: scalar, t_lo: scalar, t_hi: scalar);
+            61 => core_api::inverse::wagner36_temperature(coef: 4, tc: scalar, pc: scalar, p: scalar, t_lo: scalar, t_hi: scalar);
+            62 => core_api::inverse::dippr_100_temperature(c: 5, y: scalar, t_lo: scalar, t_hi: scalar);
+            63 => core_api::inverse::dippr_101_temperature(c: 5, y: scalar, t_lo: scalar, t_hi: scalar);
+            64 => core_api::inverse::dippr_102_temperature(c: 4, y: scalar, t_lo: scalar, t_hi: scalar);
+            65 => core_api::inverse::dippr_104_temperature(c: 5, y: scalar, t_lo: scalar, t_hi: scalar);
+            66 => core_api::inverse::dippr_105_temperature(c: 4, y: scalar, t_lo: scalar, t_hi: scalar);
+            67 => core_api::inverse::dippr_106_temperature(c: 5, tc: scalar, y: scalar, t_lo: scalar, t_hi: scalar);
+            68 => core_api::inverse::dippr_107_temperature(c: 5, y: scalar, t_lo: scalar, t_hi: scalar);
+            72 => core_api::mixture::lorentz_sigma(sigma_i: scalar, sigma_j: scalar);
+            73 => core_api::mixture::berthelot_epsilon(eps_i: scalar, eps_j: scalar, k_ij: scalar);
     )
 }
 
@@ -317,7 +339,7 @@ export! {
     rm_chemprops_wasm_result_ptr() -> u32 = STATE.with(|s| address(s.borrow().out.as_ptr()));
     rm_chemprops_wasm_result_len() -> u32 = STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     rm_chemprops_wasm_error_ptr() -> u32 = STATE.with(|s| address(&raw const s.borrow().detail));
-    rm_chemprops_wasm_function_count() -> u32 = 60;
+    rm_chemprops_wasm_function_count() -> u32 = 74;
     rm_chemprops_wasm_function_name(function: u32) -> u32 = FUNCTION_NAMES.get(usize::try_from(function).unwrap_or(usize::MAX)).map_or(0, |s| address(s.as_ptr()));
     rm_chemprops_wasm_status_name(status: i32) -> u32 = if status == RM_CHEMPROPS_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(capi::rm_chemprops_error_kind_name(status)) };
     rm_chemprops_wasm_version() -> u32 = address(capi::rm_chemprops_version());
@@ -346,7 +368,7 @@ mod tests {
 
     #[test]
     fn given_new_functions_when_wrong_count_then_bad_call_and_no_results() {
-        for n in (29..=59).filter(|&n| n != 58) {
+        for n in (29..=73).filter(|&n| n != 58 && !(69..=71).contains(&n)) {
             error(n, &[1.0; 20], 100, "");
             error(n, &[], 100, "");
         }
@@ -586,6 +608,13 @@ mod tests {
         error(50, &[0.0; 4], 257, "tc");
         error(54, &[0.0; 5], 257, "tc");
         error(58, &[120.0], 1, "fields");
+    }
+    #[test]
+    fn given_expansion_when_numbered_then_existing_numbers_stay_and_new_names_follow() {
+        assert_eq!(FUNCTION_NAMES.len(), 74);
+        assert_eq!(FUNCTION_NAMES[59], c"record_eval");
+        assert_eq!(FUNCTION_NAMES[60], c"wagner_temperature");
+        assert_eq!(FUNCTION_NAMES[73], c"berthelot_epsilon");
     }
     #[test]
     fn given_c_exports_when_numbered_then_names_match() {

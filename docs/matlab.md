@@ -1962,6 +1962,286 @@ The owner runs `checkcode` on handwritten and generated `.m` files, and runs the
 
 `test_docs.m` also runs each example block of this page that has `<!-- output -->` after it, and compares the printed text with the block after it.
 
+### `wagner_temperature`
+
+`ricemath.chemprops.wagner_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0)`
+
+**In plain words:** Finds the temperature that gives the requested vapor pressure.
+**Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Single inputs select the float form.
+**Result:** Temperature in K.
+**Errors:** Invalid input and unavailable values throw errors. Use `[out, err]` to receive error details.
+**Example:**
+
+```matlab
+fprintf('%.6f\n', ricemath.chemprops.wagner_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0));
+```
+<!-- output -->
+```text
+250.000000
+```
+
+**Method:** Calls the same C and Rust function as the other bindings.
+
+### `wagner36_temperature`
+
+`ricemath.chemprops.wagner36_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0)`
+
+**In plain words:** Finds the temperature that gives the requested vapor pressure.
+**Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Single inputs select the float form.
+**Result:** Temperature in K.
+**Errors:** Invalid input and unavailable values throw errors. Use `[out, err]` to receive error details.
+**Example:**
+
+```matlab
+fprintf('%.6f\n', ricemath.chemprops.wagner36_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0));
+```
+<!-- output -->
+```text
+250.000000
+```
+
+**Method:** Calls the same C and Rust function as the other bindings.
+
+### `dippr_100_temperature`
+
+`ricemath.chemprops.dippr_100_temperature([2.0, 0.5, 0.0, 0.0, 0.0], 127.0, 200.0, 450.0)`
+
+**In plain words:** Finds the temperature that gives the requested DIPPR property value.
+**Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Single inputs select the float form.
+**Result:** Temperature in K.
+**Errors:** Invalid input and unavailable values throw errors. Use `[out, err]` to receive error details.
+**Example:**
+
+```matlab
+fprintf('%.6f\n', ricemath.chemprops.dippr_100_temperature([2.0, 0.5, 0.0, 0.0, 0.0], 127.0, 200.0, 450.0));
+```
+<!-- output -->
+```text
+250.000000
+```
+
+**Method:** Calls the same C and Rust function as the other bindings.
+
+### `dippr_101_temperature`
+
+`ricemath.chemprops.dippr_101_temperature([1.0, -100.0, 0.0, 0.0, 0.0], 1.8221188003905089, 200.0, 450.0)`
+
+**In plain words:** Finds the temperature that gives the requested DIPPR property value.
+**Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Single inputs select the float form.
+**Result:** Temperature in K.
+**Errors:** Invalid input and unavailable values throw errors. Use `[out, err]` to receive error details.
+**Example:**
+
+```matlab
+fprintf('%.6f\n', ricemath.chemprops.dippr_101_temperature([1.0, -100.0, 0.0, 0.0, 0.0], 1.8221188003905089, 200.0, 450.0));
+```
+<!-- output -->
+```text
+250.000000
+```
+
+**Method:** Calls the same C and Rust function as the other bindings.
+
+### `dippr_102_temperature`
+
+`ricemath.chemprops.dippr_102_temperature([1.0, 1.0, 0.0, 0.0], 250.0, 200.0, 450.0)`
+
+**In plain words:** Finds the temperature that gives the requested DIPPR property value.
+**Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Single inputs select the float form.
+**Result:** Temperature in K.
+**Errors:** Invalid input and unavailable values throw errors. Use `[out, err]` to receive error details.
+**Example:**
+
+```matlab
+fprintf('%.6f\n', ricemath.chemprops.dippr_102_temperature([1.0, 1.0, 0.0, 0.0], 250.0, 200.0, 450.0));
+```
+<!-- output -->
+```text
+250.000000
+```
+
+**Method:** Calls the same C and Rust function as the other bindings.
+
+### `dippr_104_temperature`
+
+`ricemath.chemprops.dippr_104_temperature([1.0, 100.0, 0.0, 0.0, 0.0], 1.4, 200.0, 450.0)`
+
+**In plain words:** Finds the temperature that gives the requested DIPPR property value.
+**Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Single inputs select the float form.
+**Result:** Temperature in K.
+**Errors:** Invalid input and unavailable values throw errors. Use `[out, err]` to receive error details.
+**Example:**
+
+```matlab
+fprintf('%.6f\n', ricemath.chemprops.dippr_104_temperature([1.0, 100.0, 0.0, 0.0, 0.0], 1.4, 200.0, 450.0));
+```
+<!-- output -->
+```text
+250.000000
+```
+
+**Method:** Calls the same C and Rust function as the other bindings.
+
+### `dippr_105_temperature`
+
+`ricemath.chemprops.dippr_105_temperature([1.0, 0.25, 600.0, 0.3], 13.008606632701007, 200.0, 450.0)`
+
+**In plain words:** Finds the temperature that gives the requested DIPPR property value.
+**Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Single inputs select the float form.
+**Result:** Temperature in K.
+**Errors:** Invalid input and unavailable values throw errors. Use `[out, err]` to receive error details.
+**Example:**
+
+```matlab
+fprintf('%.6f\n', ricemath.chemprops.dippr_105_temperature([1.0, 0.25, 600.0, 0.3], 13.008606632701007, 200.0, 450.0));
+```
+<!-- output -->
+```text
+250.000000
+```
+
+**Method:** Calls the same C and Rust function as the other bindings.
+
+### `dippr_106_temperature`
+
+`ricemath.chemprops.dippr_106_temperature([0.5, 0.3, 0.0, 0.0, 0.0], 600.0, 0.4253486341099755, 200.0, 450.0)`
+
+**In plain words:** Finds the temperature that gives the requested DIPPR property value.
+**Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Single inputs select the float form.
+**Result:** Temperature in K.
+**Errors:** Invalid input and unavailable values throw errors. Use `[out, err]` to receive error details.
+**Example:**
+
+```matlab
+fprintf('%.6f\n', ricemath.chemprops.dippr_106_temperature([0.5, 0.3, 0.0, 0.0, 0.0], 600.0, 0.4253486341099755, 200.0, 450.0));
+```
+<!-- output -->
+```text
+250.000000
+```
+
+**Method:** Calls the same C and Rust function as the other bindings.
+
+### `dippr_107_temperature`
+
+`ricemath.chemprops.dippr_107_temperature([1.0, 100.0, 500.0, 0.0, 300.0], 31.408731935228438, 200.0, 450.0)`
+
+**In plain words:** Finds the temperature that gives the requested DIPPR property value.
+**Inputs:** Finite coefficients; positive finite temperature bounds t_lo < t_hi, in K. The target uses the forward function units. Wagner also takes positive tc (K), pc and p in the same pressure units; t_hi <= tc. DIPPR 106 takes positive tc (K) and t_hi <= tc. Single inputs select the float form.
+**Result:** Temperature in K.
+**Errors:** Invalid input and unavailable values throw errors. Use `[out, err]` to receive error details.
+**Example:**
+
+```matlab
+fprintf('%.6f\n', ricemath.chemprops.dippr_107_temperature([1.0, 100.0, 500.0, 0.0, 300.0], 31.408731935228438, 200.0, 450.0));
+```
+<!-- output -->
+```text
+250.000000
+```
+
+**Method:** Calls the same C and Rust function as the other bindings.
+
+### `kay_tc`
+
+`ricemath.chemprops.kay_tc([0.25, 0.75], [400.0, 520.0])`
+
+**In plain words:** Combines component values with mole fractions.
+**Inputs:** Equal nonempty arrays x and component values. Mole fractions are nonnegative and sum to 1 within the core tolerance; all inputs are finite. Component tc (K) and pc (one consistent pressure unit) are positive; omega is dimensionless and may be negative. Single inputs select the float form.
+**Result:** Critical temperature in K.
+**Errors:** Invalid input and unavailable values throw errors. Use `[out, err]` to receive error details.
+**Example:**
+
+```matlab
+fprintf('%.6f\n', ricemath.chemprops.kay_tc([0.25, 0.75], [400.0, 520.0]));
+```
+<!-- output -->
+```text
+490.000000
+```
+
+**Method:** Calls the same C and Rust function as the other bindings.
+
+### `kay_pc`
+
+`ricemath.chemprops.kay_pc([0.25, 0.75], [4000000.0, 3100000.0])`
+
+**In plain words:** Combines component values with mole fractions.
+**Inputs:** Equal nonempty arrays x and component values. Mole fractions are nonnegative and sum to 1 within the core tolerance; all inputs are finite. Component tc (K) and pc (one consistent pressure unit) are positive; omega is dimensionless and may be negative. Single inputs select the float form.
+**Result:** Critical pressure in the units of pc.
+**Errors:** Invalid input and unavailable values throw errors. Use `[out, err]` to receive error details.
+**Example:**
+
+```matlab
+fprintf('%.6f\n', ricemath.chemprops.kay_pc([0.25, 0.75], [4000000.0, 3100000.0]));
+```
+<!-- output -->
+```text
+3325000.000000
+```
+
+**Method:** Calls the same C and Rust function as the other bindings.
+
+### `kay_omega`
+
+`ricemath.chemprops.kay_omega([0.25, 0.75], [0.1, 0.3])`
+
+**In plain words:** Combines component values with mole fractions.
+**Inputs:** Equal nonempty arrays x and component values. Mole fractions are nonnegative and sum to 1 within the core tolerance; all inputs are finite. Component tc (K) and pc (one consistent pressure unit) are positive; omega is dimensionless and may be negative. Single inputs select the float form.
+**Result:** Dimensionless acentric factor.
+**Errors:** Invalid input and unavailable values throw errors. Use `[out, err]` to receive error details.
+**Example:**
+
+```matlab
+fprintf('%.6f\n', ricemath.chemprops.kay_omega([0.25, 0.75], [0.1, 0.3]));
+```
+<!-- output -->
+```text
+0.250000
+```
+
+**Method:** Calls the same C and Rust function as the other bindings.
+
+### `lorentz_sigma`
+
+`ricemath.chemprops.lorentz_sigma(3.0, 4.0)`
+
+**In plain words:** Combines the two component sizes.
+**Inputs:** Two positive finite sizes in one unit. Single inputs select the float form.
+**Result:** Size in the units of sigma_i and sigma_j.
+**Errors:** Invalid input and unavailable values throw errors. Use `[out, err]` to receive error details.
+**Example:**
+
+```matlab
+fprintf('%.6f\n', ricemath.chemprops.lorentz_sigma(3.0, 4.0));
+```
+<!-- output -->
+```text
+3.500000
+```
+
+**Method:** Calls the same C and Rust function as the other bindings.
+
+### `berthelot_epsilon`
+
+`ricemath.chemprops.berthelot_epsilon(100.0, 400.0, 0.0)`
+
+**In plain words:** Combines the two component energies with an interaction correction.
+**Inputs:** Positive finite energies in one unit; finite dimensionless k_ij < 1. Single inputs select the float form.
+**Result:** Energy in the units of eps_i and eps_j.
+**Errors:** Invalid input and unavailable values throw errors. Use `[out, err]` to receive error details.
+**Example:**
+
+```matlab
+fprintf('%.6f\n', ricemath.chemprops.berthelot_epsilon(100.0, 400.0, 0.0));
+```
+<!-- output -->
+```text
+200.000000
+```
+
+**Method:** Calls the same C and Rust function as the other bindings.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
