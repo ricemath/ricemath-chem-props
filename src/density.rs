@@ -378,7 +378,11 @@ const RACKETT_VOLUME_SPEC: Spec<4> = Spec {
 /// use ricemath_chem_props::uncertain::Measured;
 /// use ricemath_chem_props::density::rackett_volume_u;
 /// // Invented inputs, not property data.
-/// let r = rackett_volume_u(Measured::new(500.0, 1.0).unwrap(), Measured::new(4.0e6, 1.0e4).unwrap(), Measured::new(0.27, 0.002).unwrap(), Measured::new(300.0, 1.0).unwrap()).unwrap();
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let r = rackett_volume_u(
+///     m(500.0, 1.0), m(4.0e6, 1.0e4),
+///     m(0.27, 0.002), m(300.0, 1.0),
+/// ).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 ///
