@@ -590,7 +590,14 @@ export function record_eval(record: number[][], t: number): number {
  * @param t_lo Lower bracket temperature in K, finite and positive.
  * @param t_hi Upper bracket temperature in K, finite, above t_lo and at most tc.
  * @returns Temperature in K; a pressure outside the bracket is an error. */
-export function wagner_temperature(coef: number[][], tc: number, pc: number, p: number, t_lo: number, t_hi: number): number {
+export function wagner_temperature(
+  coef: number[][],
+  tc: number,
+  pc: number,
+  p: number,
+  t_lo: number,
+  t_hi: number,
+): number {
   return call(() => engine().f64.wagnerTemperature(coef.flat(), tc, pc, p, t_lo, t_hi));
 }
 /** Invert Wagner 3-6 vapor pressure for temperature by bracketed bisection.
@@ -602,7 +609,14 @@ export function wagner_temperature(coef: number[][], tc: number, pc: number, p: 
  * @param t_lo Lower bracket temperature in K, finite and positive.
  * @param t_hi Upper bracket temperature in K, finite, above t_lo and at most tc.
  * @returns Temperature in K; a pressure outside the bracket is an error. */
-export function wagner36_temperature(coef: number[][], tc: number, pc: number, p: number, t_lo: number, t_hi: number): number {
+export function wagner36_temperature(
+  coef: number[][],
+  tc: number,
+  pc: number,
+  p: number,
+  t_lo: number,
+  t_hi: number,
+): number {
   return call(() => engine().f64.wagner36Temperature(coef.flat(), tc, pc, p, t_lo, t_hi));
 }
 /** Invert DIPPR form 100 for temperature by bracketed bisection.
@@ -612,7 +626,12 @@ export function wagner36_temperature(coef: number[][], tc: number, pc: number, p
  * @param t_lo Lower bracket temperature in K, finite and positive.
  * @param t_hi Upper bracket temperature in K, finite and above t_lo.
  * @returns Temperature in K; a value outside the bracket is an error. */
-export function dippr_100_temperature(c: number[][], y: number, t_lo: number, t_hi: number): number {
+export function dippr_100_temperature(
+  c: number[][],
+  y: number,
+  t_lo: number,
+  t_hi: number,
+): number {
   return call(() => engine().f64.dippr100Temperature(c.flat(), y, t_lo, t_hi));
 }
 /** Invert DIPPR form 101 for temperature by bracketed bisection.
@@ -622,7 +641,12 @@ export function dippr_100_temperature(c: number[][], y: number, t_lo: number, t_
  * @param t_lo Lower bracket temperature in K, finite and positive.
  * @param t_hi Upper bracket temperature in K, finite and above t_lo.
  * @returns Temperature in K; a value outside the bracket is an error. */
-export function dippr_101_temperature(c: number[][], y: number, t_lo: number, t_hi: number): number {
+export function dippr_101_temperature(
+  c: number[][],
+  y: number,
+  t_lo: number,
+  t_hi: number,
+): number {
   return call(() => engine().f64.dippr101Temperature(c.flat(), y, t_lo, t_hi));
 }
 /** Invert DIPPR form 102 for temperature by bracketed bisection.
@@ -632,7 +656,12 @@ export function dippr_101_temperature(c: number[][], y: number, t_lo: number, t_
  * @param t_lo Lower bracket temperature in K, finite and positive.
  * @param t_hi Upper bracket temperature in K, finite and above t_lo.
  * @returns Temperature in K; a value outside the bracket is an error. */
-export function dippr_102_temperature(c: number[][], y: number, t_lo: number, t_hi: number): number {
+export function dippr_102_temperature(
+  c: number[][],
+  y: number,
+  t_lo: number,
+  t_hi: number,
+): number {
   return call(() => engine().f64.dippr102Temperature(c.flat(), y, t_lo, t_hi));
 }
 /** Invert DIPPR form 104 for temperature by bracketed bisection.
@@ -642,7 +671,12 @@ export function dippr_102_temperature(c: number[][], y: number, t_lo: number, t_
  * @param t_lo Lower bracket temperature in K, finite and positive.
  * @param t_hi Upper bracket temperature in K, finite and above t_lo.
  * @returns Temperature in K; a value outside the bracket is an error. */
-export function dippr_104_temperature(c: number[][], y: number, t_lo: number, t_hi: number): number {
+export function dippr_104_temperature(
+  c: number[][],
+  y: number,
+  t_lo: number,
+  t_hi: number,
+): number {
   return call(() => engine().f64.dippr104Temperature(c.flat(), y, t_lo, t_hi));
 }
 /** Invert DIPPR form 105 for temperature by bracketed bisection.
@@ -652,7 +686,12 @@ export function dippr_104_temperature(c: number[][], y: number, t_lo: number, t_
  * @param t_lo Lower bracket temperature in K, finite and positive.
  * @param t_hi Upper bracket temperature in K, finite and above t_lo.
  * @returns Temperature in K; a value outside the bracket is an error. */
-export function dippr_105_temperature(c: number[][], y: number, t_lo: number, t_hi: number): number {
+export function dippr_105_temperature(
+  c: number[][],
+  y: number,
+  t_lo: number,
+  t_hi: number,
+): number {
   return call(() => engine().f64.dippr105Temperature(c.flat(), y, t_lo, t_hi));
 }
 /** Invert DIPPR form 106 for temperature by bracketed bisection.
@@ -663,7 +702,13 @@ export function dippr_105_temperature(c: number[][], y: number, t_lo: number, t_
  * @param t_lo Lower bracket temperature in K, finite and positive.
  * @param t_hi Upper bracket temperature in K, finite and above t_lo.
  * @returns Temperature in K; a value outside the bracket is an error. */
-export function dippr_106_temperature(c: number[][], tc: number, y: number, t_lo: number, t_hi: number): number {
+export function dippr_106_temperature(
+  c: number[][],
+  tc: number,
+  y: number,
+  t_lo: number,
+  t_hi: number,
+): number {
   return call(() => engine().f64.dippr106Temperature(c.flat(), tc, y, t_lo, t_hi));
 }
 /** Invert DIPPR form 107 for temperature by bracketed bisection.
@@ -673,7 +718,12 @@ export function dippr_106_temperature(c: number[][], tc: number, y: number, t_lo
  * @param t_lo Lower bracket temperature in K, finite and positive.
  * @param t_hi Upper bracket temperature in K, finite and above t_lo.
  * @returns Temperature in K; a value outside the bracket is an error. */
-export function dippr_107_temperature(c: number[][], y: number, t_lo: number, t_hi: number): number {
+export function dippr_107_temperature(
+  c: number[][],
+  y: number,
+  t_lo: number,
+  t_hi: number,
+): number {
   return call(() => engine().f64.dippr107Temperature(c.flat(), y, t_lo, t_hi));
 }
 /** Combine mole-fraction-weighted critical temperature in K with Kay's rule.
