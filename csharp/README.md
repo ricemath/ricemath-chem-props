@@ -11,10 +11,22 @@ It targets .NET 10 and later. It has no other package. F# and Visual Basic use t
 
 ## Install
 
-1. Get the C library file `libricemath_chem_props_capi.so` (on macOS `libricemath_chem_props_capi.dylib`, on Windows `ricemath_chem_props_capi.dll`).
-   Build it with `cargo build --release --manifest-path capi/Cargo.toml`. The file is then in `target/release/`.
+Add the package. It carries the C library, so there is nothing else to install:
+
+```text
+dotnet add package RiceMath.ChemProps
+```
+
+The package has the C library in `runtimes/<rid>/native/` for these platforms:
+linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
+The platform win-arm64 is not built (the C archives and the release workflow do not build it),
+so the package has no library for it. On win-arm64 build the library yourself and set the variable below.
+
+To build the package from the source tree instead:
+
+1. Build the C library with `cargo build --release --manifest-path capi/Cargo.toml`. The file is then in `target/release/`.
 2. Build the assembly: `dotnet build csharp/src/RiceMath.ChemProps.csproj`. Add it to your project with a project reference.
-3. Tell the program where the library file is. The package looks in this order:
+3. Tell the program where the library file is. It looks in this order:
    the environment variable `RICEMATH_CHEM_PROPS_LIB` (the full path of the file),
    the folder `runtimes/<rid>/native` next to the assembly, and then the system library path.
 

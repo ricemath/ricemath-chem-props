@@ -496,6 +496,53 @@ dotnet format csharp/tests/RiceMath.ChemProps.Tests.csproj --verify-no-changes -
 RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" \
   dotnet target/csharp/bin/RiceMath.ChemProps.Tests/Debug/net10.0/RiceMath.ChemProps.Tests.dll
 
+step "C#: dotnet pack for this platform into target/nupkg, replay from that package with no other source and no library variable"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) rid=linux-x64 ;;
+  Linux-aarch64) rid=linux-arm64 ;;
+  Darwin-x86_64) rid=osx-x64 ;;
+  Darwin-arm64) rid=osx-arm64 ;;
+  *) echo "GATE: no C# runtime id for this platform"; exit 1 ;;
+esac
+cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+test -n "$cs_version"
+rm -rf csharp/native target/nupkg target/csharp-pkg
+mkdir -p "csharp/native/$rid/native" target/nupkg
+cp target/release/libricemath_chem_props_capi.so "csharp/native/$rid/native/" 2>/dev/null \
+  || cp target/release/libricemath_chem_props_capi.dylib "csharp/native/$rid/native/"
+dotnet pack csharp/src/RiceMath.ChemProps.csproj -c Release -o target/nupkg
+rm -rf csharp/native
+python3 -I - target/nupkg "RiceMath.ChemProps.$cs_version.nupkg" "$cs_version" "$rid" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+import zipfile
+
+folder, name, version, rid = sys.argv[1:]
+with zipfile.ZipFile(folder + "/" + name) as z:
+    names = z.namelist()
+    nuspec = [n for n in names if n.endswith(".nuspec")]
+    assert len(nuspec) == 1, names
+    root = ET.fromstring(z.read(nuspec[0]))
+    ns = {"n": root.tag.split("}")[0].strip("{")}
+    meta = root.find("n:metadata", ns)
+    assert meta.find("n:id", ns).text == "RiceMath.ChemProps"
+    assert meta.find("n:version", ns).text == version, "package version differs from Cargo.toml"
+    assert meta.find("n:license", ns).text == "MIT OR Apache-2.0"
+    assert meta.find("n:readme", ns).text == "README.md"
+    assert meta.find("n:repository", ns).get("url")
+    assert meta.find("n:projectUrl", ns).text.rstrip("/") == "https://ricemath.com"
+    deps = meta.find("n:dependencies", ns)
+    assert deps is None or not list(deps.iter("{" + ns["n"] + "}dependency")), "the package has a dependency"
+    assert "README.md" in names
+    assert any(n.startswith("runtimes/" + rid + "/native/") for n in names), names
+    assert any(n.endswith(".xml") and n.startswith("lib/") for n in names), "no XML documentation"
+PY
+pkg_args=(-p:ChemPropsPackageVersion="$cs_version" -p:BaseOutputPath="$PWD/target/csharp-pkg/bin/" -p:BaseIntermediateOutputPath="$PWD/target/csharp-pkg/obj/" -p:MSBuildProjectExtensionsPath="$PWD/target/csharp-pkg/obj/")
+dotnet restore csharp/tests/RiceMath.ChemProps.Tests.csproj --configfile csharp/nuget.package.config --packages target/csharp-pkg/packages "${pkg_args[@]}"
+dotnet build --no-restore -warnaserror csharp/tests/RiceMath.ChemProps.Tests.csproj "${pkg_args[@]}"
+env -u RICEMATH_CHEM_PROPS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  dotnet target/csharp-pkg/bin/Debug/net10.0/RiceMath.ChemProps.Tests.dll
+
 step "Java: pom.xml is well formed with the Central fields and the Cargo.toml version; jar with the library replays with no property"
 python3 -I - java/pom.xml Cargo.toml <<'PY'
 import re
