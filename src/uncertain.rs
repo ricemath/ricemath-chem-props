@@ -6,10 +6,10 @@
 //! form takes arrays and an optional correlation matrix and also returns the gradient.
 //!
 //! Output variance = sum over i and j of `g[i] g[j] u[i] u[j] r[i][j]`.
-//! A std_dev of 0 is an exact input. A nominal value within 2 standard deviations of the
+//! A `std_dev` of 0 is an exact input. A nominal value within 2 standard deviations of the
 //! range of an input gives the result with a `near_limit` warning. A point where the slope of
 //! the output is infinite, or a pole within 2 standard deviations, gives an unavailable
-//! result with a reason; the library never returns an infinite or NaN std_dev.
+//! result with a reason; the library never returns an infinite or NaN `std_dev`.
 
 use core::fmt;
 
@@ -28,12 +28,12 @@ impl<T: Float> Measured<T> {
     /// checks the range, as the plain call does.
     ///
     /// # Errors
-    /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
+    /// [`UncertainError::BadStdDev`] when ``std_dev`` is negative, infinite or NaN.
     ///
     /// ```
     /// use ricemath_chemprops::uncertain::Measured;
     /// assert!(Measured::new(1.0_f64, -1.0).is_err());
-    /// assert_eq!(Measured::new(1.0_f64, 0.5).unwrap().std_dev(), 0.5);
+    /// assert_eq!(Measured::new(1.0_f64, 0.5).unwrap().`std_dev`(), 0.5);
     /// ```
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         let s = std_dev.to_f64();
@@ -44,7 +44,7 @@ impl<T: Float> Measured<T> {
         }
     }
 
-    /// An exact number: std_dev 0.
+    /// An exact number: `std_dev` 0.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -133,7 +133,7 @@ pub type Field<T> = Result<Uncertain<T>, Unavailable>;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum UncertainError {
-    /// A std_dev is negative, infinite or NaN (`input` is empty when it is not known).
+    /// A `std_dev` is negative, infinite or NaN (`input` is empty when it is not known).
     BadStdDev {
         /// The input name.
         input: &'static str,
@@ -152,7 +152,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
