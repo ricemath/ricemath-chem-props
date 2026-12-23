@@ -267,7 +267,7 @@ fn reference_propagation_both_forms() {
             .or_else(|| name.strip_suffix("_u"))
             .unwrap_or(&name);
         if let Some(form) = base.strip_prefix("record_eval_") {
-            let ((a, o, g), (b, o2)) = record_rows(form, x[0]);
+            let ((a, o, g), (b, o2)) = record_rows(&record_c(form), x[0], 0.0);
             assert_eq!((a, b), (0, 0), "{name}");
             assert!(
                 close(o.value, value, 1e-9) && close(g, grad[0], 1e-9),
@@ -480,76 +480,33 @@ fn dippr107_overflow_corner_matches_rust() {
     let note = |w: Option<ricemath_chem_props::uncertain::Warning>| i32::from(w.is_some()) * 257;
     for (coefficients, edge) in cases {
         let line = format!("corner;;;p;dippr107;0.2;0.6;{coefficients}");
-        let mut rec = CRecord::default();
-        // SAFETY: the line bytes and the output are valid for this call.
-        let code = unsafe {
-            c::rm_chemprops_parse_record(
-                line.as_ptr().cast(),
-                line.len(),
-                &raw mut rec,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code, 0);
+        let rec = parse_c(&line);
         let parsed = ricemath_chem_props::loader::parse_record(&line)
             .unwrap()
             .unwrap();
         let next = |x: f64, k: i64| f64::from_bits(x.to_bits().wrapping_add_signed(k));
-        let points = [
-            edge - 0.01,
-            next(edge, -3),
-            edge,
-            next(edge, 3),
-            edge + 0.01,
-        ];
+        let points = [edge - 0.01, next(edge, -3), edge, next(edge, 3), edge + 0.01];
         for t in points {
             for s in [0.0, 0.01, 0.1] {
                 let want =
                     ricemath_chem_props::loader::record_eval_propagate(&parsed, [t], [s], None);
                 let tm = ricemath_chem_props::uncertain::Measured::new(t, s).unwrap();
                 let want_u = ricemath_chem_props::loader::record_eval_u(&parsed, tm);
-                let mut out = NOTHING;
-                let mut g = [-7.0];
-                // SAFETY: the record, the arrays and the outputs are valid for this call.
-                let a = unsafe {
-                    c::rm_chemprops_record_eval_propagate(
-                        &raw const rec,
-                        [t].as_ptr(),
-                        [s].as_ptr(),
-                        core::ptr::null(),
-                        &raw mut out,
-                        g.as_mut_ptr(),
-                        core::ptr::null_mut(),
-                    )
-                };
+                let ((a, out, g), (b, out2)) = record_rows(&rec, t, s);
                 match &want {
                     Ok(w) => {
                         assert_eq!(a, 0, "{coefficients} t={t} s={s}");
                         assert_eq!(out.value.to_bits(), w.output.value.to_bits());
                         assert_eq!(out.std_dev.to_bits(), w.output.std_dev.to_bits());
-                        assert_eq!(g[0].to_bits(), w.gradient[0].to_bits());
+                        assert_eq!(g.to_bits(), w.gradient[0].to_bits());
                         assert_eq!(out.note, note(w.output.warning));
                     }
                     Err(e) => {
                         // Rust refuses here: C refuses too and commits nothing.
                         assert_ne!(a, 0, "{coefficients} t={t} s={s}: {e:?}");
-                        assert_eq!(out.note, NOTHING.note);
-                        assert_eq!(g[0].to_bits(), (-7.0_f64).to_bits());
+                        assert_eq!((out.note, g), (NOTHING.note, -7.0));
                     }
                 }
-                let mut out2 = NOTHING;
-                // SAFETY: the record and the output are valid for this call.
-                let b = unsafe {
-                    c::rm_chemprops_record_eval_u(
-                        &raw const rec,
-                        M {
-                            value: t,
-                            std_dev: s,
-                        },
-                        &raw mut out2,
-                        core::ptr::null_mut(),
-                    )
-                };
                 match &want_u {
                     Ok(w) => {
                         assert_eq!(b, 0);

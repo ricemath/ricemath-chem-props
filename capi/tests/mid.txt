@@ -1,0 +1,44 @@
+        let line = format!("corner;;;p;dippr107;0.2;0.6;{coefficients}");
+        let rec = parse_c(&line);
+        let parsed = ricemath_chem_props::loader::parse_record(&line)
+            .unwrap()
+            .unwrap();
+        let next = |x: f64, k: i64| f64::from_bits(x.to_bits().wrapping_add_signed(k));
+        let points = [edge - 0.01, next(edge, -3), edge, next(edge, 3), edge + 0.01];
+        for t in points {
+            for s in [0.0, 0.01, 0.1] {
+                let want =
+                    ricemath_chem_props::loader::record_eval_propagate(&parsed, [t], [s], None);
+                let tm = ricemath_chem_props::uncertain::Measured::new(t, s).unwrap();
+                let want_u = ricemath_chem_props::loader::record_eval_u(&parsed, tm);
+                let ((a, out, g), (b, out2)) = record_rows(&rec, t, s);
+                match &want {
+                    Ok(w) => {
+                        assert_eq!(a, 0, "{coefficients} t={t} s={s}");
+                        assert_eq!(out.value.to_bits(), w.output.value.to_bits());
+                        assert_eq!(out.std_dev.to_bits(), w.output.std_dev.to_bits());
+                        assert_eq!(g.to_bits(), w.gradient[0].to_bits());
+                        assert_eq!(out.note, note(w.output.warning));
+                    }
+                    Err(e) => {
+                        // Rust refuses here: C refuses too and commits nothing.
+                        assert_ne!(a, 0, "{coefficients} t={t} s={s}: {e:?}");
+                        assert_eq!((out.note, g), (NOTHING.note, -7.0));
+                    }
+                }
+                match &want_u {
+                    Ok(w) => {
+                        assert_eq!(b, 0);
+                        assert_eq!(out2.value.to_bits(), w.value.to_bits());
+                        assert_eq!(out2.std_dev.to_bits(), w.std_dev.to_bits());
+                        assert_eq!(out2.note, note(w.warning));
+                    }
+                    Err(_) => {
+                        assert_ne!(b, 0);
+                        assert_eq!(out2.note, NOTHING.note);
+                    }
+                }
+            }
+        }
+    }
+}
