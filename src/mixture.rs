@@ -89,6 +89,10 @@ fn any(name: &'static str, v: f64) -> Result<f64, Error> {
 /// assert!((t - 550.0).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// Get the values of each component from your own data, or from [`joback_tc`](crate::joback_tc) and [`cg_tc`](crate::cg_tc). As a rough step, you can pass the mixture values to [`lee_kesler_pressure`](crate::lee_kesler_pressure), as if the mixture were one fluid. Read about the [mole fractions](https://en.wikipedia.org/wiki/Mole_fraction).
+///
 /// # See also
 ///
 /// - [`kay_pc`]: the same rule for the critical pressure.
@@ -116,6 +120,10 @@ pub fn kay_tc<T: Float>(x: &[T], tc: &[T]) -> Result<T, Error> {
 /// assert!((p - 5.0e6).abs() < 1e-6);
 /// ```
 ///
+/// # How it fits
+///
+/// Get the values of each component from your own data, or from [`joback_tc`](crate::joback_tc) and [`cg_tc`](crate::cg_tc). As a rough step, you can pass the mixture values to [`lee_kesler_pressure`](crate::lee_kesler_pressure), as if the mixture were one fluid. Read about the [mole fractions](https://en.wikipedia.org/wiki/Mole_fraction).
+///
 /// # See also
 ///
 /// - [`kay_tc`]: the same rule for the critical temperature.
@@ -142,6 +150,10 @@ pub fn kay_pc<T: Float>(x: &[T], pc: &[T]) -> Result<T, Error> {
 /// assert!((w - 0.2).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// Get the values of each component from your own data, or from [`joback_tc`](crate::joback_tc) and [`cg_tc`](crate::cg_tc). As a rough step, you can pass the mixture values to [`lee_kesler_pressure`](crate::lee_kesler_pressure), as if the mixture were one fluid. Read about the [mole fractions](https://en.wikipedia.org/wiki/Mole_fraction).
+///
 /// # See also
 ///
 /// - [`kay_tc`]: the same rule for the critical temperature.
@@ -167,6 +179,10 @@ pub fn kay_omega<T: Float>(x: &[T], omega: &[T]) -> Result<T, Error> {
 /// use ricemath_chem_props::mixture::lorentz_sigma;
 /// assert_eq!(lorentz_sigma(3.0_f64, 4.0).unwrap(), 3.5);
 /// ```
+///
+/// # How it fits
+///
+/// Use it with [`berthelot_epsilon`]. Read about the [Lennard-Jones potential](https://en.wikipedia.org/wiki/Lennard-Jones_potential).
 ///
 /// # See also
 ///
@@ -199,6 +215,10 @@ pub fn lorentz_sigma<T: Float>(sigma_i: T, sigma_j: T) -> Result<T, Error> {
 /// let e = berthelot_epsilon(100.0_f64, 400.0, 0.0).unwrap();
 /// assert!((e - 200.0).abs() < 1e-12);
 /// ```
+///
+/// # How it fits
+///
+/// Use it with [`lorentz_sigma`]. Both functions give the values for a pair. Read about the [combining rules](https://en.wikipedia.org/wiki/Combining_rules).
 ///
 /// # See also
 ///

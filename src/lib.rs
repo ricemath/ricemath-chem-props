@@ -79,6 +79,10 @@ pub mod simd_hook {
     /// force_scalar_kernel(false);
     /// ```
     ///
+    /// # How it fits
+    ///
+    /// Call this function before a batch call to pin the scalar kernel, for example in a test. Call [`batch_kernel`](crate::batch_kernel) after it to read the kernel name. The batch functions, such as [`dippr_100_batch`](crate::dippr_100_batch), then use that kernel. Read about [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+    ///
     /// # See also
     /// [`batch_kernel`](crate::batch_kernel) for the name of the kernel in use.
     pub fn force_scalar_kernel(on: bool) {

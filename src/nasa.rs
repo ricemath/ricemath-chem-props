@@ -79,6 +79,10 @@ use crate::float::Float;
 /// assert!((nasa7_cp_r(&a, 500.0).unwrap() - 3.5).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// The same seven numbers give the enthalpy with [`nasa7_h_rt`] and the entropy with [`nasa7_s_r`]. [`nasa7_cp_r_batch`](crate::nasa7_cp_r_batch) runs it for many temperatures. [`nasa9_cp_r`] is the 9-number form. Read about the [gas constant](https://en.wikipedia.org/wiki/Gas_constant).
+///
 /// # See also
 ///
 /// [`nasa7_h_rt`] for a related calculation.
@@ -110,6 +114,10 @@ pub fn nasa7_cp_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error> {
 /// let value = nasa7_h_rt(&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// It uses the same seven numbers as [`nasa7_cp_r`] and [`nasa7_s_r`]. Use [`nasa9_h_rt`] for 9 numbers and [`shomate_enthalpy`] for Shomate numbers. Read about the [ideal gas](https://en.wikipedia.org/wiki/Ideal_gas).
 ///
 /// # See also
 ///
@@ -143,6 +151,10 @@ pub fn nasa7_h_rt<T: Float>(a: &[T; 7], t: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// It uses the same seven numbers as [`nasa7_cp_r`] and [`nasa7_h_rt`]. The 9-number form is [`nasa9_s_r`], and the Shomate form is [`shomate_entropy`]. Read about the [gas constant](https://en.wikipedia.org/wiki/Gas_constant).
+///
 /// # See also
 ///
 /// [`nasa9_cp_r`] for a related calculation.
@@ -175,6 +187,10 @@ pub fn nasa7_s_r<T: Float>(a: &[T; 7], t: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// [`nasa9_h_rt`] and [`nasa9_s_r`] use the same nine numbers. The 7-number form is [`nasa7_cp_r`]. Read about the [gas constant](https://en.wikipedia.org/wiki/Gas_constant).
+///
 /// # See also
 ///
 /// [`nasa9_h_rt`] for a related calculation.
@@ -206,6 +222,10 @@ pub fn nasa9_cp_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
 /// let value = nasa9_h_rt(&[0.0_f64, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// Use it with [`nasa9_cp_r`] and [`nasa9_s_r`], which share the nine numbers. The 7-number form is [`nasa7_h_rt`]. Read about the [ideal gas](https://en.wikipedia.org/wiki/Ideal_gas).
 ///
 /// # See also
 ///
@@ -243,6 +263,10 @@ pub fn nasa9_h_rt<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// Use it with [`nasa9_cp_r`] and [`nasa9_h_rt`]. The 7-number form is [`nasa7_s_r`]. Read about the [gas constant](https://en.wikipedia.org/wiki/Gas_constant).
+///
 /// # See also
 ///
 /// [`shomate_cp`] for a related calculation.
@@ -278,6 +302,10 @@ pub fn nasa9_s_r<T: Float>(a: &[T; 9], t: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// [`shomate_enthalpy`] and [`shomate_entropy`] use the same eight numbers. [`shomate_cp_batch`](crate::shomate_cp_batch) runs this function for many temperatures. [`nasa7_cp_r`] is another source for the same property. Read about the [ideal gas](https://en.wikipedia.org/wiki/Ideal_gas).
+///
 /// # See also
 ///
 /// [`shomate_enthalpy`] for a related calculation.
@@ -310,6 +338,10 @@ pub fn shomate_cp<T: Float>(c: &[T; 8], t: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// It uses the same eight numbers as [`shomate_cp`] and [`shomate_entropy`]. [`nasa7_h_rt`] gives the enthalpy from NASA numbers, but as a ratio to `R t`. Read about the [ideal gas](https://en.wikipedia.org/wiki/Ideal_gas).
+///
 /// # See also
 ///
 /// [`shomate_entropy`] for a related calculation.
@@ -340,6 +372,10 @@ pub fn shomate_enthalpy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error> {
 /// let value = shomate_entropy(&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// It uses the same eight numbers as [`shomate_cp`] and [`shomate_enthalpy`]. [`nasa7_s_r`] is the NASA form, as a ratio to `R`. Read about the [ideal gas](https://en.wikipedia.org/wiki/Ideal_gas).
 ///
 /// # See also
 ///

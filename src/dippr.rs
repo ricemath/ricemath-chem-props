@@ -76,6 +76,10 @@ use crate::float::Float;
 /// assert!((y - 152.0).abs() <= f64::EPSILON * 152.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`dippr_100_batch`](crate::dippr_100_batch) for many temperatures, and [`dippr_100_temperature`](crate::inverse::dippr_100_temperature) to find the temperature for a value. [`record_eval`](crate::record_eval) calls this function for records of the form `dippr100`. Read about the [polynomial](https://en.wikipedia.org/wiki/Polynomial).
+///
 /// # See also
 ///
 /// [`dippr_101`] for a related calculation.
@@ -106,6 +110,10 @@ pub fn dippr_100<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
 /// let value = dippr_101(&[1.0_f64, 0.0, 0.0, 0.0, 1.0], 300.0).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// Use [`dippr_101_temperature`](crate::inverse::dippr_101_temperature) to find the temperature for a given value. For vapor pressure you can also use [`antoine_pressure`](crate::antoine_pressure) or [`wagner_pressure`](crate::wagner_pressure), if your source gives those numbers. Read about the [viscosity](https://en.wikipedia.org/wiki/Viscosity).
 ///
 /// # See also
 ///
@@ -140,6 +148,10 @@ pub fn dippr_101<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`dippr_102_temperature`](crate::inverse::dippr_102_temperature) for the reverse. For a gas you can also estimate viscosity with [`chapman_enskog_viscosity`](crate::chapman_enskog_viscosity) when you have no fit. Read about the [thermal conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity).
+///
 /// # See also
 ///
 /// [`dippr_104`] for a related calculation.
@@ -170,6 +182,10 @@ pub fn dippr_102<T: Float>(c: &[T; 4], t: T) -> Result<T, Error> {
 /// let value = dippr_104(&[1.0_f64, 0.0, 0.0, 0.0, 0.0], 300.0).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// Use [`dippr_104_temperature`](crate::inverse::dippr_104_temperature) for the reverse. [`dippr_100`] is the form with positive powers. Read about the [second virial coefficient](https://en.wikipedia.org/wiki/Virial_expansion).
 ///
 /// # See also
 ///
@@ -206,6 +222,10 @@ pub fn dippr_104<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`dippr_105_temperature`](crate::inverse::dippr_105_temperature) for the reverse. [`rackett_volume`](crate::rackett_volume) and [`costald_volume`](crate::costald_volume) give a molar volume, not a density, from the critical point.
+///
 /// # See also
 ///
 /// [`dippr_106`] for a related calculation.
@@ -241,6 +261,10 @@ pub fn dippr_105<T: Float>(c: &[T; 4], t: T) -> Result<T, Error> {
 /// let value = dippr_106(&[2.0_f64, 0.5, 0.0, 0.0, 0.0], 600.0, 300.0).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// Use [`dippr_106_temperature`](crate::inverse::dippr_106_temperature) for the reverse. [`watson_enthalpy`](crate::watson_enthalpy) and [`pitzer_enthalpy`](crate::pitzer_enthalpy) are estimates of the same property when you have no fit. Read about the [enthalpy of vaporization](https://en.wikipedia.org/wiki/Enthalpy_of_vaporization).
 ///
 /// # See also
 ///
@@ -279,6 +303,10 @@ pub fn dippr_106<T: Float>(c: &[T; 5], tc: T, t: T) -> Result<T, Error> {
 /// let value = dippr_107(&[1.0_f64, 1.0, 1.0, 1.0, 1.0], 300.0).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// Use [`dippr_107_temperature`](crate::inverse::dippr_107_temperature) for the reverse. [`nasa7_cp_r`](crate::nasa7_cp_r), [`nasa9_cp_r`](crate::nasa9_cp_r) and [`shomate_cp`](crate::shomate_cp) give the same property from other kinds of fit. Read about the [sinh and cosh](https://en.wikipedia.org/wiki/Hyperbolic_functions).
 ///
 /// # See also
 ///

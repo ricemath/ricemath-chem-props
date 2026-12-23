@@ -51,6 +51,10 @@ impl core::error::Error for BatchError {}
 /// assert!(["scalar", "avx2", "neon"].contains(&ricemath_chem_props::batch_kernel()));
 /// ```
 ///
+/// # How it fits
+///
+/// Use it to log which kernel runs the batch functions, for example [`dippr_100_batch`].
+///
 /// # See also
 /// [`dippr_100_batch`] for a batch function.
 #[must_use]
@@ -78,6 +82,10 @@ pub fn batch_kernel() -> &'static str {
 /// assert!(out[1].is_err());
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`dippr_100`](crate::dippr_100) for one temperature. [`batch_kernel`] tells you which kernel runs.
+///
 /// # See also
 /// [`dippr_100`] for one temperature.
 pub fn dippr_100_batch<T: Float>(
@@ -104,6 +112,10 @@ pub fn dippr_100_batch<T: Float>(
 /// assert!((out[0].unwrap() - 3.5).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`nasa7_cp_r`](crate::nasa7_cp_r) for one temperature. [`batch_kernel`] tells you which kernel runs.
+///
 /// # See also
 /// [`nasa7_cp_r`] for one temperature.
 pub fn nasa7_cp_r_batch<T: Float>(
@@ -129,6 +141,10 @@ pub fn nasa7_cp_r_batch<T: Float>(
 /// shomate_cp_batch(&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[300.0], &mut out).unwrap();
 /// assert_eq!(out[0], Ok(3.0));
 /// ```
+///
+/// # How it fits
+///
+/// Use [`shomate_cp`](crate::shomate_cp) for one temperature. [`batch_kernel`] tells you which kernel runs.
 ///
 /// # See also
 /// [`shomate_cp`] for one temperature.

@@ -62,6 +62,10 @@ use crate::float::Float;
 /// assert!(tc > 390.0 && tc < 400.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Compare it with [`joback_tc`](crate::joback_tc) and [`cg_tc`](crate::cg_tc). Get `tb` from [`joback_tb`](crate::joback_tb) or from your own data. Read about the [group-contribution method](https://en.wikipedia.org/wiki/Group-contribution_method).
+///
 /// # See also
 ///
 /// [`lydersen_pc`] for a related calculation.
@@ -93,6 +97,10 @@ pub fn lydersen_tc<T: Float>(tb: T, sum: T) -> Result<T, Error> {
 /// assert!(value.is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// Compare it with [`joback_pc`](crate::joback_pc) and [`cg_pc`](crate::cg_pc). It goes with [`lydersen_tc`]. Read about the [critical point](https://en.wikipedia.org/wiki/Critical_point_%28thermodynamics%29).
+///
 /// # See also
 ///
 /// [`lydersen_vc`] for a related calculation.
@@ -122,6 +130,10 @@ pub fn lydersen_pc<T: Float>(mw: T, sum: T) -> Result<T, Error> {
 /// let value = lydersen_vc(20.0_f64).unwrap();
 /// assert!(value.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// It goes with [`lydersen_tc`] and [`lydersen_pc`]. [`joback_vc`](crate::joback_vc) and [`cg_vc`](crate::cg_vc) are other estimates. Read about the [critical point](https://en.wikipedia.org/wiki/Critical_point_%28thermodynamics%29).
 ///
 /// # See also
 ///
