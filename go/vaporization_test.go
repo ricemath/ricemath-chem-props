@@ -190,7 +190,6 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			if name == "Error" || name == "Float" || name == "Compound" || name == "Form" || name == "Record" || name == "INCHIKEY_LEN" || rustOnlyBatch(name) {
 				continue
 			}
-			seen[name] = true
 			if pendingGoHas(name) {
 				if ports[name] != nil {
 					t.Errorf("Go port %s is in pendingGo", name)
@@ -198,6 +197,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 				pendingSeen[name] = true
 				continue
 			}
+			seen[name] = true
 			if ports[name] == nil {
 				t.Errorf("Rust function %s has no Go port", name)
 			}
