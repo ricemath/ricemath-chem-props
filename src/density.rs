@@ -47,6 +47,10 @@
 
 use crate::error::{Error, at_most, finite, invalid, positive, value_positive};
 use crate::float::Float;
+use crate::uncertain::{
+    Limits, Measured, Propagated, Spec, Uncertain, UncertainError, lin_sd, near, run_propagate,
+    run_u,
+};
 
 /// Saturated liquid molar volume by Rackett (Spencer-Danner).
 ///
@@ -186,4 +190,446 @@ pub fn costald_volume<T: Float>(tc: T, v_star: T, omega: T, t: T) -> Result<T, E
     let vd = (((-0.296_123 + 0.386_914 * tr) + -0.042_725_8 * tr2) + -0.048_064_5 * (tr2 * tr))
         / (tr - 1.00001);
     value_positive((v_star * v0) * (1.0 - omega * vd))
+}
+
+// ---- uncertain forms ----
+
+const E: f64 = 2.0 / 7.0;
+
+/// `w^(2/7)` and its slope in `w`: infinite at `w = 0` (the critical edge).
+fn pow_e(w: f64) -> (f64, f64) {
+    if w > 0.0 {
+        (libm::pow(w, E), E * libm::pow(w, E - 1.0))
+    } else {
+        (0.0, f64::INFINITY)
+    }
+}
+
+/// `a * b`, with 0 when `a` is 0 (an exactly flat output has no infinite slope).
+fn mul0(a: f64, b: f64) -> f64 {
+    if a == 0.0 { 0.0 } else { a * b }
+}
+
+fn grad_rackett(x: &[f64; 4]) -> [f64; 4] {
+    let [tc, pc, zra, t] = *x;
+    let w = (tc - t) / tc;
+    let (we, dwe) = pow_e(w);
+    let p = 1.0 + we;
+    let v = ((crate::GAS_CONSTANT * tc) / pc) * libm::pow(zra, p);
+    let dv_dp = v * libm::log(zra);
+    let dtc = v / tc + mul0(dv_dp, dwe * (t / (tc * tc)));
+    let dt = mul0(dv_dp, dwe * (-1.0 / tc));
+    [dtc, -v / pc, v * p / zra, dt]
+}
+
+fn limits_rackett(x: &[f64; 4], u: &[f64; 4], r: &[[f64; 4]; 4]) -> Limits {
+    let [tc, pc, zra, t] = *x;
+    let [utc, upc, uzra, ut] = *u;
+    let wsd = lin_sd(&[1.0, 0.0, 0.0, -1.0], u, r);
+    let warning = if near(tc, utc, 0.0, f64::INFINITY) {
+        Some("tc")
+    } else if near(pc, upc, 0.0, f64::INFINITY) {
+        Some("pc")
+    } else if near(zra, uzra, 0.0, f64::INFINITY) {
+        Some("zra")
+    } else if near(t, ut, 0.0, f64::INFINITY) || tc - t - 2.0 * wsd < 0.0 {
+        Some("t")
+    } else {
+        None
+    };
+    Limits {
+        warning,
+        pole: None,
+    }
+}
+
+fn grad_ref(x: &[f64; 5]) -> [f64; 5] {
+    let [tc, zra, t_ref, v_ref, t] = *x;
+    let w = (tc - t) / tc;
+    let wr = (tc - t_ref) / tc;
+    let (we, dwe) = pow_e(w);
+    let (wre, dwre) = pow_e(wr);
+    let z = libm::pow(zra, we - wre);
+    let v = v_ref * z;
+    let dv_de = v * libm::log(zra);
+    let de_dt = dwe * (-1.0 / tc);
+    let de_dtref = -(dwre * (-1.0 / tc));
+    let de_dtc = dwe * (t / (tc * tc)) - dwre * (t_ref / (tc * tc));
+    [
+        mul0(dv_de, de_dtc),
+        v_ref * (we - wre) * libm::pow(zra, we - wre - 1.0),
+        mul0(dv_de, de_dtref),
+        z,
+        mul0(dv_de, de_dt),
+    ]
+}
+
+fn limits_ref(x: &[f64; 5], u: &[f64; 5], r: &[[f64; 5]; 5]) -> Limits {
+    let [tc, zra, t_ref, v_ref, t] = *x;
+    let [utc, uzra, utr, uv, ut] = *u;
+    let wsd = lin_sd(&[1.0, 0.0, 0.0, 0.0, -1.0], u, r);
+    let wrsd = lin_sd(&[1.0, 0.0, -1.0, 0.0, 0.0], u, r);
+    let warning = if near(tc, utc, 0.0, f64::INFINITY) {
+        Some("tc")
+    } else if near(zra, uzra, 0.0, f64::INFINITY) {
+        Some("zra")
+    } else if near(t_ref, utr, 0.0, f64::INFINITY) || tc - t_ref - 2.0 * wrsd < 0.0 {
+        Some("t_ref")
+    } else if near(v_ref, uv, 0.0, f64::INFINITY) {
+        Some("v_ref")
+    } else if near(t, ut, 0.0, f64::INFINITY) || tc - t - 2.0 * wsd < 0.0 {
+        Some("t")
+    } else {
+        None
+    };
+    Limits {
+        warning,
+        pole: None,
+    }
+}
+
+/// The COSTALD reference volume `v0` and its derivative in `w = 1 - tr`.
+fn v0_of(w: f64) -> (f64, f64) {
+    let w13 = libm::cbrt(w);
+    let v0 =
+        (((1.0 + -1.52816 * w13) + 1.43907 * (w13 * w13)) + -0.81446 * w) + 0.190_454 * (w13 * w);
+    let dv0 = -1.52816 / (3.0 * w13 * w13)
+        + 1.43907 * 2.0 / (3.0 * w13)
+        + -0.81446
+        + 0.190_454 * 4.0 / 3.0 * w13;
+    (v0, dv0)
+}
+
+/// `vd` and its derivative in `tr`.
+fn vd_of(tr: f64) -> (f64, f64) {
+    let tr2 = tr * tr;
+    let n = ((-0.296_123 + 0.386_914 * tr) + -0.042_725_8 * tr2) + -0.048_064_5 * (tr2 * tr);
+    let dn = 0.386_914 - 2.0 * 0.042_725_8 * tr - 3.0 * 0.048_064_5 * tr2;
+    let den = tr - 1.00001;
+    (n / den, (dn * den - n) / (den * den))
+}
+
+fn grad_costald(x: &[f64; 4]) -> [f64; 4] {
+    let [tc, v_star, omega, t] = *x;
+    let tr = t / tc;
+    let (v0, dv0) = v0_of((tc - t) / tc);
+    let (vd, dvd) = vd_of(tr);
+    let f = 1.0 - omega * vd;
+    let dv_dtr = v_star * (-dv0 * f - v0 * omega * dvd);
+    [
+        dv_dtr * (-t / (tc * tc)),
+        v0 * f,
+        -v_star * v0 * vd,
+        dv_dtr / tc,
+    ]
+}
+
+fn limits_costald(x: &[f64; 4], u: &[f64; 4], r: &[[f64; 4]; 4]) -> Limits {
+    let [tc, v_star, _omega, t] = *x;
+    let [utc, uvs, _uo, ut] = *u;
+    let tr = t / tc;
+    let sd = lin_sd(&[-t / (tc * tc), 0.0, 0.0, 1.0 / tc], u, r);
+    let warning = if near(tc, utc, 0.0, f64::INFINITY) {
+        Some("tc")
+    } else if near(v_star, uvs, 0.0, f64::INFINITY) {
+        Some("v_star")
+    } else if near(tr, sd, 0.25, 0.95) || near(t, ut, 0.0, f64::INFINITY) {
+        Some("t")
+    } else {
+        None
+    };
+    Limits {
+        warning,
+        pole: None,
+    }
+}
+
+const RACKETT_VOLUME_SPEC: Spec<4> = Spec {
+    names: ["tc", "pc", "zra", "t"],
+    noslope: [
+        "the slope for input `tc` is not finite here",
+        "the slope for input `pc` is not finite here",
+        "the slope for input `zra` is not finite here",
+        "the slope for input `t` is not finite here",
+    ],
+    grad: grad_rackett,
+    limits: limits_rackett,
+};
+
+/// Uncertain form of [`rackett_volume`]: saturated liquid volume, m^3/mol
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::density::rackett_volume_u;
+/// // Invented inputs, not property data.
+/// let r = rackett_volume_u(Measured::new(500.0, 1.0).unwrap(), Measured::new(4.0e6, 1.0e4).unwrap(), Measured::new(0.27, 0.002).unwrap(), Measured::new(300.0, 1.0).unwrap()).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`rackett_volume_propagate`] for arrays, correlation and the gradient.
+pub fn rackett_volume_u<T: Float>(
+    tc: Measured<T>,
+    pc: Measured<T>,
+    zra: Measured<T>,
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_u(
+        &RACKETT_VOLUME_SPEC,
+        rackett_volume(tc.value(), pc.value(), zra.value(), t.value()),
+        [tc, pc, zra, t],
+    )
+}
+
+/// Lower-level form of [`rackett_volume_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::density::rackett_volume_propagate;
+/// // Invented inputs, not property data.
+/// let p = rackett_volume_propagate([500.0, 4.0e6, 0.27, 300.0], [1.0, 1.0e4, 0.002, 1.0], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`rackett_volume_u`] for the form with one measured number per input.
+pub fn rackett_volume_propagate<T: Float>(
+    x: [T; 4],
+    u: [T; 4],
+    r: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let [xv0, xv1, xv2, xv3] = x;
+    run_propagate(
+        &RACKETT_VOLUME_SPEC,
+        rackett_volume(xv0, xv1, xv2, xv3),
+        x,
+        u,
+        r,
+    )
+}
+
+const RACKETT_VOLUME_REF_SPEC: Spec<5> = Spec {
+    names: ["tc", "zra", "t_ref", "v_ref", "t"],
+    noslope: [
+        "the slope for input `tc` is not finite here",
+        "the slope for input `zra` is not finite here",
+        "the slope for input `t_ref` is not finite here",
+        "the slope for input `v_ref` is not finite here",
+        "the slope for input `t` is not finite here",
+    ],
+    grad: grad_ref,
+    limits: limits_ref,
+};
+
+/// Uncertain form of [`rackett_volume_ref`]: saturated liquid volume from a reference volume, m^3/mol
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::density::rackett_volume_ref_u;
+/// // Invented inputs, not property data.
+/// let r = rackett_volume_ref_u(Measured::new(500.0, 1.0).unwrap(), Measured::new(0.27, 0.002).unwrap(), Measured::new(290.0, 0.5).unwrap(), Measured::new(1.0e-4, 1.0e-6).unwrap(), Measured::new(350.0, 1.0).unwrap()).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`rackett_volume_ref_propagate`] for arrays, correlation and the gradient.
+pub fn rackett_volume_ref_u<T: Float>(
+    tc: Measured<T>,
+    zra: Measured<T>,
+    t_ref: Measured<T>,
+    v_ref: Measured<T>,
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_u(
+        &RACKETT_VOLUME_REF_SPEC,
+        rackett_volume_ref(
+            tc.value(),
+            zra.value(),
+            t_ref.value(),
+            v_ref.value(),
+            t.value(),
+        ),
+        [tc, zra, t_ref, v_ref, t],
+    )
+}
+
+/// Lower-level form of [`rackett_volume_ref_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::density::rackett_volume_ref_propagate;
+/// // Invented inputs, not property data.
+/// let p = rackett_volume_ref_propagate([500.0, 0.27, 290.0, 1.0e-4, 350.0], [1.0, 0.002, 0.5, 1.0e-6, 1.0], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`rackett_volume_ref_u`] for the form with one measured number per input.
+pub fn rackett_volume_ref_propagate<T: Float>(
+    x: [T; 5],
+    u: [T; 5],
+    r: Option<&[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let [xv0, xv1, xv2, xv3, xv4] = x;
+    run_propagate(
+        &RACKETT_VOLUME_REF_SPEC,
+        rackett_volume_ref(xv0, xv1, xv2, xv3, xv4),
+        x,
+        u,
+        r,
+    )
+}
+
+const COSTALD_VOLUME_SPEC: Spec<4> = Spec {
+    names: ["tc", "v_star", "omega", "t"],
+    noslope: [
+        "the slope for input `tc` is not finite here",
+        "the slope for input `v_star` is not finite here",
+        "the slope for input `omega` is not finite here",
+        "the slope for input `t` is not finite here",
+    ],
+    grad: grad_costald,
+    limits: limits_costald,
+};
+
+/// Uncertain form of [`costald_volume`]: saturated liquid volume, m^3/mol
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::density::costald_volume_u;
+/// // Invented inputs, not property data.
+/// let r = costald_volume_u(Measured::new(500.0, 1.0).unwrap(), Measured::new(1.0e-4, 1.0e-6).unwrap(), Measured::new(0.3, 0.01).unwrap(), Measured::new(300.0, 1.0).unwrap()).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`costald_volume_propagate`] for arrays, correlation and the gradient.
+pub fn costald_volume_u<T: Float>(
+    tc: Measured<T>,
+    v_star: Measured<T>,
+    omega: Measured<T>,
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_u(
+        &COSTALD_VOLUME_SPEC,
+        costald_volume(tc.value(), v_star.value(), omega.value(), t.value()),
+        [tc, v_star, omega, t],
+    )
+}
+
+/// Lower-level form of [`costald_volume_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::density::costald_volume_propagate;
+/// // Invented inputs, not property data.
+/// let p = costald_volume_propagate([500.0, 1.0e-4, 0.3, 300.0], [1.0, 1.0e-6, 0.01, 1.0], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`costald_volume_u`] for the form with one measured number per input.
+pub fn costald_volume_propagate<T: Float>(
+    x: [T; 4],
+    u: [T; 4],
+    r: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let [xv0, xv1, xv2, xv3] = x;
+    run_propagate(
+        &COSTALD_VOLUME_SPEC,
+        costald_volume(xv0, xv1, xv2, xv3),
+        x,
+        u,
+        r,
+    )
 }

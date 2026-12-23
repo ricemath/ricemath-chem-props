@@ -200,7 +200,7 @@ pub(crate) struct Spec<const N: usize> {
     pub(crate) noslope: [&'static str; N],
     /// The partial derivatives (infinite or NaN when there is no single finite slope).
     pub(crate) grad: fn(&[f64; N]) -> [f64; N],
-    /// The warning and the pole check: values, std_devs, correlation.
+    /// The warning and the pole check: values, standard deviations, correlation.
     pub(crate) limits: fn(&[f64; N], &[f64; N], &[[f64; N]; N]) -> Limits,
 }
 
@@ -354,7 +354,7 @@ pub(crate) fn run<T: Float, const N: usize>(
     Ok(out)
 }
 
-/// Runs a `_u` call: values and std_devs from the measured inputs, no correlation.
+/// Runs a `_u` call: values and standard deviations from the measured inputs, no correlation.
 pub(crate) fn run_u<T: Float, const N: usize>(
     spec: &Spec<N>,
     plain: Result<T, Error>,

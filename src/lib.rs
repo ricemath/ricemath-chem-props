@@ -101,6 +101,7 @@ pub mod lydersen;
 pub mod mixture;
 pub mod nasa;
 pub mod transport;
+pub mod uncertain;
 pub mod vapor;
 pub mod vapor_cs;
 pub mod vaporization;

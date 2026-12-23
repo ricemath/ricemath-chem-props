@@ -45,6 +45,9 @@
 
 use crate::error::{Error, finite, positive, value_positive};
 use crate::float::Float;
+use crate::uncertain::{
+    Limits, Measured, Propagated, Spec, Uncertain, UncertainError, near, run_propagate, run_u,
+};
 
 /// Critical temperature in K: `181.128 * ln(sum)`, for finite, positive `sum`.
 ///
@@ -241,4 +244,517 @@ pub fn cg_tm<T: Float>(sum: T) -> Result<T, Error> {
 pub fn cg_omega<T: Float>(sum: T) -> Result<T, Error> {
     let sum = positive("sum", sum)?;
     value_positive(0.4085 * libm::pow(libm::log(sum + 1.1507), 1.0 / 0.5050))
+}
+
+// ---- uncertain forms ----
+
+fn grad_log_tc(x: &[f64; 1]) -> [f64; 1] {
+    let [s] = *x;
+    [181.128 / s]
+}
+
+fn grad_log_tb(x: &[f64; 1]) -> [f64; 1] {
+    let [s] = *x;
+    [204.359 / s]
+}
+
+fn grad_log_tm(x: &[f64; 1]) -> [f64; 1] {
+    let [s] = *x;
+    [102.425 / s]
+}
+
+/// The result is 0 at sum = 1 and less than 0 below: that is the limit of the range.
+fn limits_log(x: &[f64; 1], u: &[f64; 1], _r: &[[f64; 1]; 1]) -> Limits {
+    let ([s], [us]) = (*x, *u);
+    Limits {
+        warning: near(s, us, 1.0, f64::INFINITY).then_some("sum"),
+        pole: None,
+    }
+}
+
+fn grad_pc(x: &[f64; 1]) -> [f64; 1] {
+    let [s] = *x;
+    let d = s + 0.10022;
+    [-2.0e5 / (d * d * d)]
+}
+
+/// Pole at sum = -0.10022: the output is infinite there.
+fn limits_pc(x: &[f64; 1], u: &[f64; 1], _r: &[[f64; 1]; 1]) -> Limits {
+    let ([s], [us]) = (*x, *u);
+    Limits {
+        warning: None,
+        pole: ((s + 0.10022).abs() <= 2.0 * us)
+            .then_some("sum is within 2 std_dev of the pole at -0.10022"),
+    }
+}
+
+fn grad_vc(_x: &[f64; 1]) -> [f64; 1] {
+    [1e-3]
+}
+
+fn limits_vc(x: &[f64; 1], u: &[f64; 1], _r: &[[f64; 1]; 1]) -> Limits {
+    let ([s], [us]) = (*x, *u);
+    Limits {
+        warning: near(s, us, 0.00435, f64::INFINITY).then_some("sum"),
+        pole: None,
+    }
+}
+
+fn grad_omega(x: &[f64; 1]) -> [f64; 1] {
+    let [s] = *x;
+    let a = s + 1.1507;
+    let p = 1.0 / 0.5050;
+    [0.4085 * p * libm::pow(libm::log(a), p - 1.0) / a]
+}
+
+fn limits_omega(x: &[f64; 1], u: &[f64; 1], _r: &[[f64; 1]; 1]) -> Limits {
+    let ([s], [us]) = (*x, *u);
+    Limits {
+        warning: near(s, us, 0.0, f64::INFINITY).then_some("sum"),
+        pole: None,
+    }
+}
+
+const CG_TC_SPEC: Spec<1> = Spec {
+    names: ["sum"],
+    noslope: ["the slope for input `sum` is not finite here"],
+    grad: grad_log_tc,
+    limits: limits_log,
+};
+
+/// Uncertain form of [`cg_tc`]: critical temperature with the std_dev of the sum
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::constantinou_gani::cg_tc_u;
+/// // Invented inputs, not property data.
+/// let r = cg_tc_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`cg_tc_propagate`] for arrays, correlation and the gradient.
+pub fn cg_tc_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    run_u(&CG_TC_SPEC, cg_tc(sum.value()), [sum])
+}
+
+/// Lower-level form of [`cg_tc_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::constantinou_gani::cg_tc_propagate;
+/// // Invented inputs, not property data.
+/// let p = cg_tc_propagate([2.0], [0.1], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`cg_tc_u`] for the form with one measured number per input.
+pub fn cg_tc_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [xv0] = x;
+    run_propagate(&CG_TC_SPEC, cg_tc(xv0), x, u, r)
+}
+
+const CG_PC_SPEC: Spec<1> = Spec {
+    names: ["sum"],
+    noslope: ["the slope for input `sum` is not finite here"],
+    grad: grad_pc,
+    limits: limits_pc,
+};
+
+/// Uncertain form of [`cg_pc`]: critical pressure with the std_dev of the sum
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::constantinou_gani::cg_pc_u;
+/// // Invented inputs, not property data.
+/// let r = cg_pc_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`cg_pc_propagate`] for arrays, correlation and the gradient.
+pub fn cg_pc_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    run_u(&CG_PC_SPEC, cg_pc(sum.value()), [sum])
+}
+
+/// Lower-level form of [`cg_pc_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::constantinou_gani::cg_pc_propagate;
+/// // Invented inputs, not property data.
+/// let p = cg_pc_propagate([2.0], [0.1], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`cg_pc_u`] for the form with one measured number per input.
+pub fn cg_pc_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [xv0] = x;
+    run_propagate(&CG_PC_SPEC, cg_pc(xv0), x, u, r)
+}
+
+const CG_VC_SPEC: Spec<1> = Spec {
+    names: ["sum"],
+    noslope: ["the slope for input `sum` is not finite here"],
+    grad: grad_vc,
+    limits: limits_vc,
+};
+
+/// Uncertain form of [`cg_vc`]: critical volume with the std_dev of the sum
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::constantinou_gani::cg_vc_u;
+/// // Invented inputs, not property data.
+/// let r = cg_vc_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`cg_vc_propagate`] for arrays, correlation and the gradient.
+pub fn cg_vc_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    run_u(&CG_VC_SPEC, cg_vc(sum.value()), [sum])
+}
+
+/// Lower-level form of [`cg_vc_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::constantinou_gani::cg_vc_propagate;
+/// // Invented inputs, not property data.
+/// let p = cg_vc_propagate([2.0], [0.1], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`cg_vc_u`] for the form with one measured number per input.
+pub fn cg_vc_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [xv0] = x;
+    run_propagate(&CG_VC_SPEC, cg_vc(xv0), x, u, r)
+}
+
+const CG_TB_SPEC: Spec<1> = Spec {
+    names: ["sum"],
+    noslope: ["the slope for input `sum` is not finite here"],
+    grad: grad_log_tb,
+    limits: limits_log,
+};
+
+/// Uncertain form of [`cg_tb`]: normal boiling temperature with the std_dev of the sum
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::constantinou_gani::cg_tb_u;
+/// // Invented inputs, not property data.
+/// let r = cg_tb_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`cg_tb_propagate`] for arrays, correlation and the gradient.
+pub fn cg_tb_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    run_u(&CG_TB_SPEC, cg_tb(sum.value()), [sum])
+}
+
+/// Lower-level form of [`cg_tb_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::constantinou_gani::cg_tb_propagate;
+/// // Invented inputs, not property data.
+/// let p = cg_tb_propagate([2.0], [0.1], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`cg_tb_u`] for the form with one measured number per input.
+pub fn cg_tb_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [xv0] = x;
+    run_propagate(&CG_TB_SPEC, cg_tb(xv0), x, u, r)
+}
+
+const CG_TM_SPEC: Spec<1> = Spec {
+    names: ["sum"],
+    noslope: ["the slope for input `sum` is not finite here"],
+    grad: grad_log_tm,
+    limits: limits_log,
+};
+
+/// Uncertain form of [`cg_tm`]: melting temperature with the std_dev of the sum
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::constantinou_gani::cg_tm_u;
+/// // Invented inputs, not property data.
+/// let r = cg_tm_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`cg_tm_propagate`] for arrays, correlation and the gradient.
+pub fn cg_tm_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    run_u(&CG_TM_SPEC, cg_tm(sum.value()), [sum])
+}
+
+/// Lower-level form of [`cg_tm_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::constantinou_gani::cg_tm_propagate;
+/// // Invented inputs, not property data.
+/// let p = cg_tm_propagate([2.0], [0.1], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`cg_tm_u`] for the form with one measured number per input.
+pub fn cg_tm_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [xv0] = x;
+    run_propagate(&CG_TM_SPEC, cg_tm(xv0), x, u, r)
+}
+
+const CG_OMEGA_SPEC: Spec<1> = Spec {
+    names: ["sum"],
+    noslope: ["the slope for input `sum` is not finite here"],
+    grad: grad_omega,
+    limits: limits_omega,
+};
+
+/// Uncertain form of [`cg_omega`]: acentric factor with the std_dev of the sum
+///
+/// One [`Measured`] for each input, in the order of the plain function. The value has the same
+/// bits as the plain result.
+///
+/// # Usage
+///
+/// Use `Measured::new(value, std_dev)` for each input, or `Measured::exact(value)`. A warning
+/// `near_limit` names an input whose range is within 2 standard deviations. See
+/// `docs/uncertainty-scope.md` for the limits.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the slope is not finite or a pole is within 2 standard deviations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::uncertain::Measured;
+/// use ricemath_chem_props::constantinou_gani::cg_omega_u;
+/// // Invented inputs, not property data.
+/// let r = cg_omega_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`cg_omega_propagate`] for arrays, correlation and the gradient.
+pub fn cg_omega_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    run_u(&CG_OMEGA_SPEC, cg_omega(sum.value()), [sum])
+}
+
+/// Lower-level form of [`cg_omega_u`]: arrays of values and standard deviations, an optional
+/// correlation matrix, and the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// `r` is the correlation matrix (identity when `None`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] (not symmetric, diagonal
+/// other than 1, not positive semidefinite), [`UncertainError::Plain`],
+/// [`UncertainError::Unavailable`] when any slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_chem_props::constantinou_gani::cg_omega_propagate;
+/// // Invented inputs, not property data.
+/// let p = cg_omega_propagate([2.0], [0.1], None).unwrap();
+/// assert!(p.output.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`cg_omega_u`] for the form with one measured number per input.
+pub fn cg_omega_propagate<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    r: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [xv0] = x;
+    run_propagate(&CG_OMEGA_SPEC, cg_omega(xv0), x, u, r)
 }
