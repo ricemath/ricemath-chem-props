@@ -90,7 +90,11 @@ public final class ErrorTest {
       check(ErrorTest.class.getClassLoader().getResource("native") != null, "loaded without a packed library");
       return text;
     }
-    check(text.contains("ricemath.chem-props.lib") && text.contains("libricemath_chem_props_capi.so"),
+    String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+    String file = os.contains("win") ? "ricemath_chem_props_capi.dll"
+        : os.contains("mac") ? "libricemath_chem_props_capi.dylib"
+        : "libricemath_chem_props_capi.so";
+    check(text.contains("ricemath.chem-props.lib") && text.contains(file),
         "loader message: " + text);
     return text;
   }

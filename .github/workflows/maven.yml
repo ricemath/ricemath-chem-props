@@ -101,6 +101,24 @@ jobs:
           pom=$(sed -n 's|^  <version>\(.*\)</version>|\1|p' java/pom.xml)
           test "$version" = "$pom"
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then test "${GITHUB_REF_NAME#v}" = "$version"; fi
+      - name: Select a JDK with Java 22 support
+        run: |
+          for name in JAVA_HOME ${!JAVA_HOME_@}; do
+            home="${!name:-}"
+            if [[ "$RUNNER_OS" == Windows && -n "$home" ]]; then home=$(cygpath -m "$home"); fi
+            if [[ -x "$home/bin/javac" ]]; then
+              version=$("$home/bin/javac" -version 2>&1)
+              major=${version#javac }
+              major=${major%%.*}
+              if [[ "$major" =~ ^[0-9]+$ ]] && (( major >= 22 )); then
+                echo "JAVA_HOME=$home" >> "$GITHUB_ENV"
+                echo "$home/bin" >> "$GITHUB_PATH"
+                exit 0
+              fi
+            fi
+          done
+          echo 'ERROR: this runner has no JDK 22 or later.' >&2
+          exit 1
       - name: Build the jar with Maven
         run: mvn --batch-mode --file java/pom.xml -DskipTests package
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -132,11 +150,30 @@ jobs:
         with:
           name: maven-jar
           path: jarfile
+      - name: Select a JDK with Java 22 support
+        run: |
+          for name in JAVA_HOME ${!JAVA_HOME_@}; do
+            home="${!name:-}"
+            if [[ "$RUNNER_OS" == Windows && -n "$home" ]]; then home=$(cygpath -m "$home"); fi
+            if [[ -x "$home/bin/javac" ]]; then
+              version=$("$home/bin/javac" -version 2>&1)
+              major=${version#javac }
+              major=${major%%.*}
+              if [[ "$major" =~ ^[0-9]+$ ]] && (( major >= 22 )); then
+                echo "JAVA_HOME=$home" >> "$GITHUB_ENV"
+                echo "$home/bin" >> "$GITHUB_PATH"
+                exit 0
+              fi
+            fi
+          done
+          echo 'ERROR: this runner has no JDK 22 or later.' >&2
+          exit 1
       - name: Run the Java replay from the jar, with no library property and no library path
         run: |
           mkdir -p target/test-classes
-          jar_file=$(ls jarfile/java/target/ricemath-chem-props-*.jar jarfile/target/ricemath-chem-props-*.jar 2>/dev/null | grep -v -e sources -e javadoc | head -n 1)
-          test -n "$jar_file"
+          version=$(sed -n 's|^  <version>\(.*\)</version>|\1|p' jarfile/pom.xml)
+          jar_file=jarfile/target/ricemath-chem-props-${version}.jar
+          test -f "$jar_file"
           javac --release 22 -cp "$jar_file" -d target/test-classes $(find java/src/test -name '*.java')
           unset RICEMATH_CHEM_PROPS_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
           separator=':'
@@ -183,6 +220,25 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/native
+      - name: Select a JDK with Java 22 support
+        if: steps.exists.outputs.skip == 'false'
+        run: |
+          for name in JAVA_HOME ${!JAVA_HOME_@}; do
+            home="${!name:-}"
+            if [[ "$RUNNER_OS" == Windows && -n "$home" ]]; then home=$(cygpath -m "$home"); fi
+            if [[ -x "$home/bin/javac" ]]; then
+              version=$("$home/bin/javac" -version 2>&1)
+              major=${version#javac }
+              major=${major%%.*}
+              if [[ "$major" =~ ^[0-9]+$ ]] && (( major >= 22 )); then
+                echo "JAVA_HOME=$home" >> "$GITHUB_ENV"
+                echo "$home/bin" >> "$GITHUB_PATH"
+                exit 0
+              fi
+            fi
+          done
+          echo 'ERROR: this runner has no JDK 22 or later.' >&2
+          exit 1
       - name: Sign and deploy to Maven Central
         if: steps.exists.outputs.skip == 'false'
         run: |
