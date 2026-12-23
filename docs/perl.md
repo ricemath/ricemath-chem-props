@@ -129,7 +129,7 @@ Caught invalid_input: t
 
 Arguments are positional, in the order of the tables. An array argument is an array reference of exactly the length that the table gives. The two arrays of `group_sum` have equal lengths, may be empty, and hold counts that are not below 0. Each function has a twin with the suffix `_f32` (see [Number types](#number-types)).
 
-Not in this language: Compound::new., secondary_spectrum_u, secondary_spectrum_propagate, propagation_u, propagation_propagate, thin_lens_u, thin_lens_propagate, curved_mirror_u, curved_mirror_propagate, curved_interface_u, curved_interface_propagate, grin_medium_u, grin_medium_propagate, real_refract_u, real_refract_propagate, real_transfer_u, real_transfer_propagate, surface_seidel_u, surface_seidel_propagate, stop_shift_seidel_u, stop_shift_seidel_propagate, thin_lens_seidel_u, thin_lens_seidel_propagate, best_form_shape_u, best_form_shape_propagate
+Not in this language: Compound::new..
 
 `Compound::new` of the Rust crate has no Perl function. Use `is_inchikey` to check an InChIKey and keep names in your own data.
 

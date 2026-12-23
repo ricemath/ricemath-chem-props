@@ -87,7 +87,7 @@ console.log(m.f64.antoinePressure(8, 1500, -40, 300));
 Each function is a member of `m.f64` and of `m.f32`. The examples use `f` for `m.f64`.
 Each name in the table links to its section.
 The file `chem-props.d.ts` in the package has the TypeScript types of all of them.
-Not in this language: Compound (the Rust type that makes a checked key for a chemical)., secondary_spectrum_u, secondary_spectrum_propagate, propagation_u, propagation_propagate, thin_lens_u, thin_lens_propagate, curved_mirror_u, curved_mirror_propagate, curved_interface_u, curved_interface_propagate, grin_medium_u, grin_medium_propagate, real_refract_u, real_refract_propagate, real_transfer_u, real_transfer_propagate, surface_seidel_u, surface_seidel_propagate, stop_shift_seidel_u, stop_shift_seidel_propagate, thin_lens_seidel_u, thin_lens_seidel_propagate, best_form_shape_u, best_form_shape_propagate
+Not in this language: Compound (the Rust type that makes a checked key for a chemical)..
 
 | Function | What it does |
 |---|---|
