@@ -5,3 +5,4 @@ Reproduce the formatting failure, format the affected file, then run the project
 Reproduced the reported Prettier failure with the gate tool path; formatted only excel/src/functions.ts and the focused Excel formatting check now passes. Next run the complete gate.
 Gate progress: prerequisites, fixture integrity, specs, page checks, rustfmt, Clippy and lint standard passed; C binding checks are running.
 Standard Rust tests and all 88 doctests passed; validation measurements match. Gate continues with SIMD and platform/language checks.
+SIMD tests and ARM64 NEON checks passed. Gate is running the no_std host suite before the binding checks.
