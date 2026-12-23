@@ -524,6 +524,10 @@ const JOBACK_TB_SPEC: Spec<1> = Spec {
 /// assert!(r.std_dev >= 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`joback_tb_propagate`] for arrays, correlation and the gradient.
+///
 /// # See also
 ///
 /// [`joback_tb_propagate`] for arrays, correlation and the gradient.
@@ -552,6 +556,10 @@ pub fn joback_tb_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, Uncertain
 /// let p = joback_tb_propagate([300.0], [5.0], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`joback_tb_u`] for the form with one measured number per input.
 ///
 /// # See also
 ///
@@ -598,6 +606,10 @@ const JOBACK_TM_SPEC: Spec<1> = Spec {
 /// assert!(r.std_dev >= 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`joback_tm_propagate`] for arrays, correlation and the gradient.
+///
 /// # See also
 ///
 /// [`joback_tm_propagate`] for arrays, correlation and the gradient.
@@ -626,6 +638,10 @@ pub fn joback_tm_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, Uncertain
 /// let p = joback_tm_propagate([100.0], [5.0], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`joback_tm_u`] for the form with one measured number per input.
 ///
 /// # See also
 ///
@@ -675,6 +691,10 @@ const JOBACK_TC_SPEC: Spec<2> = Spec {
 /// assert!(r.std_dev >= 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`joback_tc_propagate`] for arrays, correlation and the gradient.
+///
 /// # See also
 ///
 /// [`joback_tc_propagate`] for arrays, correlation and the gradient.
@@ -710,6 +730,10 @@ pub fn joback_tc_u<T: Float>(
 /// let p = joback_tc_propagate([400.0, 0.3], [2.0, 0.01], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`joback_tc_u`] for the form with one measured number per input.
 ///
 /// # See also
 ///
@@ -759,6 +783,10 @@ const JOBACK_PC_SPEC: Spec<2> = Spec {
 /// assert!(r.std_dev >= 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`joback_pc_propagate`] for arrays, correlation and the gradient.
+///
 /// # See also
 ///
 /// [`joback_pc_propagate`] for arrays, correlation and the gradient.
@@ -794,6 +822,10 @@ pub fn joback_pc_u<T: Float>(
 /// let p = joback_pc_propagate([10.0, 0.1], [0.0, 0.001], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`joback_pc_u`] for the form with one measured number per input.
 ///
 /// # See also
 ///

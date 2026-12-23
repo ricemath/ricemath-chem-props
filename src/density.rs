@@ -382,6 +382,10 @@ const RACKETT_VOLUME_SPEC: Spec<4> = Spec {
 /// assert!(r.std_dev >= 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`rackett_volume_propagate`] for arrays, correlation and the gradient.
+///
 /// # See also
 ///
 /// [`rackett_volume_propagate`] for arrays, correlation and the gradient.
@@ -419,6 +423,10 @@ pub fn rackett_volume_u<T: Float>(
 /// let p = rackett_volume_propagate([500.0, 4.0e6, 0.27, 300.0], [1.0, 1.0e4, 0.002, 1.0], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`rackett_volume_u`] for the form with one measured number per input.
 ///
 /// # See also
 ///
@@ -477,6 +485,10 @@ const RACKETT_VOLUME_REF_SPEC: Spec<5> = Spec {
 /// assert!(r.std_dev >= 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`rackett_volume_ref_propagate`] for arrays, correlation and the gradient.
+///
 /// # See also
 ///
 /// [`rackett_volume_ref_propagate`] for arrays, correlation and the gradient.
@@ -521,6 +533,10 @@ pub fn rackett_volume_ref_u<T: Float>(
 /// let p = rackett_volume_ref_propagate([500.0, 0.27, 290.0, 1.0e-4, 350.0], [1.0, 0.002, 0.5, 1.0e-6, 1.0], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`rackett_volume_ref_u`] for the form with one measured number per input.
 ///
 /// # See also
 ///
@@ -578,6 +594,10 @@ const COSTALD_VOLUME_SPEC: Spec<4> = Spec {
 /// assert!(r.std_dev >= 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`costald_volume_propagate`] for arrays, correlation and the gradient.
+///
 /// # See also
 ///
 /// [`costald_volume_propagate`] for arrays, correlation and the gradient.
@@ -615,6 +635,10 @@ pub fn costald_volume_u<T: Float>(
 /// let p = costald_volume_propagate([500.0, 1.0e-4, 0.3, 300.0], [1.0, 1.0e-6, 0.01, 1.0], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`costald_volume_u`] for the form with one measured number per input.
 ///
 /// # See also
 ///

@@ -43,6 +43,10 @@ impl<T: Float> Measured<T> {
     /// assert_eq!(Measured::new(1.0_f64, 0.5).unwrap().std_dev(), 0.5);
     /// ```
     ///
+    /// # How it fits
+    ///
+    /// [`Measured::exact`]
+    ///
     /// # See also
     ///
     /// [`Measured::exact`]
@@ -68,6 +72,10 @@ impl<T: Float> Measured<T> {
     /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
     /// ```
     ///
+    /// # How it fits
+    ///
+    /// [`Measured::new`]
+    ///
     /// # See also
     ///
     /// [`Measured::new`]
@@ -92,6 +100,10 @@ impl<T: Float> Measured<T> {
     /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
     /// ```
     ///
+    /// # How it fits
+    ///
+    /// [`Measured::std_dev`]
+    ///
     /// # See also
     ///
     /// [`Measured::std_dev`]
@@ -112,6 +124,10 @@ impl<T: Float> Measured<T> {
     /// use ricemath_chem_props::uncertain::Measured;
     /// assert_eq!(Measured::new(2.0_f64, 0.5).unwrap().std_dev(), 0.5);
     /// ```
+    ///
+    /// # How it fits
+    ///
+    /// [`Measured::value`]
     ///
     /// # See also
     ///
@@ -165,6 +181,10 @@ pub struct Uncertain<T> {
     /// use ricemath_chem_props::uncertain::Measured;
     /// assert_eq!(Measured::new(2.0_f64, 0.5).unwrap().std_dev(), 0.5);
     /// ```
+    ///
+    /// # How it fits
+    ///
+    /// [`Measured::value`]
     ///
     /// # See also
     ///

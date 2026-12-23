@@ -348,6 +348,10 @@ const CG_TC_SPEC: Spec<1> = Spec {
 /// assert!(r.std_dev >= 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`cg_tc_propagate`] for arrays, correlation and the gradient.
+///
 /// # See also
 ///
 /// [`cg_tc_propagate`] for arrays, correlation and the gradient.
@@ -376,6 +380,10 @@ pub fn cg_tc_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainErro
 /// let p = cg_tc_propagate([2.0], [0.1], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`cg_tc_u`] for the form with one measured number per input.
 ///
 /// # See also
 ///
@@ -422,6 +430,10 @@ const CG_PC_SPEC: Spec<1> = Spec {
 /// assert!(r.std_dev >= 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`cg_pc_propagate`] for arrays, correlation and the gradient.
+///
 /// # See also
 ///
 /// [`cg_pc_propagate`] for arrays, correlation and the gradient.
@@ -450,6 +462,10 @@ pub fn cg_pc_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainErro
 /// let p = cg_pc_propagate([2.0], [0.1], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`cg_pc_u`] for the form with one measured number per input.
 ///
 /// # See also
 ///
@@ -496,6 +512,10 @@ const CG_VC_SPEC: Spec<1> = Spec {
 /// assert!(r.std_dev >= 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`cg_vc_propagate`] for arrays, correlation and the gradient.
+///
 /// # See also
 ///
 /// [`cg_vc_propagate`] for arrays, correlation and the gradient.
@@ -524,6 +544,10 @@ pub fn cg_vc_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainErro
 /// let p = cg_vc_propagate([2.0], [0.1], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`cg_vc_u`] for the form with one measured number per input.
 ///
 /// # See also
 ///
@@ -570,6 +594,10 @@ const CG_TB_SPEC: Spec<1> = Spec {
 /// assert!(r.std_dev >= 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`cg_tb_propagate`] for arrays, correlation and the gradient.
+///
 /// # See also
 ///
 /// [`cg_tb_propagate`] for arrays, correlation and the gradient.
@@ -598,6 +626,10 @@ pub fn cg_tb_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainErro
 /// let p = cg_tb_propagate([2.0], [0.1], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`cg_tb_u`] for the form with one measured number per input.
 ///
 /// # See also
 ///
@@ -644,6 +676,10 @@ const CG_TM_SPEC: Spec<1> = Spec {
 /// assert!(r.std_dev >= 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`cg_tm_propagate`] for arrays, correlation and the gradient.
+///
 /// # See also
 ///
 /// [`cg_tm_propagate`] for arrays, correlation and the gradient.
@@ -672,6 +708,10 @@ pub fn cg_tm_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainErro
 /// let p = cg_tm_propagate([2.0], [0.1], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`cg_tm_u`] for the form with one measured number per input.
 ///
 /// # See also
 ///
@@ -718,6 +758,10 @@ const CG_OMEGA_SPEC: Spec<1> = Spec {
 /// assert!(r.std_dev >= 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`cg_omega_propagate`] for arrays, correlation and the gradient.
+///
 /// # See also
 ///
 /// [`cg_omega_propagate`] for arrays, correlation and the gradient.
@@ -746,6 +790,10 @@ pub fn cg_omega_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainE
 /// let p = cg_omega_propagate([2.0], [0.1], None).unwrap();
 /// assert!(p.output.std_dev >= 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`cg_omega_u`] for the form with one measured number per input.
 ///
 /// # See also
 ///
