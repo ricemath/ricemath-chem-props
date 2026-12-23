@@ -4,43 +4,89 @@
 
 ## In plain words
 
-This library works out the properties of one pure chemical, such as how hard it pushes out of a liquid or how much heat it takes to warm it.
-A process engineer needs these numbers to size a pump, a boiler or a distillation column.
-A student needs them to check a hand calculation.
-The library does not hold a table of chemicals. You bring your own numbers for the chemical, and the library does the maths.
-For example, you know the three Antoine numbers of a liquid and its temperature. You call `antoine_pressure`, and it tells you the pressure of the vapor above the liquid at that temperature.
-The library has the same functions in many languages, and the answers are the same.
+This library works out the properties of one pure chemical. It tells you, for example, how hard the chemical pushes out of a liquid or how much heat it takes to warm it. You bring your own numbers for the chemical, and the library does the maths.
+
+**What you can do with it:**
+
+- Find the [vapor pressure](https://en.wikipedia.org/wiki/Vapor_pressure) of a liquid at a given temperature with [`antoine_pressure`](#antoine_pressure) or [`wagner_pressure`](#wagner_pressure).
+- Find the temperature at which a liquid reaches a given pressure with [`antoine_temperature`](#antoine_temperature).
+- Find the volume of one mole of liquid with [`rackett_volume`](#rackett_volume).
+- Find the heat that turns a liquid into gas with [`watson_enthalpy`](#watson_enthalpy).
+- Find the heat that warms an ideal gas with [`nasa7_cp_r`](#nasa7_cp_r) or [`shomate_cp`](#shomate_cp).
+- Estimate the boiling point from the parts of a molecule with [`joback_tb`](#joback_tb).
+- Read your own coefficient lines from a text file with [`parse_record`](#parse_record).
+
+**Who uses it:**
+
+- A process engineer needs vapor pressure and heat numbers to size a pump, a boiler or a [distillation](https://en.wikipedia.org/wiki/Distillation) column.
+- A student needs the same numbers to check a hand calculation.
+- A researcher who has only a molecular structure needs a first estimate of a property from [group contributions](https://en.wikipedia.org/wiki/Group-contribution_method).
+- A software developer needs the same answers in Rust, Go, Python, JavaScript, C and other languages.
+
+**Main topics:**
+
+- [Vapor pressure](https://en.wikipedia.org/wiki/Vapor_pressure) and [boiling](https://en.wikipedia.org/wiki/Boiling_point): how hard a liquid pushes out into the gas above it, and where it boils.
+- [Enthalpy of vaporization](https://en.wikipedia.org/wiki/Enthalpy_of_vaporization): the heat that it takes to turn liquid into gas.
+- [Heat capacity](https://en.wikipedia.org/wiki/Heat_capacity), enthalpy and [entropy](https://en.wikipedia.org/wiki/Entropy) of an [ideal gas](https://en.wikipedia.org/wiki/Ideal_gas): how a gas takes up heat.
+- [Viscosity](https://en.wikipedia.org/wiki/Viscosity) and [thermal conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity): how a fluid flows and how it carries heat.
+- [Group contributions](https://en.wikipedia.org/wiki/Group-contribution_method): estimates from the parts of a molecule.
+
+**A worked example.** You know the three Antoine numbers of a liquid and its temperature. Here the numbers are invented test numbers, not data for a real chemical: `a` = 4.5, `b` = 1500, `c` = -60 and `t` = 360. You call `antoine_pressure(4.5, 1500.0, -60.0, 360.0)`. The sum `t + c` is 300, so `log10(p) = 4.5 - 1500 / 300 = -0.5`. The result is `p` = 10^-0.5, which is 0.316227766... in the pressure unit of your numbers. This result is also checked by the example in the code of the function.
+
+![A flow chart. Your own coefficients and a temperature go into a function. A number comes out, and it can go into the next function.](../images/function-flow.svg)
+
+*Figure 1. The path of one call (an illustration, not to scale).*
 
 ## Words to know
 
-- **Pure compound:** one chemical, not a mixture.
-- **Correlation:** a short equation that fits measured data. You put in numbers, and you get a property.
-- **Coefficients:** the fixed numbers of a correlation. You get them from your own source. The library has none.
-- **Vapor pressure:** the pressure of the gas that is in balance with the liquid at a given temperature.
-- **Antoine equation:** a three-number correlation for vapor pressure.
-- **Wagner equation:** a four-number correlation for vapor pressure. It needs the critical point.
-- **Critical point:** the highest temperature and pressure at which a liquid and its gas can both exist. `tc` is its temperature in K. `pc` is its pressure in Pa.
-- **Normal boiling point:** the temperature at which the liquid boils at 101325 Pa. `tb` is this temperature in K.
-- **Acentric factor (`omega`):** a number that tells how far a molecule is from a simple round shape. It has no unit.
-- **Reduced temperature:** the temperature divided by `tc`. It has no unit.
-- **Enthalpy:** the heat content of a substance. A change of enthalpy is the heat that you add at constant pressure.
-- **Enthalpy of vaporization:** the heat that turns one mole of liquid into gas at one temperature.
-- **Heat capacity (`cp`):** the heat that warms one mole of a substance by 1 K.
-- **Entropy:** a measure of how spread out the energy of a substance is.
-- **Ideal gas:** a gas at low pressure, where the molecules do not affect each other.
-- **Mole:** a fixed, very large number of molecules. A mole is the unit of amount.
-- **Molar volume:** the volume of one mole, in m³/mol.
-- **Viscosity:** how much a fluid resists flow, in Pa s. Honey has a high viscosity.
-- **Thermal conductivity:** how well a substance carries heat, in W/(m K).
-- **DIPPR forms:** a set of numbered equations (100 to 107) that fit properties against temperature.
-- **NASA polynomials:** equations of 7 or 9 numbers for heat capacity, enthalpy and entropy of an ideal gas.
-- **Shomate equation:** an equation of 8 numbers for the same ideal-gas properties.
-- **Group contribution:** a way to estimate a property from the parts (groups of atoms) of a molecule. Each part adds a fixed amount.
-- **Group sum:** the total of the counts of the groups times their amounts.
-- **Joback, Lydersen, Constantinou-Gani:** three group-contribution methods.
-- **Record:** one line of text with the name of a chemical, a property, a form and its coefficients.
-- **InChIKey:** a 27-character code that names a chemical in a standard way.
-- **PubChem CID:** the number of a chemical in the PubChem database.
+Each term is linked to an English Wikipedia article for further reading. Wikipedia is only a reading aid. The meaning in this library is the one written here.
+
+- **[Pure compound](https://en.wikipedia.org/wiki/Chemical_substance):** one chemical, not a mixture.
+- **<abbr title="A short equation that fits measured data, so that you can find a property from other numbers.">Correlation</abbr>:** a short equation that fits measured data. You put in numbers, and you get a property.
+- **[Coefficients](https://en.wikipedia.org/wiki/Coefficient):** the fixed numbers of a correlation. You get them from your own source. The library has none.
+- **[Vapor pressure](https://en.wikipedia.org/wiki/Vapor_pressure):** the pressure of the gas that is in balance with the liquid at a given temperature.
+- **[Antoine equation](https://en.wikipedia.org/wiki/Antoine_equation):** a three-number correlation for vapor pressure.
+- **<abbr title="A four-number equation for vapor pressure that needs the critical point.">Wagner equation</abbr>:** a four-number correlation for vapor pressure. It needs the critical point.
+- **[Critical point](https://en.wikipedia.org/wiki/Critical_point_(thermodynamics)):** the highest temperature and pressure at which a liquid and its gas can both exist. `tc` is its temperature in K. `pc` is its pressure in Pa.
+- **[Normal boiling point](https://en.wikipedia.org/wiki/Boiling_point):** the temperature at which the liquid boils at 101325 Pa. `tb` is this temperature in K.
+- **[Acentric factor](https://en.wikipedia.org/wiki/Acentric_factor) (`omega`):** a number that tells how far a molecule is from a simple round shape. It has no unit.
+- **<abbr title="The temperature divided by the critical temperature, so it has no unit.">Reduced temperature</abbr>:** the temperature divided by `tc`. It has no unit.
+- **[Enthalpy](https://en.wikipedia.org/wiki/Enthalpy):** the heat content of a substance. A change of enthalpy is the heat that you add at constant pressure.
+- **[Enthalpy of vaporization](https://en.wikipedia.org/wiki/Enthalpy_of_vaporization):** the heat that turns one mole of liquid into gas at one temperature.
+- **[Heat capacity](https://en.wikipedia.org/wiki/Heat_capacity) (`cp`):** the heat that warms one mole of a substance by 1 K.
+- **[Entropy](https://en.wikipedia.org/wiki/Entropy):** a measure of how spread out the energy of a substance is.
+- **[Ideal gas](https://en.wikipedia.org/wiki/Ideal_gas):** a gas at low pressure, where the molecules do not affect each other.
+- **[Mole](https://en.wikipedia.org/wiki/Mole_(unit)):** a fixed, very large number of molecules. A mole is the unit of amount.
+- **[Molar volume](https://en.wikipedia.org/wiki/Molar_volume):** the volume of one mole, in m³/mol.
+- **[Viscosity](https://en.wikipedia.org/wiki/Viscosity):** how much a fluid resists flow, in Pa s. Honey has a high viscosity.
+- **[Thermal conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity):** how well a substance carries heat, in W/(m K).
+- **<abbr title="A set of numbered equations, 100 to 107, that fit properties against temperature.">DIPPR forms</abbr>:** a set of numbered equations (100 to 107) that fit properties against temperature.
+- **[NASA polynomials](https://en.wikipedia.org/wiki/NASA_polynomials):** equations of 7 or 9 numbers for heat capacity, enthalpy and entropy of an ideal gas.
+- **<abbr title="An equation of 8 numbers for the heat capacity, enthalpy and entropy of an ideal gas.">Shomate equation</abbr>:** an equation of 8 numbers for the same ideal-gas properties.
+- **[Group contribution](https://en.wikipedia.org/wiki/Group-contribution_method):** a way to estimate a property from the parts (groups of atoms) of a molecule. Each part adds a fixed amount.
+- **<abbr title="The total of the group counts times the amount of each group.">Group sum</abbr>:** the total of the counts of the groups times their amounts.
+- **[Joback](https://en.wikipedia.org/wiki/Joback_method), Lydersen, Constantinou-Gani:** three group-contribution methods.
+- **<abbr title="One line of text with the name of a chemical, a property, a form and its coefficients.">Record</abbr>:** one line of text with the name of a chemical, a property, a form and its coefficients.
+- **[InChIKey](https://en.wikipedia.org/wiki/International_Chemical_Identifier#InChIKey):** a 27-character code that names a chemical in a standard way.
+- **[PubChem](https://en.wikipedia.org/wiki/PubChem) CID:** the number of a chemical in the PubChem database.
+
+## How the parts fit together
+
+- **Vapor pressure and boiling:** [`antoine_pressure`](#antoine_pressure), [`wagner_pressure`](#wagner_pressure) and the related functions give a pressure from a temperature. [`antoine_temperature`](#antoine_temperature) and [`wagner_temperature`](#wagner_temperature) go the other way.
+- **Liquid volume and enthalpy of vaporization:** [`rackett_volume`](#rackett_volume) and [`watson_enthalpy`](#watson_enthalpy) need `tc` and often `pc`, `tb` or `omega`.
+- **DIPPR forms, NASA polynomials and Shomate:** these evaluate your own coefficient numbers against a temperature.
+- **Viscosity and thermal conductivity:** [`letsou_stiel_viscosity`](#letsou_stiel_viscosity) and [`eucken_conductivity`](#eucken_conductivity) estimate these two properties.
+- **Group contributions:** [`joback_tb`](#joback_tb), [`joback_tc`](#joback_tc) and [`joback_pc`](#joback_pc) estimate constants from group counts.
+- **Coefficient loader and compound names:** [`parse_record`](#parse_record) turns a text line into coefficients.
+- **Mixture rules:** [`kay_tc`, `kay_pc`, `kay_omega`](#kay_tc-kay_pc-kay_omega) average the constants of the components.
+
+The usual call order has three steps. First, get the constants of the chemical, either from your own source or from a group-contribution function such as `joback_tc`. Second, call a property function with those constants and a temperature. Third, pass the result to the next call. For example, `tc` and `pc` from `joback_tc` and `joback_pc` can feed `wagner_pressure`, and `acentric_factor` can feed `lee_kesler_pressure`.
+
+Some jobs have more than one way. For vapor pressure, use `antoine_pressure` when you have 3 Antoine numbers, and use `wagner_pressure` when you have the critical point and 4 Wagner numbers. When you know the pressure and need the temperature, use the inverse function of the same family. A group-contribution result is an estimate. Your own measured coefficients are better when you have them.
+
+![A map of the function groups. Vapor pressure, liquid volume, enthalpy, ideal-gas heat, transport and group contribution groups sit in a row, and arrows show the constants that feed them.](../images/function-groups.svg)
+
+*Figure 2. The function groups and the constants that feed them (an illustration, not to scale).*
 
 ## Vapor pressure and boiling
 
