@@ -449,7 +449,7 @@ fn record_uncertain<T: Float>(
 /// use ricemath_chem_props::uncertain::Measured;
 /// // Invented test coefficients, not property data.
 /// let rec = parse_record("example;;;cp;dippr100;200;400;2 0.5 0 0 0").unwrap().unwrap();
-/// let r = record_eval_u(&rec, Measured::new(300.0, 1.0).unwrap()).unwrap();
+/// let r = record_eval_u(&rec, Measured::new(300.0_f64, 1.0).unwrap()).unwrap();
 /// assert!((r.std_dev - 0.5).abs() < 1e-12);
 /// ```
 ///
@@ -485,7 +485,7 @@ pub fn record_eval_u<T: Float>(
 /// use ricemath_chem_props::loader::{parse_record, record_eval_propagate};
 /// // Invented test coefficients, not property data.
 /// let rec = parse_record("example;;;cp;dippr100;200;400;2 0.5 0 0 0").unwrap().unwrap();
-/// let p = record_eval_propagate(&rec, [300.0], [1.0], None).unwrap();
+/// let p = record_eval_propagate(&rec, [300.0_f64], [1.0], None).unwrap();
 /// assert!((p.gradient[0] - 0.5).abs() < 1e-12);
 /// ```
 ///

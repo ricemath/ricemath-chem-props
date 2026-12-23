@@ -4918,7 +4918,7 @@ use ricemath_chem_props::loader::{parse_record, record_eval_propagate};
 let rec = parse_record(
     "example;;;cp;dippr100;200;400;2 0.5 0 0 0").unwrap(,
 ).unwrap();
-let p = record_eval_propagate(&rec, [300.0], [1.0], None).unwrap();
+let p = record_eval_propagate(&rec, [300.0_f64], [1.0], None).unwrap();
 assert!((p.gradient[0] - 0.5).abs() < 1e-12);
 ```
 
