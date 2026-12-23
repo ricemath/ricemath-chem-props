@@ -5,8 +5,39 @@ use ricemath_chem_props::density::*;
 use ricemath_chem_props::joback::*;
 use ricemath_chem_props::lydersen::*;
 use ricemath_chem_props::mixture::*;
+use ricemath_chem_props::loader::{parse_record, record_eval, record_eval_propagate, record_eval_u};
 use ricemath_chem_props::transport::*;
 use ricemath_chem_props::uncertain::{Measured, UncertainError};
+use ricemath_chem_props::vapor::*;
+use ricemath_chem_props::vapor_cs::*;
+use ricemath_chem_props::vaporization::*;
+
+/// The invented records of the reference: the form name and the text of its coefficients.
+const RECORDS: [(&str, &str); 12] = [
+    ("antoine", "250;450;5.0 1200.0 -40.0"),
+    ("wagner25", "250;560;-7.5 1.6 -2.5 -3.0 560 4.5e6"),
+    ("wagner36", "250;560;-7.5 1.6 -2.5 -3.0 560 4.5e6"),
+    ("dippr100", "200;800;2 0.5 1e-3 1e-6 1e-9"),
+    ("dippr101", "200;800;20 -2000 -1.5 1e-5 2"),
+    ("dippr102", "200;800;1e-6 0.8 100 1000"),
+    ("dippr104", "200;800;0.1 -50 1e6 -1e18 1e20"),
+    ("dippr105", "200;600;100 0.25 600 0.28"),
+    ("dippr106", "200;500;5e4 0.38 0.1 -0.05 0.02 500"),
+    ("dippr107", "200;800;29000 90000 2000 60000 900"),
+    ("nasa7", "200;1000;3.5 1e-3 -2e-7 1e-10 -1e-14 0 0"),
+    ("shomate", "200;1000;25 50 -20 5 0.1 0 0 0"),
+];
+
+fn record_line(form: &str) -> String {
+    let body = RECORDS.iter().find(|r| r.0 == form).map(|r| r.1).unwrap_or("");
+    let mut parts = body.splitn(3, ';');
+    let (lo, hi, c) = (
+        parts.next().unwrap_or(""),
+        parts.next().unwrap_or(""),
+        parts.next().unwrap_or(""),
+    );
+    format!("example;;;p;{form};{lo};{hi};{c}")
+}
 
 const REFERENCE: &str = include_str!("data/uncertain_reference.tsv");
 
@@ -55,7 +86,25 @@ fn propagate(name: &str, x: &[f64]) -> Option<(f64, Vec<f64>)> {
         "letsou_stiel_viscosity" => many!(letsou_stiel_viscosity_propagate, 0, 1, 2, 3, 4),
         "chapman_enskog_viscosity" => many!(chapman_enskog_viscosity_propagate, 0, 1, 2, 3),
         "sato_riedel_conductivity" => many!(sato_riedel_conductivity_propagate, 0, 1, 2, 3),
-        _ => return None,
+        "eucken_conductivity" => many!(eucken_conductivity_propagate, 0, 1, 2),
+        "eucken_modified_conductivity" => many!(eucken_modified_conductivity_propagate, 0, 1, 2),
+        "antoine_pressure" => many!(antoine_pressure_propagate, 0, 1, 2, 3),
+        "antoine_temperature" => many!(antoine_temperature_propagate, 0, 1, 2, 3),
+        "lee_kesler_pressure" => many!(lee_kesler_pressure_propagate, 0, 1, 2, 3),
+        "ambrose_walton_pressure" => many!(ambrose_walton_pressure_propagate, 0, 1, 2, 3),
+        "acentric_factor" => many!(acentric_factor_propagate, 0, 1),
+        "lee_kesler_acentric" => many!(lee_kesler_acentric_propagate, 0, 1, 2),
+        "watson_enthalpy" => many!(watson_enthalpy_propagate, 0, 1, 2, 3, 4),
+        "pitzer_enthalpy" => many!(pitzer_enthalpy_propagate, 0, 1, 2),
+        "riedel_enthalpy" => many!(riedel_enthalpy_propagate, 0, 1, 2),
+        "chen_enthalpy" => many!(chen_enthalpy_propagate, 0, 1, 2),
+        _ => {
+            let form = name.strip_prefix("record_eval_")?;
+            let line = record_line(form);
+            let rec = parse_record(&line).ok()??;
+            let p = record_eval_propagate(&rec, [x[0]], [0.0], None).ok()?;
+            (p.output.value, p.gradient.to_vec())
+        }
     })
 }
 
@@ -82,7 +131,7 @@ fn reference_tsv_replay() {
         }
         rows += 1;
     }
-    assert_eq!(rows, 110);
+    assert_eq!(rows, 206);
 }
 
 #[test]
