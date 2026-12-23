@@ -134,6 +134,9 @@ static int32_t reference_record(const double *a, double *out) {
 #define REF_qb8(core, a, n, out) core((a) + 0, (a)[8], (out), NULL)
 #define REF_bbb(core, a, n, out) core((a)[0], (a)[1], (a)[2], (out), NULL)
 #define REF_qbbb4(core, a, n, out) core((a) + 0, (a)[4], (a)[5], (a)[6], (out), NULL)
+#define REF_qbbb5(core, a, n, out) ((n) == 8 ? core(a, (a)[5], (a)[6], (a)[7], out, NULL) : RM_CHEMPROPS_INVALID_INPUT)
+#define REF_qbbbb5(core, a, n, out) ((n) == 9 ? core(a, (a)[5], (a)[6], (a)[7], (a)[8], out, NULL) : RM_CHEMPROPS_INVALID_INPUT)
+#define REF_qbbbbb4(core, a, n, out) ((n) == 9 ? core(a, (a)[4], (a)[5], (a)[6], (a)[7], (a)[8], out, NULL) : RM_CHEMPROPS_INVALID_INPUT)
 #define UDF(name, id, shape, help) static int32_t ref_##name(const double *a, size_t n, double *out) { (void)a; (void)n; (void)out; return REF_##shape(rm_chemprops_##name, a, n, out); }
 #include "udf_list.h"
 #undef UDF

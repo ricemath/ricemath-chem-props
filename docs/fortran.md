@@ -134,7 +134,7 @@ Result (six decimal places): `250.000000`. The `_f32` subroutine takes `real(c_f
 
 Inputs: `x`: nonnegative fractions that sum to one; `tc`: finite caller values. Result: one number in K.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```fortran
 call kay_tc([0.25, 0.75], [400.0, 520.0], out, status)
@@ -148,7 +148,7 @@ Result (six decimal places): `490.000000`. The `_f32` subroutine takes `real(c_f
 
 Inputs: `x`: nonnegative fractions that sum to one; `pc`: finite caller values. Result: one number in the input pressure unit.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```fortran
 call kay_pc([0.25, 0.75], [4000000.0, 3100000.0], out, status)
@@ -162,7 +162,7 @@ Result (six decimal places): `3325000.000000`. The `_f32` subroutine takes `real
 
 Inputs: `x`: nonnegative fractions that sum to one; `omega`: finite caller values. Result: one number in dimensionless.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```fortran
 call kay_omega([0.25, 0.75], [0.1, 0.3], out, status)
@@ -176,7 +176,7 @@ Result (six decimal places): `0.250000`. The `_f32` subroutine takes `real(c_flo
 
 Inputs: `sigma_i`: finite caller values; `sigma_j`: finite caller values. Result: one number in the input length unit.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```fortran
 call lorentz_sigma(3.0, 4.0, out, status)
@@ -190,7 +190,7 @@ Result (six decimal places): `3.500000`. The `_f32` subroutine takes `real(c_flo
 
 Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: finite caller values. Result: one number in the input energy or temperature unit.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```fortran
 call berthelot_epsilon(100.0, 400.0, 0.0, out, status)

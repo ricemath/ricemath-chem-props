@@ -265,7 +265,7 @@ Result (six decimal places): `250.000000`. Excel numbers use double precision; a
 
 Inputs: `x`: nonnegative fractions that sum to one; `tc`: finite caller values. Result: one number in K.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```text
 =CHEMPROPS.KAY_TC({0.25; 0.75}, {400.0; 520.0})
@@ -279,7 +279,7 @@ Result (six decimal places): `490.000000`. Excel numbers use double precision; a
 
 Inputs: `x`: nonnegative fractions that sum to one; `pc`: finite caller values. Result: one number in the input pressure unit.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```text
 =CHEMPROPS.KAY_PC({0.25; 0.75}, {4000000.0; 3100000.0})
@@ -293,7 +293,7 @@ Result (six decimal places): `3325000.000000`. Excel numbers use double precisio
 
 Inputs: `x`: nonnegative fractions that sum to one; `omega`: finite caller values. Result: one number in dimensionless.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```text
 =CHEMPROPS.KAY_OMEGA({0.25; 0.75}, {0.1; 0.3})
@@ -307,7 +307,7 @@ Result (six decimal places): `0.250000`. Excel numbers use double precision; a s
 
 Inputs: `sigma_i`: finite caller values; `sigma_j`: finite caller values. Result: one number in the input length unit.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```text
 =CHEMPROPS.LORENTZ_SIGMA(3.0, 4.0)
@@ -321,7 +321,7 @@ Result (six decimal places): `3.500000`. Excel numbers use double precision; a s
 
 Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: finite caller values. Result: one number in the input energy or temperature unit.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```text
 =CHEMPROPS.BERTHELOT_EPSILON(100.0, 400.0, 0.0)

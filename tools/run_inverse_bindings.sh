@@ -17,6 +17,6 @@ cc -shared -fPIC -std=c99 -I"$R_BINDING_HOME/lib/R/include" -Icapi/include   r/s
 REPO=$PWD
 (cd fortran && fpm test --compiler gfortran --target inverse_mixture   --flag "-Wall -Wextra -Werror -std=f2018"   --link-flag "-L$REPO/target/release -Wl,-rpath,$REPO/target/release")
 cc -std=c99 -Wall -Wextra -Werror -Icapi/include -c cobol/src/f32.c -o target/cobol/f32.o
-cobc -x -free -Wall -fstatic-call -Icobol/copy -o target/cobol/inverse-mixture   cobol/test/inverse-mixture.cob target/cobol/f32.o -Ltarget/release -lricemath_chem_props_capi   -Q "-Wl,-rpath,$PWD/target/release"
+COB_CC=/usr/bin/gcc cobc -x -free -Wall -fstatic-call -Icobol/copy -o target/cobol/inverse-mixture   cobol/test/inverse-mixture.cob target/cobol/f32.o -Ltarget/release -lricemath_chem_props_capi   -Q "-Wl,-rpath,$PWD/target/release"
 target/cobol/inverse-mixture
 

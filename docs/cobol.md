@@ -134,7 +134,7 @@ Result (six decimal places): `250.000000`. For f32, use `rm_cobol_dippr_107_temp
 
 Inputs: `x`: nonnegative fractions that sum to one; `tc`: finite caller values. Result: one number in K.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```cobol
 CALL "rm_chemprops_kay_tc" USING x, tc, out, detail RETURNING status
@@ -148,7 +148,7 @@ Result (six decimal places): `490.000000`. For f32, use `rm_cobol_kay_tc_f32` fr
 
 Inputs: `x`: nonnegative fractions that sum to one; `pc`: finite caller values. Result: one number in the input pressure unit.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```cobol
 CALL "rm_chemprops_kay_pc" USING x, pc, out, detail RETURNING status
@@ -162,7 +162,7 @@ Result (six decimal places): `3325000.000000`. For f32, use `rm_cobol_kay_pc_f32
 
 Inputs: `x`: nonnegative fractions that sum to one; `omega`: finite caller values. Result: one number in dimensionless.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```cobol
 CALL "rm_chemprops_kay_omega" USING x, omega, out, detail RETURNING status
@@ -176,7 +176,7 @@ Result (six decimal places): `0.250000`. For f32, use `rm_cobol_kay_omega_f32` f
 
 Inputs: `sigma_i`: finite caller values; `sigma_j`: finite caller values. Result: one number in the input length unit.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```cobol
 CALL "rm_chemprops_lorentz_sigma" USING sigma_i, sigma_j, out, detail RETURNING status
@@ -190,7 +190,7 @@ Result (six decimal places): `3.500000`. For f32, use `rm_cobol_lorentz_sigma_f3
 
 Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: finite caller values. Result: one number in the input energy or temperature unit.
 
-Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and diameters must be positive. Energies may be zero. k_ij must be less than one.
 
 ```cobol
 CALL "rm_chemprops_berthelot_epsilon" USING eps_i, eps_j, k_ij, out, detail RETURNING status
