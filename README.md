@@ -2996,7 +2996,8 @@ assert!(["scalar", "avx2", "neon"].contains(
 - **Call:**
 
 ```rust
-pub fn cg_tc_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError>;
+pub fn cg_tc_u<T: Float>(sum: Measured<T>)
+    -> Result<Uncertain<T>, UncertainError>;
 ```
 
 - **Inputs:**
@@ -3055,7 +3056,8 @@ assert!(p.output.std_dev >= 0.0);
 - **Call:**
 
 ```rust
-pub fn cg_pc_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError>;
+pub fn cg_pc_u<T: Float>(sum: Measured<T>)
+    -> Result<Uncertain<T>, UncertainError>;
 ```
 
 - **Inputs:**
@@ -3114,7 +3116,8 @@ assert!(p.output.std_dev >= 0.0);
 - **Call:**
 
 ```rust
-pub fn cg_vc_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError>;
+pub fn cg_vc_u<T: Float>(sum: Measured<T>)
+    -> Result<Uncertain<T>, UncertainError>;
 ```
 
 - **Inputs:**
@@ -3173,7 +3176,8 @@ assert!(p.output.std_dev >= 0.0);
 - **Call:**
 
 ```rust
-pub fn cg_tb_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError>;
+pub fn cg_tb_u<T: Float>(sum: Measured<T>)
+    -> Result<Uncertain<T>, UncertainError>;
 ```
 
 - **Inputs:**
@@ -3232,7 +3236,8 @@ assert!(p.output.std_dev >= 0.0);
 - **Call:**
 
 ```rust
-pub fn cg_tm_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError>;
+pub fn cg_tm_u<T: Float>(sum: Measured<T>)
+    -> Result<Uncertain<T>, UncertainError>;
 ```
 
 - **Inputs:**
@@ -3291,7 +3296,8 @@ assert!(p.output.std_dev >= 0.0);
 - **Call:**
 
 ```rust
-pub fn cg_omega_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError>;
+pub fn cg_omega_u<T: Float>(sum: Measured<T>)
+    -> Result<Uncertain<T>, UncertainError>;
 ```
 
 - **Inputs:**
@@ -3553,7 +3559,8 @@ assert!(p.output.std_dev >= 0.0);
 - **Call:**
 
 ```rust
-pub fn joback_tb_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError>;
+pub fn joback_tb_u<T: Float>(sum: Measured<T>)
+    -> Result<Uncertain<T>, UncertainError>;
 ```
 
 - **Inputs:**
@@ -3612,7 +3619,8 @@ assert!(p.output.std_dev >= 0.0);
 - **Call:**
 
 ```rust
-pub fn joback_tm_u<T: Float>(sum: Measured<T>) -> Result<Uncertain<T>, UncertainError>;
+pub fn joback_tm_u<T: Float>(sum: Measured<T>)
+    -> Result<Uncertain<T>, UncertainError>;
 ```
 
 - **Inputs:**
