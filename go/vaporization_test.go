@@ -92,9 +92,87 @@ func TestWatsonEnthalpyPitzerEnthalpyRiedelEnthalpyChenEnthalpyInputChecks(t *te
 	}
 }
 
-// rustOnlyBatch reports the batch and uncertain-number (_u, _propagate) names, which exist in the Rust crate only until the Go row.
+// rustOnlyBatch reports the batch names, which exist in the Rust crate only.
 func rustOnlyBatch(name string) bool {
-	return name == "BatchError" || name == "batch_kernel" || strings.HasSuffix(name, "_batch") || strings.HasSuffix(name, "_u") || strings.HasSuffix(name, "_propagate")
+	return name == "BatchError" || name == "batch_kernel" || strings.HasSuffix(name, "_batch")
+}
+
+// pendingGo lists, by exact name, the Rust functions for uncertain numbers (_u, _propagate) that Go does not have yet.
+// The Go row for uncertain numbers empties it.
+var pendingGo = []string{
+	"cg_omega_propagate",
+	"cg_omega_u",
+	"cg_pc_propagate",
+	"cg_pc_u",
+	"cg_tb_propagate",
+	"cg_tb_u",
+	"cg_tc_propagate",
+	"cg_tc_u",
+	"cg_tm_propagate",
+	"cg_tm_u",
+	"cg_vc_propagate",
+	"cg_vc_u",
+	"chapman_enskog_viscosity_propagate",
+	"chapman_enskog_viscosity_u",
+	"costald_volume_propagate",
+	"costald_volume_u",
+	"joback_gf_propagate",
+	"joback_gf_u",
+	"joback_hf_propagate",
+	"joback_hf_u",
+	"joback_hfus_propagate",
+	"joback_hfus_u",
+	"joback_hvap_propagate",
+	"joback_hvap_u",
+	"joback_pc_propagate",
+	"joback_pc_u",
+	"joback_tb_propagate",
+	"joback_tb_u",
+	"joback_tc_propagate",
+	"joback_tc_u",
+	"joback_tm_propagate",
+	"joback_tm_u",
+	"joback_vc_propagate",
+	"joback_vc_u",
+	"letsou_stiel_viscosity_propagate",
+	"letsou_stiel_viscosity_u",
+	"lydersen_pc_propagate",
+	"lydersen_pc_u",
+	"lydersen_tc_propagate",
+	"lydersen_tc_u",
+	"lydersen_vc_propagate",
+	"lydersen_vc_u",
+	"rackett_volume_propagate",
+	"rackett_volume_ref_propagate",
+	"rackett_volume_ref_u",
+	"rackett_volume_u",
+	"sato_riedel_conductivity_propagate",
+	"sato_riedel_conductivity_u",
+}
+
+// pendingGoHas reports whether name is in pendingGo.
+func pendingGoHas(name string) bool {
+	for _, p := range pendingGo {
+		if p == name {
+			return true
+		}
+	}
+	return false
+}
+
+// isNotFunctionExport reports whether a Rust root export is a type, a constant or a batch name.
+func isNotFunctionExport(name string) bool {
+	return name == "Error" || name == "Float" || name == "Compound" || name == "Form" || name == "Record" || name == "INCHIKEY_LEN" || rustOnlyBatch(name)
+}
+
+// checkPendingSeen fails for a pendingGo name that is no longer a Rust export.
+func checkPendingSeen(t *testing.T, pendingSeen map[string]bool) {
+	t.Helper()
+	for _, name := range pendingGo {
+		if !pendingSeen[name] {
+			t.Errorf("pendingGo name %s is not a Rust export", name)
+		}
+	}
 }
 
 // Given Rust root exports, when compared with callable Go ports, then the function sets are equal.
@@ -118,12 +196,20 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	exports := regexp.MustCompile(`(?ms)^pub use [^;]+;`).FindAllString(string(data), -1)
 	seen := make(map[string]bool)
+	pendingSeen := make(map[string]bool)
 	for _, export := range exports {
 		_, names, ok := strings.Cut(export, "::")
 		require(t, ok, export)
 		for _, name := range strings.FieldsFunc(names, func(r rune) bool { return r == '{' || r == '}' || r == ',' || r == ';' || r == ' ' || r == '\n' }) {
 			// Public types and constants are not function exports.
-			if name == "Error" || name == "Float" || name == "Compound" || name == "Form" || name == "Record" || name == "INCHIKEY_LEN" || rustOnlyBatch(name) {
+			if isNotFunctionExport(name) {
+				continue
+			}
+			if pendingGoHas(name) {
+				if ports[name] != nil {
+					t.Errorf("Go port %s is in pendingGo", name)
+				}
+				pendingSeen[name] = true
 				continue
 			}
 			seen[name] = true
@@ -132,6 +218,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			}
 		}
 	}
+	checkPendingSeen(t, pendingSeen)
 	for name := range ports {
 		if !seen[name] {
 			t.Errorf("Go port %s has no Rust export", name)

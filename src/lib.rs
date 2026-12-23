@@ -154,9 +154,12 @@ pub use groups::group_sum;
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
 pub use joback::{
-    joback_cp, joback_gf, joback_hf, joback_hfus, joback_hvap, joback_pc, joback_pc_propagate,
-    joback_pc_u, joback_tb, joback_tb_propagate, joback_tb_u, joback_tc, joback_tc_propagate,
-    joback_tc_u, joback_tm, joback_tm_propagate, joback_tm_u, joback_vc, joback_viscosity,
+    joback_cp, joback_gf, joback_gf_propagate, joback_gf_u, joback_hf, joback_hf_propagate,
+    joback_hf_u, joback_hfus, joback_hfus_propagate, joback_hfus_u, joback_hvap,
+    joback_hvap_propagate, joback_hvap_u, joback_pc, joback_pc_propagate, joback_pc_u, joback_tb,
+    joback_tb_propagate, joback_tb_u, joback_tc, joback_tc_propagate, joback_tc_u, joback_tm,
+    joback_tm_propagate, joback_tm_u, joback_vc, joback_vc_propagate, joback_vc_u,
+    joback_viscosity,
 };
 pub use loader::{Form, Record, parse_record, record_eval};
 
@@ -164,7 +167,10 @@ pub use loader::{Form, Record, parse_record, record_eval};
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
-pub use lydersen::{lydersen_pc, lydersen_tc, lydersen_vc};
+pub use lydersen::{
+    lydersen_pc, lydersen_pc_propagate, lydersen_pc_u, lydersen_tc, lydersen_tc_propagate,
+    lydersen_tc_u, lydersen_vc, lydersen_vc_propagate, lydersen_vc_u,
+};
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
@@ -180,8 +186,10 @@ pub use nasa::{
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
 pub use transport::{
-    chapman_enskog_viscosity, eucken_conductivity, eucken_modified_conductivity,
-    letsou_stiel_viscosity, sato_riedel_conductivity,
+    chapman_enskog_viscosity, chapman_enskog_viscosity_propagate, chapman_enskog_viscosity_u,
+    eucken_conductivity, eucken_modified_conductivity, letsou_stiel_viscosity,
+    letsou_stiel_viscosity_propagate, letsou_stiel_viscosity_u, sato_riedel_conductivity,
+    sato_riedel_conductivity_propagate, sato_riedel_conductivity_u,
 };
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.

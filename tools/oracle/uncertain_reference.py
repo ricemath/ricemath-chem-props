@@ -9,12 +9,13 @@ Usage: python3 tools/oracle/uncertain_reference.py
 
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 
 mp.mp.dps = 50
 R = mp.mpf("8.31446261815324")
-Num = mp.mpf
+Num = Any
 
 
 def cg_tc(s: Num) -> Num:
@@ -104,6 +105,87 @@ def costald_volume(tc: Num, v_star: Num, omega: Num, t: Num) -> Num:
     return v_star * v0 * (1 - omega * vd)
 
 
+
+def joback_vc(s: Num) -> Num:
+    """Joback critical volume."""
+    return (mp.mpf("17.5") + s) * mp.mpf("1e-6")
+
+
+def joback_hf(s: Num) -> Num:
+    """Joback enthalpy of formation."""
+    return (mp.mpf("68.29") + s) * 1000
+
+
+def joback_gf(s: Num) -> Num:
+    """Joback Gibbs energy of formation."""
+    return (mp.mpf("53.88") + s) * 1000
+
+
+def joback_hvap(s: Num) -> Num:
+    """Joback enthalpy of vaporization."""
+    return (mp.mpf("15.30") + s) * 1000
+
+
+def joback_hfus(s: Num) -> Num:
+    """Joback enthalpy of fusion."""
+    return (mp.mpf("-0.88") + s) * 1000
+
+
+def lydersen_tc(tb: Num, s: Num) -> Num:
+    """Lydersen critical temperature."""
+    return tb / ((mp.mpf("0.567") + s) - s * s)
+
+
+def lydersen_pc(mw: Num, s: Num) -> Num:
+    """Lydersen critical pressure."""
+    d = mp.mpf("0.34") + s
+    return (101325 * mw) / (d * d)
+
+
+def lydersen_vc(s: Num) -> Num:
+    """Lydersen critical volume."""
+    return (40 + s) * mp.mpf("1e-6")
+
+
+def lorentz_sigma(a: Num, b: Num) -> Num:
+    """Lorentz combining rule."""
+    return (a + b) / 2
+
+
+def berthelot_epsilon(a: Num, b: Num, k: Num) -> Num:
+    """Berthelot combining rule."""
+    return (1 - k) * mp.sqrt(a * b)
+
+
+def letsou_stiel_viscosity(tc: Num, pc: Num, omega: Num, mw: Num, t: Num) -> Num:
+    """Letsou-Stiel liquid viscosity."""
+    tr = t / tc
+    e0 = (mp.mpf("1.5174") - mp.mpf("2.135") * tr + mp.mpf("0.75") * tr**2) * mp.mpf("1e-5")
+    e1 = (mp.mpf("4.2552") - mp.mpf("7.674") * tr + mp.mpf("3.4") * tr**2) * mp.mpf("1e-5")
+    xi = mp.mpf("2173.424") * mp.power(tc, mp.mpf(1) / 6) / mp.sqrt(mw)
+    xi = xi / mp.power(pc, mp.mpf(2) / 3)
+    return (e0 + omega * e1) / xi
+
+
+def chapman_enskog_viscosity(mw: Num, sigma: Num, eps_k: Num, t: Num) -> Num:
+    """Chapman-Enskog viscosity with the Neufeld collision integral."""
+    ts = t / eps_k
+    om = (
+        mp.mpf("1.16145") * mp.power(ts, mp.mpf("-0.14874"))
+        + mp.mpf("0.52487") * mp.exp(mp.mpf("-0.77320") * ts)
+        + mp.mpf("2.16178") * mp.exp(mp.mpf("-2.43787") * ts)
+    )
+    return mp.mpf("2.669e-6") * mp.sqrt(mw * t) / (sigma * sigma * om)
+
+
+def sato_riedel_conductivity(tc: Num, tb: Num, mw: Num, t: Num) -> Num:
+    """Sato-Riedel liquid thermal conductivity."""
+    e = mp.mpf(2) / 3
+    w = (tc - t) / tc
+    wb = (tc - tb) / tc
+    return (mp.mpf("1.11") / mp.sqrt(mw)) * (3 + 20 * mp.power(w, e)) / (3 + 20 * mp.power(wb, e))
+
+
 POINTS: list[tuple[Callable[..., Num], list[list[str]]]] = [
     (cg_tc, [["2.0"], ["5.5"], ["1.3"]]),
     (cg_tb, [["2.0"], ["7.1"]]),
@@ -124,6 +206,28 @@ POINTS: list[tuple[Callable[..., Num], list[list[str]]]] = [
         ],
     ),
     (costald_volume, [["500.0", "1.0e-4", "0.3", "300.0"], ["600.0", "2.0e-4", "0.1", "450.0"]]),
+    (joback_vc, [["10.0"], ["-5.0"]]),
+    (joback_hf, [["10.0"], ["-5.0"]]),
+    (joback_gf, [["10.0"], ["-5.0"]]),
+    (joback_hvap, [["10.0"], ["-5.0"]]),
+    (joback_hfus, [["10.0"], ["-5.0"]]),
+    (lydersen_tc, [["300.0", "0.25"], ["400.0", "0.6"]]),
+    (lydersen_pc, [["100.0", "0.2"], ["50.0", "-0.1"]]),
+    (lydersen_vc, [["0.2"], ["-10.0"]]),
+    (lorentz_sigma, [["3.0", "3.5"], ["2.0", "5.0"]]),
+    (berthelot_epsilon, [["100.0", "120.0", "0.1"], ["30.0", "250.0", "-0.2"]]),
+    (
+        letsou_stiel_viscosity,
+        [["600.0", "3.0e6", "0.3", "100.0", "350.0"], ["500.0", "4.0e6", "0.1", "50.0", "300.0"]],
+    ),
+    (
+        chapman_enskog_viscosity,
+        [["30.0", "4.0", "200.0", "400.0"], ["16.0", "3.5", "100.0", "250.0"]],
+    ),
+    (
+        sato_riedel_conductivity,
+        [["600.0", "400.0", "100.0", "300.0"], ["500.0", "350.0", "50.0", "450.0"]],
+    ),
 ]
 
 

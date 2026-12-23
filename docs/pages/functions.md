@@ -1806,3 +1806,419 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
 
 **Method:** The same derivatives as `joback_pc_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### joback_vc_u
+
+**In plain words:** The same calculation as [`joback_vc`](#joback_vc), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `joback_vc`. The standard deviation comes from the exact derivatives of the formula. Near the end of an input range, the call gives the result with a near_limit warning that names the input.
+
+**How it fits:** Use [`joback_vc`](#joback_vc) when you have no uncertainty. Use [`joback_vc_propagate`](#joback_vc_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `joback_vc`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
+
+**Result:** The same value as `joback_vc`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
+
+**Method:** First-order propagation with exact derivatives of the formula of `joback_vc`.
+
+### joback_vc_propagate
+
+**In plain words:** The lower-level form of [`joback_vc_u`](#joback_vc_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`joback_vc_u`](#joback_vc_u). Use [`joback_vc`](#joback_vc) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `joback_vc_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `joback_vc_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### joback_hf_u
+
+**In plain words:** The same calculation as [`joback_hf`](#joback_hf), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `joback_hf`. The standard deviation comes from the exact derivatives of the formula. Near the end of an input range, the call gives the result with a near_limit warning that names the input.
+
+**How it fits:** Use [`joback_hf`](#joback_hf) when you have no uncertainty. Use [`joback_hf_propagate`](#joback_hf_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `joback_hf`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
+
+**Result:** The same value as `joback_hf`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
+
+**Method:** First-order propagation with exact derivatives of the formula of `joback_hf`.
+
+### joback_hf_propagate
+
+**In plain words:** The lower-level form of [`joback_hf_u`](#joback_hf_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`joback_hf_u`](#joback_hf_u). Use [`joback_hf`](#joback_hf) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `joback_hf_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `joback_hf_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### joback_gf_u
+
+**In plain words:** The same calculation as [`joback_gf`](#joback_gf), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `joback_gf`. The standard deviation comes from the exact derivatives of the formula. Near the end of an input range, the call gives the result with a near_limit warning that names the input.
+
+**How it fits:** Use [`joback_gf`](#joback_gf) when you have no uncertainty. Use [`joback_gf_propagate`](#joback_gf_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `joback_gf`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
+
+**Result:** The same value as `joback_gf`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
+
+**Method:** First-order propagation with exact derivatives of the formula of `joback_gf`.
+
+### joback_gf_propagate
+
+**In plain words:** The lower-level form of [`joback_gf_u`](#joback_gf_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`joback_gf_u`](#joback_gf_u). Use [`joback_gf`](#joback_gf) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `joback_gf_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `joback_gf_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### joback_hvap_u
+
+**In plain words:** The same calculation as [`joback_hvap`](#joback_hvap), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `joback_hvap`. The standard deviation comes from the exact derivatives of the formula. Near the end of an input range, the call gives the result with a near_limit warning that names the input.
+
+**How it fits:** Use [`joback_hvap`](#joback_hvap) when you have no uncertainty. Use [`joback_hvap_propagate`](#joback_hvap_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `joback_hvap`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
+
+**Result:** The same value as `joback_hvap`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
+
+**Method:** First-order propagation with exact derivatives of the formula of `joback_hvap`.
+
+### joback_hvap_propagate
+
+**In plain words:** The lower-level form of [`joback_hvap_u`](#joback_hvap_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`joback_hvap_u`](#joback_hvap_u). Use [`joback_hvap`](#joback_hvap) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `joback_hvap_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `joback_hvap_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### joback_hfus_u
+
+**In plain words:** The same calculation as [`joback_hfus`](#joback_hfus), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `joback_hfus`. The standard deviation comes from the exact derivatives of the formula. Near the end of an input range, the call gives the result with a near_limit warning that names the input.
+
+**How it fits:** Use [`joback_hfus`](#joback_hfus) when you have no uncertainty. Use [`joback_hfus_propagate`](#joback_hfus_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `joback_hfus`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
+
+**Result:** The same value as `joback_hfus`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
+
+**Method:** First-order propagation with exact derivatives of the formula of `joback_hfus`.
+
+### joback_hfus_propagate
+
+**In plain words:** The lower-level form of [`joback_hfus_u`](#joback_hfus_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`joback_hfus_u`](#joback_hfus_u). Use [`joback_hfus`](#joback_hfus) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `joback_hfus_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `joback_hfus_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### lydersen_tc_u
+
+**In plain words:** The same calculation as [`lydersen_tc`](#lydersen_tc), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `lydersen_tc`. The standard deviation comes from the exact derivatives of the formula. Near the end of an input range, the call gives the result with a near_limit warning that names the input.
+
+**How it fits:** Use [`lydersen_tc`](#lydersen_tc) when you have no uncertainty. Use [`lydersen_tc_propagate`](#lydersen_tc_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `lydersen_tc`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
+
+**Result:** The same value as `lydersen_tc`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
+
+**Method:** First-order propagation with exact derivatives of the formula of `lydersen_tc`.
+
+### lydersen_tc_propagate
+
+**In plain words:** The lower-level form of [`lydersen_tc_u`](#lydersen_tc_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`lydersen_tc_u`](#lydersen_tc_u). Use [`lydersen_tc`](#lydersen_tc) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `lydersen_tc_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `lydersen_tc_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### lydersen_pc_u
+
+**In plain words:** The same calculation as [`lydersen_pc`](#lydersen_pc), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `lydersen_pc`. The standard deviation comes from the exact derivatives of the formula. Near the end of an input range, the call gives the result with a near_limit warning that names the input.
+
+**How it fits:** Use [`lydersen_pc`](#lydersen_pc) when you have no uncertainty. Use [`lydersen_pc_propagate`](#lydersen_pc_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `lydersen_pc`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
+
+**Result:** The same value as `lydersen_pc`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
+
+**Method:** First-order propagation with exact derivatives of the formula of `lydersen_pc`.
+
+### lydersen_pc_propagate
+
+**In plain words:** The lower-level form of [`lydersen_pc_u`](#lydersen_pc_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`lydersen_pc_u`](#lydersen_pc_u). Use [`lydersen_pc`](#lydersen_pc) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `lydersen_pc_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `lydersen_pc_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### lydersen_vc_u
+
+**In plain words:** The same calculation as [`lydersen_vc`](#lydersen_vc), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `lydersen_vc`. The standard deviation comes from the exact derivatives of the formula. Near the end of an input range, the call gives the result with a near_limit warning that names the input.
+
+**How it fits:** Use [`lydersen_vc`](#lydersen_vc) when you have no uncertainty. Use [`lydersen_vc_propagate`](#lydersen_vc_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `lydersen_vc`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
+
+**Result:** The same value as `lydersen_vc`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
+
+**Method:** First-order propagation with exact derivatives of the formula of `lydersen_vc`.
+
+### lydersen_vc_propagate
+
+**In plain words:** The lower-level form of [`lydersen_vc_u`](#lydersen_vc_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`lydersen_vc_u`](#lydersen_vc_u). Use [`lydersen_vc`](#lydersen_vc) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `lydersen_vc_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `lydersen_vc_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### lorentz_sigma_u
+
+**In plain words:** The same calculation as [`lorentz_sigma`](#lorentz_sigma), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `lorentz_sigma`. The standard deviation comes from the exact derivatives of the formula. Near the end of an input range, the call gives the result with a near_limit warning that names the input.
+
+**How it fits:** Use [`lorentz_sigma`](#lorentz_sigma) when you have no uncertainty. Use [`lorentz_sigma_propagate`](#lorentz_sigma_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `lorentz_sigma`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
+
+**Result:** The same value as `lorentz_sigma`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
+
+**Method:** First-order propagation with exact derivatives of the formula of `lorentz_sigma`.
+
+### lorentz_sigma_propagate
+
+**In plain words:** The lower-level form of [`lorentz_sigma_u`](#lorentz_sigma_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`lorentz_sigma_u`](#lorentz_sigma_u). Use [`lorentz_sigma`](#lorentz_sigma) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `lorentz_sigma_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `lorentz_sigma_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### berthelot_epsilon_u
+
+**In plain words:** The same calculation as [`berthelot_epsilon`](#berthelot_epsilon), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `berthelot_epsilon`. The standard deviation comes from the exact derivatives of the formula. Near the end of an input range, the call gives the result with a near_limit warning that names the input.
+
+**How it fits:** Use [`berthelot_epsilon`](#berthelot_epsilon) when you have no uncertainty. Use [`berthelot_epsilon_propagate`](#berthelot_epsilon_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `berthelot_epsilon`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
+
+**Result:** The same value as `berthelot_epsilon`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
+
+**Method:** First-order propagation with exact derivatives of the formula of `berthelot_epsilon`.
+
+### berthelot_epsilon_propagate
+
+**In plain words:** The lower-level form of [`berthelot_epsilon_u`](#berthelot_epsilon_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`berthelot_epsilon_u`](#berthelot_epsilon_u). Use [`berthelot_epsilon`](#berthelot_epsilon) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `berthelot_epsilon_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `berthelot_epsilon_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### letsou_stiel_viscosity_u
+
+**In plain words:** The same calculation as [`letsou_stiel_viscosity`](#letsou_stiel_viscosity), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `letsou_stiel_viscosity`. The standard deviation comes from the exact derivatives of the formula. Near the end of an input range, the call gives the result with a near_limit warning that names the input.
+
+**How it fits:** Use [`letsou_stiel_viscosity`](#letsou_stiel_viscosity) when you have no uncertainty. Use [`letsou_stiel_viscosity_propagate`](#letsou_stiel_viscosity_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `letsou_stiel_viscosity`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
+
+**Result:** The same value as `letsou_stiel_viscosity`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
+
+**Method:** First-order propagation with exact derivatives of the formula of `letsou_stiel_viscosity`.
+
+### letsou_stiel_viscosity_propagate
+
+**In plain words:** The lower-level form of [`letsou_stiel_viscosity_u`](#letsou_stiel_viscosity_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`letsou_stiel_viscosity_u`](#letsou_stiel_viscosity_u). Use [`letsou_stiel_viscosity`](#letsou_stiel_viscosity) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `letsou_stiel_viscosity_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `letsou_stiel_viscosity_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### chapman_enskog_viscosity_u
+
+**In plain words:** The same calculation as [`chapman_enskog_viscosity`](#chapman_enskog_viscosity), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `chapman_enskog_viscosity`. The standard deviation comes from the exact derivatives of the formula. Near the end of an input range, the call gives the result with a near_limit warning that names the input.
+
+**How it fits:** Use [`chapman_enskog_viscosity`](#chapman_enskog_viscosity) when you have no uncertainty. Use [`chapman_enskog_viscosity_propagate`](#chapman_enskog_viscosity_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `chapman_enskog_viscosity`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
+
+**Result:** The same value as `chapman_enskog_viscosity`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
+
+**Method:** First-order propagation with exact derivatives of the formula of `chapman_enskog_viscosity`.
+
+### chapman_enskog_viscosity_propagate
+
+**In plain words:** The lower-level form of [`chapman_enskog_viscosity_u`](#chapman_enskog_viscosity_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`chapman_enskog_viscosity_u`](#chapman_enskog_viscosity_u). Use [`chapman_enskog_viscosity`](#chapman_enskog_viscosity) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `chapman_enskog_viscosity_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `chapman_enskog_viscosity_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### sato_riedel_conductivity_u
+
+**In plain words:** The same calculation as [`sato_riedel_conductivity`](#sato_riedel_conductivity), for numbers that come with an uncertainty.
+
+**More detail:** The value is the same as the value of `sato_riedel_conductivity`. The standard deviation comes from the exact derivatives of the formula. Near the end of an input range, the call gives the result with a near_limit warning that names the input.
+
+**How it fits:** Use [`sato_riedel_conductivity`](#sato_riedel_conductivity) when you have no uncertainty. Use [`sato_riedel_conductivity_propagate`](#sato_riedel_conductivity_propagate) for arrays, linked inputs and the gradient.
+
+**Inputs:** The same inputs as `sato_riedel_conductivity`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
+
+**Result:** The same value as `sato_riedel_conductivity`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
+
+**Method:** First-order propagation with exact derivatives of the formula of `sato_riedel_conductivity`.
+
+### sato_riedel_conductivity_propagate
+
+**In plain words:** The lower-level form of [`sato_riedel_conductivity_u`](#sato_riedel_conductivity_u). It takes arrays and gives the gradient too.
+
+**More detail:** The call refuses a correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite. The gradient holds the derivative of every input, also of an exact input.
+
+**How it fits:** It is the lower-level form of [`sato_riedel_conductivity_u`](#sato_riedel_conductivity_u). Use [`sato_riedel_conductivity`](#sato_riedel_conductivity) for the plain value.
+
+**Inputs:** An array of values, an array of standard deviations, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `sato_riedel_conductivity_u` and the full gradient, also for an exact input.
+
+**It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
+
+**Method:** The same derivatives as `sato_riedel_conductivity_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
