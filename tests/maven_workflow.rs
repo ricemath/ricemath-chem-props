@@ -24,9 +24,9 @@ fn maven_workflow_publishes_only_on_version_tags_with_pinned_actions() {
     assert!(maven.contains("tags: ['v*']"));
     assert!(maven.contains("workflow_dispatch:"));
     assert!(maven.contains("environment: maven-central"));
-    assert!(maven.contains(
-        "if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"
-    ));
+    assert!(
+        maven.contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
+    );
     assert_eq!(maven.matches("environment:").count(), 1);
     assert!(maven.contains("is not set in the environment maven-central"));
     assert!(maven.contains("already on Maven Central"));
