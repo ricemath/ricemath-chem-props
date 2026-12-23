@@ -58,3 +58,5 @@ pub fn berthelot_epsilon<T: Float>(eps_i: T, eps_j: T, k_ij: T)
 Native ports part (2026-12-22): Go has all 14 functions (`go/inverse.go`, `go/mixture.go`, tests `go/inverse_test.go` and `go/mixture_test.go`, README sections). Ada, WebAssembly and the Excel add-in do not have them yet.
 
 C, Java, WebAssembly and MATLAB/Octave now expose all 14 functions in both precisions. Their reference tests read tests/data/ in place. Python, Perl, R, Fortran, COBOL and Excel XLL bindings remain to be completed; Ada and the Excel add-in belong to the subsequent task.
+
+Binding completion (2026-12-22): all 14 functions are now exposed in C, Java, WebAssembly/JavaScript, Python (ctypes and pyo3), Perl, MATLAB/Octave, R, Fortran, COBOL and Excel XLL. R and Excel XLL use their native double numeric type; their pages explain the absence of f32 twins. COBOL has a typed f32 bridge for promoted scalar arguments. Ada and the Office.js Excel add-in remain in the separate follow-up task.

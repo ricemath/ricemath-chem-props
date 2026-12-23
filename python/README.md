@@ -2053,3 +2053,203 @@ Not in this language: batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_c
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+
+## Inverse functions and mixture rules
+
+### `wagner_temperature`
+
+`cp.wagner_temperature(coef, tc, pc, p, t_lo, t_hi)`
+
+Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: finite caller values; `p`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
+
+```python
+cp.wagner_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 302.9397268897334, 200.0, 450.0)
+```
+
+Result (six decimal places): `250.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `InvalidInputError`; a failed inverse raises `NoValueError`.
+
+### `wagner36_temperature`
+
+`cp.wagner36_temperature(coef, tc, pc, p, t_lo, t_hi)`
+
+Inputs: `coef`: finite coefficients; `tc`: positive temperature in K; `pc`: finite caller values; `p`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
+
+```python
+cp.wagner36_temperature([-7.8, 1.6, -2.1, -2.9], 560.0, 4500000.0, 463.5082105653022, 200.0, 450.0)
+```
+
+Result (six decimal places): `250.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `InvalidInputError`; a failed inverse raises `NoValueError`.
+
+### `dippr_100_temperature`
+
+`cp.dippr_100_temperature(c, y, t_lo, t_hi)`
+
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
+
+```python
+cp.dippr_100_temperature([2.0, 0.5, 0.0, 0.0, 0.0], 127.0, 200.0, 450.0)
+```
+
+Result (six decimal places): `250.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `InvalidInputError`; a failed inverse raises `NoValueError`.
+
+### `dippr_101_temperature`
+
+`cp.dippr_101_temperature(c, y, t_lo, t_hi)`
+
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
+
+```python
+cp.dippr_101_temperature([1.0, -100.0, 0.0, 0.0, 0.0], 1.8221188003905089, 200.0, 450.0)
+```
+
+Result (six decimal places): `250.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `InvalidInputError`; a failed inverse raises `NoValueError`.
+
+### `dippr_102_temperature`
+
+`cp.dippr_102_temperature(c, y, t_lo, t_hi)`
+
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
+
+```python
+cp.dippr_102_temperature([1.0, 1.0, 0.0, 0.0], 250.0, 200.0, 450.0)
+```
+
+Result (six decimal places): `250.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `InvalidInputError`; a failed inverse raises `NoValueError`.
+
+### `dippr_104_temperature`
+
+`cp.dippr_104_temperature(c, y, t_lo, t_hi)`
+
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
+
+```python
+cp.dippr_104_temperature([1.0, 100.0, 0.0, 0.0, 0.0], 1.4, 200.0, 450.0)
+```
+
+Result (six decimal places): `250.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `InvalidInputError`; a failed inverse raises `NoValueError`.
+
+### `dippr_105_temperature`
+
+`cp.dippr_105_temperature(c, y, t_lo, t_hi)`
+
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
+
+```python
+cp.dippr_105_temperature([1.0, 0.25, 600.0, 0.3], 13.008606632701007, 200.0, 450.0)
+```
+
+Result (six decimal places): `250.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `InvalidInputError`; a failed inverse raises `NoValueError`.
+
+### `dippr_106_temperature`
+
+`cp.dippr_106_temperature(c, tc, y, t_lo, t_hi)`
+
+Inputs: `c`: finite coefficients; `tc`: positive temperature in K; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
+
+```python
+cp.dippr_106_temperature([0.5, 0.3, 0.0, 0.0, 0.0], 600.0, 0.4253486341099755, 200.0, 450.0)
+```
+
+Result (six decimal places): `250.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `InvalidInputError`; a failed inverse raises `NoValueError`.
+
+### `dippr_107_temperature`
+
+`cp.dippr_107_temperature(c, y, t_lo, t_hi)`
+
+Inputs: `c`: finite coefficients; `y`: finite caller values; `t_lo`: positive temperature in K; `t_hi`: positive temperature in K. Result: one number in K.
+
+Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
+
+```python
+cp.dippr_107_temperature([1.0, 100.0, 500.0, 0.0, 300.0], 31.408731935228438, 200.0, 450.0)
+```
+
+Result (six decimal places): `250.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `InvalidInputError`; a failed inverse raises `NoValueError`.
+
+### `kay_tc`
+
+`cp.kay_tc(x, tc)`
+
+Inputs: `x`: nonnegative fractions that sum to one; `tc`: finite caller values. Result: one number in K.
+
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+
+```python
+cp.kay_tc([0.25, 0.75], [400.0, 520.0])
+```
+
+Result (six decimal places): `490.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `InvalidInputError`; a failed inverse raises `NoValueError`.
+
+### `kay_pc`
+
+`cp.kay_pc(x, pc)`
+
+Inputs: `x`: nonnegative fractions that sum to one; `pc`: finite caller values. Result: one number in the input pressure unit.
+
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+
+```python
+cp.kay_pc([0.25, 0.75], [4000000.0, 3100000.0])
+```
+
+Result (six decimal places): `3325000.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `InvalidInputError`; a failed inverse raises `NoValueError`.
+
+### `kay_omega`
+
+`cp.kay_omega(x, omega)`
+
+Inputs: `x`: nonnegative fractions that sum to one; `omega`: finite caller values. Result: one number in dimensionless.
+
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+
+```python
+cp.kay_omega([0.25, 0.75], [0.1, 0.3])
+```
+
+Result (six decimal places): `0.250000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `InvalidInputError`; a failed inverse raises `NoValueError`.
+
+### `lorentz_sigma`
+
+`cp.lorentz_sigma(sigma_i, sigma_j)`
+
+Inputs: `sigma_i`: finite caller values; `sigma_j`: finite caller values. Result: one number in the input length unit.
+
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+
+```python
+cp.lorentz_sigma(3.0, 4.0)
+```
+
+Result (six decimal places): `3.500000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `InvalidInputError`; a failed inverse raises `NoValueError`.
+
+### `berthelot_epsilon`
+
+`cp.berthelot_epsilon(eps_i, eps_j, k_ij)`
+
+Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: finite caller values. Result: one number in the input energy or temperature unit.
+
+Kay arrays must have the same nonzero length and fractions must sum to one. Critical values and combining inputs must be positive; k_ij must be less than one.
+
+```python
+cp.berthelot_epsilon(100.0, 400.0, 0.0)
+```
+
+Result (six decimal places): `200.000000`. The `_f32` function takes the same arguments in single precision. Invalid input raises `InvalidInputError`; a failed inverse raises `NoValueError`.
+

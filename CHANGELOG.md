@@ -1,5 +1,7 @@
 # Release notes
 
+- Expose the 14 inverse-temperature and mixture rules across the C, Java, wasm, Python, Perl, MATLAB, R, Fortran, COBOL and XLL bindings.
+
 - Add C, Java, WebAssembly and MATLAB/Octave bindings for the nine inverse functions and five simple mixture rules.
 This file lists what is new for a user in each release of `ricemath-chem-props`.
 
