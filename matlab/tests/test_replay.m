@@ -11,7 +11,8 @@ function test_replay()
     header = fileread(fullfile(root, 'capi', 'include', 'ricemath_chemprops.h'));
     entries = regexp(header, 'int32_t rm_chemprops_(\w+)\(', 'tokens');
     names = cellfun(@(x) x{1}, entries, 'UniformOutput', false).';
-    names = names(cellfun(@(x) isempty(regexp(x, '(_f32$|^error_kind)', 'once')), names));
+    skip = '(_f32$|_u$|_propagate$|^error_kind)';
+    names = names(cellfun(@(x) isempty(regexp(x, skip, 'once')), names));
     seen = zeros(2, numel(names));
     differences = {};
     count = numel(lines) - 1;

@@ -5,7 +5,7 @@ namespace RiceMath.ChemProps.Tests;
 /// <summary>Coverage, error, thread and page tests.</summary>
 internal static class OtherTests
 {
-    private static readonly string[] ExceptionList = ["rm_chemprops_error_kind", "rm_chemprops_error_kind_name"];
+    private static readonly string[] ExceptionList = ["rm_chemprops_error_kind", "rm_chemprops_error_kind_name", "rm_chemprops_note_text"];
 
     internal static string Pascal(string s) =>
         string.Concat(s.Split('_').Select(p => char.ToUpperInvariant(p[0]) + p[1..]));
@@ -15,6 +15,7 @@ internal static class OtherTests
     {
         var failures = 0;
         var page = File.ReadAllText(Path.Combine(fx.Root, "csharp/README.md"));
+        var absent = Regex.Match(page, "^Not in this language: (.*)$", RegexOptions.Multiline).Groups[1].Value.Split(", ");
         var methods = typeof(ChemProps).GetMethods().Where(m => m.IsStatic && m.DeclaringType == typeof(ChemProps)).ToList();
         var count = 0;
         foreach (var f in fx.Header())
@@ -33,12 +34,13 @@ internal static class OtherTests
             }
 
             var f32 = name.EndsWith("_f32", StringComparison.Ordinal);
-            var core = Pascal(f32 ? name[..^4] : name);
+            var plain = f32 ? name[..^4] : name;
+            var core = Pascal(plain);
             var found = methods.Any(m => m.Name == core && (!f32 || m.GetParameters().Any(p => p.ParameterType.ToString().Contains("Single", StringComparison.Ordinal))))
                 || (f32 && methods.Any(m => m.Name == core + "F32"));
-            if (!found)
+            if (found == absent.Contains(plain))
             {
-                Console.Error.WriteLine($"{f.Name}: no C# method and no exception-list entry");
+                Console.Error.WriteLine($"{f.Name}: it needs a C# method or an entry in the page, and not both");
                 failures++;
             }
         }
@@ -131,7 +133,7 @@ internal static class OtherTests
         foreach (var f in fx.Header())
         {
             var name = f.Name["rm_chemprops_".Length..];
-            if (name.EndsWith("_f32", StringComparison.Ordinal) || ExceptionList.Contains(f.Name) || name == "version")
+            if (name.EndsWith("_f32", StringComparison.Ordinal) || name == "version" || typeof(ChemProps).GetMember(Pascal(name)).Length == 0)
             {
                 continue;
             }

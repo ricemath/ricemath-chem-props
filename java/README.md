@@ -110,6 +110,7 @@ An array of the wrong length throws `IllegalArgumentException` before the C libr
 
 - `rm_chemprops_error_kind`: it splits a numeric status code, and Java never gives out a status code. The exception holds the kind.
 - `rm_chemprops_error_kind_name`: it names a numeric status code. Use `ChempropsException.Kind` instead.
+- `rm_chemprops_note_text`: it gives the text of a note number of the uncertain functions, which Java does not have yet.
 - `rm_chemprops_is_inchikey_f32`: it gives the same answer as `isInchikey` and has no float input, so it has no overload.
 - `rm_chemprops_parse_record_f32`: it gives the same answer as `parseRecord` and has no float input, so it has no overload.
 

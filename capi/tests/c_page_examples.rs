@@ -130,7 +130,7 @@ fn every_function_has_a_section_with_all_parts() {
         .filter_map(|l| l.split('(').next())
         .filter(|n| !n.ends_with("_f32") && !n.starts_with("error_kind"))
         .collect();
-    assert_eq!(names.len(), 74);
+    assert_eq!(names.len(), 152);
     for name in names {
         let head = format!("\n### `{name}`\n");
         let section = PAGE.split_once(&head).map_or("", |(_, s)| s);

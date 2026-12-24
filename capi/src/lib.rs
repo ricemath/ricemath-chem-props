@@ -2,7 +2,8 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_chem_props::loader::{Form, Record};
-use ricemath_chem_props::{Compound, Error};
+use ricemath_chem_props::uncertain::{Measured, Propagated, Uncertain, UncertainError, Warning};
+use ricemath_chem_props::{Compound, Error, Float};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -190,12 +191,21 @@ macro_rules! abi {
     (c7, $ty:ty) => { *const $ty }; (c8, $ty:ty) => { *const $ty };
     (c9, $ty:ty) => { *const $ty };
     (rec_in, $ty:ty) => { *const RmChempropsRecord }; (rec_out, $ty:ty) => { *mut RmChempropsRecord };
+    (meas, $ty:ty) => { RmMeasured<$ty> }; (m_out, $ty:ty) => { *mut RmMeasuredOut<$ty> };
+    (x_in, $ty:ty) => { *const $ty }; (r_in, $ty:ty) => { *const $ty };
+    (g_out, $ty:ty) => { *mut $ty };
 }
 macro_rules! null {
     ($p:ident, real) => {
         false
     };
     ($p:ident, len) => {
+        false
+    };
+    ($p:ident, meas) => {
+        false
+    };
+    ($p:ident, r_in) => {
         false
     };
     ($p:ident, $kind:ident) => {
@@ -256,6 +266,159 @@ macro_rules! fixed {
         unsafe { put($out, value); }
         Ok(())
     }};
+}
+/// A measured number: a value and its standard deviation (C `rm_measured`).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmMeasured<T> {
+    /// The value.
+    pub value: T,
+    /// The standard deviation; finite and not negative.
+    pub std_dev: T,
+}
+/// An uncertain result: value, standard deviation and note (C `rm_measured_out`).
+/// A note of 0 reports nothing; else it is kind + 256 * (input position + 1).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmMeasuredOut<T> {
+    /// The value.
+    pub value: T,
+    /// The standard deviation.
+    pub std_dev: T,
+    /// The note: 0, or kind + 256 * (input position + 1).
+    pub note: i32,
+}
+/// Note kind: an input interval of two standard deviations leaves its range.
+pub const RM_CHEMPROPS_NOTE_NEAR_LIMIT: i32 = 1;
+/// Note kind: the output is unavailable (value and `std_dev` are NaN).
+pub const RM_CHEMPROPS_NOTE_UNAVAILABLE: i32 = 2;
+const BAD_STD_DEV: &str = "must be finite and not negative";
+fn std_dev_fault(position: Option<usize>) -> Fault {
+    Fault {
+        code: located(RM_CHEMPROPS_INVALID_INPUT, position),
+        field: "std_dev",
+        reason: BAD_STD_DEV,
+    }
+}
+fn measured<T: Float, const N: usize>(m: [RmMeasured<T>; N]) -> Result<[Measured<T>; N], Fault> {
+    let mut out = [Measured::exact(T::from_f64(0.0)); N];
+    for (i, (slot, a)) in out.iter_mut().zip(m).enumerate() {
+        *slot = Measured::new(a.value, a.std_dev).map_err(|_| std_dev_fault(Some(i)))?;
+    }
+    Ok(out)
+}
+fn unc_fault(e: UncertainError, names: &[&str]) -> Fault {
+    let at = |name: &str| names.iter().position(|n| *n == name);
+    match e {
+        UncertainError::BadStdDev { input } => std_dev_fault(at(input)),
+        UncertainError::BadCorrelation { reason } => Fault {
+            code: located(RM_CHEMPROPS_INVALID_INPUT, Some(2)),
+            field: "r",
+            reason,
+        },
+        UncertainError::Unavailable(u) => Fault {
+            code: RM_CHEMPROPS_NO_VALUE,
+            field: "",
+            reason: u.reason,
+        },
+        UncertainError::Plain(Error::InvalidInput { name, reason }) => Fault {
+            code: located(RM_CHEMPROPS_INVALID_INPUT, at(name)),
+            field: name,
+            reason,
+        },
+        UncertainError::Plain(other) => fault_of(&other, &[]),
+        _ => Fault {
+            code: RM_CHEMPROPS_UNKNOWN_ERROR,
+            field: "",
+            reason: "unknown error",
+        },
+    }
+}
+fn note_of(names: &[&str], warning: Option<Warning>) -> i32 {
+    warning.map_or(0, |w| {
+        located(
+            RM_CHEMPROPS_NOTE_NEAR_LIMIT,
+            names.iter().position(|n| *n == w.input),
+        )
+    })
+}
+unsafe fn put_unc<T: Float>(
+    result: Result<Uncertain<T>, UncertainError>,
+    names: &[&str],
+    out: *mut RmMeasuredOut<T>,
+) -> Result<(), Fault> {
+    let u = result.map_err(|e| unc_fault(e, names))?;
+    let value = RmMeasuredOut {
+        value: u.value,
+        std_dev: u.std_dev,
+        note: note_of(names, u.warning),
+    };
+    // SAFETY: run checked null; the caller guarantees a writable output.
+    unsafe { put(out, value) };
+    Ok(())
+}
+unsafe fn put_prop<T: Float, const N: usize>(
+    result: Result<Propagated<T, N>, UncertainError>,
+    names: &[&str],
+    out: *mut RmMeasuredOut<T>,
+    gradient: *mut T,
+) -> Result<(), Fault> {
+    let p = result.map_err(|e| unc_fault(e, names))?;
+    // SAFETY: run checked null; the caller guarantees N writable gradient elements.
+    unsafe { put(gradient.cast::<[T; N]>(), p.gradient) };
+    // SAFETY: run checked null; the caller guarantees a writable output.
+    unsafe { put_unc(Ok(p.output), names, out) }
+}
+type Inputs<'a, T, const N: usize> = ([T; N], [T; N], Option<&'a [[T; N]; N]>);
+unsafe fn arr<T: Copy, const N: usize>(p: *const T) -> [T; N] {
+    // SAFETY: the caller guarantees N readable aligned elements.
+    unsafe { *p.cast::<[T; N]>() }
+}
+unsafe fn mat<'a, T, const N: usize>(p: *const T) -> Option<&'a [[T; N]; N]> {
+    // SAFETY: the caller guarantees null or N * N readable aligned elements.
+    unsafe { p.cast::<[[T; N]; N]>().as_ref() }
+}
+unsafe fn inputs<'a, T: Copy, const N: usize>(
+    x: *const T,
+    u: *const T,
+    r: *const T,
+) -> Inputs<'a, T, N> {
+    // SAFETY: the caller guarantees N readable elements at x.
+    let xs = unsafe { arr(x) };
+    // SAFETY: the caller guarantees N readable elements at u.
+    let us = unsafe { arr(u) };
+    // SAFETY: the caller guarantees null or N * N readable elements at r.
+    let rs = unsafe { mat(r) };
+    (xs, us, rs)
+}
+macro_rules! unc {
+    ($module:ident, $function:ident, $out:ident, ($($p:ident),*)) => {{
+        let names: &[&str] = &[$(stringify!($p)),*];
+        let [$($p),*] = measured([$($p),*])?;
+        let result = ricemath_chem_props::$module::$function($($p),*);
+        // SAFETY: the caller guarantees a writable output, checked for null by run.
+        unsafe { put_unc(result, names, $out) }
+    }};
+}
+macro_rules! prop {
+    ($module:ident, $function:ident, $n:literal, $x:ident, $u:ident, $r:ident, $out:ident, $g:ident, ($($p:ident),*)) => {{
+        let names: &[&str] = &[$(stringify!($p)),*];
+        // SAFETY: run checked null; the caller guarantees readable arrays of the stated length.
+        let (xs, us, rs) = unsafe { inputs::<_, $n>($x, $u, $r) };
+        let result = ricemath_chem_props::$module::$function(xs, us, rs);
+        // SAFETY: run checked null; the caller guarantees writable outputs.
+        unsafe { put_prop(result, names, $out, $g) }
+    }};
+}
+/// Returns a static zero-terminated text for the kind of a note, without units.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_chemprops_note_text(note: i32) -> *const c_char {
+    match note & 255 {
+        0 => c"".as_ptr(),
+        RM_CHEMPROPS_NOTE_NEAR_LIMIT => c"near_limit".as_ptr(),
+        RM_CHEMPROPS_NOTE_UNAVAILABLE => c"unavailable".as_ptr(),
+        _ => c"unknown".as_ptr(),
+    }
 }
 /// Returns the low-byte error kind, without units.
 #[unsafe(no_mangle)]
@@ -373,6 +536,8 @@ export!("Core `watson_enthalpy`; result in the unit of `h_ref`.", rm_chemprops_w
 export!("Core `pitzer_enthalpy`; result in J/mol.", rm_chemprops_pitzer_enthalpy, rm_chemprops_pitzer_enthalpy_f32, (tc: real, omega: real, t: real, out: output), scalar!(vaporization, pitzer_enthalpy, out, (tc, omega, t)));
 export!("Core `riedel_enthalpy`; result in J/mol.", rm_chemprops_riedel_enthalpy, rm_chemprops_riedel_enthalpy_f32, (tc: real, pc: real, tb: real, out: output), scalar!(vaporization, riedel_enthalpy, out, (tc, pc, tb)));
 export!("Core `chen_enthalpy`; result in J/mol.", rm_chemprops_chen_enthalpy, rm_chemprops_chen_enthalpy_f32, (tc: real, pc: real, tb: real, out: output), scalar!(vaporization, chen_enthalpy, out, (tc, pc, tb)));
+mod propagation;
+pub use propagation::*;
 /// Numeric part of a parsed loader record; `present` is 0 for a blank or comment line.
 /// Texts of the line are not copied. Form codes follow the core order, 0 `antoine` to 11 `shomate`.
 #[repr(C)]
