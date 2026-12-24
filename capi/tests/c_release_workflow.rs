@@ -116,7 +116,9 @@ fn release_counts_ten_archives() {
 #[test]
 fn docs_list_archives_normal_first() {
     let doc = read("docs/c-api.md");
-    let normal = doc.find("| baseline | Normal and recommended |").unwrap_or(usize::MAX);
+    let normal = doc
+        .find("| baseline | Normal and recommended |")
+        .unwrap_or(usize::MAX);
     let v3 = doc.find("| x86-64-v3 |").unwrap_or(0);
     assert!(normal < v3);
     assert!(doc.contains("/lib64/ld-linux-x86-64.so.2 --help"));
