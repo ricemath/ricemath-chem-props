@@ -8,7 +8,7 @@ import math
 import warnings
 from typing import TYPE_CHECKING
 
-from ._errors import check
+from ._errors import NoValueError, check
 from ._native import LIB, Detail
 
 if TYPE_CHECKING:
@@ -106,9 +106,9 @@ def propagate(
     check(cfunc(x, u, r, ctypes.byref(out), gradient, ctypes.byref(detail)), detail)
     kind = out.note & 255
     if kind == NOTE_UNAVAILABLE:
-        reason = LIB.rm_chemprops_note_text(out.note).decode() if _has_note_text() else "unavailable"
-        msg = f"unavailable: {name}: output is unavailable ({reason})"
-        raise ArithmeticError(msg)
+        detail.field = name.encode()[:31]
+        detail.reason = LIB.rm_chemprops_note_text(out.note)[:127]
+        raise NoValueError(2 + 256 * (count + 1), detail)
     if kind == NOTE_NEAR_LIMIT:
         position = (out.note >> _POSITION_SHIFT) - 1
         who = params[position] if 0 <= position < count else "an input"
@@ -122,8 +122,8 @@ def propagate(
     return total + sum(terms) if terms else total
 
 
-def _has_note_text() -> bool:
-    return hasattr(LIB, "rm_chemprops_note_text")
+LIB.rm_chemprops_note_text.argtypes = (ctypes.c_int32,)
+LIB.rm_chemprops_note_text.restype = ctypes.c_char_p
 
 
 def wrap(name: str, params: tuple[str, ...], *, f32: bool, plain: Callable[..., object]) -> Callable[..., object]:
@@ -142,4 +142,6 @@ def wrap(name: str, params: tuple[str, ...], *, f32: bool, plain: Callable[..., 
                 raise
             return propagate(name, params, values, f32=f32)
 
+    for attr in ("__name__", "__qualname__", "__doc__", "__signature__"):
+        setattr(retry, attr, getattr(plain, attr))
     return retry

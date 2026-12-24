@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 from ._errors import check
 from ._native import LIB, PROTOTYPES, Detail
+from ._uncertain import wrap
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -212,7 +213,8 @@ def _make(name: str, params: tuple[str, ...], *, f32: bool) -> Callable[..., obj
 
 
 FUNCTIONS: dict[str, Callable[..., object]] = {
-    name + suffix: _make(name, params, f32=bool(suffix))
+    name
+    + suffix: wrap(name, params, f32=bool(suffix), plain=_make(name, params, f32=bool(suffix)))
     for name, params in PARAMETERS.items()
     for suffix in ("", "_f32")
 }
