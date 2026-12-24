@@ -231,6 +231,44 @@ Each name links to its section. All numerical functions are generic over `T Floa
 | [`RecordEvalPropagate`](#recordevalpropagate) | Gives the a record value at a temperature with its standard deviation (slices and correlation form). |
 | [`LydersenTcU`](#lydersentcu) | Gives the critical temperature from the boiling point and the Lydersen group sum with its standard deviation (measured numbers form). |
 | [`LydersenTcPropagate`](#lydersentcpropagate) | Gives the critical temperature from the boiling point and the Lydersen group sum with its standard deviation (slices and correlation form). |
+| [`LydersenPcU`](#lydersenpcu) | Gives the critical pressure with its standard deviation (measured numbers form). |
+| [`LydersenPcPropagate`](#lydersenpcpropagate) | Gives the critical pressure with its standard deviation (slices and correlation form). |
+| [`LydersenVcU`](#lydersenvcu) | Gives the critical volume with its standard deviation (measured numbers form). |
+| [`LydersenVcPropagate`](#lydersenvcpropagate) | Gives the critical volume with its standard deviation (slices and correlation form). |
+| [`LorentzSigmaU`](#lorentzsigmau) | Gives the mean of the two diameters, with its standard deviation (measured numbers form). |
+| [`LorentzSigmaPropagate`](#lorentzsigmapropagate) | Gives the mean of the two diameters, with its standard deviation (slices and correlation form). |
+| [`BerthelotEpsilonU`](#berthelotepsilonu) | Gives the combined energy parameter, with its standard deviation (measured numbers form). |
+| [`BerthelotEpsilonPropagate`](#berthelotepsilonpropagate) | Gives the combined energy parameter, with its standard deviation (slices and correlation form). |
+| [`LetsouStielViscosityU`](#letsoustielviscosityu) | Gives the viscosity with its standard deviation (measured numbers form). |
+| [`LetsouStielViscosityPropagate`](#letsoustielviscositypropagate) | Gives the viscosity with its standard deviation (slices and correlation form). |
+| [`ChapmanEnskogViscosityU`](#chapmanenskogviscosityu) | Gives the viscosity with its standard deviation (measured numbers form). |
+| [`ChapmanEnskogViscosityPropagate`](#chapmanenskogviscositypropagate) | Gives the viscosity with its standard deviation (slices and correlation form). |
+| [`SatoRiedelConductivityU`](#satoriedelconductivityu) | Gives the thermal conductivity with its standard deviation (measured numbers form). |
+| [`SatoRiedelConductivityPropagate`](#satoriedelconductivitypropagate) | Gives the thermal conductivity with its standard deviation (slices and correlation form). |
+| [`EuckenConductivityU`](#euckenconductivityu) | Gives the thermal conductivity with its standard deviation (measured numbers form). |
+| [`EuckenConductivityPropagate`](#euckenconductivitypropagate) | Gives the thermal conductivity with its standard deviation (slices and correlation form). |
+| [`EuckenModifiedConductivityU`](#euckenmodifiedconductivityu) | Gives the thermal conductivity with its standard deviation (measured numbers form). |
+| [`EuckenModifiedConductivityPropagate`](#euckenmodifiedconductivitypropagate) | Gives the thermal conductivity with its standard deviation (slices and correlation form). |
+| [`AntoinePressureU`](#antoinepressureu) | Gives the vapor pressure, with its standard deviation (measured numbers form). |
+| [`AntoinePressurePropagate`](#antoinepressurepropagate) | Gives the vapor pressure, with its standard deviation (slices and correlation form). |
+| [`AntoineTemperatureU`](#antoinetemperatureu) | Gives the temperature, with its standard deviation (measured numbers form). |
+| [`AntoineTemperaturePropagate`](#antoinetemperaturepropagate) | Gives the temperature, with its standard deviation (slices and correlation form). |
+| [`LeeKeslerPressureU`](#leekeslerpressureu) | Gives the vapor pressure with its standard deviation (measured numbers form). |
+| [`LeeKeslerPressurePropagate`](#leekeslerpressurepropagate) | Gives the vapor pressure with its standard deviation (slices and correlation form). |
+| [`AmbroseWaltonPressureU`](#ambrosewaltonpressureu) | Gives the vapor pressure with its standard deviation (measured numbers form). |
+| [`AmbroseWaltonPressurePropagate`](#ambrosewaltonpressurepropagate) | Gives the vapor pressure with its standard deviation (slices and correlation form). |
+| [`AcentricFactorU`](#acentricfactoru) | Gives the acentric factor with its standard deviation (measured numbers form). |
+| [`AcentricFactorPropagate`](#acentricfactorpropagate) | Gives the acentric factor with its standard deviation (slices and correlation form). |
+| [`LeeKeslerAcentricU`](#leekesleracentricu) | Gives the acentric factor with its standard deviation (measured numbers form). |
+| [`LeeKeslerAcentricPropagate`](#leekesleracentricpropagate) | Gives the acentric factor with its standard deviation (slices and correlation form). |
+| [`WatsonEnthalpyU`](#watsonenthalpyu) | Gives the enthalpy of vaporization at `t`, with its standard deviation (measured numbers form). |
+| [`WatsonEnthalpyPropagate`](#watsonenthalpypropagate) | Gives the enthalpy of vaporization at `t`, with its standard deviation (slices and correlation form). |
+| [`PitzerEnthalpyU`](#pitzerenthalpyu) | Gives the enthalpy of vaporization with its standard deviation (measured numbers form). |
+| [`PitzerEnthalpyPropagate`](#pitzerenthalpypropagate) | Gives the enthalpy of vaporization with its standard deviation (slices and correlation form). |
+| [`RiedelEnthalpyU`](#riedelenthalpyu) | Gives the enthalpy of vaporization at `tb` with its standard deviation (measured numbers form). |
+| [`RiedelEnthalpyPropagate`](#riedelenthalpypropagate) | Gives the enthalpy of vaporization at `tb` with its standard deviation (slices and correlation form). |
+| [`ChenEnthalpyU`](#chenenthalpyu) | Gives the enthalpy of vaporization at `tb` with its standard deviation (measured numbers form). |
+| [`ChenEnthalpyPropagate`](#chenenthalpypropagate) | Gives the enthalpy of vaporization at `tb` with its standard deviation (slices and correlation form). |
 
 ### `AntoinePressure`
 
@@ -3716,6 +3754,1227 @@ fmt.Printf("std dev: %.4g\n", result.StdDev)
 ```text
 value: 397.6143141
 std dev: 3.738
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `LydersenPcU`
+
+- **In plain words:** Tells you the critical pressure and how far it can be wrong, from the standard deviations of the inputs. Plain function: `LydersenPc`.
+- **Call:** `func LydersenPcU(mw, sum Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `LydersenPc`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mw` | `Measured` | g/mol | molar mass in g/mol. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `sum` | `Measured` | your unit | the Lydersen group sum. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite |
+
+- **Result:** `Result`. `Value` is the plain result of `LydersenPc` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `LydersenPc` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.LydersenPcU(chemprops.Measured{Value: 100, StdDev: 1}, chemprops.Measured{Value: 0.7, StdDev: 0.007})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 9368065.828
+std dev: 1.571e+05
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `LydersenPcPropagate`
+
+- **In plain words:** Tells you the critical pressure and how far it can be wrong, from the standard deviations of the inputs. Plain function: `LydersenPc`.
+- **Call:** `func LydersenPcPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `LydersenPc`: mw, sum. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `LydersenPc` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `LydersenPc` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.LydersenPcPropagate([]float64{100, 0.7}, []float64{1, 0.007}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 9368065.828
+std dev: 1.571e+05
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `LydersenVcU`
+
+- **In plain words:** Tells you the critical volume and how far it can be wrong, from the standard deviations of the inputs. Plain function: `LydersenVc`.
+- **Call:** `func LydersenVcU(sum Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `LydersenVc`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sum` | `Measured` | your unit | the Lydersen group sum. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite |
+
+- **Result:** `Result`. `Value` is the plain result of `LydersenVc` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `LydersenVc` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.LydersenVcU(chemprops.Measured{Value: 200, StdDev: 2})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.00024
+std dev: 2e-06
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `LydersenVcPropagate`
+
+- **In plain words:** Tells you the critical volume and how far it can be wrong, from the standard deviations of the inputs. Plain function: `LydersenVc`.
+- **Call:** `func LydersenVcPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `LydersenVc`: sum. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `LydersenVc` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `LydersenVc` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.LydersenVcPropagate([]float64{200}, []float64{2}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.00024
+std dev: 2e-06
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `LorentzSigmaU`
+
+- **In plain words:** Tells you the mean of the two diameters, and how far it can be wrong, from the standard deviations of the inputs. Plain function: `LorentzSigma`.
+- **Call:** `func LorentzSigmaU(sigmaI, sigmaJ Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `LorentzSigma`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sigmaI` | `Measured` | your unit | the diameter of molecule i. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite, above 0 |
+| `sigmaJ` | `Measured` | your unit | the diameter of molecule j. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite, above 0 |
+
+- **Result:** `Result`. `Value` is the plain result of `LorentzSigma` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `LorentzSigma` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.LorentzSigmaU(chemprops.Measured{Value: 3.4, StdDev: 0.034}, chemprops.Measured{Value: 4.2, StdDev: 0.042})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 3.8
+std dev: 0.02702
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `LorentzSigmaPropagate`
+
+- **In plain words:** Tells you the mean of the two diameters, and how far it can be wrong, from the standard deviations of the inputs. Plain function: `LorentzSigma`.
+- **Call:** `func LorentzSigmaPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `LorentzSigma`: sigmaI, sigmaJ. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `LorentzSigma` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `LorentzSigma` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.LorentzSigmaPropagate([]float64{3.4, 4.2}, []float64{0.034, 0.042}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 3.8
+std dev: 0.02702
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `BerthelotEpsilonU`
+
+- **In plain words:** Tells you the combined energy parameter, and how far it can be wrong, from the standard deviations of the inputs. Plain function: `BerthelotEpsilon`.
+- **Call:** `func BerthelotEpsilonU(epsI, epsJ, kIJ Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `BerthelotEpsilon`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `epsI` | `Measured` | your unit | the energy parameter of molecule i. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite, at least 0 |
+| `epsJ` | `Measured` | your unit | the energy parameter of molecule j. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite, at least 0 |
+| `kIJ` | `Measured` | none | the interaction parameter. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite, below 1 |
+
+- **Result:** `Result`. `Value` is the plain result of `BerthelotEpsilon` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `BerthelotEpsilon` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.BerthelotEpsilonU(chemprops.Measured{Value: 100, StdDev: 1}, chemprops.Measured{Value: 144, StdDev: 1.4}, chemprops.Measured{Value: 0.1, StdDev: 0.001})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 108
+std dev: 0.7626
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `BerthelotEpsilonPropagate`
+
+- **In plain words:** Tells you the combined energy parameter, and how far it can be wrong, from the standard deviations of the inputs. Plain function: `BerthelotEpsilon`.
+- **Call:** `func BerthelotEpsilonPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `BerthelotEpsilon`: epsI, epsJ, kIJ. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `BerthelotEpsilon` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `BerthelotEpsilon` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.BerthelotEpsilonPropagate([]float64{100, 144, 0.1}, []float64{1, 1.4, 0.001}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 108
+std dev: 0.7626
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `LetsouStielViscosityU`
+
+- **In plain words:** Tells you the viscosity and how far it can be wrong, from the standard deviations of the inputs. Plain function: `LetsouStielViscosity`.
+- **Call:** `func LetsouStielViscosityU(tc, pc, omega, mw, t Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `LetsouStielViscosity`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `Measured` | K | critical temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `pc` | `Measured` | Pa | critical pressure in Pa. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `omega` | `Measured` | none | acentric factor. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite |
+| `mw` | `Measured` | g/mol | molar mass in g/mol. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `t` | `Measured` | K | temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+
+- **Result:** `Result`. `Value` is the plain result of `LetsouStielViscosity` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `LetsouStielViscosity` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.LetsouStielViscosityU(chemprops.Measured{Value: 500, StdDev: 5}, chemprops.Measured{Value: 4000000, StdDev: 40000}, chemprops.Measured{Value: 0.3, StdDev: 0.003}, chemprops.Measured{Value: 100, StdDev: 1}, chemprops.Measured{Value: 300, StdDev: 3})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.0003164000221
+std dev: 8.223e-06
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `LetsouStielViscosityPropagate`
+
+- **In plain words:** Tells you the viscosity and how far it can be wrong, from the standard deviations of the inputs. Plain function: `LetsouStielViscosity`.
+- **Call:** `func LetsouStielViscosityPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `LetsouStielViscosity`: tc, pc, omega, mw, t. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `LetsouStielViscosity` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `LetsouStielViscosity` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.LetsouStielViscosityPropagate([]float64{500, 4000000, 0.3, 100, 300}, []float64{5, 40000, 0.003, 1, 3}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.0003164000221
+std dev: 8.223e-06
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `ChapmanEnskogViscosityU`
+
+- **In plain words:** Tells you the viscosity and how far it can be wrong, from the standard deviations of the inputs. Plain function: `ChapmanEnskogViscosity`.
+- **Call:** `func ChapmanEnskogViscosityU(mw, sigma, epsK, t Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `ChapmanEnskogViscosity`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mw` | `Measured` | g/mol | molar mass in g/mol. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `sigma` | `Measured` | angstrom | molecule diameter in angstrom. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `epsK` | `Measured` | K | energy ratio ε/k in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `t` | `Measured` | K | temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+
+- **Result:** `Result`. `Value` is the plain result of `ChapmanEnskogViscosity` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `ChapmanEnskogViscosity` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.ChapmanEnskogViscosityU(chemprops.Measured{Value: 28, StdDev: 0.28}, chemprops.Measured{Value: 3.7, StdDev: 0.037}, chemprops.Measured{Value: 90, StdDev: 0.9}, chemprops.Measured{Value: 300, StdDev: 3})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 1.766459385e-05
+std dev: 3.9e-07
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `ChapmanEnskogViscosityPropagate`
+
+- **In plain words:** Tells you the viscosity and how far it can be wrong, from the standard deviations of the inputs. Plain function: `ChapmanEnskogViscosity`.
+- **Call:** `func ChapmanEnskogViscosityPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `ChapmanEnskogViscosity`: mw, sigma, epsK, t. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `ChapmanEnskogViscosity` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `ChapmanEnskogViscosity` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.ChapmanEnskogViscosityPropagate([]float64{28, 3.7, 90, 300}, []float64{0.28, 0.037, 0.9, 3}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 1.766459385e-05
+std dev: 3.9e-07
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `SatoRiedelConductivityU`
+
+- **In plain words:** Tells you the thermal conductivity and how far it can be wrong, from the standard deviations of the inputs. Plain function: `SatoRiedelConductivity`.
+- **Call:** `func SatoRiedelConductivityU(tc, tb, mw, t Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `SatoRiedelConductivity`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `Measured` | K | critical temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `tb` | `Measured` | K | normal boiling point in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0, below `tc` |
+| `mw` | `Measured` | g/mol | molar mass in g/mol. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `t` | `Measured` | K | temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0, not above `tc` |
+
+- **Result:** `Result`. `Value` is the plain result of `SatoRiedelConductivity` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `SatoRiedelConductivity` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.SatoRiedelConductivityU(chemprops.Measured{Value: 500, StdDev: 5}, chemprops.Measured{Value: 350, StdDev: 3.5}, chemprops.Measured{Value: 100, StdDev: 1}, chemprops.Measured{Value: 300, StdDev: 3})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.1285819542
+std dev: 0.001979
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `SatoRiedelConductivityPropagate`
+
+- **In plain words:** Tells you the thermal conductivity and how far it can be wrong, from the standard deviations of the inputs. Plain function: `SatoRiedelConductivity`.
+- **Call:** `func SatoRiedelConductivityPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `SatoRiedelConductivity`: tc, tb, mw, t. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `SatoRiedelConductivity` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `SatoRiedelConductivity` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.SatoRiedelConductivityPropagate([]float64{500, 350, 100, 300}, []float64{5, 3.5, 1, 3}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.1285819542
+std dev: 0.001979
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `EuckenConductivityU`
+
+- **In plain words:** Tells you the thermal conductivity and how far it can be wrong, from the standard deviations of the inputs. Plain function: `EuckenConductivity`.
+- **Call:** `func EuckenConductivityU(mw, cv, eta Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `EuckenConductivity`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mw` | `Measured` | g/mol | molar mass in g/mol. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `cv` | `Measured` | your unit | heat capacity at constant volume in J/ (above 0). Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | mol K |
+| `eta` | `Measured` | Pa | viscosity in Pa s. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+
+- **Result:** `Result`. `Value` is the plain result of `EuckenConductivity` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `EuckenConductivity` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.EuckenConductivityU(chemprops.Measured{Value: 28, StdDev: 0.28}, chemprops.Measured{Value: 20.8, StdDev: 0.21}, chemprops.Measured{Value: 1.8e-05, StdDev: 1.8e-07})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.02539770486
+std dev: 0.0003837
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `EuckenConductivityPropagate`
+
+- **In plain words:** Tells you the thermal conductivity and how far it can be wrong, from the standard deviations of the inputs. Plain function: `EuckenConductivity`.
+- **Call:** `func EuckenConductivityPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `EuckenConductivity`: mw, cv, eta. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `EuckenConductivity` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `EuckenConductivity` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.EuckenConductivityPropagate([]float64{28, 20.8, 1.8e-05}, []float64{0.28, 0.21, 1.8e-07}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.02539770486
+std dev: 0.0003837
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `EuckenModifiedConductivityU`
+
+- **In plain words:** Tells you the thermal conductivity and how far it can be wrong, from the standard deviations of the inputs. Plain function: `EuckenModifiedConductivity`.
+- **Call:** `func EuckenModifiedConductivityU(mw, cv, eta Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `EuckenModifiedConductivity`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mw` | `Measured` | g/mol | molar mass in g/mol. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `cv` | `Measured` | your unit | heat capacity at constant volume in J/ (above 0). Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | mol K |
+| `eta` | `Measured` | Pa | viscosity in Pa s. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+
+- **Result:** `Result`. `Value` is the plain result of `EuckenModifiedConductivity` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `EuckenModifiedConductivity` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.EuckenModifiedConductivityU(chemprops.Measured{Value: 28, StdDev: 0.28}, chemprops.Measured{Value: 20.8, StdDev: 0.21}, chemprops.Measured{Value: 1.8e-05, StdDev: 1.8e-07})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.02711095639
+std dev: 0.0004228
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `EuckenModifiedConductivityPropagate`
+
+- **In plain words:** Tells you the thermal conductivity and how far it can be wrong, from the standard deviations of the inputs. Plain function: `EuckenModifiedConductivity`.
+- **Call:** `func EuckenModifiedConductivityPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `EuckenModifiedConductivity`: mw, cv, eta. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `EuckenModifiedConductivity` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `EuckenModifiedConductivity` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.EuckenModifiedConductivityPropagate([]float64{28, 20.8, 1.8e-05}, []float64{0.28, 0.21, 1.8e-07}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.02711095639
+std dev: 0.0004228
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `AntoinePressureU`
+
+- **In plain words:** Tells you the vapor pressure, and how far it can be wrong, from the standard deviations of the inputs. Plain function: `AntoinePressure`.
+- **Call:** `func AntoinePressureU(a, b, c, t Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `AntoinePressure`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Measured` | your unit | the Antoine numbers. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite; their unit follows your source |
+| `b` | `Measured` | your unit | the Antoine numbers. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite; their unit follows your source |
+| `c` | `Measured` | your unit | the Antoine numbers. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite; their unit follows your source |
+| `t` | `Measured` | your unit | the temperature, in the unit of your numbers. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite, and `t + c` must be above 0 |
+
+- **Result:** `Result`. `Value` is the plain result of `AntoinePressure` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `AntoinePressure` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.AntoinePressureU(chemprops.Measured{Value: 10.2, StdDev: 0.1}, chemprops.Measured{Value: 1600, StdDev: 16}, chemprops.Measured{Value: -50, StdDev: 0.5}, chemprops.Measured{Value: 350, StdDev: 3.5})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 73564.22545
+std dev: 2.195e+04
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `AntoinePressurePropagate`
+
+- **In plain words:** Tells you the vapor pressure, and how far it can be wrong, from the standard deviations of the inputs. Plain function: `AntoinePressure`.
+- **Call:** `func AntoinePressurePropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `AntoinePressure`: a, b, c, t. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `AntoinePressure` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `AntoinePressure` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.AntoinePressurePropagate([]float64{10.2, 1600, -50, 350}, []float64{0.1, 16, 0.5, 3.5}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 73564.22545
+std dev: 2.195e+04
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `AntoineTemperatureU`
+
+- **In plain words:** Tells you the temperature, and how far it can be wrong, from the standard deviations of the inputs. Plain function: `AntoineTemperature`.
+- **Call:** `func AntoineTemperatureU(a, b, c, p Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `AntoineTemperature`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Measured` | your unit | the Antoine numbers. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite |
+| `b` | `Measured` | your unit | the Antoine numbers. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite |
+| `c` | `Measured` | your unit | the Antoine numbers. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite |
+| `p` | `Measured` | your unit | the pressure, in the unit of your numbers. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite, above 0 |
+
+- **Result:** `Result`. `Value` is the plain result of `AntoineTemperature` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `AntoineTemperature` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.AntoineTemperatureU(chemprops.Measured{Value: 10.2, StdDev: 0.1}, chemprops.Measured{Value: 1600, StdDev: 16}, chemprops.Measured{Value: -50, StdDev: 0.5}, chemprops.Measured{Value: 101325, StdDev: 1000})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 358.0309411
+std dev: 6.706
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `AntoineTemperaturePropagate`
+
+- **In plain words:** Tells you the temperature, and how far it can be wrong, from the standard deviations of the inputs. Plain function: `AntoineTemperature`.
+- **Call:** `func AntoineTemperaturePropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `AntoineTemperature`: a, b, c, p. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `AntoineTemperature` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `AntoineTemperature` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.AntoineTemperaturePropagate([]float64{10.2, 1600, -50, 101325}, []float64{0.1, 16, 0.5, 1000}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 358.0309411
+std dev: 6.706
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `LeeKeslerPressureU`
+
+- **In plain words:** Tells you the vapor pressure and how far it can be wrong, from the standard deviations of the inputs. Plain function: `LeeKeslerPressure`.
+- **Call:** `func LeeKeslerPressureU(tc, pc, omega, t Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `LeeKeslerPressure`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `Measured` | K | critical temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `pc` | `Measured` | Pa | critical pressure in Pa. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `omega` | `Measured` | none | acentric factor. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite |
+| `t` | `Measured` | K | temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0, not above `tc` |
+
+- **Result:** `Result`. `Value` is the plain result of `LeeKeslerPressure` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `LeeKeslerPressure` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.LeeKeslerPressureU(chemprops.Measured{Value: 500, StdDev: 5}, chemprops.Measured{Value: 4000000, StdDev: 40000}, chemprops.Measured{Value: 0.3, StdDev: 0.003}, chemprops.Measured{Value: 400, StdDev: 4})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 707255.2984
+std dev: 8.68e+04
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `LeeKeslerPressurePropagate`
+
+- **In plain words:** Tells you the vapor pressure and how far it can be wrong, from the standard deviations of the inputs. Plain function: `LeeKeslerPressure`.
+- **Call:** `func LeeKeslerPressurePropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `LeeKeslerPressure`: tc, pc, omega, t. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `LeeKeslerPressure` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `LeeKeslerPressure` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.LeeKeslerPressurePropagate([]float64{500, 4000000, 0.3, 400}, []float64{5, 40000, 0.003, 4}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 707255.2984
+std dev: 8.68e+04
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `AmbroseWaltonPressureU`
+
+- **In plain words:** Tells you the vapor pressure and how far it can be wrong, from the standard deviations of the inputs. Plain function: `AmbroseWaltonPressure`.
+- **Call:** `func AmbroseWaltonPressureU(tc, pc, omega, t Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `AmbroseWaltonPressure`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `Measured` | K | critical temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `pc` | `Measured` | Pa | critical pressure in Pa. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `omega` | `Measured` | none | acentric factor. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite |
+| `t` | `Measured` | K | temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0, not above `tc` |
+
+- **Result:** `Result`. `Value` is the plain result of `AmbroseWaltonPressure` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `AmbroseWaltonPressure` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.AmbroseWaltonPressureU(chemprops.Measured{Value: 500, StdDev: 5}, chemprops.Measured{Value: 4000000, StdDev: 40000}, chemprops.Measured{Value: 0.3, StdDev: 0.003}, chemprops.Measured{Value: 400, StdDev: 4})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 702897.3108
+std dev: 8.631e+04
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `AmbroseWaltonPressurePropagate`
+
+- **In plain words:** Tells you the vapor pressure and how far it can be wrong, from the standard deviations of the inputs. Plain function: `AmbroseWaltonPressure`.
+- **Call:** `func AmbroseWaltonPressurePropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `AmbroseWaltonPressure`: tc, pc, omega, t. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `AmbroseWaltonPressure` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `AmbroseWaltonPressure` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.AmbroseWaltonPressurePropagate([]float64{500, 4000000, 0.3, 400}, []float64{5, 40000, 0.003, 4}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 702897.3108
+std dev: 8.631e+04
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `AcentricFactorU`
+
+- **In plain words:** Tells you the acentric factor and how far it can be wrong, from the standard deviations of the inputs. Plain function: `AcentricFactor`.
+- **Call:** `func AcentricFactorU(pc, psat Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `AcentricFactor`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pc` | `Measured` | your unit | critical pressure. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `psat` | `Measured` | unit of `pc` | vapor pressure at `t = 0.7 tc`, in the same unit as `pc`. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+
+- **Result:** `Result`. `Value` is the plain result of `AcentricFactor` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `AcentricFactor` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.AcentricFactorU(chemprops.Measured{Value: 4000000, StdDev: 40000}, chemprops.Measured{Value: 300000, StdDev: 3000})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.1249387366
+std dev: 0.006142
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `AcentricFactorPropagate`
+
+- **In plain words:** Tells you the acentric factor and how far it can be wrong, from the standard deviations of the inputs. Plain function: `AcentricFactor`.
+- **Call:** `func AcentricFactorPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `AcentricFactor`: pc, psat. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `AcentricFactor` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `AcentricFactor` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.AcentricFactorPropagate([]float64{4000000, 300000}, []float64{40000, 3000}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.1249387366
+std dev: 0.006142
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `LeeKeslerAcentricU`
+
+- **In plain words:** Tells you the acentric factor and how far it can be wrong, from the standard deviations of the inputs. Plain function: `LeeKeslerAcentric`.
+- **Call:** `func LeeKeslerAcentricU(tc, pc, tb Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `LeeKeslerAcentric`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `Measured` | K | critical temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `pc` | `Measured` | Pa | critical pressure in Pa. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `tb` | `Measured` | K | normal boiling point in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0, below `tc` |
+
+- **Result:** `Result`. `Value` is the plain result of `LeeKeslerAcentric` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `LeeKeslerAcentric` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.LeeKeslerAcentricU(chemprops.Measured{Value: 500, StdDev: 5}, chemprops.Measured{Value: 4000000, StdDev: 40000}, chemprops.Measured{Value: 350, StdDev: 3.5})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.5963733871
+std dev: 0.0803
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `LeeKeslerAcentricPropagate`
+
+- **In plain words:** Tells you the acentric factor and how far it can be wrong, from the standard deviations of the inputs. Plain function: `LeeKeslerAcentric`.
+- **Call:** `func LeeKeslerAcentricPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `LeeKeslerAcentric`: tc, pc, tb. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `LeeKeslerAcentric` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `LeeKeslerAcentric` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.LeeKeslerAcentricPropagate([]float64{500, 4000000, 350}, []float64{5, 40000, 3.5}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 0.5963733871
+std dev: 0.0803
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `WatsonEnthalpyU`
+
+- **In plain words:** Tells you the enthalpy of vaporization at `t`, and how far it can be wrong, from the standard deviations of the inputs. Plain function: `WatsonEnthalpy`.
+- **Call:** `func WatsonEnthalpyU(tc, tRef, hRef, n, t Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `WatsonEnthalpy`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `Measured` | K | critical temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `tRef` | `Measured` | K | the known temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0, below `tc` |
+| `hRef` | `Measured` | J/mol | the heat at `t_ref` in J/mol. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `n` | `Measured` | none | the Watson exponent. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0; 0.38 is common |
+| `t` | `Measured` | K | new temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0, not above `tc` |
+
+- **Result:** `Result`. `Value` is the plain result of `WatsonEnthalpy` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `WatsonEnthalpy` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.WatsonEnthalpyU(chemprops.Measured{Value: 500, StdDev: 5}, chemprops.Measured{Value: 350, StdDev: 3.5}, chemprops.Measured{Value: 30000, StdDev: 300}, chemprops.Measured{Value: 0.38, StdDev: 0.0038}, chemprops.Measured{Value: 400, StdDev: 4})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 25716.18707
+std dev: 546.8
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `WatsonEnthalpyPropagate`
+
+- **In plain words:** Tells you the enthalpy of vaporization at `t`, and how far it can be wrong, from the standard deviations of the inputs. Plain function: `WatsonEnthalpy`.
+- **Call:** `func WatsonEnthalpyPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `WatsonEnthalpy`: tc, tRef, hRef, n, t. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `WatsonEnthalpy` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `WatsonEnthalpy` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.WatsonEnthalpyPropagate([]float64{500, 350, 30000, 0.38, 400}, []float64{5, 3.5, 300, 0.0038, 4}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 25716.18707
+std dev: 546.8
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `PitzerEnthalpyU`
+
+- **In plain words:** Tells you the enthalpy of vaporization and how far it can be wrong, from the standard deviations of the inputs. Plain function: `PitzerEnthalpy`.
+- **Call:** `func PitzerEnthalpyU(tc, omega, t Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `PitzerEnthalpy`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `Measured` | K | critical temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `omega` | `Measured` | none | acentric factor. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | finite |
+| `t` | `Measured` | K | temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0, not above `tc` |
+
+- **Result:** `Result`. `Value` is the plain result of `PitzerEnthalpy` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `PitzerEnthalpy` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.PitzerEnthalpyU(chemprops.Measured{Value: 500, StdDev: 5}, chemprops.Measured{Value: 0.3, StdDev: 0.003}, chemprops.Measured{Value: 400, StdDev: 4})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 23205.08496
+std dev: 689.6
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `PitzerEnthalpyPropagate`
+
+- **In plain words:** Tells you the enthalpy of vaporization and how far it can be wrong, from the standard deviations of the inputs. Plain function: `PitzerEnthalpy`.
+- **Call:** `func PitzerEnthalpyPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `PitzerEnthalpy`: tc, omega, t. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `PitzerEnthalpy` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `PitzerEnthalpy` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.PitzerEnthalpyPropagate([]float64{500, 0.3, 400}, []float64{5, 0.003, 4}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 23205.08496
+std dev: 689.6
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `RiedelEnthalpyU`
+
+- **In plain words:** Tells you the enthalpy of vaporization at `tb` and how far it can be wrong, from the standard deviations of the inputs. Plain function: `RiedelEnthalpy`.
+- **Call:** `func RiedelEnthalpyU(tc, pc, tb Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `RiedelEnthalpy`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `Measured` | K | critical temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `pc` | `Measured` | Pa | critical pressure in Pa. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `tb` | `Measured` | K | normal boiling point in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0, below `tc` |
+
+- **Result:** `Result`. `Value` is the plain result of `RiedelEnthalpy` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `RiedelEnthalpy` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.RiedelEnthalpyU(chemprops.Measured{Value: 500, StdDev: 5}, chemprops.Measured{Value: 4000000, StdDev: 40000}, chemprops.Measured{Value: 350, StdDev: 3.5})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 37005.05894
+std dev: 1878
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `RiedelEnthalpyPropagate`
+
+- **In plain words:** Tells you the enthalpy of vaporization at `tb` and how far it can be wrong, from the standard deviations of the inputs. Plain function: `RiedelEnthalpy`.
+- **Call:** `func RiedelEnthalpyPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `RiedelEnthalpy`: tc, pc, tb. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `RiedelEnthalpy` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `RiedelEnthalpy` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.RiedelEnthalpyPropagate([]float64{500, 4000000, 350}, []float64{5, 40000, 3.5}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 37005.05894
+std dev: 1878
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `ChenEnthalpyU`
+
+- **In plain words:** Tells you the enthalpy of vaporization at `tb` and how far it can be wrong, from the standard deviations of the inputs. Plain function: `ChenEnthalpy`.
+- **Call:** `func ChenEnthalpyU(tc, pc, tb Measured) (Result, error)`. The function computes in `float64`.
+- **Inputs:** One `Measured` for each input of `ChenEnthalpy`, in the same order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tc` | `Measured` | K | critical temperature in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `pc` | `Measured` | Pa | critical pressure in Pa. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0 |
+| `tb` | `Measured` | K | normal boiling point in K. Its `StdDev` is the standard deviation, 0 or more; 0 means exact. | above 0, below `tc` |
+
+- **Result:** `Result`. `Value` is the plain result of `ChenEnthalpy` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `ChenEnthalpy` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation.
+- **Example:**
+
+```go
+result, err := chemprops.ChenEnthalpyU(chemprops.Measured{Value: 500, StdDev: 5}, chemprops.Measured{Value: 4000000, StdDev: 40000}, chemprops.Measured{Value: 350, StdDev: 3.5})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 35886.62834
+std dev: 1549
+```
+
+- **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
+
+### `ChenEnthalpyPropagate`
+
+- **In plain words:** Tells you the enthalpy of vaporization at `tb` and how far it can be wrong, from the standard deviations of the inputs. Plain function: `ChenEnthalpy`.
+- **Call:** `func ChenEnthalpyPropagate(x, u []float64, corr [][]float64) (Result, error)`. The function computes in `float64`.
+- **Inputs:** Slices of values and standard deviations, and an optional correlation matrix.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]float64` | see below | the input values, in the order of `ChenEnthalpy`: tc, pc, tb. | one value for each input |
+| `u` | `[]float64` | as `x` | the standard deviation of each input. | 0 or more, finite, same length as `x` |
+| `corr` | `[][]float64` | none | the correlation matrix, or `nil` for independent inputs. | symmetric, 1 on the diagonal, positive semidefinite |
+
+- **Result:** `Result`. `Value` is the plain result of `ChenEnthalpy` with the same bits. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs. `Warning` is `nil` or a `near_limit` warning that names an input within 2 standard deviations of a limit.
+- **Errors:** The function returns `*StdDevError` for a standard deviation that is negative or not finite, `*CorrelationError` for a bad matrix, the errors of `ChenEnthalpy` for a bad value, and `*UnavailableError` (`errors.Is(err, chemprops.ErrNoValue)`) when a slope is not finite or a pole lies within 2 standard deviations. Cause and correction: change the input, or give a smaller standard deviation. It also returns `*InvalidInputError` when `x` or `u` has the wrong length.
+- **Example:**
+
+```go
+result, err := chemprops.ChenEnthalpyPropagate([]float64{500, 4000000, 350}, []float64{5, 40000, 3.5}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", result.Value)
+fmt.Printf("std dev: %.4g\n", result.StdDev)
+```
+
+```text
+value: 35886.62834
+std dev: 1549
 ```
 
 - **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
