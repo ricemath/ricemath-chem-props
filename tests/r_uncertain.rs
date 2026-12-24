@@ -64,5 +64,8 @@ fn uncertain_r_inputs_follow_the_plain_first_rules() {
         .output()
         .unwrap();
     let text = String::from_utf8_lossy(&output.stdout);
-    assert!(output.status.success() && text.trim().ends_with("OK") && !text.contains("FAIL"), "{text}\n{output:?}");
+    assert!(
+        output.status.success() && text.trim().ends_with("OK") && !text.contains("FAIL"),
+        "{text}\n{output:?}"
+    );
 }
