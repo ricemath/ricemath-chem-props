@@ -31,6 +31,91 @@ final class Native {
 
   private Native() {}
 
+  private static final System.Logger LOG = System.getLogger("com.ricemath.chemprops");
+
+  /** Calls a C function ending in _propagate; r may be null for independent inputs. */
+  static Propagated propagate(
+      String function, String[] names, ChempropsRecord record, double[] x, double[] u, double[] r) {
+    int n = names.length;
+    checkLength(x, n, "x");
+    checkLength(u, n, "u");
+    if (r != null) {
+      checkLength(r, n * n, "r");
+    }
+    List<MemoryLayout> layouts = new ArrayList<>();
+    if (record != null) {
+      layouts.add(ValueLayout.ADDRESS);
+    }
+    for (int i = 0; i < 6; i++) {
+      layouts.add(ValueLayout.ADDRESS);
+    }
+    MethodHandle handle =
+        HANDLES.computeIfAbsent(
+            function,
+            name ->
+                LINKER.downcallHandle(
+                    Library.lookup()
+                        .find(name)
+                        .orElseThrow(() -> new UnsatisfiedLinkError("symbol " + name + " is missing")),
+                    FunctionDescriptor.of(
+                        ValueLayout.JAVA_INT, layouts.toArray(new MemoryLayout[0]))));
+    try (Arena arena = Arena.ofConfined()) {
+      List<Object> values = new ArrayList<>();
+      if (record != null) {
+        values.add(writeRecord(arena, record));
+      }
+      values.add(arena.allocateFrom(ValueLayout.JAVA_DOUBLE, x));
+      values.add(arena.allocateFrom(ValueLayout.JAVA_DOUBLE, u));
+      values.add(r == null ? MemorySegment.NULL : arena.allocateFrom(ValueLayout.JAVA_DOUBLE, r));
+      MemorySegment output = arena.allocate(24, 8);
+      MemorySegment gradient = arena.allocate(8L * n, 8);
+      for (int i = 0; i < n; i++) {
+        gradient.setAtIndex(ValueLayout.JAVA_DOUBLE, i, Double.NaN);
+      }
+      MemorySegment detail = arena.allocate(DETAIL_SIZE, 8);
+      values.add(output);
+      values.add(gradient);
+      values.add(detail);
+      int code;
+      try {
+        code = (int) handle.invokeWithArguments(values);
+      } catch (RuntimeException | Error e) {
+        throw e;
+      } catch (Throwable e) {
+        throw new IllegalStateException("native call failed: " + function, e);
+      }
+      double[] g = gradient.toArray(ValueLayout.JAVA_DOUBLE);
+      if (code != 0) {
+        ChempropsException e = error(code, detail);
+        if (e.kind() == ChempropsException.Kind.NO_VALUE) {
+          return new Propagated(Double.NaN, Double.NaN, g, List.of(), e);
+        }
+        throw e;
+      }
+      int note = output.get(ValueLayout.JAVA_INT, 16);
+      List<String> warnings = List.of();
+      if ((note & 0xFF) == 1) {
+        int at = (note >> 8) - 1;
+        String text = "near_limit" + (at >= 0 && at < n ? ": " + names[at] : "");
+        warnings = List.of(text);
+        LOG.log(System.Logger.Level.WARNING, "{0}: {1}", function, text);
+      }
+      return new Propagated(
+          output.get(ValueLayout.JAVA_DOUBLE, 0),
+          output.get(ValueLayout.JAVA_DOUBLE, 8),
+          g,
+          warnings,
+          null);
+    }
+  }
+
+  private static void checkLength(double[] a, int length, String name) {
+    java.util.Objects.requireNonNull(a, name);
+    if (a.length != length) {
+      throw new IllegalArgumentException(name + " needs " + length + " numbers, got " + a.length);
+    }
+  }
+
   static double f64(String function, Object... args) {
     return (Double) call(function, Out.F64, args);
   }
