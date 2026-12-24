@@ -8,12 +8,20 @@ use std::fs;
 fn ada_page_plain_first_then_measured() {
     let page = fs::read_to_string("docs/ada.md").expect("page");
     let example = page.find("## Example").expect("example section");
-    let section = page.find("## Numbers with an uncertainty").expect("section");
+    let section = page
+        .find("## Numbers with an uncertainty")
+        .expect("section");
     assert!(example < section);
     let head = &page[..section];
     assert!(!head.contains("Std_Dev"));
     let tail = &page[section..];
-    for word in ["Plain calls do not change", "near_limit", "Unavailable_Value", "Uncertain_Error", "std_dev"] {
+    for word in [
+        "Plain calls do not change",
+        "near_limit",
+        "Unavailable_Value",
+        "Uncertain_Error",
+        "std_dev",
+    ] {
         assert!(tail.contains(word), "missing {word}");
     }
 }
