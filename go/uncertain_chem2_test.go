@@ -114,7 +114,7 @@ func TestCompleteAPICoverage(t *testing.T) {
 	}
 	inScope := 0
 	for _, line := range strings.Split(string(doc), "\n") {
-		if !strings.Contains(line, "| In scope |") {
+		if !strings.HasPrefix(line, "| `") || !strings.Contains(line, "::") || !strings.Contains(line, "| In scope |") {
 			continue
 		}
 		inScope++
@@ -281,8 +281,8 @@ func TestSecondGroupDiagnostics(t *testing.T) {
 	if _, err := LydersenPcU(ms(100, 1), ms(-0.34, 0.01)); !isUnavailable(err) {
 		t.Errorf("lydersen_pc pole: %v", err)
 	}
-	if r, err := LydersenPcU(ms(100, 0), ms(-0.34, 0)); !errors.Is(err, ErrNoValue) && err != nil || (err == nil && r.StdDev != 0) {
-		t.Errorf("lydersen_pc exact at the pole: %v %v", r, err)
+	if _, err := LydersenPcU(ms(100, 0), ms(-0.34, 0)); !errors.Is(err, ErrNoValue) {
+		t.Errorf("lydersen_pc plain error at the pole: %v", err)
 	}
 	if _, err := AntoineTemperatureU(ms(5, 0.01), ms(1200, 1), ms(-40, 1), ms(1e5, 0.01)); !isUnavailable(err) {
 		t.Errorf("antoine_temperature pole: %v", err)
