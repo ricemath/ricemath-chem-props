@@ -9,7 +9,7 @@ The library does not hold a table of chemicals. You bring your own numbers for t
 For example, you know the three Antoine numbers of a liquid and its temperature. You call `antoine_pressure`, and it tells you the pressure of the vapor above the liquid at that temperature.
 The library has the same functions in many languages, and the answers are the same.
 
-This page is for Perl. The module `Math::RiceMath::ChemProps` calls the library through FFI::Platypus. Version 0.1.2 is a source distribution in the `perl/` folder of the repository. It is not on CPAN.
+This page is for Perl. The module `Math::RiceMath::ChemProps` calls the library through FFI::Platypus. Version 0.1.2 is on CPAN: install it with `cpanm Math::RiceMath::ChemProps` (see Install below). The source is also in the `perl/` folder of the repository, so it can be built from a checkout.
 
 ## Install
 
@@ -2068,7 +2068,7 @@ The module has no formulas of its own. It calls the same Rust core as the other 
 Newest first. This list holds only what a Perl user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-chem-props/blob/main/CHANGELOG.md).
 
 - **Unreleased:** no change for a user after the last release.
-- **Perl 0.1.1 (source distribution, no registry):** `Math::RiceMath::ChemProps` is in the `perl/` folder of the repository. It is not on CPAN. It has the 60 functions of this page, each with an `_f32` twin, the error classes, and a documented example.
+- **Perl 0.1.1 (source distribution in the repository):** `Math::RiceMath::ChemProps` is in the `perl/` folder of the repository. It has the 60 functions of this page, each with an `_f32` twin, the error classes, and a documented example.
 - **Rust 0.1.1 (2026-12-08):** patch release of the core crate. The functions do not change.
 - **Rust 0.1.0 (2026-12-07):** first release of the core crate. All the functions of this page come from it. The library holds no property data.
 
