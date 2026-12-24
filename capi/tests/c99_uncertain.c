@@ -195,43 +195,58 @@ static int load_row(char *line, Row *row)
     return 1;
 }
 
+static void check_row32(const Row *row)
+{
+    float xf[5] = {0, 0, 0, 0, 0};
+    float sf[5] = {0, 0, 0, 0, 0};
+    float gf[5];
+    rm_measured_out_f32 outf;
+    int32_t code;
+    int k;
+    for (k = 0; k < row->n; k++) {
+        xf[k] = (float)row->x[k];
+    }
+    code = row->e->prop32(xf, sf, NULL, &outf, gf, NULL);
+    CHECK(code == 0 && outf.note == 0 && outf.std_dev == 0.0f, row->e->name);
+}
+
+static void check_grad(const Row *row, const double *g)
+{
+    int k;
+    for (k = 0; k < row->n; k++) {
+        CHECK(close_to(g[k], row->grad[k], 1e-9), row->e->name);
+    }
+}
+
 static void check_row(const Row *row)
 {
     const Entry *e = row->e;
     V5 s = {0, 0, 0, 0, 0};
     V5 g;
     V5 xs = {0, 0, 0, 0, 0};
-    float xf[5];
-    float sf[5] = {0, 0, 0, 0, 0};
-    float gf[5];
     O out;
     O out_u;
-    rm_measured_out_f32 outf;
     int32_t code;
     int k;
     for (k = 0; k < row->n; k++) {
         xs[k] = row->x[k];
-        xf[k] = (float)row->x[k];
     }
     poison(&out, sizeof out);
     code = e->prop(xs, s, NULL, &out, g, NULL);
     CHECK(code == 0, e->name);
     CHECK(close_to(out.value, row->value, 1e-9), e->name);
-    for (k = 0; k < row->n; k++) {
-        CHECK(close_to(g[k], row->grad[k], 1e-9), e->name);
-    }
+    check_grad(row, g);
     CHECK(out.std_dev == 0.0 && out.note == 0, e->name);
     code = call_u(e, xs, s, &out_u, NULL);
     CHECK(code == 0 && same_bits(out_u.value, out.value) && out_u.std_dev == 0.0 && out_u.note == 0, e->name);
-    code = e->prop32(xf, sf, NULL, &outf, gf, NULL);
-    CHECK(code == 0 && outf.note == 0 && outf.std_dev == 0.0f, e->name);
+    check_row32(row);
 }
 
 static void remember_first(const Row *row)
 {
     int idx = (int)(row->e - TABLE);
-    int k;
     if (idx >= 0 && idx < 64 && !have_first[idx]) {
+        int k;
         have_first[idx] = 1;
         for (k = 0; k < row->n; k++) {
             first_x[idx][k] = row->x[k];
@@ -304,13 +319,10 @@ static void null_case(const Entry *e, int i)
     CHECK((code & 255) == RM_CHEMPROPS_NULL_POINTER, e->name);
 }
 
-/* An invalid nominal value, and the jump of the sole output; the plain call is the reference. */
-static void nominal_and_jump(void)
+/* An invalid nominal value; the plain call is the reference. */
+static void nominal_case(const Entry *cg)
 {
-    const Entry *cg = find("cg_tc");
-    const Entry *pc = find("cg_pc");
     V5 x1 = {0.5, 0, 0, 0, 0};
-    V5 y1 = {-0.1, 0, 0, 0, 0};
     V5 s1 = {0.01, 0, 0, 0, 0};
     V5 g;
     double plain;
@@ -319,16 +331,23 @@ static void nominal_and_jump(void)
     RmChempropsErrorDetail pd;
     int32_t code;
     int32_t pcode;
-    if (cg == NULL || pc == NULL) {
-        failures++;
-        return;
-    }
     poison(&out, sizeof out);
     poison(g, sizeof g);
     code = cg->prop(x1, s1, NULL, &out, g, &d);
     pcode = rm_chemprops_cg_tc(0.5, &plain, &pd);
     CHECK(code == pcode && code != 0 && strcmp(d.reason, pd.reason) == 0, "cg_tc nominal");
     CHECK(poisoned(&out, sizeof out) && poisoned(g, sizeof g), "cg_tc nominal");
+}
+
+/* The jump of the sole output. */
+static void jump_case(const Entry *pc)
+{
+    V5 y1 = {-0.1, 0, 0, 0, 0};
+    V5 s1 = {0.01, 0, 0, 0, 0};
+    V5 g;
+    O out;
+    RmChempropsErrorDetail d;
+    int32_t code;
     poison(&out, sizeof out);
     poison(g, sizeof g);
     code = pc->prop(y1, s1, NULL, &out, g, &d);
@@ -337,6 +356,18 @@ static void nominal_and_jump(void)
     poison(&out, sizeof out);
     code = call_u(pc, y1, s1, &out, &d);
     CHECK((code & 255) == RM_CHEMPROPS_NO_VALUE && poisoned(&out, sizeof out), "sole output jump _u");
+}
+
+static void nominal_and_jump(void)
+{
+    const Entry *cg = find("cg_tc");
+    const Entry *pc = find("cg_pc");
+    if (cg == NULL || pc == NULL) {
+        failures++;
+        return;
+    }
+    nominal_case(cg);
+    jump_case(pc);
 }
 
 static void errors(void)
@@ -357,6 +388,17 @@ static void errors(void)
     nominal_and_jump();
 }
 
+static void warning_case_more(const Entry *cg, const Entry *jt)
+{
+    V5 s1 = {0.05, 0, 0, 0, 0};
+    V5 calm = {2.0, 0, 0, 0, 0};
+    V5 g;
+    O b;
+    int32_t code = cg->prop(calm, s1, NULL, &b, g, NULL);
+    CHECK(code == 0 && b.note == 0 && strcmp(rm_chemprops_note_text(b.note), "") == 0, "calm");
+    CHECK(jt != NULL, "joback_tc entry");
+}
+
 /* One warning case, shared by the warning scenario and the threads. */
 static void warning_case(void)
 {
@@ -366,7 +408,6 @@ static void warning_case(void)
     V5 s1 = {0.05, 0, 0, 0, 0};
     V5 x2 = {10.0, 0.3, 0, 0, 0};
     V5 s2 = {6.0, 0.0, 0, 0, 0};
-    V5 calm = {2.0, 0, 0, 0, 0};
     V5 g;
     O a;
     O b;
@@ -380,10 +421,9 @@ static void warning_case(void)
     CHECK(strcmp(rm_chemprops_note_text(a.note), "near_limit") == 0, "note text");
     code = cg->prop(x1, s1, NULL, &b, g, NULL);
     CHECK(code == 0 && b.note == a.note && same_bits(a.value, b.value) && same_bits(a.std_dev, b.std_dev), "near_limit propagate");
+    warning_case_more(cg, jt);
     code = call_u(jt, x2, s2, &a, NULL);
     CHECK(code == 0 && a.note == RM_CHEMPROPS_NOTE_NEAR_LIMIT + 256, "joback_tc near_limit");
-    code = cg->prop(calm, s1, NULL, &b, g, NULL);
-    CHECK(code == 0 && b.note == 0 && strcmp(rm_chemprops_note_text(b.note), "") == 0, "calm");
 }
 
 /* Correlated corners: the reported deviation follows the gradient and the correlation. */
@@ -478,9 +518,12 @@ static void thread_plain(const Entry *jp)
     CHECK(code == 0 && same_bits(u.value, out.value) && same_bits(u.std_dev, out.std_dev), "thread 3 u");
 }
 
+typedef struct { int id; int done; } Job;
+
 static void *worker(void *arg)
 {
-    const int id = *(const int *)arg;
+    Job *job = (Job *)arg;
+    const int id = job->id;
     const Entry *pc = find("cg_pc");
     const Entry *jp = find("joback_pc");
     int it;
@@ -499,19 +542,21 @@ static void *worker(void *arg)
             thread_plain(jp);
         }
     }
+    job->done = 1;
     return NULL;
 }
 
 static void threads(void)
 {
-    static int ids[4] = {0, 1, 2, 3};
+    Job jobs[4] = {{0, 0}, {1, 0}, {2, 0}, {3, 0}};
     pthread_t t[4];
     size_t i;
     for (i = 0; i < 4; i++) {
-        CHECK(pthread_create(&t[i], NULL, worker, &ids[i]) == 0, "create");
+        CHECK(pthread_create(&t[i], NULL, worker, &jobs[i]) == 0, "create");
     }
     for (i = 0; i < 4; i++) {
         pthread_join(t[i], NULL);
+        CHECK(jobs[i].done == 1, "thread finished");
     }
 }
 
