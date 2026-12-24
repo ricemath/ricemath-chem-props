@@ -11,7 +11,7 @@ package body Uncertain_Suite is
    use type Vp.U.Note_Kind;
 
    Pass : constant Boolean := True;
-   Two  : Long_Float := 2.0;
+   Two  : constant Long_Float := Long_Float'Value ("2.0");
 
    Rho : aliased constant Vp.U.Matrix :=
      [[1.0, 0.0, 0.0, 0.0],
