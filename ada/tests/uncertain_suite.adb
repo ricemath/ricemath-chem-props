@@ -1,6 +1,5 @@
 with Ada.Exceptions;
 with AUnit.Assertions;
-with AUnit.Test_Cases.Registration;
 with Fixture_Reader;
 with Ricemath_Chem_Props.Vapor;
 
@@ -12,6 +11,14 @@ package body Uncertain_Suite is
    use type Vp.U.Note_Kind;
 
    Pass : constant Boolean := True;
+   Two  : Long_Float := 2.0;
+
+   Rho : aliased constant Vp.U.Matrix :=
+     [[1.0, 0.0, 0.0, 0.0],
+      [0.0, 1.0, 0.0, 0.0],
+      [0.0, 0.0, 1.0, 1.0],
+      [0.0, 0.0, 1.0, 1.0]];
+
 
    function M (V, S : Long_Float) return Vp.U.Measured
    is (Value => V, Std_Dev => S);
@@ -71,11 +78,6 @@ package body Uncertain_Suite is
    --  propagated, then variance is the double sum of the rule.
    procedure Test_Correlation (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Rho : aliased constant Vp.U.Matrix :=
-        [[1.0, 0.0, 0.0, 0.0],
-         [0.0, 1.0, 0.0, 0.0],
-         [0.0, 0.0, 1.0, 1.0],
-         [0.0, 0.0, 1.0, 1.0]];
       Free : constant Vp.U.Propagated :=
         Vp.Antoine_Pressure (M (5.0, 0.01), M (1200.0, 5.0), M (-40.0, 0.5),
                              M (350.0, 0.5));
@@ -102,9 +104,9 @@ package body Uncertain_Suite is
    --  exception names std_dev, or keeps the plain reason.
    procedure Test_Invalid (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Nan : constant Long_Float := Long_Float'Last * 2.0 - Long_Float'Last * 2.0;
+      Inf : constant Long_Float := Long_Float'Last * Two;
       Bad : constant array (1 .. 3) of Long_Float :=
-        [-1.0, Long_Float'Last * 2.0, Nan];
+        [-1.0, Inf, Inf - Inf];
       Caught : Natural := 0;
       Named  : Boolean := False;
    begin
@@ -178,13 +180,20 @@ package body Uncertain_Suite is
 
    overriding
    procedure Register_Tests (T : in out Test) is
-      use AUnit.Test_Cases.Registration;
+
    begin
-      Register_Routine (T, Test_Reference'Access, "Antoine matches the reference");
-      Register_Routine (T, Test_Correlation'Access, "Correlation and exact inputs");
-      Register_Routine (T, Test_Invalid'Access, "Invalid inputs");
-      Register_Routine (T, Test_Near_Limit'Access, "Near limit note");
-      Register_Routine (T, Test_Unavailable'Access, "Unavailable output");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Reference'Access,
+         "Antoine matches the reference");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Correlation'Access,
+         "Correlation and exact inputs");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Invalid'Access, "Invalid inputs");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Near_Limit'Access, "Near limit note");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Unavailable'Access, "Unavailable output");
    end Register_Tests;
 
    overriding
