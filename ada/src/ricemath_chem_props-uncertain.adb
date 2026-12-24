@@ -1,0 +1,156 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+
+package body Ricemath_Chem_Props.Uncertain
+  with SPARK_Mode => Off
+is
+
+   package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+
+   function Image (N : Note) return String
+   is (case N.Kind is
+         when No_Note     => "",
+         when Near_Limit  => "near_limit: " & N.Text (1 .. N.Text_Length),
+         when Unavailable => "unavailable: " & N.Text (1 .. N.Text_Length));
+
+   function Make_Note (Kind : Note_Kind; Text : String) return Note is
+      Length : constant Natural := Natural'Min (Text'Length, 96);
+      Result : Note;
+   begin
+      Result.Kind := Kind;
+      Result.Text_Length := Length;
+      Result.Text (1 .. Length) :=
+        Text (Text'First .. Text'First + Length - 1);
+      return Result;
+   end Make_Note;
+
+   function Available (O : Output) return Boolean
+   is (O.Is_Available);
+
+   function Value (O : Output) return Real is
+   begin
+      if not O.Is_Available then
+         raise Unavailable_Value with Image (O.Info);
+      end if;
+      return O.Nominal;
+   end Value;
+
+   function Std_Dev (O : Output) return Real is
+   begin
+      if not O.Is_Available then
+         raise Unavailable_Value with Image (O.Info);
+      end if;
+      return O.Deviation;
+   end Std_Dev;
+
+   function Note_Of (O : Output) return Note
+   is (O.Info);
+
+   function Finite (X : Long_Float) return Boolean
+   is (X = X and then abs X <= Long_Float'Last);
+
+   procedure Check (Inputs : Measured_Array; R : Matrix_Access) is
+   begin
+      for M of Inputs loop
+         declare
+            S : constant Long_Float := Long_Float (M.Std_Dev);
+         begin
+            if not Finite (S) or else S < 0.0 then
+               raise Uncertain_Error
+                 with
+                   Message
+                     (Invalid ("std_dev", "must be finite and not negative"));
+            end if;
+         end;
+      end loop;
+      if R /= null then
+         if R'Length (1) /= Inputs'Length or else R'Length (2) /= Inputs'Length
+         then
+            raise Uncertain_Error
+              with Message (Invalid ("r", "must be n by n"));
+         end if;
+         for I in R'Range (1) loop
+            for J in R'Range (2) loop
+               declare
+                  V : constant Long_Float := Long_Float (R (I, J));
+               begin
+                  if not Finite (V)
+                    or else abs V > 1.0
+                    or else V /= Long_Float (R (J, I))
+                    or else (I = J and then V /= 1.0)
+                  then
+                     raise Uncertain_Error
+                       with
+                         Message
+                           (Invalid
+                              ("r",
+                               "must be symmetric, unit diagonal, entries in -1 .. 1"));
+                  end if;
+               end;
+            end loop;
+         end loop;
+      end if;
+   end Check;
+
+   function Linear_Std_Dev
+     (C : Gradient_Array; Inputs : Measured_Array; R : Matrix_Access)
+      return Long_Float
+   is
+      Sum : Long_Float := 0.0;
+      Rho : Long_Float;
+   begin
+      for I in C'Range loop
+         for J in C'Range loop
+            if I = J then
+               Rho := 1.0;
+            elsif R = null then
+               Rho := 0.0;
+            else
+               Rho := Long_Float (R (I, J));
+            end if;
+            Sum :=
+              Sum
+              + Long_Float (C (I))
+                * Long_Float (C (J))
+                * Long_Float (Inputs (I).Std_Dev)
+                * Long_Float (Inputs (J).Std_Dev)
+                * Rho;
+         end loop;
+      end loop;
+      return Math.Sqrt (Long_Float'Max (Sum, 0.0));
+   end Linear_Std_Dev;
+
+   function Combine
+     (Nominal  : Real;
+      Gradient : Gradient_Array;
+      Inputs   : Measured_Array;
+      R        : Matrix_Access;
+      Near     : String;
+      Pole     : String := "") return Propagated
+   is
+      Result : Propagated (Gradient'Length) :=
+        (Count => Gradient'Length, Result => <>, Gradient => Gradient);
+   begin
+      Check (Inputs, R);
+      if Pole /= "" then
+         Result.Result.Info := Make_Note (Unavailable, Pole);
+         return Result;
+      end if;
+      declare
+         Sd : constant Long_Float := Linear_Std_Dev (Gradient, Inputs, R);
+      begin
+         if not Finite (Sd) then
+            Result.Result.Info :=
+              Make_Note (Unavailable, "the standard deviation is not finite");
+            return Result;
+         end if;
+         Result.Result.Is_Available := True;
+         Result.Result.Nominal := Nominal;
+         Result.Result.Deviation := Real (Sd);
+         if Near /= "" then
+            Result.Result.Info := Make_Note (Near_Limit, Near);
+         end if;
+      end;
+      return Result;
+   end Combine;
+
+end Ricemath_Chem_Props.Uncertain;
