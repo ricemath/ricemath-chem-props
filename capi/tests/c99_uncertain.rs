@@ -1,9 +1,10 @@
 //! C99 end to end test of both uncertainty calling forms, and the page that documents them.
 #![cfg(test)]
+use core::time::Duration;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 const PAGE: &str = include_str!("../../docs/c-api.md");
 const HEADER: &str = include_str!("../include/ricemath_chemprops_uncertain.h");
