@@ -18,7 +18,13 @@ fn library() -> PathBuf {
     let lib = root().join("target/release/libricemath_chem_props_capi.a");
     if !lib.exists() {
         let status = Command::new("cargo")
-            .args(["build", "--offline", "--release", "-p", "ricemath-chem-props-capi"])
+            .args([
+                "build",
+                "--offline",
+                "--release",
+                "-p",
+                "ricemath-chem-props-capi",
+            ])
             .current_dir(root())
             .status();
         assert!(status.is_ok_and(|s| s.success()), "cargo build failed");
@@ -37,7 +43,11 @@ fn build(source: &Path, exe: &Path) {
         .arg(exe)
         .output()
         .expect("cc runs");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 /// Given the C99 test program and the reference table, when it runs against the built library,
@@ -55,7 +65,11 @@ fn c99_program_passes_against_the_library() {
         .output()
         .expect("program runs");
     let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(out.status.success(), "{stdout}{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{stdout}{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert!(stdout.contains("38 functions"), "{stdout}");
     assert!(start.elapsed() < Duration::from_secs(60));
 }
@@ -85,7 +99,10 @@ fn page_has_the_uncertainty_section_after_the_plain_portion() {
     let example = section.find("<!-- uncertain-program -->").expect("example");
     let low = section.find("The lower-level form").expect("lower-level");
     assert!(example < low);
-    assert!(!section[low..].contains("\n**"), "the lower-level form is last");
+    assert!(
+        !section[low..].contains("\n**"),
+        "the lower-level form is last"
+    );
     assert!(section.trim_end().ends_with("```"));
 }
 
