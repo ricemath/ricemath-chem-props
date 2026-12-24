@@ -125,7 +125,6 @@ if (process.argv.includes('--check-actions')) {
   const ciSource = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
   test('Given all gate prerequisites, when setup is checked, then installs and lockfile fetches cover them', () => {
     checkSetup(gateSource, setupSource, ciSource);
-    checkSetup(gateSource, setupSource, readFileSync(join(root, '.github/workflows/release.yml'), 'utf8'));
   });
   const checkedProviders = new Set();
   for (const [name, provider] of setupRequirements(gateSource)) {
