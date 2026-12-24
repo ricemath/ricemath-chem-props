@@ -1,13 +1,15 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 
-package body Ricemath_Chem_Props.Uncertain with SPARK_Mode => Off is
+package body Ricemath_Chem_Props.Uncertain
+  with SPARK_Mode => Off
+is
 
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
 
    function Image (N : Note) return String
    is (case N.Kind is
-         when No_Note    => "",
-         when Near_Limit => "near_limit: " & N.Text (1 .. N.Text_Length),
+         when No_Note     => "",
+         when Near_Limit  => "near_limit: " & N.Text (1 .. N.Text_Length),
          when Unavailable => "unavailable: " & N.Text (1 .. N.Text_Length));
 
    function Make_Note (Kind : Note_Kind; Text : String) return Note is
@@ -16,7 +18,8 @@ package body Ricemath_Chem_Props.Uncertain with SPARK_Mode => Off is
    begin
       Result.Kind := Kind;
       Result.Text_Length := Length;
-      Result.Text (1 .. Length) := Text (Text'First .. Text'First + Length - 1);
+      Result.Text (1 .. Length) :=
+        Text (Text'First .. Text'First + Length - 1);
       return Result;
    end Make_Note;
 
@@ -53,12 +56,15 @@ package body Ricemath_Chem_Props.Uncertain with SPARK_Mode => Off is
          begin
             if not Finite (S) or else S < 0.0 then
                raise Uncertain_Error
-                 with Message (Invalid ("std_dev", "must be finite and not negative"));
+                 with
+                   Message
+                     (Invalid ("std_dev", "must be finite and not negative"));
             end if;
          end;
       end loop;
       if R /= null then
-         if R'Length (1) /= Inputs'Length or else R'Length (2) /= Inputs'Length then
+         if R'Length (1) /= Inputs'Length or else R'Length (2) /= Inputs'Length
+         then
             raise Uncertain_Error
               with Message (Invalid ("r", "must be n by n"));
          end if;
@@ -73,9 +79,11 @@ package body Ricemath_Chem_Props.Uncertain with SPARK_Mode => Off is
                     or else (I = J and then V /= 1.0)
                   then
                      raise Uncertain_Error
-                       with Message
-                              (Invalid
-                                 ("r", "must be symmetric, unit diagonal, entries in -1 .. 1"));
+                       with
+                         Message
+                           (Invalid
+                              ("r",
+                               "must be symmetric, unit diagonal, entries in -1 .. 1"));
                   end if;
                end;
             end loop;
@@ -119,8 +127,8 @@ package body Ricemath_Chem_Props.Uncertain with SPARK_Mode => Off is
       Near     : String;
       Pole     : String := "") return Propagated
    is
-      Result : Propagated (Gradient'Length) := (Count => Gradient'Length,
-                                                Result => <>, Gradient => Gradient);
+      Result : Propagated (Gradient'Length) :=
+        (Count => Gradient'Length, Result => <>, Gradient => Gradient);
    begin
       Check (Inputs, R);
       if Pole /= "" then

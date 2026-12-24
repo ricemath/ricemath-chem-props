@@ -30,9 +30,9 @@ package Ricemath_Chem_Props.Uncertain with SPARK_Mode => Off is
 
    --  What the call tells about one output.
    type Note is record
-      Kind          : Note_Kind := No_Note;
-      Text_Length   : Natural := 0;
-      Text          : String (1 .. 96) := [others => ' '];
+      Kind        : Note_Kind := No_Note;
+      Text_Length : Natural := 0;
+      Text        : String (1 .. 96) := [others => ' '];
    end record;
 
    --  "", "near_limit: <input>" or "unavailable: <reason>".
@@ -69,8 +69,11 @@ package Ricemath_Chem_Props.Uncertain with SPARK_Mode => Off is
       R        : Matrix_Access;
       Near     : String;
       Pole     : String := "") return Propagated
-   with Pre => Gradient'First = 1 and then Inputs'First = 1
-               and then Gradient'Length = Inputs'Length;
+   with
+     Pre =>
+       Gradient'First = 1
+       and then Inputs'First = 1
+       and then Gradient'Length = Inputs'Length;
    --  Near: name of an input within two deviations of its limit, or "".
    --  Pole: reason text when the output is unavailable, or "".
 

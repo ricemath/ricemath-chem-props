@@ -119,8 +119,7 @@ is
    is (X - 2.0 * S < Low);
 
    function Antoine_Pressure
-     (A, B, C, T : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated
+     (A, B, C, T : U.Measured; R : U.Matrix_Access := null) return U.Propagated
    is
       V : constant U.Measured_Array := [A, B, C, T];
    begin
@@ -133,8 +132,7 @@ is
             raise U.Uncertain_Error with Message (P.Err);
          end if;
          declare
-            Q      : constant Long_Float :=
-              F64 (T.Value) + F64 (C.Value);
+            Q      : constant Long_Float := F64 (T.Value) + F64 (C.Value);
             Slope  : constant Long_Float := F64 (P.Item) * Math.Log (10.0);
             Sum_Sd : constant Long_Float :=
               U.Linear_Std_Dev ([0.0, 0.0, 1.0, 1.0], V, R);
@@ -157,8 +155,7 @@ is
    end Antoine_Pressure;
 
    function Antoine_Temperature
-     (A, B, C, P : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated
+     (A, B, C, P : U.Measured; R : U.Matrix_Access := null) return U.Propagated
    is
       V : constant U.Measured_Array := [A, B, C, P];
    begin
@@ -171,23 +168,24 @@ is
             raise U.Uncertain_Error with Message (T.Err);
          end if;
          declare
-            Ln10 : constant Long_Float := Math.Log (10.0);
-            S    : constant Long_Float :=
+            Ln10   : constant Long_Float := Math.Log (10.0);
+            S      : constant Long_Float :=
               F64 (A.Value) - Math.Log (F64 (P.Value), 10.0);
-            Q    : constant Long_Float := F64 (B.Value) / S;
-            Sd_S : constant Long_Float :=
+            Q      : constant Long_Float := F64 (B.Value) / S;
+            Sd_S   : constant Long_Float :=
               U.Linear_Std_Dev
                 ([1.0, 0.0, 0.0, Real (-1.0 / (F64 (P.Value) * Ln10))], V, R);
             Near_P : constant Boolean :=
               Near (F64 (P.Value), F64 (P.Std_Dev), 0.0);
             Near_B : constant Boolean :=
               abs F64 (B.Value) <= 2.0 * F64 (B.Std_Dev);
-            Name : constant String :=
+            Name   : constant String :=
               (if Near_P then "p" elsif Near_B then "b" else "");
-            Pole : constant String :=
+            Pole   : constant String :=
               (if abs S <= 2.0 * Sd_S
-               then "a - log10(p) is within 2 standard deviations of 0: "
-                    & "the slope is not finite"
+               then
+                 "a - log10(p) is within 2 standard deviations of 0: "
+                 & "the slope is not finite"
                else "");
          begin
             return
