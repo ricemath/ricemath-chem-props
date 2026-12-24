@@ -155,11 +155,13 @@ jobs:
         run: |
           if [[ "$LEVEL" != baseline ]]; then
             mkdir -p target/c-archives
-            if ! rustc -O tests/c-archives/cpu.rs -o target/c-archives/cpu; then
+            exe=""
+            if [[ "$RUNNER_OS" == Windows ]]; then exe=".exe"; fi
+            if ! rustc -O tests/c-archives/cpu.rs -o "target/c-archives/cpu$exe"; then
               echo "ERROR: the processor check did not build" >&2; exit 1
             fi
             short="v${LEVEL##*v}"
-            if ! target/c-archives/cpu "$short"; then
+            if ! "target/c-archives/cpu$exe" "$short"; then
               if [[ "$short" == v3 ]]; then echo "ERROR: this runner has no $LEVEL" >&2; exit 1; fi
               echo "$TARGET $LEVEL: built and not run" >> "target/not-run-${TARGET}-${LEVEL}.txt"
               mkdir -p dist-notes && cp "target/not-run-${TARGET}-${LEVEL}.txt" dist-notes/
@@ -282,5 +284,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "Prebuilt C libraries. Verify the archives with SHA256SUMS.txt.$(cat ../notes/*.txt 2>/dev/null | sed 's/^/\n/' || true)"
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "Prebuilt C libraries. Verify the archives with SHA256SUMS.txt.$(cat notes/*.txt 2>/dev/null || true)"
           gh release upload "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.zip dist/SHA256SUMS.txt --clobber

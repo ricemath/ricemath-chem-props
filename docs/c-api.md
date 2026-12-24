@@ -48,6 +48,21 @@ These targets are supported:
 - `x86_64-apple-darwin`
 - `aarch64-apple-darwin`
 - `x86_64-pc-windows-msvc`
+- `aarch64-pc-windows-msvc`
+
+Every normal archive is built for the baseline processor. Use it unless you know that your processor has a higher level. The release also has archives for a fixed processor level, built with `-C target-cpu=<level> -C target-feature=-fma`, so that no fused multiply-add changes a result bit.
+
+| Archive | Target | Level | Use |
+| --- | --- | --- | --- |
+| `ricemath-chem-props-capi-<version>-<target>` | all 6 targets above | baseline | Normal and recommended |
+| `ricemath-chem-props-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | Linux x86-64 | x86-64-v3 | Processors with AVX2 |
+| `ricemath-chem-props-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | Linux x86-64 | x86-64-v4 | Processors with AVX-512 |
+| `ricemath-chem-props-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | Windows x86-64 | x86-64-v3 | Processors with AVX2 |
+| `ricemath-chem-props-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | Windows x86-64 | x86-64-v4 | Processors with AVX-512 |
+
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end shows the levels that the processor supports, for example `x86-64-v3 (supported, searched)`.
+
+A program stops on a processor that is below the level of its archive. Before the release, each level archive is replayed against the baseline results. If the build runner has no x86-64-v4, the archive is built and not run, and the release text says so.
 
 Each archive holds the header `include/ricemath_chemprops.h`, the shared and static libraries in `lib/`, and the license files.
 
