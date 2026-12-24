@@ -129,9 +129,9 @@ is
          P : constant Result :=
            Antoine_Pressure (A.Value, B.Value, C.Value, T.Value);
       begin
-      if not P.Ok then
-         raise U.Uncertain_Error with Message (P.Err);
-      end if;
+         if not P.Ok then
+            raise U.Uncertain_Error with Message (P.Err);
+         end if;
          declare
             Q      : constant Long_Float :=
               F64 (T.Value) + F64 (C.Value);
@@ -167,9 +167,9 @@ is
          T : constant Result :=
            Antoine_Temperature (A.Value, B.Value, C.Value, P.Value);
       begin
-      if not T.Ok then
-         raise U.Uncertain_Error with Message (T.Err);
-      end if;
+         if not T.Ok then
+            raise U.Uncertain_Error with Message (T.Err);
+         end if;
          declare
             Ln10 : constant Long_Float := Math.Log (10.0);
             S    : constant Long_Float :=
