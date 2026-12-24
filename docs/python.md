@@ -187,6 +187,7 @@ The remaining public names describe records, version information, and errors:
 | `Record` | `RmChempropsRecord` | Caller-owned numeric record, described below |
 | `__version__` | `rm_chemprops_version` | Version string of the loaded C library |
 | `ChemPropsError` | Nonzero status and `RmChempropsErrorDetail` | Base exception |
+| `NearLimitWarning` | An uncertain input interval leaves its range | `UserWarning` subclass naming the input |
 | `InvalidInputError` | Kind 1 | Invalid input; also a `ValueError` |
 | `NoValueError` | Kind 2 | Numeric failure; also an `ArithmeticError` |
 | `NullPointerError` | Kind 3 | Null required pointer |

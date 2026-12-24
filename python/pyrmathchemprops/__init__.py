@@ -43,6 +43,7 @@ else:
     )
     from ._functions import Record
     from ._native import LIB
+    from ._uncertain import NearLimitWarning
 
     __version__ = LIB.rm_chemprops_version().decode()
     _FUNCTIONS = _functions.FUNCTIONS
@@ -51,6 +52,7 @@ __all__ = [
     "ChemPropsError",
     "InvalidInputError",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NoValueError",
     "NullPointerError",
     "PanicError",
