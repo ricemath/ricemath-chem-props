@@ -5419,7 +5419,7 @@ The status works as in the plain call. A status of 0 means the result is valid. 
 
 **Read the note, even on success.** A status of 0 does not mean that the note is empty. The `note` is 0, or a kind plus 256 times the position of the input (counting from 1). Call `rm_chemprops_note_text(out.note)` for the kind: `near_limit` or `unavailable`. A `near_limit` note means an interval of two standard deviations around an input leaves the allowed range. The result is valid, but the `std_dev` may be too small. An `unavailable` note means `value` and `std_dev` are NaN.
 
-Program 3 calls both forms with the same number. The program prints a warning from a successful call.
+The program below calls both forms with the same number. It prints a warning from a successful call.
 
 <!-- uncertain-program -->
 
