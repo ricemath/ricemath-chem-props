@@ -172,6 +172,6 @@ def wrap(
                 raise
             return propagate(name, params, values, f32=f32)
 
-    for attr in ("__name__", "__qualname__", "__doc__", "__signature__"):
+    for attr in ("__module__", "__name__", "__qualname__", "__doc__", "__signature__"):
         setattr(retry, attr, getattr(plain, attr))
     return retry
