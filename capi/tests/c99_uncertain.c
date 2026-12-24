@@ -110,6 +110,8 @@ static int poisoned(const void *p, size_t n)
 /* Scenario: C99 reference replay. Returns the number of replayed rows. */
 static double first_x[64][5];
 static int have_first[64];
+static const char *fld(char *const *f, int i) { return f[i] != NULL ? f[i] : "0"; }
+static int n_ok(char *const *field, int nf) { return nf >= 2 && field[0] != NULL && field[1] != NULL; }
 static int replay(const char *path)
 {
     char line[2048];
@@ -117,7 +119,7 @@ static int replay(const char *path)
     FILE *f = fopen(path, "r");
     if (!f) { fprintf(stderr, "cannot open %s\n", path); failures++; return 0; }
     while (fgets(line, sizeof line, f)) {
-        char *field[32], *p = line, name[96];
+        char *field[32] = {0}, *p = line, name[96];
         int nf = 0, n, k, idx;
         const Entry *e;
         double x[5], s[5] = {0, 0, 0, 0, 0}, value, grad[5], g[5];
@@ -127,6 +129,7 @@ static int replay(const char *path)
         int32_t code;
         if (line[0] == '#' || line[0] == '\n') continue;
         for (field[nf++] = p; *p && nf < 32; p++) if (*p == '\t') { *p = 0; field[nf++] = p + 1; }
+        if (nf < 2 || n_ok(field, nf) == 0) { failures++; continue; }
         n = atoi(field[1]);
         strncpy(name, field[0], sizeof name - 1); name[sizeof name - 1] = 0;
         { size_t L = strlen(name);
@@ -137,9 +140,10 @@ static int replay(const char *path)
         CHECK(e != NULL, name);
         if (!e) continue;
         CHECK(n == e->n && nf == 3 + 2 * n, name);
-        for (k = 0; k < n; k++) { x[k] = atof(field[2 + k]); xf[k] = (float)x[k]; }
-        value = atof(field[2 + n]);
-        for (k = 0; k < n; k++) grad[k] = atof(field[3 + n + k]);
+        if (n < 1 || n > 5 || nf < 3 + 2 * n) { failures++; continue; }
+        for (k = 0; k < n; k++) { x[k] = atof(fld(field, 2 + k)); xf[k] = (float)x[k]; }
+        value = atof(fld(field, 2 + n));
+        for (k = 0; k < n; k++) grad[k] = atof(fld(field, 3 + n + k));
         poison(&out, sizeof out);
         code = e->prop(x, s, NULL, &out, g, NULL);
         CHECK(code == 0, name);
@@ -210,6 +214,7 @@ static void errors(void)
         O out;
         RmChempropsErrorDetail d, pd;
         int32_t code, pcode;
+        if (cg == NULL || pc == NULL) { failures++; return; }
         poison(&out, sizeof out); poison(g, sizeof g);
         code = cg->prop(x1, s1, NULL, &out, g, &d);
         pcode = rm_chemprops_cg_tc(0.5, &plain, &pd);
