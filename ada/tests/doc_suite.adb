@@ -203,7 +203,10 @@ package body Doc_Suite is
             Unit : constant String := Ada.Directories.Simple_Name (Item);
             File : Ada.Text_IO.File_Type;
          begin
-            if Unit /= "ricemath_chem_props-libm.ads" then
+            --  The uncertainty unit has its own section of the page.
+            if Unit /= "ricemath_chem_props-libm.ads"
+              and then Unit /= "ricemath_chem_props-uncertain.ads"
+            then
                Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
                while not Ada.Text_IO.End_Of_File (File) loop
                   declare

@@ -7,6 +7,7 @@ with Compound_Suite;
 with Doc_Suite;
 with Inverse_Suite;
 with Loader_Suite;
+with Uncertain_Suite;
 with Vapor_Cs_Suite;
 
 procedure Test_Runner is
@@ -31,6 +32,9 @@ procedure Test_Runner is
    Inverse_Test : constant AUnit.Test_Cases.Test_Case_Access :=
      new Inverse_Suite.Test;
 
+   Uncertain_Test : constant AUnit.Test_Cases.Test_Case_Access :=
+     new Uncertain_Suite.Test;
+
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
@@ -41,6 +45,7 @@ procedure Test_Runner is
       Result.Add_Test (Vapor_Cs_Test);
       Result.Add_Test (Doc_Test);
       Result.Add_Test (Inverse_Test);
+      Result.Add_Test (Uncertain_Test);
       return Result;
    end Suite;
 
