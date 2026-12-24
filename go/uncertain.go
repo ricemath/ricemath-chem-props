@@ -179,26 +179,24 @@ func unavailable(n int, err error) Result {
 	return Result{Value: math.NaN(), StdDev: math.NaN(), Gradient: make([]float64, n), Err: err}
 }
 
-// Propagate evaluates the model at the measured inputs and propagates the
-// uncertainty. corr is nil for independent inputs. It returns an error for an
-// invalid input, an out-of-range value, an invalid correlation matrix, or when
-// every output is lost. An output lost alone carries NaN and an Err.
-func (m Model) Propagate(in []Measured, corr [][]float64) ([]Result, error) {
+// checkInputs validates the inputs, the correlation matrix and the ranges. It
+// returns the values, the standard deviations and the first near-limit warning.
+func (m Model) checkInputs(in []Measured, corr [][]float64) ([]float64, []float64, *Warning, error) {
 	n := len(in)
 	x := make([]float64, n)
 	u := make([]float64, n)
 	for i, a := range in {
 		if math.IsNaN(a.StdDev) || math.IsInf(a.StdDev, 0) || a.StdDev < 0 {
-			return nil, &StdDevError{Input: nameOf(m.Names, i)}
+			return nil, nil, nil, &StdDevError{Input: nameOf(m.Names, i)}
 		}
 		x[i], u[i] = a.Value, a.StdDev
 	}
 	if corr != nil {
 		if len(corr) != n {
-			return nil, &CorrelationError{Reason: "has the wrong size"}
+			return nil, nil, nil, &CorrelationError{Reason: "has the wrong size"}
 		}
 		if err := checkCorrelation(corr); err != nil {
-			return nil, err
+			return nil, nil, nil, err
 		}
 	}
 	var warn *Warning
@@ -209,11 +207,24 @@ func (m Model) Propagate(in []Measured, corr [][]float64) ([]Result, error) {
 		rg := m.Ranges[i]
 		name := nameOf(m.Names, i)
 		if math.IsNaN(x[i]) || x[i] < rg.Lo || x[i] > rg.Hi {
-			return nil, &InvalidInputError{Name: name, Reason: "out of range"}
+			return nil, nil, nil, &InvalidInputError{Name: name, Reason: "out of range"}
 		}
 		if warn == nil && (x[i]-2*u[i] < rg.Lo || x[i]+2*u[i] > rg.Hi) {
 			warn = &Warning{Kind: WarningNearLimit, Input: name}
 		}
+	}
+	return x, u, warn, nil
+}
+
+// Propagate evaluates the model at the measured inputs and propagates the
+// uncertainty. corr is nil for independent inputs. It returns an error for an
+// invalid input, an out-of-range value, an invalid correlation matrix, or when
+// every output is lost. An output lost alone carries NaN and an Err.
+func (m Model) Propagate(in []Measured, corr [][]float64) ([]Result, error) {
+	n := len(in)
+	x, u, warn, err := m.checkInputs(in, corr)
+	if err != nil {
+		return nil, err
 	}
 	sel := make([]int, len(m.Seams))
 	var near []int
