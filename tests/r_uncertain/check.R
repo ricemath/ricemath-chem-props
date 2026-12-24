@@ -15,7 +15,7 @@ unc <- function(nominal, sd, id = paste0("v", length(BASE$sd) + 1L)) {
 }
 mk <- function(n, d) structure(list(n = n, d = d), class = "uncertain")
 nominal <- function(x) x$n
-std_dev <- function(x) sqrt(sum((x$d * BASE$sd[names(x$d)])^2))
+std_dev <- function(x) if (length(x$d) == 1L && x$d == 1) unname(BASE$sd[names(x$d)]) else sqrt(sum((x$d * BASE$sd[names(x$d)])^2))
 covariance <- function(x, y) {
   ids <- intersect(names(x$d), names(y$d))
   sum(x$d[ids] * y$d[ids] * BASE$sd[ids]^2)
@@ -111,6 +111,7 @@ check(inherits(w, "near_limit") && std_dev(r) > 0, "near a seam: warning and dev
 
 # Unavailable outputs
 e <- tryCatch(cg_pc(unc(-0.1, 0.01)), chemprops_error = function(e) e)
+if (!inherits(e, "chemprops_error")) print(e)
 check(inherits(e, "chemprops_error") && is.list(e$unavailable) && nzchar(e$unavailable[[1]]), "unavailable output")
 
 # Reject uncertain array elements; plain arrays keep working

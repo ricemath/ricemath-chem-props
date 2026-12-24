@@ -74,7 +74,11 @@
     if (found) corr <- as.numeric(t(m))
   }
   out <- .Call(C_chemprops_propagate, as.integer(id), nominal, sigma, corr)
-  if (out$status != 0L) stop(.chem_condition(out, call))
+  if (out$status != 0L) {
+    cond <- .chem_condition(out, call)
+    if (out$status %% 256L == 2L) cond$unavailable <- .unavailable_reasons(name, out$reason)
+    stop(cond)
+  }
   kind <- out$note %% 256L
   position <- out$note %/% 256L
   who <- if (position >= 1L && position <= n) params[position] else NA_character_
