@@ -62,8 +62,39 @@ def _correlation(args: Sequence[object], sigmas: Sequence[float]) -> list[float]
                 continue
             found = True
             rho = float(cov(other)) / (sigmas[i] * sigmas[j])
-            matrix[i * count + j] = matrix[j * count + i] = rho
+            matrix[i * count + j] = rho
+            matrix[j * count + i] = rho
     return matrix if found else None
+
+
+def _declare(cfunc: Callable[..., int], real: type, out_type: type) -> None:
+    """Set the ctypes signature of a `_propagate` entry."""
+    pointer = ctypes.POINTER
+    cfunc.argtypes = [pointer(real), pointer(real), pointer(real), pointer(out_type), pointer(real), pointer(Detail)]  # type: ignore[attr-defined]
+    cfunc.restype = ctypes.c_int32  # type: ignore[attr-defined]
+
+
+def _split(params: tuple[str, ...], args: Sequence[object]) -> tuple[list[float], list[float]]:
+    """Return the nominals and the standard deviations; exact inputs get zero."""
+    nominals: list[float] = []
+    sigmas: list[float] = []
+    for param, arg in zip(params, args, strict=True):
+        measured = is_measured(arg)
+        sigmas.append(_std_dev(arg, param) if measured else 0.0)
+        nominals.append(float(arg.nominal if measured else arg))  # type: ignore[attr-defined]
+    return nominals, sigmas
+
+
+def _report(out: MeasuredOut | MeasuredOutF32, name: str, params: tuple[str, ...]) -> None:
+    """Raise for an unavailable output; warn for an input near its limit."""
+    kind = out.note & 255
+    if kind == NOTE_UNAVAILABLE:
+        unavailable = Detail(field=name.encode()[:31], reason=LIB.rm_chemprops_note_text(out.note)[:127])
+        raise NoValueError(2 + 256 * (len(params) + 1), unavailable)
+    if kind == NOTE_NEAR_LIMIT:
+        position = (out.note >> _POSITION_SHIFT) - 1
+        who = params[position] if 0 <= position < len(params) else "an input"
+        warnings.warn(f"{name}: input {who} is within two standard deviations of its limit", NearLimitWarning, stacklevel=5)
 
 
 def propagate(
@@ -77,49 +108,18 @@ def propagate(
     count = len(args)
     real = ctypes.c_float if f32 else ctypes.c_double
     out_type = MeasuredOutF32 if f32 else MeasuredOut
-    suffix = "_f32" if f32 else ""
-    cfunc = getattr(LIB, f"rm_chemprops_{name}_propagate{suffix}")
-    cfunc.argtypes = [
-        ctypes.POINTER(real),
-        ctypes.POINTER(real),
-        ctypes.POINTER(real),
-        ctypes.POINTER(out_type),
-        ctypes.POINTER(real),
-        ctypes.POINTER(Detail),
-    ]
-    cfunc.restype = ctypes.c_int32
-    nominals: list[float] = []
-    sigmas: list[float] = []
-    for param, arg in zip(params, args, strict=True):
-        if is_measured(arg):
-            sigmas.append(_std_dev(arg, param))
-            nominals.append(float(arg.nominal))  # type: ignore[attr-defined]
-        else:
-            sigmas.append(0.0)
-            nominals.append(float(arg))  # type: ignore[arg-type]
+    cfunc = getattr(LIB, f"rm_chemprops_{name}_propagate{'_f32' if f32 else ''}")
+    _declare(cfunc, real, out_type)
+    nominals, sigmas = _split(params, args)
     corr = _correlation(args, sigmas)
-    x = (real * count)(*nominals)
-    u = (real * count)(*sigmas)
     r = (real * (count * count))(*corr) if corr is not None else None
     out = out_type()
     gradient = (real * count)()
     detail = Detail()
-    check(cfunc(x, u, r, ctypes.byref(out), gradient, ctypes.byref(detail)), detail)
-    kind = out.note & 255
-    if kind == NOTE_UNAVAILABLE:
-        unavailable = Detail(field=name.encode()[:31], reason=LIB.rm_chemprops_note_text(out.note)[:127])
-        raise NoValueError(2 + 256 * (count + 1), unavailable)
-    if kind == NOTE_NEAR_LIMIT:
-        position = (out.note >> _POSITION_SHIFT) - 1
-        who = params[position] if 0 <= position < count else "an input"
-        warnings.warn(f"{name}: input {who} is within two standard deviations of its limit", NearLimitWarning, stacklevel=4)
-    total = out.value
-    terms = [
-        gradient[i] * (arg - arg.nominal)  # type: ignore[attr-defined]
-        for i, arg in enumerate(args)
-        if is_measured(arg) and sigmas[i] != 0.0
-    ]
-    return total + sum(terms) if terms else total
+    check(cfunc((real * count)(*nominals), (real * count)(*sigmas), r, ctypes.byref(out), gradient, ctypes.byref(detail)), detail)
+    _report(out, name, params)
+    terms = [gradient[i] * (arg - arg.nominal) for i, arg in enumerate(args) if sigmas[i] != 0.0]  # type: ignore[attr-defined]
+    return out.value + sum(terms) if terms else out.value
 
 
 LIB.rm_chemprops_note_text.argtypes = (ctypes.c_int32,)
