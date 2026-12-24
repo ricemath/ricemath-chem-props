@@ -226,17 +226,7 @@ func (m Model) Propagate(in []Measured, corr [][]float64) ([]Result, error) {
 	if err != nil {
 		return nil, err
 	}
-	sel := make([]int, len(m.Seams))
-	var near []int
-	for k, s := range m.Seams {
-		q, gq := s.Branch(x)
-		if q >= s.Edge {
-			sel[k] = 1
-		}
-		if math.Abs(q-s.Edge) <= 2*combinedSD(gq, u, corr) {
-			near = append(near, k)
-		}
-	}
+	sel, near := m.selectSeams(x, u, corr)
 	base := m.Eval(x, sel)
 	res := make([]Result, len(base))
 	for o, b := range base {
@@ -263,6 +253,21 @@ func (m Model) Propagate(in []Measured, corr [][]float64) ([]Result, error) {
 		return res, &UnavailableError{Reason: "the model has no output"}
 	}
 	return res, res[0].Err
+}
+
+// selectSeams picks the branch of every seam and lists the seams near an edge.
+func (m Model) selectSeams(x, u []float64, corr [][]float64) (sel, near []int) {
+	sel = make([]int, len(m.Seams))
+	for k, s := range m.Seams {
+		q, gq := s.Branch(x)
+		if q >= s.Edge {
+			sel[k] = 1
+		}
+		if math.Abs(q-s.Edge) <= 2*combinedSD(gq, u, corr) {
+			near = append(near, k)
+		}
+	}
+	return sel, near
 }
 
 // applySeams compares the full gradients of every side combination of the
