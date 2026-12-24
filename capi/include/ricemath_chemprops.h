@@ -31,7 +31,6 @@ extern "C" {
 #define RM_CHEMPROPS_DETAIL_FOUND_VALUE 16u /* Found real value is present. */
 typedef struct RmChempropsErrorDetail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } RmChempropsErrorDetail;
 typedef struct RmChempropsRecord { int32_t present; int32_t form; uint64_t count; double tmin; double tmax; double coefficients[8]; } RmChempropsRecord;
-const char *rm_chemprops_note_text(int32_t note); /* Returns a static zero-terminated text for the kind of a note, without units. */
 int32_t rm_chemprops_error_kind(int32_t code); /* Returns the low-byte error kind, without units. */
 const char *rm_chemprops_error_kind_name(int32_t code); /* Returns a static zero-terminated error kind name, without units. */
 const char *rm_chemprops_version(void); /* Returns the static zero-terminated crate version, without units. */

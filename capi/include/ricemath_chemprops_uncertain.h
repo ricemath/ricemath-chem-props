@@ -29,6 +29,7 @@ typedef struct { double value, std_dev; int32_t note; } rm_measured_out;
 #define RM_MEASURED_OUT_F32_DEFINED
 typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #endif
+const char *rm_chemprops_note_text(int32_t note); /* Returns a static zero-terminated text for the kind of a note, without units. */
 int32_t rm_chemprops_cg_tc_u(rm_measured sum, rm_measured_out *out, RmChempropsErrorDetail *detail); /* Uncertain `cg_tc`; one measured number per input; result in K. */
 int32_t rm_chemprops_cg_tc_u_f32(rm_measured_f32 sum, rm_measured_out_f32 *out, RmChempropsErrorDetail *detail); /* Uncertain `cg_tc`; one measured number per input; result in K. */
 int32_t rm_chemprops_cg_tc_propagate(const double *x, const double *u, const double *r, rm_measured_out *out, double *gradient, RmChempropsErrorDetail *detail); /* Propagation of `cg_tc`; 1 values, 1 standard deviations, optional 1x1 row-major correlation, full gradient; result in K. */
