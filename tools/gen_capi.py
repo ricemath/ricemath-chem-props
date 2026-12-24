@@ -52,6 +52,7 @@ TOP_OPTIONAL = """\
  * Optional header: measured numbers (value and standard deviation), the _u and _f32_u calls,
  * the lower-level _propagate calls and rm_chemprops_note_text. It includes the plain header,
  * which it does not change. A note is 0, or kind + 256 * (zero-based input position + 1).
+ * Inspect note after every call, also when the status is 0: it can hold a near_limit warning.
  * The measured types have guards: another header may declare the same types.
  */
 #ifndef RICEMATH_CHEMPROPS_UNCERTAIN_H
