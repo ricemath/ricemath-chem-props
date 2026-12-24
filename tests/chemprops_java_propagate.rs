@@ -48,8 +48,14 @@ fn every_c_propagate_function_has_a_java_method() {
             continue;
         };
         count += 1;
-        assert!(java.contains(&format!("rm_chemprops_{name}_propagate\"")), "{name}");
-        assert!(java.contains(&format!("{}Propagate(", camel(name))), "{name}");
+        assert!(
+            java.contains(&format!("rm_chemprops_{name}_propagate\"")),
+            "{name}"
+        );
+        assert!(
+            java.contains(&format!("{}Propagate(", camel(name))),
+            "{name}"
+        );
     }
     assert!(count >= 39, "found {count}");
 }
@@ -112,7 +118,11 @@ fn java_propagate_scenarios_run_in_under_one_minute() {
         .arg("PropagateTest")
         .output()
         .unwrap();
-    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
     assert!(String::from_utf8_lossy(&run.stdout).contains("PropagateTest ok"));
     assert!(started.elapsed().as_secs() < 60);
 }
