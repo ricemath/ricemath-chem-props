@@ -2,7 +2,7 @@
 # The caller supplies the class, the accessors `nominal()` and `std_dev()`, the optional
 # `covariance(x, y)` and the operators `-`, `*`, `+`. Nothing here imports another package.
 
-.propagate_names <- .Call(C_chemprops_propagate_names)
+.propagate_names <- NULL
 
 .chem_accessor <- function(name, env) {
   get0(name, envir = env, mode = "function", inherits = TRUE)
@@ -115,7 +115,10 @@
   plain
 }
 
-local({
+# Wrap the functions with a `_propagate` entry once the native routines are loaded.
+.onLoad <- function(libname, pkgname) {
   ns <- environment(.wrap_uncertain)
-  for (nm in .propagate_names) assign(nm, .wrap_uncertain(nm, get(nm, envir = ns)), envir = ns)
-})
+  names_c <- .Call(C_chemprops_propagate_names)
+  assign(".propagate_names", names_c, envir = ns)
+  for (nm in names_c) assign(nm, .wrap_uncertain(nm, get(nm, envir = ns)), envir = ns)
+}
