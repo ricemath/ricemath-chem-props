@@ -107,9 +107,8 @@ def propagate(
     check(cfunc(x, u, r, ctypes.byref(out), gradient, ctypes.byref(detail)), detail)
     kind = out.note & 255
     if kind == NOTE_UNAVAILABLE:
-        detail.field = name.encode()[:31]
-        detail.reason = LIB.rm_chemprops_note_text(out.note)[:127]
-        raise NoValueError(2 + 256 * (count + 1), detail)
+        unavailable = Detail(field=name.encode()[:31], reason=LIB.rm_chemprops_note_text(out.note)[:127])
+        raise NoValueError(2 + 256 * (count + 1), unavailable)
     if kind == NOTE_NEAR_LIMIT:
         position = (out.note >> _POSITION_SHIFT) - 1
         who = params[position] if 0 <= position < count else "an input"
