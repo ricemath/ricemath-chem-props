@@ -54,14 +54,15 @@ def _correlation(args: Sequence[object], sigmas: Sequence[float]) -> list[float]
     found = False
     matrix = [1.0 if i == j else 0.0 for i in range(count) for j in range(count)]
     for i in range(count):
-        cov = getattr(args[i], "covariance", None)
-        if cov is None:
-            continue
-        for j in range(count):
-            if i == j or sigmas[i] == 0.0 or sigmas[j] == 0.0 or not is_measured(args[j]):
+        for j in range(i + 1, count):
+            cov = getattr(args[i], "covariance", None)
+            other = args[j] if cov is not None else args[i]
+            cov = cov if cov is not None else getattr(args[j], "covariance", None)
+            if cov is None or sigmas[i] == 0.0 or sigmas[j] == 0.0:
                 continue
             found = True
-            matrix[i * count + j] = float(cov(args[j])) / (sigmas[i] * sigmas[j])
+            rho = float(cov(other)) / (sigmas[i] * sigmas[j])
+            matrix[i * count + j] = matrix[j * count + i] = rho
     return matrix if found else None
 
 

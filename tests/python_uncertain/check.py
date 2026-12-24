@@ -13,10 +13,9 @@ class V:
     """Offline test double: an offset `val` from its nominal; supports the caller's operators."""
 
     def __init__(self, nominal, std_dev, val=0.0, cov=None):
-        self.nominal, self.std_dev, self.val, self.cov = nominal, std_dev, val, cov
-
-    def covariance(self, other):
-        return self.cov(other)
+        self.nominal, self.std_dev, self.val = nominal, std_dev, val
+        if cov is not None:
+            self.covariance = cov
 
     def __sub__(self, other):
         return V(self.nominal, self.std_dev, self.val + self.nominal - other)
@@ -25,7 +24,10 @@ class V:
         return V(0.0, 0.0, g * self.val)
 
     def __radd__(self, other):
-        return V(0.0, 0.0, self.val + other)
+        return V(0.0, 0.0, self.val + (other.val if isinstance(other, V) else other))
+
+
+V.__add__ = V.__radd__
 
 
 def grad(i):
