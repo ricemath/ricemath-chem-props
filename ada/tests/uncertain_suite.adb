@@ -1,4 +1,5 @@
 with Ada.Exceptions;
+with Ada.Text_IO;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Ricemath_Chem_Props.Vapor;
@@ -26,23 +27,47 @@ package body Uncertain_Suite is
    function Near (X, Y : Long_Float) return Boolean
    is (abs (X - Y) <= 1.0e-12 * (1.0 + abs Y));
 
+   subtype Fields is String_Vectors.Vector;
+
+   --  The tab separated fields of a line; a comment line has none.
+   function Split (Line : String) return Fields is
+      Result : Fields;
+      First  : Positive := Line'First;
+   begin
+      if Line'Length = 0 or else Line (Line'First) = '#' then
+         return Result;
+      end if;
+      for I in Line'Range loop
+         if Line (I) = ASCII.HT then
+            Result.Append (Line (First .. I - 1));
+            First := I + 1;
+         end if;
+      end loop;
+      Result.Append (Line (First .. Line'Last));
+      return Result;
+   end Split;
+
    --  Given the reference rows of both Antoine functions, when the measured
    --  overload runs, then the value bits equal the plain result and the
    --  gradient agrees with the reference.
    procedure Test_Reference (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Rows : constant Table := Read ("tests/data/uncertain_reference.tsv");
+      File : Ada.Text_IO.File_Type;
       Seen : Natural := 0;
    begin
-      for Row of Rows.Rows loop
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/data/uncertain_reference.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
          declare
-            Name : constant String := Row (1);
+            Row  : constant Fields := Split (Ada.Text_IO.Get_Line (File));
+            Name : constant String :=
+              (if not Row.Is_Empty then Row.Element (1) else "");
             X    : array (1 .. 4) of Long_Float;
          begin
             if Name = "antoine_pressure_u" or else Name = "antoine_temperature_u"
             then
                for I in X'Range loop
-                  X (I) := To_Float (Row (2 + I));
+                  X (I) := To_Float (Row.Element (2 + I));
                end loop;
                declare
                   Pressure : constant Boolean := Name = "antoine_pressure_u";
@@ -61,16 +86,17 @@ package body Uncertain_Suite is
                begin
                   Seen := Seen + 1;
                   Assert (Vp.U.Value (Got.Result) = Plain.Item, Name & " bits");
-                  Assert (Near (Vp.U.Value (Got.Result), To_Float (Row (7))),
+                  Assert (Near (Vp.U.Value (Got.Result), To_Float (Row.Element (7))),
                           Name & " value");
                   for I in 1 .. 4 loop
-                     Assert (Near (Got.Gradient (I), To_Float (Row (7 + I))),
+                     Assert (Near (Got.Gradient (I), To_Float (Row.Element (7 + I))),
                              Name & " gradient" & I'Image);
                   end loop;
                end;
             end if;
          end;
       end loop;
+      Ada.Text_IO.Close (File);
       Assert (Seen = 4, "reference rows seen" & Seen'Image);
    end Test_Reference;
 
