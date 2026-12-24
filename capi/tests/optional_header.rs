@@ -88,30 +88,37 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;\n#en
             offset_of!(c::RmMeasuredOut<f32>, note),
         ),
     ];
-    let mut checks = String::new();
-    for (name, size, offset) in sizes {
-        let field = if name.contains("out") {
-            "note"
-        } else {
-            "std_dev"
-        };
-        checks += &format!(
-            "typedef char size_{name}[sizeof({name}) == {size} ? 1 : -1];\n\
+    let checks: String = sizes
+        .iter()
+        .map(|(name, size, offset)| {
+            let field = if name.contains("out") {
+                "note"
+            } else {
+                "std_dev"
+            };
+            format!(
+                "typedef char size_{name}[sizeof({name}) == {size} ? 1 : -1];\n\
 typedef char off_{name}[offsetof({name}, {field}) == {offset} ? 1 : -1];\n"
-        );
-    }
+            )
+        })
+        .collect();
+    compile_all(&dir, &checks);
+}
+
+fn compile_all(dir: &Path, checks: &str) {
     let include = root().join("capi/include");
     for (compiler, std, ext) in [("cc", "-std=c99", "c"), ("c++", "-std=c++11", "cpp")] {
         for order in [
             ["other.h", "ricemath_chemprops_uncertain.h"],
             ["ricemath_chemprops_uncertain.h", "other.h"],
         ] {
-            let mut text = String::from("#include <stddef.h>\n#include <stdint.h>\n");
-            for h in order {
-                text += &format!("#include \"{h}\"\n");
-            }
-            text += &checks;
-            text += "int main(void) { return 0; }\n";
+            let includes: String = order
+                .iter()
+                .map(|h| format!("#include \"{h}\"\n"))
+                .collect();
+            let text = format!(
+                "#include <stddef.h>\n#include <stdint.h>\n{includes}{checks}int main(void) {{ return 0; }}\n"
+            );
             let file = dir.join(format!("t.{ext}"));
             fs::write(&file, text).expect("write");
             let out = Command::new(compiler)
@@ -126,7 +133,7 @@ typedef char off_{name}[offsetof({name}, {field}) == {offset} ? 1 : -1];\n"
                 .arg("-I")
                 .arg(&include)
                 .arg("-I")
-                .arg(&dir)
+                .arg(dir)
                 .arg(&file)
                 .output()
                 .expect("compiler runs");
@@ -144,9 +151,7 @@ typedef char off_{name}[offsetof({name}, {field}) == {offset} ? 1 : -1];\n"
 fn release_archive_has_both_headers() {
     let text = read(".github/workflows/c-release.yml");
     assert!(text.contains("LIB_HEADER_UNCERTAIN: ricemath_chemprops_uncertain.h"));
-    assert!(
-        text.contains("cp capi/include/\"$LIB_HEADER\" capi/include/\"$LIB_HEADER_UNCERTAIN\"")
-    );
+    assert!(text.contains("cp capi/include/\"$LIB_HEADER\" capi/include/\"$LIB_HEADER_UNCERTAIN\""));
     assert!(text.contains("grep -q \"include/$LIB_HEADER_UNCERTAIN\" listing.txt"));
 }
 
@@ -154,9 +159,6 @@ fn release_archive_has_both_headers() {
 #[test]
 fn gate_reads_both_headers() {
     let gate = read("tools/gate.sh");
-    assert!(
-        gate.contains(
-            "capi/include/ricemath_chemprops.h capi/include/ricemath_chemprops_uncertain.h"
-        )
-    );
+    assert!(gate
+        .contains("capi/include/ricemath_chemprops.h capi/include/ricemath_chemprops_uncertain.h"));
 }
