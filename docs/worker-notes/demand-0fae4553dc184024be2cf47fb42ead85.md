@@ -1,0 +1,1 @@
+Plan: Rust side (_u, _propagate, note_text) exists from ABI-1. Add optional header capi/include/ricemath_chemprops_uncertain.h, header/symbol checks, release archive entry, C99/C++ layout test. Header is ricemath_chemprops.h in this repo (task text says chem_props).
