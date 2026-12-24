@@ -1708,6 +1708,30 @@ Give the measured numbers in the same order as the plain arguments. An optional 
 
 An invalid `Std_Dev` (negative, infinite or not a number), a bad correlation matrix and every error of the plain call raise `Vapor.U.Uncertain_Error`. For a bad `Std_Dev` the message names `std_dev`. Otherwise the message is the plain message.
 
+### antoine_pressure_u
+
+**In plain words:** The same calculation as [`antoine_pressure`](#antoine_pressure), for numbers that come with an uncertainty.
+
+**Call:** `Vapor.Antoine_Pressure (A, B, C, T)` with four `Vapor.U.Measured` values.
+
+### antoine_pressure_propagate
+
+**In plain words:** The lower-level form of [`antoine_pressure_u`](#antoine_pressure_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### antoine_temperature_u
+
+**In plain words:** The same calculation as [`antoine_temperature`](#antoine_temperature), for numbers that come with an uncertainty.
+
+**Call:** `Vapor.Antoine_Temperature (A, B, C, P)` with four `Vapor.U.Measured` values.
+
+### antoine_temperature_propagate
+
+**In plain words:** The lower-level form of [`antoine_temperature_u`](#antoine_temperature_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
 ## Release notes
 
 Version 0.1.1: the first release of the Ada port. It has the public functions of the Rust crate, except the batch functions.
