@@ -37,6 +37,8 @@ def parse_header() -> dict[str, tuple[str, list[tuple[str, str]], str]]:
             continue
         if "char" in m.group(2) or "RmChempropsRecord" in m.group(2):
             continue
+        if re.search(r"_(u|propagate)(_f32)?$", m.group(1)):
+            continue  # uncertainty forms are not in this language
         params = m.group(2).split(", ")
         inputs, why = [], ""
         for p in params[:-2]:
