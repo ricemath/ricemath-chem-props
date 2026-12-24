@@ -24,6 +24,8 @@ public final class CoverageTest {
     while (m.find()) {
       reasons.add(m.group(1));
     }
+    Matcher line = Pattern.compile("^Not in this language: (.*)$", Pattern.MULTILINE).matcher(listed);
+    Set<String> absent = new HashSet<>(line.find() ? List.of(line.group(1).split(",\\s*")) : List.of());
     List<Fixtures.CFunction> header = Fixtures.header(fx.root);
     int methods = 0;
     int named = 0;
@@ -31,7 +33,8 @@ public final class CoverageTest {
     for (Fixtures.CFunction f : header) {
       String base = f.name().substring("rm_chemprops_".length());
       boolean f32 = base.endsWith("_f32");
-      String javaName = Fixtures.camel(f32 ? base.substring(0, base.length() - 4) : base);
+      String plain = f32 ? base.substring(0, base.length() - 4) : base;
+      String javaName = Fixtures.camel(plain);
       boolean found = false;
       for (Method m2 : ChemProps.class.getMethods()) {
         if (!m2.getName().equals(javaName)) {
@@ -45,9 +48,11 @@ public final class CoverageTest {
           found = true;
         }
       }
-      if (found) {
+      if (found && absent.contains(plain)) {
+        missing.add("README lists " + plain + " as absent, but it has a method");
+      } else if (found) {
         methods++;
-      } else if (reasons.contains(f.name())) {
+      } else if (reasons.contains(f.name()) || absent.contains(plain)) {
         named++;
       } else {
         missing.add(f.name());

@@ -108,6 +108,7 @@ InvalidInput field=a position=0
 
 - `rm_chemprops_error_kind`: it splits a numeric status code, and C# never gives out a status code. The exception holds the kind.
 - `rm_chemprops_error_kind_name`: it names a numeric status code. Use `ChempropsException.Kind` instead.
+- `rm_chemprops_note_text`: it gives the text of a note number of the uncertain functions, which C# does not have yet.
 - `rm_chemprops_is_inchikey_f32`: it gives the same answer as `IsInchikey` and has no float input, so it is the method `IsInchikeyF32`.
 - `rm_chemprops_parse_record_f32`: it gives the same answer as `ParseRecord` and has no float input, so it is the method `ParseRecordF32`.
 

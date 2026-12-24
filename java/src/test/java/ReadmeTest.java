@@ -23,7 +23,7 @@ public final class ReadmeTest {
     boolean ok = readme.contains(source) && readme.contains(output) && output.contains("error kind: INVALID_INPUT");
     for (Fixtures.CFunction f : Fixtures.header(fx.root)) {
       String base = f.name().substring("rm_chemprops_".length());
-      if (base.endsWith("_f32") || base.startsWith("error_kind") || base.equals("version")) {
+      if (base.endsWith("_f32") || base.equals("version") || java.util.Arrays.stream(com.ricemath.chemprops.ChemProps.class.getMethods()).noneMatch(m -> m.getName().equals(Fixtures.camel(base)))) {
         continue;
       }
       ok &= readme.contains("### " + Fixtures.camel(base) + "\n");
