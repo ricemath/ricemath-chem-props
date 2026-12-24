@@ -110,7 +110,7 @@ gprbuild -P ada/ricemath_chem_props.gpr -XRICEMATH_ADA_MODE=examples
 
 ## Functions
 
-Not in this language: record_eval_propagate, record_eval_u, eucken_conductivity_propagate, eucken_conductivity_u, eucken_modified_conductivity_propagate, eucken_modified_conductivity_u, antoine_pressure_propagate, antoine_pressure_u, antoine_temperature_propagate, antoine_temperature_u, acentric_factor_propagate, acentric_factor_u, ambrose_walton_pressure_propagate, ambrose_walton_pressure_u, lee_kesler_acentric_propagate, lee_kesler_acentric_u, lee_kesler_pressure_propagate, lee_kesler_pressure_u, chen_enthalpy_propagate, chen_enthalpy_u, pitzer_enthalpy_propagate, pitzer_enthalpy_u, riedel_enthalpy_propagate, riedel_enthalpy_u, watson_enthalpy_propagate, watson_enthalpy_u, joback_vc_u, joback_vc_propagate, joback_hf_u, joback_hf_propagate, joback_gf_u, joback_gf_propagate, joback_hvap_u, joback_hvap_propagate, joback_hfus_u, joback_hfus_propagate, lydersen_tc_u, lydersen_tc_propagate, lydersen_pc_u, lydersen_pc_propagate, lydersen_vc_u, lydersen_vc_propagate, lorentz_sigma_u, lorentz_sigma_propagate, berthelot_epsilon_u, berthelot_epsilon_propagate, letsou_stiel_viscosity_u, letsou_stiel_viscosity_propagate, chapman_enskog_viscosity_u, chapman_enskog_viscosity_propagate, sato_riedel_conductivity_u, sato_riedel_conductivity_propagate, cg_tc_u, cg_tc_propagate, cg_pc_u, cg_pc_propagate, cg_vc_u, cg_vc_propagate, cg_tb_u, cg_tb_propagate, cg_tm_u, cg_tm_propagate, cg_omega_u, cg_omega_propagate, rackett_volume_u, rackett_volume_propagate, rackett_volume_ref_u, rackett_volume_ref_propagate, costald_volume_u, costald_volume_propagate, joback_tb_u, joback_tb_propagate, joback_tm_u, joback_tm_propagate, joback_tc_u, joback_tc_propagate, joback_pc_u, joback_pc_propagate, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch..
+Not in this language: record_eval_propagate, record_eval_u, eucken_conductivity_propagate, eucken_conductivity_u, eucken_modified_conductivity_propagate, eucken_modified_conductivity_u, acentric_factor_propagate, acentric_factor_u, ambrose_walton_pressure_propagate, ambrose_walton_pressure_u, lee_kesler_acentric_propagate, lee_kesler_acentric_u, lee_kesler_pressure_propagate, lee_kesler_pressure_u, chen_enthalpy_propagate, chen_enthalpy_u, pitzer_enthalpy_propagate, pitzer_enthalpy_u, riedel_enthalpy_propagate, riedel_enthalpy_u, watson_enthalpy_propagate, watson_enthalpy_u, joback_vc_u, joback_vc_propagate, joback_hf_u, joback_hf_propagate, joback_gf_u, joback_gf_propagate, joback_hvap_u, joback_hvap_propagate, joback_hfus_u, joback_hfus_propagate, lydersen_tc_u, lydersen_tc_propagate, lydersen_pc_u, lydersen_pc_propagate, lydersen_vc_u, lydersen_vc_propagate, lorentz_sigma_u, lorentz_sigma_propagate, berthelot_epsilon_u, berthelot_epsilon_propagate, letsou_stiel_viscosity_u, letsou_stiel_viscosity_propagate, chapman_enskog_viscosity_u, chapman_enskog_viscosity_propagate, sato_riedel_conductivity_u, sato_riedel_conductivity_propagate, cg_tc_u, cg_tc_propagate, cg_pc_u, cg_pc_propagate, cg_vc_u, cg_vc_propagate, cg_tb_u, cg_tb_propagate, cg_tm_u, cg_tm_propagate, cg_omega_u, cg_omega_propagate, rackett_volume_u, rackett_volume_propagate, rackett_volume_ref_u, rackett_volume_ref_propagate, costald_volume_u, costald_volume_propagate, joback_tb_u, joback_tb_propagate, joback_tm_u, joback_tm_propagate, joback_tc_u, joback_tc_propagate, joback_pc_u, joback_pc_propagate, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch..
 
 <!-- Vapor pressure from your coefficients -->
 
@@ -1685,6 +1685,28 @@ R : constant Mixture.Result := Mixture.Lorentz_Sigma (Sigma_I, Sigma_J);
 ```ada
 R : constant Mixture.Result := Mixture.Berthelot_Epsilon (Eps_I, Eps_J, K_Ij);
 ```
+
+## Numbers with an uncertainty
+
+Some numbers come from a measurement. A measured number is a `Measured` record: a `Value` and a `Std_Dev`. A `Std_Dev` of 0.0 is an exact number. Plain calls do not change: the same signatures, the same result types, the same result bits and the same errors. This part adds a second call under the same name. At present `Antoine_Pressure` and `Antoine_Temperature` have it. The other functions are still plain only. The Rust crate names the measured forms antoine_pressure_u, antoine_pressure_propagate, antoine_temperature_u and antoine_temperature_propagate; in Ada they are these overloads, and the gradient is in the result.
+
+Both calls side by side, with the plain call first:
+
+```ada
+Plain : constant Vapor.Result :=
+  Vapor.Antoine_Pressure (5.0, 1200.0, -40.0, 350.0);
+
+Meas : constant Vapor.U.Propagated :=
+  Vapor.Antoine_Pressure
+    (Vapor.U.Measured'(5.0, 0.01), Vapor.U.Measured'(1200.0, 5.0),
+     Vapor.U.Measured'(-40.0, 0.5), Vapor.U.Measured'(350.0, 0.5));
+```
+
+Give the measured numbers in the same order as the plain arguments. An optional last argument, `R`, is a correlation matrix (`Vapor.U.Matrix_Access`); without it the inputs are independent. The variance of the output is the sum over i and j of `g(i) g(j) u(i) u(j) r(i,j)`, with `g` the gradient. `Meas.Gradient` holds `g`, one entry for each input.
+
+`Meas.Result` is an output. `Vapor.U.Value` and `Vapor.U.Std_Dev` read it. `Vapor.U.Available` tells if it has a value. `Vapor.U.Note_Of` gives its note, and `Vapor.U.Image` writes the note as text: an empty text, `near_limit: t` (the nominal input is valid, but its range is within two standard deviations; the result is complete) or `unavailable: <reason>`. Reading `Value` or `Std_Dev` of an unavailable output raises `Vapor.U.Unavailable_Value`.
+
+An invalid `Std_Dev` (negative, infinite or not a number), a bad correlation matrix and every error of the plain call raise `Vapor.U.Uncertain_Error`. For a bad `Std_Dev` the message names `std_dev`. Otherwise the message is the plain message.
 
 ## Release notes
 
