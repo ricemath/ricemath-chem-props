@@ -1,2 +1,3 @@
 Plan: Rust side (_u, _propagate, note_text) exists from ABI-1. Add optional header capi/include/ricemath_chemprops_uncertain.h, header/symbol checks, release archive entry, C99/C++ layout test. Header is ricemath_chemprops.h in this repo (task text says chem_props).
 - 2026-12-24T03:50:34Z launcher: no commit for 60 s; 219 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/include/ricemath_chemprops.h, capi/include/ricemath_chemprops_uncertain.h, capi/tests/optional_header.rs, docs/worker-notes/demand-0fae4553dc184024be2cf47fb42ead85.md, tools/gate.sh, tools/gen_capi.py.
+Split headers in tools/gen_capi.py, gate and release workflow read both, capi/tests/optional_header.rs added; capi tests pass. Gate not run (needs full toolchain).
