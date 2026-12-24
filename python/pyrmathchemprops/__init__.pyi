@@ -104,17 +104,33 @@ def cg_omega_f32(sum: _M | float) -> _M | float: ...
 @overload
 def rackett_volume(tc: float, pc: float, zra: float, t: float) -> float: ...
 @overload
-def rackett_volume(tc: _M | float, pc: _M | float, zra: _M | float, t: _M | float) -> _M | float: ...
+def rackett_volume(
+    tc: _M | float,
+    pc: _M | float,
+    zra: _M | float,
+    t: _M | float,
+) -> _M | float: ...
 @override
 @overload
 def rackett_volume_f32(tc: float, pc: float, zra: float, t: float) -> float: ...
 @overload
-def rackett_volume_f32(tc: _M | float, pc: _M | float, zra: _M | float, t: _M | float) -> _M | float: ...
+def rackett_volume_f32(
+    tc: _M | float,
+    pc: _M | float,
+    zra: _M | float,
+    t: _M | float,
+) -> _M | float: ...
 @override
 @overload
 def rackett_volume_ref(tc: float, zra: float, t_ref: float, v_ref: float, t: float) -> float: ...
 @overload
-def rackett_volume_ref(tc: _M | float, zra: _M | float, t_ref: _M | float, v_ref: _M | float, t: _M | float) -> _M | float: ...
+def rackett_volume_ref(
+    tc: _M | float,
+    zra: _M | float,
+    t_ref: _M | float,
+    v_ref: _M | float,
+    t: _M | float,
+) -> _M | float: ...
 @override
 @overload
 def rackett_volume_ref_f32(
@@ -136,12 +152,22 @@ def rackett_volume_ref_f32(
 @overload
 def costald_volume(tc: float, v_star: float, omega: float, t: float) -> float: ...
 @overload
-def costald_volume(tc: _M | float, v_star: _M | float, omega: _M | float, t: _M | float) -> _M | float: ...
+def costald_volume(
+    tc: _M | float,
+    v_star: _M | float,
+    omega: _M | float,
+    t: _M | float,
+) -> _M | float: ...
 @override
 @overload
 def costald_volume_f32(tc: float, v_star: float, omega: float, t: float) -> float: ...
 @overload
-def costald_volume_f32(tc: _M | float, v_star: _M | float, omega: _M | float, t: _M | float) -> _M | float: ...
+def costald_volume_f32(
+    tc: _M | float,
+    v_star: _M | float,
+    omega: _M | float,
+    t: _M | float,
+) -> _M | float: ...
 @override
 def dippr_100(c: Sequence[float], t: float) -> float: ...
 @override
@@ -332,7 +358,13 @@ def shomate_entropy_f32(c: Sequence[float], t: float) -> float: ...
 @overload
 def letsou_stiel_viscosity(tc: float, pc: float, omega: float, mw: float, t: float) -> float: ...
 @overload
-def letsou_stiel_viscosity(tc: _M | float, pc: _M | float, omega: _M | float, mw: _M | float, t: _M | float) -> _M | float: ...
+def letsou_stiel_viscosity(
+    tc: _M | float,
+    pc: _M | float,
+    omega: _M | float,
+    mw: _M | float,
+    t: _M | float,
+) -> _M | float: ...
 @overload
 def letsou_stiel_viscosity_f32(
     tc: float,
@@ -352,19 +384,39 @@ def letsou_stiel_viscosity_f32(
 @overload
 def chapman_enskog_viscosity(mw: float, sigma: float, eps_k: float, t: float) -> float: ...
 @overload
-def chapman_enskog_viscosity(mw: _M | float, sigma: _M | float, eps_k: _M | float, t: _M | float) -> _M | float: ...
+def chapman_enskog_viscosity(
+    mw: _M | float,
+    sigma: _M | float,
+    eps_k: _M | float,
+    t: _M | float,
+) -> _M | float: ...
 @overload
 def chapman_enskog_viscosity_f32(mw: float, sigma: float, eps_k: float, t: float) -> float: ...
 @overload
-def chapman_enskog_viscosity_f32(mw: _M | float, sigma: _M | float, eps_k: _M | float, t: _M | float) -> _M | float: ...
+def chapman_enskog_viscosity_f32(
+    mw: _M | float,
+    sigma: _M | float,
+    eps_k: _M | float,
+    t: _M | float,
+) -> _M | float: ...
 @overload
 def sato_riedel_conductivity(tc: float, tb: float, mw: float, t: float) -> float: ...
 @overload
-def sato_riedel_conductivity(tc: _M | float, tb: _M | float, mw: _M | float, t: _M | float) -> _M | float: ...
+def sato_riedel_conductivity(
+    tc: _M | float,
+    tb: _M | float,
+    mw: _M | float,
+    t: _M | float,
+) -> _M | float: ...
 @overload
 def sato_riedel_conductivity_f32(tc: float, tb: float, mw: float, t: float) -> float: ...
 @overload
-def sato_riedel_conductivity_f32(tc: _M | float, tb: _M | float, mw: _M | float, t: _M | float) -> _M | float: ...
+def sato_riedel_conductivity_f32(
+    tc: _M | float,
+    tb: _M | float,
+    mw: _M | float,
+    t: _M | float,
+) -> _M | float: ...
 @overload
 def eucken_conductivity(mw: float, cv: float, eta: float) -> float: ...
 @overload
@@ -380,7 +432,11 @@ def eucken_modified_conductivity(mw: _M | float, cv: _M | float, eta: _M | float
 @overload
 def eucken_modified_conductivity_f32(mw: float, cv: float, eta: float) -> float: ...
 @overload
-def eucken_modified_conductivity_f32(mw: _M | float, cv: _M | float, eta: _M | float) -> _M | float: ...
+def eucken_modified_conductivity_f32(
+    mw: _M | float,
+    cv: _M | float,
+    eta: _M | float,
+) -> _M | float: ...
 @overload
 def antoine_pressure(a: float, b: float, c: float, t: float) -> float: ...
 @overload
@@ -388,15 +444,30 @@ def antoine_pressure(a: _M | float, b: _M | float, c: _M | float, t: _M | float)
 @overload
 def antoine_pressure_f32(a: float, b: float, c: float, t: float) -> float: ...
 @overload
-def antoine_pressure_f32(a: _M | float, b: _M | float, c: _M | float, t: _M | float) -> _M | float: ...
+def antoine_pressure_f32(
+    a: _M | float,
+    b: _M | float,
+    c: _M | float,
+    t: _M | float,
+) -> _M | float: ...
 @overload
 def antoine_temperature(a: float, b: float, c: float, p: float) -> float: ...
 @overload
-def antoine_temperature(a: _M | float, b: _M | float, c: _M | float, p: _M | float) -> _M | float: ...
+def antoine_temperature(
+    a: _M | float,
+    b: _M | float,
+    c: _M | float,
+    p: _M | float,
+) -> _M | float: ...
 @overload
 def antoine_temperature_f32(a: float, b: float, c: float, p: float) -> float: ...
 @overload
-def antoine_temperature_f32(a: _M | float, b: _M | float, c: _M | float, p: _M | float) -> _M | float: ...
+def antoine_temperature_f32(
+    a: _M | float,
+    b: _M | float,
+    c: _M | float,
+    p: _M | float,
+) -> _M | float: ...
 def wagner_pressure(coef: Sequence[float], tc: float, pc: float, t: float) -> float: ...
 def wagner_pressure_f32(coef: Sequence[float], tc: float, pc: float, t: float) -> float: ...
 def wagner36_pressure(coef: Sequence[float], tc: float, pc: float, t: float) -> float: ...
@@ -404,19 +475,39 @@ def wagner36_pressure_f32(coef: Sequence[float], tc: float, pc: float, t: float)
 @overload
 def lee_kesler_pressure(tc: float, pc: float, omega: float, t: float) -> float: ...
 @overload
-def lee_kesler_pressure(tc: _M | float, pc: _M | float, omega: _M | float, t: _M | float) -> _M | float: ...
+def lee_kesler_pressure(
+    tc: _M | float,
+    pc: _M | float,
+    omega: _M | float,
+    t: _M | float,
+) -> _M | float: ...
 @overload
 def lee_kesler_pressure_f32(tc: float, pc: float, omega: float, t: float) -> float: ...
 @overload
-def lee_kesler_pressure_f32(tc: _M | float, pc: _M | float, omega: _M | float, t: _M | float) -> _M | float: ...
+def lee_kesler_pressure_f32(
+    tc: _M | float,
+    pc: _M | float,
+    omega: _M | float,
+    t: _M | float,
+) -> _M | float: ...
 @overload
 def ambrose_walton_pressure(tc: float, pc: float, omega: float, t: float) -> float: ...
 @overload
-def ambrose_walton_pressure(tc: _M | float, pc: _M | float, omega: _M | float, t: _M | float) -> _M | float: ...
+def ambrose_walton_pressure(
+    tc: _M | float,
+    pc: _M | float,
+    omega: _M | float,
+    t: _M | float,
+) -> _M | float: ...
 @overload
 def ambrose_walton_pressure_f32(tc: float, pc: float, omega: float, t: float) -> float: ...
 @overload
-def ambrose_walton_pressure_f32(tc: _M | float, pc: _M | float, omega: _M | float, t: _M | float) -> _M | float: ...
+def ambrose_walton_pressure_f32(
+    tc: _M | float,
+    pc: _M | float,
+    omega: _M | float,
+    t: _M | float,
+) -> _M | float: ...
 @overload
 def acentric_factor(pc: float, psat: float) -> float: ...
 @overload
@@ -436,11 +527,23 @@ def lee_kesler_acentric_f32(tc: _M | float, pc: _M | float, tb: _M | float) -> _
 @overload
 def watson_enthalpy(tc: float, t_ref: float, h_ref: float, n: float, t: float) -> float: ...
 @overload
-def watson_enthalpy(tc: _M | float, t_ref: _M | float, h_ref: _M | float, n: _M | float, t: _M | float) -> _M | float: ...
+def watson_enthalpy(
+    tc: _M | float,
+    t_ref: _M | float,
+    h_ref: _M | float,
+    n: _M | float,
+    t: _M | float,
+) -> _M | float: ...
 @overload
 def watson_enthalpy_f32(tc: float, t_ref: float, h_ref: float, n: float, t: float) -> float: ...
 @overload
-def watson_enthalpy_f32(tc: _M | float, t_ref: _M | float, h_ref: _M | float, n: _M | float, t: _M | float) -> _M | float: ...
+def watson_enthalpy_f32(
+    tc: _M | float,
+    t_ref: _M | float,
+    h_ref: _M | float,
+    n: _M | float,
+    t: _M | float,
+) -> _M | float: ...
 @overload
 def pitzer_enthalpy(tc: float, omega: float, t: float) -> float: ...
 @overload

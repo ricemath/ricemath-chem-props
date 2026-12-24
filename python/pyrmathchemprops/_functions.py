@@ -213,8 +213,7 @@ def _make(name: str, params: tuple[str, ...], *, f32: bool) -> Callable[..., obj
 
 
 FUNCTIONS: dict[str, Callable[..., object]] = {
-    name
-    + suffix: wrap(name, params, f32=bool(suffix), plain=_make(name, params, f32=bool(suffix)))
+    name + suffix: wrap(name, params, f32=bool(suffix), plain=_make(name, params, f32=bool(suffix)))
     for name, params in PARAMETERS.items()
     for suffix in ("", "_f32")
 }

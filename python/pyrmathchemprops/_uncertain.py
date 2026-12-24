@@ -36,7 +36,7 @@ class MeasuredOutF32(ctypes.Structure):
 
 
 def is_measured(value: object) -> bool:
-    """Say whether `value` has numeric `nominal` and `std_dev` attributes; call only after the plain path fails."""
+    """Say whether `value` has `nominal` and `std_dev`; call only after the plain path fails."""
     return hasattr(value, "nominal") and hasattr(value, "std_dev")
 
 
@@ -70,7 +70,14 @@ def _correlation(args: Sequence[object], sigmas: Sequence[float]) -> list[float]
 def _declare(cfunc: Callable[..., int], real: type, out_type: type) -> None:
     """Set the ctypes signature of a `_propagate` entry."""
     pointer = ctypes.POINTER
-    cfunc.argtypes = [pointer(real), pointer(real), pointer(real), pointer(out_type), pointer(real), pointer(Detail)]  # type: ignore[attr-defined]
+    cfunc.argtypes = [
+        pointer(real),
+        pointer(real),
+        pointer(real),
+        pointer(out_type),
+        pointer(real),
+        pointer(Detail),
+    ]  # type: ignore[attr-defined]
     cfunc.restype = ctypes.c_int32  # type: ignore[attr-defined]
 
 
@@ -89,12 +96,19 @@ def _report(out: MeasuredOut | MeasuredOutF32, name: str, params: tuple[str, ...
     """Raise for an unavailable output; warn for an input near its limit."""
     kind = out.note & 255
     if kind == NOTE_UNAVAILABLE:
-        unavailable = Detail(field=name.encode()[:31], reason=LIB.rm_chemprops_note_text(out.note)[:127])
+        unavailable = Detail(
+            field=name.encode()[:31],
+            reason=LIB.rm_chemprops_note_text(out.note)[:127],
+        )
         raise NoValueError(2 + 256 * (len(params) + 1), unavailable)
     if kind == NOTE_NEAR_LIMIT:
         position = (out.note >> _POSITION_SHIFT) - 1
         who = params[position] if 0 <= position < len(params) else "an input"
-        warnings.warn(f"{name}: input {who} is within two standard deviations of its limit", NearLimitWarning, stacklevel=5)
+        warnings.warn(
+            f"{name}: input {who} is within two standard deviations of its limit",
+            NearLimitWarning,
+            stacklevel=5,
+        )
 
 
 def propagate(
@@ -104,7 +118,7 @@ def propagate(
     *,
     f32: bool,
 ) -> object:
-    """Evaluate `name` for measured `args`; every output is value + sum(g[i] * (x[i] - x[i].nominal))."""
+    """Evaluate `name` for measured `args`: value + sum(g[i] * (x[i] - x[i].nominal))."""
     count = len(args)
     real = ctypes.c_float if f32 else ctypes.c_double
     out_type = MeasuredOutF32 if f32 else MeasuredOut
@@ -116,7 +130,17 @@ def propagate(
     out = out_type()
     gradient = (real * count)()
     detail = Detail()
-    check(cfunc((real * count)(*nominals), (real * count)(*sigmas), r, ctypes.byref(out), gradient, ctypes.byref(detail)), detail)
+    check(
+        cfunc(
+            (real * count)(*nominals),
+            (real * count)(*sigmas),
+            r,
+            ctypes.byref(out),
+            gradient,
+            ctypes.byref(detail),
+        ),
+        detail,
+    )
     _report(out, name, params)
     terms = [gradient[i] * (arg - arg.nominal) for i, arg in enumerate(args) if sigmas[i] != 0.0]  # type: ignore[attr-defined]
     return out.value + sum(terms) if terms else out.value
@@ -126,7 +150,13 @@ LIB.rm_chemprops_note_text.argtypes = (ctypes.c_int32,)
 LIB.rm_chemprops_note_text.restype = ctypes.c_char_p
 
 
-def wrap(name: str, params: tuple[str, ...], *, f32: bool, plain: Callable[..., object]) -> Callable[..., object]:
+def wrap(
+    name: str,
+    params: tuple[str, ...],
+    *,
+    f32: bool,
+    plain: Callable[..., object],
+) -> Callable[..., object]:
     """Return `plain` unless `name` has a `_propagate` entry; else retry measured arguments."""
     suffix = "_f32" if f32 else ""
     if not hasattr(LIB, f"rm_chemprops_{name}_propagate{suffix}"):
