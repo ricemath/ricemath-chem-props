@@ -183,3 +183,21 @@ invalid input: true
 argument: a; reason: must be finite
 error: invalid input a: must be finite
 ```
+
+## Uncertainty
+
+Each of the 39 scalar functions in scope of [uncertainty-scope.md](uncertainty-scope.md) has two more forms. The plain call is unchanged: its signature, error texts, return type and result bits stay as before. The forms below only add a standard deviation.
+
+- `NameU` takes one `Measured` (`Value` and `StdDev`) for each plain input, in the plain order. `StdDev` 0 means an exact input.
+- `NamePropagate` takes the values, the standard deviations and an optional correlation matrix (`nil` for independent inputs). It returns the full gradient, also for exact inputs.
+
+Both return a `Result` with `Value` (the plain result bits), `StdDev`, `Gradient` and an optional `near_limit` `Warning`. A bad standard deviation gives `*StdDevError`, a bad matrix gives `*CorrelationError`, and a slope that is not finite or a pole within 2 standard deviations gives `*UnavailableError`. Use `errors.As` to read them.
+
+The two calls side by side, with invented inputs:
+
+| Plain call | Uncertain call |
+|---|---|
+| `LydersenTc(300.0, 0.25)` gives `397.6143141` | `LydersenTcU(Measured{Value: 300, StdDev: 2}, Measured{Value: 0.25, StdDev: 0.01})` gives `397.6143141` with `StdDev` `3.738` |
+| `LydersenTc(300.0, 0.25)` gives `397.6143141` | `LydersenTcPropagate([]float64{300, 0.25}, []float64{2, 0.01}, nil)` gives the same `Value` and `StdDev` |
+
+The value of each uncertain call has the bits of the plain call. The plain calls do not change.
