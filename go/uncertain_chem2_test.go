@@ -370,6 +370,10 @@ func TestSecondGroupBoundaries(t *testing.T) {
 			t.Errorf("%s: exact inputs add variance: %v want %v", row.name, r.StdDev, want)
 		}
 	}
+}
+
+// Given linked temperatures near the critical point, when Propagate runs, then the difference rules apply.
+func TestSecondGroupLinkedTemperatures(t *testing.T) {
 	// tc and t moving together leave tc-t unchanged; independent deviations warn near tc.
 	edge := []float64{500, 4e6, 0.3, 499.5}
 	ue := []float64{1, 0, 0, 1}
