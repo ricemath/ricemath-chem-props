@@ -15,7 +15,7 @@ The Go package is `ricemath.com/chem-props`. Its import name is `chemprops`. It 
 
 ## Install
 
-The Go package has no release yet, so `go get` does not work today. Build it from a checkout of the repository:
+Install the Go module with `go get ricemath.com/chem-props@v0.1.2`. To build it from a checkout of the repository instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-chem-props.git
@@ -5002,7 +5002,7 @@ Go results can differ from Rust results in the last bits. They are not guarantee
 
 Newest first. This list holds only what a Go user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-chem-props/blob/main/CHANGELOG.md).
 
-- **Go 0.1.2:** the first Go version. It is in this repository and has no release tag yet. It has all 60 functions of the Rust crate, `float32` and `float64` through the `Float` type set, and the error values `ErrInvalidInput` and `ErrNoValue`.
+- **Go 0.1.2:** the first Go version. It is on the Go module proxy as `ricemath.com/chem-props` v0.1.2 (`go get ricemath.com/chem-props@v0.1.2`) and is also in this repository. It has all 60 functions of the Rust crate, `float32` and `float64` through the `Float` type set, and the error values `ErrInvalidInput` and `ErrNoValue`.
 
 The Rust crate `ricemath-chem-props` has releases 0.1.1 (2026-12-08) and 0.1.0 (2026-12-07) on crates.io. The Go version number follows the version of the Rust crate. Each Go release will be a git tag of the form `go/vX.Y.Z`. Version v0 makes no stability promise.
 
