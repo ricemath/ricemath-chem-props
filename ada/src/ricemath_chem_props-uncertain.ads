@@ -32,7 +32,7 @@ package Ricemath_Chem_Props.Uncertain with SPARK_Mode => Off is
    type Note is record
       Kind          : Note_Kind := No_Note;
       Text_Length   : Natural := 0;
-      Text          : String (1 .. 96) := (others => ' ');
+      Text          : String (1 .. 96) := [others => ' '];
    end record;
 
    --  "", "near_limit: <input>" or "unavailable: <reason>".
