@@ -6,7 +6,7 @@ from __future__ import annotations
 import ctypes
 import math
 import warnings
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from ._errors import NoValueError, check
 from ._native import LIB, Detail
@@ -67,7 +67,7 @@ def _correlation(args: Sequence[object], sigmas: Sequence[float]) -> list[float]
     return matrix if found else None
 
 
-def _declare(cfunc: Any, real: type, out_type: type) -> None:
+def _declare(cfunc: ctypes._NamedFuncPointer, real: type, out_type: type) -> None:
     """Set the ctypes signature of a `_propagate` entry."""
     pointer = ctypes.POINTER
     cfunc.argtypes = [
