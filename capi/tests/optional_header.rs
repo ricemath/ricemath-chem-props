@@ -88,7 +88,7 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;\n#en
             offset_of!(c::RmMeasuredOut<f32>, note),
         ),
     ];
-    let checks: String = sizes
+    let checks = sizes
         .iter()
         .map(|(name, size, offset)| {
             let field = if name.contains("out") {
@@ -101,7 +101,8 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;\n#en
 typedef char off_{name}[offsetof({name}, {field}) == {offset} ? 1 : -1];\n"
             )
         })
-        .collect();
+        .collect::<Vec<String>>()
+        .concat();
     compile_all(&dir, &checks);
 }
 
@@ -112,10 +113,11 @@ fn compile_all(dir: &Path, checks: &str) {
             ["other.h", "ricemath_chemprops_uncertain.h"],
             ["ricemath_chemprops_uncertain.h", "other.h"],
         ] {
-            let includes: String = order
+            let includes = order
                 .iter()
                 .map(|h| format!("#include \"{h}\"\n"))
-                .collect();
+                .collect::<Vec<String>>()
+                .concat();
             let text = format!(
                 "#include <stddef.h>\n#include <stdint.h>\n{includes}{checks}int main(void) {{ return 0; }}\n"
             );
@@ -151,7 +153,9 @@ fn compile_all(dir: &Path, checks: &str) {
 fn release_archive_has_both_headers() {
     let text = read(".github/workflows/c-release.yml");
     assert!(text.contains("LIB_HEADER_UNCERTAIN: ricemath_chemprops_uncertain.h"));
-    assert!(text.contains("cp capi/include/\"$LIB_HEADER\" capi/include/\"$LIB_HEADER_UNCERTAIN\""));
+    assert!(
+        text.contains("cp capi/include/\"$LIB_HEADER\" capi/include/\"$LIB_HEADER_UNCERTAIN\"")
+    );
     assert!(text.contains("grep -q \"include/$LIB_HEADER_UNCERTAIN\" listing.txt"));
 }
 
@@ -159,6 +163,9 @@ fn release_archive_has_both_headers() {
 #[test]
 fn gate_reads_both_headers() {
     let gate = read("tools/gate.sh");
-    assert!(gate
-        .contains("capi/include/ricemath_chemprops.h capi/include/ricemath_chemprops_uncertain.h"));
+    assert!(
+        gate.contains(
+            "capi/include/ricemath_chemprops.h capi/include/ricemath_chemprops_uncertain.h"
+        )
+    );
 }
