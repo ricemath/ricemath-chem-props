@@ -16,48 +16,49 @@ typedef int32_t (*U2)(M, M, O *, RmChempropsErrorDetail *);
 typedef int32_t (*U3)(M, M, M, O *, RmChempropsErrorDetail *);
 typedef int32_t (*U4)(M, M, M, M, O *, RmChempropsErrorDetail *);
 typedef int32_t (*U5)(M, M, M, M, M, O *, RmChempropsErrorDetail *);
-typedef struct { const char *name; int n; Prop prop; Prop32 prop32; void *u; } Entry;
+typedef union { U1 u1; U2 u2; U3 u3; U4 u4; U5 u5; } UCall;
+typedef struct { const char *name; int n; Prop prop; Prop32 prop32; UCall u; } Entry;
 
-#define E(nm, n, ar) { #nm, n, rm_chemprops_##nm##_propagate, rm_chemprops_##nm##_propagate_f32, (void *)rm_chemprops_##nm##_u },
+#define E(nm, n, ar) { #nm, n, rm_chemprops_##nm##_propagate, rm_chemprops_##nm##_propagate_f32, { .ar = rm_chemprops_##nm##_u } },
 static const Entry TABLE[] = {
-    E(cg_tc, 1, 0)
-    E(cg_pc, 1, 0)
-    E(cg_vc, 1, 0)
-    E(cg_tb, 1, 0)
-    E(cg_tm, 1, 0)
-    E(cg_omega, 1, 0)
-    E(rackett_volume, 4, 0)
-    E(rackett_volume_ref, 5, 0)
-    E(costald_volume, 4, 0)
-    E(joback_tb, 1, 0)
-    E(joback_tm, 1, 0)
-    E(joback_tc, 2, 0)
-    E(joback_pc, 2, 0)
-    E(joback_vc, 1, 0)
-    E(joback_hf, 1, 0)
-    E(joback_gf, 1, 0)
-    E(joback_hvap, 1, 0)
-    E(joback_hfus, 1, 0)
-    E(lydersen_tc, 2, 0)
-    E(lydersen_pc, 2, 0)
-    E(lydersen_vc, 1, 0)
-    E(letsou_stiel_viscosity, 5, 0)
-    E(chapman_enskog_viscosity, 4, 0)
-    E(sato_riedel_conductivity, 4, 0)
-    E(eucken_conductivity, 3, 0)
-    E(eucken_modified_conductivity, 3, 0)
-    E(antoine_pressure, 4, 0)
-    E(antoine_temperature, 4, 0)
-    E(lee_kesler_pressure, 4, 0)
-    E(ambrose_walton_pressure, 4, 0)
-    E(acentric_factor, 2, 0)
-    E(lee_kesler_acentric, 3, 0)
-    E(watson_enthalpy, 5, 0)
-    E(pitzer_enthalpy, 3, 0)
-    E(riedel_enthalpy, 3, 0)
-    E(chen_enthalpy, 3, 0)
-    E(lorentz_sigma, 2, 0)
-    E(berthelot_epsilon, 3, 0)
+    E(cg_tc, 1, u1)
+    E(cg_pc, 1, u1)
+    E(cg_vc, 1, u1)
+    E(cg_tb, 1, u1)
+    E(cg_tm, 1, u1)
+    E(cg_omega, 1, u1)
+    E(rackett_volume, 4, u4)
+    E(rackett_volume_ref, 5, u5)
+    E(costald_volume, 4, u4)
+    E(joback_tb, 1, u1)
+    E(joback_tm, 1, u1)
+    E(joback_tc, 2, u2)
+    E(joback_pc, 2, u2)
+    E(joback_vc, 1, u1)
+    E(joback_hf, 1, u1)
+    E(joback_gf, 1, u1)
+    E(joback_hvap, 1, u1)
+    E(joback_hfus, 1, u1)
+    E(lydersen_tc, 2, u2)
+    E(lydersen_pc, 2, u2)
+    E(lydersen_vc, 1, u1)
+    E(letsou_stiel_viscosity, 5, u5)
+    E(chapman_enskog_viscosity, 4, u4)
+    E(sato_riedel_conductivity, 4, u4)
+    E(eucken_conductivity, 3, u3)
+    E(eucken_modified_conductivity, 3, u3)
+    E(antoine_pressure, 4, u4)
+    E(antoine_temperature, 4, u4)
+    E(lee_kesler_pressure, 4, u4)
+    E(ambrose_walton_pressure, 4, u4)
+    E(acentric_factor, 2, u2)
+    E(lee_kesler_acentric, 3, u3)
+    E(watson_enthalpy, 5, u5)
+    E(pitzer_enthalpy, 3, u3)
+    E(riedel_enthalpy, 3, u3)
+    E(chen_enthalpy, 3, u3)
+    E(lorentz_sigma, 2, u2)
+    E(berthelot_epsilon, 3, u3)
 };
 #undef E
 #define COUNT (sizeof TABLE / sizeof TABLE[0])
@@ -73,11 +74,11 @@ static int32_t call_u(const Entry *e, const double *x, const double *s, O *out, 
     int i;
     for (i = 0; i < e->n; i++) { m[i].value = x[i]; m[i].std_dev = s[i]; }
     switch (e->n) {
-    case 1: return ((U1)e->u)(m[0], out, d);
-    case 2: return ((U2)e->u)(m[0], m[1], out, d);
-    case 3: return ((U3)e->u)(m[0], m[1], m[2], out, d);
-    case 4: return ((U4)e->u)(m[0], m[1], m[2], m[3], out, d);
-    default: return ((U5)e->u)(m[0], m[1], m[2], m[3], m[4], out, d);
+    case 1: return e->u.u1(m[0], out, d);
+    case 2: return e->u.u2(m[0], m[1], out, d);
+    case 3: return e->u.u3(m[0], m[1], m[2], out, d);
+    case 4: return e->u.u4(m[0], m[1], m[2], m[3], out, d);
+    default: return e->u.u5(m[0], m[1], m[2], m[3], m[4], out, d);
     }
 }
 
