@@ -393,3 +393,26 @@ func TestSecondGroupBoundaries(t *testing.T) {
 		t.Error("pitzer value bits")
 	}
 }
+
+// Given docs/go.md, when it is read, then the plain example comes first without uncertainty,
+// and a later section shows both calls side by side and says plain calls do not change.
+func TestDocsGoUncertaintySection(t *testing.T) {
+	data, err := os.ReadFile("../docs/go.md")
+	if err != nil {
+		t.Skip("the module stands alone: no guide to check")
+	}
+	doc := string(data)
+	ex := strings.Index(doc, "\n## Example\n")
+	un := strings.Index(doc, "\n## Uncertainty\n")
+	if ex < 0 || un < ex {
+		t.Fatalf("sections out of order: example %d, uncertainty %d", ex, un)
+	}
+	if strings.Contains(strings.ToLower(doc[ex:un]), "uncertain") {
+		t.Error("the plain example discusses uncertainty")
+	}
+	for _, s := range []string{"side by side", "The plain calls do not change", "LydersenTcU(", "LydersenTc(300.0, 0.25)"} {
+		if !strings.Contains(doc[un:], s) {
+			t.Errorf("uncertainty section lacks %q", s)
+		}
+	}
+}

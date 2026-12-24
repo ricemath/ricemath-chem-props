@@ -12,6 +12,8 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 - New in the Rust crate: the temperature for a given value of the Wagner and DIPPR forms (`inverse` module), and the Kay and Lorentz-Berthelot mixture rules (`mixture` module).
 - New in the Go module: the same 14 functions (`WagnerTemperature`, `Wagner36Temperature`, `Dippr100Temperature` to `Dippr107Temperature`, `KayTc`, `KayPc`, `KayOmega`, `LorentzSigma`, `BerthelotEpsilon`).
 
+- New in the Go module: `U` and `Propagate` forms with a standard deviation for the 19 remaining scalar functions in scope of `docs/uncertainty-scope.md` (`LydersenPc` to `ChenEnthalpy`), so all 39 have both forms. The plain functions do not change.
+
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 
 - With the optional `simd` feature, batch polynomials use NEON on ARM64.
