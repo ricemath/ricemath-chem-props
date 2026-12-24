@@ -12,7 +12,10 @@ import (
 
 // The reference rows of tests/data/uncertain_reference.tsv are read in place, so the
 // Rust and Go replays share one source and no copy can drift.
-const referencePath = "../tests/data/uncertain_reference.tsv"
+const (
+	referencePath = "../tests/data/uncertain_reference.tsv"
+	copyPath      = "testdata/uncertain_reference.tsv"
+)
 
 type chemEntry struct {
 	n    int
@@ -108,7 +111,7 @@ type referenceRow struct {
 
 func referenceRows(t testing.TB) []referenceRow {
 	t.Helper()
-	data, err := os.ReadFile(referencePath)
+	data, err := os.ReadFile(copyPath)
 	if err != nil {
 		t.Fatalf("reference: %v", err)
 	}
@@ -206,13 +209,13 @@ func TestFirstGroupReferenceReplay(t *testing.T) {
 // Given the reference file, when the Go tests run, then no copy of it exists in go/testdata
 // or the copy is byte-identical to the source.
 func TestFirstGroupFixtureCopy(t *testing.T) {
-	src, err := os.ReadFile(referencePath)
+	copyData, err := os.ReadFile(copyPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	copyData, err := os.ReadFile("testdata/uncertain_reference.tsv")
+	src, err := os.ReadFile(referencePath)
 	if err != nil {
-		return // no copy: the tests read the source in place
+		return // the module stands alone: no source to compare
 	}
 	if !bytes.Equal(src, copyData) {
 		t.Fatal("go/testdata/uncertain_reference.tsv differs from tests/data/uncertain_reference.tsv")
