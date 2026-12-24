@@ -55,7 +55,7 @@ fn every_c_propagate_function_has_a_java_method() {
 }
 
 #[test]
-fn java_files_name_no_third_party_and_change_only_allowed_trees() {
+fn java_sources_import_only_the_jdk_and_the_package() {
     // Given the Java sources, when read, then they import only the JDK and the package.
     let dir = root().join("java/src/main/java/com/ricemath/chemprops");
     let Ok(entries) = fs::read_dir(&dir) else {
