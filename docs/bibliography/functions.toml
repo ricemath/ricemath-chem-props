@@ -1,0 +1,510 @@
+["cg_tc"]
+kind = "published"
+method = "docs/methods/constantinou_gani.md#cg_tc"
+refs = [
+  { work = "constantinou1994", locator = "missing", read = "none", role = "formula" },
+]
+
+["cg_pc"]
+kind = "published"
+method = "docs/methods/constantinou_gani.md#cg_pc"
+refs = [
+  { work = "constantinou1994", locator = "missing", read = "none", role = "formula" },
+]
+
+["cg_vc"]
+kind = "published"
+method = "docs/methods/constantinou_gani.md#cg_vc"
+refs = [
+  { work = "constantinou1994", locator = "missing", read = "none", role = "formula" },
+]
+
+["cg_tb"]
+kind = "published"
+method = "docs/methods/constantinou_gani.md#cg_tb"
+refs = [
+  { work = "constantinou1994", locator = "missing", read = "none", role = "formula" },
+]
+
+["cg_tm"]
+kind = "published"
+method = "docs/methods/constantinou_gani.md#cg_tm"
+refs = [
+  { work = "constantinou1994", locator = "missing", read = "none", role = "formula" },
+]
+
+["cg_omega"]
+kind = "published"
+method = "docs/methods/constantinou_gani.md#cg_omega"
+refs = [
+  { work = "constantinou1995", locator = "missing", read = "none", role = "formula" },
+]
+
+["cg_tc_u"]
+kind = "same-as"
+of = "cg_tc"
+
+["cg_tc_propagate"]
+kind = "same-as"
+of = "cg_tc"
+
+["cg_pc_u"]
+kind = "same-as"
+of = "cg_pc"
+
+["cg_pc_propagate"]
+kind = "same-as"
+of = "cg_pc"
+
+["cg_vc_u"]
+kind = "same-as"
+of = "cg_vc"
+
+["cg_vc_propagate"]
+kind = "same-as"
+of = "cg_vc"
+
+["cg_tb_u"]
+kind = "same-as"
+of = "cg_tb"
+
+["cg_tb_propagate"]
+kind = "same-as"
+of = "cg_tb"
+
+["cg_tm_u"]
+kind = "same-as"
+of = "cg_tm"
+
+["cg_tm_propagate"]
+kind = "same-as"
+of = "cg_tm"
+
+["cg_omega_u"]
+kind = "same-as"
+of = "cg_omega"
+
+["cg_omega_propagate"]
+kind = "same-as"
+of = "cg_omega"
+
+["rackett_volume"]
+kind = "published"
+method = "docs/methods/density.md#rackett_volume"
+refs = [
+  { work = "rackett1970", locator = "missing", read = "none", role = "formula" },
+  { work = "spencer1972", locator = "missing", read = "none", role = "formula" },
+]
+
+["rackett_volume_ref"]
+kind = "derived"
+method = "docs/methods/density.md#rackett_volume_ref"
+refs = [
+  { work = "rackett1970", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived from the equation of rackett_volume by a ratio at two temperatures; the starting equation is the one of rackett_volume, whose source is not read."
+
+["costald_volume"]
+kind = "published"
+method = "docs/methods/density.md#costald_volume"
+refs = [
+  { work = "hankinson1979", locator = "missing", read = "none", role = "formula" },
+]
+
+["rackett_volume_u"]
+kind = "same-as"
+of = "rackett_volume"
+
+["rackett_volume_propagate"]
+kind = "same-as"
+of = "rackett_volume"
+
+["rackett_volume_ref_u"]
+kind = "same-as"
+of = "rackett_volume_ref"
+
+["rackett_volume_ref_propagate"]
+kind = "same-as"
+of = "rackett_volume_ref"
+
+["costald_volume_u"]
+kind = "same-as"
+of = "costald_volume"
+
+["costald_volume_propagate"]
+kind = "same-as"
+of = "costald_volume"
+
+["dippr_100"]
+kind = "published"
+method = "docs/methods/dippr.md#dippr_100"
+refs = [
+  { work = "dippr801", locator = "missing", read = "none", role = "formula" },
+]
+note = "Only a paid standard; closed by the owner's decision of 2026-12-25. DIPPR 801 is a paid database; it is treated here as the owner's decision treats a paid standard."
+
+["dippr_101"]
+kind = "published"
+method = "docs/methods/dippr.md#dippr_101"
+refs = [
+  { work = "dippr801", locator = "missing", read = "none", role = "formula" },
+]
+note = "Only a paid standard; closed by the owner's decision of 2026-12-25. DIPPR 801 is a paid database; it is treated here as the owner's decision treats a paid standard."
+
+["dippr_102"]
+kind = "published"
+method = "docs/methods/dippr.md#dippr_102"
+refs = [
+  { work = "dippr801", locator = "missing", read = "none", role = "formula" },
+]
+note = "Only a paid standard; closed by the owner's decision of 2026-12-25. DIPPR 801 is a paid database; it is treated here as the owner's decision treats a paid standard."
+
+["dippr_104"]
+kind = "published"
+method = "docs/methods/dippr.md#dippr_104"
+refs = [
+  { work = "dippr801", locator = "missing", read = "none", role = "formula" },
+]
+note = "Only a paid standard; closed by the owner's decision of 2026-12-25. DIPPR 801 is a paid database; it is treated here as the owner's decision treats a paid standard."
+
+["dippr_105"]
+kind = "published"
+method = "docs/methods/dippr.md#dippr_105"
+refs = [
+  { work = "dippr801", locator = "missing", read = "none", role = "formula" },
+]
+note = "Only a paid standard; closed by the owner's decision of 2026-12-25. DIPPR 801 is a paid database; it is treated here as the owner's decision treats a paid standard."
+
+["dippr_106"]
+kind = "published"
+method = "docs/methods/dippr.md#dippr_106"
+refs = [
+  { work = "dippr801", locator = "missing", read = "none", role = "formula" },
+]
+note = "Only a paid standard; closed by the owner's decision of 2026-12-25. DIPPR 801 is a paid database; it is treated here as the owner's decision treats a paid standard."
+
+["dippr_107"]
+kind = "published"
+method = "docs/methods/dippr.md#dippr_107"
+refs = [
+  { work = "dippr801", locator = "missing", read = "none", role = "formula" },
+]
+note = "Only a paid standard; closed by the owner's decision of 2026-12-25. DIPPR 801 is a paid database; it is treated here as the owner's decision treats a paid standard."
+
+["joback_tb"]
+kind = "published"
+method = "docs/methods/joback.md#joback_tb"
+refs = [
+  { work = "joback1987", locator = "missing", read = "none", role = "formula" },
+]
+
+["joback_tm"]
+kind = "published"
+method = "docs/methods/joback.md#joback_tm"
+refs = [
+  { work = "joback1987", locator = "missing", read = "none", role = "formula" },
+]
+
+["joback_tc"]
+kind = "published"
+method = "docs/methods/joback.md#joback_tc"
+refs = [
+  { work = "joback1987", locator = "missing", read = "none", role = "formula" },
+]
+
+["joback_pc"]
+kind = "published"
+method = "docs/methods/joback.md#joback_pc"
+refs = [
+  { work = "joback1987", locator = "missing", read = "none", role = "formula" },
+]
+
+["joback_vc"]
+kind = "published"
+method = "docs/methods/joback.md#joback_vc"
+refs = [
+  { work = "joback1987", locator = "missing", read = "none", role = "formula" },
+]
+
+["joback_hf"]
+kind = "published"
+method = "docs/methods/joback.md#joback_hf"
+refs = [
+  { work = "joback1987", locator = "missing", read = "none", role = "formula" },
+]
+
+["joback_gf"]
+kind = "published"
+method = "docs/methods/joback.md#joback_gf"
+refs = [
+  { work = "joback1987", locator = "missing", read = "none", role = "formula" },
+]
+
+["joback_hvap"]
+kind = "published"
+method = "docs/methods/joback.md#joback_hvap"
+refs = [
+  { work = "joback1987", locator = "missing", read = "none", role = "formula" },
+]
+
+["joback_hfus"]
+kind = "published"
+method = "docs/methods/joback.md#joback_hfus"
+refs = [
+  { work = "joback1987", locator = "missing", read = "none", role = "formula" },
+]
+
+["joback_cp"]
+kind = "published"
+method = "docs/methods/joback.md#joback_cp"
+refs = [
+  { work = "joback1987", locator = "missing", read = "none", role = "formula" },
+]
+
+["joback_viscosity"]
+kind = "published"
+method = "docs/methods/joback.md#joback_viscosity"
+refs = [
+  { work = "joback1987", locator = "missing", read = "none", role = "formula" },
+]
+
+["joback_tb_u"]
+kind = "same-as"
+of = "joback_tb"
+
+["joback_tb_propagate"]
+kind = "same-as"
+of = "joback_tb"
+
+["joback_tm_u"]
+kind = "same-as"
+of = "joback_tm"
+
+["joback_tm_propagate"]
+kind = "same-as"
+of = "joback_tm"
+
+["joback_tc_u"]
+kind = "same-as"
+of = "joback_tc"
+
+["joback_tc_propagate"]
+kind = "same-as"
+of = "joback_tc"
+
+["joback_pc_u"]
+kind = "same-as"
+of = "joback_pc"
+
+["joback_pc_propagate"]
+kind = "same-as"
+of = "joback_pc"
+
+["joback_vc_u"]
+kind = "same-as"
+of = "joback_vc"
+
+["joback_vc_propagate"]
+kind = "same-as"
+of = "joback_vc"
+
+["joback_hf_u"]
+kind = "same-as"
+of = "joback_hf"
+
+["joback_hf_propagate"]
+kind = "same-as"
+of = "joback_hf"
+
+["joback_gf_u"]
+kind = "same-as"
+of = "joback_gf"
+
+["joback_gf_propagate"]
+kind = "same-as"
+of = "joback_gf"
+
+["joback_hvap_u"]
+kind = "same-as"
+of = "joback_hvap"
+
+["joback_hvap_propagate"]
+kind = "same-as"
+of = "joback_hvap"
+
+["joback_hfus_u"]
+kind = "same-as"
+of = "joback_hfus"
+
+["joback_hfus_propagate"]
+kind = "same-as"
+of = "joback_hfus"
+
+["lydersen_tc"]
+kind = "published"
+method = "docs/methods/lydersen.md#lydersen_tc"
+refs = [
+  { work = "lydersen1955", locator = "missing", read = "none", role = "formula" },
+]
+
+["lydersen_pc"]
+kind = "published"
+method = "docs/methods/lydersen.md#lydersen_pc"
+refs = [
+  { work = "lydersen1955", locator = "missing", read = "none", role = "formula" },
+]
+
+["lydersen_vc"]
+kind = "published"
+method = "docs/methods/lydersen.md#lydersen_vc"
+refs = [
+  { work = "lydersen1955", locator = "missing", read = "none", role = "formula" },
+]
+
+["lydersen_tc_u"]
+kind = "same-as"
+of = "lydersen_tc"
+
+["lydersen_tc_propagate"]
+kind = "same-as"
+of = "lydersen_tc"
+
+["lydersen_pc_u"]
+kind = "same-as"
+of = "lydersen_pc"
+
+["lydersen_pc_propagate"]
+kind = "same-as"
+of = "lydersen_pc"
+
+["lydersen_vc_u"]
+kind = "same-as"
+of = "lydersen_vc"
+
+["lydersen_vc_propagate"]
+kind = "same-as"
+of = "lydersen_vc"
+
+["kay_tc"]
+kind = "definition"
+method = "docs/methods/mixture.md#kay_tc"
+
+["kay_pc"]
+kind = "definition"
+method = "docs/methods/mixture.md#kay_pc"
+
+["kay_omega"]
+kind = "definition"
+method = "docs/methods/mixture.md#kay_omega"
+
+["lorentz_sigma"]
+kind = "definition"
+method = "docs/methods/mixture.md#lorentz_sigma"
+
+["berthelot_epsilon"]
+kind = "definition"
+method = "docs/methods/mixture.md#berthelot_epsilon"
+
+["group_sum"]
+kind = "definition"
+method = "docs/methods/groups.md#group_sum"
+
+["is_inchikey"]
+kind = "definition"
+method = "docs/methods/compound.md#is_inchikey"
+
+["Compound::new"]
+kind = "definition"
+method = "docs/methods/compound.md#compoundnew"
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+
+["force_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/lib.md#force_scalar_kernel"
+
+["parse_record"]
+kind = "definition"
+method = "docs/methods/loader.md#parse_record"
+
+["record_eval"]
+kind = "definition"
+method = "docs/methods/loader.md#record_eval"
+
+["Compound::*"]
+kind = "definition"
+method = "docs/methods/compound.md#compound-accessors"
+
+["wagner_temperature"]
+kind = "derived"
+method = "docs/methods/inverse.md#wagner_temperature"
+
+["wagner36_temperature"]
+kind = "derived"
+method = "docs/methods/inverse.md#wagner36_temperature"
+
+["dippr_100_temperature"]
+kind = "derived"
+method = "docs/methods/inverse.md#dippr_100_temperature"
+
+["dippr_101_temperature"]
+kind = "derived"
+method = "docs/methods/inverse.md#dippr_101_temperature"
+
+["dippr_102_temperature"]
+kind = "derived"
+method = "docs/methods/inverse.md#dippr_102_temperature"
+
+["dippr_104_temperature"]
+kind = "derived"
+method = "docs/methods/inverse.md#dippr_104_temperature"
+
+["dippr_105_temperature"]
+kind = "derived"
+method = "docs/methods/inverse.md#dippr_105_temperature"
+
+["dippr_107_temperature"]
+kind = "derived"
+method = "docs/methods/inverse.md#dippr_107_temperature"
+
+["dippr_106_temperature"]
+kind = "derived"
+method = "docs/methods/inverse.md#dippr_106_temperature"
+
+["record_eval_u"]
+kind = "same-as"
+of = "record_eval"
+
+["record_eval_propagate"]
+kind = "same-as"
+of = "record_eval"
+
+["lorentz_sigma_u"]
+kind = "same-as"
+of = "lorentz_sigma"
+
+["lorentz_sigma_propagate"]
+kind = "same-as"
+of = "lorentz_sigma"
+
+["berthelot_epsilon_u"]
+kind = "same-as"
+of = "berthelot_epsilon"
+
+["berthelot_epsilon_propagate"]
+kind = "same-as"
+of = "berthelot_epsilon"
+
+["dippr_100_batch"]
+kind = "same-as"
+of = "dippr_100"
+
+["nasa7_cp_r_batch"]
+kind = "same-as"
+of = "nasa7_cp_r"
+
+["shomate_cp_batch"]
+kind = "same-as"
+of = "shomate_cp"

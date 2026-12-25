@@ -14,9 +14,11 @@ formula: "module doc of src/density.rs"
 range_note: "0 < t <= tc; t_ref <= tc; COSTALD: 0.25 <= t/tc <= 0.95"
 citations:
   - source: "Rackett, H. G. (1970), Equation of state for saturated liquids, J. Chem. Eng. Data 15; Spencer, C. F. and Danner, R. P. (1972), J. Chem. Eng. Data 17; the forms as recalled; papers not read"
+    work: rackett1970
     locator: "missing"
     read: none
   - source: "Hankinson, R. W. and Thomson, G. H. (1979), A new correlation for saturated densities of liquids and their mixtures, AIChE J. 25; the constants as recalled; paper not read"
+    work: hankinson1979
     locator: "missing"
     read: none
 validation:

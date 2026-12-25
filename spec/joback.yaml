@@ -22,6 +22,7 @@ formula: "module doc of src/joback.rs"
 range_note: "sums finite; tb, atoms, mw, t > 0; SI results"
 citations:
   - source: "Joback, K. G. and Reid, R. C. (1987), Estimation of pure-component properties from group-contributions, Chem. Eng. Commun. 57; the equation constants as recalled; paper not read; no group table in the crate"
+    work: joback1987
     locator: "missing"
     read: none
 validation:
