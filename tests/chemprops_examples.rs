@@ -18,7 +18,11 @@ fn plain_calls_come_first_then_measured_section() {
         let m = text.find("## Measured inputs").expect("measured section");
         assert!(q < m, "{rel}");
         assert!(!text[..m].to_lowercase().contains("uncertain"), "{rel}");
-        assert!(text[m..].contains("plain calls do not change") || text[m..].contains("Plain calls do not change"), "{rel}");
+        assert!(
+            text[m..].contains("plain calls do not change")
+                || text[m..].contains("Plain calls do not change"),
+            "{rel}"
+        );
     }
     assert!(read("docs/python.md").contains("plain calls do not change"));
 }
