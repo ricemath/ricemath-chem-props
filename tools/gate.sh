@@ -691,7 +691,7 @@ PATH="$PATH_BEFORE_R"
 step "Fortran: build and run all tests of fortran/ against the C library (fpm, gfortran)"
 PATH_BEFORE_FORTRAN="$PATH"
 export PATH="$PATH:$HOME/.local/rlang/bin"
-require_tool fpm
+command -v fpm >/dev/null 2>&1 || fail "required tool fpm is not installed (put it on PATH or in $HOME/.local/rlang/bin)"
 if [ -z "${FPM_FC:-}" ]; then
   command -v gfortran >/dev/null 2>&1 || command -v x86_64-conda-linux-gnu-gfortran >/dev/null 2>&1 || fail "required tool gfortran is not installed"
 fi
