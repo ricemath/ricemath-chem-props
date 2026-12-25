@@ -1,3 +1,4 @@
+with Ada.Numerics.Generic_Elementary_Functions;
 with Interfaces;
 with Ricemath_Chem_Props.Dippr;
 with Ricemath_Chem_Props.Nasa;
@@ -366,5 +367,185 @@ is
            N.Fail (Invalid ("t", "must be in the record temperature range"));
       end if;
       return Done (Eval);
+   end Record_Eval;
+
+   package Lm is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+
+   --  The slope of the correlation of Rec in t, and the lower and upper
+   --  limit of t for the near_limit note.
+   procedure Record_Slope
+     (Rec : Line_Record; T : Long_Float; Slope, Lo, Hi : out Long_Float)
+   is
+      C    : Coefficients renames Rec.Coefficient;
+      A    : constant Long_Float := C (1);
+      B    : constant Long_Float := C (2);
+      Cc   : constant Long_Float := C (3);
+      D    : constant Long_Float := C (4);
+      E    : constant Long_Float := C (5);
+      F    : constant Long_Float := C (6);
+      Ln10 : constant Long_Float := 2.302_585_092_994_045_684;
+      function Pw (X, Y : Long_Float) return Long_Float
+      is (Lm."**" (X, Y));
+   begin
+      Lo := Rec.Tmin;
+      Hi := Rec.Tmax;
+      case Rec.Kind is
+         when Antoine             =>
+            declare
+               Dd : constant Long_Float := T + Cc;
+               P  : constant Long_Float := Lm.Exp ((A - B / Dd) * Ln10);
+            begin
+               Slope := P * Ln10 * B / (Dd * Dd);
+               Lo := Long_Float'Max (Lo, -Cc);
+            end;
+
+         when Wagner25 | Wagner36 =>
+            declare
+               E3  : constant Long_Float :=
+                 (if Rec.Kind = Wagner25 then 2.5 else 3.0);
+               E4  : constant Long_Float :=
+                 (if Rec.Kind = Wagner25 then 5.0 else 6.0);
+               Tau : constant Long_Float := (E - T) / E;
+               S   : constant Long_Float :=
+                 ((A * Tau + B * Pw (Tau, 1.5)) + Cc * Pw (Tau, E3))
+                 + D * Pw (Tau, E4);
+               Ds  : constant Long_Float :=
+                 ((A + 1.5 * B * Lm.Sqrt (Tau))
+                  + (E3 * Cc) * Pw (Tau, E3 - 1.0))
+                 + (E4 * D) * Pw (Tau, E4 - 1.0);
+               P   : constant Long_Float := F * Lm.Exp ((E / T) * S);
+            begin
+               Slope := P * (-(E / (T * T)) * S - Ds / T);
+               Hi := Long_Float'Min (Hi, E);
+            end;
+
+         when Dippr100 | Nasa7    =>
+            Slope := ((4.0 * E * T + 3.0 * D) * T + 2.0 * Cc) * T + B;
+
+         when Dippr101            =>
+            declare
+               Y : constant Long_Float :=
+                 Lm.Exp (((A + B / T) + Cc * Lm.Log (T)) + D * Pw (T, E));
+            begin
+               Slope :=
+                 Y * ((-B / (T * T) + Cc / T) + (D * E) * Pw (T, E - 1.0));
+            end;
+
+         when Dippr102            =>
+            declare
+               Q  : constant Long_Float := (1.0 + Cc / T) + D / (T * T);
+               Dq : constant Long_Float :=
+                 -Cc / (T * T) - (2.0 * D) / (T * T * T);
+               Y  : constant Long_Float := (A * Pw (T, B)) / Q;
+            begin
+               Slope := Y * B / T - Y * Dq / Q;
+            end;
+
+         when Dippr104            =>
+            declare
+               T2 : constant Long_Float := T * T;
+               T4 : constant Long_Float := T2 * T2;
+               T9 : constant Long_Float := T4 * T4 * T;
+            begin
+               Slope :=
+                 ((-B / T2 - (3.0 * Cc) / T4) - (8.0 * D) / T9)
+                 - (9.0 * E) / (T9 * T);
+            end;
+
+         when Dippr105            =>
+            declare
+               W : constant Long_Float := (Cc - T) / Cc;
+               Y : constant Long_Float := A / Pw (B, 1.0 + Pw (W, D));
+            begin
+               Slope := Y * Lm.Log (B) * D * Pw (W, D - 1.0) / Cc;
+               Hi := Long_Float'Min (Hi, Cc);
+            end;
+
+         when Dippr106            =>
+            declare
+               W   : constant Long_Float := (F - T) / F;
+               Tr  : constant Long_Float := T / F;
+               Ex  : constant Long_Float :=
+                 ((B + Cc * Tr) + D * (Tr * Tr)) + E * (Tr * Tr * Tr);
+               Dex : constant Long_Float :=
+                 ((Cc + 2.0 * D * Tr) + 3.0 * E * (Tr * Tr)) / F;
+               Y   : constant Long_Float := A * Pw (W, Ex);
+            begin
+               Slope := Y * (Dex * Lm.Log (W) - Ex / (F * W));
+               Hi := Long_Float'Min (Hi, F);
+            end;
+
+         when Dippr107            =>
+            declare
+               Us               : constant Long_Float := Cc / T;
+               Vs               : constant Long_Float := E / T;
+               Sh               : constant Long_Float := Lm.Sinh (Us);
+               Ch               : constant Long_Float := Lm.Cosh (Vs);
+               Ru, Dru, Rv, Drv : Long_Float;
+            begin
+               if abs Sh > Long_Float'Last then
+                  Ru := 0.0;
+                  Dru := 0.0;
+               else
+                  Ru := Us / Sh;
+                  Dru := (Sh - Us * Lm.Cosh (Us)) / (Sh * Sh);
+               end if;
+               if abs Ch > Long_Float'Last then
+                  Rv := 0.0;
+                  Drv := 0.0;
+               else
+                  Rv := Vs / Ch;
+                  Drv := (Ch - Vs * Lm.Sinh (Vs)) / (Ch * Ch);
+               end if;
+               Slope :=
+                 B
+                 * (2.0 * Ru * Dru)
+                 * (-Cc / (T * T))
+                 + D * (2.0 * Rv * Drv) * (-E / (T * T));
+            end;
+
+         when Shomate             =>
+            declare
+               S : constant Long_Float := T / 1000.0;
+            begin
+               Slope :=
+                 (B + S * (2.0 * Cc + 3.0 * S * D) - (2.0 * E) / (S * S * S))
+                 / 1000.0;
+            end;
+      end case;
+   end Record_Slope;
+
+   function Record_Eval
+     (Rec : Line_Record; T : U.Measured; R : U.Matrix_Access := null)
+      return U.Propagated
+   is
+      V : constant U.Measured_Array := [1 => T];
+   begin
+      U.Check (V, R);
+      declare
+         P : constant Result := Record_Eval (Rec, T.Value);
+      begin
+         if not P.Ok then
+            raise U.Uncertain_Error with Message (P.Err);
+         end if;
+         declare
+            Slope, Lo, Hi : Long_Float;
+            Us            : constant Long_Float := Long_Float (T.Std_Dev);
+            Xs            : constant Long_Float := Long_Float (T.Value);
+         begin
+            Record_Slope (Rec, Xs, Slope, Lo, Hi);
+            return
+              U.Build
+                (P.Item,
+                 [1 => Real (Slope)],
+                 V,
+                 R,
+                 (if Us > 0.0
+                    and then (Xs - 2.0 * Us < Long_Float'Max (Lo, 0.0)
+                              or else Xs + 2.0 * Us > Hi)
+                  then "t"
+                  else ""));
+         end;
+      end;
    end Record_Eval;
 end Ricemath_Chem_Props.Loader;
