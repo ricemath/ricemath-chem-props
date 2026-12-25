@@ -172,7 +172,7 @@ assert.ok(Math.abs(t - 300) < 1e-12);
 assert.throws(() => m.f64.cgTc(0), e => e instanceof ChemPropsError && e.status === 257 && e.code === 'invalid_input' && e.input === 'sum');
 assert.throws(() => m.f64.call('unknown', []), e => e instanceof ChemPropsError && e.status === 100);
 const d = readFileSync('wasm/js/chem-props.d.ts', 'utf8').split('export interface Functions {')[1].split('\n}')[0];
-assert.deepEqual([...d.matchAll(/^  (\w+)\(/gm)].map(x => x[1]).sort(), Object.keys(m.f64).sort());
+assert.deepEqual([...new Set([...d.matchAll(/^  (\w+)\(/gm)].map(x => x[1]))].sort(), Object.keys(m.f64).sort());
 console.log(p, t, 'wrapper smoke: PASS');
 JS
 ```
@@ -258,3 +258,30 @@ The 14 inverse and mixture functions are available in both precisions. See the [
 | 71 | `kay_omega` | `n, x[n], omega[]` |
 | 72 | `lorentz_sigma` | `sigma_i, sigma_j` |
 | 73 | `berthelot_epsilon` | `eps_i, eps_j, k_ij` |
+
+## Numbers with an uncertainty
+
+Plain calls do not change. A named member also takes `{ value, stdDev }` records in place of
+numbers, in the same argument order, for the scalar functions of `docs/uncertainty-scope.md`.
+The wrapper checks for records only after the plain path finds a value that is not a number.
+Both calls, side by side:
+
+```js
+const plain = m.f64.lorentzSigma(3, 4);                                       // 3.5
+const r = m.f64.lorentzSigma({ value: 3, stdDev: 0.1 }, { value: 4, stdDev: 0.1 });
+// r.value 3.5, r.stdDev 0.0707..., r.gradient [0.5, 0.5]
+```
+
+The inputs are independent by default (identity correlation): the variance is the sum of
+`(gradient[i] * stdDev[i])^2`. To give correlations, call
+`m.f64.propagate('lorentz_sigma', [a, b], [[1, 1], [1, 1]])`: the variance is then the full
+sum over i and j of `gradient[i] * gradient[j] * stdDev[i] * stdDev[j] * r[i][j]`. With
+`a.stdDev = b.stdDev = 0.1` and full correlation, `stdDev` is `|0.5 * 0.1 + 0.5 * 0.1|` = 0.1,
+where independent inputs give 0.0707....
+
+The module exports `rm_chemprops_wasm_propagate(function)` and `rm_chemprops_wasm_propagate_f32`
+for this. Put the values, the standard deviations and, optionally, the row-major correlation
+matrix in the argument buffer (function 59, `record_eval`, takes the 13 record numbers first).
+The result is `[value, stdDev, warning, ...gradient]`; `warning` is the 1-based position of the
+input whose interval leaves its range, or 0. Failures use the error detail of the plain calls.
+A RiceMath `Uncertain` object is refused because it would lose its correlations.
