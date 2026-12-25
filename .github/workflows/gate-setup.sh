@@ -8,7 +8,7 @@ sudo apt-get update
 sudo apt-get install -y binutils build-essential clang-tidy cppcheck \
   gcc-mingw-w64-x86-64 \
   libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl \
-  octave perltidy wine openjdk-25-jdk dotnet-sdk-10.0 \
+  octave perltidy wine openjdk-25-jdk dotnet-sdk-10.0 r-base-core r-cran-testthat gfortran gnucobol3 \
   "python3-venv=$(dpkg-query --show --showformat='${Version}' python3)"
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3

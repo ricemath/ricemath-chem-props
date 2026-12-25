@@ -56,6 +56,7 @@ if (process.argv.includes('--check-actions')) {
       gofumpt: 'go:mvdan.cc/gofumpt', goimports: 'go:golang.org/x/tools/cmd/goimports',
       staticcheck: 'go:honnef.co/go/tools/cmd/staticcheck',
       'golangci-lint': 'go:github.com/golangci/golangci-lint/v2/cmd/golangci-lint',
+      cobc: 'apt:gnucobol3', R: 'apt:r-base-core', Rscript: 'apt:r-base-core',
       cargo: 'rust', rustup: 'rust', go: 'go', node: 'node',
     };
     // Ubuntu 24.04 provides these interpreters and POSIX utilities.

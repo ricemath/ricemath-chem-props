@@ -91,4 +91,139 @@ package body Ricemath_Chem_Props.Joback is
         - 11.202;
       return N.Finish (M.Item * N.Exponential (E));
    end Joback_Viscosity;
+
+   function F64 (X : Real) return Long_Float
+   is (Long_Float (X));
+
+   --  One sum input with a constant slope.
+   function Sum_Form
+     (P     : Result;
+      Sum   : U.Measured;
+      R     : U.Matrix_Access;
+      Slope : Long_Float;
+      Low   : Long_Float) return U.Propagated
+   is
+      V : constant U.Measured_Array := [1 => Sum];
+   begin
+      U.Check (V, R);
+      if not P.Ok then
+         raise U.Uncertain_Error with Message (P.Err);
+      end if;
+      return
+        U.Build
+          (P.Item,
+           [1 => Real (Slope)],
+           V,
+           R,
+           (if U.Below (F64 (Sum.Value), F64 (Sum.Std_Dev), Low)
+            then "sum"
+            else ""));
+   end Sum_Form;
+
+   function Joback_Tb
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated
+   is (Sum_Form (Joback_Tb (Sum.Value), Sum, R, 1.0, -198.0));
+
+   function Joback_Tm
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated
+   is (Sum_Form (Joback_Tm (Sum.Value), Sum, R, 1.0, -122.5));
+
+   function Joback_Vc
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated
+   is (Sum_Form (Joback_Vc (Sum.Value), Sum, R, 1.0e-6, -17.5));
+
+   function Joback_Hf
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated
+   is (Sum_Form (Joback_Hf (Sum.Value), Sum, R, 1.0e3, Long_Float'First));
+
+   function Joback_Gf
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated
+   is (Sum_Form (Joback_Gf (Sum.Value), Sum, R, 1.0e3, Long_Float'First));
+
+   function Joback_Hvap
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated
+   is (Sum_Form (Joback_Hvap (Sum.Value), Sum, R, 1.0e3, -15.30));
+
+   function Joback_Hfus
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated
+   is (Sum_Form (Joback_Hfus (Sum.Value), Sum, R, 1.0e3, Long_Float'First));
+
+   function Joback_Tc
+     (Tb, Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated
+   is
+      V : constant U.Measured_Array := [Tb, Sum];
+   begin
+      U.Check (V, R);
+      declare
+         P : constant Result := Joback_Tc (Tb.Value, Sum.Value);
+      begin
+         if not P.Ok then
+            raise U.Uncertain_Error with Message (P.Err);
+         end if;
+         declare
+            Q    : constant Long_Float :=
+              (0.584 + 0.965 * F64 (Sum.Value)) - F64 (Sum.Value)**2;
+            Lo   : constant Long_Float :=
+              F64 (Sum.Value) - 2.0 * F64 (Sum.Std_Dev);
+            Hi   : constant Long_Float :=
+              F64 (Sum.Value) + 2.0 * F64 (Sum.Std_Dev);
+            Pole : constant Boolean :=
+              (0.584 + 0.965 * Lo) - Lo * Lo <= 0.0
+              or else (0.584 + 0.965 * Hi) - Hi * Hi <= 0.0;
+         begin
+            return
+              U.Build
+                (P.Item,
+                 [Real (1.0 / Q),
+                  Real
+                    (-F64 (Tb.Value)
+                     * (0.965 - 2.0 * F64 (Sum.Value))
+                     / (Q * Q))],
+                 V,
+                 R,
+                 (if U.Below (F64 (Tb.Value), F64 (Tb.Std_Dev), 0.0)
+                  then "tb"
+                  else ""),
+                 (if Pole
+                  then "sum is within 2 std_dev of a zero of the denominator"
+                  else ""));
+         end;
+      end;
+   end Joback_Tc;
+
+   function Joback_Pc
+     (Atoms, Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated
+   is
+      V : constant U.Measured_Array := [Atoms, Sum];
+   begin
+      U.Check (V, R);
+      declare
+         P : constant Result := Joback_Pc (Atoms.Value, Sum.Value);
+      begin
+         if not P.Ok then
+            raise U.Uncertain_Error with Message (P.Err);
+         end if;
+         declare
+            D  : constant Long_Float :=
+              (0.113 + 0.0032 * F64 (Atoms.Value)) - F64 (Sum.Value);
+            K  : constant Long_Float := -2.0e5 / (D * D * D);
+            Sd : constant Long_Float :=
+              U.Linear_Std_Dev ([0.0032, -1.0], V, R);
+         begin
+            return
+              U.Build
+                (P.Item,
+                 [Real (K * 0.0032), Real (-K)],
+                 V,
+                 R,
+                 (if U.Below (F64 (Atoms.Value), F64 (Atoms.Std_Dev), 0.0)
+                  then "atoms"
+                  else ""),
+                 (if abs D <= 2.0 * Sd
+                  then
+                    "d = 0.113 + 0.0032 atoms - sum is within 2 std_dev of 0"
+                  else ""));
+         end;
+      end;
+   end Joback_Pc;
 end Ricemath_Chem_Props.Joback;

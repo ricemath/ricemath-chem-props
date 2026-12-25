@@ -5,4 +5,4 @@ from __future__ import annotations
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in none of the three places that `load` searches."""
+    """The C library is in none of the places that `load` searches."""

@@ -176,6 +176,49 @@ def section(row: str, rust: dict, units: dict) -> str:
     return "\n".join(out)
 
 
+def measured_examples(tail: str) -> list[str]:
+    """One plain call and one measured call for each Measured overload of ada/src."""
+    out = [
+        "### Plain and measured calls of each function", "",
+        ("Each function below has a plain call and a call with measured numbers. The names "
+         "`A` and `MA` stand for your own values: a `Real` and a `U.Measured`. The measured "
+         "call gives a `U.Propagated`."), "",
+    ]
+    seen = set()
+    pat = re.compile(r"function\s+(\w+)\s*\(([^)]*U\.Measured[^)]*)\)", re.DOTALL)
+    for spec in sorted((ROOT / "ada/src").glob("*.ads")):
+        unit = "_".join(w.title() for w in spec.stem.split("-")[-1].split("_"))
+        for name, params in pat.findall(spec.read_text(encoding="utf-8")):
+            snake = name.lower()
+            if snake in seen or f"### {snake}_u\n" in tail:
+                continue
+            seen.add(snake)
+            plain, meas = [], []
+            for group in params.split(";"):
+                names, _, typ = group.partition(":")
+                names = [n.strip() for n in names.split(",")]
+                if names == ["R"]:
+                    continue
+                for n in names:
+                    plain.append(n)
+                    meas.append("M" + n if "U.Measured" in typ else n)
+            out += [
+                f"### {snake}_u", "",
+                (f"**In plain words:** The same calculation as [`{snake}`](#{snake}), for "
+                 f"{'a temperature that comes' if snake == 'record_eval' else 'numbers that come'} "
+                 "with an uncertainty."), "", "**Example:**", "", "```ada",
+                f"Plain : constant {unit}.Result := {unit}.{name} ({', '.join(plain)});",
+                f"Meas  : constant {unit}.U.Propagated := {unit}.{name} ({', '.join(meas)});",
+                "```", "",
+                f"### {snake}_propagate", "",
+                (f"**In plain words:** The lower-level form of [`{snake}_u`](#{snake}_u). "
+                 "It takes arrays and gives the gradient too."), "",
+                ("**Call:** the same overload with its last argument `R`; the gradient is "
+                 "`Gradient` of the result."), "",
+            ]
+    return out
+
+
 def main() -> None:
     """Write docs/ada.md."""
     rust, units = rust_sections(), go_units()
@@ -225,6 +268,9 @@ def main() -> None:
             current = unit
             doc += [f"<!-- {HEADINGS[unit]} -->", ""]
         doc.append(section(row, rust, units))
+    tail = (ROOT / "tools/ada_page_tail.md").read_text(encoding="utf-8")
+    doc += tail.splitlines()
+    doc += ["", *measured_examples(tail)]
     doc += [
         "## Release notes", "",
         ("Version 0.1.1: the first release of the Ada port. It has the public functions of "

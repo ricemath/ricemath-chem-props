@@ -179,3 +179,47 @@ Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: fi
 
 Result (six decimal places): `200.000000`.
 
+
+## Example
+
+```fortran
+program plain
+  use, intrinsic :: iso_c_binding
+  use ricemath_chemprops
+  implicit none
+  real(c_double) :: pressure
+  integer(c_int32_t) :: status
+  call antoine_pressure(8.07131_c_double, 1730.63_c_double, 233.426_c_double, 300.0_c_double, pressure, status)
+end program plain
+```
+
+Status zero means success. The call is the same as before.
+
+## Numbers with an uncertainty
+
+Some numbers come from a measurement. The module `ricemath_chemprops_uncertain` adds, for each scalar function, a call with the same name that takes one `measured` number for each plain input, in the same order. A `measured` number holds `value` and `std_dev`. Use `exact(value)` for an input with no deviation. The unit of `std_dev` is the unit of the value; for a temperature it is a difference in kelvin.
+
+```fortran
+program both
+  use, intrinsic :: iso_c_binding
+  use ricemath_chemprops_uncertain
+  implicit none
+  real(c_double) :: pressure
+  type(measured_out) :: m
+  integer(c_int32_t) :: status
+  ! Plain call, as before.
+  call antoine_pressure(8.07131_c_double, 1730.63_c_double, 233.426_c_double, 300.0_c_double, pressure, status)
+  ! Measured call: the same name, one measured number for each input.
+  call antoine_pressure(exact(8.07131_c_double), exact(1730.63_c_double), exact(233.426_c_double), &
+      & measured(300.0_c_double, 0.5_c_double), m, status)
+  print *, m%value, m%std_dev, m%gradient(1:m%count)
+end program both
+```
+
+The output `m` has `value` (the plain result, bit for bit), `std_dev`, `gradient` (one entry for each input, in plain order, `count` entries) and `note`. An optional last argument `corr` is a square matrix of correlations; when it is omitted, the inputs are independent. The variance is the sum over i and j of g(i) g(j) u(i) u(j) r(i,j). If all inputs are exact, `std_dev` is zero.
+
+Notes: always read `note` after a call, also when `status` is zero. `note_text(m)` returns the text: an empty text for no note, `near_limit: <input>` when the interval of two standard deviations of an input leaves its range (the result is still complete), and `unavailable` when the output cannot be given. `note_kind(m)` and `note_position(m)` give the kind and the one-based input position.
+
+Errors: a negative, infinite or NaN `std_dev` gives a nonzero `status` and `field` is `std_dev`. Any other error of the plain call keeps its reason and its `field`. A wrong correlation shape gives `field` equal to `r`.
+
+Plain calls do not change. The specific procedures, their arguments, their types, their results and their error text stay as they are, and the library needs no new dependency for them.

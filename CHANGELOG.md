@@ -1,5 +1,6 @@
 # Release notes
 
+- Add user pages for Fortran and COBOL, and run the tests of `fortran/` and `cobol/` in the gate.
 - Expose the 14 inverse-temperature and mixture rules across the C, Java, wasm, Python, Perl, MATLAB, R, Fortran, COBOL, Office.js and XLL bindings.
 
 - Add C, Java, WebAssembly and MATLAB/Octave bindings for the nine inverse functions and five simple mixture rules.
@@ -9,6 +10,15 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 - New in Perl: each in-scope scalar function takes `{ value => ..., std_dev => ... }` records in place of numbers, in the same argument order, and gives `{ value, std_dev, gradient }`. Plain calls do not change.
 
+- Add a gate test that every function with an uncertainty form in the C header has a measured form in Ada, and add a plain and a measured call example for each to the Ada page.
+
+- New in Ada: `Measured` overloads (value, standard deviation, gradient and note) for 19 more functions: `Cg_Tc`, `Cg_Pc`, `Cg_Vc`, `Cg_Tb`, `Cg_Tm`, `Cg_Omega`, `Rackett_Volume`, `Rackett_Volume_Ref`, `Costald_Volume`, the nine `Joback_*` sums functions and `Lydersen_Tc`. 
+- New in Ada: `Measured` overloads for the remaining functions of the C header: `Lydersen_Pc`, `Lydersen_Vc`, `Lorentz_Sigma`, `Berthelot_Epsilon`, the five `Transport` functions, `Watson_Enthalpy`, `Pitzer_Enthalpy`, `Riedel_Enthalpy`, `Chen_Enthalpy`, `Lee_Kesler_Pressure`, `Ambrose_Walton_Pressure`, `Acentric_Factor`, `Lee_Kesler_Acentric` and `Record_Eval`. Plain calls are unchanged.
+- New in Python: the wheels workflow builds a source package that needs no built C library (`pip` builds it on any platform with Rust), and wheels for free-threaded Python 3.14t. Both are not on PyPI yet.
+- New in Java: `Measured` overloads with the same method name for each in-scope function, a `Propagate` method for each, and a README section with plain and measured calls side by side. Plain calls do not change.
+- New in the COBOL binding: each scalar function has a paragraph ending in `-U` (copybooks `RMCPUNC`, `RMCPUNL`, `RMCPUNP`) that takes the inputs in plain order, calls the C `_propagate` function with tables by reference and gives the value, `std_dev`, gradient and note (`NOTE-TEXT-U`). Plain calls do not change.
+- New in R: a user page at `r/README.md` with install, one example with its real output, how to read an error and each function; the gate now builds the package and runs its tests (the account email in DESCRIPTION is set so the package installs).
+- New in the Fortran binding: the module `ricemath_chemprops_uncertain` gives each scalar function a generic of the same name that takes `measured` numbers (`value`, `std_dev`) in plain order, with an optional correlation matrix, and returns the value, the standard deviation, the gradient and a note (`note_text`). Plain calls do not change.
 - New: the C release has archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 on Linux and Windows. The normal archive stays baseline.
 - New in JavaScript and WebAssembly: each in-scope scalar member takes `{ value, stdDev }` records in place of numbers, in the same argument order, and gives `value`, `stdDev`, `gradient`, `warnings` and `nearLimitInputs`; `propagate(name, values, correlation)` takes a correlation matrix. Plain calls do not change. The module exports `rm_chemprops_wasm_propagate`.
 

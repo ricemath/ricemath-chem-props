@@ -9,8 +9,8 @@ BASE = "https://github.com/ricemath/ricemath-chem-props/blob/main/"
 UC = "docs/pages/under-construction.md#"
 LANGS = (
     "Rust|README.md;Go|go/README.md;Python|python/README.md;"
-    "JavaScript and TypeScript|wasm/js/README.md;C|docs/c-api.md;R|#r;Perl|docs/perl.md;"
-    "Java|java/README.md;Ada|docs/ada.md;Kotlin|#kotlin;Fortran|#fortran;"
+    "JavaScript and TypeScript|wasm/js/README.md;C|docs/c-api.md;R|r/README.md;Perl|docs/perl.md;"
+    "Java|java/README.md;Ada|docs/ada.md;Kotlin|#kotlin;Fortran|fortran/README.md;COBOL|cobol/README.md;"
     "MATLAB and Octave|docs/matlab.md;"
     "C# and .NET|csharp/README.md;Excel|docs/excel.md;PHP|#php;Swift|#swift;Visual Basic|#vb"
 )
@@ -137,7 +137,8 @@ def run(root: Path) -> list[str]:
     funcs = crate_functions(root)
     errors, words = check_functions_page(root, funcs)
     names = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
-    names += ["java/README.md", "csharp/README.md"]
+    names += ["java/README.md", "csharp/README.md", "r/README.md"]
+    names += ["fortran/README.md", "cobol/README.md"]
     for pattern in ("docs/*.md", "docs/pages/*.md"):
         names += sorted(str(p.relative_to(root)) for p in root.glob(pattern))
     for rel in (n for n in names if (root / n).exists()):

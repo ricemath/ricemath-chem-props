@@ -22,7 +22,12 @@ def test_pyproject_builds_the_pyo3_module_with_maturin() -> None:
     maturin = data["tool"]["maturin"]
     _require(maturin["bindings"] == "pyo3", "bindings is not pyo3")
     _require(maturin["module-name"] == "pyrmathchemprops._native_pyo3", "wrong module-name")
-    _require(any("abi3" in feature for feature in maturin["features"]), "no abi3 feature")
+    module = tomllib.loads((ROOT / "python" / "pyo3" / "Cargo.toml").read_text(encoding="utf-8"))
+    features = module["features"]
+    _require(features["default"] == ["abi3"], "abi3 is not the default feature")
+    _require(features["abi3"] == ["pyo3/abi3-py311"], "the abi3 feature is wrong")
+    _require("free-threaded" in features, "no free-threaded feature")
+    _require(not any("abi3" in feature for feature in maturin["features"]), "abi3 is forced")
     _require(maturin["python-packages"] == ["pyrmathchemprops"], "the ctypes layer is not packed")
     _require(not (ROOT / "python" / "setup.py").exists(), "setup.py is still present")
 
