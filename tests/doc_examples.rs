@@ -380,17 +380,24 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
         let text = std::fs::read_to_string(&page)?;
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().ok_or("link target")?;
-            let is_readme = page.ends_with("README.md");
-            let target = target
+            let is_readme = page.ends_with("README.md")
+                || page.ends_with("numbers-with-an-uncertainty.md");
+            let stripped = target
                 .strip_prefix("https://github.com/ricemath/ricemath-chem-props/blob/main/")
-                .filter(|_| is_readme)
-                .unwrap_or(target);
+                .filter(|_| is_readme);
+            let absolute = stripped.is_some() && !page.ends_with("README.md");
+            let target = stripped.unwrap_or(target);
             if is_readme && target.starts_with("https://") {
                 continue;
             }
             let path = target.split('#').next().ok_or("link path")?;
             assert!(!path.contains(':'), "external link in {}", page.display());
-            let resolved = page.parent().ok_or("page parent")?.join(path);
+            let base = if absolute {
+                root.clone()
+            } else {
+                page.parent().ok_or("page parent")?.to_path_buf()
+            };
+            let resolved = base.join(path);
             assert!(
                 resolved.exists(),
                 "broken link {target} in {}",

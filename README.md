@@ -3896,7 +3896,12 @@ use ricemath_chem_props::vapor::antoine_pressure_u;
 fn main() -> Result<(), Box<dyn core::error::Error>> {
     let m = |value, std_dev| Measured::new(value, std_dev);
     let plain = antoine_pressure(4.5_f64, 1500.0, -60.0, 400.0)?;
-    let r = antoine_pressure_u(m(4.5, 0.01)?, m(1500.0, 5.0)?, m(-60.0, 0.5)?, m(400.0, 0.5)?)?;
+    let r = antoine_pressure_u(
+        m(4.5, 0.01)?,
+        m(1500.0, 5.0)?,
+        m(-60.0, 0.5)?,
+        m(400.0, 0.5)?,
+    )?;
     println!("plain = {plain}");
     println!("uncertain = {r}");
     Ok(())
