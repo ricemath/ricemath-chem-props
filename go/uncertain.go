@@ -242,7 +242,7 @@ func (m Model) Propagate(in []Measured, corr [][]float64) ([]Result, error) {
 		}
 	}
 	if len(near) > 0 {
-		applySeams(m, x, u, corr, sel, near, base, res)
+		applySeams(&m, x, u, corr, sel, near, base, res)
 	}
 	for _, r := range res {
 		if r.Err == nil {
@@ -272,7 +272,7 @@ func (m *Model) selectSeams(x, u []float64, corr [][]float64) (sel, near []int) 
 
 // applySeams compares the full gradients of every side combination of the
 // nearby seams and widens each output by the largest step s.
-func applySeams(m Model, x, u []float64, corr [][]float64, sel, near []int, base []Output, res []Result) {
+func applySeams(m *Model, x, u []float64, corr [][]float64, sel, near []int, base []Output, res []Result) {
 	n := len(x)
 	uMax := make([]float64, len(res))
 	sMax := make([]float64, len(res))

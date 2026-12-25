@@ -264,21 +264,28 @@ func TestFirstGroupValueBits(t *testing.T) {
 			}
 		}
 		m := func(v float64) Measured { return ms(v, sd*math.Abs(v)) }
+		must := func(v float64, err error) float64 {
+			t.Helper()
+			if err != nil {
+				t.Fatal(err)
+			}
+			return v
+		}
 		r, err := CgOmegaU(m(2))
-		w, _ := CgOmega(2.0)
+		w := must(CgOmega(2.0))
 		check("cg_omega", r, err, w)
 		r, err = JobackPcU(m(30), m(0.1))
-		w, _ = JobackPc(30.0, 0.1)
+		w = must(JobackPc(30.0, 0.1))
 		check("joback_pc", r, err, w)
 		r, err = CostaldVolumeU(m(500), m(1e-4), m(0.3), m(300))
-		w, _ = CostaldVolume(500.0, 1e-4, 0.3, 300.0)
+		w = must(CostaldVolume(500.0, 1e-4, 0.3, 300.0))
 		check("costald", r, err, w)
 		r, err = LydersenTcU(m(300), m(0.25))
-		w, _ = LydersenTc(300.0, 0.25)
+		w = must(LydersenTc(300.0, 0.25))
 		check("lydersen_tc", r, err, w)
 		rec := chemRecord(t, "dippr100")
 		r, err = RecordEvalU(rec, m(300))
-		w, _ = RecordEval(rec, 300.0)
+		w = must(RecordEval(rec, 300.0))
 		check("record_eval", r, err, w)
 	}
 }
@@ -439,7 +446,10 @@ func TestFirstGroupUncertaintyBoundaries(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, _ := JobackTcU(ms(400, 5), ms(0.3, 0.01))
+	b, err := JobackTcU(ms(400, 5), ms(0.3, 0.01))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if !(a.StdDev > 0) || !(b.StdDev > a.StdDev) {
 		t.Errorf("exact input: %v then %v", a.StdDev, b.StdDev)
 	}
