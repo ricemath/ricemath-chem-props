@@ -18,7 +18,14 @@
   stop(.chem_condition(list(status = 1L, kind = "invalid_input", field = name, reason = message), call))
 }
 
+.reject_uncertain <- function(x, name, call) {
+  if (inherits(x, "uncertain")) {
+    .input_error(name, "uncertain numbers are not accepted here: use plain numbers", call)
+  }
+}
+
 .num <- function(x, n, name) {
+  .reject_uncertain(x, name, sys.call(-2L))
   if (!is.numeric(x) || length(x) != n) {
     .input_error(name, if (n == 1) "must be one number" else paste("must be", n, "numbers"), sys.call(-2L))
   }
@@ -41,6 +48,8 @@ is_inchikey <- function(key) {
 }
 
 group_sum <- function(counts, values) {
+  .reject_uncertain(counts, "counts", sys.call())
+  .reject_uncertain(values, "values", sys.call())
   if (!is.numeric(counts)) .input_error("counts", "must be numbers", sys.call())
   if (!is.numeric(values)) .input_error("values", "must be numbers", sys.call())
   .chem_value(.Call(C_chemprops_group_sum, as.numeric(counts), as.numeric(values)))
