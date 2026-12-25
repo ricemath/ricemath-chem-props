@@ -1,14 +1,15 @@
 //! C99 end to end test of both uncertainty calling forms, and the page that documents them.
 #![cfg(test)]
+#[cfg(all(unix, not(target_env = "musl")))]
 mod tool_present;
 
-use std::path::PathBuf;
 #[cfg(all(unix, not(target_env = "musl")))]
 use core::time::Duration;
 #[cfg(all(unix, not(target_env = "musl")))]
 use std::fs;
 #[cfg(all(unix, not(target_env = "musl")))]
 use std::path::Path;
+use std::path::PathBuf;
 #[cfg(all(unix, not(target_env = "musl")))]
 use std::process::Command;
 #[cfg(all(unix, not(target_env = "musl")))]

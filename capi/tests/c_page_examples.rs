@@ -6,11 +6,11 @@ use core::fmt::Write;
 #[cfg(all(unix, not(target_env = "musl")))]
 mod tool_present;
 
-use std::path::PathBuf;
 #[cfg(all(unix, not(target_env = "musl")))]
 use std::fs;
 #[cfg(all(unix, not(target_env = "musl")))]
 use std::path::Path;
+use std::path::PathBuf;
 #[cfg(all(unix, not(target_env = "musl")))]
 use std::process::Command;
 
