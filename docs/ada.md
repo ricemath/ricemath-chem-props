@@ -110,7 +110,7 @@ gprbuild -P ada/ricemath_chem_props.gpr -XRICEMATH_ADA_MODE=examples
 
 ## Functions
 
-Not in this language: record_eval_propagate, record_eval_u, eucken_conductivity_propagate, eucken_conductivity_u, eucken_modified_conductivity_propagate, eucken_modified_conductivity_u, acentric_factor_propagate, acentric_factor_u, ambrose_walton_pressure_propagate, ambrose_walton_pressure_u, lee_kesler_acentric_propagate, lee_kesler_acentric_u, lee_kesler_pressure_propagate, lee_kesler_pressure_u, chen_enthalpy_propagate, chen_enthalpy_u, pitzer_enthalpy_propagate, pitzer_enthalpy_u, riedel_enthalpy_propagate, riedel_enthalpy_u, watson_enthalpy_propagate, watson_enthalpy_u, joback_vc_u, joback_vc_propagate, joback_hf_u, joback_hf_propagate, joback_gf_u, joback_gf_propagate, joback_hvap_u, joback_hvap_propagate, joback_hfus_u, joback_hfus_propagate, lydersen_tc_u, lydersen_tc_propagate, lydersen_pc_u, lydersen_pc_propagate, lydersen_vc_u, lydersen_vc_propagate, lorentz_sigma_u, lorentz_sigma_propagate, berthelot_epsilon_u, berthelot_epsilon_propagate, letsou_stiel_viscosity_u, letsou_stiel_viscosity_propagate, chapman_enskog_viscosity_u, chapman_enskog_viscosity_propagate, sato_riedel_conductivity_u, sato_riedel_conductivity_propagate, cg_tc_u, cg_tc_propagate, cg_pc_u, cg_pc_propagate, cg_vc_u, cg_vc_propagate, cg_tb_u, cg_tb_propagate, cg_tm_u, cg_tm_propagate, cg_omega_u, cg_omega_propagate, rackett_volume_u, rackett_volume_propagate, rackett_volume_ref_u, rackett_volume_ref_propagate, costald_volume_u, costald_volume_propagate, joback_tb_u, joback_tb_propagate, joback_tm_u, joback_tm_propagate, joback_tc_u, joback_tc_propagate, joback_pc_u, joback_pc_propagate, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch..
+Not in this language: batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch.
 
 <!-- Vapor pressure from your coefficients -->
 
@@ -1482,6 +1482,7 @@ A compound key has a name, an optional InChIKey and an optional PubChem CID. Use
 R : constant Ricemath_Chem_Props.Compound.Result := Ricemath_Chem_Props.Compound.New_Compound (Name, Inchikey, Has_Inchikey, Cid);
 ```
 
+
 ## Inverse functions
 
 Instantiate `Ricemath_Chem_Props.Inverse (Long_Float)` as `Inverse`. Supply caller coefficients and a temperature interval. A 64-interval grid checks monotonicity and finds a bracket; bisection finds the temperature.
@@ -1737,6 +1738,639 @@ An invalid `Std_Dev` (negative, infinite or not a number), a bad correlation mat
 **In plain words:** These functions also take `U.Measured` values (a value and a standard deviation) in the same order as the plain call, with an optional last argument `R`. Each returns a `U.Propagated`: the value, the standard deviation, the gradient and the note. The value has the same bits as the plain result.
 
 **Call:** `Constantinou_Gani.Cg_Tc`, `Cg_Pc`, `Cg_Vc`, `Cg_Tb`, `Cg_Tm`, `Cg_Omega`; `Density.Rackett_Volume`, `Rackett_Volume_Ref`, `Costald_Volume`; `Joback.Joback_Tb`, `Joback_Tm`, `Joback_Tc`, `Joback_Pc`, `Joback_Vc`, `Joback_Hf`, `Joback_Gf`, `Joback_Hvap`, `Joback_Hfus`; `Lydersen.Lydersen_Tc`, `Lydersen_Pc`, `Lydersen_Vc`; `Mixture.Lorentz_Sigma`, `Berthelot_Epsilon`; `Transport.Letsou_Stiel_Viscosity`, `Chapman_Enskog_Viscosity`, `Sato_Riedel_Conductivity`, `Eucken_Conductivity`, `Eucken_Modified_Conductivity`; `Vaporization.Watson_Enthalpy`, `Pitzer_Enthalpy`, `Riedel_Enthalpy`, `Chen_Enthalpy`; `Vapor_Cs.Lee_Kesler_Pressure`, `Ambrose_Walton_Pressure`, `Acentric_Factor`, `Lee_Kesler_Acentric`; `Loader.Record_Eval` (one measured `T`; the gradient is the slope in `T`). Each package has its own `U` package. Every function of the C header that has a `_u` or `_propagate` form now has a `Measured` overload in Ada.
+
+### Plain and measured calls of each function
+
+Each function below has a plain call and a call with measured numbers. The names `A` and `MA` stand for your own values: a `Real` and a `U.Measured`. The measured call gives a `U.Propagated`.
+
+### cg_tc_u
+
+**In plain words:** The same calculation as [`cg_tc`](#cg_tc), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Constantinou_Gani.Result := Constantinou_Gani.Cg_Tc (Sum);
+Meas  : constant Constantinou_Gani.U.Propagated := Constantinou_Gani.Cg_Tc (MSum);
+```
+
+### cg_tc_propagate
+
+**In plain words:** The lower-level form of [`cg_tc_u`](#cg_tc_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### cg_pc_u
+
+**In plain words:** The same calculation as [`cg_pc`](#cg_pc), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Constantinou_Gani.Result := Constantinou_Gani.Cg_Pc (Sum);
+Meas  : constant Constantinou_Gani.U.Propagated := Constantinou_Gani.Cg_Pc (MSum);
+```
+
+### cg_pc_propagate
+
+**In plain words:** The lower-level form of [`cg_pc_u`](#cg_pc_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### cg_vc_u
+
+**In plain words:** The same calculation as [`cg_vc`](#cg_vc), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Constantinou_Gani.Result := Constantinou_Gani.Cg_Vc (Sum);
+Meas  : constant Constantinou_Gani.U.Propagated := Constantinou_Gani.Cg_Vc (MSum);
+```
+
+### cg_vc_propagate
+
+**In plain words:** The lower-level form of [`cg_vc_u`](#cg_vc_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### cg_tb_u
+
+**In plain words:** The same calculation as [`cg_tb`](#cg_tb), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Constantinou_Gani.Result := Constantinou_Gani.Cg_Tb (Sum);
+Meas  : constant Constantinou_Gani.U.Propagated := Constantinou_Gani.Cg_Tb (MSum);
+```
+
+### cg_tb_propagate
+
+**In plain words:** The lower-level form of [`cg_tb_u`](#cg_tb_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### cg_tm_u
+
+**In plain words:** The same calculation as [`cg_tm`](#cg_tm), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Constantinou_Gani.Result := Constantinou_Gani.Cg_Tm (Sum);
+Meas  : constant Constantinou_Gani.U.Propagated := Constantinou_Gani.Cg_Tm (MSum);
+```
+
+### cg_tm_propagate
+
+**In plain words:** The lower-level form of [`cg_tm_u`](#cg_tm_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### cg_omega_u
+
+**In plain words:** The same calculation as [`cg_omega`](#cg_omega), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Constantinou_Gani.Result := Constantinou_Gani.Cg_Omega (Sum);
+Meas  : constant Constantinou_Gani.U.Propagated := Constantinou_Gani.Cg_Omega (MSum);
+```
+
+### cg_omega_propagate
+
+**In plain words:** The lower-level form of [`cg_omega_u`](#cg_omega_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### rackett_volume_u
+
+**In plain words:** The same calculation as [`rackett_volume`](#rackett_volume), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Density.Result := Density.Rackett_Volume (Tc, Pc, Zra, T);
+Meas  : constant Density.U.Propagated := Density.Rackett_Volume (MTc, MPc, MZra, MT);
+```
+
+### rackett_volume_propagate
+
+**In plain words:** The lower-level form of [`rackett_volume_u`](#rackett_volume_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### rackett_volume_ref_u
+
+**In plain words:** The same calculation as [`rackett_volume_ref`](#rackett_volume_ref), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Density.Result := Density.Rackett_Volume_Ref (Tc, Zra, T_Ref, V_Ref, T);
+Meas  : constant Density.U.Propagated := Density.Rackett_Volume_Ref (MTc, MZra, MT_Ref, MV_Ref, MT);
+```
+
+### rackett_volume_ref_propagate
+
+**In plain words:** The lower-level form of [`rackett_volume_ref_u`](#rackett_volume_ref_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### costald_volume_u
+
+**In plain words:** The same calculation as [`costald_volume`](#costald_volume), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Density.Result := Density.Costald_Volume (Tc, V_Star, Omega, T);
+Meas  : constant Density.U.Propagated := Density.Costald_Volume (MTc, MV_Star, MOmega, MT);
+```
+
+### costald_volume_propagate
+
+**In plain words:** The lower-level form of [`costald_volume_u`](#costald_volume_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### joback_tc_u
+
+**In plain words:** The same calculation as [`joback_tc`](#joback_tc), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Joback.Result := Joback.Joback_Tc (Tb, Sum);
+Meas  : constant Joback.U.Propagated := Joback.Joback_Tc (MTb, MSum);
+```
+
+### joback_tc_propagate
+
+**In plain words:** The lower-level form of [`joback_tc_u`](#joback_tc_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### joback_pc_u
+
+**In plain words:** The same calculation as [`joback_pc`](#joback_pc), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Joback.Result := Joback.Joback_Pc (Atoms, Sum);
+Meas  : constant Joback.U.Propagated := Joback.Joback_Pc (MAtoms, MSum);
+```
+
+### joback_pc_propagate
+
+**In plain words:** The lower-level form of [`joback_pc_u`](#joback_pc_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### joback_tb_u
+
+**In plain words:** The same calculation as [`joback_tb`](#joback_tb), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Joback.Result := Joback.Joback_Tb (Sum);
+Meas  : constant Joback.U.Propagated := Joback.Joback_Tb (MSum);
+```
+
+### joback_tb_propagate
+
+**In plain words:** The lower-level form of [`joback_tb_u`](#joback_tb_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### joback_tm_u
+
+**In plain words:** The same calculation as [`joback_tm`](#joback_tm), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Joback.Result := Joback.Joback_Tm (Sum);
+Meas  : constant Joback.U.Propagated := Joback.Joback_Tm (MSum);
+```
+
+### joback_tm_propagate
+
+**In plain words:** The lower-level form of [`joback_tm_u`](#joback_tm_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### joback_vc_u
+
+**In plain words:** The same calculation as [`joback_vc`](#joback_vc), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Joback.Result := Joback.Joback_Vc (Sum);
+Meas  : constant Joback.U.Propagated := Joback.Joback_Vc (MSum);
+```
+
+### joback_vc_propagate
+
+**In plain words:** The lower-level form of [`joback_vc_u`](#joback_vc_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### joback_hf_u
+
+**In plain words:** The same calculation as [`joback_hf`](#joback_hf), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Joback.Result := Joback.Joback_Hf (Sum);
+Meas  : constant Joback.U.Propagated := Joback.Joback_Hf (MSum);
+```
+
+### joback_hf_propagate
+
+**In plain words:** The lower-level form of [`joback_hf_u`](#joback_hf_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### joback_gf_u
+
+**In plain words:** The same calculation as [`joback_gf`](#joback_gf), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Joback.Result := Joback.Joback_Gf (Sum);
+Meas  : constant Joback.U.Propagated := Joback.Joback_Gf (MSum);
+```
+
+### joback_gf_propagate
+
+**In plain words:** The lower-level form of [`joback_gf_u`](#joback_gf_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### joback_hvap_u
+
+**In plain words:** The same calculation as [`joback_hvap`](#joback_hvap), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Joback.Result := Joback.Joback_Hvap (Sum);
+Meas  : constant Joback.U.Propagated := Joback.Joback_Hvap (MSum);
+```
+
+### joback_hvap_propagate
+
+**In plain words:** The lower-level form of [`joback_hvap_u`](#joback_hvap_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### joback_hfus_u
+
+**In plain words:** The same calculation as [`joback_hfus`](#joback_hfus), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Joback.Result := Joback.Joback_Hfus (Sum);
+Meas  : constant Joback.U.Propagated := Joback.Joback_Hfus (MSum);
+```
+
+### joback_hfus_propagate
+
+**In plain words:** The lower-level form of [`joback_hfus_u`](#joback_hfus_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### record_eval_u
+
+**In plain words:** The same calculation as [`record_eval`](#record_eval), for a temperature that comes with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Loader.Result := Loader.Record_Eval (Rec, T);
+Meas  : constant Loader.U.Propagated := Loader.Record_Eval (Rec, MT);
+```
+
+### record_eval_propagate
+
+**In plain words:** The lower-level form of [`record_eval_u`](#record_eval_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### lydersen_tc_u
+
+**In plain words:** The same calculation as [`lydersen_tc`](#lydersen_tc), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Lydersen.Result := Lydersen.Lydersen_Tc (Tb, Sum);
+Meas  : constant Lydersen.U.Propagated := Lydersen.Lydersen_Tc (MTb, MSum);
+```
+
+### lydersen_tc_propagate
+
+**In plain words:** The lower-level form of [`lydersen_tc_u`](#lydersen_tc_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### lydersen_pc_u
+
+**In plain words:** The same calculation as [`lydersen_pc`](#lydersen_pc), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Lydersen.Result := Lydersen.Lydersen_Pc (Mw, Sum);
+Meas  : constant Lydersen.U.Propagated := Lydersen.Lydersen_Pc (MMw, MSum);
+```
+
+### lydersen_pc_propagate
+
+**In plain words:** The lower-level form of [`lydersen_pc_u`](#lydersen_pc_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### lydersen_vc_u
+
+**In plain words:** The same calculation as [`lydersen_vc`](#lydersen_vc), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Lydersen.Result := Lydersen.Lydersen_Vc (Sum);
+Meas  : constant Lydersen.U.Propagated := Lydersen.Lydersen_Vc (MSum);
+```
+
+### lydersen_vc_propagate
+
+**In plain words:** The lower-level form of [`lydersen_vc_u`](#lydersen_vc_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### lorentz_sigma_u
+
+**In plain words:** The same calculation as [`lorentz_sigma`](#lorentz_sigma), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Mixture.Result := Mixture.Lorentz_Sigma (Sigma_I, Sigma_J);
+Meas  : constant Mixture.U.Propagated := Mixture.Lorentz_Sigma (MSigma_I, MSigma_J);
+```
+
+### lorentz_sigma_propagate
+
+**In plain words:** The lower-level form of [`lorentz_sigma_u`](#lorentz_sigma_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### berthelot_epsilon_u
+
+**In plain words:** The same calculation as [`berthelot_epsilon`](#berthelot_epsilon), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Mixture.Result := Mixture.Berthelot_Epsilon (Eps_I, Eps_J, K_Ij);
+Meas  : constant Mixture.U.Propagated := Mixture.Berthelot_Epsilon (MEps_I, MEps_J, MK_Ij);
+```
+
+### berthelot_epsilon_propagate
+
+**In plain words:** The lower-level form of [`berthelot_epsilon_u`](#berthelot_epsilon_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### letsou_stiel_viscosity_u
+
+**In plain words:** The same calculation as [`letsou_stiel_viscosity`](#letsou_stiel_viscosity), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Transport.Result := Transport.Letsou_Stiel_Viscosity (Tc, Pc, Omega, Mw, T);
+Meas  : constant Transport.U.Propagated := Transport.Letsou_Stiel_Viscosity (MTc, MPc, MOmega, MMw, MT);
+```
+
+### letsou_stiel_viscosity_propagate
+
+**In plain words:** The lower-level form of [`letsou_stiel_viscosity_u`](#letsou_stiel_viscosity_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### chapman_enskog_viscosity_u
+
+**In plain words:** The same calculation as [`chapman_enskog_viscosity`](#chapman_enskog_viscosity), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Transport.Result := Transport.Chapman_Enskog_Viscosity (Mw, Sigma, Eps_K, T);
+Meas  : constant Transport.U.Propagated := Transport.Chapman_Enskog_Viscosity (MMw, MSigma, MEps_K, MT);
+```
+
+### chapman_enskog_viscosity_propagate
+
+**In plain words:** The lower-level form of [`chapman_enskog_viscosity_u`](#chapman_enskog_viscosity_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### sato_riedel_conductivity_u
+
+**In plain words:** The same calculation as [`sato_riedel_conductivity`](#sato_riedel_conductivity), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Transport.Result := Transport.Sato_Riedel_Conductivity (Tc, Tb, Mw, T);
+Meas  : constant Transport.U.Propagated := Transport.Sato_Riedel_Conductivity (MTc, MTb, MMw, MT);
+```
+
+### sato_riedel_conductivity_propagate
+
+**In plain words:** The lower-level form of [`sato_riedel_conductivity_u`](#sato_riedel_conductivity_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### eucken_conductivity_u
+
+**In plain words:** The same calculation as [`eucken_conductivity`](#eucken_conductivity), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Transport.Result := Transport.Eucken_Conductivity (Mw, Cv, Eta);
+Meas  : constant Transport.U.Propagated := Transport.Eucken_Conductivity (MMw, MCv, MEta);
+```
+
+### eucken_conductivity_propagate
+
+**In plain words:** The lower-level form of [`eucken_conductivity_u`](#eucken_conductivity_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### eucken_modified_conductivity_u
+
+**In plain words:** The same calculation as [`eucken_modified_conductivity`](#eucken_modified_conductivity), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Transport.Result := Transport.Eucken_Modified_Conductivity (Mw, Cv, Eta);
+Meas  : constant Transport.U.Propagated := Transport.Eucken_Modified_Conductivity (MMw, MCv, MEta);
+```
+
+### eucken_modified_conductivity_propagate
+
+**In plain words:** The lower-level form of [`eucken_modified_conductivity_u`](#eucken_modified_conductivity_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### lee_kesler_pressure_u
+
+**In plain words:** The same calculation as [`lee_kesler_pressure`](#lee_kesler_pressure), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Vapor_Cs.Result := Vapor_Cs.Lee_Kesler_Pressure (Tc, Pc, Omega, T);
+Meas  : constant Vapor_Cs.U.Propagated := Vapor_Cs.Lee_Kesler_Pressure (MTc, MPc, MOmega, MT);
+```
+
+### lee_kesler_pressure_propagate
+
+**In plain words:** The lower-level form of [`lee_kesler_pressure_u`](#lee_kesler_pressure_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### ambrose_walton_pressure_u
+
+**In plain words:** The same calculation as [`ambrose_walton_pressure`](#ambrose_walton_pressure), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Vapor_Cs.Result := Vapor_Cs.Ambrose_Walton_Pressure (Tc, Pc, Omega, T);
+Meas  : constant Vapor_Cs.U.Propagated := Vapor_Cs.Ambrose_Walton_Pressure (MTc, MPc, MOmega, MT);
+```
+
+### ambrose_walton_pressure_propagate
+
+**In plain words:** The lower-level form of [`ambrose_walton_pressure_u`](#ambrose_walton_pressure_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### acentric_factor_u
+
+**In plain words:** The same calculation as [`acentric_factor`](#acentric_factor), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Vapor_Cs.Result := Vapor_Cs.Acentric_Factor (Pc, Psat);
+Meas  : constant Vapor_Cs.U.Propagated := Vapor_Cs.Acentric_Factor (MPc, MPsat);
+```
+
+### acentric_factor_propagate
+
+**In plain words:** The lower-level form of [`acentric_factor_u`](#acentric_factor_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### lee_kesler_acentric_u
+
+**In plain words:** The same calculation as [`lee_kesler_acentric`](#lee_kesler_acentric), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Vapor_Cs.Result := Vapor_Cs.Lee_Kesler_Acentric (Tc, Pc, Tb);
+Meas  : constant Vapor_Cs.U.Propagated := Vapor_Cs.Lee_Kesler_Acentric (MTc, MPc, MTb);
+```
+
+### lee_kesler_acentric_propagate
+
+**In plain words:** The lower-level form of [`lee_kesler_acentric_u`](#lee_kesler_acentric_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### watson_enthalpy_u
+
+**In plain words:** The same calculation as [`watson_enthalpy`](#watson_enthalpy), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Vaporization.Result := Vaporization.Watson_Enthalpy (Tc, T_Ref, H_Ref, Exponent, T);
+Meas  : constant Vaporization.U.Propagated := Vaporization.Watson_Enthalpy (MTc, MT_Ref, MH_Ref, MExponent, MT);
+```
+
+### watson_enthalpy_propagate
+
+**In plain words:** The lower-level form of [`watson_enthalpy_u`](#watson_enthalpy_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### pitzer_enthalpy_u
+
+**In plain words:** The same calculation as [`pitzer_enthalpy`](#pitzer_enthalpy), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Vaporization.Result := Vaporization.Pitzer_Enthalpy (Tc, Omega, T);
+Meas  : constant Vaporization.U.Propagated := Vaporization.Pitzer_Enthalpy (MTc, MOmega, MT);
+```
+
+### pitzer_enthalpy_propagate
+
+**In plain words:** The lower-level form of [`pitzer_enthalpy_u`](#pitzer_enthalpy_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### riedel_enthalpy_u
+
+**In plain words:** The same calculation as [`riedel_enthalpy`](#riedel_enthalpy), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Vaporization.Result := Vaporization.Riedel_Enthalpy (Tc, Pc, Tb);
+Meas  : constant Vaporization.U.Propagated := Vaporization.Riedel_Enthalpy (MTc, MPc, MTb);
+```
+
+### riedel_enthalpy_propagate
+
+**In plain words:** The lower-level form of [`riedel_enthalpy_u`](#riedel_enthalpy_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
+
+### chen_enthalpy_u
+
+**In plain words:** The same calculation as [`chen_enthalpy`](#chen_enthalpy), for numbers that come with an uncertainty.
+
+**Example:**
+
+```ada
+Plain : constant Vaporization.Result := Vaporization.Chen_Enthalpy (Tc, Pc, Tb);
+Meas  : constant Vaporization.U.Propagated := Vaporization.Chen_Enthalpy (MTc, MPc, MTb);
+```
+
+### chen_enthalpy_propagate
+
+**In plain words:** The lower-level form of [`chen_enthalpy_u`](#chen_enthalpy_u). It takes arrays and gives the gradient too.
+
+**Call:** the same overload with its last argument `R`; the gradient is `Gradient` of the result.
 
 ## Release notes
 

@@ -284,6 +284,9 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+step "Ada uncertainty coverage"
+cargo test --offline --locked $J --test ada_uncertain_coverage
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
