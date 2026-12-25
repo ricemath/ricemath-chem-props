@@ -7,7 +7,12 @@ with Fixture_Reader;
 with Ricemath_Chem_Props.Constantinou_Gani;
 with Ricemath_Chem_Props.Density;
 with Ricemath_Chem_Props.Joback;
+with Ricemath_Chem_Props.Loader;
 with Ricemath_Chem_Props.Lydersen;
+with Ricemath_Chem_Props.Mixture;
+with Ricemath_Chem_Props.Transport;
+with Ricemath_Chem_Props.Vapor_Cs;
+with Ricemath_Chem_Props.Vaporization;
 with Ricemath_Chem_Props.Vapor;
 
 package body Uncertain_Suite is
@@ -24,6 +29,17 @@ package body Uncertain_Suite is
    use type Dn.U.Note_Kind;
    use type Jb.U.Note_Kind;
    use type Ly.U.Note_Kind;
+   package Mx is new Ricemath_Chem_Props.Mixture (Long_Float);
+   package Tp is new Ricemath_Chem_Props.Transport (Long_Float);
+   use type Mx.U.Note_Kind;
+   use type Tp.U.Note_Kind;
+   package Vc is new Ricemath_Chem_Props.Vapor_Cs (Long_Float);
+   package Vz is new Ricemath_Chem_Props.Vaporization (Long_Float);
+   use type Vc.U.Note_Kind;
+   use type Vz.U.Note_Kind;
+   package Ld is new Ricemath_Chem_Props.Loader (Long_Float);
+   use type Ld.Parse_Status;
+
 
    type Vector is array (1 .. 5) of Long_Float;
    type Flat is record
@@ -140,6 +156,66 @@ package body Uncertain_Suite is
       end if;
    end Take_Ly;
 
+   procedure Take_Mx (Got : Mx.U.Propagated; Plain : Long_Float; F : out Flat)
+   is
+   begin
+      F := (Plain => Plain, Count => Got.Count, others => <>);
+      for I in 1 .. Got.Count loop
+         F.Grad (I) := Got.Gradient (I);
+      end loop;
+      F.Avail := Mx.U.Available (Got.Result);
+      F.Near := Mx.U.Note_Of (Got.Result).Kind = Mx.U.Near_Limit;
+      if F.Avail then
+         F.Value := Mx.U.Value (Got.Result);
+         F.Spread := Mx.U.Std_Dev (Got.Result);
+      end if;
+   end Take_Mx;
+
+   procedure Take_Tp (Got : Tp.U.Propagated; Plain : Long_Float; F : out Flat)
+   is
+   begin
+      F := (Plain => Plain, Count => Got.Count, others => <>);
+      for I in 1 .. Got.Count loop
+         F.Grad (I) := Got.Gradient (I);
+      end loop;
+      F.Avail := Tp.U.Available (Got.Result);
+      F.Near := Tp.U.Note_Of (Got.Result).Kind = Tp.U.Near_Limit;
+      if F.Avail then
+         F.Value := Tp.U.Value (Got.Result);
+         F.Spread := Tp.U.Std_Dev (Got.Result);
+      end if;
+   end Take_Tp;
+
+   procedure Take_Vc (Got : Vc.U.Propagated; Plain : Long_Float; F : out Flat)
+   is
+   begin
+      F := (Plain => Plain, Count => Got.Count, others => <>);
+      for I in 1 .. Got.Count loop
+         F.Grad (I) := Got.Gradient (I);
+      end loop;
+      F.Avail := Vc.U.Available (Got.Result);
+      F.Near := Vc.U.Note_Of (Got.Result).Kind = Vc.U.Near_Limit;
+      if F.Avail then
+         F.Value := Vc.U.Value (Got.Result);
+         F.Spread := Vc.U.Std_Dev (Got.Result);
+      end if;
+   end Take_Vc;
+
+   procedure Take_Vz (Got : Vz.U.Propagated; Plain : Long_Float; F : out Flat)
+   is
+   begin
+      F := (Plain => Plain, Count => Got.Count, others => <>);
+      for I in 1 .. Got.Count loop
+         F.Grad (I) := Got.Gradient (I);
+      end loop;
+      F.Avail := Vz.U.Available (Got.Result);
+      F.Near := Vz.U.Note_Of (Got.Result).Kind = Vz.U.Near_Limit;
+      if F.Avail then
+         F.Value := Vz.U.Value (Got.Result);
+         F.Spread := Vz.U.Std_Dev (Got.Result);
+      end if;
+   end Take_Vz;
+
    type Vec is array (1 .. 5) of Long_Float;
 
    --  The measured overload of the function, by name of its reference row.
@@ -242,29 +318,187 @@ package body Uncertain_Suite is
             F);
          return;
       end if;
+      if Name = "lydersen_pc" then
+         Take_Ly
+           (Ly.Lydersen_Pc ((X (1), S (1)), (X (2), S (2))),
+            Ly.Lydersen_Pc (X (1), X (2)).Item,
+            F);
+         return;
+      end if;
+      if Name = "lydersen_vc" then
+         Take_Ly
+           (Ly.Lydersen_Vc ((X (1), S (1))),
+            Ly.Lydersen_Vc (X (1)).Item,
+            F);
+         return;
+      end if;
+      if Name = "lorentz_sigma" then
+         Take_Mx
+           (Mx.Lorentz_Sigma ((X (1), S (1)), (X (2), S (2))),
+            Mx.Lorentz_Sigma (X (1), X (2)).Item,
+            F);
+         return;
+      end if;
+      if Name = "berthelot_epsilon" then
+         Take_Mx
+           (Mx.Berthelot_Epsilon ((X (1), S (1)), (X (2), S (2)), (X (3), S (3))),
+            Mx.Berthelot_Epsilon (X (1), X (2), X (3)).Item,
+            F);
+         return;
+      end if;
+      if Name = "letsou_stiel_viscosity" then
+         Take_Tp
+           (Tp.Letsou_Stiel_Viscosity
+              ((X (1), S (1)), (X (2), S (2)), (X (3), S (3)),
+               (X (4), S (4)), (X (5), S (5))),
+            Tp.Letsou_Stiel_Viscosity (X (1), X (2), X (3), X (4), X (5)).Item,
+            F);
+         return;
+      end if;
+      if Name = "chapman_enskog_viscosity" then
+         Take_Tp
+           (Tp.Chapman_Enskog_Viscosity
+              ((X (1), S (1)), (X (2), S (2)), (X (3), S (3)),
+               (X (4), S (4))),
+            Tp.Chapman_Enskog_Viscosity (X (1), X (2), X (3), X (4)).Item,
+            F);
+         return;
+      end if;
+      if Name = "sato_riedel_conductivity" then
+         Take_Tp
+           (Tp.Sato_Riedel_Conductivity
+              ((X (1), S (1)), (X (2), S (2)), (X (3), S (3)),
+               (X (4), S (4))),
+            Tp.Sato_Riedel_Conductivity (X (1), X (2), X (3), X (4)).Item,
+            F);
+         return;
+      end if;
+      if Name = "eucken_conductivity" then
+         Take_Tp
+           (Tp.Eucken_Conductivity ((X (1), S (1)), (X (2), S (2)), (X (3), S (3))),
+            Tp.Eucken_Conductivity (X (1), X (2), X (3)).Item,
+            F);
+         return;
+      end if;
+      if Name = "eucken_modified_conductivity" then
+         Take_Tp
+           (Tp.Eucken_Modified_Conductivity ((X (1), S (1)), (X (2), S (2)), (X (3), S (3))),
+            Tp.Eucken_Modified_Conductivity (X (1), X (2), X (3)).Item,
+            F);
+         return;
+      end if;
+      if Name = "watson_enthalpy" then
+         Take_Vz
+           (Vz.Watson_Enthalpy
+              ((X (1), S (1)), (X (2), S (2)), (X (3), S (3)), (X (4), S (4)), (X (5), S (5))),
+            Vz.Watson_Enthalpy
+              (X (1), X (2), X (3), X (4), X (5)).Item,
+            F);
+         return;
+      end if;
+      if Name = "pitzer_enthalpy" then
+         Take_Vz
+           (Vz.Pitzer_Enthalpy
+              ((X (1), S (1)), (X (2), S (2)), (X (3), S (3))),
+            Vz.Pitzer_Enthalpy
+              (X (1), X (2), X (3)).Item,
+            F);
+         return;
+      end if;
+      if Name = "riedel_enthalpy" then
+         Take_Vz
+           (Vz.Riedel_Enthalpy
+              ((X (1), S (1)), (X (2), S (2)), (X (3), S (3))),
+            Vz.Riedel_Enthalpy
+              (X (1), X (2), X (3)).Item,
+            F);
+         return;
+      end if;
+      if Name = "chen_enthalpy" then
+         Take_Vz
+           (Vz.Chen_Enthalpy
+              ((X (1), S (1)), (X (2), S (2)), (X (3), S (3))),
+            Vz.Chen_Enthalpy
+              (X (1), X (2), X (3)).Item,
+            F);
+         return;
+      end if;
+      if Name = "lee_kesler_pressure" then
+         Take_Vc
+           (Vc.Lee_Kesler_Pressure
+              ((X (1), S (1)), (X (2), S (2)), (X (3), S (3)), (X (4), S (4))),
+            Vc.Lee_Kesler_Pressure
+              (X (1), X (2), X (3), X (4)).Item,
+            F);
+         return;
+      end if;
+      if Name = "ambrose_walton_pressure" then
+         Take_Vc
+           (Vc.Ambrose_Walton_Pressure
+              ((X (1), S (1)), (X (2), S (2)), (X (3), S (3)), (X (4), S (4))),
+            Vc.Ambrose_Walton_Pressure
+              (X (1), X (2), X (3), X (4)).Item,
+            F);
+         return;
+      end if;
+      if Name = "acentric_factor" then
+         Take_Vc
+           (Vc.Acentric_Factor
+              ((X (1), S (1)), (X (2), S (2))),
+            Vc.Acentric_Factor
+              (X (1), X (2)).Item,
+            F);
+         return;
+      end if;
+      if Name = "lee_kesler_acentric" then
+         Take_Vc
+           (Vc.Lee_Kesler_Acentric
+              ((X (1), S (1)), (X (2), S (2)), (X (3), S (3))),
+            Vc.Lee_Kesler_Acentric
+              (X (1), X (2), X (3)).Item,
+            F);
+         return;
+      end if;
       raise Program_Error with Name;
    end Eval;
 
-   Names : constant array (1 .. 19) of String (1 .. 20) :=
-     ["cg_tc               ",
-      "cg_pc               ",
-      "cg_vc               ",
-      "cg_tb               ",
-      "cg_tm               ",
-      "cg_omega            ",
-      "rackett_volume      ",
-      "rackett_volume_ref  ",
-      "costald_volume      ",
-      "joback_tb           ",
-      "joback_tm           ",
-      "joback_tc           ",
-      "joback_pc           ",
-      "joback_vc           ",
-      "joback_hf           ",
-      "joback_gf           ",
-      "joback_hvap         ",
-      "joback_hfus         ",
-      "lydersen_tc         "];
+   Names : constant array (1 .. 36) of String (1 .. 28) :=
+     ["cg_tc                       ",
+      "cg_pc                       ",
+      "cg_vc                       ",
+      "cg_tb                       ",
+      "cg_tm                       ",
+      "cg_omega                    ",
+      "rackett_volume              ",
+      "rackett_volume_ref          ",
+      "costald_volume              ",
+      "joback_tb                   ",
+      "joback_tm                   ",
+      "joback_tc                   ",
+      "joback_pc                   ",
+      "joback_vc                   ",
+      "joback_hf                   ",
+      "joback_gf                   ",
+      "joback_hvap                 ",
+      "joback_hfus                 ",
+      "lydersen_tc                 ",
+      "lydersen_pc                 ",
+      "lydersen_vc                 ",
+      "lorentz_sigma               ",
+      "berthelot_epsilon           ",
+      "letsou_stiel_viscosity      ",
+      "chapman_enskog_viscosity    ",
+      "sato_riedel_conductivity    ",
+      "eucken_conductivity         ",
+      "eucken_modified_conductivity",
+      "watson_enthalpy             ",
+      "pitzer_enthalpy             ",
+      "riedel_enthalpy             ",
+      "chen_enthalpy               ",
+      "lee_kesler_pressure         ",
+      "ambrose_walton_pressure     ",
+      "acentric_factor             ",
+      "lee_kesler_acentric         "];
 
    --  Given the reference rows of both Antoine functions, when the measured
    --  overload runs, then the value bits equal the plain result and the
@@ -473,7 +707,7 @@ package body Uncertain_Suite is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      Assert (Seen = 82, "reference rows seen" & Seen'Image);
+      Assert (Seen = 150, "reference rows seen" & Seen'Image);
    end Test_Reference_More;
 
    --  Given correlated inputs, when propagated, then the variance is the
@@ -581,6 +815,253 @@ package body Uncertain_Suite is
       Assert (Raised = 2, "errors raised");
    end Test_Errors_More;
 
+   --  Given the 48 reference rows of record_eval, when the measured overload
+   --  runs, then the value bits equal the plain result and the value and the
+   --  slope agree with the reference.
+   procedure Test_Reference_Records
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      type Rec_Def is record
+         Name : String (1 .. 8);
+         Text : access constant String;
+      end record;
+      A1  : aliased constant String := "250;450;5.0 1200.0 -40.0";
+      A2  : aliased constant String := "250;560;-7.5 1.6 -2.5 -3.0 560 4.5e6";
+      A3  : aliased constant String := "200;800;2 0.5 1e-3 1e-6 1e-9";
+      A4  : aliased constant String := "200;800;20 -2000 -1.5 1e-5 2";
+      A5  : aliased constant String := "200;800;1e-6 0.8 100 1000";
+      A6  : aliased constant String := "200;800;0.1 -50 1e6 -1e18 1e20";
+      A7  : aliased constant String := "200;600;100 0.25 600 0.28";
+      A8  : aliased constant String := "200;500;5e4 0.38 0.1 -0.05 0.02 500";
+      A9  : aliased constant String := "200;800;29000 90000 2000 60000 900";
+      A10 : aliased constant String := "200;1000;3.5 1e-3 -2e-7 1e-10 -1e-14 0 0";
+      A11 : aliased constant String := "200;1000;25 50 -20 5 0.1 0 0 0";
+      Defs : constant array (1 .. 12) of Rec_Def :=
+        [("antoine ", A1'Access), ("wagner25", A2'Access),
+         ("wagner36", A2'Access), ("dippr100", A3'Access),
+         ("dippr101", A4'Access), ("dippr102", A5'Access),
+         ("dippr104", A6'Access), ("dippr105", A7'Access),
+         ("dippr106", A8'Access), ("dippr107", A9'Access),
+         ("nasa7   ", A10'Access), ("shomate ", A11'Access)];
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/data/uncertain_reference.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Row  : constant Fields := Split (Ada.Text_IO.Get_Line (File));
+            Full : constant String :=
+              (if not Row.Is_Empty then Row.Element (1) else "");
+         begin
+            for D of Defs loop
+               declare
+                  Form : constant String :=
+                    Ada.Strings.Fixed.Trim (D.Name, Ada.Strings.Both);
+                  Base : constant String := "record_eval_" & Form;
+               begin
+                  if Full = Base & "_u" or else Full = Base & "_propagate" then
+                     declare
+                        Line : constant String :=
+                          "example;;;p;" & Form & ";" & D.Text.all;
+                        Parsed : constant Ld.Parse_Result :=
+                          Ld.Parse_Record (Line);
+                        X : constant Long_Float := To_Float (Row.Element (3));
+                     begin
+                        Assert (Parsed.Status = Ld.Parsed, Full & " parse");
+                        declare
+                           Plain : constant Ld.Result :=
+                             Ld.Record_Eval (Parsed.Line, X);
+                           Got   : constant Ld.U.Propagated :=
+                             Ld.Record_Eval
+                               (Parsed.Line, (X, 1.0e-9 * (1.0 + abs X)));
+                        begin
+                           Seen := Seen + 1;
+                           Assert (Ld.U.Available (Got.Result), Full & " available");
+                           Assert (Ld.U.Value (Got.Result) = Plain.Item,
+                                   Full & " bits");
+                           Assert (Near (Ld.U.Value (Got.Result),
+                                         To_Float (Row.Element (4))),
+                                   Full & " value");
+                           Assert (Near (Got.Gradient (1),
+                                         To_Float (Row.Element (5))),
+                                   Full & " slope");
+                        end;
+                     end;
+                  end if;
+               end;
+            end loop;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen = 48, "record rows seen" & Seen'Image);
+   end Test_Reference_Records;
+
+   R3 : aliased constant Tp.U.Matrix :=
+     [[1.0, 0.0, 0.5], [0.0, 1.0, 0.0], [0.5, 0.0, 1.0]];
+   R2f : aliased constant Mx.U.Matrix := [[1.0, 1.0], [1.0, 1.0]];
+
+   --  Given correlated inputs, when the new forms run, then the variance is
+   --  the double sum of the full gradient with the correlation matrix.
+   procedure Test_Correlation_Rest
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Free : constant Tp.U.Propagated :=
+        Tp.Eucken_Conductivity ((44.0, 0.1), (30.0, 0.5), (1.0e-5, 1.0e-7));
+      Tied : constant Tp.U.Propagated :=
+        Tp.Eucken_Conductivity
+          ((44.0, 0.1), (30.0, 0.5), (1.0e-5, 1.0e-7), R3'Access);
+      G    : Tp.U.Gradient_Array renames Free.Gradient;
+      Var  : constant Long_Float :=
+        (G (1) * 0.1) ** 2 + (G (2) * 0.5) ** 2 + (G (3) * 1.0e-7) ** 2
+        + 2.0 * 0.5 * (G (1) * 0.1) * (G (3) * 1.0e-7);
+      Lz   : constant Mx.U.Propagated :=
+        Mx.Lorentz_Sigma ((3.0, 0.1), (3.5, 0.2), R2f'Access);
+   begin
+      Assert (Near (Tp.U.Std_Dev (Tied.Result) ** 2, Var), "eucken correlated");
+      Assert (Near (Mx.U.Std_Dev (Lz.Result), 0.5 * 0.1 + 0.5 * 0.2),
+              "lorentz fully correlated");
+   end Test_Correlation_Rest;
+
+   --  Given inputs within two deviations of a limit or of a pole, when the
+   --  new forms run, then the near_limit note names the input, or the output
+   --  is unavailable.
+   procedure Test_Limits_Rest (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Rec : constant Ld.Parse_Result :=
+        Ld.Parse_Record ("example;;;p;antoine;250;450;5.0 1200.0 -40.0");
+      Pc_Pole : constant Ly.U.Propagated :=
+        Ly.Lydersen_Pc ((100.0, 1.0), (-0.33, 0.01));
+      Pc_Near : constant Ly.U.Propagated :=
+        Ly.Lydersen_Pc ((1.0, 1.0), (0.2, 0.0));
+      Vc_Near : constant Ly.U.Propagated := Ly.Lydersen_Vc ((-39.0, 1.0));
+      Lo_Near : constant Mx.U.Propagated :=
+        Mx.Lorentz_Sigma ((3.0, 2.0), (3.5, 0.1));
+      Be_Near : constant Mx.U.Propagated :=
+        Mx.Berthelot_Epsilon ((100.0, 1.0), (120.0, 1.0), (0.9, 0.1));
+      Ls_Near : constant Tp.U.Propagated :=
+        Tp.Letsou_Stiel_Viscosity
+          ((600.0, 5.0), (3.0e6, 1.0e4), (0.3, 0.01), (100.0, 60.0),
+           (350.0, 1.0));
+      Ce_Near : constant Tp.U.Propagated :=
+        Tp.Chapman_Enskog_Viscosity
+          ((30.0, 0.5), (4.0, 0.05), (200.0, 150.0), (400.0, 2.0));
+      Sr_Seam : constant Tp.U.Propagated :=
+        Tp.Sato_Riedel_Conductivity
+          ((600.0, 5.0), (400.0, 2.0), (100.0, 1.0), (599.0, 1.0));
+      Eu_Near : constant Tp.U.Propagated :=
+        Tp.Eucken_Modified_Conductivity
+          ((44.0, 0.1), (30.0, 0.5), (1.0e-5, 6.0e-6));
+      Wa_Near : constant Vz.U.Propagated :=
+        Vz.Watson_Enthalpy
+          ((600.0, 5.0), (300.0, 1.0), (3.0e4, 100.0), (0.38, 0.01),
+           (599.5, 1.0));
+      Pz_Near : constant Vz.U.Propagated :=
+        Vz.Pitzer_Enthalpy ((600.0, 1.0), (0.3, 0.01), (599.5, 1.0));
+      Rd_Pole : constant Vz.U.Propagated :=
+        Vz.Riedel_Enthalpy ((600.0, 1.0), (4.0e6, 1.0e4), (557.0, 1.0));
+      Ch_Near : constant Vz.U.Propagated :=
+        Vz.Chen_Enthalpy ((600.0, 1.0), (4.0e6, 1.0e4), (595.0, 5.0));
+      Lk_Near : constant Vc.U.Propagated :=
+        Vc.Lee_Kesler_Pressure
+          ((560.0, 1.0), (4.5e6, 1.0e4), (0.35, 0.01), (559.5, 1.0));
+      Aw_Near : constant Vc.U.Propagated :=
+        Vc.Ambrose_Walton_Pressure
+          ((560.0, 1.0), (4.5e6, 1.0e4), (0.35, 0.01), (559.5, 1.0));
+      Af_Near : constant Vc.U.Propagated :=
+        Vc.Acentric_Factor ((4.5e6, 3.0e6), (5.0e5, 1.0e3));
+      La_Near : constant Vc.U.Propagated :=
+        Vc.Lee_Kesler_Acentric ((560.0, 1.0), (4.5e6, 3.0e6), (400.0, 1.0));
+   begin
+      Assert (not Ly.U.Available (Pc_Pole.Result), "lydersen_pc pole");
+      Assert (Ly.U.Image (Ly.U.Note_Of (Pc_Near.Result)) = "near_limit: mw",
+              "lydersen_pc near");
+      Assert (Ly.U.Image (Ly.U.Note_Of (Vc_Near.Result)) = "near_limit: sum",
+              "lydersen_vc near");
+      Assert (Mx.U.Image (Mx.U.Note_Of (Lo_Near.Result)) = "near_limit: sigma_i",
+              "lorentz near");
+      Assert (Mx.U.Image (Mx.U.Note_Of (Be_Near.Result)) = "near_limit: k_ij",
+              "berthelot near");
+      Assert (Tp.U.Image (Tp.U.Note_Of (Ls_Near.Result)) = "near_limit: mw",
+              "letsou near");
+      Assert (Tp.U.Image (Tp.U.Note_Of (Ce_Near.Result)) = "near_limit: eps_k",
+              "chapman near");
+      Assert (Tp.U.Image (Tp.U.Note_Of (Sr_Seam.Result)) = "near_limit: t",
+              "sato seam");
+      Assert (Tp.U.Image (Tp.U.Note_Of (Eu_Near.Result)) = "near_limit: eta",
+              "eucken near");
+      Assert (Vz.U.Image (Vz.U.Note_Of (Wa_Near.Result)) = "near_limit: t",
+              "watson near");
+      Assert (Vz.U.Image (Vz.U.Note_Of (Pz_Near.Result)) = "near_limit: t",
+              "pitzer near");
+      Assert (not Vz.U.Available (Rd_Pole.Result), "riedel pole");
+      Assert (Vz.U.Image (Vz.U.Note_Of (Ch_Near.Result)) = "near_limit: tb",
+              "chen near");
+      Assert (Vc.U.Image (Vc.U.Note_Of (Lk_Near.Result)) = "near_limit: t",
+              "lee kesler near");
+      Assert (Vc.U.Image (Vc.U.Note_Of (Aw_Near.Result)) = "near_limit: t",
+              "ambrose near");
+      Assert (Vc.U.Image (Vc.U.Note_Of (Af_Near.Result)) = "near_limit: pc",
+              "acentric near");
+      Assert (Vc.U.Image (Vc.U.Note_Of (La_Near.Result)) = "near_limit: pc",
+              "lee kesler acentric near");
+      Assert (Rec.Status = Ld.Parsed, "record parse");
+      declare
+         Rn : constant Ld.U.Propagated :=
+           Ld.Record_Eval (Rec.Line, (251.0, 1.0));
+         Ex : constant Ld.U.Propagated :=
+           Ld.Record_Eval (Rec.Line, (300.0, 0.0));
+      begin
+         Assert (Ld.U.Image (Ld.U.Note_Of (Rn.Result)) = "near_limit: t",
+                 "record near");
+         Assert (Ld.U.Std_Dev (Ex.Result) = 0.0, "record exact");
+      end;
+   end Test_Limits_Rest;
+
+   --  Given a bad Std_Dev or an invalid plain input, when a new form runs,
+   --  then Uncertain_Error is raised.
+   procedure Test_Errors_Rest (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Raised : Natural := 0;
+   begin
+      begin
+         declare
+            R : constant Tp.U.Propagated :=
+              Tp.Eucken_Conductivity ((44.0, -1.0), (30.0, 0.5), (1.0e-5, 0.0));
+         begin
+            Assert (not Pass, "no exception" & R.Count'Image);
+         end;
+      exception
+         when Tp.U.Uncertain_Error =>
+            Raised := Raised + 1;
+      end;
+      begin
+         declare
+            R : constant Vc.U.Propagated :=
+              Vc.Acentric_Factor ((-1.0, 0.1), (5.0e5, 1.0e3));
+         begin
+            Assert (not Pass, "no exception" & R.Count'Image);
+         end;
+      exception
+         when Vc.U.Uncertain_Error =>
+            Raised := Raised + 1;
+      end;
+      begin
+         declare
+            R : constant Vz.U.Propagated :=
+              Vz.Pitzer_Enthalpy ((600.0, 1.0), (0.3, 0.01), (700.0, 1.0));
+         begin
+            Assert (not Pass, "no exception" & R.Count'Image);
+         end;
+      exception
+         when Vz.U.Uncertain_Error =>
+            Raised := Raised + 1;
+      end;
+      Assert (Raised = 3, "errors raised");
+   end Test_Errors_Rest;
+
    overriding
    procedure Register_Tests (T : in out Test) is
 
@@ -605,6 +1086,14 @@ package body Uncertain_Suite is
         (T, Test_Limits_More'Access, "Near limit and pole of the new forms");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Errors_More'Access, "Errors of the new forms");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Reference_Records'Access, "Record_Eval matches the reference");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Correlation_Rest'Access, "Correlation of the last forms");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Limits_Rest'Access, "Near limit and pole of the last forms");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Errors_Rest'Access, "Errors of the last forms");
    end Register_Tests;
 
    overriding

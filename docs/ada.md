@@ -1736,7 +1736,7 @@ An invalid `Std_Dev` (negative, infinite or not a number), a bad correlation mat
 
 **In plain words:** These functions also take `U.Measured` values (a value and a standard deviation) in the same order as the plain call, with an optional last argument `R`. Each returns a `U.Propagated`: the value, the standard deviation, the gradient and the note. The value has the same bits as the plain result.
 
-**Call:** `Constantinou_Gani.Cg_Tc`, `Cg_Pc`, `Cg_Vc`, `Cg_Tb`, `Cg_Tm`, `Cg_Omega`; `Density.Rackett_Volume`, `Rackett_Volume_Ref`, `Costald_Volume`; `Joback.Joback_Tb`, `Joback_Tm`, `Joback_Tc`, `Joback_Pc`, `Joback_Vc`, `Joback_Hf`, `Joback_Gf`, `Joback_Hvap`, `Joback_Hfus`; `Lydersen.Lydersen_Tc`. Each package has its own `U` package.
+**Call:** `Constantinou_Gani.Cg_Tc`, `Cg_Pc`, `Cg_Vc`, `Cg_Tb`, `Cg_Tm`, `Cg_Omega`; `Density.Rackett_Volume`, `Rackett_Volume_Ref`, `Costald_Volume`; `Joback.Joback_Tb`, `Joback_Tm`, `Joback_Tc`, `Joback_Pc`, `Joback_Vc`, `Joback_Hf`, `Joback_Gf`, `Joback_Hvap`, `Joback_Hfus`; `Lydersen.Lydersen_Tc`, `Lydersen_Pc`, `Lydersen_Vc`; `Mixture.Lorentz_Sigma`, `Berthelot_Epsilon`; `Transport.Letsou_Stiel_Viscosity`, `Chapman_Enskog_Viscosity`, `Sato_Riedel_Conductivity`, `Eucken_Conductivity`, `Eucken_Modified_Conductivity`; `Vaporization.Watson_Enthalpy`, `Pitzer_Enthalpy`, `Riedel_Enthalpy`, `Chen_Enthalpy`; `Vapor_Cs.Lee_Kesler_Pressure`, `Ambrose_Walton_Pressure`, `Acentric_Factor`, `Lee_Kesler_Acentric`; `Loader.Record_Eval` (one measured `T`; the gradient is the slope in `T`). Each package has its own `U` package. Every function of the C header that has a `_u` or `_propagate` form now has a `Measured` overload in Ada.
 
 ## Release notes
 

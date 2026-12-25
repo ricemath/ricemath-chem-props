@@ -8,7 +8,8 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased
 
-- New in Ada: `Measured` overloads (value, standard deviation, gradient and note) for 19 more functions: `Cg_Tc`, `Cg_Pc`, `Cg_Vc`, `Cg_Tb`, `Cg_Tm`, `Cg_Omega`, `Rackett_Volume`, `Rackett_Volume_Ref`, `Costald_Volume`, the nine `Joback_*` sums functions and `Lydersen_Tc`. The 18 other functions of the C header are not written yet.
+- New in Ada: `Measured` overloads (value, standard deviation, gradient and note) for 19 more functions: `Cg_Tc`, `Cg_Pc`, `Cg_Vc`, `Cg_Tb`, `Cg_Tm`, `Cg_Omega`, `Rackett_Volume`, `Rackett_Volume_Ref`, `Costald_Volume`, the nine `Joback_*` sums functions and `Lydersen_Tc`. 
+- New in Ada: `Measured` overloads for the remaining functions of the C header: `Lydersen_Pc`, `Lydersen_Vc`, `Lorentz_Sigma`, `Berthelot_Epsilon`, the five `Transport` functions, `Watson_Enthalpy`, `Pitzer_Enthalpy`, `Riedel_Enthalpy`, `Chen_Enthalpy`, `Lee_Kesler_Pressure`, `Ambrose_Walton_Pressure`, `Acentric_Factor`, `Lee_Kesler_Acentric` and `Record_Eval`. Plain calls are unchanged.
 - New in Python: the wheels workflow builds a source package that needs no built C library (`pip` builds it on any platform with Rust), and wheels for free-threaded Python 3.14t. Both are not on PyPI yet.
 - New in Java: `Measured` overloads with the same method name for each in-scope function, a `Propagate` method for each, and a README section with plain and measured calls side by side. Plain calls do not change.
 - New in the COBOL binding: each scalar function has a paragraph ending in `-U` (copybooks `RMCPUNC`, `RMCPUNL`, `RMCPUNP`) that takes the inputs in plain order, calls the C `_propagate` function with tables by reference and gives the value, `std_dev`, gradient and note (`NOTE-TEXT-U`). Plain calls do not change.

@@ -3,11 +3,13 @@
 --  SPARK_Mode is Off: numbers are read and correlations use float arithmetic.
 
 with Ricemath_Chem_Props.Compound;
+with Ricemath_Chem_Props.Uncertain;
 
 generic
    type Real is digits <>;
 package Ricemath_Chem_Props.Loader with SPARK_Mode => Off is
    package N is new Numbers (Real);
+   package U is new Ricemath_Chem_Props.Uncertain (Real);
    subtype Result is N.Result;
    type Coefficients is array (1 .. 8) of Long_Float;
 
@@ -58,4 +60,13 @@ package Ricemath_Chem_Props.Loader with SPARK_Mode => Off is
    --  Invalid_Input: t finite and above 0, then t in [tmin, tmax] (named t),
    --  then the errors of the form. No_Value: result not a finite normal Real.
    function Record_Eval (Rec : Line_Record; T : Real) return Result;
+
+   --  Measured-number form, same name and argument order. The nominal value
+   --  equals the plain result. Errors raise U.Uncertain_Error (the plain
+   --  message; a bad Std_Dev names std_dev). The gradient is the slope in t.
+   --  Note near_limit names t within two deviations of the record range;
+   --  unavailable when the slope is not finite.
+   function Record_Eval
+     (Rec : Line_Record; T : U.Measured; R : U.Matrix_Access := null)
+      return U.Propagated;
 end Ricemath_Chem_Props.Loader;

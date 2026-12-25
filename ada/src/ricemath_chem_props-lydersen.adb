@@ -72,4 +72,61 @@ package body Ricemath_Chem_Props.Lydersen is
          end;
       end;
    end Lydersen_Tc;
+
+   function Lydersen_Pc
+     (Mw, Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated
+   is
+      V : constant U.Measured_Array := [Mw, Sum];
+   begin
+      U.Check (V, R);
+      declare
+         P : constant Result := Lydersen_Pc (Mw.Value, Sum.Value);
+      begin
+         if not P.Ok then
+            raise U.Uncertain_Error with Message (P.Err);
+         end if;
+         declare
+            S : constant Long_Float := F64 (Sum.Value);
+            D : constant Long_Float := 0.34 + S;
+         begin
+            return
+              U.Build
+                (P.Item,
+                 [Real (101_325.0 / (D * D)),
+                  Real (-2.0 * 101_325.0 * F64 (Mw.Value) / (D * D * D))],
+                 V,
+                 R,
+                 (if U.Below (F64 (Mw.Value), F64 (Mw.Std_Dev), 0.0)
+                  then "mw"
+                  else ""),
+                 (if abs D <= 2.0 * F64 (Sum.Std_Dev)
+                  then "d = 0.34 + sum is within 2 std_dev of 0"
+                  else ""));
+         end;
+      end;
+   end Lydersen_Pc;
+
+   function Lydersen_Vc
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated
+   is
+      V : constant U.Measured_Array := [1 => Sum];
+   begin
+      U.Check (V, R);
+      declare
+         P : constant Result := Lydersen_Vc (Sum.Value);
+      begin
+         if not P.Ok then
+            raise U.Uncertain_Error with Message (P.Err);
+         end if;
+         return
+           U.Build
+             (P.Item,
+              [1 => 1.0e-6],
+              V,
+              R,
+              (if U.Below (F64 (Sum.Value), F64 (Sum.Std_Dev), -40.0)
+               then "sum"
+               else ""));
+      end;
+   end Lydersen_Vc;
 end Ricemath_Chem_Props.Lydersen;
