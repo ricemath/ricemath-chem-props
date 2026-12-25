@@ -31,4 +31,44 @@ package body Ricemath_Chem_Props.Lydersen is
       end if;
       return N.Finish ((40.0 + S.Item) * 1.0e-6);
    end Lydersen_Vc;
+
+   function F64 (X : Real) return Long_Float
+   is (Long_Float (X));
+
+   function Lydersen_Tc
+     (Tb, Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated
+   is
+      V : constant U.Measured_Array := [Tb, Sum];
+   begin
+      U.Check (V, R);
+      declare
+         P : constant Result := Lydersen_Tc (Tb.Value, Sum.Value);
+      begin
+         if not P.Ok then
+            raise U.Uncertain_Error with Message (P.Err);
+         end if;
+         declare
+            S    : constant Long_Float := F64 (Sum.Value);
+            Q    : constant Long_Float := (0.567 + S) - S * S;
+            Lo   : constant Long_Float := S - 2.0 * F64 (Sum.Std_Dev);
+            Hi   : constant Long_Float := S + 2.0 * F64 (Sum.Std_Dev);
+            Pole : constant Boolean :=
+              (0.567 + Lo) - Lo * Lo <= 0.0 or else (0.567 + Hi) - Hi * Hi <= 0.0;
+         begin
+            return
+              U.Build
+                (P.Item,
+                 [Real (1.0 / Q),
+                  Real (-F64 (Tb.Value) * (1.0 - 2.0 * S) / (Q * Q))],
+                 V,
+                 R,
+                 (if U.Below (F64 (Tb.Value), F64 (Tb.Std_Dev), 0.0)
+                  then "tb"
+                  else ""),
+                 (if Pole
+                  then "sum is within 2 std_dev of a zero of the denominator"
+                  else ""));
+         end;
+      end;
+   end Lydersen_Tc;
 end Ricemath_Chem_Props.Lydersen;
