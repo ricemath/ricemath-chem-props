@@ -425,7 +425,25 @@ fi
 
 step "Ada: gnatcheck"
 if ada_tool gprbuild && ada_tool gnatcheck; then
-  (cd ada && gnatcheck -q -P ricemath_chem_props.gpr --subdirs=gnatcheck-out -rules -from=gnatcheck.rules)
+  # gnatcheck -q prints nothing on a finding; its findings are in gnatcheck.out.
+  # Remove an old file first so that no earlier run can be printed.
+  ada_check_out="$RICEMATH_ADA_BUILD/obj/gnatcheck-out/gnatcheck.out"
+  rm -f "$ada_check_out"
+  ada_check_rc=0
+  ada_check_text=$( (cd ada && gnatcheck -q -P ricemath_chem_props.gpr --subdirs=gnatcheck-out -rules -from=gnatcheck.rules) 2>&1) || ada_check_rc=$?
+  if [ "$ada_check_rc" -ne 0 ]; then
+    ada_findings=""
+    if [ -f "$ada_check_out" ]; then
+      ada_findings=$(grep -E '^[^[:space:]].*:[0-9]+:[0-9]+' "$ada_check_out" || true)
+    fi
+    if [ -n "$ada_findings" ]; then
+      printf 'gnatcheck findings (file:line:column: rule), from %s:\n%s\n' "$ada_check_out" "$ada_findings"
+    else
+      printf 'gnatcheck output:\n%s\n' "$ada_check_text"
+      printf 'no finding line with file, line and column in: %s\n' "$ada_check_out"
+    fi
+    fail "gnatcheck failed with exit code $ada_check_rc"
+  fi
 else
   echo "SKIPPED: gnatcheck"
 fi
