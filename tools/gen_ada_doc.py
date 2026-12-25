@@ -185,7 +185,7 @@ def measured_examples(tail):
          "call gives a `U.Propagated`."), "",
     ]
     seen = set()
-    pat = re.compile(r"function\s+(\w+)\s*\(([^)]*U\.Measured[^)]*)\)", re.S)
+    pat = re.compile(r"function\s+(\w+)\s*\(([^)]*U\.Measured[^)]*)\)", re.DOTALL)
     for spec in sorted((ROOT / "ada/src").glob("*.ads")):
         unit = "_".join(w.title() for w in spec.stem.split("-")[-1].split("_"))
         for name, params in pat.findall(spec.read_text(encoding="utf-8")):
