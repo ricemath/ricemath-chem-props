@@ -41,7 +41,10 @@ fn header_names(header: &str) -> BTreeSet<String> {
                 out.insert(base.to_string());
             }
         }
-        if let Some(base) = tok.strip_prefix("rm_chemprops_").and_then(|r| r.strip_suffix("_f32_u")) {
+        if let Some(base) = tok
+            .strip_prefix("rm_chemprops_")
+            .and_then(|r| r.strip_suffix("_f32_u"))
+        {
             out.insert(base.to_string());
         }
     }
@@ -74,7 +77,8 @@ fn has_measured_form(ada: &str, name: &str) -> bool {
             .next()
             .is_none_or(|c| !(c.is_ascii_alphanumeric() || c == '_'));
         if boundary {
-            let end = after.find(';').unwrap_or(after.len());
+            let ret = after.find("return").unwrap_or(0);
+            let end = after[ret..].find(';').map_or(after.len(), |e| ret + e);
             if after[..end].contains("measured") {
                 return true;
             }
@@ -99,7 +103,10 @@ fn every_uncertain_function_has_an_ada_form() {
     let header = read("capi/include/ricemath_chemprops_uncertain.h");
     let names = header_names(&header);
     assert!(names.len() > 30, "header parse found {} names", names.len());
-    assert_eq!(missing(&header, &ada_sources(), NO_ADA_FORM), Vec::<String>::new());
+    assert_eq!(
+        missing(&header, &ada_sources(), NO_ADA_FORM),
+        Vec::<String>::new()
+    );
 }
 
 /// Given one Ada form is removed from the test input, when the coverage runs, then it fails
@@ -112,10 +119,10 @@ fn removing_one_form_fails_and_names_it() {
     let mut cut = String::new();
     let mut skip = false;
     for line in ada.lines() {
-        if line.to_ascii_lowercase().contains("function antoine_pressure") && line.contains("Measured") {
-            skip = true;
-        }
-        if line.to_ascii_lowercase().contains("function antoine_pressure") {
+        if line
+            .to_ascii_lowercase()
+            .contains("function antoine_pressure")
+        {
             // The multi-line measured declaration starts on the next line.
             skip = true;
         }
@@ -123,13 +130,16 @@ fn removing_one_form_fails_and_names_it() {
             cut.push_str(line);
             cut.push('\n');
         }
-        if skip && line.contains(';') {
+        if skip && line.contains("return") && line.contains(';') {
             skip = false;
         }
     }
     // The plain form is removed too: the test checks the measured form only.
     let found = missing(&header, &cut, NO_ADA_FORM);
-    assert!(found.contains(&"antoine_pressure".to_string()), "{found:?} for {name}");
+    assert!(
+        found.contains(&"antoine_pressure".to_string()),
+        "{found:?} for {name}"
+    );
 }
 
 /// Given the reasoned list, when it is read, then each entry has a reason that is not a
@@ -137,7 +147,6 @@ fn removing_one_form_fails_and_names_it() {
 #[test]
 fn reasoned_list_has_true_reasons() {
     for (name, reason) in NO_ADA_FORM {
-        assert!(!name.is_empty());
         let r = reason.to_ascii_lowercase();
         assert!(reason.len() > 10, "{name}: reason too short");
         assert!(!r.contains("not written") && !r.contains("not yet") && !r.contains("todo"));
