@@ -1,11 +1,13 @@
 #include "xll_abi.h"
 #include "ricemath_chemprops.h"
+#include "ricemath_chemprops_uncertain.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <minwindef.h>
 #include <winnls.h>
 #include <stringapiset.h>
 #include <libloaderapi.h>
+#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
@@ -152,15 +154,80 @@ static XLOPER12 *record(int32_t (*core)(const RmChempropsRecord *, double, doubl
 #define PASS_parse input
 #define ARG_record const XLOPER12 *input, double t
 #define PASS_record input, t
+/* _U functions: the inputs, then one standard deviation for each input; the result is a row of value, std_dev, note. */
+static void ascii_cell(XLOPER12 *cell, XCHAR *buffer, size_t capacity, const char *text) {
+    size_t length = strlen(text); if (length >= capacity) { length = capacity - 1; }
+    buffer[0] = (XCHAR)length;
+    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)text[i]; }
+    *cell = (XLOPER12){.val.str = buffer, .xltype = xltypeStr};
+}
+static void input_name(const char *names, int32_t position, char *out, size_t capacity) {
+    const char *start = names; int32_t index = 0;
+    while (index < position && *start != '\0' && *start != ';') { if (*start == ',') { ++index; } ++start; }
+    size_t length = strcspn(start, ",;"); if (length >= capacity) { length = capacity - 1; }
+    memcpy(out, start, length); out[length] = '\0';
+}
+static XLOPER12 *measured_row(int32_t code, const rm_measured_out *out, const char *names) {
+    static _Thread_local XLOPER12 cells[3]; static _Thread_local XCHAR note[200];
+    if (rm_chemprops_error_kind(code) != RM_CHEMPROPS_OK) { return finish(code, 0); }
+    cells[0] = (XLOPER12){.val.num = out->value, .xltype = xltypeNum}; cells[1] = (XLOPER12){.val.num = out->std_dev, .xltype = xltypeNum};
+    ascii_cell(&cells[2], note, 200, "");
+    if (out->note != 0) {
+        char text[160]; char name[48]; int32_t kind = out->note & 255; int32_t position = (out->note >> 8) - 1;
+        input_name(names, position, name, sizeof name);
+        (void)snprintf(text, sizeof text, "%s: input %s", rm_chemprops_note_text(kind), name);
+        ascii_cell(&cells[2], note, 200, text);
+        if (kind == RM_CHEMPROPS_NOTE_UNAVAILABLE) { cells[0] = (XLOPER12){.val.err = xlerrNA, .xltype = xltypeErr}; cells[1] = cells[0]; }
+    }
+    result = (XLOPER12){.val.array = {cells, 1, 3}, .xltype = xltypeMulti}; return &result;
+}
+typedef int32_t (*CoreU1)(rm_measured, rm_measured_out *, RmChempropsErrorDetail *);
+typedef int32_t (*CoreU2)(rm_measured, rm_measured, rm_measured_out *, RmChempropsErrorDetail *);
+typedef int32_t (*CoreU3)(rm_measured, rm_measured, rm_measured, rm_measured_out *, RmChempropsErrorDetail *);
+typedef int32_t (*CoreU4)(rm_measured, rm_measured, rm_measured, rm_measured, rm_measured_out *, RmChempropsErrorDetail *);
+typedef int32_t (*CoreU5)(rm_measured, rm_measured, rm_measured, rm_measured, rm_measured, rm_measured_out *, RmChempropsErrorDetail *);
+typedef int32_t (*CoreUr)(const RmChempropsRecord *, rm_measured, rm_measured_out *, RmChempropsErrorDetail *);
+#define ARGU_1 double x0, double s0
+#define ARGU_2 double x0, double x1, double s0, double s1
+#define ARGU_3 double x0, double x1, double x2, double s0, double s1, double s2
+#define ARGU_4 double x0, double x1, double x2, double x3, double s0, double s1, double s2, double s3
+#define ARGU_5 double x0, double x1, double x2, double x3, double x4, double s0, double s1, double s2, double s3, double s4
+#define ARGU_r const XLOPER12 *record, double x0, double s0
+#define CALLU_1(core) core((rm_measured){x0, s0}, &o, NULL)
+#define CALLU_2(core) core((rm_measured){x0, s0}, (rm_measured){x1, s1}, &o, NULL)
+#define CALLU_3(core) core((rm_measured){x0, s0}, (rm_measured){x1, s1}, (rm_measured){x2, s2}, &o, NULL)
+#define CALLU_4(core) core((rm_measured){x0, s0}, (rm_measured){x1, s1}, (rm_measured){x2, s2}, (rm_measured){x3, s3}, &o, NULL)
+#define CALLU_5(core) core((rm_measured){x0, s0}, (rm_measured){x1, s1}, (rm_measured){x2, s2}, (rm_measured){x3, s3}, (rm_measured){x4, s4}, &o, NULL)
+#define UDFU_BODY(n) static XLOPER12 *measured_##n(CoreU##n core, const char *names, ARGU_##n) { rm_measured_out o = {0}; int32_t code = CALLU_##n(core); return measured_row(code, &o, names); }
+UDFU_BODY(1) UDFU_BODY(2) UDFU_BODY(3) UDFU_BODY(4) UDFU_BODY(5)
+static XLOPER12 *measured_r(CoreUr core, const char *names, ARGU_r) {
+    Vector v = {0}; rm_measured_out o = {0}; int32_t code = vector(record, &v, 13);
+    if (code == 0 && (v.data[0] != 1 || !(v.data[1] >= 0 && v.data[1] <= 11) || trunc(v.data[1]) != v.data[1] || !(v.data[2] >= 0 && v.data[2] <= 8) || trunc(v.data[2]) != v.data[2])) { code = RM_CHEMPROPS_INVALID_INPUT; }
+    if (code == 0) { RmChempropsRecord r = {.present = 1, .form = (int32_t)v.data[1], .count = (uint64_t)v.data[2], .tmin = v.data[3], .tmax = v.data[4]}; memcpy(r.coefficients, v.data + 5, sizeof r.coefficients); code = core(&r, (rm_measured){x0, s0}, &o, NULL); }
+    free(v.data); return measured_row(code, &o, names);
+}
+#define UDFU(name, id, n, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u(ARGU_##n); \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u(ARGU_##n) { return PASSU_##n(measured_##n, rm_chemprops_##name##_u, help); }
+#define PASSU_1(f, core, help) f(core, help, x0, s0)
+#define PASSU_2(f, core, help) f(core, help, x0, x1, s0, s1)
+#define PASSU_3(f, core, help) f(core, help, x0, x1, x2, s0, s1, s2)
+#define PASSU_4(f, core, help) f(core, help, x0, x1, x2, x3, s0, s1, s2, s3)
+#define PASSU_5(f, core, help) f(core, help, x0, x1, x2, x3, x4, s0, s1, s2, s3, s4)
+#define PASSU_r(f, core, help) f(core, help, record, x0, s0)
+#include "udf_u_list.h"
+#undef UDFU
 #define UDF(name, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(ARG_##shape); \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(ARG_##shape) { return shape(rm_chemprops_##name, PASS_##shape); }
 #include "udf_list.h"
 #undef UDF
 #define UDF(name, id, shape, help) {"xll_" #name, TYPE_##shape, "CHEMPROPS." #id, help, help},
+#define UDFU(name, id, n, help) {"xll_" #name "_u", TYPE_u##n, "CHEMPROPS." #id, help, help},
 static const struct { const char *symbol, *type, *name, *argument, *help; } rows[] = {
 #include "udf_list.h"
+#include "udf_u_list.h"
 };
 #undef UDF
+#undef UDFU
 static XLOPER12 string(const char *ascii, XCHAR *buffer, size_t capacity) {
     size_t length = strlen(ascii);
     if (length >= capacity) { return (XLOPER12){.val.err = xlerrValue, .xltype = xltypeErr}; }

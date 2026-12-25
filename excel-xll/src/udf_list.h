@@ -20,6 +20,12 @@
 #define TYPE_parse "QQ$"
 #define TYPE_record "QQB$"
 #define TYPE_group "QQQ$"
+#define TYPE_u1 "QBB$"
+#define TYPE_u2 "QBBBB$"
+#define TYPE_u3 "QBBBBBB$"
+#define TYPE_u4 "QBBBBBBBB$"
+#define TYPE_u5 "QBBBBBBBBBB$"
+#define TYPE_ur "QQBB$"
 #endif
 UDF(is_inchikey, IS_INCHIKEY, text, "key; Checks InChIKey syntax; output is dimensionless (0 or 1).")
 UDF(cg_tc, CG_TC, scalar, "sum; cg_tc; result in K.")
