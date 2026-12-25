@@ -85,7 +85,8 @@ end
 %! % Given an interval that leaves the range, when the function runs, then the near_limit
 %! % warning has the library identifier and the result is kept.
 %! lastwarn ('', '');
-%! r = ricemath_chemprops_mex ('rackett_volume', 500, 4e6, 0.27, struct ('value', 499, 'std_dev', 5));
+%! t = struct ('value', 499, 'std_dev', 5);
+%! r = ricemath_chemprops_mex ('rackett_volume', 500, 4e6, 0.27, t);
 %! [~, id] = lastwarn ();
 %! assert (id, 'ricemath:chemprops:near_limit');
 %! assert (isfinite (r.value) && r.std_dev > 0);
