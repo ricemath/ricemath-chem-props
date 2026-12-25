@@ -23,7 +23,9 @@ fn second_section_says_nothing_changes() {
 #[test]
 fn plain_call_comes_first() {
     let page = read(PAGE);
-    let plain = page.find("let plain = antoine_pressure(").unwrap_or(usize::MAX);
+    let plain = page
+        .find("let plain = antoine_pressure(")
+        .unwrap_or(usize::MAX);
     let measured = page.find("antoine_pressure_u(\n").unwrap_or(0);
     assert!(plain < measured);
     let readme = read("README.md");

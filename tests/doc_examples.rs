@@ -380,8 +380,8 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
         let text = std::fs::read_to_string(&page)?;
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().ok_or("link target")?;
-            let is_readme = page.ends_with("README.md")
-                || page.ends_with("numbers-with-an-uncertainty.md");
+            let is_readme =
+                page.ends_with("README.md") || page.ends_with("numbers-with-an-uncertainty.md");
             let stripped = target
                 .strip_prefix("https://github.com/ricemath/ricemath-chem-props/blob/main/")
                 .filter(|_| is_readme);
