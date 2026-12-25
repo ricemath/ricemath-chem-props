@@ -1,9 +1,15 @@
 //! The optional header: split from the plain header, shared measured layouts, exports, release.
 #![cfg(test)]
+#[cfg(unix)]
+mod tool_present;
+
+#[cfg(unix)]
 use core::mem::{offset_of, size_of};
+#[cfg(unix)]
 use ricemath_chem_props_capi as c;
 use std::fs;
 use std::path::{Path, PathBuf};
+#[cfg(unix)]
 use std::process::Command;
 
 fn root() -> PathBuf {
@@ -53,6 +59,7 @@ fn plain_header_has_no_uncertain_names() {
 
 /// Given a second header with the same guarded types, when C99 and C++ include both in either order,
 /// then both compile and the sizes and offsets equal the Rust layouts.
+#[cfg(unix)]
 #[test]
 fn shared_measured_layouts() {
     let dir = std::env::temp_dir().join(format!("rm-optional-header-{}", std::process::id()));
@@ -106,7 +113,13 @@ typedef char off_{name}[offsetof({name}, {field}) == {offset} ? 1 : -1];\n"
     compile_all(&dir, &checks);
 }
 
+#[cfg(unix)]
 fn compile_all(dir: &Path, checks: &str) {
+    for compiler in ["cc", "c++"] {
+        if !tool_present::tool_present(compiler, "--version") {
+            return;
+        }
+    }
     let include = root().join("capi/include");
     for (compiler, std, ext) in [("cc", "-std=c99", "c"), ("c++", "-std=c++11", "cpp")] {
         for order in [

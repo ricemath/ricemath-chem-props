@@ -3,6 +3,9 @@
 //! reasoned list below.
 
 use std::collections::BTreeSet;
+
+#[cfg(unix)]
+mod tool_present;
 use std::fs;
 
 /// Functions that cannot have an Ada measured form, each with a true reason.
@@ -160,8 +163,12 @@ fn gate_runs_the_coverage_test() {
 }
 
 /// Given the generator of the Ada page, when it runs, then the page equals the committed file.
+#[cfg(unix)]
 #[test]
 fn ada_page_is_generated() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let before = read("docs/ada.md");
     let status = std::process::Command::new("python3")
         .args(["-I", "tools/gen_ada_doc.py"])
