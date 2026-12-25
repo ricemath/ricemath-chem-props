@@ -66,7 +66,9 @@ def test_pyo3_package_manifest_is_pinned() -> None:
     _ok(own["lib"]["crate-type"] == ["cdylib"])
     pyo3 = own["dependencies"]["pyo3"]
     _ok(pyo3["version"].startswith("="))
-    _ok(set(pyo3["features"]) == {"abi3-py311", "extension-module"})
+    _ok(set(pyo3["features"]) == {"extension-module"})
+    _ok(own["features"]["default"] == ["abi3"])
+    _ok(own["features"]["abi3"] == ["pyo3/abi3-py311"])
     _ok(own["dependencies"]["ricemath-chem-props"] == {"path": "../.."})
     _ok((ROOT / "python/pyo3/Cargo.lock").is_file())
 
