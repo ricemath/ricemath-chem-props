@@ -396,7 +396,7 @@ fn inverse_entry<T: Float>(out: &mut Vec<String>, text: &str, name: &str) -> Res
         let bound = if T::MANTISSA_DIGITS == 53 {
             1e-8 * want.abs()
         } else {
-            1e-5 * want.abs()
+            4.0 * eps * want.abs()
         };
         if error > bound {
             return Err(format!(
