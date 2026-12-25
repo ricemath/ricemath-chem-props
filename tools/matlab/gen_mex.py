@@ -154,6 +154,16 @@ def thunk(name: str, suffix: str, lens: list[int]) -> str:
     )
 
 
+def uncertain_names(bound: Bound) -> list[str]:
+    """Return the bound scalar functions that have a _propagate export, in table order."""
+    text = (ROOT / "capi/include/ricemath_chemprops_uncertain.h").read_text()
+    return [
+        name
+        for name, (_p, lens, _u) in bound.items()
+        if all(n == 0 for n in lens) and f"int32_t {PREFIX}{name}_propagate(" in text
+    ]
+
+
 def table(bound: Bound) -> str:
     """Return the text of the gateway table header."""
     out = [
@@ -161,6 +171,7 @@ def table(bound: Bound) -> str:
         "#ifndef RICEMATH_CHEMPROPS_MEX_TABLE_H",
         "#define RICEMATH_CHEMPROPS_MEX_TABLE_H",
         '#include "ricemath_chemprops.h"',
+        '#include "ricemath_chemprops_uncertain.h"',
         f"#define MEX_MAX_PARAMS {MAX_PARAMS}",
         f"#define MEX_MAX_FLAT {MAX_FLAT}",
         "typedef int32_t (*MexFn64)(const double *const *a, const size_t *lengths,",
@@ -177,7 +188,19 @@ def table(bound: Bound) -> str:
         pad = ", ".join(str(n) for n in lens + [0] * (MAX_PARAMS - len(lens)))
         rows.append(f'  {{"{name}", {len(lens)}, {{{pad}}}, thunk_{name}, thunk_{name}_f32}},')
     out += ["static const MexEntry MEX_TABLE[] = {", *rows, "};"]
-    out += [f"#define MEX_TABLE_LEN {len(rows)}", "#endif", ""]
+    out += [f"#define MEX_TABLE_LEN {len(rows)}"]
+    out += [
+        "typedef int32_t (*MexUncFn)(const double *x, const double *u, const double *r,",
+        "                            rm_measured_out *out, double *gradient,",
+        "                            RmChempropsErrorDetail *detail);",
+        "typedef struct MexUnc { const char *name; MexUncFn f; } MexUnc;",
+        "static const MexUnc MEX_UNC[] = {",
+        *[f'  {{"{n}", {PREFIX}{n}_propagate}},' for n in uncertain_names(bound)],
+        "};",
+        f"#define MEX_UNC_LEN {len(uncertain_names(bound))}",
+        "#endif",
+        "",
+    ]
     return "\n".join(out)
 
 

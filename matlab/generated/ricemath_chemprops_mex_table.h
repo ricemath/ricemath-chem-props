@@ -2,6 +2,7 @@
 #ifndef RICEMATH_CHEMPROPS_MEX_TABLE_H
 #define RICEMATH_CHEMPROPS_MEX_TABLE_H
 #include "ricemath_chemprops.h"
+#include "ricemath_chemprops_uncertain.h"
 #define MEX_MAX_PARAMS 6
 #define MEX_MAX_FLAT 16
 typedef int32_t (*MexFn64)(const double *const *a, const size_t *lengths,
@@ -369,4 +370,49 @@ static const MexEntry MEX_TABLE[] = {
   {"berthelot_epsilon", 3, {0, 0, 0, 0, 0, 0}, thunk_berthelot_epsilon, thunk_berthelot_epsilon_f32},
 };
 #define MEX_TABLE_LEN 71
+typedef int32_t (*MexUncFn)(const double *x, const double *u, const double *r,
+                            rm_measured_out *out, double *gradient,
+                            RmChempropsErrorDetail *detail);
+typedef struct MexUnc { const char *name; MexUncFn f; } MexUnc;
+static const MexUnc MEX_UNC[] = {
+  {"cg_tc", rm_chemprops_cg_tc_propagate},
+  {"cg_pc", rm_chemprops_cg_pc_propagate},
+  {"cg_vc", rm_chemprops_cg_vc_propagate},
+  {"cg_tb", rm_chemprops_cg_tb_propagate},
+  {"cg_tm", rm_chemprops_cg_tm_propagate},
+  {"cg_omega", rm_chemprops_cg_omega_propagate},
+  {"rackett_volume", rm_chemprops_rackett_volume_propagate},
+  {"rackett_volume_ref", rm_chemprops_rackett_volume_ref_propagate},
+  {"costald_volume", rm_chemprops_costald_volume_propagate},
+  {"joback_tb", rm_chemprops_joback_tb_propagate},
+  {"joback_tm", rm_chemprops_joback_tm_propagate},
+  {"joback_tc", rm_chemprops_joback_tc_propagate},
+  {"joback_pc", rm_chemprops_joback_pc_propagate},
+  {"joback_vc", rm_chemprops_joback_vc_propagate},
+  {"joback_hf", rm_chemprops_joback_hf_propagate},
+  {"joback_gf", rm_chemprops_joback_gf_propagate},
+  {"joback_hvap", rm_chemprops_joback_hvap_propagate},
+  {"joback_hfus", rm_chemprops_joback_hfus_propagate},
+  {"lydersen_tc", rm_chemprops_lydersen_tc_propagate},
+  {"lydersen_pc", rm_chemprops_lydersen_pc_propagate},
+  {"lydersen_vc", rm_chemprops_lydersen_vc_propagate},
+  {"letsou_stiel_viscosity", rm_chemprops_letsou_stiel_viscosity_propagate},
+  {"chapman_enskog_viscosity", rm_chemprops_chapman_enskog_viscosity_propagate},
+  {"sato_riedel_conductivity", rm_chemprops_sato_riedel_conductivity_propagate},
+  {"eucken_conductivity", rm_chemprops_eucken_conductivity_propagate},
+  {"eucken_modified_conductivity", rm_chemprops_eucken_modified_conductivity_propagate},
+  {"antoine_pressure", rm_chemprops_antoine_pressure_propagate},
+  {"antoine_temperature", rm_chemprops_antoine_temperature_propagate},
+  {"lee_kesler_pressure", rm_chemprops_lee_kesler_pressure_propagate},
+  {"ambrose_walton_pressure", rm_chemprops_ambrose_walton_pressure_propagate},
+  {"acentric_factor", rm_chemprops_acentric_factor_propagate},
+  {"lee_kesler_acentric", rm_chemprops_lee_kesler_acentric_propagate},
+  {"watson_enthalpy", rm_chemprops_watson_enthalpy_propagate},
+  {"pitzer_enthalpy", rm_chemprops_pitzer_enthalpy_propagate},
+  {"riedel_enthalpy", rm_chemprops_riedel_enthalpy_propagate},
+  {"chen_enthalpy", rm_chemprops_chen_enthalpy_propagate},
+  {"lorentz_sigma", rm_chemprops_lorentz_sigma_propagate},
+  {"berthelot_epsilon", rm_chemprops_berthelot_epsilon_propagate},
+};
+#define MEX_UNC_LEN 38
 #endif

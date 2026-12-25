@@ -1903,6 +1903,26 @@ fprintf('%.12g\n', x);
 - **Method:** The Watson scaling law, `h = h_ref ((tc - t) / (tc - t_ref))^n`.
 - **Single precision:** pass any input as `single`. The call then returns `single`.
 
+## Numbers with an uncertainty
+
+Plain calls do not change. The scalar functions of [the uncertainty scope](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/uncertainty-scope.md) also take a scalar struct with the fields `value` and `std_dev` in place of a number, in the same argument order. The gateway looks for structs only after it finds an argument that is not a plain number. Both calls, side by side:
+
+```matlab
+plain = ricemath.chemprops.lorentz_sigma(3, 4);    % 3.5, a plain number
+r = ricemath.chemprops.lorentz_sigma(struct('value', 3, 'std_dev', 0.1), ...
+                                     struct('value', 4, 'std_dev', 0.1));
+% r.value is 3.5, r.std_dev is 0.0707..., r.gradient is [0.5 0.5], r.unavailable is ''
+```
+
+The measured inputs are independent: the variance is the sum of `(gradient(i) * std_dev(i))^2`. A plain number, or a struct with `std_dev` 0, is exact. For correlated inputs, use the gradient with the covariance sum. The variance is the sum over i and j of `gradient(i) * gradient(j) * std_dev(i) * std_dev(j) * r(i, j)`. With both deviations 0.1 and full correlation, `std_dev` is 0.1:
+
+```matlab
+g = r.gradient; s = 0.1;
+correlated = abs(g(1) * s + g(2) * s);    % 0.1
+```
+
+An input whose interval of two standard deviations leaves its range, or a nearby corner, makes the call emit a MATLAB warning with the identifier `ricemath:chemprops:near_limit`. The result is still returned. A nominal value out of range, a negative, infinite or NaN `std_dev`, and a struct array throw an error; the error for a bad deviation names `std_dev`. When a nearby jump makes the output unavailable, the error says so. A RiceMath `Uncertain` handle is stored in a plain `double`, so the gateway cannot tell it from a number and cannot recognize it: pass the value and the `std_dev` instead, because the correlations of a handle would be lost. Functions that take arrays stay plain.
+
 ## Errors
 
 Every function accepts `out = ricemath.chemprops.name(...)` and `[out, err] = ricemath.chemprops.name(...)`.
