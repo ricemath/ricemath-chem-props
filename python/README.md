@@ -24,6 +24,12 @@ pip install pyrmathchemprops
 - Wheels (ready-made packages) exist for Linux x86_64 and aarch64, macOS x86_64 and arm64, and Windows x64.
 - A wheel has no runtime dependency.
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (CPython 3.11 or later) | Wheels | On PyPI |
+| Any other platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | Not on PyPI yet |
+| Free-threaded Python 3.14t | Wheels for the free-threaded build | Built by the workflow; not on PyPI yet |
+
 Use this line to import the package:
 
 ```python
