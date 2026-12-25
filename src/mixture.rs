@@ -1,8 +1,7 @@
 //! Mixture rules: mole-fraction averages (Kay) of critical temperature, critical pressure and
 //! acentric factor, and the Lorentz-Berthelot combining rules for a pair of unlike molecules.
 //!
-//! Status: implemented. Row `CHEMPROPS-INVERSES-MIXTURES-RS` writes this module, its test file
-//! `tests/mixture.rs` and its spec file `spec/mixture.yaml`.
+//! The specification is in `spec/mixture.yaml` and the tests are in `tests/mixture.rs`.
 //!
 //! ```text
 //! pub fn kay_tc<T: Float>(x: &[T], tc: &[T]) -> Result<T, Error>
