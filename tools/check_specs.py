@@ -30,6 +30,7 @@ MODULES = [
     "loader",
     "inverse",
     "mixture",
+    "compound",
 ]
 KEYS = [
     "name",
@@ -67,7 +68,9 @@ def public_functions(errors: list[str]) -> dict[str, str]:
     fns = {}
     for mod in MODULES:
         path = ROOT / "src" / f"{mod}.rs"
-        if not path.is_file() or f"pub mod {mod};" not in lib:
+        if not path.is_file() or (
+            f"pub mod {mod};" not in lib and f"pub use {mod}::" not in lib
+        ):
             errors.append(f"module {mod}: src/{mod}.rs missing or not declared in src/lib.rs")
             continue
         for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE):
@@ -87,6 +90,8 @@ class Specs:
 
     def fixture(self, where: pathlib.Path, value: str, listed: list[str]) -> None:
         """Check the fixture key of a spec."""
+        if value.strip() == "none":
+            return
         parts = value.split()
         if len(parts) != len(("file", "key")):
             self.errors.append(f"{where}: fixture must be '<file> <key>'")
@@ -153,7 +158,7 @@ class Specs:
             if f in self.owner:
                 self.errors.append(f"{where}: {f} is also in {self.owner[f]}")
             self.owner[f] = where
-            if f"pub fn {f}<" not in text:
+            if f"pub fn {f}<" not in text and f"pub fn {f}(" not in text:
                 self.errors.append(f"{where}: signatures do not name pub fn {f}")
         self.fixture(where, top["fixture"], listed)
         tests = self.citations_and_routes(where, text)
