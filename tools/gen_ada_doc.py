@@ -204,13 +204,14 @@ def measured_examples(tail):
                     meas.append("M" + n if "U.Measured" in typ else n)
             out += [
                 f"### {snake}_u", "",
-                (f"**In plain words:** The same calculation as `{snake}`, for numbers that "
-                 "come with an uncertainty."), "", "**Example:**", "", "```ada",
+                (f"**In plain words:** The same calculation as [`{snake}`](#{snake}), for "
+                 f"{'a temperature that comes' if snake == 'record_eval' else 'numbers that come'} "
+                 "with an uncertainty."), "", "**Example:**", "", "```ada",
                 f"Plain : constant {unit}.Result := {unit}.{name} ({', '.join(plain)});",
                 f"Meas  : constant {unit}.U.Propagated := {unit}.{name} ({', '.join(meas)});",
                 "```", "",
                 f"### {snake}_propagate", "",
-                (f"**In plain words:** The lower-level form of `{snake}_u`. It takes arrays "
+                (f"**In plain words:** The lower-level form of [`{snake}_u`](#{snake}_u). It takes arrays "
                  "and gives the gradient too."), "",
                 ("**Call:** the same overload with its last argument `R`; the gradient is "
                  "`Gradient` of the result."), "",
