@@ -5,3 +5,4 @@ XLL: udf_u_list.h, xll.c measured_*, tests/uncertain.c done; building+wine next,
 XLL harness passes except docs naming 39 rows; now docs.
 Docs done, check_pages ok. Running tests + gate.
 Running tools/gate.sh in bg -> /tmp/gate.log
+- 2026-12-25T12:37:26Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/excel-xll.md, docs/excel.md, docs/worker-notes/demand-ca34e2eccd4d4e699b35aa00eb3d7f6d.md, excel-xll/src/udf_list.h, excel-xll/src/udf_u_list.h, excel-xll/src/xll.c, excel-xll/src/xll_abi.h, excel-xll/tests/harness.c, excel-xll/tests/harness.h, excel-xll/tests/uncertain.c, excel/generated/functions.json, excel/src/register.ts.
