@@ -113,7 +113,7 @@ func sumLimit(lo float64) limitFunc {
 	}
 }
 
-func noLimit(_, _ []float64, _ [][]float64) (string, string) { return "", "" }
+func noLimit(_, _ []float64, _ [][]float64) (near, far string) { return "", "" }
 
 func constGrad(k float64) func([]float64) []float64 {
 	return func([]float64) []float64 { return []float64{k} }
