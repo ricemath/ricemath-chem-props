@@ -8,6 +8,8 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased
 
+- Add a gate test that every function with an uncertainty form in the C header has a measured form in Ada, and add a plain and a measured call example for each to the Ada page.
+
 - New in Ada: `Measured` overloads (value, standard deviation, gradient and note) for 19 more functions: `Cg_Tc`, `Cg_Pc`, `Cg_Vc`, `Cg_Tb`, `Cg_Tm`, `Cg_Omega`, `Rackett_Volume`, `Rackett_Volume_Ref`, `Costald_Volume`, the nine `Joback_*` sums functions and `Lydersen_Tc`. 
 - New in Ada: `Measured` overloads for the remaining functions of the C header: `Lydersen_Pc`, `Lydersen_Vc`, `Lorentz_Sigma`, `Berthelot_Epsilon`, the five `Transport` functions, `Watson_Enthalpy`, `Pitzer_Enthalpy`, `Riedel_Enthalpy`, `Chen_Enthalpy`, `Lee_Kesler_Pressure`, `Ambrose_Walton_Pressure`, `Acentric_Factor`, `Lee_Kesler_Acentric` and `Record_Eval`. Plain calls are unchanged.
 - New in Python: the wheels workflow builds a source package that needs no built C library (`pip` builds it on any platform with Rust), and wheels for free-threaded Python 3.14t. Both are not on PyPI yet.

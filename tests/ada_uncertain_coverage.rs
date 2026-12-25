@@ -158,3 +158,17 @@ fn reasoned_list_has_true_reasons() {
 fn gate_runs_the_coverage_test() {
     assert!(read("tools/gate.sh").contains("--test ada_uncertain_coverage"));
 }
+
+/// Given the generator of the Ada page, when it runs, then the page equals the committed file.
+#[test]
+fn ada_page_is_generated() {
+    let before = read("docs/ada.md");
+    let status = std::process::Command::new("python3")
+        .args(["-I", "tools/gen_ada_doc.py"])
+        .status()
+        .expect("python3");
+    let after = read("docs/ada.md");
+    fs::write("docs/ada.md", &before).expect("restore");
+    assert!(status.success());
+    assert_eq!(before, after);
+}
