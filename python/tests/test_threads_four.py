@@ -3,8 +3,8 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
-import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
@@ -25,7 +25,7 @@ GIL_PROBE = (
 
 
 def test_four_threads_equal_serial_bits() -> None:
-    """Given four threads, when all rows run several times, then each result equals the serial one."""
+    """Given four threads, when all rows run four times, then each result equals the serial one."""
     start = monotonic()
     rows, count = read_rows()
     _require(len(rows) == count and count > 0)
