@@ -363,3 +363,36 @@ Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: fi
 
 Result (six decimal places): `200.000000`.
 
+
+## Numbers with an uncertainty
+
+The plain calls above do not change. Plain calls do not change in signature, types, diagnostics,
+result bits or dependencies. For a call with an uncertainty, add three copybooks:
+`RMCPUNC` (working storage), `RMCPUNL` (linkage section) and `RMCPUNP` (the procedure
+paragraphs). Each scalar function has a paragraph with the same name and the ending `-U`, for
+example `JOBACK-TB-U`. The paragraph calls the C `_propagate` function. All tables are
+passed by reference.
+
+Plain call and call with an uncertainty, side by side:
+
+```cobol
+      *> plain
+           CALL "rm_chemprops_joback_tb" USING BY VALUE SUM-IN
+               BY REFERENCE PLAIN-OUT RM-DETAIL RETURNING RC
+      *> with an uncertainty: inputs in plain order
+           MOVE SUM-IN TO RMU-X(1)
+           MOVE 1.0 TO RMU-U(1)
+           PERFORM JOBACK-TB-U
+```
+
+After the paragraph, read `RMU-RC` (status; on an error `RM-DETAIL-FIELD` is `std_dev` for an
+invalid deviation), `RMU-VALUE`, `RMU-STD-DEV`, `RMU-GRAD(1)` to `RMU-GRAD(n)` and `RMU-NOTE`.
+Set `RMU-U(i)` to 0 for an exact input. A temperature deviation is a difference in K. With no
+correlation the inputs are independent. For a correlation, set `RMU-USE-CORR` to 1 and fill
+`RMU-R((i - 1) * n + j)` in row-major order.
+
+`RMU-NOTE` is 0, or a kind plus 256 times (the input position from 1). Check it after every call,
+also when the status is 0: kind 1 (`near_limit`) is a warning that an input interval of two
+standard deviations leaves its range. `PERFORM NOTE-TEXT-U` puts the text of the note in
+`RMU-NOTE-TEXT`. The example `cobol/test/uncertain-note.cob` checks this; `cobol/test/uncertain.cob`
+compares every paragraph with `tests/data/uncertain_reference.tsv`.

@@ -23,3 +23,10 @@ RICEMATH_CHEM_PROPS_RESULTS="$results" "$build/replay"
 cc -std=c99 -Wall -Wextra -Werror -I"$here/../capi/include" -c "$here/src/f32.c" -o "$build/f32.o"
 cobc -x -free -Wall -fstatic-call -I "$here/copy" -o "$build/inverse-mixture"   "$here/test/inverse-mixture.cob" "$build/f32.o" -L"$lib" -lricemath_chem_props_capi   -Q "-Wl,-rpath,$lib"
 (cd "$here/.." && "$build/inverse-mixture")
+
+# Measured numbers: the -U paragraphs and the note example (run from the repository root).
+for prog in uncertain uncertain-note; do
+  cobc -x -free -Wall -fstatic-call -I "$here/copy" -o "$build/$prog" "$here/test/$prog.cob" \
+    -L"$lib" -lricemath_chem_props_capi -Q "-Wl,-rpath,$lib"
+  (cd "$here/.." && "$build/$prog")
+done
