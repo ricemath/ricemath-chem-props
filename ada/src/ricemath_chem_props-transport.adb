@@ -106,24 +106,24 @@ is
             raise U.Uncertain_Error with Message (P.Err);
          end if;
          declare
-            A     : constant F64 := F64 (Tc.Value);
-            B     : constant F64 := F64 (Pc.Value);
-            Om    : constant F64 := F64 (Omega.Value);
-            W     : constant F64 := F64 (Mw.Value);
-            Temp  : constant F64 := F64 (T.Value);
-            Tr    : constant F64 := Temp / A;
-            Tr2   : constant F64 := Tr * Tr;
-            E0    : constant F64 :=
+            A    : constant F64 := F64 (Tc.Value);
+            B    : constant F64 := F64 (Pc.Value);
+            Om   : constant F64 := F64 (Omega.Value);
+            W    : constant F64 := F64 (Mw.Value);
+            Temp : constant F64 := F64 (T.Value);
+            Tr   : constant F64 := Temp / A;
+            Tr2  : constant F64 := Tr * Tr;
+            E0   : constant F64 :=
               ((1.5174 - 2.135 * Tr) + 0.75 * Tr2) * 1.0e-5;
-            E1    : constant F64 :=
+            E1   : constant F64 :=
               ((4.2552 - 7.674 * Tr) + 3.4 * Tr2) * 1.0e-5;
-            D0    : constant F64 := (-2.135 + 1.5 * Tr) * 1.0e-5;
-            D1    : constant F64 := (-7.674 + 6.8 * Tr) * 1.0e-5;
-            Xi    : constant F64 :=
+            D0   : constant F64 := (-2.135 + 1.5 * Tr) * 1.0e-5;
+            D1   : constant F64 := (-7.674 + 6.8 * Tr) * 1.0e-5;
+            Xi   : constant F64 :=
               ((2173.424 * Pow (A, 1.0 / 6.0)) / Math.Sqrt (W))
               / Pow (B, 2.0 / 3.0);
-            Eta   : constant F64 := (E0 + Om * E1) / Xi;
-            Dn    : constant F64 := (D0 + Om * D1) / Xi;
+            Eta  : constant F64 := (E0 + Om * E1) / Xi;
+            Dn   : constant F64 := (D0 + Om * D1) / Xi;
          begin
             return
               U.Build
@@ -157,7 +157,8 @@ is
       U.Check (V, R);
       declare
          P : constant Result :=
-           Chapman_Enskog_Viscosity (Mw.Value, Sigma.Value, Eps_K.Value, T.Value);
+           Chapman_Enskog_Viscosity
+             (Mw.Value, Sigma.Value, Eps_K.Value, T.Value);
       begin
          if not P.Ok then
             raise U.Uncertain_Error with Message (P.Err);
@@ -172,7 +173,8 @@ is
               (1.16145 * Pow (Ts, -0.14874) + 0.52487 * Exp (-0.77320 * Ts))
               + 2.16178 * Exp (-2.43787 * Ts);
             Dom  : constant F64 :=
-              ((-0.14874 * 1.16145) * Pow (Ts, -1.14874)
+              ((-0.14874 * 1.16145)
+               * Pow (Ts, -1.14874)
                + (-0.77320 * 0.52487) * Exp (-0.77320 * Ts))
               + (-2.43787 * 2.16178) * Exp (-2.43787 * Ts);
             Eta  : constant F64 :=
@@ -263,9 +265,8 @@ is
 
    --  Both Eucken forms: Modified selects the 1.32 / 1.77 constants.
    function Eucken
-     (Mw, Cv, Eta : U.Measured;
-      R           : U.Matrix_Access;
-      Modified    : Boolean) return U.Propagated
+     (Mw, Cv, Eta : U.Measured; R : U.Matrix_Access; Modified : Boolean)
+      return U.Propagated
    is
       V : constant U.Measured_Array := [Mw, Cv, Eta];
    begin
@@ -289,7 +290,9 @@ is
                then (E * (1.32 * C + 1.77 * Gc)) / (W * 1.0e-3)
                else (E * (C + 2.25 * Gc)) / (W * 1.0e-3));
             Dcv : constant F64 :=
-              (if Modified then (E * 1.32) / (W * 1.0e-3) else E / (W * 1.0e-3));
+              (if Modified
+               then (E * 1.32) / (W * 1.0e-3)
+               else E / (W * 1.0e-3));
          begin
             return
               U.Build
