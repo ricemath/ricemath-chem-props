@@ -40,7 +40,8 @@ BANNED += ["route O", "route X", "not yet published", "names no overlap"]
 SECTION_PARTS = [
     f"**{n}:**" for n in ("In plain words", "Inputs", "Result", "It fails when", "Method")
 ]
-SPECIAL = ("docs/pages/functions.md", "docs/pages/under-construction.md")
+GUIDE = "docs/guide/numbers-with-an-uncertainty.md"
+SPECIAL = ("docs/pages/functions.md", "docs/pages/under-construction.md", GUIDE)
 
 
 def norm(name: str) -> str:
@@ -138,7 +139,7 @@ def run(root: Path) -> list[str]:
     errors, words = check_functions_page(root, funcs)
     names = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
     names += ["java/README.md", "csharp/README.md", "r/README.md"]
-    names += ["fortran/README.md", "cobol/README.md"]
+    names += ["fortran/README.md", "cobol/README.md", GUIDE]
     for pattern in ("docs/*.md", "docs/pages/*.md"):
         names += sorted(str(p.relative_to(root)) for p in root.glob(pattern))
     for rel in (n for n in names if (root / n).exists()):

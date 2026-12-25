@@ -1,5 +1,7 @@
 # Numbers with an uncertainty
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-chem-props/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-chem-props/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-chem-props/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-chem-props/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-chem-props/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-chem-props/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-chem-props/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-chem-props/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-chem-props/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/pages/under-construction.md#vb)
+
 Some numbers come from a measurement. A thermometer reads 400 K, but it may be wrong by 0.5 K. This page shows how to give the library such a number and how to read the result. You do not need this page to use the library. The plain calls in the other guides work without it.
 
 ## When to use it
@@ -143,7 +145,8 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
 Printed result:
 
 ```text
-TBD2
+3162.277660168379 +/- 7281.413400211801 (warning: near_limit: t)
+true
 ```
 
 In the other languages the warning is shown like this:
@@ -170,7 +173,34 @@ What to do: use a smaller standard deviation, move the nominal value away from t
 
 ## Correlated inputs
 
-When two inputs share the same error, for example two numbers from the same instrument, they are not independent. In Rust use the function with the suffix `_propagate`. It takes arrays of values and standard deviations, and a correlation matrix. It gives the slopes too. A matrix of ones means that the inputs are fully correlated. With no matrix, the inputs are independent.
+When two inputs share the same error, for example two numbers from the same instrument, they are not independent. In Rust use the function with the suffix `_propagate`. It takes arrays of values and standard deviations, and a correlation matrix. It gives the slopes too. A matrix of ones means that the inputs are fully correlated. With no matrix, the inputs are independent. This example compares the two for the Antoine numbers `b` and `c`, with the other inputs exact.
+
+```rust
+use ricemath_chem_props::vapor::antoine_pressure_propagate;
+
+fn main() -> Result<(), Box<dyn core::error::Error>> {
+    let x = [4.5_f64, 1500.0, -60.0, 400.0];
+    let u = [0.0, 5.0, 0.5, 0.0];
+    let independent = antoine_pressure_propagate(x, u, None)?;
+    let mut r = [[0.0_f64; 4]; 4];
+    for (i, row) in r.iter_mut().enumerate() {
+        row[i] = 1.0;
+    }
+    r[1][2] = 0.9;
+    r[2][1] = 0.9;
+    let linked = antoine_pressure_propagate(x, u, Some(&r))?;
+    println!("independent: {}", independent.output.std_dev);
+    println!("linked: {}", linked.output.std_dev);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+independent: 0.045348193631764094
+linked: 0.026257516591525726
+```
 
 ## The method is first order
 
@@ -179,3 +209,10 @@ The standard deviation uses the slope at your values only. When the function ben
 ## Which functions have it
 
 [The function list](../pages/functions.md) names the uncertain form of each function, the limits and corners that give a warning, and the jumps where an output is unavailable. A function that is not in the list takes plain numbers only. Back to the [guides](index.md).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
