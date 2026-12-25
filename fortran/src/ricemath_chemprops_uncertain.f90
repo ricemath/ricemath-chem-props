@@ -3,10 +3,86 @@
 ! procedures of ricemath_chemprops, which stay as they are. Plain code needs none of this module.
 module ricemath_chemprops_uncertain
   use, intrinsic :: iso_c_binding
-  use ricemath_chemprops
+  use ricemath_chemprops, &
+      & plain_cg_tc => cg_tc, &
+      & plain_cg_pc => cg_pc, &
+      & plain_cg_vc => cg_vc, &
+      & plain_cg_tb => cg_tb, &
+      & plain_cg_tm => cg_tm, &
+      & plain_cg_omega => cg_omega, &
+      & plain_rackett_volume => rackett_volume, &
+      & plain_rackett_volume_ref => rackett_volume_ref, &
+      & plain_costald_volume => costald_volume, &
+      & plain_joback_tb => joback_tb, &
+      & plain_joback_tm => joback_tm, &
+      & plain_joback_tc => joback_tc, &
+      & plain_joback_pc => joback_pc, &
+      & plain_joback_vc => joback_vc, &
+      & plain_joback_hf => joback_hf, &
+      & plain_joback_gf => joback_gf, &
+      & plain_joback_hvap => joback_hvap, &
+      & plain_joback_hfus => joback_hfus, &
+      & plain_lydersen_tc => lydersen_tc, &
+      & plain_lydersen_pc => lydersen_pc, &
+      & plain_lydersen_vc => lydersen_vc, &
+      & plain_letsou_stiel_viscosity => letsou_stiel_viscosity, &
+      & plain_chapman_enskog_viscosity => chapman_enskog_viscosity, &
+      & plain_sato_riedel_conductivity => sato_riedel_conductivity, &
+      & plain_eucken_conductivity => eucken_conductivity, &
+      & plain_eucken_modified_conductivity => eucken_modified_conductivity, &
+      & plain_antoine_pressure => antoine_pressure, &
+      & plain_antoine_temperature => antoine_temperature, &
+      & plain_lee_kesler_pressure => lee_kesler_pressure, &
+      & plain_ambrose_walton_pressure => ambrose_walton_pressure, &
+      & plain_acentric_factor => acentric_factor, &
+      & plain_lee_kesler_acentric => lee_kesler_acentric, &
+      & plain_watson_enthalpy => watson_enthalpy, &
+      & plain_pitzer_enthalpy => pitzer_enthalpy, &
+      & plain_riedel_enthalpy => riedel_enthalpy, &
+      & plain_chen_enthalpy => chen_enthalpy, &
+      & plain_lorentz_sigma => lorentz_sigma, &
+      & plain_berthelot_epsilon => berthelot_epsilon
   use ricemath_chemprops_c, only: rm_detail_c
   implicit none
-  private
+  private :: max_inputs, measured_out_c, pack_corr, bad_corr, finish, c_text, c_note_text, rm_detail_c
+  private :: plain_cg_tc, c_cg_tc, cg_tc_m, &
+      & plain_cg_pc, c_cg_pc, cg_pc_m, &
+      & plain_cg_vc, c_cg_vc, cg_vc_m, &
+      & plain_cg_tb, c_cg_tb, cg_tb_m, &
+      & plain_cg_tm, c_cg_tm, cg_tm_m, &
+      & plain_cg_omega, c_cg_omega, cg_omega_m, &
+      & plain_rackett_volume, c_rackett_volume, rackett_volume_m, &
+      & plain_rackett_volume_ref, c_rackett_volume_ref, rackett_volume_ref_m, &
+      & plain_costald_volume, c_costald_volume, costald_volume_m, &
+      & plain_joback_tb, c_joback_tb, joback_tb_m, &
+      & plain_joback_tm, c_joback_tm, joback_tm_m, &
+      & plain_joback_tc, c_joback_tc, joback_tc_m, &
+      & plain_joback_pc, c_joback_pc, joback_pc_m, &
+      & plain_joback_vc, c_joback_vc, joback_vc_m, &
+      & plain_joback_hf, c_joback_hf, joback_hf_m, &
+      & plain_joback_gf, c_joback_gf, joback_gf_m, &
+      & plain_joback_hvap, c_joback_hvap, joback_hvap_m, &
+      & plain_joback_hfus, c_joback_hfus, joback_hfus_m, &
+      & plain_lydersen_tc, c_lydersen_tc, lydersen_tc_m, &
+      & plain_lydersen_pc, c_lydersen_pc, lydersen_pc_m, &
+      & plain_lydersen_vc, c_lydersen_vc, lydersen_vc_m, &
+      & plain_letsou_stiel_viscosity, c_letsou_stiel_viscosity, letsou_stiel_viscosity_m, &
+      & plain_chapman_enskog_viscosity, c_chapman_enskog_viscosity, chapman_enskog_viscosity_m, &
+      & plain_sato_riedel_conductivity, c_sato_riedel_conductivity, sato_riedel_conductivity_m, &
+      & plain_eucken_conductivity, c_eucken_conductivity, eucken_conductivity_m, &
+      & plain_eucken_modified_conductivity, c_eucken_modified_conductivity, eucken_modified_conductivity_m, &
+      & plain_antoine_pressure, c_antoine_pressure, antoine_pressure_m, &
+      & plain_antoine_temperature, c_antoine_temperature, antoine_temperature_m, &
+      & plain_lee_kesler_pressure, c_lee_kesler_pressure, lee_kesler_pressure_m, &
+      & plain_ambrose_walton_pressure, c_ambrose_walton_pressure, ambrose_walton_pressure_m, &
+      & plain_acentric_factor, c_acentric_factor, acentric_factor_m, &
+      & plain_lee_kesler_acentric, c_lee_kesler_acentric, lee_kesler_acentric_m, &
+      & plain_watson_enthalpy, c_watson_enthalpy, watson_enthalpy_m, &
+      & plain_pitzer_enthalpy, c_pitzer_enthalpy, pitzer_enthalpy_m, &
+      & plain_riedel_enthalpy, c_riedel_enthalpy, riedel_enthalpy_m, &
+      & plain_chen_enthalpy, c_chen_enthalpy, chen_enthalpy_m, &
+      & plain_lorentz_sigma, c_lorentz_sigma, lorentz_sigma_m, &
+      & plain_berthelot_epsilon, c_berthelot_epsilon, berthelot_epsilon_m
   public :: measured, measured_out, note_text, exact, RM_NOTE_NEAR_LIMIT, RM_NOTE_UNAVAILABLE
   public :: note_kind, note_position
   integer(c_int32_t), parameter :: RM_NOTE_NEAR_LIMIT = 1, RM_NOTE_UNAVAILABLE = 2
@@ -32,154 +108,192 @@ module ricemath_chemprops_uncertain
   end type measured_out_c
   public :: cg_tc
   interface cg_tc
+    procedure :: plain_cg_tc
     module procedure cg_tc_m
   end interface cg_tc
   public :: cg_pc
   interface cg_pc
+    procedure :: plain_cg_pc
     module procedure cg_pc_m
   end interface cg_pc
   public :: cg_vc
   interface cg_vc
+    procedure :: plain_cg_vc
     module procedure cg_vc_m
   end interface cg_vc
   public :: cg_tb
   interface cg_tb
+    procedure :: plain_cg_tb
     module procedure cg_tb_m
   end interface cg_tb
   public :: cg_tm
   interface cg_tm
+    procedure :: plain_cg_tm
     module procedure cg_tm_m
   end interface cg_tm
   public :: cg_omega
   interface cg_omega
+    procedure :: plain_cg_omega
     module procedure cg_omega_m
   end interface cg_omega
   public :: rackett_volume
   interface rackett_volume
+    procedure :: plain_rackett_volume
     module procedure rackett_volume_m
   end interface rackett_volume
   public :: rackett_volume_ref
   interface rackett_volume_ref
+    procedure :: plain_rackett_volume_ref
     module procedure rackett_volume_ref_m
   end interface rackett_volume_ref
   public :: costald_volume
   interface costald_volume
+    procedure :: plain_costald_volume
     module procedure costald_volume_m
   end interface costald_volume
   public :: joback_tb
   interface joback_tb
+    procedure :: plain_joback_tb
     module procedure joback_tb_m
   end interface joback_tb
   public :: joback_tm
   interface joback_tm
+    procedure :: plain_joback_tm
     module procedure joback_tm_m
   end interface joback_tm
   public :: joback_tc
   interface joback_tc
+    procedure :: plain_joback_tc
     module procedure joback_tc_m
   end interface joback_tc
   public :: joback_pc
   interface joback_pc
+    procedure :: plain_joback_pc
     module procedure joback_pc_m
   end interface joback_pc
   public :: joback_vc
   interface joback_vc
+    procedure :: plain_joback_vc
     module procedure joback_vc_m
   end interface joback_vc
   public :: joback_hf
   interface joback_hf
+    procedure :: plain_joback_hf
     module procedure joback_hf_m
   end interface joback_hf
   public :: joback_gf
   interface joback_gf
+    procedure :: plain_joback_gf
     module procedure joback_gf_m
   end interface joback_gf
   public :: joback_hvap
   interface joback_hvap
+    procedure :: plain_joback_hvap
     module procedure joback_hvap_m
   end interface joback_hvap
   public :: joback_hfus
   interface joback_hfus
+    procedure :: plain_joback_hfus
     module procedure joback_hfus_m
   end interface joback_hfus
   public :: lydersen_tc
   interface lydersen_tc
+    procedure :: plain_lydersen_tc
     module procedure lydersen_tc_m
   end interface lydersen_tc
   public :: lydersen_pc
   interface lydersen_pc
+    procedure :: plain_lydersen_pc
     module procedure lydersen_pc_m
   end interface lydersen_pc
   public :: lydersen_vc
   interface lydersen_vc
+    procedure :: plain_lydersen_vc
     module procedure lydersen_vc_m
   end interface lydersen_vc
   public :: letsou_stiel_viscosity
   interface letsou_stiel_viscosity
+    procedure :: plain_letsou_stiel_viscosity
     module procedure letsou_stiel_viscosity_m
   end interface letsou_stiel_viscosity
   public :: chapman_enskog_viscosity
   interface chapman_enskog_viscosity
+    procedure :: plain_chapman_enskog_viscosity
     module procedure chapman_enskog_viscosity_m
   end interface chapman_enskog_viscosity
   public :: sato_riedel_conductivity
   interface sato_riedel_conductivity
+    procedure :: plain_sato_riedel_conductivity
     module procedure sato_riedel_conductivity_m
   end interface sato_riedel_conductivity
   public :: eucken_conductivity
   interface eucken_conductivity
+    procedure :: plain_eucken_conductivity
     module procedure eucken_conductivity_m
   end interface eucken_conductivity
   public :: eucken_modified_conductivity
   interface eucken_modified_conductivity
+    procedure :: plain_eucken_modified_conductivity
     module procedure eucken_modified_conductivity_m
   end interface eucken_modified_conductivity
   public :: antoine_pressure
   interface antoine_pressure
+    procedure :: plain_antoine_pressure
     module procedure antoine_pressure_m
   end interface antoine_pressure
   public :: antoine_temperature
   interface antoine_temperature
+    procedure :: plain_antoine_temperature
     module procedure antoine_temperature_m
   end interface antoine_temperature
   public :: lee_kesler_pressure
   interface lee_kesler_pressure
+    procedure :: plain_lee_kesler_pressure
     module procedure lee_kesler_pressure_m
   end interface lee_kesler_pressure
   public :: ambrose_walton_pressure
   interface ambrose_walton_pressure
+    procedure :: plain_ambrose_walton_pressure
     module procedure ambrose_walton_pressure_m
   end interface ambrose_walton_pressure
   public :: acentric_factor
   interface acentric_factor
+    procedure :: plain_acentric_factor
     module procedure acentric_factor_m
   end interface acentric_factor
   public :: lee_kesler_acentric
   interface lee_kesler_acentric
+    procedure :: plain_lee_kesler_acentric
     module procedure lee_kesler_acentric_m
   end interface lee_kesler_acentric
   public :: watson_enthalpy
   interface watson_enthalpy
+    procedure :: plain_watson_enthalpy
     module procedure watson_enthalpy_m
   end interface watson_enthalpy
   public :: pitzer_enthalpy
   interface pitzer_enthalpy
+    procedure :: plain_pitzer_enthalpy
     module procedure pitzer_enthalpy_m
   end interface pitzer_enthalpy
   public :: riedel_enthalpy
   interface riedel_enthalpy
+    procedure :: plain_riedel_enthalpy
     module procedure riedel_enthalpy_m
   end interface riedel_enthalpy
   public :: chen_enthalpy
   interface chen_enthalpy
+    procedure :: plain_chen_enthalpy
     module procedure chen_enthalpy_m
   end interface chen_enthalpy
   public :: lorentz_sigma
   interface lorentz_sigma
+    procedure :: plain_lorentz_sigma
     module procedure lorentz_sigma_m
   end interface lorentz_sigma
   public :: berthelot_epsilon
   interface berthelot_epsilon
+    procedure :: plain_berthelot_epsilon
     module procedure berthelot_epsilon_m
   end interface berthelot_epsilon
   interface

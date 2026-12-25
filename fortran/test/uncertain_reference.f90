@@ -4,9 +4,9 @@ program uncertain_reference
   use, intrinsic :: iso_c_binding
   use ricemath_chemprops_uncertain
   implicit none
-  integer :: failures, unit, ios, n, i, rows
+  integer :: failures, unit, ios, n, rows
   character(len=4096) :: line
-  character(len=64) :: name, tok
+  character(len=64) :: name
   real(c_double) :: x(5), g(5), ref_value, plain
   type(measured_out) :: mo
   integer(c_int32_t) :: status, pstatus
@@ -196,11 +196,12 @@ contains
     end select
     call expect(status == 0 .and. pstatus == 0, name // ' status')
     if (status /= 0) return
-    call expect(mo%value == plain, name // ' nominal equals plain result')
-    call expect(abs(mo%value - ref_value) <= 1.0e-9_c_double * max(abs(ref_value), 1.0e-300_c_double), name // ' value')
+    call expect(transfer(mo%value, 1_c_int64_t) == transfer(plain, 1_c_int64_t), name // ' nominal bits')
+    call expect(abs(mo%value - ref_value) <= 1.0e-9_c_double * abs(ref_value), name // ' value')
     s = 0
     do i = 1, n
-      call expect(abs(mo%gradient(i) - g(i)) <= 1.0e-6_c_double * abs(g(i)) + 1.0e-12_c_double * abs(ref_value), name // ' gradient')
+      call expect(abs(mo%gradient(i) - g(i)) <= 1.0e-6_c_double * abs(g(i)) &
+          & + 1.0e-12_c_double * abs(ref_value), name // ' gradient')
       s = s + (g(i) * m(i)%std_dev)**2
     end do
     sd = sqrt(s)
