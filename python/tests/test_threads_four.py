@@ -39,7 +39,7 @@ def test_four_threads_equal_serial_bits() -> None:
 
 async def _probe() -> tuple[int | None, bytes, bytes]:
     """Run the probe in a new interpreter with the paths of this one; bound its runtime."""
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
+    env = os.environ | {"PYTHONPATH": os.pathsep.join(sys.path)}
     process = await asyncio.create_subprocess_exec(
         sys.executable,
         "-c",
