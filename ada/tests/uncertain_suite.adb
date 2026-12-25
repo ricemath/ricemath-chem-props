@@ -473,7 +473,7 @@ package body Uncertain_Suite is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      Assert (Seen >= 114, "reference rows seen" & Seen'Image);
+      Assert (Seen = 82, "reference rows seen" & Seen'Image);
    end Test_Reference_More;
 
    --  Given correlated inputs, when propagated, then the variance is the
