@@ -21,12 +21,12 @@ test_that("a wrong length or type is an error of the same class", {
 
 test_that("the session continues after an error", {
   try(cg_tc(NaN), silent = TRUE)
-  expect_true(is.finite(cg_tc(0)))
+  expect_true(is.finite(cg_tc(1)))
   expect_true(nzchar(chemprops_version()))
 })
 
 test_that("the table lists every numeric function and is_inchikey works", {
-  expect_length(chemprops_function_names(), 56L)
+  expect_length(chemprops_function_names(), 70L)
   expect_false(is_inchikey("not a key"))
   expect_true(is_inchikey("BSYNRYMUTXBXSQ-UHFFFAOYSA-N"))
 })
