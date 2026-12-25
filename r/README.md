@@ -18,8 +18,8 @@ print(sigma)
 
 A function also takes an S3 object of class `"uncertain"` in place of a plain number. The caller
 supplies the class, the accessors `nominal()` and `std_dev()`, the operators `-`, `*`, `+` and the
-optional `covariance(x, y)`. The function name and the argument order do not change. Plain calls do
-not change: the same types and the same result bits, and no measured-number package is loaded.
+optional `covariance(x, y)`. The function name and the argument order do not change.
+Plain calls do not change: the same types and the same result bits, and no measured-number package is loaded.
 
 ```r
 plain <- lorentz_sigma(3.0, 5.0)         # plain call

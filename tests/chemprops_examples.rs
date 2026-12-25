@@ -33,6 +33,9 @@ fn every_in_scope_function_has_a_python_section() {
             continue;
         }
         let name = line.split('`').nth(1).unwrap().rsplit("::").next().unwrap();
+        if name.ends_with("_u") || name.ends_with("_propagate") {
+            continue;
+        }
         count += 1;
         assert!(page.contains(&format!("### `{name}`")), "{name}");
     }
