@@ -8,6 +8,7 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased
 
+- New in Excel (Office.js add-in and XLL): a `_U` twin for each of 39 in-scope functions, for example `CHEMPROPS.CG_TC_U(1.5, 0.1)`. It takes the inputs, then one standard deviation for each input, and returns a row of value, std_dev and note. Existing formulas do not change.
 - New in Perl: each in-scope scalar function takes `{ value => ..., std_dev => ... }` records in place of numbers, in the same argument order, and gives `{ value, std_dev, gradient }`. Plain calls do not change.
 
 - Add a gate test that every function with an uncertainty form in the C header has a measured form in Ada, and add a plain and a measured call example for each to the Ada page.

@@ -14,10 +14,13 @@
 #include <math.h>
 
 #define UDF(name, id, shape, help) {"xll_" #name, "CHEMPROPS." #id, TYPE_##shape, help},
+#define UDFU(name, id, n, help) {"xll_" #name "_u", "CHEMPROPS." #id, TYPE_u##n, help},
 static const UdfRow rows[] = {
 #include "udf_list.h"
+#include "udf_u_list.h"
 };
 #undef UDF
+#undef UDFU
 static unsigned seen[sizeof rows / sizeof rows[0]], failures, frees;
 static int reject_registration;
 const UdfRow *harness_rows(size_t *count) { *count = sizeof rows / sizeof rows[0]; return rows; }
@@ -108,6 +111,7 @@ int main(int argc, char **argv) {
     unsigned before = frees; reject_registration = 1; if (open != NULL) { harness_check(open() == 0); } harness_check(frees == before + 1);
     if (close != NULL) { harness_check(close() == 1); }
     docs_check(module);
+    uncertain_check(module);
     harness_check(FreeLibrary(module) != 0); printf("XLL: %u registrations, 60 UDFs, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }

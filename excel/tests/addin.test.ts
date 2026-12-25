@@ -16,7 +16,7 @@ function run(dir: string, ...args: string[]): ReturnType<typeof spawnSync> {
     encoding: "utf8",
   });
 }
-await test("Given JSDoc, when checked, then metadata has 74 ids and the registration map matches", (): void => {
+await test("Given JSDoc, when checked, then metadata has 113 ids and the registration map matches", (): void => {
   assert.equal(run(root, "functions-json", "--check").status, 0);
   const metadata = JSON.parse(
     readFileSync(path.join(root, "excel/generated/functions.json"), "utf8"),
@@ -25,10 +25,10 @@ await test("Given JSDoc, when checked, then metadata has 74 ids and the registra
   };
   const register = readFileSync(path.join(root, "excel/src/register.ts"), "utf8");
   const ids = Array.from(
-    register.matchAll(/^  ([A-Z0-9_]+): functions\./gm),
+    register.matchAll(/^  ([A-Z0-9_]+): (?:functions|uncertain)\./gm),
     (m): string => m[1] ?? "",
   );
-  assert.equal(metadata.functions.length, 74);
+  assert.equal(metadata.functions.length, 113);
   assert.deepEqual(ids.sort(), metadata.functions.map((f): string => f.id).sort());
 });
 await test("Given changed or missing documentation, when checked, then failure names the function", (): void => {

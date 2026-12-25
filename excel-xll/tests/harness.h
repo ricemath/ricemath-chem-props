@@ -20,5 +20,6 @@ uint64_t harness_bits(double value);
 void coverage(void);
 void replay(HMODULE module, const char *path);
 void docs_check(HMODULE module);
+void uncertain_check(HMODULE module);
 
 #endif

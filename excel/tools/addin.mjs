@@ -9,6 +9,7 @@ const fail = (message) => {
 };
 const metadataFile = "excel/generated/functions.json";
 function shape(type) {
+  if (type === "UncertainRow") return { type: "any", dimensionality: "matrix" };
   const base = type.replace(/\[\]/g, "").trim();
   if (!["number", "string", "boolean"].includes(base)) fail(`Unsupported type: ${type}`);
   return { type: base, dimensionality: type.includes("[][]") ? "matrix" : "scalar" };
