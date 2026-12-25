@@ -111,7 +111,10 @@ fn wheels_workflow_has_extra_sdist_and_freethreaded_jobs() {
     assert!(extra.contains("--no-default-features --features free-threaded"));
     assert!(extra.contains("python/tests/test_threads_four.py"));
     assert!(extra.contains("assert not sys._is_gil_enabled()"));
-    assert!(!extra.contains("_lib"), "the sdist job must not copy a C library");
+    assert!(
+        !extra.contains("_lib"),
+        "the sdist job must not copy a C library"
+    );
     assert!(publish.contains("pattern: wheels-*"));
     assert!(publish.contains("needs: wheels\n"));
     assert!(!publish.contains("extra-"));
