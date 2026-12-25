@@ -167,15 +167,14 @@ sub propagate {
     my $gradient = "\0" x ( $size * @{$x} );
     my $out      = "\0" x ( 3 * $size );
     my $key      = "$name:propagate";
-    $FUNCTION{$key} //= _ffi()->function(
+    $FUNCTION{$key}
+        //= _ffi()
+        ->function(
         $name => [ ( $rec_obj ? ($RECORD) : () ), ('opaque') x 5, $DETAIL ] => 'sint32' );
-    my $detail = Math::RiceMath::ChemProps::FFI::Detail->new;
-    my @pointer
-        = map { FFI::Platypus::Buffer::scalar_to_pointer($_) } $xs, $us, $out, $gradient;
-    my $code = $FUNCTION{$key}->call(
-        ( $rec_obj ? ($rec_obj) : () ),
-        $pointer[0], $pointer[1], undef, $pointer[2], $pointer[3], $detail
-    );
+    my $detail  = Math::RiceMath::ChemProps::FFI::Detail->new;
+    my @pointer = map { FFI::Platypus::Buffer::scalar_to_pointer($_) } $xs, $us, $out, $gradient;
+    my $code    = $FUNCTION{$key}->call( ( $rec_obj ? ($rec_obj) : () ),
+        $pointer[0], $pointer[1], undef, $pointer[2], $pointer[3], $detail );
     return _fail( $code, $detail ) if $code != 0;
     my ( $value, $std_dev, $note ) = unpack "$pack$pack" . 'l', $out;
     return ( $value, $std_dev, $note, [ unpack "$pack*", $gradient ] );

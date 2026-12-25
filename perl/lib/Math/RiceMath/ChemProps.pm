@@ -3,9 +3,9 @@ package Math::RiceMath::ChemProps;
 use strict;
 use warnings;
 
-use Carp          qw(carp);
-use Exporter      'import';
-use Scalar::Util  qw(blessed looks_like_number);
+use Carp qw(carp);
+use Exporter 'import';
+use Scalar::Util                     qw(blessed looks_like_number);
 use Math::RiceMath::ChemProps::Error ();
 use Math::RiceMath::ChemProps::FFI   ();
 use Symbol                           qw(qualify_to_ref);
@@ -122,7 +122,8 @@ sub _uncertain {
         push @u, $d;
     }
     my ( $value, $std_dev, $note, $gradient )
-        = Math::RiceMath::ChemProps::FFI::propagate( $c_name . '_propagate', $real, $rec_obj, \@x, \@u );
+        = Math::RiceMath::ChemProps::FFI::propagate( $c_name . '_propagate',
+        $real, $rec_obj, \@x, \@u );
     my ( $kind, $input ) = ( $note % 256, int( $note / 256 ) - 1 );
     if ( $kind == 2 ) {
         Math::RiceMath::ChemProps::Error::NoValue->throw(
@@ -135,7 +136,8 @@ sub _uncertain {
     }
     if ( $kind == 1 ) {
         my $at = $names->[$input] // q{?};
-        carp "near_limit: input $at has an interval of two standard deviations that leaves its range, or a nearby seam is a corner";
+        carp
+            "near_limit: input $at has an interval of two standard deviations that leaves its range, or a nearby seam is a corner";
     }
     return { value => $value, std_dev => $std_dev, gradient => $gradient };
 }
@@ -153,7 +155,7 @@ for my $row (@TABLE) {
             my $code = $plain;
             if ( $UNCERTAIN{$name} ) {
                 my $has_record = $specs[0] =~ /[@]\z/msx ? 1 : 0;
-                my @names      = map { s/[@]\z//msxr } @specs[ $has_record .. $#specs ];
+                my @names      = map {s/[@]\z//msxr} @specs[ $has_record .. $#specs ];
                 $code = sub {
                     for my $i ( $has_record .. $#_ ) {
                         return _uncertain( $c_name, $real, \@names, $has_record, @_ )
