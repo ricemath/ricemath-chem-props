@@ -176,7 +176,7 @@ def section(row: str, rust: dict, units: dict) -> str:
     return "\n".join(out)
 
 
-def measured_examples(tail):
+def measured_examples(tail: str) -> list[str]:
     """One plain call and one measured call for each Measured overload of ada/src."""
     out = [
         "### Plain and measured calls of each function", "",
@@ -211,8 +211,8 @@ def measured_examples(tail):
                 f"Meas  : constant {unit}.U.Propagated := {unit}.{name} ({', '.join(meas)});",
                 "```", "",
                 f"### {snake}_propagate", "",
-                (f"**In plain words:** The lower-level form of [`{snake}_u`](#{snake}_u). It takes arrays "
-                 "and gives the gradient too."), "",
+                (f"**In plain words:** The lower-level form of [`{snake}_u`](#{snake}_u). "
+                 "It takes arrays and gives the gradient too."), "",
                 ("**Call:** the same overload with its last argument `R`; the gradient is "
                  "`Gradient` of the result."), "",
             ]
@@ -270,7 +270,7 @@ def main() -> None:
         doc.append(section(row, rust, units))
     tail = (ROOT / "tools/ada_page_tail.md").read_text(encoding="utf-8")
     doc += tail.splitlines()
-    doc += [""] + measured_examples(tail)
+    doc += ["", *measured_examples(tail)]
     doc += [
         "## Release notes", "",
         ("Version 0.1.1: the first release of the Ada port. It has the public functions of "
