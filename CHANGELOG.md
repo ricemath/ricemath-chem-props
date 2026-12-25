@@ -7,6 +7,8 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased
 
+- New in JavaScript and WebAssembly: each in-scope scalar member takes `{ value, stdDev }` records in place of numbers, in the same argument order, and gives `value`, `stdDev`, `gradient`, `warnings` and `nearLimitInputs`; `propagate(name, values, correlation)` takes a correlation matrix. Plain calls do not change. The module exports `rm_chemprops_wasm_propagate`.
+
 - New in the R package: the 38 scalar functions that have a C `_propagate` entry accept S3 objects of class `uncertain` mixed with plain numbers, in the existing argument order. The class supplies `nominal()`, `std_dev()`, optionally `covariance()`, and its own operators; no new Imports entry. Results are rebuilt from the nominal value and the full gradient. A near-limit input signals a `near_limit` warning; an unavailable output or a bad `std_dev` is a `chemprops_error`. Array inputs reject uncertain numbers with a `chemprops_error`. Plain calls are unchanged.
 
 - New in the Ada port: `Antoine_Pressure` and `Antoine_Temperature` take measured numbers (`Measured` with `Value` and `Std_Dev`) under the same name, with an optional correlation matrix, a gradient and a note for each output. Plain calls are unchanged. The other functions follow.

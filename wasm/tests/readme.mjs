@@ -17,7 +17,7 @@ const pkgDir = join(root, 'wasm/js');
 const readmePath = process.env.RICEMATH_CHEM_PROPS_README ?? join(pkgDir, 'README.md');
 const lines = readFileSync(readmePath, 'utf8').split('\n');
 
-const SECTIONS = ['## Install', '## Quick start', '## Functions', '## Errors', '## Number types',
+const SECTIONS = ['## Install', '## Quick start', '## Functions', '## Errors', '## Number types', '## Numbers with an uncertainty',
   '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 const OLD_NAME = 'ricemath-chem-props-rust';
 const PRELUDE = "import { load } from '@ricemath/chem-props';\nconst m = await load();\nconst f = m.f64;\n";
@@ -75,7 +75,8 @@ test('each public function has a section with the parts of the row', () => {
   const dts = readFileSync(join(pkgDir, 'chem-props.d.ts'), 'utf8');
   const start = dts.indexOf('export interface Functions');
   const body = dts.slice(start, dts.indexOf('\n}', start));
-  const names = [...body.matchAll(/^ {2}(\w+)\(/gm)].map((x) => x[1]).filter((n) => n !== 'call');
+  const names = [...new Set([...body.matchAll(/^ {2}(\w+)\(/gm)].map((x) => x[1]))]
+    .filter((n) => n !== 'call' && n !== 'propagate');
   assert.equal(names.length, 74);
   const text = lines.join('\n');
   for (const name of names) {
