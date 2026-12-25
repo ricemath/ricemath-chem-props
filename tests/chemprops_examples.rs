@@ -1,4 +1,4 @@
-//! Checks of the plain-first language pages (see the feature file chemprops_examples.feature).
+//! Checks of the plain-first language pages.
 use std::fs;
 use std::path::Path;
 
