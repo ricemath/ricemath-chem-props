@@ -58,7 +58,7 @@ def _correlation(args: Sequence[object], sigmas: Sequence[float]) -> list[float]
             cov = getattr(args[i], "covariance", None)
             other = args[j] if cov is not None else args[i]
             cov = cov if cov is not None else getattr(args[j], "covariance", None)
-            if cov is None or sigmas[i] == 0.0 or sigmas[j] == 0.0:
+            if cov is None or 0.0 in (sigmas[i], sigmas[j]):
                 continue
             found = True
             rho = float(cov(other)) / (sigmas[i] * sigmas[j])
