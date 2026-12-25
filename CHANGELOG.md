@@ -7,6 +7,7 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased
 
+- New in the COBOL binding: each scalar function has a paragraph ending in `-U` (copybooks `RMCPUNC`, `RMCPUNL`, `RMCPUNP`) that takes the inputs in plain order, calls the C `_propagate` function with tables by reference and gives the value, `std_dev`, gradient and note (`NOTE-TEXT-U`). Plain calls do not change.
 - New in the Fortran binding: the module `ricemath_chemprops_uncertain` gives each scalar function a generic of the same name that takes `measured` numbers (`value`, `std_dev`) in plain order, with an optional correlation matrix, and returns the value, the standard deviation, the gradient and a note (`note_text`). Plain calls do not change.
 
 - New in the Ada port: `Antoine_Pressure` and `Antoine_Temperature` take measured numbers (`Measured` with `Value` and `Std_Dev`) under the same name, with an optional correlation matrix, a gradient and a note for each output. Plain calls are unchanged. The other functions follow.
