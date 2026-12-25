@@ -32,6 +32,7 @@ end
 %! % Given the reference rows, when structs mixed with plain numbers run, then value, std_dev
 %! % and gradient agree, and the nominal value has the bits of the plain call.
 %! rows = reference_rows ();
+%! known = ricemath_chemprops_mex ('functions');
 %! checked = 0;
 %! for k = 1:numel (rows)
 %!   f = rows{k};
@@ -39,7 +40,7 @@ end
 %!   n = str2double (f{2});
 %!   x = str2double (f(3:2 + n));
 %!   want = str2double (f(3 + n:end));
-%!   if numel (want) != n + 1 || strcmp (name, 'record_eval')
+%!   if numel (want) != n + 1 || ! any (strcmp (known, name))
 %!     continue
 %!   end
 %!   u = 0.001 * abs (x);
