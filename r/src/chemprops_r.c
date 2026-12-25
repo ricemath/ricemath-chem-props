@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "ricemath_chemprops.h"
+#include "ricemath_chemprops_uncertain.h"
 
 typedef RmChempropsErrorDetail Det;
 typedef int32_t (*SC1)(double, double *, Det *);
@@ -149,6 +150,93 @@ SEXP chemprops_call(SEXP id, SEXP args) {
   return make_result(code, out, &d);
 }
 
+/* Propagation entries (capi/include/ricemath_chemprops_uncertain.h): name, input count, call. */
+typedef int32_t (*PropFn)(const double *, const double *, const double *, rm_measured_out *, double *, Det *);
+typedef struct { const char *name; int n; PropFn f; } PropEntry;
+static const PropEntry PROPS[] = {
+  { "cg_tc", 1, rm_chemprops_cg_tc_propagate },
+  { "cg_pc", 1, rm_chemprops_cg_pc_propagate },
+  { "cg_vc", 1, rm_chemprops_cg_vc_propagate },
+  { "cg_tb", 1, rm_chemprops_cg_tb_propagate },
+  { "cg_tm", 1, rm_chemprops_cg_tm_propagate },
+  { "cg_omega", 1, rm_chemprops_cg_omega_propagate },
+  { "rackett_volume", 4, rm_chemprops_rackett_volume_propagate },
+  { "rackett_volume_ref", 5, rm_chemprops_rackett_volume_ref_propagate },
+  { "costald_volume", 4, rm_chemprops_costald_volume_propagate },
+  { "joback_tb", 1, rm_chemprops_joback_tb_propagate },
+  { "joback_tm", 1, rm_chemprops_joback_tm_propagate },
+  { "joback_tc", 2, rm_chemprops_joback_tc_propagate },
+  { "joback_pc", 2, rm_chemprops_joback_pc_propagate },
+  { "joback_vc", 1, rm_chemprops_joback_vc_propagate },
+  { "joback_hf", 1, rm_chemprops_joback_hf_propagate },
+  { "joback_gf", 1, rm_chemprops_joback_gf_propagate },
+  { "joback_hvap", 1, rm_chemprops_joback_hvap_propagate },
+  { "joback_hfus", 1, rm_chemprops_joback_hfus_propagate },
+  { "lydersen_tc", 2, rm_chemprops_lydersen_tc_propagate },
+  { "lydersen_pc", 2, rm_chemprops_lydersen_pc_propagate },
+  { "lydersen_vc", 1, rm_chemprops_lydersen_vc_propagate },
+  { "letsou_stiel_viscosity", 5, rm_chemprops_letsou_stiel_viscosity_propagate },
+  { "chapman_enskog_viscosity", 4, rm_chemprops_chapman_enskog_viscosity_propagate },
+  { "sato_riedel_conductivity", 4, rm_chemprops_sato_riedel_conductivity_propagate },
+  { "eucken_conductivity", 3, rm_chemprops_eucken_conductivity_propagate },
+  { "eucken_modified_conductivity", 3, rm_chemprops_eucken_modified_conductivity_propagate },
+  { "antoine_pressure", 4, rm_chemprops_antoine_pressure_propagate },
+  { "antoine_temperature", 4, rm_chemprops_antoine_temperature_propagate },
+  { "lee_kesler_pressure", 4, rm_chemprops_lee_kesler_pressure_propagate },
+  { "ambrose_walton_pressure", 4, rm_chemprops_ambrose_walton_pressure_propagate },
+  { "acentric_factor", 2, rm_chemprops_acentric_factor_propagate },
+  { "lee_kesler_acentric", 3, rm_chemprops_lee_kesler_acentric_propagate },
+  { "watson_enthalpy", 5, rm_chemprops_watson_enthalpy_propagate },
+  { "pitzer_enthalpy", 3, rm_chemprops_pitzer_enthalpy_propagate },
+  { "riedel_enthalpy", 3, rm_chemprops_riedel_enthalpy_propagate },
+  { "chen_enthalpy", 3, rm_chemprops_chen_enthalpy_propagate },
+  { "lorentz_sigma", 2, rm_chemprops_lorentz_sigma_propagate },
+  { "berthelot_epsilon", 3, rm_chemprops_berthelot_epsilon_propagate },
+};
+#define NPROP ((int)(sizeof PROPS / sizeof PROPS[0]))
+
+SEXP chemprops_propagate_names(void) {
+  SEXP r = PROTECT(allocVector(STRSXP, NPROP));
+  for (int i = 0; i < NPROP; i++) SET_STRING_ELT(r, i, mkChar(PROPS[i].name));
+  UNPROTECT(1);
+  return r;
+}
+
+/* id: 0-based PROPS index; x, u: n nominals and deviations; r: NULL or n*n row-major correlation.
+ * Returns list(status, kind, field, reason, value, std_dev, note, note_text, gradient). */
+SEXP chemprops_propagate(SEXP id, SEXP x, SEXP u, SEXP r) {
+  Det d;
+  rm_measured_out out;
+  if (TYPEOF(id) != INTSXP || XLENGTH(id) != 1) error("bad function id");
+  int k = INTEGER(id)[0];
+  if (k < 0 || k >= NPROP) error("bad function id");
+  const PropEntry *e = &PROPS[k];
+  if (bad_args(x, e->n) || bad_args(u, e->n)) error("wrong number of inputs for %s", e->name);
+  int has_r = r != R_NilValue;
+  if (has_r && bad_args(r, (R_xlen_t)e->n * e->n)) error("correlation must be %d numbers", e->n * e->n);
+  memset(&d, 0, sizeof d);
+  memset(&out, 0, sizeof out);
+  SEXP grad = PROTECT(allocVector(REALSXP, e->n));
+  for (int i = 0; i < e->n; i++) REAL(grad)[i] = 0.0;
+  int32_t code = e->f(REAL(x), REAL(u), has_r ? REAL(r) : NULL, &out, REAL(grad), &d);
+  SEXP res = PROTECT(allocVector(VECSXP, 9));
+  SEXP names = PROTECT(allocVector(STRSXP, 9));
+  const char *nm[9] = {"status", "kind", "field", "reason", "value", "std_dev", "note", "note_text", "gradient"};
+  for (int i = 0; i < 9; i++) SET_STRING_ELT(names, i, mkChar(nm[i]));
+  setAttrib(res, R_NamesSymbol, names);
+  SET_VECTOR_ELT(res, 0, ScalarInteger((int)code));
+  SET_VECTOR_ELT(res, 1, mkString(rm_chemprops_error_kind_name(code)));
+  SET_VECTOR_ELT(res, 2, mkString(d.field));
+  SET_VECTOR_ELT(res, 3, mkString(d.reason));
+  SET_VECTOR_ELT(res, 4, ScalarReal(out.value));
+  SET_VECTOR_ELT(res, 5, ScalarReal(out.std_dev));
+  SET_VECTOR_ELT(res, 6, ScalarInteger((int)out.note));
+  SET_VECTOR_ELT(res, 7, mkString(rm_chemprops_note_text(out.note)));
+  SET_VECTOR_ELT(res, 8, grad);
+  UNPROTECT(3);
+  return res;
+}
+
 SEXP chemprops_names(void) {
   SEXP r = PROTECT(allocVector(STRSXP, NENTRY + 3));
   for (int i = 0; i < NENTRY; i++) SET_STRING_ELT(r, i, mkChar(TABLE[i].name));
@@ -240,6 +328,8 @@ SEXP chemprops_kay(SEXP id, SEXP x, SEXP values) {
 static const R_CallMethodDef CALLS[] = {
   {"chemprops_kay", (DL_FUNC)&chemprops_kay, 3},
   {"chemprops_call", (DL_FUNC)&chemprops_call, 2},
+  {"chemprops_propagate", (DL_FUNC)&chemprops_propagate, 4},
+  {"chemprops_propagate_names", (DL_FUNC)&chemprops_propagate_names, 0},
   {"chemprops_names", (DL_FUNC)&chemprops_names, 0},
   {"chemprops_version", (DL_FUNC)&chemprops_version, 0},
   {"chemprops_group_sum", (DL_FUNC)&chemprops_group_sum, 2},
