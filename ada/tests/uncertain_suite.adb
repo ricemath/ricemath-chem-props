@@ -10,6 +10,8 @@ with Ricemath_Chem_Props.Joback;
 with Ricemath_Chem_Props.Lydersen;
 with Ricemath_Chem_Props.Mixture;
 with Ricemath_Chem_Props.Transport;
+with Ricemath_Chem_Props.Vapor_Cs;
+with Ricemath_Chem_Props.Vaporization;
 with Ricemath_Chem_Props.Vapor;
 
 package body Uncertain_Suite is
@@ -30,6 +32,10 @@ package body Uncertain_Suite is
    package Tp is new Ricemath_Chem_Props.Transport (Long_Float);
    use type Mx.U.Note_Kind;
    use type Tp.U.Note_Kind;
+   package Vc is new Ricemath_Chem_Props.Vapor_Cs (Long_Float);
+   package Vz is new Ricemath_Chem_Props.Vaporization (Long_Float);
+   use type Vc.U.Note_Kind;
+   use type Vz.U.Note_Kind;
 
    type Vector is array (1 .. 5) of Long_Float;
    type Flat is record
@@ -175,6 +181,36 @@ package body Uncertain_Suite is
          F.Spread := Tp.U.Std_Dev (Got.Result);
       end if;
    end Take_Tp;
+
+   procedure Take_Vc (Got : Vc.U.Propagated; Plain : Long_Float; F : out Flat)
+   is
+   begin
+      F := (Plain => Plain, Count => Got.Count, others => <>);
+      for I in 1 .. Got.Count loop
+         F.Grad (I) := Got.Gradient (I);
+      end loop;
+      F.Avail := Vc.U.Available (Got.Result);
+      F.Near := Vc.U.Note_Of (Got.Result).Kind = Vc.U.Near_Limit;
+      if F.Avail then
+         F.Value := Vc.U.Value (Got.Result);
+         F.Spread := Vc.U.Std_Dev (Got.Result);
+      end if;
+   end Take_Vc;
+
+   procedure Take_Vz (Got : Vz.U.Propagated; Plain : Long_Float; F : out Flat)
+   is
+   begin
+      F := (Plain => Plain, Count => Got.Count, others => <>);
+      for I in 1 .. Got.Count loop
+         F.Grad (I) := Got.Gradient (I);
+      end loop;
+      F.Avail := Vz.U.Available (Got.Result);
+      F.Near := Vz.U.Note_Of (Got.Result).Kind = Vz.U.Near_Limit;
+      if F.Avail then
+         F.Value := Vz.U.Value (Got.Result);
+         F.Spread := Vz.U.Std_Dev (Got.Result);
+      end if;
+   end Take_Vz;
 
    type Vec is array (1 .. 5) of Long_Float;
 
@@ -347,10 +383,82 @@ package body Uncertain_Suite is
             F);
          return;
       end if;
+      if Name = "watson_enthalpy" then
+         Take_Vz
+           (Vz.Watson_Enthalpy
+              ((X (1), S (1)), (X (2), S (2)), (X (3), S (3)), (X (4), S (4)), (X (5), S (5))),
+            Vz.Watson_Enthalpy
+              (X (1), X (2), X (3), X (4), X (5)).Item,
+            F);
+         return;
+      end if;
+      if Name = "pitzer_enthalpy" then
+         Take_Vz
+           (Vz.Pitzer_Enthalpy
+              ((X (1), S (1)), (X (2), S (2)), (X (3), S (3))),
+            Vz.Pitzer_Enthalpy
+              (X (1), X (2), X (3)).Item,
+            F);
+         return;
+      end if;
+      if Name = "riedel_enthalpy" then
+         Take_Vz
+           (Vz.Riedel_Enthalpy
+              ((X (1), S (1)), (X (2), S (2)), (X (3), S (3))),
+            Vz.Riedel_Enthalpy
+              (X (1), X (2), X (3)).Item,
+            F);
+         return;
+      end if;
+      if Name = "chen_enthalpy" then
+         Take_Vz
+           (Vz.Chen_Enthalpy
+              ((X (1), S (1)), (X (2), S (2)), (X (3), S (3))),
+            Vz.Chen_Enthalpy
+              (X (1), X (2), X (3)).Item,
+            F);
+         return;
+      end if;
+      if Name = "lee_kesler_pressure" then
+         Take_Vc
+           (Vc.Lee_Kesler_Pressure
+              ((X (1), S (1)), (X (2), S (2)), (X (3), S (3)), (X (4), S (4))),
+            Vc.Lee_Kesler_Pressure
+              (X (1), X (2), X (3), X (4)).Item,
+            F);
+         return;
+      end if;
+      if Name = "ambrose_walton_pressure" then
+         Take_Vc
+           (Vc.Ambrose_Walton_Pressure
+              ((X (1), S (1)), (X (2), S (2)), (X (3), S (3)), (X (4), S (4))),
+            Vc.Ambrose_Walton_Pressure
+              (X (1), X (2), X (3), X (4)).Item,
+            F);
+         return;
+      end if;
+      if Name = "acentric_factor" then
+         Take_Vc
+           (Vc.Acentric_Factor
+              ((X (1), S (1)), (X (2), S (2))),
+            Vc.Acentric_Factor
+              (X (1), X (2)).Item,
+            F);
+         return;
+      end if;
+      if Name = "lee_kesler_acentric" then
+         Take_Vc
+           (Vc.Lee_Kesler_Acentric
+              ((X (1), S (1)), (X (2), S (2)), (X (3), S (3))),
+            Vc.Lee_Kesler_Acentric
+              (X (1), X (2), X (3)).Item,
+            F);
+         return;
+      end if;
       raise Program_Error with Name;
    end Eval;
 
-   Names : constant array (1 .. 28) of String (1 .. 28) :=
+   Names : constant array (1 .. 36) of String (1 .. 28) :=
      ["cg_tc                       ",
       "cg_pc                       ",
       "cg_vc                       ",
@@ -378,7 +486,15 @@ package body Uncertain_Suite is
       "chapman_enskog_viscosity    ",
       "sato_riedel_conductivity    ",
       "eucken_conductivity         ",
-      "eucken_modified_conductivity"];
+      "eucken_modified_conductivity",
+      "watson_enthalpy             ",
+      "pitzer_enthalpy             ",
+      "riedel_enthalpy             ",
+      "chen_enthalpy               ",
+      "lee_kesler_pressure         ",
+      "ambrose_walton_pressure     ",
+      "acentric_factor             ",
+      "lee_kesler_acentric         "];
 
    --  Given the reference rows of both Antoine functions, when the measured
    --  overload runs, then the value bits equal the plain result and the
@@ -587,7 +703,7 @@ package body Uncertain_Suite is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      Assert (Seen = 118, "reference rows seen" & Seen'Image);
+      Assert (Seen = 150, "reference rows seen" & Seen'Image);
    end Test_Reference_More;
 
    --  Given correlated inputs, when propagated, then the variance is the
