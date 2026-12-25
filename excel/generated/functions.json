@@ -1971,6 +1971,1581 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "CG_TC_U",
+      "name": "CG_TC_U",
+      "description": "Estimate the Constantinou-Gani critical temperature from a caller contribution sum, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Unitless contribution sum, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum_sd",
+          "description": "Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CG_PC_U",
+      "name": "CG_PC_U",
+      "description": "Estimate the Constantinou-Gani critical pressure from a caller contribution sum, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Unitless contribution sum, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum_sd",
+          "description": "Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CG_VC_U",
+      "name": "CG_VC_U",
+      "description": "Estimate the Constantinou-Gani critical volume from a caller contribution sum, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum_sd",
+          "description": "Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CG_TB_U",
+      "name": "CG_TB_U",
+      "description": "Estimate the Constantinou-Gani boiling temperature, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Unitless contribution sum, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum_sd",
+          "description": "Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CG_TM_U",
+      "name": "CG_TM_U",
+      "description": "Estimate the Constantinou-Gani melting temperature, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Unitless contribution sum, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum_sd",
+          "description": "Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CG_OMEGA_U",
+      "name": "CG_OMEGA_U",
+      "description": "Estimate the Constantinou-Gani acentric factor, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Unitless contribution sum, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum_sd",
+          "description": "Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RACKETT_VOLUME_U",
+      "name": "RACKETT_VOLUME_U",
+      "description": "Estimate saturated liquid volume with Rackett, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zra",
+          "description": "Unitless Rackett factor, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite, positive and at most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tc_sd",
+          "description": "Standard deviation of tc, in the unit of tc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc_sd",
+          "description": "Standard deviation of pc, in the unit of pc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zra_sd",
+          "description": "Standard deviation of zra, in the unit of zra; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in the unit of t; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RACKETT_VOLUME_REF_U",
+      "name": "RACKETT_VOLUME_REF_U",
+      "description": "Estimate Rackett volume from a reference point, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zra",
+          "description": "Unitless Rackett factor, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_ref",
+          "description": "Reference temperature in K, finite, positive and at most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_ref",
+          "description": "Reference volume in m^3/mol, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite, positive and at most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tc_sd",
+          "description": "Standard deviation of tc, in the unit of tc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zra_sd",
+          "description": "Standard deviation of zra, in the unit of zra; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_ref_sd",
+          "description": "Standard deviation of t_ref, in the unit of t_ref; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_ref_sd",
+          "description": "Standard deviation of v_ref, in the unit of v_ref; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in the unit of t; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COSTALD_VOLUME_U",
+      "name": "COSTALD_VOLUME_U",
+      "description": "Estimate saturated liquid volume with COSTALD, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_star",
+          "description": "Characteristic volume in m^3/mol, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega",
+          "description": "Unitless acentric factor, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive; 0.25 <= t/tc <= 0.95.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tc_sd",
+          "description": "Standard deviation of tc, in the unit of tc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_star_sd",
+          "description": "Standard deviation of v_star, in the unit of v_star; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_sd",
+          "description": "Standard deviation of omega, in the unit of omega; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in the unit of t; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JOBACK_TB_U",
+      "name": "JOBACK_TB_U",
+      "description": "Estimate Joback boiling temperature from caller contributions, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum_sd",
+          "description": "Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JOBACK_TM_U",
+      "name": "JOBACK_TM_U",
+      "description": "Estimate Joback melting temperature from caller contributions, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum_sd",
+          "description": "Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JOBACK_TC_U",
+      "name": "JOBACK_TC_U",
+      "description": "Estimate Joback critical temperature from caller contributions, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "tb",
+          "description": "Boiling temperature in K, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tb_sd",
+          "description": "Standard deviation of tb, in the unit of tb; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum_sd",
+          "description": "Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JOBACK_PC_U",
+      "name": "JOBACK_PC_U",
+      "description": "Estimate Joback critical pressure from caller contributions, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "atoms",
+          "description": "Unitless atom count, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "atoms_sd",
+          "description": "Standard deviation of atoms, in the unit of atoms; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum_sd",
+          "description": "Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JOBACK_VC_U",
+      "name": "JOBACK_VC_U",
+      "description": "Estimate Joback critical volume from caller contributions, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum_sd",
+          "description": "Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JOBACK_HF_U",
+      "name": "JOBACK_HF_U",
+      "description": "Estimate Joback formation enthalpy from caller contributions, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum_sd",
+          "description": "Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JOBACK_GF_U",
+      "name": "JOBACK_GF_U",
+      "description": "Estimate Joback formation Gibbs energy from caller contributions, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum_sd",
+          "description": "Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JOBACK_HVAP_U",
+      "name": "JOBACK_HVAP_U",
+      "description": "Estimate Joback vaporization enthalpy from caller contributions, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum_sd",
+          "description": "Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JOBACK_HFUS_U",
+      "name": "JOBACK_HFUS_U",
+      "description": "Estimate Joback fusion enthalpy from caller contributions, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum_sd",
+          "description": "Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LYDERSEN_TC_U",
+      "name": "LYDERSEN_TC_U",
+      "description": "Estimate Lydersen critical temperature from caller contributions, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "tb",
+          "description": "Boiling temperature in K, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tb_sd",
+          "description": "Standard deviation of tb, in the unit of tb; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum_sd",
+          "description": "Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LYDERSEN_PC_U",
+      "name": "LYDERSEN_PC_U",
+      "description": "Estimate Lydersen critical pressure from caller contributions, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "mw",
+          "description": "Molar mass in g/mol, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mw_sd",
+          "description": "Standard deviation of mw, in the unit of mw; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum_sd",
+          "description": "Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LYDERSEN_VC_U",
+      "name": "LYDERSEN_VC_U",
+      "description": "Estimate Lydersen critical volume from caller contributions, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sum",
+          "description": "Contribution sum in the method's units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sum_sd",
+          "description": "Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LETSOU_STIEL_VISCOSITY_U",
+      "name": "LETSOU_STIEL_VISCOSITY_U",
+      "description": "Estimate Letsou-Stiel liquid viscosity, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega",
+          "description": "Unitless acentric factor, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mw",
+          "description": "Molar mass in g/mol, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tc_sd",
+          "description": "Standard deviation of tc, in the unit of tc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc_sd",
+          "description": "Standard deviation of pc, in the unit of pc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_sd",
+          "description": "Standard deviation of omega, in the unit of omega; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mw_sd",
+          "description": "Standard deviation of mw, in the unit of mw; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in the unit of t; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHAPMAN_ENSKOG_VISCOSITY_U",
+      "name": "CHAPMAN_ENSKOG_VISCOSITY_U",
+      "description": "Estimate Chapman-Enskog gas viscosity, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "mw",
+          "description": "Molar mass in g/mol, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Collision diameter in angstrom, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eps_k",
+          "description": "Collision energy divided by k in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mw_sd",
+          "description": "Standard deviation of mw, in the unit of mw; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma_sd",
+          "description": "Standard deviation of sigma, in the unit of sigma; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eps_k_sd",
+          "description": "Standard deviation of eps_k, in the unit of eps_k; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in the unit of t; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATO_RIEDEL_CONDUCTIVITY_U",
+      "name": "SATO_RIEDEL_CONDUCTIVITY_U",
+      "description": "Estimate Sato-Riedel liquid conductivity, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tb",
+          "description": "Boiling temperature in K, finite, positive and less than tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mw",
+          "description": "Molar mass in g/mol, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive. At most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tc_sd",
+          "description": "Standard deviation of tc, in the unit of tc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tb_sd",
+          "description": "Standard deviation of tb, in the unit of tb; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mw_sd",
+          "description": "Standard deviation of mw, in the unit of mw; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in the unit of t; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EUCKEN_CONDUCTIVITY_U",
+      "name": "EUCKEN_CONDUCTIVITY_U",
+      "description": "Estimate Eucken conductivity, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "mw",
+          "description": "Molar mass in g/mol, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cv",
+          "description": "Heat capacity in J/(mol K), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eta",
+          "description": "Viscosity in Pa s, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mw_sd",
+          "description": "Standard deviation of mw, in the unit of mw; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cv_sd",
+          "description": "Standard deviation of cv, in the unit of cv; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eta_sd",
+          "description": "Standard deviation of eta, in the unit of eta; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EUCKEN_MODIFIED_CONDUCTIVITY_U",
+      "name": "EUCKEN_MODIFIED_CONDUCTIVITY_U",
+      "description": "Estimate modified Eucken conductivity, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "mw",
+          "description": "Molar mass in g/mol, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cv",
+          "description": "Heat capacity in J/(mol K), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eta",
+          "description": "Viscosity in Pa s, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mw_sd",
+          "description": "Standard deviation of mw, in the unit of mw; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cv_sd",
+          "description": "Standard deviation of cv, in the unit of cv; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eta_sd",
+          "description": "Standard deviation of eta, in the unit of eta; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANTOINE_PRESSURE_U",
+      "name": "ANTOINE_PRESSURE_U",
+      "description": "Evaluate Antoine pressure with caller base-10 coefficients, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Base-10 fit coefficient, finite and unitless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Base-10 fit coefficient in fit temperature units, finite; negative allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Temperature offset in fit units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in fit units, finite; t + c > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, in the unit of a; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_sd",
+          "description": "Standard deviation of b, in the unit of b; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviation of c, in the unit of c; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in the unit of t; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANTOINE_TEMPERATURE_U",
+      "name": "ANTOINE_TEMPERATURE_U",
+      "description": "Evaluate Antoine temperature with caller base-10 coefficients, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Base-10 fit coefficient, finite and unitless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Base-10 fit coefficient in fit temperature units, finite; negative allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Temperature offset in fit units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in fit units, finite and positive; b/(a-log10(p)) > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, in the unit of a; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_sd",
+          "description": "Standard deviation of b, in the unit of b; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviation of c, in the unit of c; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LEE_KESLER_PRESSURE_U",
+      "name": "LEE_KESLER_PRESSURE_U",
+      "description": "Estimate Lee-Kesler vapor pressure, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega",
+          "description": "Unitless acentric factor, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive. At most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tc_sd",
+          "description": "Standard deviation of tc, in the unit of tc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc_sd",
+          "description": "Standard deviation of pc, in the unit of pc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_sd",
+          "description": "Standard deviation of omega, in the unit of omega; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in the unit of t; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AMBROSE_WALTON_PRESSURE_U",
+      "name": "AMBROSE_WALTON_PRESSURE_U",
+      "description": "Estimate Ambrose-Walton vapor pressure, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega",
+          "description": "Unitless acentric factor, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive. At most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tc_sd",
+          "description": "Standard deviation of tc, in the unit of tc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc_sd",
+          "description": "Standard deviation of pc, in the unit of pc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_sd",
+          "description": "Standard deviation of omega, in the unit of omega; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in the unit of t; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ACENTRIC_FACTOR_U",
+      "name": "ACENTRIC_FACTOR_U",
+      "description": "Calculate the acentric factor from saturation pressure, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "psat",
+          "description": "Saturation pressure at 0.7 tc in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc_sd",
+          "description": "Standard deviation of pc, in the unit of pc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "psat_sd",
+          "description": "Standard deviation of psat, in the unit of psat; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LEE_KESLER_ACENTRIC_U",
+      "name": "LEE_KESLER_ACENTRIC_U",
+      "description": "Estimate the Lee-Kesler acentric factor, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tb",
+          "description": "Boiling temperature at 101325 Pa in K, finite, positive and less than tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tc_sd",
+          "description": "Standard deviation of tc, in the unit of tc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc_sd",
+          "description": "Standard deviation of pc, in the unit of pc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tb_sd",
+          "description": "Standard deviation of tb, in the unit of tb; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WATSON_ENTHALPY_U",
+      "name": "WATSON_ENTHALPY_U",
+      "description": "Scale vaporization enthalpy with Watson, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_ref",
+          "description": "Reference temperature in K, finite, positive and less than tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_ref",
+          "description": "Reference enthalpy in caller units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Unitless exponent, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive. At most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tc_sd",
+          "description": "Standard deviation of tc, in the unit of tc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_ref_sd",
+          "description": "Standard deviation of t_ref, in the unit of t_ref; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_ref_sd",
+          "description": "Standard deviation of h_ref, in the unit of h_ref; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_sd",
+          "description": "Standard deviation of n, in the unit of n; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in the unit of t; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PITZER_ENTHALPY_U",
+      "name": "PITZER_ENTHALPY_U",
+      "description": "Estimate Pitzer vaporization enthalpy, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega",
+          "description": "Unitless acentric factor, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive. At most tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tc_sd",
+          "description": "Standard deviation of tc, in the unit of tc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_sd",
+          "description": "Standard deviation of omega, in the unit of omega; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in the unit of t; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RIEDEL_ENTHALPY_U",
+      "name": "RIEDEL_ENTHALPY_U",
+      "description": "Estimate Riedel boiling-point vaporization enthalpy, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tb",
+          "description": "Boiling temperature in K, finite, positive and less than tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tc_sd",
+          "description": "Standard deviation of tc, in the unit of tc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc_sd",
+          "description": "Standard deviation of pc, in the unit of pc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tb_sd",
+          "description": "Standard deviation of tb, in the unit of tb; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHEN_ENTHALPY_U",
+      "name": "CHEN_ENTHALPY_U",
+      "description": "Estimate Chen boiling-point vaporization enthalpy, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc",
+          "description": "Critical pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tb",
+          "description": "Boiling temperature in K, finite, positive and less than tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tc_sd",
+          "description": "Standard deviation of tc, in the unit of tc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc_sd",
+          "description": "Standard deviation of pc, in the unit of pc; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tb_sd",
+          "description": "Standard deviation of tb, in the unit of tb; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RECORD_EVAL_U",
+      "name": "RECORD_EVAL_U",
+      "description": "Evaluate a caller coefficient record at a temperature within its bounds, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "record",
+          "description": "Numeric 13-cell row from PARSE_RECORD; present = 1, form integer 0-11, count integer 0-8, positive K bounds, finite coefficients in form units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite, positive and within inclusive record bounds.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in the unit of t; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LORENTZ_SIGMA_U",
+      "name": "LORENTZ_SIGMA_U",
+      "description": "Combine two Lennard-Jones diameters with the Lorentz rule, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sigma_i",
+          "description": "Diameter of component i, finite and positive, in caller units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma_j",
+          "description": "Diameter of component j, finite and positive, in the same units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma_i_sd",
+          "description": "Standard deviation of sigma_i, in the unit of sigma_i; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma_j_sd",
+          "description": "Standard deviation of sigma_j, in the unit of sigma_j; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BERTHELOT_EPSILON_U",
+      "name": "BERTHELOT_EPSILON_U",
+      "description": "Combine two Lennard-Jones well depths with the Berthelot rule, with standard deviations. Returns one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "eps_i",
+          "description": "Well depth of component i, finite and nonnegative, in caller units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eps_j",
+          "description": "Well depth of component j, finite and nonnegative, in the same units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_ij",
+          "description": "Unitless binary interaction parameter, finite and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eps_i_sd",
+          "description": "Standard deviation of eps_i, in the unit of eps_i; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eps_j_sd",
+          "description": "Standard deviation of eps_j, in the unit of eps_j; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_ij_sd",
+          "description": "Standard deviation of k_ij, in the unit of k_ij; empty counts as 0, never negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

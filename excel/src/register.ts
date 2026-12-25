@@ -1,6 +1,7 @@
 import { load } from "../../wasm/js/chem-props.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import * as uncertain from "./uncertain.ts";
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, fn: unknown): void;
@@ -82,6 +83,45 @@ export const registrations = {
   KAY_OMEGA: functions.kay_omega,
   LORENTZ_SIGMA: functions.lorentz_sigma,
   BERTHELOT_EPSILON: functions.berthelot_epsilon,
+  CG_TC_U: uncertain.cg_tc_u,
+  CG_PC_U: uncertain.cg_pc_u,
+  CG_VC_U: uncertain.cg_vc_u,
+  CG_TB_U: uncertain.cg_tb_u,
+  CG_TM_U: uncertain.cg_tm_u,
+  CG_OMEGA_U: uncertain.cg_omega_u,
+  RACKETT_VOLUME_U: uncertain.rackett_volume_u,
+  RACKETT_VOLUME_REF_U: uncertain.rackett_volume_ref_u,
+  COSTALD_VOLUME_U: uncertain.costald_volume_u,
+  JOBACK_TB_U: uncertain.joback_tb_u,
+  JOBACK_TM_U: uncertain.joback_tm_u,
+  JOBACK_TC_U: uncertain.joback_tc_u,
+  JOBACK_PC_U: uncertain.joback_pc_u,
+  JOBACK_VC_U: uncertain.joback_vc_u,
+  JOBACK_HF_U: uncertain.joback_hf_u,
+  JOBACK_GF_U: uncertain.joback_gf_u,
+  JOBACK_HVAP_U: uncertain.joback_hvap_u,
+  JOBACK_HFUS_U: uncertain.joback_hfus_u,
+  LYDERSEN_TC_U: uncertain.lydersen_tc_u,
+  LYDERSEN_PC_U: uncertain.lydersen_pc_u,
+  LYDERSEN_VC_U: uncertain.lydersen_vc_u,
+  LETSOU_STIEL_VISCOSITY_U: uncertain.letsou_stiel_viscosity_u,
+  CHAPMAN_ENSKOG_VISCOSITY_U: uncertain.chapman_enskog_viscosity_u,
+  SATO_RIEDEL_CONDUCTIVITY_U: uncertain.sato_riedel_conductivity_u,
+  EUCKEN_CONDUCTIVITY_U: uncertain.eucken_conductivity_u,
+  EUCKEN_MODIFIED_CONDUCTIVITY_U: uncertain.eucken_modified_conductivity_u,
+  ANTOINE_PRESSURE_U: uncertain.antoine_pressure_u,
+  ANTOINE_TEMPERATURE_U: uncertain.antoine_temperature_u,
+  LEE_KESLER_PRESSURE_U: uncertain.lee_kesler_pressure_u,
+  AMBROSE_WALTON_PRESSURE_U: uncertain.ambrose_walton_pressure_u,
+  ACENTRIC_FACTOR_U: uncertain.acentric_factor_u,
+  LEE_KESLER_ACENTRIC_U: uncertain.lee_kesler_acentric_u,
+  WATSON_ENTHALPY_U: uncertain.watson_enthalpy_u,
+  PITZER_ENTHALPY_U: uncertain.pitzer_enthalpy_u,
+  RIEDEL_ENTHALPY_U: uncertain.riedel_enthalpy_u,
+  CHEN_ENTHALPY_U: uncertain.chen_enthalpy_u,
+  RECORD_EVAL_U: uncertain.record_eval_u,
+  LORENTZ_SIGMA_U: uncertain.lorentz_sigma_u,
+  BERTHELOT_EPSILON_U: uncertain.berthelot_epsilon_u,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("ricemath_chem_props_wasm.wasm", import.meta.url));
