@@ -5418,6 +5418,76 @@ The C interface adds `is_inchikey` and the three helpers for errors and the vers
 If you find a fault or have a question, open an issue on [the issues page](https://github.com/ricemath/ricemath-chem-props/issues).
 
 
+## Numbers with an uncertainty
+
+This part is optional. The plain calls above do not change. Include `ricemath_chemprops_uncertain.h` to use it. That header includes the plain header.
+
+Each in-scope function has a plain call and a measured call. The measured call has the suffix `_u`, and the single-precision call has the suffix `_u_f32`. The measured call takes each input as a pair: `value` and `std_dev`. Both parts use the same unit as the plain input. A `std_dev` of 0 means the input is exact. A `std_dev` must be finite and not negative.
+
+| Plain call | Measured call |
+| --- | --- |
+| `rm_chemprops_cg_tc(sum, &out, &detail)` | `rm_chemprops_cg_tc_u(sum, &out, &detail)` |
+| `sum` is a `double` | `sum` is an `rm_measured` with `value` and `std_dev` |
+| `out` is a `double` in K | `out` is an `rm_measured_out` with `value` in K, `std_dev` in K, and `note` |
+
+The status works as in the plain call. A status of 0 means the result is valid. On an error, the status names the reason, and the output memory is not changed.
+
+**Read the note, even on success.** A status of 0 does not mean that the note is empty. The `note` is 0, or a kind plus 256 times the position of the input (counting from 1). Call `rm_chemprops_note_text(out.note)` for the kind: `near_limit` or `unavailable`. A `near_limit` note means an interval of two standard deviations around an input leaves the allowed range. The result is valid, but the `std_dev` may be too small. An `unavailable` note means `value` and `std_dev` are NaN.
+
+The program below calls both forms with the same number. It prints a warning from a successful call.
+
+<!-- uncertain-program -->
+
+```c
+#include "ricemath_chemprops_uncertain.h"
+#include <stdio.h>
+
+int main(void)
+{
+    double plain = 0.0;
+    rm_measured_out out = {0.0, 0.0, 0};
+    RmChempropsErrorDetail detail = {0};
+    /* The group sum 1.05 has a standard deviation of 0.05. */
+    rm_measured sum = {1.05, 0.05};
+
+    int32_t code = rm_chemprops_cg_tc(sum.value, &plain, &detail);
+    if (code != RM_CHEMPROPS_OK) {
+        printf("error %d: %s\n", (int)code, detail.reason);
+        return 1;
+    }
+    printf("plain: %.4f K\n", plain);
+
+    code = rm_chemprops_cg_tc_u(sum, &out, &detail);
+    if (code != RM_CHEMPROPS_OK) {
+        printf("error %d: %s\n", (int)code, detail.reason);
+        return 1;
+    }
+    printf("measured: %.4f K, std_dev %.4f K\n", out.value, out.std_dev);
+    /* The status is 0, and the note can still hold a warning. */
+    printf("note kind: %s\n", rm_chemprops_note_text(out.note));
+    printf("input position: %d\n", (int)(out.note / 256));
+    return 0;
+}
+```
+
+```text
+plain: 8.8373 K
+measured: 8.8373 K, std_dev 8.6251 K
+note kind: near_limit
+input position: 1
+```
+
+**The lower-level form.** The call with the suffix `_propagate` takes arrays. It gives the full gradient too. Use it when the inputs are linked. The arrays `x` and `u` hold one value and one standard deviation for each input. The optional array `r` is a square correlation matrix in row order. Pass `NULL` for `r` when the inputs are not linked. The array `gradient` receives one slope for each input, in the unit of the result per unit of the input.
+
+```c
+double x[1] = {1.05};
+double u[1] = {0.05};
+double gradient[1];
+rm_measured_out out;
+RmChempropsErrorDetail detail = {0};
+int32_t code = rm_chemprops_cg_tc_propagate(x, u, NULL, &out, gradient, &detail);
+```
+
 ## Technical notes
 
 These notes are for people who work on the binding.
