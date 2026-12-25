@@ -9,6 +9,7 @@ A function whose _propagate call takes a record is skipped.
 
 import re
 import sys
+from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -81,7 +82,7 @@ def procedure_text(funcs: list[tuple[str, int]]) -> str:
            END-IF
            .
 """
-    return head + "".join(paragraph(n, c) for n, c in funcs)
+    return head + "".join(starmap(paragraph, funcs))
 
 
 def data_text() -> str:
@@ -121,8 +122,8 @@ def dispatch_text(funcs: list[tuple[str, int]]) -> str:
              "           MOVE 1 TO REF-KNOWN",
              "           EVALUATE REF-NAME"]
     for name, _ in funcs:
-        lines.append(f'               WHEN "{name}_propagate"')
-        lines.append(f"                   PERFORM {cobol_name(name)}")
+        lines.extend((f'               WHEN "{name}_propagate"',
+                      f"                   PERFORM {cobol_name(name)}"))
     lines += ["               WHEN OTHER", "                   MOVE 0 TO REF-KNOWN",
               "           END-EVALUATE"]
     return "\n".join(lines) + "\n"
