@@ -32,12 +32,21 @@ fn given_stubbed_ffi_when_perl_test_runs_then_it_passes() {
 fn given_the_page_when_read_then_plain_first_and_uncertainty_later() {
     // Given docs/perl.md, when read in order, then the plain call comes first and the section
     // shows both calls, states that plain calls do not change and names independence.
-    let at = PAGE.find("\n## Numbers with an uncertainty\n").expect("section");
+    let at = PAGE
+        .find("\n## Numbers with an uncertainty\n")
+        .expect("section");
     assert!(PAGE.find("\n## Quick start\n").unwrap() < at);
     assert!(!PAGE[..at].to_lowercase().contains("std_dev"));
-    let end = PAGE[at + 1..].find("\n## ").map_or(PAGE.len(), |n| at + 1 + n);
+    let end = PAGE[at + 1..]
+        .find("\n## ")
+        .map_or(PAGE.len(), |n| at + 1 + n);
     let section = &PAGE[at..end];
-    for need in ["Plain calls do not change", "independent", "lorentz_sigma( 3, 4 )", "gradient"] {
+    for need in [
+        "Plain calls do not change",
+        "independent",
+        "lorentz_sigma( 3, 4 )",
+        "gradient",
+    ] {
         assert!(section.contains(need), "{need}");
     }
 }
@@ -50,8 +59,13 @@ fn given_the_scope_when_listed_then_every_scalar_in_scope_name_is_wired() {
     let list = &list[..list.find(");").unwrap()];
     let mut checked = 0;
     for line in SCOPE.lines().filter(|l| l.contains("In scope")) {
-        let name = line.split('`').nth(1).and_then(|n| n.split("::").nth(1)).unwrap_or("");
-        let in_table = MODULE.contains(&format!("'{name}'")) || MODULE.contains(&format!(" {name} "));
+        let name = line
+            .split('`')
+            .nth(1)
+            .and_then(|n| n.split("::").nth(1))
+            .unwrap_or("");
+        let in_table =
+            MODULE.contains(&format!("'{name}'")) || MODULE.contains(&format!(" {name} "));
         if name.starts_with("joback_cp") || name.starts_with("joback_visc") || !in_table {
             continue;
         }
