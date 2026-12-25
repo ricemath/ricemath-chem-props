@@ -1,0 +1,89 @@
+# One table for each work. `checked` says where the publication data were checked and the date.
+# It proves the data of the publication, not that the work was read (see functions.toml).
+
+[constantinou1994]
+kind = "paper"
+authors = ["Constantinou, L.", "Gani, R."]
+title = "New group contribution method for estimating properties of pure compounds"
+year = 1994
+container = "AIChE Journal"
+volume = "40"
+issue = "10"
+pages = "1697-1710"
+doi = "10.1002/aic.690401011"
+checked = "Crossref register, 2026-12-25"
+
+[constantinou1995]
+kind = "paper"
+authors = ["Constantinou, L.", "Gani, R.", "O'Connell, J. P."]
+title = "Estimation of the acentric factor and the liquid molar volume at 298 K using a new group contribution method"
+year = 1995
+container = "Fluid Phase Equilibria"
+volume = "103"
+issue = "1"
+pages = "11-22"
+doi = "10.1016/0378-3812(94)02593-p"
+checked = "Crossref register, 2026-12-25"
+
+[hankinson1979]
+kind = "paper"
+authors = ["Hankinson, R. W.", "Thomson, G. H."]
+title = "A new correlation for saturated densities of liquids and their mixtures"
+year = 1979
+container = "AIChE Journal"
+volume = "25"
+issue = "4"
+pages = "653-663"
+doi = "10.1002/aic.690250412"
+checked = "Crossref register, 2026-12-25"
+
+[rackett1970]
+kind = "paper"
+authors = ["Rackett, H. G."]
+title = "Equation of state for saturated liquids"
+year = 1970
+container = "Journal of Chemical & Engineering Data"
+volume = "15"
+issue = "4"
+pages = "514-517"
+doi = "10.1021/je60047a012"
+checked = "Crossref register, 2026-12-25"
+
+[spencer1972]
+kind = "paper"
+authors = ["Spencer, C. F.", "Danner, R. P."]
+title = "Improved equation for prediction of saturated liquid density"
+year = 1972
+container = "Journal of Chemical & Engineering Data"
+volume = "17"
+issue = "2"
+pages = "236-241"
+doi = "10.1021/je60053a012"
+checked = "Crossref register, 2026-12-25"
+
+[joback1987]
+kind = "paper"
+authors = ["Joback, K. G.", "Reid, R. C."]
+title = "Estimation of pure-component properties from group-contributions"
+year = 1987
+container = "Chemical Engineering Communications"
+volume = "57"
+issue = "1-6"
+pages = "233-243"
+doi = "10.1080/00986448708960487"
+checked = "Crossref register, 2026-12-25"
+
+[lydersen1955]
+kind = "report"
+authors = ["Lydersen, A. L."]
+title = "Estimation of critical properties of organic compounds"
+year = 1955
+container = "Report 3"
+publisher = "University of Wisconsin, College of Engineering, Engineering Experiment Station"
+checked = "no"
+
+[dippr801]
+kind = "dataset"
+authors = ["DIPPR Project 801 (AIChE)"]
+title = "DIPPR Project 801 equation forms"
+checked = "no"
