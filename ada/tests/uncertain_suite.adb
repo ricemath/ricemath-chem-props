@@ -933,7 +933,7 @@ package body Uncertain_Suite is
       Rec : constant Ld.Parse_Result :=
         Ld.Parse_Record ("example;;;p;antoine;250;450;5.0 1200.0 -40.0");
       Pc_Pole : constant Ly.U.Propagated :=
-        Ly.Lydersen_Pc ((100.0, 1.0), (-0.34, 0.01));
+        Ly.Lydersen_Pc ((100.0, 1.0), (-0.33, 0.01));
       Pc_Near : constant Ly.U.Propagated :=
         Ly.Lydersen_Pc ((1.0, 1.0), (0.2, 0.0));
       Vc_Near : constant Ly.U.Propagated := Ly.Lydersen_Vc ((-39.0, 1.0));
