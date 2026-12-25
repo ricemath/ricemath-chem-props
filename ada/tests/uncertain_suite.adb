@@ -1,7 +1,13 @@
 with Ada.Exceptions;
+with Ada.Strings;
+with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Fixture_Reader;
+with Ricemath_Chem_Props.Constantinou_Gani;
+with Ricemath_Chem_Props.Density;
+with Ricemath_Chem_Props.Joback;
+with Ricemath_Chem_Props.Lydersen;
 with Ricemath_Chem_Props.Vapor;
 
 package body Uncertain_Suite is
@@ -10,6 +16,25 @@ package body Uncertain_Suite is
 
    package Vp is new Ricemath_Chem_Props.Vapor (Long_Float);
    use type Vp.U.Note_Kind;
+   package Cg is new Ricemath_Chem_Props.Constantinou_Gani (Long_Float);
+   package Dn is new Ricemath_Chem_Props.Density (Long_Float);
+   package Jb is new Ricemath_Chem_Props.Joback (Long_Float);
+   package Ly is new Ricemath_Chem_Props.Lydersen (Long_Float);
+   use type Cg.U.Note_Kind;
+   use type Dn.U.Note_Kind;
+   use type Jb.U.Note_Kind;
+   use type Ly.U.Note_Kind;
+
+   type Vector is array (1 .. 5) of Long_Float;
+   type Flat is record
+      Plain   : Long_Float := 0.0;
+      Value   : Long_Float := 0.0;
+      Spread  : Long_Float := 0.0;
+      Grad    : Vector := [others => 0.0];
+      Count   : Natural := 0;
+      Avail   : Boolean := False;
+      Near    : Boolean := False;
+   end record;
 
    Pass : constant Boolean := True;
    Two  : constant Long_Float := Long_Float'Value ("2.0");
@@ -46,6 +71,173 @@ package body Uncertain_Suite is
       Result.Append (Line (First .. Line'Last));
       return Result;
    end Split;
+
+
+   procedure Take_Cg (Got : Cg.U.Propagated; Plain : Long_Float; F : out Flat)
+   is
+   begin
+      F := (Plain => Plain, Count => Got.Count, others => <>);
+      for I in 1 .. Got.Count loop
+         F.Grad (I) := Got.Gradient (I);
+      end loop;
+      F.Avail := Cg.U.Available (Got.Result);
+      F.Near := Cg.U.Note_Of (Got.Result).Kind = Cg.U.Near_Limit;
+      if F.Avail then
+         F.Value := Cg.U.Value (Got.Result);
+         F.Spread := Cg.U.Std_Dev (Got.Result);
+      end if;
+   end Take_Cg;
+
+   procedure Take_Dn (Got : Dn.U.Propagated; Plain : Long_Float; F : out Flat)
+   is
+   begin
+      F := (Plain => Plain, Count => Got.Count, others => <>);
+      for I in 1 .. Got.Count loop
+         F.Grad (I) := Got.Gradient (I);
+      end loop;
+      F.Avail := Dn.U.Available (Got.Result);
+      F.Near := Dn.U.Note_Of (Got.Result).Kind = Dn.U.Near_Limit;
+      if F.Avail then
+         F.Value := Dn.U.Value (Got.Result);
+         F.Spread := Dn.U.Std_Dev (Got.Result);
+      end if;
+   end Take_Dn;
+
+   procedure Take_Jb (Got : Jb.U.Propagated; Plain : Long_Float; F : out Flat)
+   is
+   begin
+      F := (Plain => Plain, Count => Got.Count, others => <>);
+      for I in 1 .. Got.Count loop
+         F.Grad (I) := Got.Gradient (I);
+      end loop;
+      F.Avail := Jb.U.Available (Got.Result);
+      F.Near := Jb.U.Note_Of (Got.Result).Kind = Jb.U.Near_Limit;
+      if F.Avail then
+         F.Value := Jb.U.Value (Got.Result);
+         F.Spread := Jb.U.Std_Dev (Got.Result);
+      end if;
+   end Take_Jb;
+
+   procedure Take_Ly (Got : Ly.U.Propagated; Plain : Long_Float; F : out Flat)
+   is
+   begin
+      F := (Plain => Plain, Count => Got.Count, others => <>);
+      for I in 1 .. Got.Count loop
+         F.Grad (I) := Got.Gradient (I);
+      end loop;
+      F.Avail := Ly.U.Available (Got.Result);
+      F.Near := Ly.U.Note_Of (Got.Result).Kind = Ly.U.Near_Limit;
+      if F.Avail then
+         F.Value := Ly.U.Value (Got.Result);
+         F.Spread := Ly.U.Std_Dev (Got.Result);
+      end if;
+   end Take_Ly;
+
+   type Vec is array (1 .. 5) of Long_Float;
+
+   --  The measured overload of the function, by name of its reference row.
+   procedure Eval (Name : String; X, S : Vec; F : out Flat) is
+   begin
+      F := (others => <>);
+      if Name = "cg_tc" then
+         Take_Cg (Cg.Cg_Tc ((X (1), S (1))), Cg.Cg_Tc (X (1)).Item, F);
+         return;
+      end if;
+      if Name = "cg_pc" then
+         Take_Cg (Cg.Cg_Pc ((X (1), S (1))), Cg.Cg_Pc (X (1)).Item, F);
+         return;
+      end if;
+      if Name = "cg_vc" then
+         Take_Cg (Cg.Cg_Vc ((X (1), S (1))), Cg.Cg_Vc (X (1)).Item, F);
+         return;
+      end if;
+      if Name = "cg_tb" then
+         Take_Cg (Cg.Cg_Tb ((X (1), S (1))), Cg.Cg_Tb (X (1)).Item, F);
+         return;
+      end if;
+      if Name = "cg_tm" then
+         Take_Cg (Cg.Cg_Tm ((X (1), S (1))), Cg.Cg_Tm (X (1)).Item, F);
+         return;
+      end if;
+      if Name = "cg_omega" then
+         Take_Cg (Cg.Cg_Omega ((X (1), S (1))), Cg.Cg_Omega (X (1)).Item, F);
+         return;
+      end if;
+      if Name = "rackett_volume" then
+         Take_Dn (Dn.Rackett_Volume ((X (1), S (1)), (X (2), S (2)), (X (3), S (3)), (X (4), S (4))), Dn.Rackett_Volume (X (1), X (2), X (3), X (4)).Item, F);
+         return;
+      end if;
+      if Name = "rackett_volume_ref" then
+         Take_Dn (Dn.Rackett_Volume_Ref ((X (1), S (1)), (X (2), S (2)), (X (3), S (3)), (X (4), S (4)), (X (5), S (5))), Dn.Rackett_Volume_Ref (X (1), X (2), X (3), X (4), X (5)).Item, F);
+         return;
+      end if;
+      if Name = "costald_volume" then
+         Take_Dn (Dn.Costald_Volume ((X (1), S (1)), (X (2), S (2)), (X (3), S (3)), (X (4), S (4))), Dn.Costald_Volume (X (1), X (2), X (3), X (4)).Item, F);
+         return;
+      end if;
+      if Name = "joback_tb" then
+         Take_Jb (Jb.Joback_Tb ((X (1), S (1))), Jb.Joback_Tb (X (1)).Item, F);
+         return;
+      end if;
+      if Name = "joback_tm" then
+         Take_Jb (Jb.Joback_Tm ((X (1), S (1))), Jb.Joback_Tm (X (1)).Item, F);
+         return;
+      end if;
+      if Name = "joback_tc" then
+         Take_Jb (Jb.Joback_Tc ((X (1), S (1)), (X (2), S (2))), Jb.Joback_Tc (X (1), X (2)).Item, F);
+         return;
+      end if;
+      if Name = "joback_pc" then
+         Take_Jb (Jb.Joback_Pc ((X (1), S (1)), (X (2), S (2))), Jb.Joback_Pc (X (1), X (2)).Item, F);
+         return;
+      end if;
+      if Name = "joback_vc" then
+         Take_Jb (Jb.Joback_Vc ((X (1), S (1))), Jb.Joback_Vc (X (1)).Item, F);
+         return;
+      end if;
+      if Name = "joback_hf" then
+         Take_Jb (Jb.Joback_Hf ((X (1), S (1))), Jb.Joback_Hf (X (1)).Item, F);
+         return;
+      end if;
+      if Name = "joback_gf" then
+         Take_Jb (Jb.Joback_Gf ((X (1), S (1))), Jb.Joback_Gf (X (1)).Item, F);
+         return;
+      end if;
+      if Name = "joback_hvap" then
+         Take_Jb (Jb.Joback_Hvap ((X (1), S (1))), Jb.Joback_Hvap (X (1)).Item, F);
+         return;
+      end if;
+      if Name = "joback_hfus" then
+         Take_Jb (Jb.Joback_Hfus ((X (1), S (1))), Jb.Joback_Hfus (X (1)).Item, F);
+         return;
+      end if;
+      if Name = "lydersen_tc" then
+         Take_Ly (Ly.Lydersen_Tc ((X (1), S (1)), (X (2), S (2))), Ly.Lydersen_Tc (X (1), X (2)).Item, F);
+         return;
+      end if;
+      raise Program_Error with Name;
+   end Eval;
+
+   Names : constant array (1 .. 19) of String (1 .. 20) :=
+     ["cg_tc               ",
+      "cg_pc               ",
+      "cg_vc               ",
+      "cg_tb               ",
+      "cg_tm               ",
+      "cg_omega            ",
+      "rackett_volume      ",
+      "rackett_volume_ref  ",
+      "costald_volume      ",
+      "joback_tb           ",
+      "joback_tm           ",
+      "joback_tc           ",
+      "joback_pc           ",
+      "joback_vc           ",
+      "joback_hf           ",
+      "joback_gf           ",
+      "joback_hvap         ",
+      "joback_hfus         ",
+      "lydersen_tc         "];
 
    --  Given the reference rows of both Antoine functions, when the measured
    --  overload runs, then the value bits equal the plain result and the
@@ -204,6 +396,170 @@ package body Uncertain_Suite is
       Assert (Raised, "Unavailable_Value");
    end Test_Unavailable;
 
+
+   --  Given the reference rows of the 19 new functions, when the measured
+   --  overload runs with a tiny spread, then the value bits equal the plain
+   --  result and the value and gradient agree with the reference.
+   procedure Test_Reference_More (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/data/uncertain_reference.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Row  : constant Fields := Split (Ada.Text_IO.Get_Line (File));
+            Full : constant String :=
+              (if not Row.Is_Empty then Row.Element (1) else "");
+         begin
+            for Base of Names loop
+               declare
+                  B : constant String := Ada.Strings.Fixed.Trim (Base, Ada.Strings.Both);
+               begin
+                  if Full = B & "_u" or else Full = B & "_propagate" then
+                     declare
+                        Cnt : constant Natural := Natural'Value (Row.Element (2));
+                        X, S : Vec := [others => 0.0];
+                        F    : Flat;
+                     begin
+                        for I in 1 .. Cnt loop
+                           X (I) := To_Float (Row.Element (2 + I));
+                           S (I) := 1.0e-9 * (1.0 + abs X (I));
+                        end loop;
+                        Eval (B, X, S, F);
+                        Seen := Seen + 1;
+                        Assert (F.Avail, Full & " available");
+                        Assert (F.Value = F.Plain, Full & " bits");
+                        Assert (Near (F.Value, To_Float (Row.Element (3 + Cnt))),
+                                Full & " value");
+                        for I in 1 .. Cnt loop
+                           Assert
+                             (Near (F.Grad (I), To_Float (Row.Element (3 + Cnt + I))),
+                              Full & " gradient" & I'Image);
+                        end loop;
+                     end;
+                  end if;
+               end;
+            end loop;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen >= 114, "reference rows seen" & Seen'Image);
+   end Test_Reference_More;
+
+   --  Given correlated inputs, when propagated, then the variance is the
+   --  double sum with the correlation matrix.
+   procedure Test_Correlation_More
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      R2   : aliased constant Jb.U.Matrix := [[1.0, 0.5], [0.5, 1.0]];
+      Free : constant Jb.U.Propagated :=
+        Jb.Joback_Tc ((400.0, 2.0), (0.3, 0.01));
+      Tied : constant Jb.U.Propagated :=
+        Jb.Joback_Tc ((400.0, 2.0), (0.3, 0.01), R2'Access);
+      G    : Jb.U.Gradient_Array renames Free.Gradient;
+      A    : constant Long_Float := G (1) * 2.0;
+      B    : constant Long_Float := G (2) * 0.01;
+      R4   : aliased constant Dn.U.Matrix :=
+        [[1.0, 0.0, 0.0, 0.8],
+         [0.0, 1.0, 0.0, 0.0],
+         [0.0, 0.0, 1.0, 0.0],
+         [0.8, 0.0, 0.0, 1.0]];
+      Dtied : constant Dn.U.Propagated :=
+        Dn.Rackett_Volume
+          ((500.0, 1.0), (4.0e6, 1.0e4), (0.27, 0.001), (300.0, 1.0),
+           R4'Access);
+      Dfree : constant Dn.U.Propagated :=
+        Dn.Rackett_Volume
+          ((500.0, 1.0), (4.0e6, 1.0e4), (0.27, 0.001), (300.0, 1.0));
+      D    : Dn.U.Gradient_Array renames Dfree.Gradient;
+      Dvar : constant Long_Float :=
+        (D (1) * 1.0) ** 2 + (D (2) * 1.0e4) ** 2 + (D (3) * 0.001) ** 2
+        + (D (4) * 1.0) ** 2 + 2.0 * 0.8 * D (1) * D (4);
+   begin
+      Assert (Near (Jb.U.Std_Dev (Free.Result) ** 2, A * A + B * B), "free");
+      Assert
+        (Near (Jb.U.Std_Dev (Tied.Result) ** 2, A * A + B * B + 2.0 * 0.5 * A * B),
+         "tied");
+      Assert (Near (Dn.U.Std_Dev (Dtied.Result) ** 2, Dvar), "rackett tied");
+   end Test_Correlation_More;
+
+   --  Given inputs near a limit or a seam, when evaluated, then the note is
+   --  near_limit, and at a pole the output is unavailable.
+   procedure Test_Limits_More (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Low  : constant Cg.U.Propagated := Cg.Cg_Tc ((1.5, 0.4));
+      Ok   : constant Cg.U.Propagated := Cg.Cg_Tc ((5.0, 0.4));
+      Tb   : constant Jb.U.Propagated := Jb.Joback_Tb ((-190.0, 5.0));
+      Seam : constant Dn.U.Propagated :=
+        Dn.Costald_Volume ((500.0, 1.0e-4), (1.0e-4, 1.0e-7), (0.3, 0.0),
+                           (130.0, 5.0));
+      Away : constant Dn.U.Propagated :=
+        Dn.Costald_Volume ((500.0, 1.0e-4), (1.0e-4, 1.0e-7), (0.3, 0.0),
+                           (300.0, 1.0));
+      Rack : constant Dn.U.Propagated :=
+        Dn.Rackett_Volume ((500.0, 1.0), (4.0e6, 1.0e4), (0.27, 0.001),
+                           (499.0, 1.0));
+      Pole : constant Cg.U.Propagated := Cg.Cg_Pc ((-0.1, 0.01));
+      Dtc  : constant Jb.U.Propagated :=
+        Jb.Joback_Tc ((400.0, 2.0), (1.0, 0.3));
+      Lyd  : constant Ly.U.Propagated :=
+        Ly.Lydersen_Tc ((400.0, 2.0), (1.0, 0.3));
+      Exact : constant Jb.U.Propagated :=
+        Jb.Joback_Tc ((400.0, 0.0), (1.0, 0.0));
+   begin
+      Assert (Cg.U.Note_Of (Low.Result).Kind = Cg.U.Near_Limit, "cg near");
+      Assert (Cg.U.Image (Cg.U.Note_Of (Low.Result)) = "near_limit: sum",
+              "cg image");
+      Assert (Cg.U.Note_Of (Ok.Result).Kind = Cg.U.No_Note, "cg not near");
+      Assert (Jb.U.Note_Of (Tb.Result).Kind = Jb.U.Near_Limit, "joback near");
+      Assert (Dn.U.Image (Dn.U.Note_Of (Seam.Result)) = "near_limit: t",
+              "costald seam");
+      Assert (Dn.U.Note_Of (Away.Result).Kind = Dn.U.No_Note, "costald away");
+      Assert (Dn.U.Image (Dn.U.Note_Of (Rack.Result)) = "near_limit: t",
+              "rackett t near tc");
+      Assert (not Cg.U.Available (Pole.Result), "cg_pc pole");
+      Assert (Cg.U.Note_Of (Pole.Result).Kind = Cg.U.Unavailable, "pole kind");
+      Assert (not Jb.U.Available (Dtc.Result), "joback_tc pole");
+      Assert (not Ly.U.Available (Lyd.Result), "lydersen_tc pole");
+      Assert (Jb.U.Available (Exact.Result), "exact inputs are available");
+      Assert (Jb.U.Std_Dev (Exact.Result) = 0.0, "exact spread");
+   end Test_Limits_More;
+
+   --  Given a bad Std_Dev or an invalid plain input, when evaluated, then
+   --  Uncertain_Error is raised.
+   procedure Test_Errors_More (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Raised : Natural := 0;
+   begin
+      begin
+         declare
+            R : constant Jb.U.Propagated := Jb.Joback_Tb ((100.0, -1.0));
+         begin
+            Assert (not Pass, "no exception" & R.Count'Image);
+         end;
+      exception
+         when Jb.U.Uncertain_Error =>
+            Raised := Raised + 1;
+      end;
+      begin
+         declare
+            R : constant Dn.U.Propagated :=
+              Dn.Rackett_Volume ((500.0, 1.0), (4.0e6, 1.0e4), (0.27, 0.001),
+                                 (600.0, 1.0));
+         begin
+            Assert (not Pass, "no exception" & R.Count'Image);
+         end;
+      exception
+         when Dn.U.Uncertain_Error =>
+            Raised := Raised + 1;
+      end;
+      Assert (Raised = 2, "errors raised");
+   end Test_Errors_More;
+
    overriding
    procedure Register_Tests (T : in out Test) is
 
@@ -220,6 +576,14 @@ package body Uncertain_Suite is
         (T, Test_Near_Limit'Access, "Near limit note");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Unavailable'Access, "Unavailable output");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Reference_More'Access, "First 19 match the reference");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Correlation_More'Access, "Correlation of the new forms");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Limits_More'Access, "Near limit and pole of the new forms");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Errors_More'Access, "Errors of the new forms");
    end Register_Tests;
 
    overriding
