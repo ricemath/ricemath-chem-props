@@ -9,15 +9,28 @@ export type UncertainRow = (number | string)[][];
 function deviation(cell: unknown): number {
   if (cell === undefined || cell === null || cell === "") return 0;
   if (typeof cell !== "number") {
-    throw new ChemPropsError(STATUS.INVALID_INPUT, "invalid_input", "std_dev", "std_dev must be a number");
+    throw new ChemPropsError(
+      STATUS.INVALID_INPUT,
+      "invalid_input",
+      "std_dev",
+      "std_dev must be a number",
+    );
   }
   return cell;
 }
 
 /** Read the 13 cells of a PARSE_RECORD row. */
 function recordOf(cells: number[][]): RecordResult {
-  const [present = NaN, form = NaN, count = NaN, tmin = NaN, tmax = NaN, ...coefficients] = cells.flat();
-  if (!Number.isInteger(form) || form < 0 || form > 11 || !Number.isInteger(count) || count < 0 || count > 8) {
+  const [present = NaN, form = NaN, count = NaN, tmin = NaN, tmax = NaN, ...coefficients] =
+    cells.flat();
+  if (
+    !Number.isInteger(form) ||
+    form < 0 ||
+    form > 11 ||
+    !Number.isInteger(count) ||
+    count < 0 ||
+    count > 8
+  ) {
     throw new ChemPropsError(STATUS.BAD_CALL, "bad_call", "record", "invalid form or count");
   }
   return { present, form, count, tmin, tmax, coefficients };

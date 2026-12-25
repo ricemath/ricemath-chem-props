@@ -76,7 +76,7 @@ await test("Given a wide interval, when called, then the note carries near_limit
 });
 
 await test("Given the plain functions, when listed, then each keeps its plain call", (): void => {
-  assert.equal(typeof plain["cg_tc"], "function");
+  assert.equal(typeof plain.cg_tc, "function");
   assert.equal(functions.cg_tc.length, 1);
   assert.equal(uncertain.cg_tc_u.length, 2);
 });

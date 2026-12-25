@@ -60,7 +60,16 @@ export function cg_omega_u(sum: number, sum_sd: number): UncertainRow {
  * @param zra_sd Standard deviation of zra, in the unit of zra; empty counts as 0, never negative.
  * @param t_sd Standard deviation of t, in the unit of t; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function rackett_volume_u(tc: number, pc: number, zra: number, t: number, tc_sd: number, pc_sd: number, zra_sd: number, t_sd: number): UncertainRow {
+export function rackett_volume_u(
+  tc: number,
+  pc: number,
+  zra: number,
+  t: number,
+  tc_sd: number,
+  pc_sd: number,
+  zra_sd: number,
+  t_sd: number,
+): UncertainRow {
   return propagateRow("rackett_volume", [tc, pc, zra, t], [tc_sd, pc_sd, zra_sd, t_sd], 0);
 }
 /** Estimate Rackett volume from a reference point, with standard deviations. Returns one row: value, std_dev, note.
@@ -76,8 +85,24 @@ export function rackett_volume_u(tc: number, pc: number, zra: number, t: number,
  * @param v_ref_sd Standard deviation of v_ref, in the unit of v_ref; empty counts as 0, never negative.
  * @param t_sd Standard deviation of t, in the unit of t; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function rackett_volume_ref_u(tc: number, zra: number, t_ref: number, v_ref: number, t: number, tc_sd: number, zra_sd: number, t_ref_sd: number, v_ref_sd: number, t_sd: number): UncertainRow {
-  return propagateRow("rackett_volume_ref", [tc, zra, t_ref, v_ref, t], [tc_sd, zra_sd, t_ref_sd, v_ref_sd, t_sd], 0);
+export function rackett_volume_ref_u(
+  tc: number,
+  zra: number,
+  t_ref: number,
+  v_ref: number,
+  t: number,
+  tc_sd: number,
+  zra_sd: number,
+  t_ref_sd: number,
+  v_ref_sd: number,
+  t_sd: number,
+): UncertainRow {
+  return propagateRow(
+    "rackett_volume_ref",
+    [tc, zra, t_ref, v_ref, t],
+    [tc_sd, zra_sd, t_ref_sd, v_ref_sd, t_sd],
+    0,
+  );
 }
 /** Estimate saturated liquid volume with COSTALD, with standard deviations. Returns one row: value, std_dev, note.
  * @customfunction COSTALD_VOLUME_U
@@ -90,8 +115,22 @@ export function rackett_volume_ref_u(tc: number, zra: number, t_ref: number, v_r
  * @param omega_sd Standard deviation of omega, in the unit of omega; empty counts as 0, never negative.
  * @param t_sd Standard deviation of t, in the unit of t; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function costald_volume_u(tc: number, v_star: number, omega: number, t: number, tc_sd: number, v_star_sd: number, omega_sd: number, t_sd: number): UncertainRow {
-  return propagateRow("costald_volume", [tc, v_star, omega, t], [tc_sd, v_star_sd, omega_sd, t_sd], 0);
+export function costald_volume_u(
+  tc: number,
+  v_star: number,
+  omega: number,
+  t: number,
+  tc_sd: number,
+  v_star_sd: number,
+  omega_sd: number,
+  t_sd: number,
+): UncertainRow {
+  return propagateRow(
+    "costald_volume",
+    [tc, v_star, omega, t],
+    [tc_sd, v_star_sd, omega_sd, t_sd],
+    0,
+  );
 }
 /** Estimate Joback boiling temperature from caller contributions, with standard deviations. Returns one row: value, std_dev, note.
  * @customfunction JOBACK_TB_U
@@ -126,7 +165,12 @@ export function joback_tc_u(tb: number, sum: number, tb_sd: number, sum_sd: numb
  * @param atoms_sd Standard deviation of atoms, in the unit of atoms; empty counts as 0, never negative.
  * @param sum_sd Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function joback_pc_u(atoms: number, sum: number, atoms_sd: number, sum_sd: number): UncertainRow {
+export function joback_pc_u(
+  atoms: number,
+  sum: number,
+  atoms_sd: number,
+  sum_sd: number,
+): UncertainRow {
   return propagateRow("joback_pc", [atoms, sum], [atoms_sd, sum_sd], 0);
 }
 /** Estimate Joback critical volume from caller contributions, with standard deviations. Returns one row: value, std_dev, note.
@@ -176,7 +220,12 @@ export function joback_hfus_u(sum: number, sum_sd: number): UncertainRow {
  * @param tb_sd Standard deviation of tb, in the unit of tb; empty counts as 0, never negative.
  * @param sum_sd Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function lydersen_tc_u(tb: number, sum: number, tb_sd: number, sum_sd: number): UncertainRow {
+export function lydersen_tc_u(
+  tb: number,
+  sum: number,
+  tb_sd: number,
+  sum_sd: number,
+): UncertainRow {
   return propagateRow("lydersen_tc", [tb, sum], [tb_sd, sum_sd], 0);
 }
 /** Estimate Lydersen critical pressure from caller contributions, with standard deviations. Returns one row: value, std_dev, note.
@@ -186,7 +235,12 @@ export function lydersen_tc_u(tb: number, sum: number, tb_sd: number, sum_sd: nu
  * @param mw_sd Standard deviation of mw, in the unit of mw; empty counts as 0, never negative.
  * @param sum_sd Standard deviation of sum, in the unit of sum; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function lydersen_pc_u(mw: number, sum: number, mw_sd: number, sum_sd: number): UncertainRow {
+export function lydersen_pc_u(
+  mw: number,
+  sum: number,
+  mw_sd: number,
+  sum_sd: number,
+): UncertainRow {
   return propagateRow("lydersen_pc", [mw, sum], [mw_sd, sum_sd], 0);
 }
 /** Estimate Lydersen critical volume from caller contributions, with standard deviations. Returns one row: value, std_dev, note.
@@ -210,8 +264,24 @@ export function lydersen_vc_u(sum: number, sum_sd: number): UncertainRow {
  * @param mw_sd Standard deviation of mw, in the unit of mw; empty counts as 0, never negative.
  * @param t_sd Standard deviation of t, in the unit of t; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function letsou_stiel_viscosity_u(tc: number, pc: number, omega: number, mw: number, t: number, tc_sd: number, pc_sd: number, omega_sd: number, mw_sd: number, t_sd: number): UncertainRow {
-  return propagateRow("letsou_stiel_viscosity", [tc, pc, omega, mw, t], [tc_sd, pc_sd, omega_sd, mw_sd, t_sd], 0);
+export function letsou_stiel_viscosity_u(
+  tc: number,
+  pc: number,
+  omega: number,
+  mw: number,
+  t: number,
+  tc_sd: number,
+  pc_sd: number,
+  omega_sd: number,
+  mw_sd: number,
+  t_sd: number,
+): UncertainRow {
+  return propagateRow(
+    "letsou_stiel_viscosity",
+    [tc, pc, omega, mw, t],
+    [tc_sd, pc_sd, omega_sd, mw_sd, t_sd],
+    0,
+  );
 }
 /** Estimate Chapman-Enskog gas viscosity, with standard deviations. Returns one row: value, std_dev, note.
  * @customfunction CHAPMAN_ENSKOG_VISCOSITY_U
@@ -224,8 +294,22 @@ export function letsou_stiel_viscosity_u(tc: number, pc: number, omega: number, 
  * @param eps_k_sd Standard deviation of eps_k, in the unit of eps_k; empty counts as 0, never negative.
  * @param t_sd Standard deviation of t, in the unit of t; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function chapman_enskog_viscosity_u(mw: number, sigma: number, eps_k: number, t: number, mw_sd: number, sigma_sd: number, eps_k_sd: number, t_sd: number): UncertainRow {
-  return propagateRow("chapman_enskog_viscosity", [mw, sigma, eps_k, t], [mw_sd, sigma_sd, eps_k_sd, t_sd], 0);
+export function chapman_enskog_viscosity_u(
+  mw: number,
+  sigma: number,
+  eps_k: number,
+  t: number,
+  mw_sd: number,
+  sigma_sd: number,
+  eps_k_sd: number,
+  t_sd: number,
+): UncertainRow {
+  return propagateRow(
+    "chapman_enskog_viscosity",
+    [mw, sigma, eps_k, t],
+    [mw_sd, sigma_sd, eps_k_sd, t_sd],
+    0,
+  );
 }
 /** Estimate Sato-Riedel liquid conductivity, with standard deviations. Returns one row: value, std_dev, note.
  * @customfunction SATO_RIEDEL_CONDUCTIVITY_U
@@ -238,7 +322,16 @@ export function chapman_enskog_viscosity_u(mw: number, sigma: number, eps_k: num
  * @param mw_sd Standard deviation of mw, in the unit of mw; empty counts as 0, never negative.
  * @param t_sd Standard deviation of t, in the unit of t; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function sato_riedel_conductivity_u(tc: number, tb: number, mw: number, t: number, tc_sd: number, tb_sd: number, mw_sd: number, t_sd: number): UncertainRow {
+export function sato_riedel_conductivity_u(
+  tc: number,
+  tb: number,
+  mw: number,
+  t: number,
+  tc_sd: number,
+  tb_sd: number,
+  mw_sd: number,
+  t_sd: number,
+): UncertainRow {
   return propagateRow("sato_riedel_conductivity", [tc, tb, mw, t], [tc_sd, tb_sd, mw_sd, t_sd], 0);
 }
 /** Estimate Eucken conductivity, with standard deviations. Returns one row: value, std_dev, note.
@@ -250,7 +343,14 @@ export function sato_riedel_conductivity_u(tc: number, tb: number, mw: number, t
  * @param cv_sd Standard deviation of cv, in the unit of cv; empty counts as 0, never negative.
  * @param eta_sd Standard deviation of eta, in the unit of eta; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function eucken_conductivity_u(mw: number, cv: number, eta: number, mw_sd: number, cv_sd: number, eta_sd: number): UncertainRow {
+export function eucken_conductivity_u(
+  mw: number,
+  cv: number,
+  eta: number,
+  mw_sd: number,
+  cv_sd: number,
+  eta_sd: number,
+): UncertainRow {
   return propagateRow("eucken_conductivity", [mw, cv, eta], [mw_sd, cv_sd, eta_sd], 0);
 }
 /** Estimate modified Eucken conductivity, with standard deviations. Returns one row: value, std_dev, note.
@@ -262,7 +362,14 @@ export function eucken_conductivity_u(mw: number, cv: number, eta: number, mw_sd
  * @param cv_sd Standard deviation of cv, in the unit of cv; empty counts as 0, never negative.
  * @param eta_sd Standard deviation of eta, in the unit of eta; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function eucken_modified_conductivity_u(mw: number, cv: number, eta: number, mw_sd: number, cv_sd: number, eta_sd: number): UncertainRow {
+export function eucken_modified_conductivity_u(
+  mw: number,
+  cv: number,
+  eta: number,
+  mw_sd: number,
+  cv_sd: number,
+  eta_sd: number,
+): UncertainRow {
   return propagateRow("eucken_modified_conductivity", [mw, cv, eta], [mw_sd, cv_sd, eta_sd], 0);
 }
 /** Evaluate Antoine pressure with caller base-10 coefficients, with standard deviations. Returns one row: value, std_dev, note.
@@ -276,7 +383,16 @@ export function eucken_modified_conductivity_u(mw: number, cv: number, eta: numb
  * @param c_sd Standard deviation of c, in the unit of c; empty counts as 0, never negative.
  * @param t_sd Standard deviation of t, in the unit of t; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function antoine_pressure_u(a: number, b: number, c: number, t: number, a_sd: number, b_sd: number, c_sd: number, t_sd: number): UncertainRow {
+export function antoine_pressure_u(
+  a: number,
+  b: number,
+  c: number,
+  t: number,
+  a_sd: number,
+  b_sd: number,
+  c_sd: number,
+  t_sd: number,
+): UncertainRow {
   return propagateRow("antoine_pressure", [a, b, c, t], [a_sd, b_sd, c_sd, t_sd], 0);
 }
 /** Evaluate Antoine temperature with caller base-10 coefficients, with standard deviations. Returns one row: value, std_dev, note.
@@ -290,7 +406,16 @@ export function antoine_pressure_u(a: number, b: number, c: number, t: number, a
  * @param c_sd Standard deviation of c, in the unit of c; empty counts as 0, never negative.
  * @param p_sd Standard deviation of p, in the unit of p; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function antoine_temperature_u(a: number, b: number, c: number, p: number, a_sd: number, b_sd: number, c_sd: number, p_sd: number): UncertainRow {
+export function antoine_temperature_u(
+  a: number,
+  b: number,
+  c: number,
+  p: number,
+  a_sd: number,
+  b_sd: number,
+  c_sd: number,
+  p_sd: number,
+): UncertainRow {
   return propagateRow("antoine_temperature", [a, b, c, p], [a_sd, b_sd, c_sd, p_sd], 0);
 }
 /** Estimate Lee-Kesler vapor pressure, with standard deviations. Returns one row: value, std_dev, note.
@@ -304,7 +429,16 @@ export function antoine_temperature_u(a: number, b: number, c: number, p: number
  * @param omega_sd Standard deviation of omega, in the unit of omega; empty counts as 0, never negative.
  * @param t_sd Standard deviation of t, in the unit of t; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function lee_kesler_pressure_u(tc: number, pc: number, omega: number, t: number, tc_sd: number, pc_sd: number, omega_sd: number, t_sd: number): UncertainRow {
+export function lee_kesler_pressure_u(
+  tc: number,
+  pc: number,
+  omega: number,
+  t: number,
+  tc_sd: number,
+  pc_sd: number,
+  omega_sd: number,
+  t_sd: number,
+): UncertainRow {
   return propagateRow("lee_kesler_pressure", [tc, pc, omega, t], [tc_sd, pc_sd, omega_sd, t_sd], 0);
 }
 /** Estimate Ambrose-Walton vapor pressure, with standard deviations. Returns one row: value, std_dev, note.
@@ -318,8 +452,22 @@ export function lee_kesler_pressure_u(tc: number, pc: number, omega: number, t: 
  * @param omega_sd Standard deviation of omega, in the unit of omega; empty counts as 0, never negative.
  * @param t_sd Standard deviation of t, in the unit of t; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function ambrose_walton_pressure_u(tc: number, pc: number, omega: number, t: number, tc_sd: number, pc_sd: number, omega_sd: number, t_sd: number): UncertainRow {
-  return propagateRow("ambrose_walton_pressure", [tc, pc, omega, t], [tc_sd, pc_sd, omega_sd, t_sd], 0);
+export function ambrose_walton_pressure_u(
+  tc: number,
+  pc: number,
+  omega: number,
+  t: number,
+  tc_sd: number,
+  pc_sd: number,
+  omega_sd: number,
+  t_sd: number,
+): UncertainRow {
+  return propagateRow(
+    "ambrose_walton_pressure",
+    [tc, pc, omega, t],
+    [tc_sd, pc_sd, omega_sd, t_sd],
+    0,
+  );
 }
 /** Calculate the acentric factor from saturation pressure, with standard deviations. Returns one row: value, std_dev, note.
  * @customfunction ACENTRIC_FACTOR_U
@@ -328,7 +476,12 @@ export function ambrose_walton_pressure_u(tc: number, pc: number, omega: number,
  * @param pc_sd Standard deviation of pc, in the unit of pc; empty counts as 0, never negative.
  * @param psat_sd Standard deviation of psat, in the unit of psat; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function acentric_factor_u(pc: number, psat: number, pc_sd: number, psat_sd: number): UncertainRow {
+export function acentric_factor_u(
+  pc: number,
+  psat: number,
+  pc_sd: number,
+  psat_sd: number,
+): UncertainRow {
   return propagateRow("acentric_factor", [pc, psat], [pc_sd, psat_sd], 0);
 }
 /** Estimate the Lee-Kesler acentric factor, with standard deviations. Returns one row: value, std_dev, note.
@@ -340,7 +493,14 @@ export function acentric_factor_u(pc: number, psat: number, pc_sd: number, psat_
  * @param pc_sd Standard deviation of pc, in the unit of pc; empty counts as 0, never negative.
  * @param tb_sd Standard deviation of tb, in the unit of tb; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function lee_kesler_acentric_u(tc: number, pc: number, tb: number, tc_sd: number, pc_sd: number, tb_sd: number): UncertainRow {
+export function lee_kesler_acentric_u(
+  tc: number,
+  pc: number,
+  tb: number,
+  tc_sd: number,
+  pc_sd: number,
+  tb_sd: number,
+): UncertainRow {
   return propagateRow("lee_kesler_acentric", [tc, pc, tb], [tc_sd, pc_sd, tb_sd], 0);
 }
 /** Scale vaporization enthalpy with Watson, with standard deviations. Returns one row: value, std_dev, note.
@@ -356,8 +516,24 @@ export function lee_kesler_acentric_u(tc: number, pc: number, tb: number, tc_sd:
  * @param n_sd Standard deviation of n, in the unit of n; empty counts as 0, never negative.
  * @param t_sd Standard deviation of t, in the unit of t; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function watson_enthalpy_u(tc: number, t_ref: number, h_ref: number, n: number, t: number, tc_sd: number, t_ref_sd: number, h_ref_sd: number, n_sd: number, t_sd: number): UncertainRow {
-  return propagateRow("watson_enthalpy", [tc, t_ref, h_ref, n, t], [tc_sd, t_ref_sd, h_ref_sd, n_sd, t_sd], 0);
+export function watson_enthalpy_u(
+  tc: number,
+  t_ref: number,
+  h_ref: number,
+  n: number,
+  t: number,
+  tc_sd: number,
+  t_ref_sd: number,
+  h_ref_sd: number,
+  n_sd: number,
+  t_sd: number,
+): UncertainRow {
+  return propagateRow(
+    "watson_enthalpy",
+    [tc, t_ref, h_ref, n, t],
+    [tc_sd, t_ref_sd, h_ref_sd, n_sd, t_sd],
+    0,
+  );
 }
 /** Estimate Pitzer vaporization enthalpy, with standard deviations. Returns one row: value, std_dev, note.
  * @customfunction PITZER_ENTHALPY_U
@@ -368,7 +544,14 @@ export function watson_enthalpy_u(tc: number, t_ref: number, h_ref: number, n: n
  * @param omega_sd Standard deviation of omega, in the unit of omega; empty counts as 0, never negative.
  * @param t_sd Standard deviation of t, in the unit of t; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function pitzer_enthalpy_u(tc: number, omega: number, t: number, tc_sd: number, omega_sd: number, t_sd: number): UncertainRow {
+export function pitzer_enthalpy_u(
+  tc: number,
+  omega: number,
+  t: number,
+  tc_sd: number,
+  omega_sd: number,
+  t_sd: number,
+): UncertainRow {
   return propagateRow("pitzer_enthalpy", [tc, omega, t], [tc_sd, omega_sd, t_sd], 0);
 }
 /** Estimate Riedel boiling-point vaporization enthalpy, with standard deviations. Returns one row: value, std_dev, note.
@@ -380,7 +563,14 @@ export function pitzer_enthalpy_u(tc: number, omega: number, t: number, tc_sd: n
  * @param pc_sd Standard deviation of pc, in the unit of pc; empty counts as 0, never negative.
  * @param tb_sd Standard deviation of tb, in the unit of tb; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function riedel_enthalpy_u(tc: number, pc: number, tb: number, tc_sd: number, pc_sd: number, tb_sd: number): UncertainRow {
+export function riedel_enthalpy_u(
+  tc: number,
+  pc: number,
+  tb: number,
+  tc_sd: number,
+  pc_sd: number,
+  tb_sd: number,
+): UncertainRow {
   return propagateRow("riedel_enthalpy", [tc, pc, tb], [tc_sd, pc_sd, tb_sd], 0);
 }
 /** Estimate Chen boiling-point vaporization enthalpy, with standard deviations. Returns one row: value, std_dev, note.
@@ -392,7 +582,14 @@ export function riedel_enthalpy_u(tc: number, pc: number, tb: number, tc_sd: num
  * @param pc_sd Standard deviation of pc, in the unit of pc; empty counts as 0, never negative.
  * @param tb_sd Standard deviation of tb, in the unit of tb; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function chen_enthalpy_u(tc: number, pc: number, tb: number, tc_sd: number, pc_sd: number, tb_sd: number): UncertainRow {
+export function chen_enthalpy_u(
+  tc: number,
+  pc: number,
+  tb: number,
+  tc_sd: number,
+  pc_sd: number,
+  tb_sd: number,
+): UncertainRow {
   return propagateRow("chen_enthalpy", [tc, pc, tb], [tc_sd, pc_sd, tb_sd], 0);
 }
 /** Evaluate a caller coefficient record at a temperature within its bounds, with standard deviations. Returns one row: value, std_dev, note.
@@ -411,7 +608,12 @@ export function record_eval_u(record: number[][], t: number, t_sd: number): Unce
  * @param sigma_i_sd Standard deviation of sigma_i, in the unit of sigma_i; empty counts as 0, never negative.
  * @param sigma_j_sd Standard deviation of sigma_j, in the unit of sigma_j; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function lorentz_sigma_u(sigma_i: number, sigma_j: number, sigma_i_sd: number, sigma_j_sd: number): UncertainRow {
+export function lorentz_sigma_u(
+  sigma_i: number,
+  sigma_j: number,
+  sigma_i_sd: number,
+  sigma_j_sd: number,
+): UncertainRow {
   return propagateRow("lorentz_sigma", [sigma_i, sigma_j], [sigma_i_sd, sigma_j_sd], 0);
 }
 /** Combine two Lennard-Jones well depths with the Berthelot rule, with standard deviations. Returns one row: value, std_dev, note.
@@ -423,6 +625,13 @@ export function lorentz_sigma_u(sigma_i: number, sigma_j: number, sigma_i_sd: nu
  * @param eps_j_sd Standard deviation of eps_j, in the unit of eps_j; empty counts as 0, never negative.
  * @param k_ij_sd Standard deviation of k_ij, in the unit of k_ij; empty counts as 0, never negative.
  * @returns Row of value, std_dev and note; the note is empty or the near_limit warning text. */
-export function berthelot_epsilon_u(eps_i: number, eps_j: number, k_ij: number, eps_i_sd: number, eps_j_sd: number, k_ij_sd: number): UncertainRow {
+export function berthelot_epsilon_u(
+  eps_i: number,
+  eps_j: number,
+  k_ij: number,
+  eps_i_sd: number,
+  eps_j_sd: number,
+  k_ij_sd: number,
+): UncertainRow {
   return propagateRow("berthelot_epsilon", [eps_i, eps_j, k_ij], [eps_i_sd, eps_j_sd, k_ij_sd], 0);
 }
