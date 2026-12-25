@@ -1,6 +1,9 @@
 //! Each C example of docs/c-api.md is compiled, run, and compared with the output block after it.
 #![cfg(test)]
+
+#[cfg(all(unix, not(target_env = "musl")))]
 use core::fmt::Write;
+#[cfg(all(unix, not(target_env = "musl")))]
 mod tool_present;
 
 use std::path::PathBuf;

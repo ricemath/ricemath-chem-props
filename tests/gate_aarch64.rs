@@ -1,8 +1,14 @@
 //! ARM64 prerequisite checks fail by name and accept either emulator executable.
 
+#[cfg(unix)]
+mod tool_present;
+
+#[cfg(unix)]
 use std::io::Write;
+#[cfg(unix)]
 use std::process::{Command, Stdio};
 
+#[cfg(unix)]
 fn preflight(missing: &str) -> std::process::Output {
     let gate = include_str!("../tools/gate.sh");
     let helpers = gate.split_once("fail() {").unwrap().1;
@@ -46,8 +52,12 @@ echo "ARM64 READY: $AARCH64_QEMU"
 }
 
 /// Given missing ARM64 tools or target, when preflight runs, then it fails and names them.
+#[cfg(unix)]
 #[test]
 fn missing_arm64_prerequisites_fail_by_name() {
+    if !tool_present::tool_present("bash", "--version") {
+        return;
+    }
     for (missing, name) in [
         ("emulator", "qemu-aarch64-static"),
         ("compiler", "aarch64-linux-gnu-gcc"),
@@ -63,8 +73,12 @@ fn missing_arm64_prerequisites_fail_by_name() {
 }
 
 /// Given either emulator, when preflight runs, then ARM64 prerequisites pass.
+#[cfg(unix)]
 #[test]
 fn either_arm64_emulator_is_accepted() {
+    if !tool_present::tool_present("bash", "--version") {
+        return;
+    }
     for (missing, name) in [("", "qemu-aarch64"), ("primary", "qemu-aarch64-static")] {
         let out = preflight(missing);
         assert!(

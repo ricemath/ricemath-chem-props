@@ -2,6 +2,9 @@
 
 use std::fs;
 
+#[cfg(unix)]
+mod tool_present;
+
 /// Given the C header and the COBOL copybook, when each scalar `_propagate` call is listed,
 /// then the copybook has a `-U` paragraph that calls it, and the reference table has a row.
 #[test]
@@ -53,8 +56,12 @@ fn cobol_page_plain_first_then_measured() {
 }
 
 /// Given the generator, when it runs again, then the copybooks do not change.
+#[cfg(unix)]
 #[test]
 fn generated_copybooks_are_current() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let before = fs::read_to_string("cobol/copy/RMCPUNP.cpy").expect("copybook");
     let status = std::process::Command::new("python3")
         .args(["-I", "tools/gen_cobol_uncertain.py"])

@@ -1,4 +1,7 @@
 //! Given/When/Then checks for the Maven Central workflow.
+#[cfg(unix)]
+mod tool_present;
+
 use std::fs;
 use std::path::Path;
 
@@ -52,8 +55,12 @@ fn maven_workflow_publishes_only_on_version_tags_with_pinned_actions() {
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn maven_replay_uses_the_uploaded_artifact_layout() {
+    if !tool_present::tool_present("bash", "--version") {
+        return;
+    }
     // Given the uploaded jar and POM, when replay runs, then it reads their common-root layout.
     let Some(maven) = read(".github/workflows/maven.yml") else {
         return;
@@ -110,6 +117,9 @@ fn maven_jobs_select_a_jdk_that_can_compile_the_binding() {
 #[cfg(unix)]
 #[test]
 fn maven_jdk_selection_accepts_supported_and_rejects_old_compilers() {
+    if !tool_present::tool_present("bash", "--version") {
+        return;
+    }
     use std::os::unix::fs::PermissionsExt;
 
     // Given installed JDKs, when selection runs, then Java 21 fails and Java 25 is selected.

@@ -1,5 +1,7 @@
 //! Given/When/Then checks for the Java propagation bindings
 //! (feature file `tests/features/chemprops_java_propagate.feature`).
+mod tool_present;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -83,7 +85,10 @@ fn java_propagate_scenarios_run_in_under_one_minute() {
     // Given the built C library and a JDK, when PropagateTest runs, then all scenarios pass in
     // under one minute. The test does nothing when the JDK or the library is not there.
     let lib = root().join("target/release/libricemath_chem_props_capi.so");
-    if !lib.exists() || Command::new("javac").arg("-version").output().is_err() {
+    if !lib.exists()
+        || !tool_present::tool_present("javac", "-version")
+        || !tool_present::tool_present("java", "-version")
+    {
         return;
     }
     let out = root().join("target/java-propagate");
