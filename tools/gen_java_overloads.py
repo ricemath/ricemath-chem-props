@@ -54,9 +54,9 @@ def main() -> int:
                 "   * @return the nominal value, standard deviation, gradient and warnings\n",
                 "   * @throws ChempropsException when the C library rejects an input\n   */\n",
                 f"  public static Propagated {name}({', '.join(sig)}) {{\n",
-                f"    return {name}Propagate({call_prefix}\n"
-                f"        new double[] {{{vals}}},\n"
-                f"        new double[] {{{sds}}},\n"
+                f"    return {name}Propagate({call_prefix}\n",
+                f"        new double[] {{{vals}}},\n",
+                f"        new double[] {{{sds}}},\n",
                 "        null);\n  }\n",
             )
         )
