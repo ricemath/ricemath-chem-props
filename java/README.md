@@ -88,6 +88,47 @@ error field: t
 error reason: must be finite
 ```
 
+## Uncertainty
+
+The plain call above does not change. A call with `Measured` arguments has the same method name and gives
+a `Propagated` result with the value, the standard deviation, the gradient and the warnings. Plain calls
+with `double` or `float` arguments compile without a cast and give the same bits as before.
+
+This program is `java/src/test/java/UncertainExample.java`.
+
+```java
+import com.ricemath.chemprops.ChemProps;
+import com.ricemath.chemprops.Measured;
+import com.ricemath.chemprops.Propagated;
+
+/** The uncertainty example of java/README.md. */
+public final class UncertainExample {
+  private UncertainExample() {}
+
+  public static void main(String[] args) {
+    double plain = ChemProps.antoinePressure(4.0, 1200.0, -50.0, 300.0);
+    Propagated measured =
+        ChemProps.antoinePressure(
+            Measured.exact(4.0), Measured.exact(1200.0), Measured.exact(-50.0), new Measured(300.0, 0.5));
+    System.out.println("same nominal bits: " + (Double.doubleToRawLongBits(plain) == Double.doubleToRawLongBits(measured.value())));
+    System.out.println("has standard deviation: " + (measured.stdDev() > 0.0));
+  }
+}
+```
+
+Side by side:
+
+| Plain call | Measured call |
+| --- | --- |
+| `double p = ChemProps.antoinePressure(4.0, 1200.0, -50.0, 300.0);` | `Propagated p = ChemProps.antoinePressure(Measured.exact(4.0), Measured.exact(1200.0), Measured.exact(-50.0), new Measured(300.0, 0.5));` |
+
+It prints:
+
+```
+same nominal bits: true
+has standard deviation: true
+```
+
 ## How to read an error
 
 A method that the C library rejects throws `ChempropsException`. It is an unchecked exception.

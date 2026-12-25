@@ -7,6 +7,7 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased
 
+- New in Java: `Measured` overloads with the same method name for each in-scope function, a `Propagate` method for each, and a README section with plain and measured calls side by side. Plain calls do not change.
 - New: the C release has archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 on Linux and Windows. The normal archive stays baseline.
 - New in JavaScript and WebAssembly: each in-scope scalar member takes `{ value, stdDev }` records in place of numbers, in the same argument order, and gives `value`, `stdDev`, `gradient`, `warnings` and `nearLimitInputs`; `propagate(name, values, correlation)` takes a correlation matrix. Plain calls do not change. The module exports `rm_chemprops_wasm_propagate`.
 
