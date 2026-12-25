@@ -35,11 +35,19 @@ fn every_scalar_function_has_a_paragraph_and_a_reference_row() {
 #[test]
 fn cobol_page_plain_first_then_measured() {
     let page = fs::read_to_string("docs/cobol.md").expect("page");
-    let section = page.find("## Numbers with an uncertainty").expect("section");
+    let section = page
+        .find("## Numbers with an uncertainty")
+        .expect("section");
     let head = &page[..section];
     assert!(!head.contains("std_dev") && !head.contains("measured"));
     let tail = &page[section..];
-    for word in ["Plain calls do not change", "near_limit", "NOTE-TEXT-U", "std_dev", "RMU-R"] {
+    for word in [
+        "Plain calls do not change",
+        "near_limit",
+        "NOTE-TEXT-U",
+        "std_dev",
+        "RMU-R",
+    ] {
         assert!(tail.contains(word), "missing {word}");
     }
 }
@@ -53,5 +61,8 @@ fn generated_copybooks_are_current() {
         .status()
         .expect("python3");
     assert!(status.success());
-    assert_eq!(before, fs::read_to_string("cobol/copy/RMCPUNP.cpy").expect("copybook"));
+    assert_eq!(
+        before,
+        fs::read_to_string("cobol/copy/RMCPUNP.cpy").expect("copybook")
+    );
 }
