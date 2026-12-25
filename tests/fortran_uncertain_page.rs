@@ -48,7 +48,12 @@ fn fortran_module_matches_generator() {
         .expect("python3");
     assert!(out.status.success());
     let status = std::process::Command::new("git")
-        .args(["diff", "--quiet", "--", "fortran/src/ricemath_chemprops_uncertain.f90"])
+        .args([
+            "diff",
+            "--quiet",
+            "--",
+            "fortran/src/ricemath_chemprops_uncertain.f90",
+        ])
         .status()
         .expect("git");
     assert!(status.success());
