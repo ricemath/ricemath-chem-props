@@ -1,7 +1,7 @@
 """Register of the sources and methods of the public functions (standard library only).
 
-python3 -I tools/bibliography.py --check    fail when the register is wrong or a written file is stale
-python3 -I tools/bibliography.py --write    write works.bib, docs/pages/bibliography.md and the README line
+python3 -I tools/bibliography.py --check    fail when the register or a written file is wrong
+python3 -I tools/bibliography.py --write    write works.bib, the bibliography page, the README line
 python3 -I tools/bibliography.py --root DIR ...   use another tree (the tests use a small sample)
 
 The form of the files is in docs/bibliography/README.md.
@@ -49,13 +49,13 @@ def public_functions(root: Path) -> dict[str, str]:
 
 
 def slug(heading: str) -> str:
-    """The anchor of a heading, as GitHub makes it."""
+    """Return the anchor of a heading, as GitHub makes it."""
     text = heading.strip().lower().replace(" ", "-")
     return re.sub(r"[^\w-]", "", text)
 
 
 def headings(path: Path) -> set[str]:
-    """The anchors of the headings of a Markdown file."""
+    """Return the anchors of the headings of a Markdown file."""
     if not path.is_file():
         return set()
     return {
@@ -79,6 +79,7 @@ class Register:
     """The register of one tree."""
 
     def __init__(self, root: Path) -> None:
+        """Load the files of the tree at `root`."""
         self.root = root
         bib = root / "docs" / "bibliography"
         self.works = (
@@ -97,20 +98,20 @@ class Register:
         self.errors: list[str] = []
 
     def entry(self, name: str) -> dict | None:
-        """The entry of a function, or its `Type::*` entry."""
+        """Return the entry of a function, or its `Type::*` entry."""
         if name in self.funcs:
             return self.funcs[name]
         if "::" in name:
-            return self.funcs.get(name.split("::")[0] + "::*")
+            return self.funcs.get(name.split("::", 1)[0] + "::*")
         return None
 
     def method_ok(self, entry: dict) -> bool:
-        """True when the method link names an existing heading."""
+        """Return True when the method link names an existing heading."""
         doc, _, anchor = str(entry.get("method", "")).partition("#")
         return doc.startswith("docs/methods/") and anchor in headings(self.root / doc)
 
     def complete(self, name: str, seen: frozenset[str] = frozenset()) -> bool:
-        """The completeness rule of docs/bibliography/README.md."""
+        """Apply the completeness rule of docs/bibliography/README.md."""
         entry = self.entry(name)
         if entry is None or name in seen:
             return False
@@ -143,9 +144,7 @@ class Register:
                     err(f"{name}: same-as needs `of` = a public function of src/")
                 continue
             if not self.method_ok(entry):
-                err(
-                    f"{name}: write the section of `method` in docs/methods/<module>.md (the file or the heading is missing)"
-                )
+                err(f"{name}: write the `method` section in docs/methods/ (file or heading)")
             for ref in entry.get("refs", []):
                 self.check_ref(name, ref)
 
@@ -153,9 +152,7 @@ class Register:
         """Rules for one ref."""
         err = self.errors.append
         if ref.get("work") not in self.works:
-            err(
-                f"{name}: ref names no work: add [{ref.get('work')}] to docs/bibliography/works.toml"
-            )
+            err(f"{name}: ref names no work: add [{ref.get('work')}] to works.toml")
         read = ref.get("read")
         if read not in READS:
             err(f"{name}: read must be direct, via or none")
@@ -164,9 +161,7 @@ class Register:
         if read == "via" and ref.get("via") not in self.works:
             err(f"{name}: read = via needs `via` = the key of the work that was read")
         if read in {"direct", "via"} and ref.get("locator", "missing") in {"", "missing"}:
-            err(
-                f"{name}: a {read} ref needs a locator that was read; write read = none and locator = missing if not"
-            )
+            err(f"{name}: a {read} ref needs a locator that was read (else read = none)")
 
     def check_gaps(self) -> None:
         """Rules for the gap lists and for the coverage."""
@@ -175,7 +170,7 @@ class Register:
             done = self.complete(name)
             if name not in self.gaps and not done:
                 err(
-                    f"{name}: add an entry that is complete, or a line `{name}<TAB>reason` in docs/missing-citations.txt"
+                    f"{name}: add a complete entry, or `{name}<TAB>reason` in missing-citations.txt"
                 )
         for name, reason in self.gaps.items():
             if name not in self.public:
@@ -191,7 +186,7 @@ class Register:
                 err(f"{name}: in first-gaps.txt but not in src/; remove the line")
 
     def check_specs(self) -> None:
-        """A spec citation with `work:` may not say more than the register."""
+        """Reject a spec citation with `work:` that says more than the register."""
         best: dict[str, int] = {}
         for entry in self.funcs.values():
             for ref in entry.get("refs", []):
@@ -221,7 +216,7 @@ class Register:
         return out
 
     def render_bib(self) -> str:
-        """The text of works.bib."""
+        """Return the text of works.bib."""
         parts = []
         for key in sorted(self.works):
             w = self.works[key]
@@ -247,12 +242,15 @@ class Register:
         return sum(1 for n in self.public if self.complete(n)), len(self.public)
 
     def render_page(self) -> str:
-        """The text of docs/pages/bibliography.md."""
+        """Return the text of docs/pages/bibliography.md."""
         done, total = self.counts()
         lines = [
             "# Bibliography",
             "",
-            f"{done} of {total} public functions have a complete entry. The others are in `docs/missing-citations.txt` with the reason.",
+            (
+                f"{done} of {total} public functions have a complete entry. "
+                "The others are in `docs/missing-citations.txt` with the reason."
+            ),
             "",
         ]
         users = self.users()
@@ -270,7 +268,10 @@ class Register:
             if w.get("doi"):
                 lines += [f"DOI: <https://doi.org/{w['doi']}>", ""]
             lines += [
-                f"Publication data checked: {w.get('checked', 'no')}. This proves the data of the publication, not that the work was read.",
+                (
+                    f"Publication data checked: {w.get('checked', 'no')}. "
+                    "This proves the data, not that the work was read."
+                ),
                 "",
             ]
             if users[key]:
@@ -282,9 +283,12 @@ class Register:
         return "\n".join(lines)
 
     def render_readme(self) -> str:
-        """The marked README block."""
+        """Return the marked README block."""
         done, total = self.counts()
-        text = f"Sources: {done} of {total} public functions show a complete source and method; the rest are listed with a reason. See [the bibliography](docs/pages/bibliography.md)."
+        text = (
+            f"Sources: {done} of {total} public functions show a complete source and method; "
+            "the rest are listed with a reason. See [the bibliography](docs/pages/bibliography.md)."
+        )
         return f"{MARK[0]}\n{text}\n{MARK[1]}"
 
     def outputs(self) -> dict[str, str]:
@@ -311,7 +315,7 @@ class Register:
             path = self.root / rel
             if not path.is_file() or path.read_text(encoding="utf-8") != text:
                 self.errors.append(
-                    f"{rel}: differs from the generated text; run python3 -I tools/bibliography.py --write"
+                    f"{rel}: differs from the generated text; run tools/bibliography.py --write"
                 )
 
 
@@ -340,9 +344,7 @@ def main(argv: list[str]) -> int:
     if reg.errors:
         return 1
     done, total = reg.counts()
-    print(
-        f"bibliography: {done} of {total} public functions complete, {len(reg.gaps)} in the gap list"
-    )
+    print(f"bibliography: {done} of {total} public functions complete, {len(reg.gaps)} gaps")
     return 0
 
 

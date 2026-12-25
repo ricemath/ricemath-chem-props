@@ -8,7 +8,7 @@ Constantinou, L.; Gani, R. (1994), New group contribution method for estimating 
 
 DOI: <https://doi.org/10.1002/aic.690401011>
 
-Publication data checked: Crossref register, 2026-12-25. This proves the data of the publication, not that the work was read.
+Publication data checked: Crossref register, 2026-12-25. This proves the data, not that the work was read.
 
 Functions that use it:
 - `cg_pc`: nobody on this project has read it
@@ -23,7 +23,7 @@ Constantinou, L.; Gani, R.; O'Connell, J. P. (1995), Estimation of the acentric 
 
 DOI: <https://doi.org/10.1016/0378-3812(94)02593-p>
 
-Publication data checked: Crossref register, 2026-12-25. This proves the data of the publication, not that the work was read.
+Publication data checked: Crossref register, 2026-12-25. This proves the data, not that the work was read.
 
 Functions that use it:
 - `cg_omega`: nobody on this project has read it
@@ -32,7 +32,7 @@ Functions that use it:
 
 DIPPR Project 801 (AIChE) (no year), DIPPR Project 801 equation forms.
 
-Publication data checked: no. This proves the data of the publication, not that the work was read.
+Publication data checked: no. This proves the data, not that the work was read.
 
 Functions that use it:
 - `dippr_100`: nobody on this project has read it
@@ -49,7 +49,7 @@ Hankinson, R. W.; Thomson, G. H. (1979), A new correlation for saturated densiti
 
 DOI: <https://doi.org/10.1002/aic.690250412>
 
-Publication data checked: Crossref register, 2026-12-25. This proves the data of the publication, not that the work was read.
+Publication data checked: Crossref register, 2026-12-25. This proves the data, not that the work was read.
 
 Functions that use it:
 - `costald_volume`: nobody on this project has read it
@@ -60,7 +60,7 @@ Joback, K. G.; Reid, R. C. (1987), Estimation of pure-component properties from 
 
 DOI: <https://doi.org/10.1080/00986448708960487>
 
-Publication data checked: Crossref register, 2026-12-25. This proves the data of the publication, not that the work was read.
+Publication data checked: Crossref register, 2026-12-25. This proves the data, not that the work was read.
 
 Functions that use it:
 - `joback_cp`: nobody on this project has read it
@@ -79,7 +79,7 @@ Functions that use it:
 
 Lydersen, A. L. (1955), Estimation of critical properties of organic compounds. Report 3, University of Wisconsin, College of Engineering, Engineering Experiment Station.
 
-Publication data checked: no. This proves the data of the publication, not that the work was read.
+Publication data checked: no. This proves the data, not that the work was read.
 
 Functions that use it:
 - `lydersen_pc`: nobody on this project has read it
@@ -92,7 +92,7 @@ Rackett, H. G. (1970), Equation of state for saturated liquids. Journal of Chemi
 
 DOI: <https://doi.org/10.1021/je60047a012>
 
-Publication data checked: Crossref register, 2026-12-25. This proves the data of the publication, not that the work was read.
+Publication data checked: Crossref register, 2026-12-25. This proves the data, not that the work was read.
 
 Functions that use it:
 - `rackett_volume`: nobody on this project has read it
@@ -104,7 +104,7 @@ Spencer, C. F.; Danner, R. P. (1972), Improved equation for prediction of satura
 
 DOI: <https://doi.org/10.1021/je60053a012>
 
-Publication data checked: Crossref register, 2026-12-25. This proves the data of the publication, not that the work was read.
+Publication data checked: Crossref register, 2026-12-25. This proves the data, not that the work was read.
 
 Functions that use it:
 - `rackett_volume`: nobody on this project has read it
