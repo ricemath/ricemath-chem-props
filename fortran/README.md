@@ -8,7 +8,7 @@ chemprops works out the properties of one pure chemical, such as how hard it pus
 You bring the numbers of your chemical. The library does the maths and gives you the answer.
 The Fortran module calls the same C library as the other languages, so the answers are the same.
 Each function is a subroutine. It takes plain numbers and gives one number in `out`, a `status` and, if you ask, the name of the bad input in `field`.
-It documents 60 functions.
+It documents each function that this language has, and names the others.
 
 ## Install
 
@@ -798,10 +798,202 @@ Every call ends with `out, status` and the optional `field`.
 
 **It fails when:** An input is not finite, one is 0 or less, `t_ref` is not below `tc`, `t` is above `tc`, or the result is below 0.
 
+### wagner_temperature
+
+**In plain words:** Gives the temperature at which the Wagner 2.5-5 vapor pressure equals `p`. It is the reverse of the forward function of the same name without `_temperature`.
+
+**Call:** `call wagner_temperature(coef, tc, pc, p, t_lo, t_hi, out, status, field)`
+
+**Inputs:** `coef`: four Wagner numbers `[A, B, C, D]` (finite, no unit). `tc`: critical temperature in K (finite, above 0). `pc`: critical pressure (finite, above 0). `p`: the pressure, in the unit of `pc` (above 0). `t_lo`, `t_hi`: the search range in K (`0 < t_lo < t_hi <= tc`). Each input is `real(c_double)`. `coef`, `c`, `x` and the lists of values are rank-1 arrays; a wrong length gives a status and names the input in `field`. `out` is `real(c_double)`, `status` is `integer(c_int32_t)`.
+
+**Result:** The temperature in K.
+
+**It fails when:** An input is not valid (the error names it), the form is not strictly monotone on the range, or the value is outside what the form takes on the range.
+
+### wagner36_temperature
+
+**In plain words:** Gives the temperature at which the Wagner 3-6 vapor pressure equals `p`. It is the reverse of the forward function of the same name without `_temperature`.
+
+**Call:** `call wagner36_temperature(coef, tc, pc, p, t_lo, t_hi, out, status, field)`
+
+**Inputs:** `coef`: four Wagner numbers of a 3-6 fit `[A, B, C, D]` (finite, no unit). `tc`: critical temperature in K (finite, above 0). `pc`: critical pressure (finite, above 0). `p`: the pressure, in the unit of `pc` (above 0). `t_lo`, `t_hi`: the search range in K (`0 < t_lo < t_hi <= tc`). Each input is `real(c_double)`. `coef`, `c`, `x` and the lists of values are rank-1 arrays; a wrong length gives a status and names the input in `field`. `out` is `real(c_double)`, `status` is `integer(c_int32_t)`.
+
+**Result:** The temperature in K.
+
+**It fails when:** An input is not valid (the error names it), the form is not strictly monotone on the range, or the value is outside what the form takes on the range.
+
+### dippr_100_temperature
+
+**In plain words:** Gives the temperature at which DIPPR form 100 has the value `y`. It is the reverse of the forward function of the same name without `_temperature`.
+
+**Call:** `call dippr_100_temperature(c, y, t_lo, t_hi, out, status, field)`
+
+**Inputs:** `c`: your 5 coefficients of the form (finite). `y`: the value, in the units of the form. `t_lo`, `t_hi`: the search range in K (`0 < t_lo < t_hi`). Each input is `real(c_double)`. `coef`, `c`, `x` and the lists of values are rank-1 arrays; a wrong length gives a status and names the input in `field`. `out` is `real(c_double)`, `status` is `integer(c_int32_t)`.
+
+**Result:** The temperature in K.
+
+**It fails when:** An input is not valid (the error names it), the form is not strictly monotone on the range, or the value is outside what the form takes on the range.
+
+### dippr_101_temperature
+
+**In plain words:** Gives the temperature at which DIPPR form 101 has the value `y`. It is the reverse of the forward function of the same name without `_temperature`.
+
+**Call:** `call dippr_101_temperature(c, y, t_lo, t_hi, out, status, field)`
+
+**Inputs:** `c`: your 5 coefficients of the form (finite). `y`: the value, in the units of the form. `t_lo`, `t_hi`: the search range in K (`0 < t_lo < t_hi`). Each input is `real(c_double)`. `coef`, `c`, `x` and the lists of values are rank-1 arrays; a wrong length gives a status and names the input in `field`. `out` is `real(c_double)`, `status` is `integer(c_int32_t)`.
+
+**Result:** The temperature in K.
+
+**It fails when:** An input is not valid (the error names it), the form is not strictly monotone on the range, or the value is outside what the form takes on the range.
+
+### dippr_102_temperature
+
+**In plain words:** Gives the temperature at which DIPPR form 102 has the value `y`. It is the reverse of the forward function of the same name without `_temperature`.
+
+**Call:** `call dippr_102_temperature(c, y, t_lo, t_hi, out, status, field)`
+
+**Inputs:** `c`: your 4 coefficients of the form (finite). `y`: the value, in the units of the form. `t_lo`, `t_hi`: the search range in K (`0 < t_lo < t_hi`). Each input is `real(c_double)`. `coef`, `c`, `x` and the lists of values are rank-1 arrays; a wrong length gives a status and names the input in `field`. `out` is `real(c_double)`, `status` is `integer(c_int32_t)`.
+
+**Result:** The temperature in K.
+
+**It fails when:** An input is not valid (the error names it), the form is not strictly monotone on the range, or the value is outside what the form takes on the range.
+
+### dippr_104_temperature
+
+**In plain words:** Gives the temperature at which DIPPR form 104 has the value `y`. It is the reverse of the forward function of the same name without `_temperature`.
+
+**Call:** `call dippr_104_temperature(c, y, t_lo, t_hi, out, status, field)`
+
+**Inputs:** `c`: your 5 coefficients of the form (finite). `y`: the value, in the units of the form. `t_lo`, `t_hi`: the search range in K (`0 < t_lo < t_hi`). Each input is `real(c_double)`. `coef`, `c`, `x` and the lists of values are rank-1 arrays; a wrong length gives a status and names the input in `field`. `out` is `real(c_double)`, `status` is `integer(c_int32_t)`.
+
+**Result:** The temperature in K.
+
+**It fails when:** An input is not valid (the error names it), the form is not strictly monotone on the range, or the value is outside what the form takes on the range.
+
+### dippr_105_temperature
+
+**In plain words:** Gives the temperature at which DIPPR form 105 has the value `y`. It is the reverse of the forward function of the same name without `_temperature`.
+
+**Call:** `call dippr_105_temperature(c, y, t_lo, t_hi, out, status, field)`
+
+**Inputs:** `c`: your 4 coefficients of the form (finite). `y`: the value, in the units of the form. `t_lo`, `t_hi`: the search range in K (`0 < t_lo < t_hi`). Each input is `real(c_double)`. `coef`, `c`, `x` and the lists of values are rank-1 arrays; a wrong length gives a status and names the input in `field`. `out` is `real(c_double)`, `status` is `integer(c_int32_t)`.
+
+**Result:** The temperature in K.
+
+**It fails when:** An input is not valid (the error names it), the form is not strictly monotone on the range, or the value is outside what the form takes on the range.
+
+### dippr_106_temperature
+
+**In plain words:** Gives the temperature at which DIPPR form 106 has the value `y`. It is the reverse of the forward function of the same name without `_temperature`.
+
+**Call:** `call dippr_106_temperature(c, tc, y, t_lo, t_hi, out, status, field)`
+
+**Inputs:** `c`: your 5 coefficients of the form (finite). `tc`: the critical temperature in K (`t_hi <= tc`). `y`: the value, in the units of the form. `t_lo`, `t_hi`: the search range in K (`0 < t_lo < t_hi`). Each input is `real(c_double)`. `coef`, `c`, `x` and the lists of values are rank-1 arrays; a wrong length gives a status and names the input in `field`. `out` is `real(c_double)`, `status` is `integer(c_int32_t)`.
+
+**Result:** The temperature in K.
+
+**It fails when:** An input is not valid (the error names it), the form is not strictly monotone on the range, or the value is outside what the form takes on the range.
+
+### dippr_107_temperature
+
+**In plain words:** Gives the temperature at which DIPPR form 107 has the value `y`. It is the reverse of the forward function of the same name without `_temperature`.
+
+**Call:** `call dippr_107_temperature(c, y, t_lo, t_hi, out, status, field)`
+
+**Inputs:** `c`: your 5 coefficients of the form (finite). `y`: the value, in the units of the form. `t_lo`, `t_hi`: the search range in K (`0 < t_lo < t_hi`). Each input is `real(c_double)`. `coef`, `c`, `x` and the lists of values are rank-1 arrays; a wrong length gives a status and names the input in `field`. `out` is `real(c_double)`, `status` is `integer(c_int32_t)`.
+
+**Result:** The temperature in K.
+
+**It fails when:** An input is not valid (the error names it), the form is not strictly monotone on the range, or the value is outside what the form takes on the range.
+
+### kay_tc
+
+**In plain words:** The mole-fraction average of the critical temperature, critical pressure or acentric factor of the components.
+
+**Call:** `call kay_tc(x, tc, out, status, field)`
+
+**Inputs:** `x`: mole fractions (finite, at least 0, sum 1 within 1e-9). `tc`: critical temperature in K, one value for each component, in the order of `x`. Each input is `real(c_double)`. `coef`, `c`, `x` and the lists of values are rank-1 arrays; a wrong length gives a status and names the input in `field`. `out` is `real(c_double)`, `status` is `integer(c_int32_t)`.
+
+**Result:** The mixture critical temperature in K.
+
+**It fails when:** `x` is empty, differs in length from `tc`, does not sum to 1, or an entry is not valid.
+
+### kay_pc
+
+**In plain words:** The mole-fraction average of the critical temperature, critical pressure or acentric factor of the components.
+
+**Call:** `call kay_pc(x, pc, out, status, field)`
+
+**Inputs:** `x`: mole fractions (finite, at least 0, sum 1 within 1e-9). `pc`: critical pressure, one value for each component, in the order of `x`. Each input is `real(c_double)`. `coef`, `c`, `x` and the lists of values are rank-1 arrays; a wrong length gives a status and names the input in `field`. `out` is `real(c_double)`, `status` is `integer(c_int32_t)`.
+
+**Result:** The mixture critical pressure in the unit of `pc`.
+
+**It fails when:** `x` is empty, differs in length from `pc`, does not sum to 1, or an entry is not valid.
+
+### kay_omega
+
+**In plain words:** The mole-fraction average of the critical temperature, critical pressure or acentric factor of the components.
+
+**Call:** `call kay_omega(x, omega, out, status, field)`
+
+**Inputs:** `x`: mole fractions (finite, at least 0, sum 1 within 1e-9). `omega`: acentric factor, one value for each component, in the order of `x`. Each input is `real(c_double)`. `coef`, `c`, `x` and the lists of values are rank-1 arrays; a wrong length gives a status and names the input in `field`. `out` is `real(c_double)`, `status` is `integer(c_int32_t)`.
+
+**Result:** The mixture acentric factor.
+
+**It fails when:** `x` is empty, differs in length from `omega`, does not sum to 1, or an entry is not valid.
+
+### lorentz_sigma
+
+**In plain words:** The collision diameter of an unlike pair: the mean of the two diameters.
+
+**Call:** `call lorentz_sigma(sigma_i, sigma_j, out, status, field)`
+
+**Inputs:** `sigma_i`, `sigma_j`: diameters above 0. Each input is `real(c_double)`. `coef`, `c`, `x` and the lists of values are rank-1 arrays; a wrong length gives a status and names the input in `field`. `out` is `real(c_double)`, `status` is `integer(c_int32_t)`.
+
+**Result:** `(sigma_i + sigma_j) / 2`.
+
+**It fails when:** A diameter is not finite or not above 0.
+
+### berthelot_epsilon
+
+**In plain words:** The energy parameter of an unlike pair, with an interaction parameter that you choose.
+
+**Call:** `call berthelot_epsilon(eps_i, eps_j, k_ij, out, status, field)`
+
+**Inputs:** `eps_i`, `eps_j`: energies at least 0. `k_ij`: finite and below 1 (0 gives the plain geometric mean). Each input is `real(c_double)`. `coef`, `c`, `x` and the lists of values are rank-1 arrays; a wrong length gives a status and names the input in `field`. `out` is `real(c_double)`, `status` is `integer(c_int32_t)`.
+
+**Result:** `(1 - k_ij) * sqrt(eps_i * eps_j)`.
+
+**It fails when:** An input is not valid.
+
+Example of the inverse functions. The numbers are invented. The form 100 is `2 + 0.5 * t`, so the value 152 is at 300 K. The unlike pair energy of 4 and 9 with `k_ij = 0` is the geometric mean, 6.
+
+```fortran
+program example
+  use, intrinsic :: iso_c_binding
+  use ricemath_chemprops
+  implicit none
+  real(c_double) :: out
+  integer(c_int32_t) :: status
+  character(len=32) :: field
+  call dippr_100_temperature([2.0_c_double, 0.5_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], &
+                             152.0_c_double, 200.0_c_double, 450.0_c_double, out, status, field)
+  print '(a,i0,a,f0.6)', 'status ', status, ' result ', out
+  call berthelot_epsilon(4.0_c_double, 9.0_c_double, 0.0_c_double, out, status, field)
+  print '(a,i0,a,f0.6)', 'status ', status, ' result ', out
+end program
+```
+
+Output:
+
+```
+status 0 result 300.000000
+status 0 result 6.000000
+```
 
 The batch functions need a callback or an array of rows, which this module does not offer. The measured-number forms (names that end in `_u` or `_propagate`) are not separate subroutines: the generic of the plain name takes measured numbers.
 
-Not in this language: batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch, cg_omega_propagate, cg_omega_u, cg_pc_propagate, cg_pc_u, cg_tb_propagate, cg_tb_u, cg_tc_propagate, cg_tc_u, cg_tm_propagate, cg_tm_u, cg_vc_propagate, cg_vc_u, costald_volume_propagate, costald_volume_u, rackett_volume_propagate, rackett_volume_ref_propagate, rackett_volume_ref_u, rackett_volume_u, joback_gf_propagate, joback_gf_u, joback_hf_propagate, joback_hf_u, joback_hfus_propagate, joback_hfus_u, joback_hvap_propagate, joback_hvap_u, joback_pc_propagate, joback_pc_u, joback_tb_propagate, joback_tb_u, joback_tc_propagate, joback_tc_u, joback_tm_propagate, joback_tm_u, joback_vc_propagate, joback_vc_u, record_eval_propagate, record_eval_u, lydersen_pc_propagate, lydersen_pc_u, lydersen_tc_propagate, lydersen_tc_u, lydersen_vc_propagate, lydersen_vc_u, chapman_enskog_viscosity_propagate, chapman_enskog_viscosity_u, eucken_conductivity_propagate, eucken_conductivity_u, eucken_modified_conductivity_propagate, eucken_modified_conductivity_u, letsou_stiel_viscosity_propagate, letsou_stiel_viscosity_u, sato_riedel_conductivity_propagate, sato_riedel_conductivity_u, antoine_pressure_propagate, antoine_pressure_u, antoine_temperature_propagate, antoine_temperature_u, acentric_factor_propagate, acentric_factor_u, ambrose_walton_pressure_propagate, ambrose_walton_pressure_u, lee_kesler_acentric_propagate, lee_kesler_acentric_u, lee_kesler_pressure_propagate, lee_kesler_pressure_u, chen_enthalpy_propagate, chen_enthalpy_u, pitzer_enthalpy_propagate, pitzer_enthalpy_u, riedel_enthalpy_propagate, riedel_enthalpy_u, watson_enthalpy_propagate, watson_enthalpy_u
+Not in this language: batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch, cg_omega_propagate, cg_omega_u, cg_pc_propagate, cg_pc_u, cg_tb_propagate, cg_tb_u, cg_tc_propagate, cg_tc_u, cg_tm_propagate, cg_tm_u, cg_vc_propagate, cg_vc_u, costald_volume_propagate, costald_volume_u, rackett_volume_propagate, rackett_volume_ref_propagate, rackett_volume_ref_u, rackett_volume_u, joback_gf_propagate, joback_gf_u, joback_hf_propagate, joback_hf_u, joback_hfus_propagate, joback_hfus_u, joback_hvap_propagate, joback_hvap_u, joback_pc_propagate, joback_pc_u, joback_tb_propagate, joback_tb_u, joback_tc_propagate, joback_tc_u, joback_tm_propagate, joback_tm_u, joback_vc_propagate, joback_vc_u, record_eval_propagate, record_eval_u, lydersen_pc_propagate, lydersen_pc_u, lydersen_tc_propagate, lydersen_tc_u, lydersen_vc_propagate, lydersen_vc_u, chapman_enskog_viscosity_propagate, chapman_enskog_viscosity_u, eucken_conductivity_propagate, eucken_conductivity_u, eucken_modified_conductivity_propagate, eucken_modified_conductivity_u, letsou_stiel_viscosity_propagate, letsou_stiel_viscosity_u, sato_riedel_conductivity_propagate, sato_riedel_conductivity_u, antoine_pressure_propagate, antoine_pressure_u, antoine_temperature_propagate, antoine_temperature_u, acentric_factor_propagate, acentric_factor_u, ambrose_walton_pressure_propagate, ambrose_walton_pressure_u, lee_kesler_acentric_propagate, lee_kesler_acentric_u, lee_kesler_pressure_propagate, lee_kesler_pressure_u, chen_enthalpy_propagate, chen_enthalpy_u, pitzer_enthalpy_propagate, pitzer_enthalpy_u, riedel_enthalpy_propagate, riedel_enthalpy_u, watson_enthalpy_propagate, watson_enthalpy_u, lorentz_sigma_u, lorentz_sigma_propagate, berthelot_epsilon_u, berthelot_epsilon_propagate
 
 ## Release notes
 
