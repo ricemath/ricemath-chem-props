@@ -7,6 +7,8 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased
 
+- New in the R package: the 38 scalar functions that have a C `_propagate` entry accept S3 objects of class `uncertain` mixed with plain numbers, in the existing argument order. The class supplies `nominal()`, `std_dev()`, optionally `covariance()`, and its own operators; no new Imports entry. Results are rebuilt from the nominal value and the full gradient. A near-limit input signals a `near_limit` warning; an unavailable output or a bad `std_dev` is a `chemprops_error`. Array inputs reject uncertain numbers with a `chemprops_error`. Plain calls are unchanged.
+
 - New in the Ada port: `Antoine_Pressure` and `Antoine_Temperature` take measured numbers (`Measured` with `Value` and `Std_Dev`) under the same name, with an optional correlation matrix, a gradient and a note for each output. Plain calls are unchanged. The other functions follow.
 
 - New in the C library: each in-scope function has a `_u` form (one `rm_measured` for each input) and a `_propagate` form (arrays of values and standard deviations, an optional correlation matrix, the full gradient), in `double` and `_f32`. The result is an `rm_measured_out` with a note: 0, or kind + 256 * (input position + 1). `rm_chemprops_note_text` gives the text of the kind. These declarations are in the optional header `ricemath_chemprops_uncertain.h`, which includes the unchanged plain header and ships in the release archive. The plain functions are unchanged.
