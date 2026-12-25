@@ -2033,6 +2033,76 @@ The tests give the same inputs to the add-in and to the native Rust code, and co
 They use invented test inputs, not measured data. The largest difference found is 0: every result is the same 64-bit number.
 The tests check that the equations are evaluated as written. They do not check how close a correlation is to a real chemical.
 
+## Standard deviations
+
+Existing formulas do not change. This section is for a sheet where a measured input has a standard deviation. Each function in the table has a twin with `_U` at the end.
+
+The same name cannot return the standard deviation, because one cell holds one number. The `_U` twin takes the inputs, then one standard deviation for each input, and returns a row of three cells.
+
+Plain formula and `_U` formula side by side:
+
+```text
+=CHEMPROPS.CG_TC(1.5)
+=CHEMPROPS.CG_TC_U(1.5, 0.1)
+```
+
+The first formula gives one number, about 73.4410841014. The second gives the same value in its first cell, the standard deviation (about 12.0752) in its second cell and an empty note in its third cell. With a standard deviation of 0.8 the note cell holds `near_limit: ... input sum ...` and the result stays whole.
+
+Inputs are independent. A call with linked inputs needs the `propagate` function of the [JavaScript module](wasm.md) with a correlation matrix.
+
+| Excel name | Arguments (the standard deviations follow with the suffix `_sd`) | In plain words |
+| --- | --- | --- |
+| `CHEMPROPS.CG_TC_U` | sum, sum_sd | The same calculation as [`cg_tc`](#cg_tc), for numbers that come with an uncertainty. |
+| `CHEMPROPS.CG_PC_U` | sum, sum_sd | The same calculation as [`cg_pc`](#cg_pc), for numbers that come with an uncertainty. |
+| `CHEMPROPS.CG_VC_U` | sum, sum_sd | The same calculation as [`cg_vc`](#cg_vc), for numbers that come with an uncertainty. |
+| `CHEMPROPS.CG_TB_U` | sum, sum_sd | The same calculation as [`cg_tb`](#cg_tb), for numbers that come with an uncertainty. |
+| `CHEMPROPS.CG_TM_U` | sum, sum_sd | The same calculation as [`cg_tm`](#cg_tm), for numbers that come with an uncertainty. |
+| `CHEMPROPS.CG_OMEGA_U` | sum, sum_sd | The same calculation as [`cg_omega`](#cg_omega), for numbers that come with an uncertainty. |
+| `CHEMPROPS.RACKETT_VOLUME_U` | tc, pc, zra, t, tc_sd, pc_sd, zra_sd, t_sd | The same calculation as [`rackett_volume`](#rackett_volume), for numbers that come with an uncertainty. |
+| `CHEMPROPS.RACKETT_VOLUME_REF_U` | tc, zra, t_ref, v_ref, t, tc_sd, zra_sd, t_ref_sd, v_ref_sd, t_sd | The same calculation as [`rackett_volume_ref`](#rackett_volume_ref), for numbers that come with an uncertainty. |
+| `CHEMPROPS.COSTALD_VOLUME_U` | tc, v_star, omega, t, tc_sd, v_star_sd, omega_sd, t_sd | The same calculation as [`costald_volume`](#costald_volume), for numbers that come with an uncertainty. |
+| `CHEMPROPS.JOBACK_TB_U` | sum, sum_sd | The same calculation as [`joback_tb`](#joback_tb), for numbers that come with an uncertainty. |
+| `CHEMPROPS.JOBACK_TM_U` | sum, sum_sd | The same calculation as [`joback_tm`](#joback_tm), for numbers that come with an uncertainty. |
+| `CHEMPROPS.JOBACK_TC_U` | tb, sum, tb_sd, sum_sd | The same calculation as [`joback_tc`](#joback_tc), for numbers that come with an uncertainty. |
+| `CHEMPROPS.JOBACK_PC_U` | atoms, sum, atoms_sd, sum_sd | The same calculation as [`joback_pc`](#joback_pc), for numbers that come with an uncertainty. |
+| `CHEMPROPS.JOBACK_VC_U` | sum, sum_sd | The same calculation as [`joback_vc`](#joback_vc), for numbers that come with an uncertainty. |
+| `CHEMPROPS.JOBACK_HF_U` | sum, sum_sd | The same calculation as [`joback_hf`](#joback_hf), for numbers that come with an uncertainty. |
+| `CHEMPROPS.JOBACK_GF_U` | sum, sum_sd | The same calculation as [`joback_gf`](#joback_gf), for numbers that come with an uncertainty. |
+| `CHEMPROPS.JOBACK_HVAP_U` | sum, sum_sd | The same calculation as [`joback_hvap`](#joback_hvap), for numbers that come with an uncertainty. |
+| `CHEMPROPS.JOBACK_HFUS_U` | sum, sum_sd | The same calculation as [`joback_hfus`](#joback_hfus), for numbers that come with an uncertainty. |
+| `CHEMPROPS.LYDERSEN_TC_U` | tb, sum, tb_sd, sum_sd | The same calculation as [`lydersen_tc`](#lydersen_tc), for numbers that come with an uncertainty. |
+| `CHEMPROPS.LYDERSEN_PC_U` | mw, sum, mw_sd, sum_sd | The same calculation as [`lydersen_pc`](#lydersen_pc), for numbers that come with an uncertainty. |
+| `CHEMPROPS.LYDERSEN_VC_U` | sum, sum_sd | The same calculation as [`lydersen_vc`](#lydersen_vc), for numbers that come with an uncertainty. |
+| `CHEMPROPS.LETSOU_STIEL_VISCOSITY_U` | tc, pc, omega, mw, t, tc_sd, pc_sd, omega_sd, mw_sd, t_sd | The same calculation as [`letsou_stiel_viscosity`](#letsou_stiel_viscosity), for numbers that come with an uncertainty. |
+| `CHEMPROPS.CHAPMAN_ENSKOG_VISCOSITY_U` | mw, sigma, eps_k, t, mw_sd, sigma_sd, eps_k_sd, t_sd | The same calculation as [`chapman_enskog_viscosity`](#chapman_enskog_viscosity), for numbers that come with an uncertainty. |
+| `CHEMPROPS.SATO_RIEDEL_CONDUCTIVITY_U` | tc, tb, mw, t, tc_sd, tb_sd, mw_sd, t_sd | The same calculation as [`sato_riedel_conductivity`](#sato_riedel_conductivity), for numbers that come with an uncertainty. |
+| `CHEMPROPS.EUCKEN_CONDUCTIVITY_U` | mw, cv, eta, mw_sd, cv_sd, eta_sd | The same calculation as [`eucken_conductivity`](#eucken_conductivity), for numbers that come with an uncertainty. |
+| `CHEMPROPS.EUCKEN_MODIFIED_CONDUCTIVITY_U` | mw, cv, eta, mw_sd, cv_sd, eta_sd | The same calculation as [`eucken_modified_conductivity`](#eucken_modified_conductivity), for numbers that come with an uncertainty. |
+| `CHEMPROPS.ANTOINE_PRESSURE_U` | a, b, c, t, a_sd, b_sd, c_sd, t_sd | The same calculation as [`antoine_pressure`](#antoine_pressure), for numbers that come with an uncertainty. |
+| `CHEMPROPS.ANTOINE_TEMPERATURE_U` | a, b, c, p, a_sd, b_sd, c_sd, p_sd | The same calculation as [`antoine_temperature`](#antoine_temperature), for numbers that come with an uncertainty. |
+| `CHEMPROPS.LEE_KESLER_PRESSURE_U` | tc, pc, omega, t, tc_sd, pc_sd, omega_sd, t_sd | The same calculation as [`lee_kesler_pressure`](#lee_kesler_pressure), for numbers that come with an uncertainty. |
+| `CHEMPROPS.AMBROSE_WALTON_PRESSURE_U` | tc, pc, omega, t, tc_sd, pc_sd, omega_sd, t_sd | The same calculation as [`ambrose_walton_pressure`](#ambrose_walton_pressure), for numbers that come with an uncertainty. |
+| `CHEMPROPS.ACENTRIC_FACTOR_U` | pc, psat, pc_sd, psat_sd | The same calculation as [`acentric_factor`](#acentric_factor), for numbers that come with an uncertainty. |
+| `CHEMPROPS.LEE_KESLER_ACENTRIC_U` | tc, pc, tb, tc_sd, pc_sd, tb_sd | The same calculation as [`lee_kesler_acentric`](#lee_kesler_acentric), for numbers that come with an uncertainty. |
+| `CHEMPROPS.WATSON_ENTHALPY_U` | tc, t_ref, h_ref, n, t, tc_sd, t_ref_sd, h_ref_sd, n_sd, t_sd | The same calculation as [`watson_enthalpy`](#watson_enthalpy), for numbers that come with an uncertainty. |
+| `CHEMPROPS.PITZER_ENTHALPY_U` | tc, omega, t, tc_sd, omega_sd, t_sd | The same calculation as [`pitzer_enthalpy`](#pitzer_enthalpy), for numbers that come with an uncertainty. |
+| `CHEMPROPS.RIEDEL_ENTHALPY_U` | tc, pc, tb, tc_sd, pc_sd, tb_sd | The same calculation as [`riedel_enthalpy`](#riedel_enthalpy), for numbers that come with an uncertainty. |
+| `CHEMPROPS.CHEN_ENTHALPY_U` | tc, pc, tb, tc_sd, pc_sd, tb_sd | The same calculation as [`chen_enthalpy`](#chen_enthalpy), for numbers that come with an uncertainty. |
+| `CHEMPROPS.RECORD_EVAL_U` | record, t, t_sd | The same calculation as [`record_eval`](#record_eval), for a temperature that comes with an uncertainty. |
+| `CHEMPROPS.LORENTZ_SIGMA_U` | sigma_i, sigma_j, sigma_i_sd, sigma_j_sd |
+| `CHEMPROPS.BERTHELOT_EPSILON_U` | eps_i, eps_j, k_ij, eps_i_sd, eps_j_sd, k_ij_sd |
+
+Rules of the `_U` functions:
+
+- The arguments are the inputs in the same order as the plain function, then one standard deviation for each input in the same order. A standard deviation has the unit of its input; for a temperature it is a difference in K.
+- The result is a row of three cells: value, std_dev, note. The value has the same bits as the plain result. When all standard deviations are 0, std_dev is 0.
+- An empty standard deviation cell counts as 0.
+- The note cell is empty. When the interval of 2 standard deviations around an input leaves the valid range of that input, the result is still complete and the note cell holds a `near_limit` text that names the input.
+- When an output is unavailable, its first two cells show `#N/A` and the note cell gives the reason. Every function here has one output, so an unavailable output gives the error instead.
+- A standard deviation that is negative, infinite or not a number gives an error that names `std_dev`. A nominal value outside its range gives the same error as the plain function.
+
+Functions that Excel does not have today are not in scope for `_U`: the functions with arrays of coefficients or counts (`DIPPR_100` to `DIPPR_107`, their `_TEMPERATURE` forms, `WAGNER_PRESSURE`, `WAGNER36_PRESSURE`, `GROUP_SUM`, `JOBACK_CP`, `JOBACK_VISCOSITY`, `NASA7_*`, `NASA9_*`, `SHOMATE_*`, `KAY_*`), `PARSE_RECORD` and `IS_INCHIKEY`. The `_propagate` calls with a correlation matrix, the single-precision forms and the batch functions of the Rust crate also have no Excel function.
+
 ## Release notes
 
 This list shows what a user of the Excel add-in can see, newest first. The Excel add-in is not in a registry and has no release number of its own.
@@ -2185,4 +2255,4 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-Not in this language: record_eval_propagate, record_eval_u, eucken_conductivity_propagate, eucken_conductivity_u, eucken_modified_conductivity_propagate, eucken_modified_conductivity_u, antoine_pressure_propagate, antoine_pressure_u, antoine_temperature_propagate, antoine_temperature_u, acentric_factor_propagate, acentric_factor_u, ambrose_walton_pressure_propagate, ambrose_walton_pressure_u, lee_kesler_acentric_propagate, lee_kesler_acentric_u, lee_kesler_pressure_propagate, lee_kesler_pressure_u, chen_enthalpy_propagate, chen_enthalpy_u, pitzer_enthalpy_propagate, pitzer_enthalpy_u, riedel_enthalpy_propagate, riedel_enthalpy_u, watson_enthalpy_propagate, watson_enthalpy_u, joback_vc_u, joback_vc_propagate, joback_hf_u, joback_hf_propagate, joback_gf_u, joback_gf_propagate, joback_hvap_u, joback_hvap_propagate, joback_hfus_u, joback_hfus_propagate, lydersen_tc_u, lydersen_tc_propagate, lydersen_pc_u, lydersen_pc_propagate, lydersen_vc_u, lydersen_vc_propagate, lorentz_sigma_u, lorentz_sigma_propagate, berthelot_epsilon_u, berthelot_epsilon_propagate, letsou_stiel_viscosity_u, letsou_stiel_viscosity_propagate, chapman_enskog_viscosity_u, chapman_enskog_viscosity_propagate, sato_riedel_conductivity_u, sato_riedel_conductivity_propagate, cg_tc_u, cg_tc_propagate, cg_pc_u, cg_pc_propagate, cg_vc_u, cg_vc_propagate, cg_tb_u, cg_tb_propagate, cg_tm_u, cg_tm_propagate, cg_omega_u, cg_omega_propagate, rackett_volume_u, rackett_volume_propagate, rackett_volume_ref_u, rackett_volume_ref_propagate, costald_volume_u, costald_volume_propagate, joback_tb_u, joback_tb_propagate, joback_tm_u, joback_tm_propagate, joback_tc_u, joback_tc_propagate, joback_pc_u, joback_pc_propagate, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch (the batch functions of the Rust crate)..
+Not in this language: record_eval_propagate, eucken_conductivity_propagate, eucken_modified_conductivity_propagate, antoine_pressure_propagate, antoine_temperature_propagate, acentric_factor_propagate, ambrose_walton_pressure_propagate, lee_kesler_acentric_propagate, lee_kesler_pressure_propagate, chen_enthalpy_propagate, pitzer_enthalpy_propagate, riedel_enthalpy_propagate, watson_enthalpy_propagate, joback_vc_propagate, joback_hf_propagate, joback_gf_propagate, joback_hvap_propagate, joback_hfus_propagate, lydersen_tc_propagate, lydersen_pc_propagate, lydersen_vc_propagate, lorentz_sigma_propagate, berthelot_epsilon_propagate, letsou_stiel_viscosity_propagate, chapman_enskog_viscosity_propagate, sato_riedel_conductivity_propagate, cg_tc_propagate, cg_pc_propagate, cg_vc_propagate, cg_tb_propagate, cg_tm_propagate, cg_omega_propagate, rackett_volume_propagate, rackett_volume_ref_propagate, costald_volume_propagate, joback_tb_propagate, joback_tm_propagate, joback_tc_propagate, joback_pc_propagate, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch (the batch functions of the Rust crate)..

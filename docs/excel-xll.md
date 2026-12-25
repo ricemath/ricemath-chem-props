@@ -131,6 +131,77 @@ CHEMPROPS.CG_TC(NAN) = #NUM!
 ```
 
 
+## Standard deviations
+
+Existing formulas do not change. This section is for a sheet where a measured input has a standard deviation. Each function of the Office.js add-in table has a twin with `_U` at the end.
+
+The same name cannot return the standard deviation, because one cell holds one number. The `_U` twin takes the inputs, then one standard deviation for each input, and returns a row of three cells.
+
+Plain formula and `_U` formula side by side:
+
+```text
+=CHEMPROPS.CG_TC(1.5)
+=CHEMPROPS.CG_TC_U(1.5, 0.1)
+```
+
+The first formula gives one number, about 73.4410841014. The second gives the same value in its first cell, the standard deviation (about 12.0752) in its second cell and an empty note in its third cell. With a standard deviation of 0.8 the note cell holds `near_limit: ... input sum ...` and the result stays whole.
+
+Inputs are independent. A call with linked inputs needs the `propagate` function of the [JavaScript module](wasm.md) with a correlation matrix.
+
+| Excel name | Arguments (the standard deviations follow with the suffix `_sd`) | In plain words |
+| --- | --- | --- |
+| `CHEMPROPS.CG_TC_U` | sum, sum_sd | The same calculation as [`cg_tc`](#cg_tc), for numbers that come with an uncertainty. |
+| `CHEMPROPS.CG_PC_U` | sum, sum_sd | The same calculation as [`cg_pc`](#cg_pc), for numbers that come with an uncertainty. |
+| `CHEMPROPS.CG_VC_U` | sum, sum_sd | The same calculation as [`cg_vc`](#cg_vc), for numbers that come with an uncertainty. |
+| `CHEMPROPS.CG_TB_U` | sum, sum_sd | The same calculation as [`cg_tb`](#cg_tb), for numbers that come with an uncertainty. |
+| `CHEMPROPS.CG_TM_U` | sum, sum_sd | The same calculation as [`cg_tm`](#cg_tm), for numbers that come with an uncertainty. |
+| `CHEMPROPS.CG_OMEGA_U` | sum, sum_sd | The same calculation as [`cg_omega`](#cg_omega), for numbers that come with an uncertainty. |
+| `CHEMPROPS.RACKETT_VOLUME_U` | tc, pc, zra, t, tc_sd, pc_sd, zra_sd, t_sd | The same calculation as [`rackett_volume`](#rackett_volume), for numbers that come with an uncertainty. |
+| `CHEMPROPS.RACKETT_VOLUME_REF_U` | tc, zra, t_ref, v_ref, t, tc_sd, zra_sd, t_ref_sd, v_ref_sd, t_sd | The same calculation as [`rackett_volume_ref`](#rackett_volume_ref), for numbers that come with an uncertainty. |
+| `CHEMPROPS.COSTALD_VOLUME_U` | tc, v_star, omega, t, tc_sd, v_star_sd, omega_sd, t_sd | The same calculation as [`costald_volume`](#costald_volume), for numbers that come with an uncertainty. |
+| `CHEMPROPS.JOBACK_TB_U` | sum, sum_sd | The same calculation as [`joback_tb`](#joback_tb), for numbers that come with an uncertainty. |
+| `CHEMPROPS.JOBACK_TM_U` | sum, sum_sd | The same calculation as [`joback_tm`](#joback_tm), for numbers that come with an uncertainty. |
+| `CHEMPROPS.JOBACK_TC_U` | tb, sum, tb_sd, sum_sd | The same calculation as [`joback_tc`](#joback_tc), for numbers that come with an uncertainty. |
+| `CHEMPROPS.JOBACK_PC_U` | atoms, sum, atoms_sd, sum_sd | The same calculation as [`joback_pc`](#joback_pc), for numbers that come with an uncertainty. |
+| `CHEMPROPS.JOBACK_VC_U` | sum, sum_sd | The same calculation as [`joback_vc`](#joback_vc), for numbers that come with an uncertainty. |
+| `CHEMPROPS.JOBACK_HF_U` | sum, sum_sd | The same calculation as [`joback_hf`](#joback_hf), for numbers that come with an uncertainty. |
+| `CHEMPROPS.JOBACK_GF_U` | sum, sum_sd | The same calculation as [`joback_gf`](#joback_gf), for numbers that come with an uncertainty. |
+| `CHEMPROPS.JOBACK_HVAP_U` | sum, sum_sd | The same calculation as [`joback_hvap`](#joback_hvap), for numbers that come with an uncertainty. |
+| `CHEMPROPS.JOBACK_HFUS_U` | sum, sum_sd | The same calculation as [`joback_hfus`](#joback_hfus), for numbers that come with an uncertainty. |
+| `CHEMPROPS.LYDERSEN_TC_U` | tb, sum, tb_sd, sum_sd | The same calculation as [`lydersen_tc`](#lydersen_tc), for numbers that come with an uncertainty. |
+| `CHEMPROPS.LYDERSEN_PC_U` | mw, sum, mw_sd, sum_sd | The same calculation as [`lydersen_pc`](#lydersen_pc), for numbers that come with an uncertainty. |
+| `CHEMPROPS.LYDERSEN_VC_U` | sum, sum_sd | The same calculation as [`lydersen_vc`](#lydersen_vc), for numbers that come with an uncertainty. |
+| `CHEMPROPS.LETSOU_STIEL_VISCOSITY_U` | tc, pc, omega, mw, t, tc_sd, pc_sd, omega_sd, mw_sd, t_sd | The same calculation as [`letsou_stiel_viscosity`](#letsou_stiel_viscosity), for numbers that come with an uncertainty. |
+| `CHEMPROPS.CHAPMAN_ENSKOG_VISCOSITY_U` | mw, sigma, eps_k, t, mw_sd, sigma_sd, eps_k_sd, t_sd | The same calculation as [`chapman_enskog_viscosity`](#chapman_enskog_viscosity), for numbers that come with an uncertainty. |
+| `CHEMPROPS.SATO_RIEDEL_CONDUCTIVITY_U` | tc, tb, mw, t, tc_sd, tb_sd, mw_sd, t_sd | The same calculation as [`sato_riedel_conductivity`](#sato_riedel_conductivity), for numbers that come with an uncertainty. |
+| `CHEMPROPS.EUCKEN_CONDUCTIVITY_U` | mw, cv, eta, mw_sd, cv_sd, eta_sd | The same calculation as [`eucken_conductivity`](#eucken_conductivity), for numbers that come with an uncertainty. |
+| `CHEMPROPS.EUCKEN_MODIFIED_CONDUCTIVITY_U` | mw, cv, eta, mw_sd, cv_sd, eta_sd | The same calculation as [`eucken_modified_conductivity`](#eucken_modified_conductivity), for numbers that come with an uncertainty. |
+| `CHEMPROPS.ANTOINE_PRESSURE_U` | a, b, c, t, a_sd, b_sd, c_sd, t_sd | The same calculation as [`antoine_pressure`](#antoine_pressure), for numbers that come with an uncertainty. |
+| `CHEMPROPS.ANTOINE_TEMPERATURE_U` | a, b, c, p, a_sd, b_sd, c_sd, p_sd | The same calculation as [`antoine_temperature`](#antoine_temperature), for numbers that come with an uncertainty. |
+| `CHEMPROPS.LEE_KESLER_PRESSURE_U` | tc, pc, omega, t, tc_sd, pc_sd, omega_sd, t_sd | The same calculation as [`lee_kesler_pressure`](#lee_kesler_pressure), for numbers that come with an uncertainty. |
+| `CHEMPROPS.AMBROSE_WALTON_PRESSURE_U` | tc, pc, omega, t, tc_sd, pc_sd, omega_sd, t_sd | The same calculation as [`ambrose_walton_pressure`](#ambrose_walton_pressure), for numbers that come with an uncertainty. |
+| `CHEMPROPS.ACENTRIC_FACTOR_U` | pc, psat, pc_sd, psat_sd | The same calculation as [`acentric_factor`](#acentric_factor), for numbers that come with an uncertainty. |
+| `CHEMPROPS.LEE_KESLER_ACENTRIC_U` | tc, pc, tb, tc_sd, pc_sd, tb_sd | The same calculation as [`lee_kesler_acentric`](#lee_kesler_acentric), for numbers that come with an uncertainty. |
+| `CHEMPROPS.WATSON_ENTHALPY_U` | tc, t_ref, h_ref, n, t, tc_sd, t_ref_sd, h_ref_sd, n_sd, t_sd | The same calculation as [`watson_enthalpy`](#watson_enthalpy), for numbers that come with an uncertainty. |
+| `CHEMPROPS.PITZER_ENTHALPY_U` | tc, omega, t, tc_sd, omega_sd, t_sd | The same calculation as [`pitzer_enthalpy`](#pitzer_enthalpy), for numbers that come with an uncertainty. |
+| `CHEMPROPS.RIEDEL_ENTHALPY_U` | tc, pc, tb, tc_sd, pc_sd, tb_sd | The same calculation as [`riedel_enthalpy`](#riedel_enthalpy), for numbers that come with an uncertainty. |
+| `CHEMPROPS.CHEN_ENTHALPY_U` | tc, pc, tb, tc_sd, pc_sd, tb_sd | The same calculation as [`chen_enthalpy`](#chen_enthalpy), for numbers that come with an uncertainty. |
+| `CHEMPROPS.RECORD_EVAL_U` | record, t, t_sd | The same calculation as [`record_eval`](#record_eval), for a temperature that comes with an uncertainty. |
+| `CHEMPROPS.LORENTZ_SIGMA_U` | sigma_i, sigma_j, sigma_i_sd, sigma_j_sd |
+| `CHEMPROPS.BERTHELOT_EPSILON_U` | eps_i, eps_j, k_ij, eps_i_sd, eps_j_sd, k_ij_sd |
+
+Rules of the `_U` functions:
+
+- The arguments are the inputs in the same order as the plain function, then one standard deviation for each input in the same order. A standard deviation has the unit of its input; for a temperature it is a difference in K.
+- The result is a row of three cells: value, std_dev, note. The value has the same bits as the plain result. When all standard deviations are 0, std_dev is 0.
+- An empty standard deviation cell counts as 0.
+- The note cell is empty. When the interval of 2 standard deviations around an input leaves the valid range of that input, the result is still complete and the note cell holds a `near_limit` text that names the input.
+- When an output is unavailable, its first two cells show `#N/A` and the note cell gives the reason. Every function here has one output, so an unavailable output gives the error instead.
+- A standard deviation that is negative, infinite or not a number gives an error that names `std_dev`. A nominal value outside its range gives the same error as the plain function.
+- A refused call shows `#NUM!` (bad value or `std_dev`) or `#VALUE!`, as for the plain function. An XLL cell error holds no text, so the reason is in the [C API](c-api.md) detail only.
+
+Functions that Excel does not have today are not in scope for `_U`: the functions with arrays of coefficients or counts (`DIPPR_100` to `DIPPR_107`, their `_TEMPERATURE` forms, `WAGNER_PRESSURE`, `WAGNER36_PRESSURE`, `GROUP_SUM`, `JOBACK_CP`, `JOBACK_VISCOSITY`, `NASA7_*`, `NASA9_*`, `SHOMATE_*`, `KAY_*`), `PARSE_RECORD` and `IS_INCHIKEY`. The `_propagate` calls with a correlation matrix, the single-precision forms and the batch functions of the Rust crate also have no Excel function.
+
 ## Inverse functions and mixture rules
 
 Bounds must be positive, ordered and inside the forward form domain. A non-monotone form or target outside the range has no value.
