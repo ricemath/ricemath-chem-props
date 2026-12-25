@@ -102,16 +102,18 @@ def page_functions(root: Path) -> list[str]:
     names: list[str] = []
     if path.exists():
         for head in sections(path.read_text(encoding="utf-8")):
-            for word in head.split(","):
-                word = word.strip().strip("`")
+            for raw in head.split(","):
+                word = raw.strip().strip("`")
                 if re.fullmatch(r"[a-z][a-z0-9_]*", word) and word not in names:
                     names.append(word)
     return names
 
 
 def check_strict(rel: str, text: str, root: Path) -> list[str]:
-    """Each function of functions.md has its own section on the page, or is on the
-    'Not in this language' line; the plain words are the same as on functions.md."""
+    """Check that each function has a section or is on the 'Not in this language' line.
+
+    The plain words must be the same as on functions.md.
+    """
     names = page_functions(root)
     _, words = check_functions_page(root, names)
     have = {norm(h): b for h, b in sections(text).items()}
