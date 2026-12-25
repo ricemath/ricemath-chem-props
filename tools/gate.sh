@@ -677,7 +677,8 @@ cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fi
 RICEMATH_CHEM_PROPS_LIB="$PWD/target/release/libricemath_chem_props_capi.so" RICEMATH_CHEM_PROPS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
 step "R: build and install r/ into a temporary library, run testthat (r/tests)"
-export PATH="$HOME/.local/rlang/bin:$PATH"
+PATH_BEFORE_R="$PATH"
+export PATH="$PATH:$HOME/.local/rlang/bin"
 require_tool R
 require_tool Rscript
 Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
@@ -685,6 +686,7 @@ cargo build --offline --locked $J --release -p ricemath-chem-props-capi
 mkdir -p target/r
 cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/r/fixture_results.tsv
 bash r/tests/run.sh target/r/fixture_results.tsv
+PATH="$PATH_BEFORE_R"
 
 step "Perl: standalone tarball smoke (copy, dist, unpack outside the repository, make test)"
 PERL_LIB_FILE="$PWD/target/release/libricemath_chem_props_capi.so"

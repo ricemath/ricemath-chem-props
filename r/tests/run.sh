@@ -3,7 +3,7 @@
 #   r/tests/run.sh <fixture-results.tsv>
 # Offline. Needs R, Rscript and the testthat package.
 set -euo pipefail
-export PATH="$HOME/.local/rlang/bin:$PATH"
+export PATH="$PATH:$HOME/.local/rlang/bin"
 RESULTS="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 LIB="$PWD/target/r/lib"
 rm -rf "$LIB"
