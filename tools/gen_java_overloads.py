@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Add the Measured overloads to ChemProps.java (standard library only).
 
 For each `<name>Propagate` method, the plain method `<name>(double ...)` gets a same-name overload
@@ -9,12 +8,15 @@ import re
 import sys
 from pathlib import Path
 
-PATH = Path(__file__).resolve().parent.parent / "java/src/main/java/com/ricemath/chemprops/ChemProps.java"
+ROOT = Path(__file__).resolve().parent.parent
+PATH = ROOT / "java/src/main/java/com/ricemath/chemprops/ChemProps.java"
 BEGIN = "  // BEGIN generated Measured overloads (tools/gen_java_overloads.py)\n"
+EXACT = "the input; use {@link Measured#exact(double)} for an exact input"
 END = "  // END generated Measured overloads\n"
 
 
 def main() -> int:
+    """Rewrite the generated block of ChemProps.java."""
     text = PATH.read_text()
     if BEGIN in text:
         head, rest = text.split(BEGIN, 1)
@@ -29,7 +31,7 @@ def main() -> int:
         else:
             m = re.search(r"public static double " + name + r"\(([^)]*)\)", text)
             if not m:
-                print("no plain method for", name, file=sys.stderr)
+                sys.stderr.write(f"no plain method for {name}\n")
                 return 1
             params = [tuple(p.split()) for p in m.group(1).split(",")]
         sig, nums, docs = [], [], []
@@ -37,7 +39,7 @@ def main() -> int:
             if typ == "double":
                 sig.append(f"Measured {pname}")
                 nums.append(pname)
-                docs.append(f"   * @param {pname} the input and its standard deviation; use {{@link Measured#exact(double)}} for an exact input")
+                docs.append(f"   * @param {pname} {EXACT}")
             else:
                 sig.append(f"{typ} {pname}")
                 docs.append(f"   * @param {pname} the record")
@@ -45,18 +47,23 @@ def main() -> int:
         sds = ", ".join(f"{n}.stdDev()" for n in nums)
         call_prefix = "record, " if name == "recordEval" else ""
         out.append("\n  /**\n")
-        out.append(f"   * Works out {{@code {name}}} with standard deviations, for independent inputs.\n   *\n")
+        out.append(f"   * Works out {{@code {name}}} with standard deviations.\n   *\n")
         out.append("\n".join(docs) + "\n")
         out.append("   * @return the nominal value, standard deviation, gradient and warnings\n")
         out.append("   * @throws ChempropsException when the C library rejects an input\n   */\n")
         out.append(f"  public static Propagated {name}({', '.join(sig)}) {{\n")
-        out.append(f"    return {name}Propagate({call_prefix}new double[] {{{vals}}}, new double[] {{{sds}}}, null);\n  }}\n")
+        out.append(
+            f"    return {name}Propagate({call_prefix}\n"
+            f"        new double[] {{{vals}}},\n"
+            f"        new double[] {{{sds}}},\n"
+            "        null);\n  }\n"
+        )
     out.append(END)
     body = "".join(out)
     idx = text.rstrip().rfind("}")
     text = text[:idx].rstrip() + "\n" + body + "}\n"
     PATH.write_text(text)
-    print(len(names), "overloads")
+    sys.stdout.write(f"{len(names)} overloads\n")
     return 0
 
 
