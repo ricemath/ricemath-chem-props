@@ -688,6 +688,25 @@ cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fi
 bash r/tests/run.sh target/r/fixture_results.tsv
 PATH="$PATH_BEFORE_R"
 
+step "Fortran: build and run all tests of fortran/ against the C library (fpm, gfortran)"
+PATH_BEFORE_FORTRAN="$PATH"
+export PATH="$PATH:$HOME/.local/rlang/bin"
+require_tool fpm
+if [ -z "${FPM_FC:-}" ]; then
+  command -v gfortran >/dev/null 2>&1 || command -v x86_64-conda-linux-gnu-gfortran >/dev/null 2>&1 || fail "required tool gfortran is not installed"
+fi
+cargo build --offline --locked $J --release -p ricemath-chem-props-capi
+mkdir -p target/fortran
+cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/fortran/fixture_results.tsv
+bash fortran/run_tests.sh target/release target/fortran/fixture_results.tsv
+PATH="$PATH_BEFORE_FORTRAN"
+
+step "COBOL: build and run all tests of cobol/ against the C library (cobc, GnuCOBOL 3 or later)"
+require_tool cobc
+mkdir -p target/cobol
+cargo run --offline --locked $J --quiet -p ricemath-chem-props-wasm --example fixture_results > target/cobol/fixture_results.tsv
+bash cobol/run_tests.sh target/release target/cobol/fixture_results.tsv
+
 step "Perl: standalone tarball smoke (copy, dist, unpack outside the repository, make test)"
 PERL_LIB_FILE="$PWD/target/release/libricemath_chem_props_capi.so"
 PERL_SRC_TMP=$(mktemp -d)
