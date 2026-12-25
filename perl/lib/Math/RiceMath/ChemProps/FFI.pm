@@ -146,9 +146,39 @@ sub call {
     my $out      = $is_parse ? Math::RiceMath::ChemProps::FFI::Record->new : 0;
     my $code     = $function->call( @flat, $is_parse ? $out : \$out, $detail );
     return $out if $code == 0;
+    return _fail( $code, $detail );
+}
+
+sub _fail {
+    my ( $code, $detail ) = @_;
     my $kind
         = _ffi()->function( rm_chemprops_error_kind_name => ['sint32'] => 'string' )->call($code);
     die Math::RiceMath::ChemProps::Error->from_detail( $code, $detail, $kind );    ## no critic (ErrorHandling::RequireCarping) -- croak would turn the object into text
+}
+
+# Calls the C propagation entry: values x, deviations u (same length), optional record first.
+# Returns ( value, std_dev, note, gradient array reference ).
+sub propagate {
+    my ( $name, $real, $record, $x, $u ) = @_;
+    require FFI::Platypus::Buffer;
+    my $pack = $real eq 'float' ? 'f' : 'd';
+    my $size = length pack $pack, 0;
+    my ( $xs, $us ) = map { pack "$pack*", @{$_} } $x, $u;
+    my $gradient = "\0" x ( $size * @{$x} );
+    my $out      = "\0" x ( 3 * $size );
+    my $key      = "$name:propagate";
+    $FUNCTION{$key} //= _ffi()->function(
+        $name => [ ( $record ? ($RECORD) : () ), ('opaque') x 5, $DETAIL ] => 'sint32' );
+    my $detail = Math::RiceMath::ChemProps::FFI::Detail->new;
+    my @pointer
+        = map { FFI::Platypus::Buffer::scalar_to_pointer($_) } $xs, $us, $out, $gradient;
+    my $code = $FUNCTION{$key}->call(
+        ( $record ? ($record) : () ),
+        $pointer[0], $pointer[1], undef, $pointer[2], $pointer[3], $detail
+    );
+    return _fail( $code, $detail ) if $code != 0;
+    my ( $value, $std_dev, $note ) = unpack "$pack$pack" . 'l', $out;
+    return ( $value, $std_dev, $note, [ unpack "$pack*", $gradient ] );
 }
 
 ## no critic (Modules::ProhibitMultiplePackages) -- the C record is a small class of this file
