@@ -7,6 +7,8 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased
 
+- New in the Fortran binding: the module `ricemath_chemprops_uncertain` gives each scalar function a generic of the same name that takes `measured` numbers (`value`, `std_dev`) in plain order, with an optional correlation matrix, and returns the value, the standard deviation, the gradient and a note (`note_text`). Plain calls do not change.
+
 - New in the Ada port: `Antoine_Pressure` and `Antoine_Temperature` take measured numbers (`Measured` with `Value` and `Std_Dev`) under the same name, with an optional correlation matrix, a gradient and a note for each output. Plain calls are unchanged. The other functions follow.
 
 - New in the C library: each in-scope function has a `_u` form (one `rm_measured` for each input) and a `_propagate` form (arrays of values and standard deviations, an optional correlation matrix, the full gradient), in `double` and `_f32`. The result is an `rm_measured_out` with a note: 0, or kind + 256 * (input position + 1). `rm_chemprops_note_text` gives the text of the kind. These declarations are in the optional header `ricemath_chemprops_uncertain.h`, which includes the unchanged plain header and ships in the release archive. The plain functions are unchanged.
