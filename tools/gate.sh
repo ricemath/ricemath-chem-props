@@ -651,6 +651,33 @@ mkdir -p target/wheel-run
 (cd target/wheel-run && env -u RICEMATH_CHEM_PROPS_LIB -u PYTHONPATH \
   "$REPO/target/wheel-venv/bin/python" -c 'import pyrmathchemprops, sys; n = sys.modules["pyrmathchemprops._native_pyo3"].__file__; p = pyrmathchemprops.__file__; sys.exit(0 if "wheel-venv" in p and "wheel-venv" in n else f"imported from {p} and {n}")')
 
+step "Python: keep.rs lists every C function; free-threaded build checks"
+python3 -I tools/gen_keep.py --check
+CARGO_TARGET_DIR="$PWD/target/pyo3" cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
+
+step "Python: source package holds the sources and no built file; install it with no C library and replay"
+python3 -I -c 'import shutil; shutil.rmtree("target/sdist-out", ignore_errors=True)'
+(cd python && CARGO_TARGET_DIR="$REPO/target/pyo3" maturin sdist --out "$REPO/target/sdist-out")
+python3 -I - target/sdist-out <<'SDIST_LISTING'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    raise SystemExit(f"gate: ERROR: expected one source package: {archives}")
+with tarfile.open(archives[0]) as archive:
+    names = [name.split("/", 1)[1] for name in archive.getnames() if "/" in name]
+for needed in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+               "python/pyo3/Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    if needed not in names:
+        raise SystemExit(f"gate: ERROR: the source package holds no {needed}")
+built = [name for name in names if name.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if built:
+    raise SystemExit(f"gate: ERROR: the source package holds built files: {built}")
+SDIST_LISTING
+bash tools/python/sdist_install_check.sh target/sdist-out "$REPO/target/python/fixture_results.tsv"
+
 PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 PERL_PMS=$(find perl -name '*.pm' | sort)
 

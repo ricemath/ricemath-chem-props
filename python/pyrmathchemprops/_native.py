@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import ctypes
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -63,31 +64,42 @@ def library_name() -> str:
     return f"libricemath_chem_props_capi.{_SUFFIXES.get(sys.platform, 'so')}"
 
 
-def _candidates() -> tuple[Path | None, Path, Path]:
+def _module_file() -> Path | None:
+    """Return the file of the pyo3 module, found without an import, or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
+
+
+def _candidates() -> tuple[Path | None, Path, Path, Path | None]:
     env = os.environ.get(ENV_NAME)
     name = library_name()
     here = Path(__file__).resolve().parent
     bundled = here / "_lib" / name
     default = here.parents[1] / "target" / "release" / name
-    return (Path(env) if env else None), bundled, default
+    return (Path(env) if env else None), bundled, default, _module_file()
 
 
 def load() -> ctypes.CDLL:
-    """Load the C library from the environment path, else `_lib/`, else `target/release`.
+    """Load the C library from the environment path, `_lib/`, `target/release`, or the module.
 
     A set `RICEMATH_CHEM_PROPS_LIB` is the only path tried. Without it, the library
     bundled in an installed wheel (`_lib/` next to this file) comes first, then the
-    `target/release/` folder of a source checkout.
+    `target/release/` folder of a source checkout, then the file of the pyo3 module, which
+    holds every C function when it was built from a source package.
     """
-    env_path, bundled, default = _candidates()
+    env_path, bundled, default, module = _candidates()
     if env_path is not None:
         found = env_path if env_path.is_file() else None
     else:
-        found = next((path for path in (bundled, default) if path.is_file()), None)
+        paths = (bundled, default, module)
+        found = next((path for path in paths if path is not None and path.is_file()), None)
     if found is None:
         msg = (
             f"C library not found: {ENV_NAME}={env_path}, wheel path {bundled}, "
-            f"default path {default}"
+            f"default path {default}, module file {module}"
         )
         raise LibraryNotFoundError(msg)
     return ctypes.CDLL(str(found))

@@ -7,6 +7,7 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased
 
+- New in Python: the wheels workflow builds a source package that needs no built C library (`pip` builds it on any platform with Rust), and wheels for free-threaded Python 3.14t. Both are not on PyPI yet.
 - New in Java: `Measured` overloads with the same method name for each in-scope function, a `Propagate` method for each, and a README section with plain and measured calls side by side. Plain calls do not change.
 - New in the COBOL binding: each scalar function has a paragraph ending in `-U` (copybooks `RMCPUNC`, `RMCPUNL`, `RMCPUNP`) that takes the inputs in plain order, calls the C `_propagate` function with tables by reference and gives the value, `std_dev`, gradient and note (`NOTE-TEXT-U`). Plain calls do not change.
 - New in R: a user page at `r/README.md` with install, one example with its real output, how to read an error and each function; the gate now builds the package and runs its tests (the account email in DESCRIPTION is set so the package installs).

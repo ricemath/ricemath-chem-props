@@ -59,7 +59,7 @@ module-name = "pyrmathchemprops._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathchemprops"]
-# abi3: one wheel per platform for every CPython from 3.11 on.
-features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+# abi3 is a default feature of the module: one wheel per platform for every CPython from 3.11 on.
+features = ["pyo3/extension-module"]
 locked = true
 exclude = ["pyrmathchemprops/**/__pycache__/**"]

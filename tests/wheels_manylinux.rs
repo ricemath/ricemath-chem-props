@@ -80,7 +80,8 @@ fn wheels_replay_uses_library_tests_on_every_platform() {
     ] {
         assert!(workflow.contains(text), "missing {text}");
     }
-    assert_eq!(workflow.matches("python/tests/test_replay.py").count(), 2);
+    // Two wheel builds and the free-threaded job.
+    assert_eq!(workflow.matches("python/tests/test_replay.py").count(), 3);
     assert_eq!(
         workflow
             .matches("RICEMATH_CHEM_PROPS_EXPECT_PYO3=1")
@@ -90,6 +91,33 @@ fn wheels_replay_uses_library_tests_on_every_platform() {
     assert!(!workflow.contains("catalog"));
     assert!(!workflow.contains("wheel_replay.py"));
     assert!(!workflow.contains("ricemath-roots"));
+}
+
+#[test]
+fn wheels_workflow_has_extra_sdist_and_freethreaded_jobs() {
+    // Given wheels.yml, when read, then the sdist and freethreaded jobs exist, their artifacts
+    // start with extra-, and publish still takes only wheels-*.
+    let Some(workflow) = read(".github/workflows/wheels.yml") else {
+        return;
+    };
+    for job in ["  sdist:\n", "  freethreaded:\n", "  publish:\n"] {
+        assert!(workflow.contains(job), "missing job {job}");
+    }
+    let (_, rest) = workflow.split_once("  sdist:\n").unwrap_or_default();
+    let (extra, publish) = rest.split_once("  publish:\n").unwrap_or_default();
+    assert!(extra.contains("name: extra-sdist"));
+    assert!(extra.contains("name: extra-freethreaded-${{ matrix.python }}-${{ matrix.os }}"));
+    assert!(extra.contains("tools/python/sdist_install_check.sh"));
+    assert!(extra.contains("--no-default-features --features free-threaded"));
+    assert!(extra.contains("python/tests/test_threads_four.py"));
+    assert!(extra.contains("assert not sys._is_gil_enabled()"));
+    assert!(
+        !extra.contains("_lib"),
+        "the sdist job must not copy a C library"
+    );
+    assert!(publish.contains("pattern: wheels-*"));
+    assert!(publish.contains("needs: wheels\n"));
+    assert!(!publish.contains("extra-"));
 }
 
 #[test]
