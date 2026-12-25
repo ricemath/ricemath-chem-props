@@ -270,18 +270,24 @@ berthelot_epsilon <- function(eps_i, eps_j, k_ij) {
 }
 
 kay_tc <- function(x, tc) {
+  .reject_uncertain(x, "x", sys.call())
+  .reject_uncertain(tc, "tc", sys.call())
   if (!is.numeric(x)) .input_error("x", "must be numbers", sys.call())
   if (!is.numeric(tc)) .input_error("tc", "must be numbers", sys.call())
   .chem_value(.Call(C_chemprops_kay, 0L, as.numeric(x), as.numeric(tc)))
 }
 
 kay_pc <- function(x, pc) {
+  .reject_uncertain(x, "x", sys.call())
+  .reject_uncertain(pc, "pc", sys.call())
   if (!is.numeric(x)) .input_error("x", "must be numbers", sys.call())
   if (!is.numeric(pc)) .input_error("pc", "must be numbers", sys.call())
   .chem_value(.Call(C_chemprops_kay, 1L, as.numeric(x), as.numeric(pc)))
 }
 
 kay_omega <- function(x, omega) {
+  .reject_uncertain(x, "x", sys.call())
+  .reject_uncertain(omega, "omega", sys.call())
   if (!is.numeric(x)) .input_error("x", "must be numbers", sys.call())
   if (!is.numeric(omega)) .input_error("omega", "must be numbers", sys.call())
   .chem_value(.Call(C_chemprops_kay, 2L, as.numeric(x), as.numeric(omega)))
