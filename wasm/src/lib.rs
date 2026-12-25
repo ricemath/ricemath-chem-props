@@ -337,14 +337,16 @@ fn put_propagated<T: Float, const N: usize>(
 /// # Errors
 /// `BadCall` for a malformed call, `Core` for an input or uncertainty failure. Clears `out`.
 pub fn propagate<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    use core_api::{density, joback, lydersen, mixture, transport, vapor, vapor_cs, vaporization};
     use core_api::constantinou_gani as cg;
+    use core_api::{density, joback, lydersen, mixture, transport, vapor, vapor_cs, vaporization};
     out.clear();
     if args.len() > LIMIT {
         return Err(Fault::BadCall("argument limit"));
     }
     if function == 59 {
-        let (head, tail) = args.split_at_checked(13).ok_or(Fault::BadCall("argument count"))?;
+        let (head, tail) = args
+            .split_at_checked(13)
+            .ok_or(Fault::BadCall("argument count"))?;
         let record = record_of(head)?;
         let (x, u, r) = split_propagate::<T, 1>(tail)?;
         let result = core_api::record_eval_propagate(&record, x, u, r.as_ref());

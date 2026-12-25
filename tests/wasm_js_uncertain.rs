@@ -13,17 +13,28 @@ fn given_the_built_module_when_node_tests_run_then_all_pass() {
     // Given the wasm module and Node, when the reference, error, warning and correlation tests run,
     // then they pass.
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !root.join("wasm/tests/uncertain.mjs").exists() || Command::new("node").arg("--version").output().is_err() {
+    if !root.join("wasm/tests/uncertain.mjs").exists()
+        || Command::new("node").arg("--version").output().is_err()
+    {
         println!("SKIPPED: needs wasm/ and node");
         return;
     }
     let wasm = root.join("target/wasm/chem-props.wasm");
     if !wasm.exists() {
         let built = Command::new("cargo")
-            .args(["build", "--offline", "--release", "--target", "wasm32-unknown-unknown", "-p", "ricemath-chem-props-wasm"])
+            .args([
+                "build",
+                "--offline",
+                "--release",
+                "--target",
+                "wasm32-unknown-unknown",
+                "-p",
+                "ricemath-chem-props-wasm",
+            ])
             .current_dir(root)
             .status();
-        let source = root.join("target/wasm32-unknown-unknown/release/ricemath_chem_props_wasm.wasm");
+        let source =
+            root.join("target/wasm32-unknown-unknown/release/ricemath_chem_props_wasm.wasm");
         if !built.is_ok_and(|s| s.success()) || !source.exists() {
             println!("SKIPPED: no wasm32 build");
             return;
@@ -46,8 +57,16 @@ fn given_the_pages_when_read_then_plain_call_first_and_separate_section() {
     // Given the README and docs/wasm.md, when read in order, then the uncertainty section comes
     // late, shows both calls, and explains independence beside the example.
     for (path, heading, first_plain) in [
-        ("wasm/js/README.md", "## Numbers with an uncertainty", "## Quick start"),
-        ("docs/wasm.md", "## Numbers with an uncertainty", "## Example"),
+        (
+            "wasm/js/README.md",
+            "## Numbers with an uncertainty",
+            "## Quick start",
+        ),
+        (
+            "docs/wasm.md",
+            "## Numbers with an uncertainty",
+            "## Example",
+        ),
     ] {
         let Some(text) = page(path) else {
             println!("SKIPPED: {path}");
@@ -55,15 +74,24 @@ fn given_the_pages_when_read_then_plain_call_first_and_separate_section() {
         };
         let at = text.find(heading).expect(path);
         assert!(text.find(first_plain).unwrap() < at, "{path}");
-        assert!(!text[..at].contains("stdDev"), "{path}: uncertainty before its section");
+        assert!(
+            !text[..at].contains("stdDev"),
+            "{path}: uncertainty before its section"
+        );
         let section = &text[at..];
-        assert!(section.contains("do not change") || section.contains("does not change"), "{path}");
+        assert!(
+            section.contains("do not change") || section.contains("does not change"),
+            "{path}"
+        );
         assert!(section.contains("independent"), "{path}");
         assert!(section.contains("gradient"), "{path}");
         let plain = section.find("lorentzSigma(3, 4)").expect(path);
         let measured = section.find("stdDev: 0.1").expect(path);
         assert!(plain < measured, "{path}");
         let independent = section.find("independent").unwrap();
-        assert!(independent.abs_diff(measured) < 1200, "{path}: independence not beside example");
+        assert!(
+            independent.abs_diff(measured) < 1200,
+            "{path}: independence not beside example"
+        );
     }
 }
