@@ -37,20 +37,31 @@ def test_four_threads_equal_serial_bits() -> None:
     _require(monotonic() - start < MAX_SECONDS, "Four-thread replay exceeded 20 seconds")
 
 
-@pytest.mark.skipif(
-    not hasattr(sys, "_is_gil_enabled") or sys._is_gil_enabled(),  # noqa: SLF001
-    reason="this Python has no switched-off GIL",
-)
+async def _probe() -> tuple[int | None, bytes, bytes]:
+    """Run the probe in a new interpreter with the paths of this one; bound its runtime."""
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
+    process = await asyncio.create_subprocess_exec(
+        sys.executable,
+        "-c",
+        GIL_PROBE,
+        env=env,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    try:
+        out, err = await asyncio.wait_for(process.communicate(), timeout=60)
+    finally:
+        if process.returncode is None:
+            process.kill()
+            await process.wait()
+    return process.returncode, out, err
+
+
 def test_import_keeps_the_gil_off() -> None:
     """Given a Python with the GIL off, when the package is imported, then the GIL stays off."""
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
-    done = subprocess.run(  # noqa: S603
-        [sys.executable, "-c", GIL_PROBE],
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=60,
-    )
-    _require(done.returncode == 0, done.stderr)
-    _require(done.stdout.split() == ["False", "False"], done.stdout)
+    check = getattr(sys, "_is_gil_enabled", None)
+    if check is None or check():
+        pytest.skip("this Python has no switched-off GIL")
+    code, out, err = asyncio.run(_probe())
+    _require(code == 0, err.decode())
+    _require(out.split() == [b"False", b"False"], out.decode())
