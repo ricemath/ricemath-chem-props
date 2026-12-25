@@ -8,13 +8,13 @@ This library works out the properties of one pure chemical, such as how hard it 
 
 ## Install
 
-With Alire, add the crate to your project:
+The crate is not in the Alire index yet. Make a copy of this repository, then add the crate from the copy. Use the crate name of `ada/alire.toml` and the path of the `ada` folder of your copy:
 
 ```sh
-alr with ricemath_chem_props
+alr with ricemath_chem_props --use=<path of the copy>/ada
 ```
 
-From a clone of the repository, build with GNAT and `gprbuild`:
+Or build from the copy with GNAT and `gprbuild`, with the project file in `ada/`:
 
 ```sh
 gprbuild -P ada/ricemath_chem_props.gpr

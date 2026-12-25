@@ -7,7 +7,7 @@ Recheck 1, 2026-12-06, base ff742c931bae8d51d287fe08206f05c5aadd881a. Grade B: F
 | D1.14 | yes | `rg -n 'todo!|unimplemented!|panic!' src/`: no matches (exit 1); check_specs: 59 implemented. |
 | D1.15 | SKIPPED | F3: upstream inventory unavailable; property-library code forbidden by AGENTS.md and PROVENANCE.md. |
 | D1.16 | yes | PLAN.md scope/exclusions compared with src/lib.rs exports; no excluded numerical API exported. |
-| D1.17 | yes | Cargo.toml: libm only; src/lib.rs forbids unsafe; no_std host and embedded-target gate steps. |
+| D1.17 | yes | Cargo.toml: libm only; src/lib.rs forbids unsafe code without the feature `simd`; no_std host and embedded-target gate steps. |
 | D2.13 | SKIPPED | F3: no original source text available/read; every spec citation remains read:none with locator:missing. |
 | D2.1, D2.2, D2.3, D2.4, D2.5, D2.6, D2.7, D2.8, D2.9, D2.10, D2.11, D2.12 | yes | tools/sverif/fresh_points.py v1.1 ran offline with Python 3.14.4, mpmath 1.4.1 and numpy 2.3.5: 3 distinct fresh points per key, 59 keys, 189 output rows. tests/sverif.rs::generated_status_and_fresh_replay checks both types against existing fixture k*epsilon*scale bounds. parse_record has a fixed f64 API and is compared exactly. Equation evaluation is verified; recalled constants remain unresolved under D2.13. |
 | D2.14 | SKIPPED | F3: route X forbidden/unavailable under current provenance; no download attempted (network forbidden). |
