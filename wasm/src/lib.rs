@@ -237,7 +237,14 @@ fn parse_line(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     Ok(())
 }
 fn eval_record<T: Float>(args: &[f64]) -> Result<f64, Fault> {
-    let &[present, form, count, tmin, tmax, a, b, c, d, e, f, g, h, t] = args else {
+    let (&t, head) = args.split_last().ok_or(Fault::BadCall("argument count"))?;
+    let record = record_of(head)?;
+    core_api::record_eval(&record, T::from_f64(t))
+        .map(Float::to_f64)
+        .map_err(|e| Fault::Core(capi::fault_of(&e, &[&["record"], &["t"]])))
+}
+fn record_of(args: &[f64]) -> Result<core_api::loader::Record<'static>, Fault> {
+    let &[present, form, count, tmin, tmax, a, b, c, d, e, f, g, h] = args else {
         return Err(Fault::BadCall("argument count"));
     };
     if present.to_bits() != 1.0_f64.to_bits() {
@@ -261,7 +268,7 @@ fn eval_record<T: Float>(args: &[f64]) -> Result<f64, Fault> {
         .ok_or(Fault::BadCall("coefficient count"))?;
     let compound = core_api::Compound::new("record", None, None)
         .map_err(|e| Fault::Core(capi::fault_of(&e, &[&["record"], &["t"]])))?;
-    let record = core_api::loader::Record {
+    Ok(core_api::loader::Record {
         compound,
         property: "",
         form,
@@ -269,10 +276,143 @@ fn eval_record<T: Float>(args: &[f64]) -> Result<f64, Fault> {
         tmin,
         tmax,
         coefficients: [a, b, c, d, e, f, g, h],
+    })
+}
+
+macro_rules! propagate_table {
+    ($function:ident, $args:ident, $out:ident; $($n:literal => $($f:ident)::+[$size:literal]($($p:ident),*);)*) => {
+        match $function {
+            $($n => {
+                let names: &[&str] = &[$(stringify!($p)),*];
+                let (x, u, r) = split_propagate::<T, $size>($args)?;
+                let result = $($f)::+(x, u, r.as_ref());
+                put_propagated(result, names, $out)
+            },)*
+            _ => Err(Fault::BadCall("function number")),
+        }
     };
-    core_api::record_eval(&record, T::from_f64(t))
-        .map(Float::to_f64)
-        .map_err(|e| Fault::Core(capi::fault_of(&e, &[&["record"], &["t"]])))
+}
+type Split<T, const N: usize> = ([T; N], [T; N], Option<[[T; N]; N]>);
+fn split_propagate<T: Float, const N: usize>(args: &[f64]) -> Result<Split<T, N>, Fault> {
+    let bad = Fault::BadCall("argument count");
+    let xs = args.get(..N).ok_or(Fault::BadCall("argument count"))?;
+    let us = args.get(N..2 * N).ok_or(Fault::BadCall("argument count"))?;
+    let rest = args.get(2 * N..).ok_or(bad)?;
+    let x = core::array::from_fn(|i| T::from_f64(xs.get(i).copied().unwrap_or(0.0)));
+    let u = core::array::from_fn(|i| T::from_f64(us.get(i).copied().unwrap_or(0.0)));
+    let r = if rest.is_empty() {
+        None
+    } else if rest.len() == N * N {
+        Some(core::array::from_fn(|i| {
+            core::array::from_fn(|j| T::from_f64(rest.get(i * N + j).copied().unwrap_or(0.0)))
+        }))
+    } else {
+        return Err(Fault::BadCall("argument count"));
+    };
+    Ok((x, u, r))
+}
+fn put_propagated<T: Float, const N: usize>(
+    result: Result<core_api::uncertain::Propagated<T, N>, core_api::uncertain::UncertainError>,
+    names: &[&str],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    let p = result.map_err(|e| Fault::Core(capi::uncertain_fault(e, names)))?;
+    let warning = p.output.warning.map_or(0.0, |w| {
+        names
+            .iter()
+            .zip(1_u32..)
+            .find(|(n, _)| **n == w.input)
+            .map_or(0.0, |(_, k)| f64::from(k))
+    });
+    out.extend([p.output.value.to_f64(), p.output.std_dev.to_f64(), warning]);
+    out.extend(p.gradient.iter().map(|g| g.to_f64()));
+    Ok(())
+}
+/// Propagates uncertainty through a numbered scalar function.
+///
+/// `args` holds the values, the standard deviations and optionally the row-major correlation
+/// matrix (record function 59: the 13 record numbers first). `out` receives the value, the
+/// standard deviation, the 1-based position of the input named by a `near_limit` warning (0
+/// for none) and the full gradient.
+/// # Errors
+/// `BadCall` for a malformed call, `Core` for an input or uncertainty failure. Clears `out`.
+pub fn propagate<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    use core_api::{density, joback, lydersen, mixture, transport, vapor, vapor_cs, vaporization};
+    use core_api::constantinou_gani as cg;
+    out.clear();
+    if args.len() > LIMIT {
+        return Err(Fault::BadCall("argument limit"));
+    }
+    if function == 59 {
+        let (head, tail) = args.split_at_checked(13).ok_or(Fault::BadCall("argument count"))?;
+        let record = record_of(head)?;
+        let (x, u, r) = split_propagate::<T, 1>(tail)?;
+        let result = core_api::record_eval_propagate(&record, x, u, r.as_ref());
+        return put_propagated(result, &["t"], out);
+    }
+    propagate_table!(function, args, out;
+        1 => cg::cg_tc_propagate[1](sum);
+        2 => cg::cg_pc_propagate[1](sum);
+        3 => cg::cg_vc_propagate[1](sum);
+        4 => cg::cg_tb_propagate[1](sum);
+        5 => cg::cg_tm_propagate[1](sum);
+        6 => cg::cg_omega_propagate[1](sum);
+        7 => density::rackett_volume_propagate[4](tc, pc, zra, t);
+        8 => density::rackett_volume_ref_propagate[5](tc, zra, t_ref, v_ref, t);
+        9 => density::costald_volume_propagate[4](tc, v_star, omega, t);
+        18 => joback::joback_tb_propagate[1](sum);
+        19 => joback::joback_tm_propagate[1](sum);
+        20 => joback::joback_tc_propagate[2](tb, sum);
+        21 => joback::joback_pc_propagate[2](atoms, sum);
+        22 => joback::joback_vc_propagate[1](sum);
+        23 => joback::joback_hf_propagate[1](sum);
+        24 => joback::joback_gf_propagate[1](sum);
+        25 => joback::joback_hvap_propagate[1](sum);
+        26 => joback::joback_hfus_propagate[1](sum);
+        29 => lydersen::lydersen_tc_propagate[2](tb, sum);
+        30 => lydersen::lydersen_pc_propagate[2](mw, sum);
+        31 => lydersen::lydersen_vc_propagate[1](sum);
+        41 => transport::letsou_stiel_viscosity_propagate[5](tc, pc, omega, mw, t);
+        42 => transport::chapman_enskog_viscosity_propagate[4](mw, sigma, eps_k, t);
+        43 => transport::sato_riedel_conductivity_propagate[4](tc, tb, mw, t);
+        44 => transport::eucken_conductivity_propagate[3](mw, cv, eta);
+        45 => transport::eucken_modified_conductivity_propagate[3](mw, cv, eta);
+        46 => vapor::antoine_pressure_propagate[4](a, b, c, t);
+        47 => vapor::antoine_temperature_propagate[4](a, b, c, p);
+        50 => vapor_cs::lee_kesler_pressure_propagate[4](tc, pc, omega, t);
+        51 => vapor_cs::ambrose_walton_pressure_propagate[4](tc, pc, omega, t);
+        52 => vapor_cs::acentric_factor_propagate[2](pc, psat);
+        53 => vapor_cs::lee_kesler_acentric_propagate[3](tc, pc, tb);
+        54 => vaporization::watson_enthalpy_propagate[5](tc, t_ref, h_ref, n, t);
+        55 => vaporization::pitzer_enthalpy_propagate[3](tc, omega, t);
+        56 => vaporization::riedel_enthalpy_propagate[3](tc, pc, tb);
+        57 => vaporization::chen_enthalpy_propagate[3](tc, pc, tb);
+        72 => mixture::lorentz_sigma_propagate[2](sigma_i, sigma_j);
+        73 => mixture::berthelot_epsilon_propagate[3](eps_i, eps_j, k_ij);
+    )
+}
+fn run_propagate<T: Float>(function: u32) -> i32 {
+    STATE.with(|state| {
+        let mut state = state.borrow_mut();
+        if state.rejected {
+            state.out.clear();
+            return RM_CHEMPROPS_WASM_BAD_CALL;
+        }
+        let State { args, out, .. } = &mut *state;
+        let result = propagate::<T>(function, args, out);
+        if result.is_err() {
+            out.clear();
+        }
+        state.detail = match result {
+            Ok(()) => RmChempropsErrorDetail::default(),
+            Err(Fault::Core(fault)) => fault.detail(),
+            Err(Fault::BadCall(_)) => RmChempropsErrorDetail {
+                code: RM_CHEMPROPS_WASM_BAD_CALL,
+                ..RmChempropsErrorDetail::default()
+            },
+        };
+        state.detail.code
+    })
 }
 
 #[derive(Default)]
@@ -336,6 +476,8 @@ macro_rules! export {
 export! {
     rm_chemprops_wasm_call(function: u32) -> i32 = run::<f64>(function);
     rm_chemprops_wasm_call_f32(function: u32) -> i32 = run::<f32>(function);
+    rm_chemprops_wasm_propagate(function: u32) -> i32 = run_propagate::<f64>(function);
+    rm_chemprops_wasm_propagate_f32(function: u32) -> i32 = run_propagate::<f32>(function);
     rm_chemprops_wasm_result_ptr() -> u32 = STATE.with(|s| address(s.borrow().out.as_ptr()));
     rm_chemprops_wasm_result_len() -> u32 = STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     rm_chemprops_wasm_error_ptr() -> u32 = STATE.with(|s| address(&raw const s.borrow().detail));
