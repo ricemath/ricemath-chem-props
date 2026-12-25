@@ -222,6 +222,27 @@ def self_test() -> int:
             errors = run(root)
             if not (not errors if expect is None else any(expect in e for e in errors)):
                 failed.append(f"{label}: {errors}")
+    strict = {
+        "strict-good": (good.replace("### FooBar", "### foo_bar"), None),
+        "strict-no-section": (good.replace("### FooBar", "### Other"), "no section"),
+        "strict-not-in-language": (
+            good.replace("### FooBar", "Not in this language: `foo_bar`."),
+            None,
+        ),
+        "strict-changed-words": (
+            good.replace("### FooBar", "### foo_bar").replace("Tells you foo", "Tells you bar"),
+            "changed plain words",
+        ),
+    }
+    for label, (page, expect) in strict.items():
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, "src/lib.rs", "pub use a::{FooBar};\n")
+            write(root, "docs/pages/functions.md", funcs_md)
+            write(root, "r/README.md", page)
+            errors = run(root)
+            if not (not errors if expect is None else any(expect in e for e in errors)):
+                failed.append(f"{label}: {errors}")
     print("\n".join("self-test FAIL: " + f for f in failed) or "check_pages self-test: ok")
     return 1 if failed else 0
 
