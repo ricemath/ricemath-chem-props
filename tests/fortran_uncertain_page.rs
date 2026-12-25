@@ -35,7 +35,7 @@ fn fortran_page_plain_first_then_measured() {
 /// specific procedure and the plain module is not changed to know about measured numbers.
 #[test]
 fn fortran_sources_keep_plain_specifics() {
-    let _guard = FORTRAN_FILES.lock().unwrap_or_else(|e| e.into_inner());
+    let _guard = FORTRAN_FILES.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let unit = fs::read_to_string("fortran/src/ricemath_chemprops_uncertain.f90").expect("unit");
     assert!(unit.contains("interface antoine_pressure"));
     assert!(unit.contains("procedure :: plain_antoine_pressure"));
@@ -47,7 +47,7 @@ fn fortran_sources_keep_plain_specifics() {
 /// Given the generator, when it runs again, then the committed module is the same text.
 #[test]
 fn fortran_module_matches_generator() {
-    let _guard = FORTRAN_FILES.lock().unwrap_or_else(|e| e.into_inner());
+    let _guard = FORTRAN_FILES.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let out = std::process::Command::new("python3")
         .args(["-I", "tools/gen_fortran_uncertain.py"])
         .output()
