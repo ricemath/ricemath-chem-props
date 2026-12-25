@@ -24,7 +24,8 @@ static int has_symbol(const UdfRow *rows, size_t row_count, const char *name) {
     return 0;
 }
 static int ends_with(const char *name, const char *tail) {
-    size_t len = strlen(name), tail_len = strlen(tail);
+    size_t len = strlen(name);
+    size_t tail_len = strlen(tail);
     return len > tail_len && strcmp(name + len - tail_len, tail) == 0;
 }
 static int plain_name(const char *name) {
