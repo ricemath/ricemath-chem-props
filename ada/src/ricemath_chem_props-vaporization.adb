@@ -202,7 +202,8 @@ is
             S   : constant Long_Float :=
               7.08 * N.Power (W, 0.354) + (10.95 * Om) * N.Power (W, 0.456);
             Ds  : constant Long_Float :=
-              (7.08 * 0.354) * N.Power (W, 0.354 - 1.0)
+              (7.08 * 0.354)
+              * N.Power (W, 0.354 - 1.0)
               + ((10.95 * Om) * 0.456) * N.Power (W, 0.456 - 1.0);
             Gap : constant Long_Float :=
               U.Linear_Std_Dev ([-1.0, 0.0, 1.0], V, R);
@@ -243,8 +244,7 @@ is
    end Boiling;
 
    function Riedel_Enthalpy
-     (Tc, Pc, Tb : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated
+     (Tc, Pc, Tb : U.Measured; R : U.Matrix_Access := null) return U.Propagated
    is
       V : constant U.Measured_Array := [Tc, Pc, Tb];
    begin
@@ -256,14 +256,14 @@ is
             raise U.Uncertain_Error with Message (P.Err);
          end if;
          declare
-            C    : constant Long_Float := F64 (Tc.Value);
-            Pp   : constant Long_Float := F64 (Pc.Value);
-            B    : constant Long_Float := F64 (Tb.Value);
-            D    : constant Long_Float := 0.930 - B / C;
-            A    : constant Long_Float := Ln (Pp / 1.0e5) - 1.013;
-            H    : constant Long_Float := ((1.093 * K_R) * B * A) / D;
-            Sd   : constant Long_Float :=
-              U.Linear_Std_Dev ([B / (C * C), 0.0, -1.0 / C], V, R);
+            C  : constant Long_Float := F64 (Tc.Value);
+            Pp : constant Long_Float := F64 (Pc.Value);
+            B  : constant Long_Float := F64 (Tb.Value);
+            D  : constant Long_Float := 0.930 - B / C;
+            A  : constant Long_Float := Ln (Pp / 1.0e5) - 1.013;
+            H  : constant Long_Float := ((1.093 * K_R) * B * A) / D;
+            Sd : constant Long_Float :=
+              U.Linear_Std_Dev ([Real (B / (C * C)), 0.0, Real (-1.0 / C)], V, R);
          begin
             return
               U.Build
@@ -275,7 +275,8 @@ is
                  R,
                  Boiling (Tc, Pc, Tb, R),
                  (if abs D <= 2.0 * Sd
-                  then "0.930 - tb / tc is within 2 standard deviations of 0:"
+                  then
+                    "0.930 - tb / tc is within 2 standard deviations of 0:"
                     & " the slope is not finite"
                   else ""));
          end;
@@ -283,8 +284,7 @@ is
    end Riedel_Enthalpy;
 
    function Chen_Enthalpy
-     (Tc, Pc, Tb : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated
+     (Tc, Pc, Tb : U.Measured; R : U.Matrix_Access := null) return U.Propagated
    is
       V : constant U.Measured_Array := [Tc, Pc, Tb];
    begin
@@ -310,7 +310,8 @@ is
                 (P.Item,
                  [Real
                     ((K_R * B)
-                     * (-(3.978 * B) / (C * C * D) - (Num * B) / (C * C * D * D))),
+                     * (-(3.978 * B) / (C * C * D)
+                        - (Num * B) / (C * C * D * D))),
                   Real (((K_R * B) * 1.555) / (Pp * D)),
                   Real (H / B + (K_R * B) * (3.978 / (C * D)) + H / (D * C))],
                  V,
