@@ -26,7 +26,7 @@ void coverage(void) {
     while (fgets(line, sizeof line, file) != NULL) {
         char name[128];
         if (sscanf(line, "int32_t rm_chemprops_%127[^ (]", name) != 1 || strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
-        /* Uncertainty forms are not in this language: only the plain names are UDFs. */
+        /* Uncertain forms live in the second header and are checked below. */
         size_t len = strlen(name);
         if ((len > 2 && strcmp(name + len - 2, "_u") == 0) || (len > 10 && strcmp(name + len - 10, "_propagate") == 0)) { continue; }
         char exported[160]; (void)snprintf(exported, sizeof exported, "xll_%s", name);
@@ -35,6 +35,21 @@ void coverage(void) {
         if (!found) { printf("Missing UDF for rm_chemprops_%s\n", name); } harness_check(found); ++count;
     }
     harness_check(count == 74); harness_check(fclose(file) == 0);
+    /* Each uncertain form of the second header must be a registered UDF; a missing one is named. */
+    FILE *uncertain = fopen("capi/include/ricemath_chemprops_uncertain.h", "r"); harness_check(uncertain != NULL);
+    if (uncertain == NULL) { return; }
+    unsigned forms = 0;
+    while (fgets(line, sizeof line, uncertain) != NULL) {
+        char name[128];
+        if (sscanf(line, "int32_t rm_chemprops_%127[^ (]", name) != 1) { continue; }
+        size_t len = strlen(name);
+        if (len <= 2 || strcmp(name + len - 2, "_u") != 0 || strstr(name, "_f32") != NULL) { continue; }
+        char exported[160]; (void)snprintf(exported, sizeof exported, "xll_%s", name);
+        int found = 0;
+        for (size_t i = 0; i < row_count; ++i) { if (strcmp(exported, rows[i].symbol) == 0) { found = 1; break; } }
+        if (!found) { printf("Missing UDF for rm_chemprops_%s\n", name); } harness_check(found); ++forms;
+    }
+    harness_check(forms == 39); harness_check(fclose(uncertain) == 0);
 }
 static size_t unhex(char *text, double *out, size_t capacity) {
     size_t n = 0;
