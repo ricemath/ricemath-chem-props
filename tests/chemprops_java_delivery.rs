@@ -14,9 +14,11 @@ fn plain_example_comes_before_uncertainty_section() {
     let example = readme.find("\n## Example\n").unwrap();
     let uncertainty = readme.find("\n## Uncertainty\n").unwrap();
     assert!(example < uncertainty);
-    assert!(!readme[example..uncertainty]
-        .to_lowercase()
-        .contains("measured"));
+    assert!(
+        !readme[example..uncertainty]
+            .to_lowercase()
+            .contains("measured")
+    );
     assert!(readme.contains("plain call above does not change"));
     assert!(readme[uncertainty..].contains("Side by side"));
 }
