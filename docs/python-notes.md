@@ -121,3 +121,9 @@ For a blank line or a comment line, the Rust function returns `None` inside its 
 In Python, such a line gives a `Record` with `present == 0`.
 A Python `Record` holds no compound key and no property text.
 `record_eval` raises `InvalidInputError` for a record that is not present.
+
+## Source package and free-threaded Python
+
+The source package holds the Rust sources of the library, of the C interface and of the pyo3 module. The pyo3 module links the C interface as a Rust library and keeps every exported C function in its own file, so the ctypes layer can load them from that file and the package needs no built C library.
+The free-threaded wheels use the feature `free-threaded` of the pyo3 module, with no abi3 feature, and the module declares that it does not need the GIL.
+The workflow builds both: the job `sdist` and the job `freethreaded` give artifacts with names that start with `extra-`, so the publish job does not upload them.
