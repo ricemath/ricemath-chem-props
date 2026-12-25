@@ -3906,7 +3906,8 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
 Printed result:
 
 ```text
-TBD
+plain = 1.2252798573828638
+uncertain = 1.2252798573828638 +/- 0.05645784003739876
 ```
 
 ## Errors
