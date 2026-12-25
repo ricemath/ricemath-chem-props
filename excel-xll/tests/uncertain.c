@@ -34,6 +34,33 @@ static int wide_equals(const XLOPER12 *cell, const char *text) {
     for (size_t i = 0; i < length; ++i) { if (cell->val.str[i + 1] != (unsigned char)text[i]) { return 0; } }
     return 1;
 }
+typedef struct { size_t n; double x[5]; double s[5]; double g[5]; double value; } Reference;
+static double next_number(int *ok) {
+    char *token = strtok(NULL, "\t");
+    if (token == NULL) { *ok = 0; return 0.0; }
+    return strtod(token, NULL);
+}
+static int parse_reference(Reference *row) {
+    char *count = strtok(NULL, "\t");
+    row->n = count == NULL ? 0 : (size_t)strtoul(count, NULL, 10);
+    int ok = row->n >= 1 && row->n <= 5;
+    for (size_t i = 0; ok && i < row->n; ++i) { row->x[i] = next_number(&ok); row->s[i] = fabs(row->x[i]) * 1e-4; }
+    row->value = ok ? next_number(&ok) : 0.0;
+    for (size_t i = 0; ok && i < row->n; ++i) { row->g[i] = next_number(&ok); }
+    return ok;
+}
+static void check_reference(FARPROC address, const Reference *row) {
+    double variance = 0;
+    for (size_t i = 0; i < row->n; ++i) { variance += (row->g[i] * row->s[i]) * (row->g[i] * row->s[i]); }
+    double want = sqrt(variance);
+    const XLOPER12 *out = call_u(address, row->n, row->x, row->s);
+    int shaped = out != NULL && out->xltype == xltypeMulti && out->val.array.rows == 1 && out->val.array.columns == 3;
+    harness_check(shaped);
+    if (!shaped) { return; }
+    const XLOPER12 *cells = out->val.array.lparray;
+    harness_check(cells[0].xltype == xltypeNum && fabs(cells[0].val.num - row->value) <= 1e-12 * fabs(row->value));
+    harness_check(cells[1].xltype == xltypeNum && fabs(cells[1].val.num - want) <= 1e-9 * want);
+}
 static void reference_rows(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r"); harness_check(file != NULL);
     if (file == NULL) { return; }
@@ -44,22 +71,9 @@ static void reference_rows(HMODULE module, const char *path) {
         if (length < 3 || name[0] == '#' || strcmp(name + length - 2, "_u") != 0) { continue; }
         char symbol[160]; (void)snprintf(symbol, sizeof symbol, "xll_%s", name);
         FARPROC address = GetProcAddress(module, symbol);
-        if (address == NULL) { continue; }
-        char *count = strtok(NULL, "\t"); size_t n = count == NULL ? 0 : (size_t)strtoul(count, NULL, 10);
-        double x[5] = {0}, s[5] = {0}, g[5] = {0}, value = 0; int complete = n >= 1 && n <= 5;
-        for (size_t i = 0; complete && i < n; ++i) { char *t = strtok(NULL, "\t"); complete = t != NULL; if (complete) { x[i] = strtod(t, NULL); s[i] = fabs(x[i]) * 1e-4; } }
-        char *t = complete ? strtok(NULL, "\t") : NULL; complete = t != NULL; if (complete) { value = strtod(t, NULL); }
-        for (size_t i = 0; complete && i < n; ++i) { t = strtok(NULL, "\t"); complete = t != NULL; if (complete) { g[i] = strtod(t, NULL); } }
-        if (!complete) { continue; }
-        double variance = 0; for (size_t i = 0; i < n; ++i) { variance += (g[i] * s[i]) * (g[i] * s[i]); }
-        double want = sqrt(variance);
-        const XLOPER12 *row = call_u(address, n, x, s);
-        harness_check(row != NULL && row->xltype == xltypeMulti && row->val.array.rows == 1 && row->val.array.columns == 3);
-        if (row == NULL || row->xltype != xltypeMulti) { continue; }
-        const XLOPER12 *cells = row->val.array.lparray;
-        harness_check(cells[0].xltype == xltypeNum && fabs(cells[0].val.num - value) <= 1e-12 * fabs(value));
-        harness_check(cells[1].xltype == xltypeNum && fabs(cells[1].val.num - want) <= 1e-9 * want);
-        ++checked;
+        Reference row = {0};
+        if (address == NULL || !parse_reference(&row)) { continue; }
+        check_reference(address, &row); ++checked;
     }
     harness_check(fclose(file) == 0); harness_check(checked >= 60);
 }
@@ -68,7 +82,11 @@ void uncertain_check(HMODULE module) {
     FARPROC address = GetProcAddress(module, "xll_cg_tc_u"); harness_check(address != NULL);
     if (address == NULL) { return; }
     double plain = 0; harness_check(rm_chemprops_cg_tc(2.0, &plain, NULL) == 0);
-    double x[1] = {2.0}, zero[1] = {0.0}, wide[1] = {0.9}, negative[1] = {-1.0}, nan[1] = {NAN};
+    double x[1] = {2.0};
+    double zero[1] = {0.0};
+    double wide[1] = {0.9};
+    double negative[1] = {-1.0};
+    double nan[1] = {NAN};
     const XLOPER12 *row = call_u(address, 1, x, zero);
     harness_check(row != NULL && row->xltype == xltypeMulti);
     if (row != NULL && row->xltype == xltypeMulti) {
