@@ -13,7 +13,7 @@ The crate has these features:
 
 - `no_std` (disable the default `std` feature).
 - No allocation in the correlations.
-- No unsafe code.
+- No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - `f32` and `f64` inputs and results.
 - The same bits on every platform: all transcendental functions use `libm`.
 - Compounds use names, InChIKeys and PubChem CIDs as keys.
@@ -3897,7 +3897,7 @@ Use positive absolute temperatures. The exception is Antoine: its temperature fo
 
 ## Number types
 
-The sealed `Float` trait gives `f32` and `f64`. Each function computes in `f64` and rounds once to the type that you ask for. A result that `f64` can hold may give `NoValue` in `f32`. `parse_record` stores `f64` coefficients. `record_eval` accepts either type. All transcendental functions use `libm`. The core allocates nothing and forbids unsafe code.
+The sealed `Float` trait gives `f32` and `f64`. Each function computes in `f64` and rounds once to the type that you ask for. A result that `f64` can hold may give `NoValue` in `f32`. `parse_record` stores `f64` coefficients. `record_eval` accepts either type. All transcendental functions use `libm`. The core allocates nothing. No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 
 ## Accuracy
 

@@ -29,7 +29,7 @@ name = "ricemath_chem_props"
 [features]
 default = ["std"]
 std = []
-# AVX2 batch kernels (the only unsafe code of the crate); bit-identical to the scalar kernels.
+# AVX2 and NEON batch kernels. This feature turns unsafe code from forbid to deny; the unsafe code is in src/simd/ only. Bit-identical to the scalar kernels.
 simd = []
 
 # The only dependency (owner decision 2026-11-28: all transcendental math goes through libm, so
