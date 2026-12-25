@@ -20,7 +20,12 @@ fn readme_quick_start_block_1() -> Result<(), Error> {
 /// Given README example blocks, when each is run, then it prints the result that follows it.
 #[test]
 fn readme_examples_print_the_shown_result() -> Result<(), Box<dyn core::error::Error>> {
-    let readme = include_str!("../README.md");
+    let both = [
+        include_str!("../README.md"),
+        include_str!("../docs/guide/numbers-with-an-uncertainty.md"),
+    ]
+    .join("\n");
+    let readme = both.as_str();
     let mut pairs: Vec<(&str, &str)> = Vec::new();
     let mut rest = readme;
     while let Some((_, after)) = rest.split_once("```rust\n") {
@@ -84,7 +89,12 @@ fn readme_examples_print_the_shown_result() -> Result<(), Box<dyn core::error::E
 #[test]
 fn readme_indexes_all_root_functions() {
     let root = include_str!("../src/lib.rs");
-    let readme = include_str!("../README.md");
+    let both = [
+        include_str!("../README.md"),
+        include_str!("../docs/guide/numbers-with-an-uncertainty.md"),
+    ]
+    .join("\n");
+    let readme = both.as_str();
     for export in root.split("pub use ").skip(1) {
         let statement = export.split(';').next().unwrap_or_default();
         let Some((_, names)) = statement.split_once("::") else {
@@ -126,7 +136,12 @@ fn plan_and_spec_allow_density_t_ref_at_tc() {
 /// Given the requested README sections, when rendered, then they appear in task order.
 #[test]
 fn readme_sections_follow_task_order() {
-    let readme = include_str!("../README.md");
+    let both = [
+        include_str!("../README.md"),
+        include_str!("../docs/guide/numbers-with-an-uncertainty.md"),
+    ]
+    .join("\n");
+    let readme = both.as_str();
     let mut remaining = readme;
     for heading in [
         "## Install",
@@ -313,7 +328,12 @@ fn guide_index_covers_readme_tasks() -> Result<(), Box<dyn core::error::Error>> 
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
     assert!(index.contains("## Which function do I need?"));
-    let readme = include_str!("../README.md");
+    let both = [
+        include_str!("../README.md"),
+        include_str!("../docs/guide/numbers-with-an-uncertainty.md"),
+    ]
+    .join("\n");
+    let readme = both.as_str();
     let tasks = readme
         .split("Guides by task:")
         .nth(1)
