@@ -1,8 +1,14 @@
 //! Each C example of docs/c-api.md is compiled, run, and compared with the output block after it.
 #![cfg(test)]
 use core::fmt::Write;
+mod tool_present;
+
+use std::path::PathBuf;
+#[cfg(all(unix, not(target_env = "musl")))]
 use std::fs;
-use std::path::{Path, PathBuf};
+#[cfg(all(unix, not(target_env = "musl")))]
+use std::path::Path;
+#[cfg(all(unix, not(target_env = "musl")))]
 use std::process::Command;
 
 const PAGE: &str = include_str!("../../docs/c-api.md");
@@ -31,6 +37,7 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 /// The static library; the gate builds it first, a plain test run builds it here.
 fn library() -> PathBuf {
     let lib = root().join("target/release/libricemath_chem_props_capi.a");
@@ -50,6 +57,7 @@ fn library() -> PathBuf {
     lib
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn compile_and_run(dir: &Path, name: &str, source: &str) -> String {
     fs::create_dir_all(dir).unwrap_or_default();
     let src = dir.join(format!("{name}.c"));
@@ -74,14 +82,11 @@ fn compile_and_run(dir: &Path, name: &str, source: &str) -> String {
     run.unwrap_or_default()
 }
 
-fn has_cc() -> bool {
-    Command::new("cc").arg("--version").output().is_ok()
-}
-
 /// Given the function sections, when each example runs, then its output is the block after it.
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn each_function_example_prints_the_page_output() {
-    if !has_cc() {
+    if !tool_present::tool_present("cc", "--version") {
         return;
     }
     let examples = blocks("<!-- example -->");
@@ -106,9 +111,10 @@ fn each_function_example_prints_the_page_output() {
 }
 
 /// Given the quick start, when each program runs, then its output is the block after it.
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn quick_start_programs_print_the_page_output() {
-    if !has_cc() {
+    if !tool_present::tool_present("cc", "--version") {
         return;
     }
     let programs = blocks("<!-- program -->");
