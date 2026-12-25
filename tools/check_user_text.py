@@ -25,12 +25,12 @@ FENCE = re.compile(r"^\s*(```|~~~)")
 
 # Work notes in docs/ that no page links to. Each entry is a file name and the reason
 # it is left out of the check. Empty: every checked file is read.
-WORK_NOTES = {}
+WORK_NOTES: dict[str, str] = {}
 
 CITATION_SPEC_GLOB = "spec/*.yaml"
 
 
-def scan_lines(label, lines):
+def scan_lines(label: str, lines: list[str]) -> list[str]:
     """Return findings for lines of plain text (code blocks are skipped by the caller)."""
     found = []
     for number, text in enumerate(lines, 1):
@@ -43,8 +43,8 @@ def scan_lines(label, lines):
     return found
 
 
-def markdown_lines(text):
-    """Yield (number, line) for lines outside fenced code blocks."""
+def markdown_lines(text: str) -> list[str]:
+    """Return the lines outside fenced code blocks; fenced lines become empty."""
     lines = []
     fenced = False
     for line in text.splitlines():
@@ -56,7 +56,7 @@ def markdown_lines(text):
     return lines
 
 
-def citation_lines(text):
+def citation_lines(text: str) -> list[str]:
     """Return the text of citation fields of a spec file, one entry per line."""
     out = []
     lines = text.splitlines()
@@ -66,14 +66,15 @@ def citation_lines(text):
             continue
         indent = len(match.group(1))
         out.append(match.group(3))
-        for follow in lines[index + 1:]:
+        for follow in lines[index + 1 :]:
             if follow.strip() and (len(follow) - len(follow.lstrip())) <= indent:
                 break
             out.append(follow)
     return out
 
 
-def comment_lines(text):
+def comment_lines(text: str) -> list[str]:
+    """Return the text of each doc comment line; other lines become empty."""
     out = []
     for line in text.splitlines():
         match = DOC_COMMENT.match(line)
@@ -81,8 +82,8 @@ def comment_lines(text):
     return out
 
 
-def repo_files(root):
-    """Yield (label, lines) for every checked file under root."""
+def repo_files(root: Path) -> list[tuple[str, list[str]]]:
+    """Return (label, lines) for every checked file under root."""
     root = Path(root)
     names = ["README.md", "CHANGELOG.md"]
     names += [str(p.relative_to(root)) for p in sorted(root.glob("*/README.md"))]
@@ -90,30 +91,33 @@ def repo_files(root):
     for folder in ("docs/pages", "docs/guide", "docs/validation"):
         if (root / folder).is_dir():
             names += [str(p.relative_to(root)) for p in sorted((root / folder).rglob("*.md"))]
+    out = []
     for name in names:
         if name in WORK_NOTES or not (root / name).is_file():
             continue
-        yield name, markdown_lines((root / name).read_text(encoding="utf-8"))
+        out.append((name, markdown_lines((root / name).read_text(encoding="utf-8"))))
     for path in sorted(root.glob(CITATION_SPEC_GLOB)):
-        yield str(path.relative_to(root)), citation_lines(path.read_text(encoding="utf-8"))
+        out.append((str(path.relative_to(root)), citation_lines(path.read_text(encoding="utf-8"))))
     for path in sorted((root / "src").glob("*.rs")):
-        yield str(path.relative_to(root)), comment_lines(path.read_text(encoding="utf-8"))
+        out.append((str(path.relative_to(root)), comment_lines(path.read_text(encoding="utf-8"))))
+    return out
 
 
-def self_test():
+def self_test() -> int:
+    """Check the scanner on fixed samples and on a temporary repository tree."""
     failures = []
 
-    def expect(text, want_findings):
+    def expect(text: str, want_findings: bool) -> None:
         got = scan_lines("sample", text.splitlines())
         if bool(got) != want_findings:
             failures.append((text, got))
 
-    expect("the plan row is done", True)
-    expect("see the plan rows", True)
-    expect("task `CHEMPROPS-INVERSES-MIXTURES-RS` writes this", True)
-    expect("Row CHEMPROPS-AB-CD-EF writes this", True)
-    expect("the names RM-ACCOUNT-OK and RM-LEDGER-FILE are COBOL names", False)
-    expect("the specification is in spec/mixture.yaml", False)
+    expect("the plan row is done", want_findings=True)
+    expect("see the plan rows", want_findings=True)
+    expect("task `CHEMPROPS-INVERSES-MIXTURES-RS` writes this", want_findings=True)
+    expect("Row CHEMPROPS-AB-CD-EF writes this", want_findings=True)
+    expect("the names RM-ACCOUNT-OK and RM-LEDGER-FILE are COBOL names", want_findings=False)
+    expect("the specification is in spec/mixture.yaml", want_findings=False)
 
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -125,7 +129,8 @@ def self_test():
             "Good text.\n```\nplan row inside code is skipped\n```\n", encoding="utf-8"
         )
         (root / "src" / "m.rs").write_text(
-            "//! The tests are in `tests/m.rs`.\n//! Row `CHEMPROPS-INVERSES-MIXTURES-RS` writes this.\n",
+            "//! The tests are in `tests/m.rs`.\n"
+            "//! Row `CHEMPROPS-INVERSES-MIXTURES-RS` writes this.\n",
             encoding="utf-8",
         )
         (root / "spec" / "m.yaml").write_text(
@@ -146,7 +151,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test with --self-test, otherwise check the repository."""
     if "--self-test" in argv:
         return self_test()
     root = Path(__file__).resolve().parent.parent
