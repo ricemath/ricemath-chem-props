@@ -74,12 +74,10 @@ program uncertain_behaviour
   call expect(o%note == 0 .and. len(note_text(o)) == 0, 'no note for a small deviation')
   call joback_tc(measured(400.0_c_double, 1.0e10_c_double), exact(0.2_c_double), o, st)
   call expect(st == 0, 'a wide deviation still succeeds')
-  call expect(note_kind(o) == 0 .or. note_kind(o) == RM_NOTE_NEAR_LIMIT, 'a wide deviation gives a near_limit note or none')
-  print *, st, o%note, note_text(o), o%value
-  if (note_kind(o) == RM_NOTE_NEAR_LIMIT) then
-    call expect(index(note_text(o), 'near_limit') == 1, 'the note text names near_limit')
-    call expect(note_position(o) >= 1, 'the note names an input position')
-  end if
+  call expect(note_kind(o) == RM_NOTE_NEAR_LIMIT, 'a wide deviation gives a near_limit note')
+  call expect(note_text(o) == 'near_limit: tb', 'the note text names near_limit and the input')
+  call expect(note_position(o) == 1, 'the note names input 1')
+  call expect(o%value > 0 .and. o%std_dev > 0, 'the full result is returned with the warning')
 
   if (failures /= 0) error stop 1
   print '(a)', 'uncertain_behaviour ok'
