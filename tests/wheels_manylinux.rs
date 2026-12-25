@@ -107,7 +107,10 @@ fn platform_workflows_keep_template_jobs_and_values() {
                 .collect::<Vec<_>>()
                 .join("\n")
         };
-        assert_eq!(matrix(&workflow), matrix(&source), "{name}");
+        // c-release.yml adds Windows on ARM64 and level builds to the template matrix.
+        if name != "c-release.yml" {
+            assert_eq!(matrix(&workflow), matrix(&source), "{name}");
+        }
         assert!(workflow.contains("LIB_CAPI_PACKAGE: ricemath-chem-props-capi"));
         assert!(!workflow.contains("ricemath-roots"));
         assert!(workflow.contains("GIT_CONFIG_VALUE_1: "));

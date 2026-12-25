@@ -81,3 +81,45 @@ fn docs_have_prebuilt_section() {
     assert!(doc.contains("ricemath-chem-props-capi-<version>-<target>"));
     assert!(doc.contains("sha256sum -c SHA256SUMS.txt"));
 }
+
+#[test]
+fn matrix_has_ten_entries_with_levels() {
+    let text = read(".github/workflows/c-release.yml");
+    let build = text.split("\n  release:\n").next().unwrap_or("");
+    let entries = build.matches("\n          - target: ").count();
+    assert_eq!(entries, 10);
+    assert_eq!(build.matches("level: baseline").count(), 6);
+    assert_eq!(build.matches("level: x86-64-v3").count(), 2);
+    assert_eq!(build.matches("level: x86-64-v4").count(), 2);
+    assert!(build.contains("target: aarch64-pc-windows-msvc"));
+    assert!(build.contains("os: windows-11-arm"));
+}
+
+#[test]
+fn level_builds_remove_fma_and_never_use_native() {
+    let text = read(".github/workflows/c-release.yml");
+    assert!(text.contains("-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!text.contains("target-cpu=native"));
+    assert!(text.contains("built and not run"));
+    assert!(text.contains("-arch=$arch -host_arch=$arch"));
+    assert!(text.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+}
+
+#[test]
+fn release_counts_ten_archives() {
+    let text = read(".github/workflows/c-release.yml");
+    assert!(text.contains("-eq 10"));
+    assert!(!text.contains("-eq 5"));
+    assert!(text.contains("archives=(*.tar.gz *.zip)"));
+}
+
+#[test]
+fn docs_list_archives_normal_first() {
+    let doc = read("docs/c-api.md");
+    let normal = doc
+        .find("| baseline | Normal and recommended |")
+        .unwrap_or(usize::MAX);
+    let v3 = doc.find("| x86-64-v3 |").unwrap_or(0);
+    assert!(normal < v3);
+    assert!(doc.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+}
