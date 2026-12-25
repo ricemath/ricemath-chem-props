@@ -1,8 +1,7 @@
 //! The temperature for a given value: the inverse of the Wagner vapor pressure forms and of the
 //! DIPPR forms 100, 101, 102, 104, 105, 106 and 107, with caller coefficients.
 //!
-//! Status: implemented. Row `CHEMPROPS-INVERSES-MIXTURES-RS` writes this module, its test file
-//! `tests/inverse.rs` and its spec file `spec/inverse.yaml`.
+//! The specification is in `spec/inverse.yaml` and the tests are in `tests/inverse.rs`.
 //!
 //! ```text
 //! pub fn wagner_temperature<T: Float>(coef: &[T; 4], tc: T, pc: T, p: T, t_lo: T, t_hi: T) -> Result<T, Error>
