@@ -657,7 +657,7 @@ CARGO_TARGET_DIR="$PWD/target/pyo3" cargo check --offline --locked $J --manifest
 
 step "Python: source package holds the sources and no built file; install it with no C library and replay"
 python3 -I -c 'import shutil; shutil.rmtree("target/sdist-out", ignore_errors=True)'
-(cd python && CARGO_TARGET_DIR="$REPO/target/pyo3" maturin sdist -q --out "$REPO/target/sdist-out")
+(cd python && CARGO_TARGET_DIR="$REPO/target/pyo3" maturin sdist --out "$REPO/target/sdist-out")
 python3 -I - target/sdist-out <<'SDIST_LISTING'
 import sys
 import tarfile
