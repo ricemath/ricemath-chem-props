@@ -20,6 +20,7 @@ TARGET_NAME = "python/pyo3/src/keep.rs"
 # A declaration line: a return type, then the function name and its parameter list.
 DECLARATION = re.compile(r"^[A-Za-z_][\w ]*?[\s*](rm_chemprops_\w+)\(")
 CRATE = "ricemath_chem_props_capi"
+MAX_WIDTH = 100  # the rustfmt line width, so that `cargo fmt --check` accepts the file
 
 
 def fail(message: str) -> NoReturn:
@@ -56,7 +57,14 @@ def render(functions: list[str]) -> str:
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(functions)}] = [",
     ]
-    lines += [f"    AtomicPtr::new({CRATE}::{name} as *mut ())," for name in functions]
+    for name in functions:
+        inner = f"{CRATE}::{name} as *mut ()"
+        if len(f"    AtomicPtr::new({inner}),") <= MAX_WIDTH:
+            lines.append(f"    AtomicPtr::new({inner}),")
+        elif len(f"        {inner},") <= MAX_WIDTH:
+            lines += ["    AtomicPtr::new(", f"        {inner},", "    ),"]
+        else:
+            lines += ["    AtomicPtr::new(", f"        {CRATE}::{name}", "            as *mut (),", "    ),"]
     lines += ["];", ""]
     return "\n".join(lines)
 

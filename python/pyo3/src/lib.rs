@@ -144,7 +144,10 @@ fn raise_core_error(py: Python<'_>, which: &str) -> PyResult<()> {
 /// The module `pyrmathchemprops._native_pyo3`: every public name of the exception module, every
 /// public function of the ctypes package, and the test hooks.
 #[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
-#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let errors = PyModule::from_code(py, ERRORS_SOURCE, c"_pyo3_errors.py", ERRORS_MODULE)?;
