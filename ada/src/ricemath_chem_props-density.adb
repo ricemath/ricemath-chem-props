@@ -111,24 +111,27 @@ is
             raise U.Uncertain_Error with Message (P.Err);
          end if;
          declare
-            C   : constant Long_Float := F64 (Tc.Value);
-            Tt  : constant Long_Float := F64 (T.Value);
-            W   : constant Long_Float := (C - Tt) / C;
+            C       : constant Long_Float := F64 (Tc.Value);
+            Tt      : constant Long_Float := F64 (T.Value);
+            W       : constant Long_Float := (C - Tt) / C;
             We, Dwe : Long_Float;
          begin
             Pow_E (W, We, Dwe);
             declare
-               Pw  : constant Long_Float := 1.0 + We;
-               Vol : constant Long_Float :=
+               Pw   : constant Long_Float := 1.0 + We;
+               Vol  : constant Long_Float :=
                  ((8.314_462_618_153_24 * C) / F64 (Pc.Value))
                  * N.Power (F64 (Zra.Value), Pw);
-               Dp  : constant Long_Float := Vol * Math.Log (F64 (Zra.Value));
-               Wsd : constant Long_Float :=
+               Dp   : constant Long_Float := Vol * Math.Log (F64 (Zra.Value));
+               Wsd  : constant Long_Float :=
                  U.Linear_Std_Dev ([1.0, 0.0, 0.0, -1.0], V, R);
                Warn : constant String :=
-                 (if U.Below (C, F64 (Tc.Std_Dev), 0.0) then "tc"
-                  elsif U.Below (F64 (Pc.Value), F64 (Pc.Std_Dev), 0.0) then "pc"
-                  elsif U.Below (F64 (Zra.Value), F64 (Zra.Std_Dev), 0.0) then "zra"
+                 (if U.Below (C, F64 (Tc.Std_Dev), 0.0)
+                  then "tc"
+                  elsif U.Below (F64 (Pc.Value), F64 (Pc.Std_Dev), 0.0)
+                  then "pc"
+                  elsif U.Below (F64 (Zra.Value), F64 (Zra.Std_Dev), 0.0)
+                  then "zra"
                   elsif U.Below (Tt, F64 (T.Std_Dev), 0.0)
                     or else C - Tt - 2.0 * Wsd < 0.0
                   then "t"
@@ -165,11 +168,11 @@ is
             raise U.Uncertain_Error with Message (P.Err);
          end if;
          declare
-            C    : constant Long_Float := F64 (Tc.Value);
-            Z    : constant Long_Float := F64 (Zra.Value);
-            Tr   : constant Long_Float := F64 (T_Ref.Value);
-            Vr   : constant Long_Float := F64 (V_Ref.Value);
-            Tt   : constant Long_Float := F64 (T.Value);
+            C                : constant Long_Float := F64 (Tc.Value);
+            Z                : constant Long_Float := F64 (Zra.Value);
+            Tr               : constant Long_Float := F64 (T_Ref.Value);
+            Vr               : constant Long_Float := F64 (V_Ref.Value);
+            Tt               : constant Long_Float := F64 (T.Value);
             We, Dwe, Wr, Dwr : Long_Float;
          begin
             Pow_E ((C - Tt) / C, We, Dwe);
@@ -187,12 +190,15 @@ is
                Rsd  : constant Long_Float :=
                  U.Linear_Std_Dev ([1.0, 0.0, -1.0, 0.0, 0.0], V, R);
                Warn : constant String :=
-                 (if U.Below (C, F64 (Tc.Std_Dev), 0.0) then "tc"
-                  elsif U.Below (Z, F64 (Zra.Std_Dev), 0.0) then "zra"
+                 (if U.Below (C, F64 (Tc.Std_Dev), 0.0)
+                  then "tc"
+                  elsif U.Below (Z, F64 (Zra.Std_Dev), 0.0)
+                  then "zra"
                   elsif U.Below (Tr, F64 (T_Ref.Std_Dev), 0.0)
                     or else C - Tr - 2.0 * Rsd < 0.0
                   then "t_ref"
-                  elsif U.Below (Vr, F64 (V_Ref.Std_Dev), 0.0) then "v_ref"
+                  elsif U.Below (Vr, F64 (V_Ref.Std_Dev), 0.0)
+                  then "v_ref"
                   elsif U.Below (Tt, F64 (T.Std_Dev), 0.0)
                     or else C - Tt - 2.0 * Wsd < 0.0
                   then "t"
@@ -229,38 +235,43 @@ is
             raise U.Uncertain_Error with Message (P.Err);
          end if;
          declare
-            C   : constant Long_Float := F64 (Tc.Value);
-            Tt  : constant Long_Float := F64 (T.Value);
-            Vs  : constant Long_Float := F64 (V_Star.Value);
-            Om  : constant Long_Float := F64 (Omega.Value);
-            Tr  : constant Long_Float := Tt / C;
-            Tr2 : constant Long_Float := Tr * Tr;
-            Wv  : constant Long_Float := (C - Tt) / C;
-            W13 : constant Long_Float := N.Power (Wv, 1.0 / 3.0);
-            V0  : constant Long_Float :=
+            C    : constant Long_Float := F64 (Tc.Value);
+            Tt   : constant Long_Float := F64 (T.Value);
+            Vs   : constant Long_Float := F64 (V_Star.Value);
+            Om   : constant Long_Float := F64 (Omega.Value);
+            Tr   : constant Long_Float := Tt / C;
+            Tr2  : constant Long_Float := Tr * Tr;
+            Wv   : constant Long_Float := (C - Tt) / C;
+            W13  : constant Long_Float := N.Power (Wv, 1.0 / 3.0);
+            V0   : constant Long_Float :=
               (((1.0 + (-1.52816) * W13) + 1.43907 * (W13 * W13))
                + (-0.81446) * Wv)
               + 0.190_454 * (W13 * Wv);
-            Dv0 : constant Long_Float :=
-              -1.52816 / (3.0 * W13 * W13) + 1.43907 * 2.0 / (3.0 * W13)
-              + (-0.81446) + 0.190_454 * 4.0 / 3.0 * W13;
-            Nu  : constant Long_Float :=
+            Dv0  : constant Long_Float :=
+              -1.52816 / (3.0 * W13 * W13)
+              + 1.43907 * 2.0 / (3.0 * W13)
+              + (-0.81446)
+              + 0.190_454 * 4.0 / 3.0 * W13;
+            Nu   : constant Long_Float :=
               ((-0.296_123 + 0.386_914 * Tr) + (-0.042_725_8) * Tr2)
               + (-0.048_064_5) * (Tr2 * Tr);
-            Dn  : constant Long_Float :=
+            Dn   : constant Long_Float :=
               0.386_914 - 2.0 * 0.042_725_8 * Tr - 3.0 * 0.048_064_5 * Tr2;
-            Den : constant Long_Float := Tr - 1.00001;
-            Vd  : constant Long_Float := Nu / Den;
-            Dvd : constant Long_Float := (Dn * Den - Nu) / (Den * Den);
-            F   : constant Long_Float := 1.0 - Om * Vd;
-            Dtr : constant Long_Float := Vs * (-Dv0 * F - V0 * Om * Dvd);
-            Sd  : constant Long_Float :=
+            Den  : constant Long_Float := Tr - 1.00001;
+            Vd   : constant Long_Float := Nu / Den;
+            Dvd  : constant Long_Float := (Dn * Den - Nu) / (Den * Den);
+            F    : constant Long_Float := 1.0 - Om * Vd;
+            Dtr  : constant Long_Float := Vs * (-Dv0 * F - V0 * Om * Dvd);
+            Sd   : constant Long_Float :=
               U.Linear_Std_Dev
                 ([Real (-Tt / (C * C)), 0.0, 0.0, Real (1.0 / C)], V, R);
             Warn : constant String :=
-              (if U.Below (C, F64 (Tc.Std_Dev), 0.0) then "tc"
-               elsif U.Below (Vs, F64 (V_Star.Std_Dev), 0.0) then "v_star"
-               elsif U.Below (Tr, Sd, 0.25) or else Tr + 2.0 * Sd > 0.95
+              (if U.Below (C, F64 (Tc.Std_Dev), 0.0)
+               then "tc"
+               elsif U.Below (Vs, F64 (V_Star.Std_Dev), 0.0)
+               then "v_star"
+               elsif U.Below (Tr, Sd, 0.25)
+                 or else Tr + 2.0 * Sd > 0.95
                  or else U.Below (Tt, F64 (T.Std_Dev), 0.0)
                then "t"
                else "");

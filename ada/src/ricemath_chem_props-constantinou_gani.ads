@@ -28,21 +28,15 @@ package Ricemath_Chem_Props.Constantinou_Gani with SPARK_Mode => Off is
    --  a bad Std_Dev names std_dev). Gradient in plain order. Note near_limit names
    --  an input within two deviations of its limit; unavailable at a pole.
    function Cg_Tc
-     (Sum : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated;
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated;
    function Cg_Pc
-     (Sum : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated;
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated;
    function Cg_Vc
-     (Sum : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated;
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated;
    function Cg_Tb
-     (Sum : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated;
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated;
    function Cg_Tm
-     (Sum : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated;
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated;
    function Cg_Omega
-     (Sum : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated;
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated;
 end Ricemath_Chem_Props.Constantinou_Gani;

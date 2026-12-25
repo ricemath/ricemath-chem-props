@@ -46,6 +46,13 @@ package body Uncertain_Suite is
       [0.0, 0.0, 1.0, 1.0]];
 
 
+   R2 : aliased constant Jb.U.Matrix := [[1.0, 0.5], [0.5, 1.0]];
+   R4 : aliased constant Dn.U.Matrix :=
+     [[1.0, 0.0, 0.0, 0.8],
+      [0.0, 1.0, 0.0, 0.0],
+      [0.0, 0.0, 1.0, 0.0],
+      [0.8, 0.0, 0.0, 1.0]];
+
    function M (V, S : Long_Float) return Vp.U.Measured
    is (Value => V, Std_Dev => S);
 
@@ -455,7 +462,6 @@ package body Uncertain_Suite is
      (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
-      R2   : aliased constant Jb.U.Matrix := [[1.0, 0.5], [0.5, 1.0]];
       Free : constant Jb.U.Propagated :=
         Jb.Joback_Tc ((400.0, 2.0), (0.3, 0.01));
       Tied : constant Jb.U.Propagated :=
@@ -463,11 +469,6 @@ package body Uncertain_Suite is
       G    : Jb.U.Gradient_Array renames Free.Gradient;
       A    : constant Long_Float := G (1) * 2.0;
       B    : constant Long_Float := G (2) * 0.01;
-      R4   : aliased constant Dn.U.Matrix :=
-        [[1.0, 0.0, 0.0, 0.8],
-         [0.0, 1.0, 0.0, 0.0],
-         [0.0, 0.0, 1.0, 0.0],
-         [0.8, 0.0, 0.0, 1.0]];
       Dtied : constant Dn.U.Propagated :=
         Dn.Rackett_Volume
           ((500.0, 1.0), (4.0e6, 1.0e4), (0.27, 0.001), (300.0, 1.0),
