@@ -113,7 +113,7 @@ sub _measured {
 
 sub _uncertain {
     my ( $c_name, $real, $names, $has_record, @args ) = @_;
-    my $record = $has_record ? shift @args : undef;
+    my $rec_obj = $has_record ? shift @args : undef;
     Carp::croak("$c_name: expected @{[ scalar @{$names} ]} arguments") if @args != @{$names};
     my ( @x, @u );
     for my $i ( 0 .. $#args ) {
@@ -122,7 +122,7 @@ sub _uncertain {
         push @u, $d;
     }
     my ( $value, $std_dev, $note, $gradient )
-        = Math::RiceMath::ChemProps::FFI::propagate( $c_name . '_propagate', $real, $record, \@x, \@u );
+        = Math::RiceMath::ChemProps::FFI::propagate( $c_name . '_propagate', $real, $rec_obj, \@x, \@u );
     my ( $kind, $input ) = ( $note % 256, int( $note / 256 ) - 1 );
     if ( $kind == 2 ) {
         Math::RiceMath::ChemProps::Error::NoValue->throw(

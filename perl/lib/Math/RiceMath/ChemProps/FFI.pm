@@ -159,7 +159,7 @@ sub _fail {
 # Calls the C propagation entry: values x, deviations u (same length), optional record first.
 # Returns ( value, std_dev, note, gradient array reference ).
 sub propagate {
-    my ( $name, $real, $record, $x, $u ) = @_;
+    my ( $name, $real, $rec_obj, $x, $u ) = @_;
     require FFI::Platypus::Buffer;
     my $pack = $real eq 'float' ? 'f' : 'd';
     my $size = length pack $pack, 0;
@@ -168,12 +168,12 @@ sub propagate {
     my $out      = "\0" x ( 3 * $size );
     my $key      = "$name:propagate";
     $FUNCTION{$key} //= _ffi()->function(
-        $name => [ ( $record ? ($RECORD) : () ), ('opaque') x 5, $DETAIL ] => 'sint32' );
+        $name => [ ( $rec_obj ? ($RECORD) : () ), ('opaque') x 5, $DETAIL ] => 'sint32' );
     my $detail = Math::RiceMath::ChemProps::FFI::Detail->new;
     my @pointer
         = map { FFI::Platypus::Buffer::scalar_to_pointer($_) } $xs, $us, $out, $gradient;
     my $code = $FUNCTION{$key}->call(
-        ( $record ? ($record) : () ),
+        ( $rec_obj ? ($rec_obj) : () ),
         $pointer[0], $pointer[1], undef, $pointer[2], $pointer[3], $detail
     );
     return _fail( $code, $detail ) if $code != 0;
