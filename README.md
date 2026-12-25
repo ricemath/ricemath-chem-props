@@ -5187,3 +5187,7 @@ Not in this language: record_eval_propagate, record_eval_u, eucken_conductivity_
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+<!-- bibliography:start -->
+Sources: 33 of 165 public functions show a complete source and method; the rest are listed with a reason. See [the bibliography](docs/pages/bibliography.md).
+<!-- bibliography:end -->

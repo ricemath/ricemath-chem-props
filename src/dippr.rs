@@ -83,6 +83,7 @@ use crate::float::Float;
 /// # See also
 ///
 /// [`dippr_101`] for a related calculation.
+// only a paid standard; closed by the owner's decision of 2026-12-25
 pub fn dippr_100<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
     let [a, b, cc, d, e] = finite_array("c", c)?;
     let t = positive("t", t)?;
@@ -118,6 +119,7 @@ pub fn dippr_100<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`dippr_102`] for a related calculation.
+// only a paid standard; closed by the owner's decision of 2026-12-25
 pub fn dippr_101<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
     let [a, b, cc, d, e] = finite_array("c", c)?;
     let t = positive("t", t)?;
@@ -155,6 +157,7 @@ pub fn dippr_101<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`dippr_104`] for a related calculation.
+// only a paid standard; closed by the owner's decision of 2026-12-25
 pub fn dippr_102<T: Float>(c: &[T; 4], t: T) -> Result<T, Error> {
     let [a, b, cc, d] = finite_array("c", c)?;
     let t = positive("t", t)?;
@@ -190,6 +193,7 @@ pub fn dippr_102<T: Float>(c: &[T; 4], t: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`dippr_105`] for a related calculation.
+// only a paid standard; closed by the owner's decision of 2026-12-25
 pub fn dippr_104<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
     let [a, b, cc, d, e] = finite_array("c", c)?;
     let t = positive("t", t)?;
@@ -229,6 +233,7 @@ pub fn dippr_104<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`dippr_106`] for a related calculation.
+// only a paid standard; closed by the owner's decision of 2026-12-25
 pub fn dippr_105<T: Float>(c: &[T; 4], t: T) -> Result<T, Error> {
     let [a, b, cc, d] = finite_array("c", c)?;
     if b <= 0.0 || cc <= 0.0 {
@@ -269,6 +274,7 @@ pub fn dippr_105<T: Float>(c: &[T; 4], t: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`dippr_107`] for a related calculation.
+// only a paid standard; closed by the owner's decision of 2026-12-25
 pub fn dippr_106<T: Float>(c: &[T; 5], tc: T, t: T) -> Result<T, Error> {
     let [a, b, cc, d, e] = finite_array("c", c)?;
     let tc = positive("tc", tc)?;
@@ -311,6 +317,7 @@ pub fn dippr_106<T: Float>(c: &[T; 5], tc: T, t: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`dippr_100`] for a related calculation.
+// only a paid standard; closed by the owner's decision of 2026-12-25
 pub fn dippr_107<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
     let [a, b, cc, d, e] = finite_array("c", c)?;
     if cc <= 0.0 || e <= 0.0 {
