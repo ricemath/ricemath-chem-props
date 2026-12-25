@@ -2019,6 +2019,26 @@ Not in this language: Compound::new..
 
 - **Method:** The Watson scaling law, `h = h_ref ((tc - t) / (tc - t_ref))^n`.
 
+## Numbers with an uncertainty
+
+Plain calls do not change. The scalar functions of [the uncertainty scope](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/uncertainty-scope.md) also take `{ value => ..., std_dev => ... }` records in place of numbers, in the same argument order. The module looks for records only after it finds an argument that is not a plain number. Both calls, side by side:
+
+```perl
+use Math::RiceMath::ChemProps qw(lorentz_sigma);
+my $plain = lorentz_sigma( 3, 4 );    # 3.5, a plain number
+my $r     = lorentz_sigma( { value => 3, std_dev => 0.1 }, { value => 4, std_dev => 0.1 } );
+# $r->{value} is 3.5, $r->{std_dev} is 0.0707..., $r->{gradient} is [ 0.5, 0.5 ]
+```
+
+The measured inputs are independent: the variance is the sum of `(gradient[i] * std_dev[i])^2`. A plain number, or a record with `std_dev` 0, is exact. For correlated inputs, use the gradient with the covariance sum. The variance is the sum over i and j of `gradient[i] * gradient[j] * std_dev[i] * std_dev[j] * r[i][j]`. With both deviations 0.1 and full correlation, `std_dev` is `abs(0.5 * 0.1 + 0.5 * 0.1)`, which is 0.1. Independent inputs give 0.0707...
+
+```perl
+my ( $g, $s ) = ( $r->{gradient}, 0.1 );
+my $correlated = abs( $g->[0] * $s + $g->[1] * $s );    # 0.1
+```
+
+An input whose interval of two standard deviations leaves its range makes the call `carp` a `near_limit` warning that names the input. The result is still returned. A nominal value out of range, a negative, infinite or NaN `std_dev`, and a RiceMath `Uncertain` object throw an error. An `Uncertain` object is refused because its correlations would be lost. Functions that take arrays stay plain.
+
 ## Errors
 
 A failed call throws an object. Its class is `Math::RiceMath::ChemProps::Error` or one of its subclasses, all in the namespace `Math::RiceMath::ChemProps::Error::`:

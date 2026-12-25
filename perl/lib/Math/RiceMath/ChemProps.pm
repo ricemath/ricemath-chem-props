@@ -3,7 +3,9 @@ package Math::RiceMath::ChemProps;
 use strict;
 use warnings;
 
+use Carp qw(carp);
 use Exporter 'import';
+use Scalar::Util                     qw(blessed looks_like_number);
 use Math::RiceMath::ChemProps::Error ();
 use Math::RiceMath::ChemProps::FFI   ();
 use Symbol                           qw(qualify_to_ref);
@@ -64,6 +66,82 @@ my @TABLE = (
     [ 'pitzer_enthalpy',                                   'tc omega t' ],
 );
 
+# Functions that accept { value => ..., std_dev => ... } records (scalar inputs, scalar output).
+my %UNCERTAIN = map { $_ => 1 } qw(
+    cg_tc cg_pc cg_vc cg_tb cg_tm cg_omega rackett_volume rackett_volume_ref costald_volume
+    joback_tb joback_tm joback_tc joback_pc joback_vc joback_hf joback_gf joback_hvap joback_hfus
+    lydersen_tc lydersen_pc lydersen_vc letsou_stiel_viscosity chapman_enskog_viscosity
+    sato_riedel_conductivity eucken_conductivity eucken_modified_conductivity antoine_pressure
+    antoine_temperature lee_kesler_pressure ambrose_walton_pressure acentric_factor
+    lee_kesler_acentric watson_enthalpy pitzer_enthalpy riedel_enthalpy chen_enthalpy
+    lorentz_sigma berthelot_epsilon record_eval
+);
+
+sub _invalid {
+    my ( $position, $field, $reason ) = @_;
+    return Math::RiceMath::ChemProps::Error::InvalidInput->throw(
+        status    => 1 + 256 * ( $position + 1 ),
+        kind      => 1,
+        kind_name => 'invalid_input',
+        field     => $field,
+        reason    => $reason,
+        position  => $position,
+    );
+}
+
+sub _finite {
+    my ($v) = @_;
+    return looks_like_number($v) && $v == $v && $v != 9**9**9 && $v != -9**9**9;
+}
+
+# Splits one argument into ( value, std_dev ); the argument is a plain number or a record.
+sub _measured {
+    my ( $arg, $position, $name ) = @_;
+    return ( $arg, 0 ) if !ref $arg;
+    _invalid( $position, $name,
+        'a RiceMath Uncertain object loses its correlations; pass { value => ..., std_dev => ... } records and use the gradient'
+    ) if blessed($arg) && $arg->isa('Math::RiceMath::Uncertain');
+    _invalid( $position, $name, 'must be a number or a { value => ..., std_dev => ... } record' )
+        if ref $arg ne 'HASH' || grep { $_ ne 'value' && $_ ne 'std_dev' } keys %{$arg};
+    _invalid( $position, $name, 'record needs a number in value' )
+        if !exists $arg->{value} || !looks_like_number( $arg->{value} );
+    my $dev = $arg->{std_dev} // 0;
+    _invalid( $position, 'std_dev', 'must be finite and not negative' )
+        if !_finite($dev) || $dev < 0;
+    return ( $arg->{value}, $dev );
+}
+
+sub _uncertain {
+    my ( $c_name, $real, $names, $has_record, @args ) = @_;
+    my $rec_obj = $has_record ? shift @args : undef;
+    Carp::croak("$c_name: expected @{[ scalar @{$names} ]} arguments") if @args != @{$names};
+    my ( @x, @u );
+    for my $i ( 0 .. $#args ) {
+        my ( $v, $d ) = _measured( $args[$i], $i, $names->[$i] );
+        push @x, $v;
+        push @u, $d;
+    }
+    my ( $value, $std_dev, $note, $gradient )
+        = Math::RiceMath::ChemProps::FFI::propagate( $c_name . '_propagate',
+        $real, $rec_obj, \@x, \@u );
+    my ( $kind, $input ) = ( $note % 256, int( $note / 256 ) - 1 );
+    if ( $kind == 2 ) {
+        Math::RiceMath::ChemProps::Error::NoValue->throw(
+            status    => 2,
+            kind      => 2,
+            kind_name => 'no_value',
+            field     => $names->[$input] // q{},
+            reason    => 'unavailable: the output has no usable value near a jump',
+        );
+    }
+    if ( $kind == 1 ) {
+        my $at = $names->[$input] // q{?};
+        carp
+            "near_limit: input $at has an interval of two standard deviations that leaves its range, or a nearby seam is a corner";
+    }
+    return { value => $value, std_dev => $std_dev, gradient => $gradient };
+}
+
 for my $row (@TABLE) {
     my @specs = split q{ }, $row->[1];
     for my $name ( split q{ }, $row->[0] ) {
@@ -71,9 +149,22 @@ for my $row (@TABLE) {
         for my $twin ( [ $name, 'double' ], [ $name . '_f32', 'float' ] ) {
             my ( $perl_name, $real ) = @{$twin};
             my $c_name = 'rm_chemprops_' . $perl_name;
-            *{ qualify_to_ref( $perl_name, __PACKAGE__ ) } = sub {
+            my $plain  = sub {
                 return Math::RiceMath::ChemProps::FFI::call( $c_name, $real, \@specs, @_ );
             };
+            my $code = $plain;
+            if ( $UNCERTAIN{$name} ) {
+                my $has_record = $specs[0] =~ /[@]\z/msx ? 1 : 0;
+                my @names      = map {s/[@]\z//msxr} @specs[ $has_record .. $#specs ];
+                $code = sub {
+                    for my $i ( $has_record .. $#_ ) {
+                        return _uncertain( $c_name, $real, \@names, $has_record, @_ )
+                            if ref $_[$i];
+                    }
+                    return $plain->(@_);
+                };
+            }
+            *{ qualify_to_ref( $perl_name, __PACKAGE__ ) } = $code;
             push @EXPORT_OK, $perl_name;
         }
     }

@@ -8,6 +8,8 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased
 
+- New in Perl: each in-scope scalar function takes `{ value => ..., std_dev => ... }` records in place of numbers, in the same argument order, and gives `{ value, std_dev, gradient }`. Plain calls do not change.
+
 - Add a gate test that every function with an uncertainty form in the C header has a measured form in Ada, and add a plain and a measured call example for each to the Ada page.
 
 - New in Ada: `Measured` overloads (value, standard deviation, gradient and note) for 19 more functions: `Cg_Tc`, `Cg_Pc`, `Cg_Vc`, `Cg_Tb`, `Cg_Tm`, `Cg_Omega`, `Rackett_Volume`, `Rackett_Volume_Ref`, `Costald_Volume`, the nine `Joback_*` sums functions and `Lydersen_Tc`. 
