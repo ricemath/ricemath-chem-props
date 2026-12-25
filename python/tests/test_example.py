@@ -72,6 +72,7 @@ def test_document_sections_and_api() -> None:
         "Why ctypes",
         "Setup",
         "API",
+        "Measured inputs",
         "Threads",
         "Equal bits",
         "Example",

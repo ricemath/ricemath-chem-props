@@ -35,7 +35,8 @@ diff('value exports (chem-props.js, chem-props.d.ts)', actual, typed);
 
 // The members of `Functions` are the keys of `f64`.
 const body = /export interface Functions \{([\s\S]*?)^\}/m.exec(types);
-const members = body ? [...body[1].matchAll(/^ {2}([A-Za-z_$][\w$]*)\(/gm)].map((x) => x[1]) : [];
+const members = body ? [...body[1].matchAll(/^ {2}([A-Za-z_$][\w$]*)\(/gm)].map((x) => x[1])
+  .filter((n) => n !== 'propagate') : [];
 if (members.length === 0) problems.push('no members of Functions found in chem-props.d.ts');
 const { load } = await import(new URL('chem-props.js', dir).href);
 const m = await load(readFileSync(wasmPath));
