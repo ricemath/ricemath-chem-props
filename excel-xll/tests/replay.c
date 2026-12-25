@@ -18,23 +18,40 @@ static const char *const functions[] = {
     "shomate_entropy", "letsou_stiel_viscosity", "chapman_enskog_viscosity", "sato_riedel_conductivity", "eucken_conductivity", "eucken_modified_conductivity", "antoine_pressure", "antoine_temperature",
     "wagner_pressure", "wagner36_pressure", "lee_kesler_pressure", "ambrose_walton_pressure", "acentric_factor", "lee_kesler_acentric", "watson_enthalpy", "pitzer_enthalpy", "riedel_enthalpy", "chen_enthalpy", "parse_record", "record_eval"
 };
-void coverage(void) {
+static int has_symbol(const UdfRow *rows, size_t row_count, const char *name) {
+    char exported[160]; (void)snprintf(exported, sizeof exported, "xll_%s", name);
+    for (size_t i = 0; i < row_count; ++i) { if (strcmp(exported, rows[i].symbol) == 0) { return 1; } }
+    return 0;
+}
+static int ends_with(const char *name, const char *tail) {
+    size_t len = strlen(name);
+    size_t tail_len = strlen(tail);
+    return len > tail_len && strcmp(name + len - tail_len, tail) == 0;
+}
+static int plain_name(const char *name) {
+    return strstr(name, "_f32") == NULL && strcmp(name, "error_kind") != 0 && !ends_with(name, "_u") && !ends_with(name, "_propagate");
+}
+static int uncertain_name(const char *name) { return ends_with(name, "_u") && strstr(name, "_f32") == NULL; }
+/* Count the declarations of a header that pass the filter; each one must be a registered UDF, and a missing one is named. */
+static unsigned scan_header(const char *path, int (*wanted)(const char *)) {
     size_t row_count = 0; const UdfRow *rows = harness_rows(&row_count);
-    FILE *file = fopen("capi/include/ricemath_chemprops.h", "r"); harness_check(file != NULL);
-    if (file == NULL) { return; }
+    FILE *file = fopen(path, "r"); harness_check(file != NULL);
+    if (file == NULL) { return 0; }
     char line[2048]; unsigned count = 0;
     while (fgets(line, sizeof line, file) != NULL) {
         char name[128];
-        if (sscanf(line, "int32_t rm_chemprops_%127[^ (]", name) != 1 || strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
-        /* Uncertainty forms are not in this language: only the plain names are UDFs. */
-        size_t len = strlen(name);
-        if ((len > 2 && strcmp(name + len - 2, "_u") == 0) || (len > 10 && strcmp(name + len - 10, "_propagate") == 0)) { continue; }
-        char exported[160]; (void)snprintf(exported, sizeof exported, "xll_%s", name);
-        int found = 0;
-        for (size_t i = 0; i < row_count; ++i) { if (strcmp(exported, rows[i].symbol) == 0) { found = 1; break; } }
-        if (!found) { printf("Missing UDF for rm_chemprops_%s\n", name); } harness_check(found); ++count;
+        if (sscanf(line, "int32_t rm_chemprops_%127[^ (]", name) != 1 || !wanted(name)) { continue; }
+        int found = has_symbol(rows, row_count, name);
+        if (!found) { printf("Missing UDF for rm_chemprops_%s\n", name); }
+        harness_check(found); ++count;
     }
-    harness_check(count == 74); harness_check(fclose(file) == 0);
+    harness_check(fclose(file) == 0);
+    return count;
+}
+void coverage(void) {
+    harness_check(scan_header("capi/include/ricemath_chemprops.h", plain_name) == 74);
+    /* Each uncertain form of the second header must be a registered UDF. */
+    harness_check(scan_header("capi/include/ricemath_chemprops_uncertain.h", uncertain_name) == 39);
 }
 static size_t unhex(char *text, double *out, size_t capacity) {
     size_t n = 0;
