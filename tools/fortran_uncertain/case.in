@@ -1,0 +1,3 @@
+    case ('@NAME@')
+      call @NAME@(@MS@, mo, status)
+      call @NAME@(@XS@, plain, pstatus)

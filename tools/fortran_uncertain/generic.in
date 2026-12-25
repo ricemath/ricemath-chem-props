@@ -1,0 +1,5 @@
+  public :: @NAME@
+  interface @NAME@
+    procedure :: plain_@NAME@
+    module procedure @NAME@_m
+  end interface @NAME@

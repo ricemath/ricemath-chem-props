@@ -20,7 +20,17 @@ fn nuget_workflow_publishes_only_on_version_tags_with_pinned_actions() {
             .filter_map(|line| line.trim().strip_prefix("- target: ").map(str::to_owned))
             .collect::<Vec<_>>()
     };
-    assert_eq!(targets(&nuget), targets(&release));
+    // The C release adds Windows on ARM64 and level builds of the same targets.
+    let mut release_targets = targets(&release);
+    release_targets.retain(|target| target != "aarch64-pc-windows-msvc");
+    release_targets.dedup_by(|b, a| a == b);
+    let mut seen = Vec::new();
+    release_targets.retain(|target| {
+        let new = !seen.contains(target);
+        seen.push(target.clone());
+        new
+    });
+    assert_eq!(targets(&nuget), release_targets);
     assert!(nuget.contains("tags: ['v*']"));
     assert!(nuget.contains("workflow_dispatch:"));
     assert!(nuget.contains("environment: nuget"));

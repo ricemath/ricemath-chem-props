@@ -8,6 +8,8 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 ## Unreleased
 
 - New in R: a user page at `r/README.md` with install, one example with its real output, how to read an error and each function; the gate now builds the package and runs its tests (the account email in DESCRIPTION is set so the package installs).
+- New in the Fortran binding: the module `ricemath_chemprops_uncertain` gives each scalar function a generic of the same name that takes `measured` numbers (`value`, `std_dev`) in plain order, with an optional correlation matrix, and returns the value, the standard deviation, the gradient and a note (`note_text`). Plain calls do not change.
+- New: the C release has archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 on Linux and Windows. The normal archive stays baseline.
 - New in JavaScript and WebAssembly: each in-scope scalar member takes `{ value, stdDev }` records in place of numbers, in the same argument order, and gives `value`, `stdDev`, `gradient`, `warnings` and `nearLimitInputs`; `propagate(name, values, correlation)` takes a correlation matrix. Plain calls do not change. The module exports `rm_chemprops_wasm_propagate`.
 
 - New in the R package: the 38 scalar functions that have a C `_propagate` entry accept S3 objects of class `uncertain` mixed with plain numbers, in the existing argument order. The class supplies `nominal()`, `std_dev()`, optionally `covariance()`, and its own operators; no new Imports entry. Results are rebuilt from the nominal value and the full gradient. A near-limit input signals a `near_limit` warning; an unavailable output or a bad `std_dev` is a `chemprops_error`. Array inputs reject uncertain numbers with a `chemprops_error`. Plain calls are unchanged.
