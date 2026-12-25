@@ -1970,4 +1970,485 @@ public final class ChemProps {
   private static final class VersionHolder {
     static final String TEXT = Native.versionText();
   }
-}
+
+  private static Propagated propagate(
+      String function, String[] names, ChempropsRecord record, double[] x, double[] u, double[] r) {
+    return Native.propagate(function, names, record, x, u, r);
+  }
+
+  /**
+   * Propagates standard deviations through {@code cg_tc} with the C function {@code rm_chemprops_cg_tc_propagate}.
+   *
+   * @param x the 1 input values, in the order sum
+   * @param u the 1 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated cgTcPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_cg_tc_propagate", new String[] {"sum"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code cg_pc} with the C function {@code rm_chemprops_cg_pc_propagate}.
+   *
+   * @param x the 1 input values, in the order sum
+   * @param u the 1 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated cgPcPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_cg_pc_propagate", new String[] {"sum"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code cg_vc} with the C function {@code rm_chemprops_cg_vc_propagate}.
+   *
+   * @param x the 1 input values, in the order sum
+   * @param u the 1 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated cgVcPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_cg_vc_propagate", new String[] {"sum"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code cg_tb} with the C function {@code rm_chemprops_cg_tb_propagate}.
+   *
+   * @param x the 1 input values, in the order sum
+   * @param u the 1 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated cgTbPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_cg_tb_propagate", new String[] {"sum"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code cg_tm} with the C function {@code rm_chemprops_cg_tm_propagate}.
+   *
+   * @param x the 1 input values, in the order sum
+   * @param u the 1 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated cgTmPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_cg_tm_propagate", new String[] {"sum"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code cg_omega} with the C function {@code rm_chemprops_cg_omega_propagate}.
+   *
+   * @param x the 1 input values, in the order sum
+   * @param u the 1 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated cgOmegaPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_cg_omega_propagate", new String[] {"sum"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code rackett_volume} with the C function {@code rm_chemprops_rackett_volume_propagate}.
+   *
+   * @param x the 4 input values, in the order tc, pc, zra, t
+   * @param u the 4 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated rackettVolumePropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_rackett_volume_propagate", new String[] {"tc", "pc", "zra", "t"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code rackett_volume_ref} with the C function {@code rm_chemprops_rackett_volume_ref_propagate}.
+   *
+   * @param x the 5 input values, in the order tc, zra, tRef, vRef, t
+   * @param u the 5 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated rackettVolumeRefPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_rackett_volume_ref_propagate", new String[] {"tc", "zra", "t_ref", "v_ref", "t"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code costald_volume} with the C function {@code rm_chemprops_costald_volume_propagate}.
+   *
+   * @param x the 4 input values, in the order tc, vStar, omega, t
+   * @param u the 4 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated costaldVolumePropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_costald_volume_propagate", new String[] {"tc", "v_star", "omega", "t"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code joback_tb} with the C function {@code rm_chemprops_joback_tb_propagate}.
+   *
+   * @param x the 1 input values, in the order sum
+   * @param u the 1 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated jobackTbPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_joback_tb_propagate", new String[] {"sum"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code joback_tm} with the C function {@code rm_chemprops_joback_tm_propagate}.
+   *
+   * @param x the 1 input values, in the order sum
+   * @param u the 1 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated jobackTmPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_joback_tm_propagate", new String[] {"sum"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code joback_tc} with the C function {@code rm_chemprops_joback_tc_propagate}.
+   *
+   * @param x the 2 input values, in the order tb, sum
+   * @param u the 2 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated jobackTcPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_joback_tc_propagate", new String[] {"tb", "sum"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code joback_pc} with the C function {@code rm_chemprops_joback_pc_propagate}.
+   *
+   * @param x the 2 input values, in the order atoms, sum
+   * @param u the 2 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated jobackPcPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_joback_pc_propagate", new String[] {"atoms", "sum"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code joback_vc} with the C function {@code rm_chemprops_joback_vc_propagate}.
+   *
+   * @param x the 1 input values, in the order sum
+   * @param u the 1 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated jobackVcPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_joback_vc_propagate", new String[] {"sum"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code joback_hf} with the C function {@code rm_chemprops_joback_hf_propagate}.
+   *
+   * @param x the 1 input values, in the order sum
+   * @param u the 1 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated jobackHfPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_joback_hf_propagate", new String[] {"sum"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code joback_gf} with the C function {@code rm_chemprops_joback_gf_propagate}.
+   *
+   * @param x the 1 input values, in the order sum
+   * @param u the 1 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated jobackGfPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_joback_gf_propagate", new String[] {"sum"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code joback_hvap} with the C function {@code rm_chemprops_joback_hvap_propagate}.
+   *
+   * @param x the 1 input values, in the order sum
+   * @param u the 1 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated jobackHvapPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_joback_hvap_propagate", new String[] {"sum"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code joback_hfus} with the C function {@code rm_chemprops_joback_hfus_propagate}.
+   *
+   * @param x the 1 input values, in the order sum
+   * @param u the 1 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated jobackHfusPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_joback_hfus_propagate", new String[] {"sum"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code lydersen_tc} with the C function {@code rm_chemprops_lydersen_tc_propagate}.
+   *
+   * @param x the 2 input values, in the order tb, sum
+   * @param u the 2 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated lydersenTcPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_lydersen_tc_propagate", new String[] {"tb", "sum"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code lydersen_pc} with the C function {@code rm_chemprops_lydersen_pc_propagate}.
+   *
+   * @param x the 2 input values, in the order mw, sum
+   * @param u the 2 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated lydersenPcPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_lydersen_pc_propagate", new String[] {"mw", "sum"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code lydersen_vc} with the C function {@code rm_chemprops_lydersen_vc_propagate}.
+   *
+   * @param x the 1 input values, in the order sum
+   * @param u the 1 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated lydersenVcPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_lydersen_vc_propagate", new String[] {"sum"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code letsou_stiel_viscosity} with the C function {@code rm_chemprops_letsou_stiel_viscosity_propagate}.
+   *
+   * @param x the 5 input values, in the order tc, pc, omega, mw, t
+   * @param u the 5 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated letsouStielViscosityPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_letsou_stiel_viscosity_propagate", new String[] {"tc", "pc", "omega", "mw", "t"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code chapman_enskog_viscosity} with the C function {@code rm_chemprops_chapman_enskog_viscosity_propagate}.
+   *
+   * @param x the 4 input values, in the order mw, sigma, epsK, t
+   * @param u the 4 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated chapmanEnskogViscosityPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_chapman_enskog_viscosity_propagate", new String[] {"mw", "sigma", "eps_k", "t"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code sato_riedel_conductivity} with the C function {@code rm_chemprops_sato_riedel_conductivity_propagate}.
+   *
+   * @param x the 4 input values, in the order tc, tb, mw, t
+   * @param u the 4 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated satoRiedelConductivityPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_sato_riedel_conductivity_propagate", new String[] {"tc", "tb", "mw", "t"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code eucken_conductivity} with the C function {@code rm_chemprops_eucken_conductivity_propagate}.
+   *
+   * @param x the 3 input values, in the order mw, cv, eta
+   * @param u the 3 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated euckenConductivityPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_eucken_conductivity_propagate", new String[] {"mw", "cv", "eta"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code eucken_modified_conductivity} with the C function {@code rm_chemprops_eucken_modified_conductivity_propagate}.
+   *
+   * @param x the 3 input values, in the order mw, cv, eta
+   * @param u the 3 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated euckenModifiedConductivityPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_eucken_modified_conductivity_propagate", new String[] {"mw", "cv", "eta"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code antoine_pressure} with the C function {@code rm_chemprops_antoine_pressure_propagate}.
+   *
+   * @param x the 4 input values, in the order a, b, c, t
+   * @param u the 4 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated antoinePressurePropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_antoine_pressure_propagate", new String[] {"a", "b", "c", "t"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code antoine_temperature} with the C function {@code rm_chemprops_antoine_temperature_propagate}.
+   *
+   * @param x the 4 input values, in the order a, b, c, p
+   * @param u the 4 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated antoineTemperaturePropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_antoine_temperature_propagate", new String[] {"a", "b", "c", "p"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code lee_kesler_pressure} with the C function {@code rm_chemprops_lee_kesler_pressure_propagate}.
+   *
+   * @param x the 4 input values, in the order tc, pc, omega, t
+   * @param u the 4 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated leeKeslerPressurePropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_lee_kesler_pressure_propagate", new String[] {"tc", "pc", "omega", "t"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code ambrose_walton_pressure} with the C function {@code rm_chemprops_ambrose_walton_pressure_propagate}.
+   *
+   * @param x the 4 input values, in the order tc, pc, omega, t
+   * @param u the 4 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated ambroseWaltonPressurePropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_ambrose_walton_pressure_propagate", new String[] {"tc", "pc", "omega", "t"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code acentric_factor} with the C function {@code rm_chemprops_acentric_factor_propagate}.
+   *
+   * @param x the 2 input values, in the order pc, psat
+   * @param u the 2 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated acentricFactorPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_acentric_factor_propagate", new String[] {"pc", "psat"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code lee_kesler_acentric} with the C function {@code rm_chemprops_lee_kesler_acentric_propagate}.
+   *
+   * @param x the 3 input values, in the order tc, pc, tb
+   * @param u the 3 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated leeKeslerAcentricPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_lee_kesler_acentric_propagate", new String[] {"tc", "pc", "tb"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code watson_enthalpy} with the C function {@code rm_chemprops_watson_enthalpy_propagate}.
+   *
+   * @param x the 5 input values, in the order tc, tRef, hRef, n, t
+   * @param u the 5 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated watsonEnthalpyPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_watson_enthalpy_propagate", new String[] {"tc", "t_ref", "h_ref", "n", "t"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code pitzer_enthalpy} with the C function {@code rm_chemprops_pitzer_enthalpy_propagate}.
+   *
+   * @param x the 3 input values, in the order tc, omega, t
+   * @param u the 3 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated pitzerEnthalpyPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_pitzer_enthalpy_propagate", new String[] {"tc", "omega", "t"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code riedel_enthalpy} with the C function {@code rm_chemprops_riedel_enthalpy_propagate}.
+   *
+   * @param x the 3 input values, in the order tc, pc, tb
+   * @param u the 3 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated riedelEnthalpyPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_riedel_enthalpy_propagate", new String[] {"tc", "pc", "tb"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code chen_enthalpy} with the C function {@code rm_chemprops_chen_enthalpy_propagate}.
+   *
+   * @param x the 3 input values, in the order tc, pc, tb
+   * @param u the 3 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated chenEnthalpyPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_chen_enthalpy_propagate", new String[] {"tc", "pc", "tb"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code lorentz_sigma} with the C function {@code rm_chemprops_lorentz_sigma_propagate}.
+   *
+   * @param x the 2 input values, in the order sigmaI, sigmaJ
+   * @param u the 2 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated lorentzSigmaPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_lorentz_sigma_propagate", new String[] {"sigma_i", "sigma_j"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code berthelot_epsilon} with the C function {@code rm_chemprops_berthelot_epsilon_propagate}.
+   *
+   * @param x the 3 input values, in the order epsI, epsJ, kIj
+   * @param u the 3 standard deviations
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated berthelotEpsilonPropagate(double[] x, double[] u, double[] r) {
+    return propagate("rm_chemprops_berthelot_epsilon_propagate", new String[] {"eps_i", "eps_j", "k_ij"}, null, x, u, r);
+  }
+  /**
+   * Propagates standard deviations through {@code record_eval} with the C function {@code rm_chemprops_record_eval_propagate}.
+   *
+   * @param record a record from {@link #parseRecord(String)}
+   * @param x the 1 input value t
+   * @param u the 1 standard deviation
+   * @param r the row-major correlation matrix, or {@code null} for independent inputs
+   * @return the nominal value, standard deviation, gradient and warnings
+   * @throws ChempropsException when the C library rejects an input
+   */
+  public static Propagated recordEvalPropagate(
+      ChempropsRecord record, double[] x, double[] u, double[] r) {
+    return propagate(
+        "rm_chemprops_record_eval_propagate",
+        new String[] {"t"},
+        Objects.requireNonNull(record, "record"),
+        x,
+        u,
+        r);
+  }}
