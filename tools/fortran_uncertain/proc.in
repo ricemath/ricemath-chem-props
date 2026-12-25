@@ -1,0 +1,28 @@
+  subroutine @NAME@_m(@ARGS@, out, status, field, corr)
+@DECLS@
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(inout), optional :: field
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=16), parameter :: rm_names(@N@) = [character(len=16) :: @NAMES@]
+    real(c_double) :: rm_x(@N@), rm_u(@N@), rm_g(max_inputs)
+    real(c_double), target :: rm_flat(max_inputs * max_inputs)
+    type(measured_out_c) :: rm_c
+    type(rm_detail_c) :: rm_d
+    logical :: rm_ok
+    rm_x = [@XS@]
+    rm_u = [@US@]
+    call pack_corr(@N@, corr, rm_flat, rm_ok)
+    if (.not. rm_ok) then
+      call bad_corr(out, status, field)
+      return
+    end if
+    rm_c = measured_out_c(0, 0, 0)
+    rm_g = 0
+    if (present(corr)) then
+      status = c_@NAME@(rm_x, rm_u, c_loc(rm_flat), rm_c, rm_g, rm_d)
+    else
+      status = c_@NAME@(rm_x, rm_u, c_null_ptr, rm_c, rm_g, rm_d)
+    end if
+    call finish(@N@, rm_names, rm_c, rm_g, rm_d, out, field)
+  end subroutine
