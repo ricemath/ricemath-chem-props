@@ -10,7 +10,7 @@ program replay
   character(len=32) :: field, want_field
   integer :: unit, ios, length, rows, bad, num, nout, na, i, nresult, count, k
   integer(c_int32_t) :: status, want_status
-  real(c_double) :: args(64), out(16)
+  real(c_double) :: args(512), out(16)
   integer(c_int64_t) :: bits, want
   character(len=1), parameter :: tab = achar(9)
   integer :: p(8)
