@@ -2796,3 +2796,7 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
 
 **Method:** The same derivatives as `chen_enthalpy_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+## Numbers with an uncertainty
+
+Each function that has a form for numbers with an uncertainty has an entry with the suffix `_u` above. The entry names the limits and the corners that give a warning, and the jumps where an output is unavailable. A function that has no such entry takes plain numbers only. The [guide for numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.

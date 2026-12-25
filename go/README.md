@@ -4979,6 +4979,10 @@ std dev: 1549
 
 - **Method:** First-order propagation: the standard deviation is the square root of g C g, with the gradient g, the standard deviations and the correlation matrix C. A pole or an infinite slope near the input gives `*UnavailableError`.
 
+## Numbers with an uncertainty
+
+The functions with the suffix `U` take `Measured` values and give a result with a standard deviation. The plain functions above do not change. The [guide for numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md) shows both calls side by side.
+
 ## Errors
 
 A numerical function returns `(T, error)`. The error is `nil` or one of two types:
