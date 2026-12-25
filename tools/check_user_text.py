@@ -91,15 +91,19 @@ def repo_files(root: Path) -> list[tuple[str, list[str]]]:
     for folder in ("docs/pages", "docs/guide", "docs/validation"):
         if (root / folder).is_dir():
             names += [str(p.relative_to(root)) for p in sorted((root / folder).rglob("*.md"))]
-    out = []
-    for name in names:
-        if name in WORK_NOTES or not (root / name).is_file():
-            continue
-        out.append((name, markdown_lines((root / name).read_text(encoding="utf-8"))))
-    for path in sorted(root.glob(CITATION_SPEC_GLOB)):
-        out.append((str(path.relative_to(root)), citation_lines(path.read_text(encoding="utf-8"))))
-    for path in sorted((root / "src").glob("*.rs")):
-        out.append((str(path.relative_to(root)), comment_lines(path.read_text(encoding="utf-8"))))
+    out = [
+        (name, markdown_lines((root / name).read_text(encoding="utf-8")))
+        for name in names
+        if name not in WORK_NOTES and (root / name).is_file()
+    ]
+    out.extend(
+        (str(path.relative_to(root)), citation_lines(path.read_text(encoding="utf-8")))
+        for path in sorted(root.glob(CITATION_SPEC_GLOB))
+    )
+    out.extend(
+        (str(path.relative_to(root)), comment_lines(path.read_text(encoding="utf-8")))
+        for path in sorted((root / "src").glob("*.rs"))
+    )
     return out
 
 
@@ -107,7 +111,7 @@ def self_test() -> int:
     """Check the scanner on fixed samples and on a temporary repository tree."""
     failures = []
 
-    def expect(text: str, want_findings: bool) -> None:
+    def expect(text: str, *, want_findings: bool) -> None:
         got = scan_lines("sample", text.splitlines())
         if bool(got) != want_findings:
             failures.append((text, got))
