@@ -68,6 +68,53 @@ except chem.InvalidInputError as error:
 t: must be finite and greater than 0
 ```
 
+## Measured inputs
+
+A function also takes a measured number in place of a plain number. A measured number is an
+object that has the attributes `nominal` and `std_dev`; the caller supplies its class. The function
+name and the argument order do not change. A measured call returns a measured result, and a plain
+call is the same as before: plain calls do not change, and the package does not import any
+measured-number package.
+
+```python
+import pyrmathchemprops as chem
+
+
+class Measured:
+    """A measured number: a nominal value and a first-order offset from it."""
+
+    def __init__(self, nominal, std_dev, offset=0.0):
+        self.nominal, self.std_dev, self.offset = nominal, std_dev, offset
+
+    def __sub__(self, other):
+        return Measured(self.nominal, self.std_dev, self.offset + self.nominal - other)
+
+    def __rmul__(self, factor):
+        return Measured(0.0, 0.0, factor * self.offset)
+
+    def __radd__(self, other):
+        return Measured(0.0, 0.0, self.offset + getattr(other, "offset", other))
+
+
+plain = chem.lorentz_sigma(3.0, 5.0)  # plain call, plain float
+measured = chem.lorentz_sigma(Measured(3.0, 0.1, 1.0), 5.0)  # same name, same argument order
+print(plain)
+print(measured.offset - plain)
+```
+
+```text
+4.0
+0.5
+```
+
+The nominal value of the measured result has the same bits as the plain result for the same
+nominal input. The `std_dev` follows the first derivative of the function. If you use one measured
+number in two calls, keep it as one object: the covariance of the object is used, so the
+difference of the two results has the combined `std_dev`, not that of two independent values.
+If an interval of two standard deviations leaves the range of a function, the call gives its
+result and a `NearLimitWarning` that names the input. A point where the plain call fails raises the
+same `InvalidInputError` class with the input name.
+
 ## Functions
 
 Temperatures are in K and pressures are in Pa, unless your coefficients set the units.

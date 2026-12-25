@@ -307,6 +307,11 @@ fn measured<T: Float, const N: usize>(m: [RmMeasured<T>; N]) -> Result<[Measured
     }
     Ok(out)
 }
+/// Maps an uncertainty failure to a boundary fault; `names` are the input names in call order.
+#[must_use]
+pub fn uncertain_fault(e: UncertainError, names: &[&str]) -> Fault {
+    unc_fault(e, names)
+}
 fn unc_fault(e: UncertainError, names: &[&str]) -> Fault {
     let at = |name: &str| names.iter().position(|n| *n == name);
     match e {

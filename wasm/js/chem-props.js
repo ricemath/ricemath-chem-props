@@ -100,6 +100,44 @@ const MEMBERS = [
   ['berthelotEpsilon', 'berthelot_epsilon', 'eps_i eps_j k_ij'],
 ];
 
+/** Functions whose real arguments (all of them, or the last one for record_eval) accept uncertainty. */
+const UNCERTAIN_NAMES = new Set([
+  'cg_tc', 'cg_pc', 'cg_vc', 'cg_tb', 'cg_tm', 'cg_omega', 'rackett_volume', 'rackett_volume_ref',
+  'costald_volume', 'joback_tb', 'joback_tm', 'joback_tc', 'joback_pc', 'joback_vc', 'joback_hf',
+  'joback_gf', 'joback_hvap', 'joback_hfus', 'lydersen_tc', 'lydersen_pc', 'lydersen_vc',
+  'letsou_stiel_viscosity', 'chapman_enskog_viscosity', 'sato_riedel_conductivity',
+  'eucken_conductivity', 'eucken_modified_conductivity', 'antoine_pressure', 'antoine_temperature',
+  'lee_kesler_pressure', 'ambrose_walton_pressure', 'acentric_factor', 'lee_kesler_acentric',
+  'watson_enthalpy', 'pitzer_enthalpy', 'riedel_enthalpy', 'chen_enthalpy', 'record_eval',
+  'lorentz_sigma', 'berthelot_epsilon',
+]);
+
+const UNCERTAIN_OBJECT = 'a RiceMath Uncertain object is not accepted: turning it into a { value, stdDev } '
+  + 'record drops its correlations with other numbers, so the result stdDev would be wrong. '
+  + 'Pass { value, stdDev } records and give the correlation matrix to propagate()';
+
+/**
+ * Read one argument as [value, stdDev] after the plain path found a nonnumber.
+ * @param {unknown} v @param {string} input @returns {readonly [number, number]}
+ */
+function measuredOf(v, input) {
+  if (typeof v === 'number') return [v, 0];
+  if (v !== null && typeof v === 'object') {
+    const o = /** @type {Record<string, unknown>} */ (v);
+    if ('stdDev' in o && typeof o.value === 'number') {
+      if (typeof o.stdDev !== 'number') {
+        throw new ChemPropsError(STATUS.INVALID_INPUT, 'invalid_input', 'std_dev',
+          `stdDev of ${input} must be a number`);
+      }
+      return [o.value, o.stdDev];
+    }
+    if (o.constructor?.name === 'Uncertain' || 'std_dev' in o) {
+      throw new ChemPropsError(STATUS.INVALID_INPUT, 'invalid_input', input, UNCERTAIN_OBJECT);
+    }
+  }
+  throw new ChemPropsError(STATUS.BAD_CALL, 'bad_call', input, 'expected a number or { value, stdDev }');
+}
+
 /** File name of the module that the npm package ships next to this file. */
 const PACKAGED_WASM = 'chem-props.wasm';
 
@@ -180,8 +218,58 @@ export async function load(given) {
       });
       return result[0];
     };
+    /**
+     * Propagate uncertainty through a function by its module name (for example 'antoine_pressure').
+     * @param {string} name @param {readonly unknown[]} values
+     * @param {readonly (readonly number[])[]} [correlation] N by N matrix; omitted means independent
+     */
+    const propagate = (name, values, correlation) => {
+      const number = numbers.get(name);
+      if (number === undefined || !UNCERTAIN_NAMES.has(name)) return badCall(`unknown function: ${name}`);
+      const names = (MEMBERS.find((m) => m[1] === name) ?? ['', '', ''])[2].split(' ');
+      const isRecord = name === 'record_eval';
+      const inputs = isRecord ? ['t'] : names;
+      const given = isRecord ? values.slice(1) : values;
+      if (values.length !== names.length) return badCall('argument count');
+      const pairs = given.map((v, i) => measuredOf(v, inputs[i] ?? ''));
+      const prefix = isRecord ? (() => {
+        const r = /** @type {RecordResult} */ (values[0]);
+        return [r.present, r.form, r.count, r.tmin, r.tmax, ...r.coefficients];
+      })() : [];
+      const args = [...prefix, ...pairs.map((p) => p[0]), ...pairs.map((p) => p[1])];
+      if (correlation !== undefined) {
+        if (correlation.length !== pairs.length) return badCall('correlation size');
+        for (const row of correlation) {
+          if (row.length !== pairs.length) return badCall('correlation size');
+          args.push(...row);
+        }
+      }
+      const pointer = abi('args', args.length);
+      if (!pointer) return badCall('argument buffer');
+      new Float64Array(memory.buffer, pointer, args.length).set(args);
+      const status = abi(single ? 'propagate_f32' : 'propagate', number);
+      if (status !== STATUS.OK) {
+        const detail = abi('error_ptr');
+        throw new ChemPropsError(status, text(abi('status_name', status)),
+          text(detail + 48), text(detail + 80));
+      }
+      const out = new Float64Array(memory.buffer, abi('result_ptr'), abi('result_len'));
+      const warnAt = out[2] ?? 0;
+      const warnInput = warnAt > 0 ? (inputs[warnAt - 1] ?? '') : '';
+      const result = Object.freeze({
+        value: out[0], stdDev: out[1], gradient: Object.freeze(Array.from(out.subarray(3))),
+        warnings: Object.freeze(warnAt > 0 ? ['near_limit'] : []),
+        nearLimitInputs: Object.freeze(warnAt > 0 ? [warnInput] : []),
+      });
+      if (warnAt > 0) {
+        console.warn(`near_limit: the two-standard-deviation interval of input ${warnInput} of ${name} leaves its range`);
+      }
+      return result;
+    };
     /** @type {Record<string, Function>} */
     const functions = { call };
+    // Not enumerable: the members of the plain table stay the keys of the object.
+    Object.defineProperty(functions, 'propagate', { value: propagate });
     for (const [member, name, arguments_] of MEMBERS) {
       /** @param {...(number | string | readonly number[] | RecordResult)} values */
       functions[member] = (...values) => {
@@ -192,10 +280,15 @@ export async function load(given) {
           return call(name, name === 'parse_record' ? Array.from(new TextEncoder().encode(value))
             : Array.from(value, (c) => c.charCodeAt(0)));
         }
+        if (name === 'record_eval' && typeof values[1] !== 'number') return propagate(name, values);
         if (name === 'record_eval') {
           const record = /** @type {RecordResult} */ (values[0]);
           return call(name, [record.present, record.form, record.count, record.tmin,
             record.tmax, ...record.coefficients, /** @type {number} */ (values[1])]);
+        }
+        if (UNCERTAIN_NAMES.has(name)
+          && values.slice(name === 'record_eval' ? 1 : 0).some((v) => typeof v !== 'number')) {
+          return propagate(name, values);
         }
         const flat = /** @type {number[]} */ (values.flat());
         if (name === 'group_sum' || name.startsWith('kay_')) flat.unshift(/** @type {readonly number[]} */ (values[0]).length);
