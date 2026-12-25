@@ -93,6 +93,42 @@ def check_functions_page(root: Path, funcs: list[str]) -> tuple[list[str], dict[
     return errors, words
 
 
+STRICT_PAGES = ("r/README.md", "fortran/README.md", "cobol/README.md")
+
+
+def page_functions(root: Path) -> list[str]:
+    """Names in the `###` headers of docs/pages/functions.md (a header may hold several)."""
+    path = root / "docs/pages/functions.md"
+    names: list[str] = []
+    if path.exists():
+        for head in sections(path.read_text(encoding="utf-8")):
+            for word in head.split(","):
+                word = word.strip().strip("`")
+                if re.fullmatch(r"[a-z][a-z0-9_]*", word) and word not in names:
+                    names.append(word)
+    return names
+
+
+def check_strict(rel: str, text: str, root: Path) -> list[str]:
+    """Each function of functions.md has its own section on the page, or is on the
+    'Not in this language' line; the plain words are the same as on functions.md."""
+    names = page_functions(root)
+    _, words = check_functions_page(root, names)
+    have = {norm(h): b for h, b in sections(text).items()}
+    skipped: set[str] = set()
+    for match in re.finditer(r"^Not in this language:(.*)$", text, re.MULTILINE):
+        skipped.update(norm(w) for w in re.findall(r"[A-Za-z_]\w*", match.group(1)))
+    errors = []
+    for name in names:
+        key = norm(name)
+        if key in have:
+            if words.get(name) and plain_words(have[key]) != words[name]:
+                errors.append(f"function {name} has changed plain words")
+        elif key not in skipped:
+            errors.append(f"function {name} has no section and is not in 'Not in this language'")
+    return [f"{rel}: {e}" for e in errors]
+
+
 def check_layout(rel: str, text: str) -> list[str]:
     """Check the Languages line, footer, release notes and banned text."""
     errors = []
@@ -145,6 +181,8 @@ def run(root: Path) -> list[str]:
         text = (root / rel).read_text(encoding="utf-8")
         if MARKER in text.splitlines():
             errors.extend(check_page(rel, text, funcs, words))
+            if rel in STRICT_PAGES:
+                errors.extend(check_strict(rel, text, root))
     return errors
 
 
