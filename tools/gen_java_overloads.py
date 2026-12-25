@@ -46,17 +46,19 @@ def main() -> int:
         vals = ", ".join(f"{n}.value()" for n in nums)
         sds = ", ".join(f"{n}.stdDev()" for n in nums)
         call_prefix = "record, " if name == "recordEval" else ""
-        out.append("\n  /**\n")
-        out.append(f"   * Works out {{@code {name}}} with standard deviations.\n   *\n")
-        out.append("\n".join(docs) + "\n")
-        out.append("   * @return the nominal value, standard deviation, gradient and warnings\n")
-        out.append("   * @throws ChempropsException when the C library rejects an input\n   */\n")
-        out.append(f"  public static Propagated {name}({', '.join(sig)}) {{\n")
-        out.append(
-            f"    return {name}Propagate({call_prefix}\n"
-            f"        new double[] {{{vals}}},\n"
-            f"        new double[] {{{sds}}},\n"
-            "        null);\n  }\n"
+        out.extend(
+            (
+                "\n  /**\n",
+                f"   * Works out {{@code {name}}} with standard deviations.\n   *\n",
+                "\n".join(docs) + "\n",
+                "   * @return the nominal value, standard deviation, gradient and warnings\n",
+                "   * @throws ChempropsException when the C library rejects an input\n   */\n",
+                f"  public static Propagated {name}({', '.join(sig)}) {{\n",
+                f"    return {name}Propagate({call_prefix}\n"
+                f"        new double[] {{{vals}}},\n"
+                f"        new double[] {{{sds}}},\n"
+                "        null);\n  }\n",
+            )
         )
     out.append(END)
     body = "".join(out)
