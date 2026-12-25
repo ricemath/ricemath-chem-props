@@ -8,6 +8,8 @@ with Ricemath_Chem_Props.Constantinou_Gani;
 with Ricemath_Chem_Props.Density;
 with Ricemath_Chem_Props.Joback;
 with Ricemath_Chem_Props.Lydersen;
+with Ricemath_Chem_Props.Mixture;
+with Ricemath_Chem_Props.Transport;
 with Ricemath_Chem_Props.Vapor;
 
 package body Uncertain_Suite is
@@ -24,6 +26,10 @@ package body Uncertain_Suite is
    use type Dn.U.Note_Kind;
    use type Jb.U.Note_Kind;
    use type Ly.U.Note_Kind;
+   package Mx is new Ricemath_Chem_Props.Mixture (Long_Float);
+   package Tp is new Ricemath_Chem_Props.Transport (Long_Float);
+   use type Mx.U.Note_Kind;
+   use type Tp.U.Note_Kind;
 
    type Vector is array (1 .. 5) of Long_Float;
    type Flat is record
@@ -140,6 +146,36 @@ package body Uncertain_Suite is
       end if;
    end Take_Ly;
 
+   procedure Take_Mx (Got : Mx.U.Propagated; Plain : Long_Float; F : out Flat)
+   is
+   begin
+      F := (Plain => Plain, Count => Got.Count, others => <>);
+      for I in 1 .. Got.Count loop
+         F.Grad (I) := Got.Gradient (I);
+      end loop;
+      F.Avail := Mx.U.Available (Got.Result);
+      F.Near := Mx.U.Note_Of (Got.Result).Kind = Mx.U.Near_Limit;
+      if F.Avail then
+         F.Value := Mx.U.Value (Got.Result);
+         F.Spread := Mx.U.Std_Dev (Got.Result);
+      end if;
+   end Take_Mx;
+
+   procedure Take_Tp (Got : Tp.U.Propagated; Plain : Long_Float; F : out Flat)
+   is
+   begin
+      F := (Plain => Plain, Count => Got.Count, others => <>);
+      for I in 1 .. Got.Count loop
+         F.Grad (I) := Got.Gradient (I);
+      end loop;
+      F.Avail := Tp.U.Available (Got.Result);
+      F.Near := Tp.U.Note_Of (Got.Result).Kind = Tp.U.Near_Limit;
+      if F.Avail then
+         F.Value := Tp.U.Value (Got.Result);
+         F.Spread := Tp.U.Std_Dev (Got.Result);
+      end if;
+   end Take_Tp;
+
    type Vec is array (1 .. 5) of Long_Float;
 
    --  The measured overload of the function, by name of its reference row.
@@ -242,29 +278,101 @@ package body Uncertain_Suite is
             F);
          return;
       end if;
+      if Name = "lydersen_pc" then
+         Take_Ly
+           (Ly.Lydersen_Pc ((X (1), S (1)), (X (2), S (2))),
+            Ly.Lydersen_Pc (X (1), X (2)).Item,
+            F);
+         return;
+      end if;
+      if Name = "lydersen_vc" then
+         Take_Ly
+           (Ly.Lydersen_Vc ((X (1), S (1))),
+            Ly.Lydersen_Vc (X (1)).Item,
+            F);
+         return;
+      end if;
+      if Name = "lorentz_sigma" then
+         Take_Mx
+           (Mx.Lorentz_Sigma ((X (1), S (1)), (X (2), S (2))),
+            Mx.Lorentz_Sigma (X (1), X (2)).Item,
+            F);
+         return;
+      end if;
+      if Name = "berthelot_epsilon" then
+         Take_Mx
+           (Mx.Berthelot_Epsilon ((X (1), S (1)), (X (2), S (2)), (X (3), S (3))),
+            Mx.Berthelot_Epsilon (X (1), X (2), X (3)).Item,
+            F);
+         return;
+      end if;
+      if Name = "letsou_stiel_viscosity" then
+         Take_Tp
+           (Tp.Letsou_Stiel_Viscosity ((X (1), S (1)), (X (2), S (2)), (X (3), S (3)), (X (4), S (4)), (X (5), S (5))),
+            Tp.Letsou_Stiel_Viscosity (X (1), X (2), X (3), X (4), X (5)).Item,
+            F);
+         return;
+      end if;
+      if Name = "chapman_enskog_viscosity" then
+         Take_Tp
+           (Tp.Chapman_Enskog_Viscosity ((X (1), S (1)), (X (2), S (2)), (X (3), S (3)), (X (4), S (4))),
+            Tp.Chapman_Enskog_Viscosity (X (1), X (2), X (3), X (4)).Item,
+            F);
+         return;
+      end if;
+      if Name = "sato_riedel_conductivity" then
+         Take_Tp
+           (Tp.Sato_Riedel_Conductivity ((X (1), S (1)), (X (2), S (2)), (X (3), S (3)), (X (4), S (4))),
+            Tp.Sato_Riedel_Conductivity (X (1), X (2), X (3), X (4)).Item,
+            F);
+         return;
+      end if;
+      if Name = "eucken_conductivity" then
+         Take_Tp
+           (Tp.Eucken_Conductivity ((X (1), S (1)), (X (2), S (2)), (X (3), S (3))),
+            Tp.Eucken_Conductivity (X (1), X (2), X (3)).Item,
+            F);
+         return;
+      end if;
+      if Name = "eucken_modified_conductivity" then
+         Take_Tp
+           (Tp.Eucken_Modified_Conductivity ((X (1), S (1)), (X (2), S (2)), (X (3), S (3))),
+            Tp.Eucken_Modified_Conductivity (X (1), X (2), X (3)).Item,
+            F);
+         return;
+      end if;
       raise Program_Error with Name;
    end Eval;
 
-   Names : constant array (1 .. 19) of String (1 .. 20) :=
-     ["cg_tc               ",
-      "cg_pc               ",
-      "cg_vc               ",
-      "cg_tb               ",
-      "cg_tm               ",
-      "cg_omega            ",
-      "rackett_volume      ",
-      "rackett_volume_ref  ",
-      "costald_volume      ",
-      "joback_tb           ",
-      "joback_tm           ",
-      "joback_tc           ",
-      "joback_pc           ",
-      "joback_vc           ",
-      "joback_hf           ",
-      "joback_gf           ",
-      "joback_hvap         ",
-      "joback_hfus         ",
-      "lydersen_tc         "];
+   Names : constant array (1 .. 28) of String (1 .. 28) :=
+     ["cg_tc                       ",
+      "cg_pc                       ",
+      "cg_vc                       ",
+      "cg_tb                       ",
+      "cg_tm                       ",
+      "cg_omega                    ",
+      "rackett_volume              ",
+      "rackett_volume_ref          ",
+      "costald_volume              ",
+      "joback_tb                   ",
+      "joback_tm                   ",
+      "joback_tc                   ",
+      "joback_pc                   ",
+      "joback_vc                   ",
+      "joback_hf                   ",
+      "joback_gf                   ",
+      "joback_hvap                 ",
+      "joback_hfus                 ",
+      "lydersen_tc                 ",
+      "lydersen_pc                 ",
+      "lydersen_vc                 ",
+      "lorentz_sigma               ",
+      "berthelot_epsilon           ",
+      "letsou_stiel_viscosity      ",
+      "chapman_enskog_viscosity    ",
+      "sato_riedel_conductivity    ",
+      "eucken_conductivity         ",
+      "eucken_modified_conductivity"];
 
    --  Given the reference rows of both Antoine functions, when the measured
    --  overload runs, then the value bits equal the plain result and the
@@ -473,7 +581,7 @@ package body Uncertain_Suite is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      Assert (Seen = 82, "reference rows seen" & Seen'Image);
+      Assert (Seen = 118, "reference rows seen" & Seen'Image);
    end Test_Reference_More;
 
    --  Given correlated inputs, when propagated, then the variance is the
