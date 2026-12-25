@@ -14,15 +14,25 @@ fn unsafe_claim_names_feature_simd() {
     let text = read("README.md");
     assert!(!text.contains("- No unsafe code.\n"));
     assert!(!text.contains("forbids unsafe code."));
-    assert!(text.contains("No unsafe code in the default build. The optional feature `simd` uses unsafe code"));
+    assert!(text.contains(
+        "No unsafe code in the default build. The optional feature `simd` uses unsafe code"
+    ));
 }
 
 #[test]
 fn csharp_and_java_put_source_steps_first() {
     // Given each page, when read, then source steps come before the registry command.
     for (page, registry, cmd) in [
-        ("csharp/README.md", "When the package is on NuGet, this command installs it:", "dotnet add package"),
-        ("java/README.md", "When the package is on Maven Central, this command installs it:", "<dependency>"),
+        (
+            "csharp/README.md",
+            "When the package is on NuGet, this command installs it:",
+            "dotnet add package",
+        ),
+        (
+            "java/README.md",
+            "When the package is on Maven Central, this command installs it:",
+            "<dependency>",
+        ),
     ] {
         let text = read(page);
         let source = text.find("Until then, build it from the source").unwrap();
@@ -45,7 +55,13 @@ fn csharp_and_java_put_source_steps_first() {
 fn source_steps_name_existing_paths() {
     // Given the source steps, when the paths are checked, then each exists.
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    for p in ["csharp/src/RiceMath.ChemProps.csproj", "java/src/main/java", "capi/Cargo.toml", "ada/alire.toml", "ada/ricemath_chem_props.gpr"] {
+    for p in [
+        "csharp/src/RiceMath.ChemProps.csproj",
+        "java/src/main/java",
+        "capi/Cargo.toml",
+        "ada/alire.toml",
+        "ada/ricemath_chem_props.gpr",
+    ] {
         assert!(root.join(p).exists(), "{p}");
     }
 }
@@ -57,6 +73,9 @@ fn ada_page_uses_use_flag() {
     for line in text.lines().filter(|l| l.starts_with("alr with")) {
         assert!(line.contains("--use="), "{line}");
     }
-    assert!(text.contains("name = \"ricemath_chem_props\"") || read("ada/alire.toml").contains("name = \"ricemath_chem_props\""));
+    assert!(
+        text.contains("name = \"ricemath_chem_props\"")
+            || read("ada/alire.toml").contains("name = \"ricemath_chem_props\"")
+    );
     assert!(text.contains("alr with ricemath_chem_props --use="));
 }
