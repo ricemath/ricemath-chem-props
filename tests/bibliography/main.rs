@@ -11,7 +11,10 @@ type Files = BTreeMap<&'static str, String>;
 
 fn base() -> Files {
     let mut f = Files::new();
-    f.insert("src/m.rs", "pub fn alpha(x: f64) -> f64 { x }\npub fn beta(x: f64) -> f64 { x }\n".into());
+    f.insert(
+        "src/m.rs",
+        "pub fn alpha(x: f64) -> f64 { x }\npub fn beta(x: f64) -> f64 { x }\n".into(),
+    );
     f.insert(
         "docs/bibliography/works.toml",
         "[smith2000]\nkind = \"paper\"\nauthors = [\"Smith, A.\"]\ntitle = \"A sample\"\nyear = 2000\nchecked = \"no\"\n".into(),
@@ -20,7 +23,10 @@ fn base() -> Files {
         "docs/bibliography/functions.toml",
         "[\"alpha\"]\nkind = \"published\"\nmethod = \"docs/methods/m.md#alpha\"\nrefs = [ { work = \"smith2000\", locator = \"p. 1\", read = \"direct\", role = \"formula\" } ]\n\n[\"beta\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#beta\"\n".into(),
     );
-    f.insert("docs/methods/m.md", "# m\n\n## alpha\n\ntext\n\n## beta\n\ntext\n".into());
+    f.insert(
+        "docs/methods/m.md",
+        "# m\n\n## alpha\n\ntext\n\n## beta\n\ntext\n".into(),
+    );
     f.insert("docs/missing-citations.txt", String::new());
     f.insert("docs/bibliography/first-gaps.txt", String::new());
     f
@@ -39,7 +45,10 @@ fn run(root: &Path, flag: &str) -> (bool, String) {
         .arg(root)
         .output()
         .expect("python3 starts");
-    (out.status.success(), String::from_utf8_lossy(&out.stderr).into_owned())
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    )
 }
 
 fn tree(files: &Files) -> PathBuf {
@@ -62,6 +71,7 @@ fn failure(edit: impl FnOnce(&mut Files)) -> String {
     let mut files = files;
     edit(&mut files);
     for (path, text) in &files {
+        fs::create_dir_all(root.join(path).parent().expect("parent")).expect("mkdir");
         fs::write(root.join(path), text).expect("rewrite");
     }
     let (ok, err) = run(&root, "--check");
@@ -82,7 +92,9 @@ fn good_sample_passes() {
 #[test]
 fn new_function_without_entry_fails_and_names_it() {
     let err = failure(|f| {
-        f.get_mut("src/m.rs").expect("src").push_str("pub fn gamma() {}\n");
+        f.get_mut("src/m.rs")
+            .expect("src")
+            .push_str("pub fn gamma() {}\n");
     });
     assert!(err.contains("gamma"), "{err}");
 }
@@ -90,12 +102,17 @@ fn new_function_without_entry_fails_and_names_it() {
 #[test]
 fn read_none_function_must_be_a_gap_and_a_new_gap_name_fails() {
     let err = failure(|f| {
-        let t = f["docs/bibliography/functions.toml"].replace("read = \"direct\"", "read = \"none\"");
+        let t =
+            f["docs/bibliography/functions.toml"].replace("read = \"direct\"", "read = \"none\"");
         f.insert("docs/bibliography/functions.toml", t);
     });
-    assert!(err.contains("alpha") && err.contains("missing-citations"), "{err}");
+    assert!(
+        err.contains("alpha") && err.contains("missing-citations"),
+        "{err}"
+    );
     let err = failure(|f| {
-        let t = f["docs/bibliography/functions.toml"].replace("read = \"direct\"", "read = \"none\"");
+        let t =
+            f["docs/bibliography/functions.toml"].replace("read = \"direct\"", "read = \"none\"");
         f.insert("docs/bibliography/functions.toml", t);
         f.insert("docs/missing-citations.txt", "alpha\tnot read\n".into());
     });
@@ -116,7 +133,9 @@ fn name_not_in_src_fails() {
     let err = failure(|f| {
         f.get_mut("docs/bibliography/functions.toml")
             .expect("toml")
-            .push_str("\n[\"ghost\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#beta\"\n");
+            .push_str(
+                "\n[\"ghost\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#beta\"\n",
+            );
     });
     assert!(err.contains("ghost"), "{err}");
 }
@@ -124,7 +143,8 @@ fn name_not_in_src_fails() {
 #[test]
 fn ref_with_no_work_fails() {
     let err = failure(|f| {
-        let t = f["docs/bibliography/functions.toml"].replace("work = \"smith2000\"", "work = \"nobody1999\"");
+        let t = f["docs/bibliography/functions.toml"]
+            .replace("work = \"smith2000\"", "work = \"nobody1999\"");
         f.insert("docs/bibliography/functions.toml", t);
     });
     assert!(err.contains("nobody1999"), "{err}");
@@ -133,7 +153,8 @@ fn ref_with_no_work_fails() {
 #[test]
 fn via_without_key_and_missing_heading_fail() {
     let err = failure(|f| {
-        let t = f["docs/bibliography/functions.toml"].replace("read = \"direct\"", "read = \"via\"");
+        let t =
+            f["docs/bibliography/functions.toml"].replace("read = \"direct\"", "read = \"via\"");
         f.insert("docs/bibliography/functions.toml", t);
     });
     assert!(err.contains("via"), "{err}");
@@ -146,7 +167,8 @@ fn via_without_key_and_missing_heading_fail() {
 #[test]
 fn direct_ref_without_locator_fails() {
     let err = failure(|f| {
-        let t = f["docs/bibliography/functions.toml"].replace("locator = \"p. 1\"", "locator = \"missing\"");
+        let t = f["docs/bibliography/functions.toml"]
+            .replace("locator = \"p. 1\"", "locator = \"missing\"");
         f.insert("docs/bibliography/functions.toml", t);
     });
     assert!(err.contains("locator"), "{err}");
@@ -163,7 +185,9 @@ fn stale_written_file_fails() {
 #[test]
 fn spec_may_not_claim_more_than_the_register() {
     let err = failure(|f| {
-        let t = f["docs/bibliography/functions.toml"].replace("read = \"direct\"", "read = \"none\"").replace("p. 1", "missing");
+        let t = f["docs/bibliography/functions.toml"]
+            .replace("read = \"direct\"", "read = \"none\"")
+            .replace("p. 1", "missing");
         f.insert("docs/bibliography/functions.toml", t);
         f.insert("docs/missing-citations.txt", "alpha\tnot read\n".into());
         f.insert("docs/bibliography/first-gaps.txt", "alpha\n".into());

@@ -81,8 +81,16 @@ class Register:
     def __init__(self, root: Path) -> None:
         self.root = root
         bib = root / "docs" / "bibliography"
-        self.works = tomllib.loads((bib / "works.toml").read_text(encoding="utf-8")) if (bib / "works.toml").is_file() else {}
-        self.funcs = tomllib.loads((bib / "functions.toml").read_text(encoding="utf-8")) if (bib / "functions.toml").is_file() else {}
+        self.works = (
+            tomllib.loads((bib / "works.toml").read_text(encoding="utf-8"))
+            if (bib / "works.toml").is_file()
+            else {}
+        )
+        self.funcs = (
+            tomllib.loads((bib / "functions.toml").read_text(encoding="utf-8"))
+            if (bib / "functions.toml").is_file()
+            else {}
+        )
         self.gaps = read_pairs(root / "docs" / "missing-citations.txt")
         self.first = read_pairs(bib / "first-gaps.txt")
         self.public = public_functions(root)
@@ -112,7 +120,8 @@ class Register:
         if kind in {"definition", "derived"}:
             return self.method_ok(entry)
         return any(
-            r.get("read") in {"direct", "via"} and r.get("locator", "missing") not in {"", "missing"}
+            r.get("read") in {"direct", "via"}
+            and r.get("locator", "missing") not in {"", "missing"}
             for r in entry.get("refs", [])
         )
 
@@ -121,7 +130,9 @@ class Register:
         err = self.errors.append
         for name, entry in self.funcs.items():
             base = name.split("::")[0]
-            exists = name in self.public or (name.endswith("::*") and any(p.startswith(base + "::") for p in self.public))
+            exists = name in self.public or (
+                name.endswith("::*") and any(p.startswith(base + "::") for p in self.public)
+            )
             if not exists:
                 err(f"{name}: no such public function in src/; remove the entry")
             kind = entry.get("kind")
@@ -132,7 +143,9 @@ class Register:
                     err(f"{name}: same-as needs `of` = a public function of src/")
                 continue
             if not self.method_ok(entry):
-                err(f"{name}: write the section of `method` in docs/methods/<module>.md (the file or the heading is missing)")
+                err(
+                    f"{name}: write the section of `method` in docs/methods/<module>.md (the file or the heading is missing)"
+                )
             for ref in entry.get("refs", []):
                 self.check_ref(name, ref)
 
@@ -140,7 +153,9 @@ class Register:
         """Rules for one ref."""
         err = self.errors.append
         if ref.get("work") not in self.works:
-            err(f"{name}: ref names no work: add [{ref.get('work')}] to docs/bibliography/works.toml")
+            err(
+                f"{name}: ref names no work: add [{ref.get('work')}] to docs/bibliography/works.toml"
+            )
         read = ref.get("read")
         if read not in READS:
             err(f"{name}: read must be direct, via or none")
@@ -149,7 +164,9 @@ class Register:
         if read == "via" and ref.get("via") not in self.works:
             err(f"{name}: read = via needs `via` = the key of the work that was read")
         if read in {"direct", "via"} and ref.get("locator", "missing") in {"", "missing"}:
-            err(f"{name}: a {read} ref needs a locator that was read; write read = none and locator = missing if not")
+            err(
+                f"{name}: a {read} ref needs a locator that was read; write read = none and locator = missing if not"
+            )
 
     def check_gaps(self) -> None:
         """Rules for the gap lists and for the coverage."""
@@ -157,7 +174,9 @@ class Register:
         for name in self.public:
             done = self.complete(name)
             if name not in self.gaps and not done:
-                err(f"{name}: add an entry that is complete, or a line `{name}<TAB>reason` in docs/missing-citations.txt")
+                err(
+                    f"{name}: add an entry that is complete, or a line `{name}<TAB>reason` in docs/missing-citations.txt"
+                )
         for name, reason in self.gaps.items():
             if name not in self.public:
                 err(f"{name}: gap name does not exist in src/; remove the line")
@@ -177,14 +196,21 @@ class Register:
         for entry in self.funcs.values():
             for ref in entry.get("refs", []):
                 key = ref.get("work")
-                best[key] = max(best.get(key, 0), READS.index(ref.get("read", "none")) if ref.get("read") in READS else 0)
+                best[key] = max(
+                    best.get(key, 0),
+                    READS.index(ref.get("read", "none")) if ref.get("read") in READS else 0,
+                )
         for spec in sorted((self.root / "spec").glob("*.yaml")):
             text = spec.read_text(encoding="utf-8")
-            for work, read in re.findall(r"^\s+work:\s*(\S+)\s*\n(?:\s+\w+:.*\n)*?\s+read:\s*(\S+)", text, re.MULTILINE):
+            for work, read in re.findall(
+                r"^\s+work:\s*(\S+)\s*\n(?:\s+\w+:.*\n)*?\s+read:\s*(\S+)", text, re.MULTILINE
+            ):
                 if work not in self.works:
                     self.errors.append(f"{spec.name}: citation names no work {work}")
                 elif read in READS and READS.index(read) > best.get(work, 0):
-                    self.errors.append(f"{spec.name}: read {read} for {work} says more than the register")
+                    self.errors.append(
+                        f"{spec.name}: read {read} for {work} says more than the register"
+                    )
 
     def users(self) -> dict[str, list[tuple[str, str]]]:
         """{work: [(function, read)]} in sorted order."""
@@ -199,10 +225,19 @@ class Register:
         parts = []
         for key in sorted(self.works):
             w = self.works[key]
-            fields = [("author", " and ".join(w.get("authors", []))), ("title", w.get("title")), ("year", w.get("year")),
-                      ("journal" if w.get("kind") == "paper" else "howpublished", w.get("container")),
-                      ("volume", w.get("volume")), ("number", w.get("issue")), ("pages", w.get("pages")),
-                      ("publisher", w.get("publisher")), ("edition", w.get("edition")), ("doi", w.get("doi")), ("url", w.get("url"))]
+            fields = [
+                ("author", " and ".join(w.get("authors", []))),
+                ("title", w.get("title")),
+                ("year", w.get("year")),
+                ("journal" if w.get("kind") == "paper" else "howpublished", w.get("container")),
+                ("volume", w.get("volume")),
+                ("number", w.get("issue")),
+                ("pages", w.get("pages")),
+                ("publisher", w.get("publisher")),
+                ("edition", w.get("edition")),
+                ("doi", w.get("doi")),
+                ("url", w.get("url")),
+            ]
             body = ",\n".join(f"  {k} = {{{v}}}" for k, v in fields if v not in {None, ""})
             parts.append(f"@{BIB_TYPES.get(w.get('kind'), 'misc')}{{{key},\n{body}\n}}\n")
         return "\n".join(parts)
@@ -214,17 +249,30 @@ class Register:
     def render_page(self) -> str:
         """The text of docs/pages/bibliography.md."""
         done, total = self.counts()
-        lines = ["# Bibliography", "",
-                 f"{done} of {total} public functions have a complete entry. The others are in `docs/missing-citations.txt` with the reason.", ""]
+        lines = [
+            "# Bibliography",
+            "",
+            f"{done} of {total} public functions have a complete entry. The others are in `docs/missing-citations.txt` with the reason.",
+            "",
+        ]
         users = self.users()
         for key in sorted(self.works):
             w = self.works[key]
-            head = f"{'; '.join(w.get('authors', []))} ({w.get('year', 'no year')}), {w.get('title')}"
-            place = ", ".join(str(w[k]) for k in ("container", "volume", "issue", "pages", "publisher") if w.get(k))
+            head = (
+                f"{'; '.join(w.get('authors', []))} ({w.get('year', 'no year')}), {w.get('title')}"
+            )
+            place = ", ".join(
+                str(w[k])
+                for k in ("container", "volume", "issue", "pages", "publisher")
+                if w.get(k)
+            )
             lines += [f"## {key}", "", head + (f". {place}." if place else "."), ""]
             if w.get("doi"):
                 lines += [f"DOI: <https://doi.org/{w['doi']}>", ""]
-            lines += [f"Publication data checked: {w.get('checked', 'no')}. This proves the data of the publication, not that the work was read.", ""]
+            lines += [
+                f"Publication data checked: {w.get('checked', 'no')}. This proves the data of the publication, not that the work was read.",
+                "",
+            ]
             if users[key]:
                 lines.append("Functions that use it:")
                 lines += [f"- `{fn}`: {READ_WORDS.get(read, read)}" for fn, read in users[key]]
@@ -241,7 +289,10 @@ class Register:
 
     def outputs(self) -> dict[str, str]:
         """{path: text} of each written file."""
-        out = {"docs/bibliography/works.bib": self.render_bib(), "docs/pages/bibliography.md": self.render_page()}
+        out = {
+            "docs/bibliography/works.bib": self.render_bib(),
+            "docs/pages/bibliography.md": self.render_page(),
+        }
         readme = self.root / "README.md"
         if readme.is_file():
             text = readme.read_text(encoding="utf-8")
@@ -259,7 +310,9 @@ class Register:
         for rel, text in self.outputs().items():
             path = self.root / rel
             if not path.is_file() or path.read_text(encoding="utf-8") != text:
-                self.errors.append(f"{rel}: differs from the generated text; run python3 -I tools/bibliography.py --write")
+                self.errors.append(
+                    f"{rel}: differs from the generated text; run python3 -I tools/bibliography.py --write"
+                )
 
 
 def main(argv: list[str]) -> int:
@@ -287,7 +340,9 @@ def main(argv: list[str]) -> int:
     if reg.errors:
         return 1
     done, total = reg.counts()
-    print(f"bibliography: {done} of {total} public functions complete, {len(reg.gaps)} in the gap list")
+    print(
+        f"bibliography: {done} of {total} public functions complete, {len(reg.gaps)} in the gap list"
+    )
     return 0
 
 
