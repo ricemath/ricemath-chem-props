@@ -6,9 +6,7 @@ use ricemath_chem_props::inverse::{
     dippr_105_temperature, dippr_106_temperature, dippr_107_temperature, wagner_temperature,
     wagner36_temperature,
 };
-use ricemath_chem_props::mixture::{
-    berthelot_epsilon, kay_omega, kay_pc, kay_tc, lorentz_sigma,
-};
+use ricemath_chem_props::mixture::{berthelot_epsilon, kay_omega, kay_pc, kay_tc, lorentz_sigma};
 use ricemath_chem_props::{
     Error, Float, Record, acentric_factor, ambrose_walton_pressure, antoine_pressure,
     antoine_temperature, cg_omega, cg_pc, cg_tb, cg_tc, cg_tm, cg_vc, chapman_enskog_viscosity,
@@ -327,22 +325,26 @@ fn space_nums<T: Float>(text: &str) -> Result<Vec<T>, Failure> {
         .collect()
 }
 
-fn solve_inverse<T: Float>(
-    name: &str,
-    p: &[T],
-    y: T,
-    lo: T,
-    hi: T,
-) -> Result<T, Failure> {
+fn solve_inverse<T: Float>(name: &str, p: &[T], y: T, lo: T, hi: T) -> Result<T, Failure> {
     let bad = || -> Failure { format!("{name}: too few parameters").into() };
     let get = |i: usize| -> Result<T, Failure> { p.get(i).copied().ok_or_else(bad) };
     let res = match name {
-        "wagner_temperature" => {
-            wagner_temperature(&[get(0)?, get(1)?, get(2)?, get(3)?], get(4)?, get(5)?, y, lo, hi)
-        }
-        "wagner36_temperature" => {
-            wagner36_temperature(&[get(0)?, get(1)?, get(2)?, get(3)?], get(4)?, get(5)?, y, lo, hi)
-        }
+        "wagner_temperature" => wagner_temperature(
+            &[get(0)?, get(1)?, get(2)?, get(3)?],
+            get(4)?,
+            get(5)?,
+            y,
+            lo,
+            hi,
+        ),
+        "wagner36_temperature" => wagner36_temperature(
+            &[get(0)?, get(1)?, get(2)?, get(3)?],
+            get(4)?,
+            get(5)?,
+            y,
+            lo,
+            hi,
+        ),
         "dippr_100_temperature" => {
             dippr_100_temperature(&[get(0)?, get(1)?, get(2)?, get(3)?, get(4)?], y, lo, hi)
         }

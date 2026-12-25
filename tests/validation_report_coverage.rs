@@ -4,8 +4,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-const UNCERTAIN_REASON: &str =
-    "uncertainty wrapper; value matches plain function bit-for-bit, derivatives checked in tests/uncertain_chem.rs";
+const UNCERTAIN_REASON: &str = "uncertainty wrapper; value matches plain function bit-for-bit, derivatives checked in tests/uncertain_chem.rs";
 
 /// Documented functions that intentionally have no entry in `docs/validation-report.json`,
 /// paired with the reason.
