@@ -153,4 +153,36 @@ is
       return Result;
    end Combine;
 
+   function Build
+     (Nominal  : Real;
+      Gradient : Gradient_Array;
+      Inputs   : Measured_Array;
+      R        : Matrix_Access;
+      Near     : String;
+      Pole     : String := "") return Propagated
+   is
+      Safe   : Gradient_Array := Gradient;
+      Spread : Boolean := False;
+      Bad    : Boolean := False;
+   begin
+      Check (Inputs, R);
+      for I in Gradient'Range loop
+         if not Finite (Long_Float (Gradient (I))) then
+            Bad := True;
+            Safe (I) := 0.0;
+         end if;
+         if Inputs (I).Std_Dev > 0.0 then
+            Spread := True;
+         end if;
+      end loop;
+      if Bad then
+         return
+           Combine
+             (Nominal, Safe, Inputs, R, "", "the slope is not finite here");
+      elsif not Spread then
+         return Combine (Nominal, Safe, Inputs, R, "");
+      end if;
+      return Combine (Nominal, Safe, Inputs, R, Near, Pole);
+   end Build;
+
 end Ricemath_Chem_Props.Uncertain;

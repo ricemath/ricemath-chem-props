@@ -77,6 +77,26 @@ package Ricemath_Chem_Props.Uncertain with SPARK_Mode => Off is
    --  Near: name of an input within two deviations of its limit, or "".
    --  Pole: reason text when the output is unavailable, or "".
 
+   --  The engine for a function with a Measured form. Exact inputs only: no
+   --  note and a zero Std_Dev. A gradient entry that is not finite: an
+   --  unavailable output. Otherwise as Combine. Gradient is Long_Float.
+   function Build
+     (Nominal  : Real;
+      Gradient : Gradient_Array;
+      Inputs   : Measured_Array;
+      R        : Matrix_Access;
+      Near     : String;
+      Pole     : String := "") return Propagated
+   with
+     Pre =>
+       Gradient'First = 1
+       and then Inputs'First = 1
+       and then Gradient'Length = Inputs'Length;
+
+   --  True when X - 2 S is below Low.
+   function Below (X, S, Low : Long_Float) return Boolean
+   is (X - 2.0 * S < Low);
+
    --  Linear spread of a combination c(i) x(i), using the same rules.
    function Linear_Std_Dev
      (C : Gradient_Array; Inputs : Measured_Array; R : Matrix_Access)
