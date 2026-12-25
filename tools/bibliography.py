@@ -305,7 +305,11 @@ class Register:
                 post = rest.partition(MARK[1])[2]
                 out["README.md"] = pre + block + post
             else:
-                out["README.md"] = text.rstrip("\n") + "\n\n" + block + "\n"
+                cut = text.rfind("\n---\n")
+                if cut >= 0:
+                    out["README.md"] = text[:cut].rstrip("\n") + "\n\n" + block + "\n" + text[cut:]
+                else:
+                    out["README.md"] = text.rstrip("\n") + "\n\n" + block + "\n"
         return out
 
     def check_written(self) -> None:
