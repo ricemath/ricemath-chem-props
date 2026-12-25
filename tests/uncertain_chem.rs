@@ -53,71 +53,76 @@ fn close(a: f64, b: f64, tol: f64) -> bool {
     (a - b).abs() <= tol * b.abs().max(1e-300)
 }
 
+macro_rules! one {
+    ($x:ident, $f:ident) => {{
+        let p = $f([$x[0]], [0.0], None).ok()?;
+        (p.output.value, p.gradient.to_vec())
+    }};
+}
+macro_rules! many {
+    ($x:ident, $f:ident, $($i:expr),+) => {{
+        let p = $f([$($x[$i]),+], [$(0.0 * $x[$i]),+], None).ok()?;
+        (p.output.value, p.gradient.to_vec())
+    }};
+}
+
 /// Gradient and value of the `_propagate` form for a function name and its inputs.
-#[expect(
-    clippy::cognitive_complexity,
-    reason = "one flat table of function names"
-)]
 fn propagate(name: &str, x: &[f64]) -> Option<(f64, Vec<f64>)> {
-    macro_rules! one {
-        ($f:ident) => {{
-            let p = $f([x[0]], [0.0], None).ok()?;
-            (p.output.value, p.gradient.to_vec())
-        }};
-    }
-    macro_rules! many {
-        ($f:ident, $($i:expr),+) => {{
-            let p = $f([$(x[$i]),+], [$(0.0 * x[$i]),+], None).ok()?;
-            (p.output.value, p.gradient.to_vec())
-        }};
-    }
     Some(match name {
-        "cg_tc" => one!(cg_tc_propagate),
-        "cg_pc" => one!(cg_pc_propagate),
-        "cg_vc" => one!(cg_vc_propagate),
-        "cg_tb" => one!(cg_tb_propagate),
-        "cg_tm" => one!(cg_tm_propagate),
-        "cg_omega" => one!(cg_omega_propagate),
-        "joback_tb" => one!(joback_tb_propagate),
-        "joback_tm" => one!(joback_tm_propagate),
-        "joback_tc" => many!(joback_tc_propagate, 0, 1),
-        "joback_pc" => many!(joback_pc_propagate, 0, 1),
-        "rackett_volume" => many!(rackett_volume_propagate, 0, 1, 2, 3),
-        "rackett_volume_ref" => many!(rackett_volume_ref_propagate, 0, 1, 2, 3, 4),
-        "costald_volume" => many!(costald_volume_propagate, 0, 1, 2, 3),
-        "joback_vc" => one!(joback_vc_propagate),
-        "joback_hf" => one!(joback_hf_propagate),
-        "joback_gf" => one!(joback_gf_propagate),
-        "joback_hvap" => one!(joback_hvap_propagate),
-        "joback_hfus" => one!(joback_hfus_propagate),
-        "lydersen_tc" => many!(lydersen_tc_propagate, 0, 1),
-        "lydersen_pc" => many!(lydersen_pc_propagate, 0, 1),
-        "lydersen_vc" => one!(lydersen_vc_propagate),
-        "lorentz_sigma" => many!(lorentz_sigma_propagate, 0, 1),
-        "berthelot_epsilon" => many!(berthelot_epsilon_propagate, 0, 1, 2),
-        "letsou_stiel_viscosity" => many!(letsou_stiel_viscosity_propagate, 0, 1, 2, 3, 4),
-        "chapman_enskog_viscosity" => many!(chapman_enskog_viscosity_propagate, 0, 1, 2, 3),
-        "sato_riedel_conductivity" => many!(sato_riedel_conductivity_propagate, 0, 1, 2, 3),
-        "eucken_conductivity" => many!(eucken_conductivity_propagate, 0, 1, 2),
-        "eucken_modified_conductivity" => many!(eucken_modified_conductivity_propagate, 0, 1, 2),
-        "antoine_pressure" => many!(antoine_pressure_propagate, 0, 1, 2, 3),
-        "antoine_temperature" => many!(antoine_temperature_propagate, 0, 1, 2, 3),
-        "lee_kesler_pressure" => many!(lee_kesler_pressure_propagate, 0, 1, 2, 3),
-        "ambrose_walton_pressure" => many!(ambrose_walton_pressure_propagate, 0, 1, 2, 3),
-        "acentric_factor" => many!(acentric_factor_propagate, 0, 1),
-        "lee_kesler_acentric" => many!(lee_kesler_acentric_propagate, 0, 1, 2),
-        "watson_enthalpy" => many!(watson_enthalpy_propagate, 0, 1, 2, 3, 4),
-        "pitzer_enthalpy" => many!(pitzer_enthalpy_propagate, 0, 1, 2),
-        "riedel_enthalpy" => many!(riedel_enthalpy_propagate, 0, 1, 2),
-        "chen_enthalpy" => many!(chen_enthalpy_propagate, 0, 1, 2),
-        _ => {
-            let form = name.strip_prefix("record_eval_")?;
-            let line = record_line(form);
-            let rec = parse_record(&line).ok()??;
-            let p = record_eval_propagate(&rec, [x[0]], [0.0], None).ok()?;
-            (p.output.value, p.gradient.to_vec())
-        }
+        "cg_tc" => one!(x, cg_tc_propagate),
+        "cg_pc" => one!(x, cg_pc_propagate),
+        "cg_vc" => one!(x, cg_vc_propagate),
+        "cg_tb" => one!(x, cg_tb_propagate),
+        "cg_tm" => one!(x, cg_tm_propagate),
+        "cg_omega" => one!(x, cg_omega_propagate),
+        "joback_tb" => one!(x, joback_tb_propagate),
+        "joback_tm" => one!(x, joback_tm_propagate),
+        "joback_tc" => many!(x, joback_tc_propagate, 0, 1),
+        "joback_pc" => many!(x, joback_pc_propagate, 0, 1),
+        "rackett_volume" => many!(x, rackett_volume_propagate, 0, 1, 2, 3),
+        "rackett_volume_ref" => many!(x, rackett_volume_ref_propagate, 0, 1, 2, 3, 4),
+        "costald_volume" => many!(x, costald_volume_propagate, 0, 1, 2, 3),
+        _ => return propagate_b(name, x),
     })
+}
+
+fn propagate_b(name: &str, x: &[f64]) -> Option<(f64, Vec<f64>)> {
+    Some(match name {
+        "joback_vc" => one!(x, joback_vc_propagate),
+        "joback_hf" => one!(x, joback_hf_propagate),
+        "joback_gf" => one!(x, joback_gf_propagate),
+        "joback_hvap" => one!(x, joback_hvap_propagate),
+        "joback_hfus" => one!(x, joback_hfus_propagate),
+        "lydersen_tc" => many!(x, lydersen_tc_propagate, 0, 1),
+        "lydersen_pc" => many!(x, lydersen_pc_propagate, 0, 1),
+        "lydersen_vc" => one!(x, lydersen_vc_propagate),
+        "lorentz_sigma" => many!(x, lorentz_sigma_propagate, 0, 1),
+        "berthelot_epsilon" => many!(x, berthelot_epsilon_propagate, 0, 1, 2),
+        "letsou_stiel_viscosity" => many!(x, letsou_stiel_viscosity_propagate, 0, 1, 2, 3, 4),
+        "chapman_enskog_viscosity" => many!(x, chapman_enskog_viscosity_propagate, 0, 1, 2, 3),
+        "sato_riedel_conductivity" => many!(x, sato_riedel_conductivity_propagate, 0, 1, 2, 3),
+        "eucken_conductivity" => many!(x, eucken_conductivity_propagate, 0, 1, 2),
+        "eucken_modified_conductivity" => many!(x, eucken_modified_conductivity_propagate, 0, 1, 2),
+        "antoine_pressure" => many!(x, antoine_pressure_propagate, 0, 1, 2, 3),
+        "antoine_temperature" => many!(x, antoine_temperature_propagate, 0, 1, 2, 3),
+        "lee_kesler_pressure" => many!(x, lee_kesler_pressure_propagate, 0, 1, 2, 3),
+        "ambrose_walton_pressure" => many!(x, ambrose_walton_pressure_propagate, 0, 1, 2, 3),
+        "acentric_factor" => many!(x, acentric_factor_propagate, 0, 1),
+        "lee_kesler_acentric" => many!(x, lee_kesler_acentric_propagate, 0, 1, 2),
+        "watson_enthalpy" => many!(x, watson_enthalpy_propagate, 0, 1, 2, 3, 4),
+        "pitzer_enthalpy" => many!(x, pitzer_enthalpy_propagate, 0, 1, 2),
+        "riedel_enthalpy" => many!(x, riedel_enthalpy_propagate, 0, 1, 2),
+        "chen_enthalpy" => many!(x, chen_enthalpy_propagate, 0, 1, 2),
+        _ => return propagate_c(name, x),
+    })
+}
+
+fn propagate_c(name: &str, x: &[f64]) -> Option<(f64, Vec<f64>)> {
+    let form = name.strip_prefix("record_eval_")?;
+    let line = record_line(form);
+    let rec = parse_record(&line).ok()??;
+    let p = record_eval_propagate(&rec, [x[0]], [0.0], None).ok()?;
+    Some((p.output.value, p.gradient.to_vec()))
 }
 
 #[test]
@@ -433,13 +438,19 @@ fn part3_value_bits_and_exact_inputs() {
 /// Given a nominal point within 2 standard deviations of an input limit, when the `_u` function
 /// runs, then the result has the `near_limit` warning that names the input.
 #[test]
-#[expect(clippy::cognitive_complexity, reason = "one flat list of asserts")]
 fn part3_near_limit() {
-    macro_rules! nl {
-        ($f:ident ($(($v:expr, $s:expr)),+) => $want:expr) => {
-            assert_eq!(w($f($(m($v, $s)),+)), $want, stringify!($f))
-        };
-    }
+    near_limit_conductivity_pressure();
+    near_limit_acentric_enthalpy();
+    near_limit_record();
+}
+
+macro_rules! nl {
+    ($f:ident ($(($v:expr, $s:expr)),+) => $want:expr) => {
+        assert_eq!(w($f($(m($v, $s)),+)), $want, stringify!($f))
+    };
+}
+
+fn near_limit_conductivity_pressure() {
     nl!(eucken_conductivity_u((44.0, 30.0), (30.0, 0.5), (1e-5, 1e-7)) => Some("mw"));
     nl!(eucken_conductivity_u((44.0, 0.1), (30.0, 0.5), (1e-5, 1e-7)) => None);
     nl!(eucken_modified_conductivity_u((44.0, 0.1), (30.0, 20.0), (1e-5, 1e-7)) => Some("cv"));
@@ -453,6 +464,9 @@ fn part3_near_limit() {
     nl!(ambrose_walton_pressure_u((560.0, 1.0), (4.5e6, 1e4), (0.35, 0.01), (559.0, 1.0)) => Some("t"));
     nl!(ambrose_walton_pressure_u((560.0, 1.0), (4.5e6, 1e4), (0.35, 0.01), (300.0, 1.0)) => None);
     nl!(ambrose_walton_pressure_u((560.0, 1.0), (4.5e6, 3e6), (0.35, 0.01), (300.0, 1.0)) => Some("pc"));
+}
+
+fn near_limit_acentric_enthalpy() {
     nl!(acentric_factor_u((4.5e6, 1e4), (5e5, 3e5)) => Some("psat"));
     nl!(lee_kesler_acentric_u((640.0, 1.0), (3.2e6, 3e6), (400.0, 1.0)) => Some("pc"));
     nl!(lee_kesler_acentric_u((640.0, 1.0), (3.2e6, 1e4), (400.0, 1.0)) => None);
@@ -462,6 +476,9 @@ fn part3_near_limit() {
     nl!(riedel_enthalpy_u((560.0, 1.0), (2.0e6, 1.2e6), (350.0, 1.0)) => Some("pc"));
     nl!(chen_enthalpy_u((560.0, 1.0), (4.5e6, 1e4), (559.0, 1.0)) => Some("tb"));
     nl!(chen_enthalpy_u((560.0, 1.0), (4.5e6, 1e4), (350.0, 1.0)) => None);
+}
+
+fn near_limit_record() {
     let rec = record("dippr105");
     let wr = |t, s| {
         record_eval_u(&rec, m(t, s))
