@@ -1,0 +1,10 @@
+    function c_@NAME@(x, u, r, out, gradient, detail) &
+        & bind(C, name='rm_chemprops_@NAME@_propagate') result(res)
+      import :: c_double, c_int32_t, c_ptr, measured_out_c, rm_detail_c
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: r
+      type(measured_out_c), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_detail_c), intent(out) :: detail
+      integer(c_int32_t) :: res
+    end function

@@ -38,7 +38,7 @@ call_row <- function(name, flat) {
   }
   if (name == "group_sum") {
     n <- as.integer(flat[1])
-    return(f(flat[2:(1 + n)], flat[-(1:(1 + n))]))
+    return(f(flat[1 + seq_len(n)], flat[-seq_len(1 + n)]))
   }
   arr <- ARRAYS[[name]]
   if (is.null(arr)) return(do.call(f, as.list(flat)))
