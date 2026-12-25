@@ -64,7 +64,12 @@ def render(functions: list[str]) -> str:
         elif len(f"        {inner},") <= MAX_WIDTH:
             lines += ["    AtomicPtr::new(", f"        {inner},", "    ),"]
         else:
-            lines += ["    AtomicPtr::new(", f"        {CRATE}::{name}", "            as *mut (),", "    ),"]
+            lines += [
+                "    AtomicPtr::new(",
+                f"        {CRATE}::{name}",
+                "            as *mut (),",
+                "    ),",
+            ]
     lines += ["];", ""]
     return "\n".join(lines)
 
