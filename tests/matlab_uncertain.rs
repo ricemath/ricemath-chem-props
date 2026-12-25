@@ -43,9 +43,7 @@ fn given_the_scope_when_listed_then_every_scalar_in_scope_name_is_in_the_table()
             .nth(1)
             .and_then(|n| n.split("::").nth(1))
             .unwrap_or("");
-        if TABLE.contains(&format!("{{\"{name}\", {}", 1))
-            || !TABLE.contains(&format!("{{\"{name}\", "))
-        {
+        if !TABLE.contains(&format!("{{\"{name}\", ")) {
             continue;
         }
         assert!(
