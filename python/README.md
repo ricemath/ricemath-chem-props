@@ -79,7 +79,7 @@ measured-number package.
 ```python
 import pyrmathchemprops as chem
 
-plain = chem.lorentz_sigma(3.0, 5.0)           # plain call, plain float
+plain = chem.lorentz_sigma(3.0, 5.0)  # plain call, plain float
 measured = chem.lorentz_sigma(sigma_i_measured, 5.0)  # same name, same argument order
 print(plain, measured.nominal, measured.std_dev)
 ```
