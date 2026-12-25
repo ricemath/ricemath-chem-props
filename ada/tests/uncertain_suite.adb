@@ -973,7 +973,7 @@ package body Uncertain_Suite is
       Af_Near : constant Vc.U.Propagated :=
         Vc.Acentric_Factor ((4.5e6, 3.0e6), (5.0e5, 1.0e3));
       La_Near : constant Vc.U.Propagated :=
-        Vc.Lee_Kesler_Acentric ((560.0, 1.0), (4.5e6, 1.0e4), (559.0, 1.0));
+        Vc.Lee_Kesler_Acentric ((560.0, 1.0), (4.5e6, 3.0e6), (400.0, 1.0));
    begin
       Assert (not Ly.U.Available (Pc_Pole.Result), "lydersen_pc pole");
       Assert (Ly.U.Image (Ly.U.Note_Of (Pc_Near.Result)) = "near_limit: mw",
@@ -1005,7 +1005,7 @@ package body Uncertain_Suite is
               "ambrose near");
       Assert (Vc.U.Image (Vc.U.Note_Of (Af_Near.Result)) = "near_limit: pc",
               "acentric near");
-      Assert (Vc.U.Image (Vc.U.Note_Of (La_Near.Result)) = "near_limit: tb",
+      Assert (Vc.U.Image (Vc.U.Note_Of (La_Near.Result)) = "near_limit: pc",
               "lee kesler acentric near");
       Assert (Rec.Status = Ld.Parsed, "record parse");
       declare
