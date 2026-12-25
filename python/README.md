@@ -79,9 +79,32 @@ measured-number package.
 ```python
 import pyrmathchemprops as chem
 
+
+class Measured:
+    """A measured number: a nominal value and a first-order offset from it."""
+
+    def __init__(self, nominal, std_dev, offset=0.0):
+        self.nominal, self.std_dev, self.offset = nominal, std_dev, offset
+
+    def __sub__(self, other):
+        return Measured(self.nominal, self.std_dev, self.offset + self.nominal - other)
+
+    def __rmul__(self, factor):
+        return Measured(0.0, 0.0, factor * self.offset)
+
+    def __radd__(self, other):
+        return Measured(0.0, 0.0, self.offset + getattr(other, "offset", other))
+
+
 plain = chem.lorentz_sigma(3.0, 5.0)  # plain call, plain float
-measured = chem.lorentz_sigma(sigma_i_measured, 5.0)  # same name, same argument order
-print(plain, measured.nominal, measured.std_dev)
+measured = chem.lorentz_sigma(Measured(3.0, 0.1, 1.0), 5.0)  # same name, same argument order
+print(plain)
+print(measured.offset - plain)
+```
+
+```text
+4.0
+0.5
 ```
 
 The nominal value of the measured result has the same bits as the plain result for the same

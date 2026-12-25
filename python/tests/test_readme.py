@@ -50,6 +50,7 @@ def test_readme_sections_and_text() -> None:
     expected = [
         "Install",
         "Quick start",
+        "Measured inputs",
         "Functions",
         "Errors",
         "Number types",
