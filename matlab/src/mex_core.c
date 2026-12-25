@@ -226,6 +226,108 @@ static mxArray *compute(const MexEntry *e, const mxArray *const *args, mxArray *
     return finish(code, &detail, result, err);
 }
 
+static const MexUnc *find_unc(const char *name)
+{
+    for (size_t i = 0; i < (size_t)MEX_UNC_LEN; i++) {
+        if (strcmp(MEX_UNC[i].name, name) == 0) {
+            return &MEX_UNC[i];
+        }
+    }
+    return NULL;
+}
+
+static int has_struct(const mxArray *const *args, int count)
+{
+    for (int k = 0; k < count; k++) {
+        if (mxIsStruct(args[k])) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static double scalar_of(const mxArray *a, const char *what)
+{
+    if ((!mxIsDouble(a) && !mxIsSingle(a)) || mxIsComplex(a) || mxIsSparse(a) ||
+        mxGetNumberOfElements(a) != 1) {
+        fail("bad_argument", what);
+    }
+    return element(a, 0);
+}
+
+/* A plain number is exact; a scalar struct holds value and std_dev. Struct arrays are refused. */
+static void measured_input(const mxArray *a, double *value, double *std_dev)
+{
+    if (!mxIsStruct(a)) {
+        *value = scalar_of(a, "an uncertain call takes real scalars or measured structs");
+        *std_dev = 0.0;
+        return;
+    }
+    if (mxGetNumberOfElements(a) != 1) {
+        fail("bad_argument", "a measured input must be a scalar struct, not a struct array");
+    }
+    const mxArray *v = mxGetField(a, 0, "value");
+    const mxArray *s = mxGetField(a, 0, "std_dev");
+    if (v == NULL || s == NULL || mxGetNumberOfFields(a) != 2) {
+        fail("bad_argument", "a measured struct has exactly the fields value and std_dev");
+    }
+    *value = scalar_of(v, "a measured value must be a real scalar");
+    *std_dev = scalar_of(s, "a measured std_dev must be a real scalar");
+}
+
+static void warn_near_limit(int32_t note)
+{
+    const int32_t position = note / 256 - 1;
+    if (position >= 0) {
+        mexWarnMsgIdAndTxt("ricemath:chemprops:near_limit", "%s (input %d)",
+                           rm_chemprops_note_text(note), (int)position + 1);
+    } else {
+        mexWarnMsgIdAndTxt("ricemath:chemprops:near_limit", "%s", rm_chemprops_note_text(note));
+    }
+}
+
+static mxArray *uncertain_output(const rm_measured_out *out, const double *gradient, int n)
+{
+    const char *fields[] = {"value", "std_dev", "gradient", "unavailable"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 4, fields);
+    mxSetField(result, 0, "value", mxCreateDoubleScalar(out->value));
+    mxSetField(result, 0, "std_dev", mxCreateDoubleScalar(out->std_dev));
+    mxArray *g = mxCreateDoubleMatrix(1, (mwSize)n, mxREAL);
+    (void)memcpy(mxGetData(g), gradient, (size_t)n * sizeof *gradient);
+    mxSetField(result, 0, "gradient", g);
+    const int32_t kind = out->note % 256;
+    mxSetField(result, 0, "unavailable",
+               mxCreateString(kind == RM_CHEMPROPS_NOTE_UNAVAILABLE ?
+                              rm_chemprops_note_text(out->note) : ""));
+    return result;
+}
+
+static mxArray *uncertain_call(const MexEntry *e, const mxArray *const *args, mxArray **err)
+{
+    const MexUnc *f = find_unc(e->name);
+    if (f == NULL) {
+        fail("bad_argument", "this function has no uncertain form");
+        return NULL;
+    }
+    double x[MEX_MAX_PARAMS] = {0.0};
+    double u[MEX_MAX_PARAMS] = {0.0};
+    double gradient[MEX_MAX_PARAMS] = {0.0};
+    for (int k = 0; k < e->nparam; k++) {
+        measured_input(args[k], &x[k], &u[k]);
+    }
+    rm_measured_out out = {0.0, 0.0, 0};
+    RmChempropsErrorDetail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t code = f->f(x, u, NULL, &out, gradient, &detail);
+    if (code != RM_CHEMPROPS_OK) {
+        return finish(code, &detail, mxCreateDoubleMatrix(0, 0, mxREAL), err);
+    }
+    if (out.note % 256 == RM_CHEMPROPS_NOTE_NEAR_LIMIT) {
+        warn_near_limit(out.note);
+    }
+    return finish(code, &detail, uncertain_output(&out, gradient, e->nparam), err);
+}
+
 static void list_functions(int nlhs, mxArray *plhs[])
 {
     const char *special[] = {"is_inchikey", "parse_record", "record_eval"};
@@ -386,7 +488,8 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         } else if (nrhs - 1 != e->nparam) {
             fail("bad_argument_count", "the number of input arguments is wrong");
         } else {
-            plhs[0] = compute(e, prhs + 1, err);
+            plhs[0] = has_struct(prhs + 1, e->nparam) ? uncertain_call(e, prhs + 1, err) :
+                                                          compute(e, prhs + 1, err);
         }
     }
 }
