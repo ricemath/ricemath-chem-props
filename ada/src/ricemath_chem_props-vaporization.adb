@@ -263,7 +263,8 @@ is
             A  : constant Long_Float := Ln (Pp / 1.0e5) - 1.013;
             H  : constant Long_Float := ((1.093 * K_R) * B * A) / D;
             Sd : constant Long_Float :=
-              U.Linear_Std_Dev ([Real (B / (C * C)), 0.0, Real (-1.0 / C)], V, R);
+              U.Linear_Std_Dev
+                ([Real (B / (C * C)), 0.0, Real (-1.0 / C)], V, R);
          begin
             return
               U.Build
