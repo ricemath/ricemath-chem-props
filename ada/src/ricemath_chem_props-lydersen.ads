@@ -23,4 +23,8 @@ package Ricemath_Chem_Props.Lydersen with SPARK_Mode => Off is
    --  an input within two deviations of its limit; unavailable at a pole.
    function Lydersen_Tc
      (Tb, Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated;
+   function Lydersen_Pc
+     (Mw, Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated;
+   function Lydersen_Vc
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated;
 end Ricemath_Chem_Props.Lydersen;
