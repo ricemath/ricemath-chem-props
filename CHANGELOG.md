@@ -1,5 +1,6 @@
 # Release notes
 
+- Add user pages for Fortran and COBOL, and run the tests of `fortran/` and `cobol/` in the gate.
 - Expose the 14 inverse-temperature and mixture rules across the C, Java, wasm, Python, Perl, MATLAB, R, Fortran, COBOL, Office.js and XLL bindings.
 
 - Add C, Java, WebAssembly and MATLAB/Octave bindings for the nine inverse functions and five simple mixture rules.
