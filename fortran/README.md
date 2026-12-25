@@ -69,6 +69,8 @@ Each subroutine has a twin that ends in `_f32`. It takes `real(c_float)` numbers
 
 ## Measured inputs
 
+The [guide for numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md) shows this call in each language.
+
 The module `ricemath_chemprops_uncertain` gives each scalar function a generic of the same name that takes measured numbers (`value`, `std_dev`) in place of plain numbers. Plain calls do not change.
 The result has the value and the combined `std_dev`. The function list is in [uncertainty-scope.md](../docs/uncertainty-scope.md).
 
