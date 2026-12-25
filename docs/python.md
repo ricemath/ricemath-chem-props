@@ -411,6 +411,20 @@ Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: fi
 Result (six decimal places): `200.000000`.
 
 
+## Measured inputs
+
+Every scalar function accepts an object with `nominal` and `std_dev` in place of a plain `float`.
+The plain path runs first, so plain calls do not change: same signature, same bits, and no import
+of a measured-number package. A measured call uses the C `_propagate` entry and returns a measured
+result built with the operators of the caller's class (`-`, `*`, `+`, and the optional
+`covariance(other)`). A bad `std_dev` raises `ValueError` that names `std_dev`; an input interval
+that leaves the range gives `NearLimitWarning`. The scope of the functions is in
+[uncertainty-scope.md](uncertainty-scope.md).
+
+| Call | Plain | Measured |
+|---|---|---|
+| `lorentz_sigma(3.0, 5.0)` | `float` | measured result, `nominal` equal to the plain bits |
+
 ## Threads
 
 The C library has no stored state. Every Python call creates its own output and

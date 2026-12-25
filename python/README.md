@@ -68,6 +68,30 @@ except chem.InvalidInputError as error:
 t: must be finite and greater than 0
 ```
 
+## Measured inputs
+
+A function also takes a measured number in place of a plain number. A measured number is an
+object that has the attributes `nominal` and `std_dev`; the caller supplies its class. The function
+name and the argument order do not change. A measured call returns a measured result, and a plain
+call is the same as before: plain calls do not change, and the package does not import any
+measured-number package.
+
+```python
+import pyrmathchemprops as chem
+
+plain = chem.lorentz_sigma(3.0, 5.0)           # plain call, plain float
+measured = chem.lorentz_sigma(sigma_i_measured, 5.0)  # same name, same argument order
+print(plain, measured.nominal, measured.std_dev)
+```
+
+The nominal value of the measured result has the same bits as the plain result for the same
+nominal input. The `std_dev` follows the first derivative of the function. If you use one measured
+number in two calls, keep it as one object: the covariance of the object is used, so the
+difference of the two results has the combined `std_dev`, not that of two independent values.
+If an interval of two standard deviations leaves the range of a function, the call gives its
+result and a `NearLimitWarning` that names the input. A point where the plain call fails raises the
+same `InvalidInputError` class with the input name.
+
 ## Functions
 
 Temperatures are in K and pressures are in Pa, unless your coefficients set the units.
