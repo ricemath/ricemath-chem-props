@@ -9,15 +9,12 @@ const SCOPE: &str = include_str!("../docs/uncertainty-scope.md");
 #[test]
 fn given_stubbed_ffi_when_perl_test_runs_then_it_passes() {
     // Given perl/t/12-uncertain.t with stubbed FFI calls, when it runs, then every check passes.
-    let out = match Command::new("perl")
+    let Ok(out) = Command::new("perl")
         .args(["-Iperl/lib", "perl/t/12-uncertain.t"])
         .output()
-    {
-        Ok(o) => o,
-        Err(_) => {
-            println!("SKIPPED: no perl");
-            return;
-        }
+    else {
+        println!("SKIPPED: no perl");
+        return;
     };
     let text = String::from_utf8_lossy(&out.stdout);
     if !out.status.success() && String::from_utf8_lossy(&out.stderr).contains("Test2/V0") {
