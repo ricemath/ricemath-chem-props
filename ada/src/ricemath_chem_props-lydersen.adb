@@ -53,7 +53,8 @@ package body Ricemath_Chem_Props.Lydersen is
             Lo   : constant Long_Float := S - 2.0 * F64 (Sum.Std_Dev);
             Hi   : constant Long_Float := S + 2.0 * F64 (Sum.Std_Dev);
             Pole : constant Boolean :=
-              (0.567 + Lo) - Lo * Lo <= 0.0 or else (0.567 + Hi) - Hi * Hi <= 0.0;
+              (0.567 + Lo) - Lo * Lo <= 0.0
+              or else (0.567 + Hi) - Hi * Hi <= 0.0;
          begin
             return
               U.Build

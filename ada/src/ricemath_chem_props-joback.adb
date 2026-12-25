@@ -162,9 +162,11 @@ package body Ricemath_Chem_Props.Joback is
          end if;
          declare
             Q    : constant Long_Float :=
-              (0.584 + 0.965 * F64 (Sum.Value)) - F64 (Sum.Value) ** 2;
-            Lo   : constant Long_Float := F64 (Sum.Value) - 2.0 * F64 (Sum.Std_Dev);
-            Hi   : constant Long_Float := F64 (Sum.Value) + 2.0 * F64 (Sum.Std_Dev);
+              (0.584 + 0.965 * F64 (Sum.Value)) - F64 (Sum.Value)**2;
+            Lo   : constant Long_Float :=
+              F64 (Sum.Value) - 2.0 * F64 (Sum.Std_Dev);
+            Hi   : constant Long_Float :=
+              F64 (Sum.Value) + 2.0 * F64 (Sum.Std_Dev);
             Pole : constant Boolean :=
               (0.584 + 0.965 * Lo) - Lo * Lo <= 0.0
               or else (0.584 + 0.965 * Hi) - Hi * Hi <= 0.0;
@@ -174,7 +176,9 @@ package body Ricemath_Chem_Props.Joback is
                 (P.Item,
                  [Real (1.0 / Q),
                   Real
-                    (-F64 (Tb.Value) * (0.965 - 2.0 * F64 (Sum.Value)) / (Q * Q))],
+                    (-F64 (Tb.Value)
+                     * (0.965 - 2.0 * F64 (Sum.Value))
+                     / (Q * Q))],
                  V,
                  R,
                  (if U.Below (F64 (Tb.Value), F64 (Tb.Std_Dev), 0.0)
@@ -188,8 +192,7 @@ package body Ricemath_Chem_Props.Joback is
    end Joback_Tc;
 
    function Joback_Pc
-     (Atoms, Sum : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated
+     (Atoms, Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated
    is
       V : constant U.Measured_Array := [Atoms, Sum];
    begin
@@ -217,7 +220,8 @@ package body Ricemath_Chem_Props.Joback is
                   then "atoms"
                   else ""),
                  (if abs D <= 2.0 * Sd
-                  then "d = 0.113 + 0.0032 atoms - sum is within 2 std_dev of 0"
+                  then
+                    "d = 0.113 + 0.0032 atoms - sum is within 2 std_dev of 0"
                   else ""));
          end;
       end;

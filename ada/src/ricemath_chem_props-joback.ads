@@ -42,30 +42,22 @@ package Ricemath_Chem_Props.Joback with SPARK_Mode => Off is
    --  a bad Std_Dev names std_dev). Gradient in plain order. Note near_limit names
    --  an input within two deviations of its limit; unavailable at a pole.
    function Joback_Tc
-     (Tb, Sum : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated;
+     (Tb, Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated;
    function Joback_Pc
      (Atoms, Sum : U.Measured; R : U.Matrix_Access := null)
       return U.Propagated;
    function Joback_Tb
-     (Sum : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated;
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated;
    function Joback_Tm
-     (Sum : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated;
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated;
    function Joback_Vc
-     (Sum : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated;
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated;
    function Joback_Hf
-     (Sum : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated;
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated;
    function Joback_Gf
-     (Sum : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated;
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated;
    function Joback_Hvap
-     (Sum : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated;
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated;
    function Joback_Hfus
-     (Sum : U.Measured; R : U.Matrix_Access := null)
-      return U.Propagated;
+     (Sum : U.Measured; R : U.Matrix_Access := null) return U.Propagated;
 end Ricemath_Chem_Props.Joback;
