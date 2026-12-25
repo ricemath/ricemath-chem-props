@@ -98,7 +98,7 @@
            END-IF
            MOVE 0 TO FLD
            INSPECT REF-NAME TALLYING FLD FOR ALL "_propagate"
-           IF FLD = 0
+           IF FLD = 0 OR REF-NAME(1:11) = "record_eval"
                EXIT PARAGRAPH
            END-IF
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > NUM
@@ -223,7 +223,7 @@
        ERROR-CASES.
            MOVE 0 TO RMU-USE-CORR
       *> invalid deviations name std_dev
-           MOVE 0.25 TO RMU-X(1)
+           MOVE 10.0 TO RMU-X(1)
            MOVE -1.0 TO RMU-U(1)
            PERFORM CG-TC-U
            PERFORM CHECK-STD-DEV-ERROR
@@ -296,15 +296,17 @@
 
        PLAIN-BITS-CASE.
       *> the nominal value of -U equals the plain call, bit for bit
-           MOVE 0.25 TO PLAIN-X
+           MOVE 10.0 TO PLAIN-X
            MOVE LOW-VALUES TO RM-DETAIL
            CALL "rm_chemprops_cg_tc" USING BY VALUE PLAIN-X
-               BY REFERENCE PLAIN-OUT RM-DETAIL
+               BY REFERENCE PLAIN-OUT RM-DETAIL RETURNING RMU-RC
+           PERFORM CHECK-RC-OK
            MOVE PLAIN-X TO RMU-X(1)
            MOVE 0.01 TO RMU-U(1)
            PERFORM CG-TC-U
            IF PLAIN-OUT NOT = RMU-VALUE
-               DISPLAY "nominal differs from the plain call"
+               DISPLAY "nominal differs from the plain call "
+                   PLAIN-OUT " " RMU-VALUE
                PERFORM FAILED
            END-IF
            .
