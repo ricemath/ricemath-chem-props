@@ -181,7 +181,7 @@ func unavailable(n int, err error) Result {
 
 // checkInputs validates the inputs, the correlation matrix and the ranges. It
 // returns the values, the standard deviations and the first near-limit warning.
-func (m Model) checkInputs(in []Measured, corr [][]float64) ([]float64, []float64, *Warning, error) {
+func (m *Model) checkInputs(in []Measured, corr [][]float64) ([]float64, []float64, *Warning, error) {
 	n := len(in)
 	x := make([]float64, n)
 	u := make([]float64, n)
@@ -256,7 +256,7 @@ func (m Model) Propagate(in []Measured, corr [][]float64) ([]Result, error) {
 }
 
 // selectSeams picks the branch of every seam and lists the seams near an edge.
-func (m Model) selectSeams(x, u []float64, corr [][]float64) (sel, near []int) {
+func (m *Model) selectSeams(x, u []float64, corr [][]float64) (sel, near []int) {
 	sel = make([]int, len(m.Seams))
 	for k, s := range m.Seams {
 		q, gq := s.Branch(x)

@@ -10,7 +10,7 @@ const (
 )
 
 // powE returns w^(2/7) and its slope in w; the slope is infinite at w = 0.
-func powE(w float64) (float64, float64) {
+func powE(w float64) (pw, slope float64) {
 	if w > 0 {
 		return math.Pow(w, rackettExponent), rackettExponent * math.Pow(w, rackettExponent-1)
 	}
@@ -27,8 +27,10 @@ func mul0(a, b float64) float64 {
 
 func warnFirst(checks ...[2]any) string {
 	for _, c := range checks {
-		if c[0].(bool) {
-			return c[1].(string)
+		hit, okHit := c[0].(bool)
+		name, okName := c[1].(string)
+		if okHit && okName && hit {
+			return name
 		}
 	}
 	return ""
@@ -98,15 +100,15 @@ var rackettRefSpec = chemSpec{
 }
 
 // costaldV0 returns the COSTALD reference volume v0 and its derivative in w = 1-tr.
-func costaldV0(w float64) (float64, float64) {
+func costaldV0(w float64) (v0, dv0 float64) {
 	w13 := math.Cbrt(w)
-	v0 := (((1 + -1.52816*w13) + 1.43907*(w13*w13)) + -0.81446*w) + 0.190454*(w13*w)
-	dv0 := -1.52816/(3*w13*w13) + 1.43907*2/(3*w13) + -0.81446 + 0.190454*4/3*w13
+	v0 = (((1 + -1.52816*w13) + 1.43907*(w13*w13)) + -0.81446*w) + 0.190454*(w13*w)
+	dv0 = -1.52816/(3*w13*w13) + 1.43907*2/(3*w13) + -0.81446 + 0.190454*4/3*w13
 	return v0, dv0
 }
 
 // costaldVd returns vd and its derivative in tr.
-func costaldVd(tr float64) (float64, float64) {
+func costaldVd(tr float64) (vd, dvd float64) {
 	tr2 := tr * tr
 	n := ((-0.296123 + 0.386914*tr) + -0.0427258*tr2) + -0.0480645*(tr2*tr)
 	dn := 0.386914 - 2*0.0427258*tr - 3*0.0480645*tr2
