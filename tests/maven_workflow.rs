@@ -3,6 +3,8 @@
 mod tool_present;
 
 use std::fs;
+#[cfg(unix)]
+use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
 fn read(path: &str) -> Option<String> {
@@ -120,8 +122,6 @@ fn maven_jdk_selection_accepts_supported_and_rejects_old_compilers() {
     if !tool_present::tool_present("bash", "--version") {
         return;
     }
-    use std::os::unix::fs::PermissionsExt;
-
     // Given installed JDKs, when selection runs, then Java 21 fails and Java 25 is selected.
     let Some(maven) = read(".github/workflows/maven.yml") else {
         return;
