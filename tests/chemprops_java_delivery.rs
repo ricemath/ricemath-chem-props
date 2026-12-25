@@ -14,7 +14,9 @@ fn plain_example_comes_before_uncertainty_section() {
     let example = readme.find("\n## Example\n").unwrap();
     let uncertainty = readme.find("\n## Uncertainty\n").unwrap();
     assert!(example < uncertainty);
-    assert!(!readme[example..uncertainty].to_lowercase().contains("measured"));
+    assert!(!readme[example..uncertainty]
+        .to_lowercase()
+        .contains("measured"));
     assert!(readme.contains("plain call above does not change"));
     assert!(readme[uncertainty..].contains("Side by side"));
 }
@@ -31,16 +33,18 @@ fn documented_uncertain_example_is_in_the_readme() {
 #[test]
 fn every_propagate_method_has_measured_overload() {
     // Given the Java source, when methods are counted, then no Propagate lacks an overload.
-    let java = fs::read_to_string(
-        root().join("java/src/main/java/com/ricemath/chemprops/ChemProps.java"),
-    )
-    .unwrap();
+    let java =
+        fs::read_to_string(root().join("java/src/main/java/com/ricemath/chemprops/ChemProps.java"))
+            .unwrap();
     let mut n = 0;
     for line in java.lines() {
         if let Some(rest) = line.trim().strip_prefix("public static Propagated ") {
             if let Some((name, _)) = rest.split_once("Propagate(") {
                 n += 1;
-                assert!(java.contains(&format!("public static Propagated {name}(")), "{name}");
+                assert!(
+                    java.contains(&format!("public static Propagated {name}(")),
+                    "{name}"
+                );
             }
         }
     }
