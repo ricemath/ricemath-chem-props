@@ -9,6 +9,7 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased
 
+- Gate: when `gnatcheck` fails, the Ada step prints each finding (file, line, column and rule) from `gnatcheck.out` and no longer stops with no reason; the old `gnatcheck.out` is deleted before each run.
 - New in Excel (Office.js add-in and XLL): a `_U` twin for each of 39 in-scope functions, for example `CHEMPROPS.CG_TC_U(1.5, 0.1)`. It takes the inputs, then one standard deviation for each input, and returns a row of value, std_dev and note. Existing formulas do not change.
 - New in Perl: each in-scope scalar function takes `{ value => ..., std_dev => ... }` records in place of numbers, in the same argument order, and gives `{ value, std_dev, gradient }`. Plain calls do not change.
 
