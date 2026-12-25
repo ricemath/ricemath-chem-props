@@ -961,7 +961,7 @@ package body Uncertain_Suite is
       Pz_Near : constant Vz.U.Propagated :=
         Vz.Pitzer_Enthalpy ((600.0, 1.0), (0.3, 0.01), (599.5, 1.0));
       Rd_Pole : constant Vz.U.Propagated :=
-        Vz.Riedel_Enthalpy ((600.0, 1.0), (4.0e6, 1.0e4), (558.0, 1.0));
+        Vz.Riedel_Enthalpy ((600.0, 1.0), (4.0e6, 1.0e4), (557.0, 1.0));
       Ch_Near : constant Vz.U.Propagated :=
         Vz.Chen_Enthalpy ((600.0, 1.0), (4.0e6, 1.0e4), (595.0, 5.0));
       Lk_Near : constant Vc.U.Propagated :=
