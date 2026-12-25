@@ -77,8 +77,6 @@ is
    is (Evaluate ([F64 (Tc), F64 (V_Star), F64 (Omega), F64 (T)], 3));
 
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
-   function F64 (X : Real) return Long_Float
-   is (Long_Float (X));
    Inf : constant Long_Float := Long_Float'Last * Long_Float'Value ("2.0");
    E   : constant Long_Float := 2.0 / 7.0;
 
