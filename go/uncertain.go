@@ -181,7 +181,7 @@ func unavailable(n int, err error) Result {
 
 // checkInputs validates the inputs, the correlation matrix and the ranges. It
 // returns the values, the standard deviations and the first near-limit warning.
-func (m *Model) checkInputs(in []Measured, corr [][]float64) ([]float64, []float64, *Warning, error) {
+func (m *Model) checkInputs(in []Measured, corr [][]float64) (values, sds []float64, near *Warning, err error) {
 	n := len(in)
 	x := make([]float64, n)
 	u := make([]float64, n)
@@ -195,8 +195,8 @@ func (m *Model) checkInputs(in []Measured, corr [][]float64) ([]float64, []float
 		if len(corr) != n {
 			return nil, nil, nil, &CorrelationError{Reason: "has the wrong size"}
 		}
-		if err := checkCorrelation(corr); err != nil {
-			return nil, nil, nil, err
+		if cerr := checkCorrelation(corr); cerr != nil {
+			return nil, nil, nil, cerr
 		}
 	}
 	var warn *Warning

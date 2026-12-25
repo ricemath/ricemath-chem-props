@@ -214,7 +214,7 @@ func pressureGrad(x []float64, dlnpDtr, dlnpDomega, p float64) []float64 {
 }
 
 // pressureLimits is the limit function of the two pressure correlations.
-func pressureLimits(x, u []float64, r [][]float64) (string, string) {
+func pressureLimits(x, u []float64, r [][]float64) (bad, edge string) {
 	if w := pos(x, u, "tc", "pc", "", ""); w != "" {
 		return w, ""
 	}
