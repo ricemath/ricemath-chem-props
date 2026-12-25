@@ -2039,6 +2039,62 @@ When it is thrown:
 - `f32` members round each numeric argument to a 32-bit float and widen the result to a 64-bit number.
 - Temperatures, pressures and other units are the units of the coefficients that you give. Each input table shows the unit.
 
+## Numbers with an uncertainty
+
+A plain call does not change: numbers in, one number out. The same member also takes a
+`{ value, stdDev }` record in place of a number, in the same argument order. The plain call
+and the call with uncertainty, side by side:
+
+```js
+const plain = f.lorentzSigma(3, 4);
+const r = f.lorentzSigma({ value: 3, stdDev: 0.1 }, { value: 4, stdDev: 0.1 });
+console.log(plain);
+console.log(r.value, r.stdDev);
+console.log(r.gradient);
+```
+
+```text
+3.5
+3.5 0.07071067811865477
+[ 0.5, 0.5 ]
+```
+
+The inputs are independent unless you give a correlation matrix: the result `stdDev` is the
+square root of the sum over i and j of `gradient[i] * gradient[j] * stdDev[i] * stdDev[j] * r[i][j]`,
+and `r` is the identity matrix by default. A plain number is exact (`stdDev` 0). A temperature
+`stdDev` is a temperature difference. `value` has the same bits as the plain call.
+
+To give correlations, call `propagate(name, values, correlation)` with the module name of the
+function (`'lorentz_sigma'`) and a square matrix in the order of the arguments. Fully correlated
+inputs add their contributions: the result `stdDev` is `|gradient[0] * 0.1 + gradient[1] * 0.1|`.
+
+```js
+const a = { value: 3, stdDev: 0.1 };
+const b = { value: 4, stdDev: 0.1 };
+const independent = f.propagate('lorentz_sigma', [a, b]);
+const correlated = f.propagate('lorentz_sigma', [a, b], [[1, 1], [1, 1]]);
+const [ga, gb] = independent.gradient;
+console.log(independent.stdDev, correlated.stdDev);
+console.log(Math.abs(ga * a.stdDev + gb * b.stdDev));
+```
+
+```text
+0.07071067811865477 0.1
+0.1
+```
+
+- The result has `value`, `stdDev`, `gradient` (the partial derivatives, in argument order),
+  `warnings` and `nearLimitInputs`.
+- When the interval of two standard deviations of an input leaves its range, `warnings` is
+  `['near_limit']`, `nearLimitInputs` names the input and `console.warn` prints the same.
+- A nominal value outside its range throws the same error as the plain call. A negative, infinite or
+  NaN `stdDev` throws `invalid_input` with the field `std_dev`.
+- A result with no usable `stdDev` (for example a pole within two standard deviations) throws
+  `no_value` with the reason, because each function has one output.
+- A RiceMath `Uncertain` object is refused: turning it into a record drops its correlations with
+  other numbers. Pass records and the correlation matrix to `propagate` instead.
+- Functions with an array argument (coefficient arrays, counts, sums) take plain numbers only.
+
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/validation-report.json) has 118 function and type entries for 59 functions.
