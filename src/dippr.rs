@@ -54,6 +54,7 @@
 use crate::error::{Error, at_most, finite_array, invalid, positive, value, value_positive};
 use crate::float::Float;
 
+// only a paid standard; closed by the owner's decision of 2026-12-25
 /// Form 100: `A + B t + C t^2 + D t^3 + E t^4`, evaluated in Horner order.
 ///
 /// `c` holds caller coefficients; `t` is in K and the result uses their units.
@@ -83,13 +84,13 @@ use crate::float::Float;
 /// # See also
 ///
 /// [`dippr_101`] for a related calculation.
-// only a paid standard; closed by the owner's decision of 2026-12-25
 pub fn dippr_100<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
     let [a, b, cc, d, e] = finite_array("c", c)?;
     let t = positive("t", t)?;
     value((((e * t + d) * t + cc) * t + b) * t + a)
 }
 
+// only a paid standard; closed by the owner's decision of 2026-12-25
 /// Form 101: `exp(A + B/t + C ln(t) + D t^E)`.
 ///
 /// `c` holds caller coefficients; `t` is in K and the result uses their units.
@@ -119,7 +120,6 @@ pub fn dippr_100<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`dippr_102`] for a related calculation.
-// only a paid standard; closed by the owner's decision of 2026-12-25
 pub fn dippr_101<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
     let [a, b, cc, d, e] = finite_array("c", c)?;
     let t = positive("t", t)?;
@@ -128,6 +128,7 @@ pub fn dippr_101<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
     ))
 }
 
+// only a paid standard; closed by the owner's decision of 2026-12-25
 /// Form 102: `A t^B / (1 + C/t + D/t^2)`.
 ///
 /// `c` holds caller coefficients; `t` is in K and the result uses their units.
@@ -157,13 +158,13 @@ pub fn dippr_101<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`dippr_104`] for a related calculation.
-// only a paid standard; closed by the owner's decision of 2026-12-25
 pub fn dippr_102<T: Float>(c: &[T; 4], t: T) -> Result<T, Error> {
     let [a, b, cc, d] = finite_array("c", c)?;
     let t = positive("t", t)?;
     value((a * libm::pow(t, b)) / ((1.0 + cc / t) + d / (t * t)))
 }
 
+// only a paid standard; closed by the owner's decision of 2026-12-25
 /// Form 104: `A + B/t + C/t^3 + D/t^8 + E/t^9`.
 ///
 /// `c` holds caller coefficients; `t` is in K and the result uses their units.
@@ -193,7 +194,6 @@ pub fn dippr_102<T: Float>(c: &[T; 4], t: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`dippr_105`] for a related calculation.
-// only a paid standard; closed by the owner's decision of 2026-12-25
 pub fn dippr_104<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
     let [a, b, cc, d, e] = finite_array("c", c)?;
     let t = positive("t", t)?;
@@ -203,6 +203,7 @@ pub fn dippr_104<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
     value((((a + b / t) + cc / t3) + d / t8) + e / t9)
 }
 
+// only a paid standard; closed by the owner's decision of 2026-12-25
 /// Form 105: `A / B^(1 + ((C - t)/C)^D)`.
 ///
 /// `c` holds caller coefficients; `t` and `C` are in K, and the result uses their units.
@@ -233,7 +234,6 @@ pub fn dippr_104<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`dippr_106`] for a related calculation.
-// only a paid standard; closed by the owner's decision of 2026-12-25
 pub fn dippr_105<T: Float>(c: &[T; 4], t: T) -> Result<T, Error> {
     let [a, b, cc, d] = finite_array("c", c)?;
     if b <= 0.0 || cc <= 0.0 {
@@ -244,6 +244,7 @@ pub fn dippr_105<T: Float>(c: &[T; 4], t: T) -> Result<T, Error> {
     value(a / libm::pow(b, 1.0 + libm::pow(w, d)))
 }
 
+// only a paid standard; closed by the owner's decision of 2026-12-25
 /// Form 106: `A w^(B + C tr + D tr^2 + E tr^3)`, `w = (tc - t)/tc`, `tr = t/tc`.
 ///
 /// `c` holds caller coefficients; `tc` and `t` are in K, and the result uses their units.
@@ -274,7 +275,6 @@ pub fn dippr_105<T: Float>(c: &[T; 4], t: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`dippr_107`] for a related calculation.
-// only a paid standard; closed by the owner's decision of 2026-12-25
 pub fn dippr_106<T: Float>(c: &[T; 5], tc: T, t: T) -> Result<T, Error> {
     let [a, b, cc, d, e] = finite_array("c", c)?;
     let tc = positive("tc", tc)?;
@@ -286,6 +286,7 @@ pub fn dippr_106<T: Float>(c: &[T; 5], tc: T, t: T) -> Result<T, Error> {
     value(a * libm::pow(w, exponent))
 }
 
+// only a paid standard; closed by the owner's decision of 2026-12-25
 /// Form 107: `A + B (u/sinh(u))^2 + D (v/cosh(v))^2`, `u = C/t`, `v = E/t`.
 ///
 /// `c` holds caller coefficients; `t` is in K and the result uses their units.
@@ -317,7 +318,6 @@ pub fn dippr_106<T: Float>(c: &[T; 5], tc: T, t: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`dippr_100`] for a related calculation.
-// only a paid standard; closed by the owner's decision of 2026-12-25
 pub fn dippr_107<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
     let [a, b, cc, d, e] = finite_array("c", c)?;
     if cc <= 0.0 || e <= 0.0 {

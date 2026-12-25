@@ -1,10 +1,10 @@
 //! Given/When/Then checks of `tools/bibliography.py` on a small sample tree.
 //! The sample texts are test inputs for the checker; they are not property data.
+use core::sync::atomic::{AtomicUsize, Ordering};
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 static COUNTER: AtomicUsize = AtomicUsize::new(0);
 type Files = BTreeMap<&'static str, String>;
