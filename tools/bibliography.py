@@ -16,7 +16,6 @@ import tomllib
 from pathlib import Path
 
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
-WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 READS = ("none", "via", "direct")
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 READ_WORDS = {
