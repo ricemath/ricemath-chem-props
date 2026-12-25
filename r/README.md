@@ -20,7 +20,7 @@ RICEMATH_CHEM_PROPS_LIBDIR="$PWD/target/release" RICEMATH_CHEM_PROPS_INCLUDE="$P
 
 3. Run the tests of the package with `r/tests/run.sh <results-file>`. They need the package `testthat`.
 
-## Example
+## Quick start
 
 The numbers are invented and describe no fluid. The unit of the result follows the unit of your numbers.
 
