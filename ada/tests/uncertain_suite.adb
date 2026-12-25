@@ -38,7 +38,7 @@ package body Uncertain_Suite is
    use type Vc.U.Note_Kind;
    use type Vz.U.Note_Kind;
    package Ld is new Ricemath_Chem_Props.Loader (Long_Float);
-   use type Ld.U.Note_Kind;
+   use type Ld.Parse_Status;
 
 
    type Vector is array (1 .. 5) of Long_Float;
