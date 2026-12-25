@@ -120,8 +120,8 @@
            UNSTRING RESULT-LINE DELIMITED BY TAB-CHAR INTO
                F-R F-TYPE F-NUM F-CASE F-ARGS F-RES F-STAT F-DET
            END-UNSTRING
-           IF F-R = "END"
-               COMPUTE END-COUNT = FUNCTION NUMVAL(F-TYPE)
+           IF F-R(1:3) = "END"
+               COMPUTE END-COUNT = FUNCTION NUMVAL(F-R(4:))
            ELSE
                PERFORM ONE-ROW
            END-IF.
@@ -227,97 +227,97 @@
            EVALUATE NUM
            WHEN 1
                IF W32
-                   CALL "rm_chemprops_cg_tc_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_cg_tc_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_cg_tc" USING BY VALUE A(1) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 2
                IF W32
-                   CALL "rm_chemprops_cg_pc_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_cg_pc_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_cg_pc" USING BY VALUE A(1) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 3
                IF W32
-                   CALL "rm_chemprops_cg_vc_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_cg_vc_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_cg_vc" USING BY VALUE A(1) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 4
                IF W32
-                   CALL "rm_chemprops_cg_tb_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_cg_tb_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_cg_tb" USING BY VALUE A(1) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 5
                IF W32
-                   CALL "rm_chemprops_cg_tm_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_cg_tm_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_cg_tm" USING BY VALUE A(1) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 6
                IF W32
-                   CALL "rm_chemprops_cg_omega_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_cg_omega_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_cg_omega" USING BY VALUE A(1) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 7
                IF W32
-                   CALL "rm_chemprops_rackett_volume_f32" USING BY VALUE F(1) F(2) F(3) F(4) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_rackett_volume_f32" USING BY VALUE F(1) F(2) F(3) F(4) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_rackett_volume" USING BY VALUE A(1) A(2) A(3) A(4) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 8
                IF W32
-                   CALL "rm_chemprops_rackett_volume_ref_f32" USING BY VALUE F(1) F(2) F(3) F(4) F(5) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_rackett_volume_ref_f32" USING BY VALUE F(1) F(2) F(3) F(4) F(5) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_rackett_volume_ref" USING BY VALUE A(1) A(2) A(3) A(4) A(5) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 9
                IF W32
-                   CALL "rm_chemprops_costald_volume_f32" USING BY VALUE F(1) F(2) F(3) F(4) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_costald_volume_f32" USING BY VALUE F(1) F(2) F(3) F(4) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_costald_volume" USING BY VALUE A(1) A(2) A(3) A(4) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 10
                IF W32
-                   CALL "rm_chemprops_dippr_100_f32" USING BY REFERENCE F(1) BY VALUE F(6) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_dippr_100_f32" USING BY REFERENCE F(1) BY VALUE F(6) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_dippr_100" USING BY REFERENCE A(1) BY VALUE A(6) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 11
                IF W32
-                   CALL "rm_chemprops_dippr_101_f32" USING BY REFERENCE F(1) BY VALUE F(6) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_dippr_101_f32" USING BY REFERENCE F(1) BY VALUE F(6) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_dippr_101" USING BY REFERENCE A(1) BY VALUE A(6) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 12
                IF W32
-                   CALL "rm_chemprops_dippr_102_f32" USING BY REFERENCE F(1) BY VALUE F(5) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_dippr_102_f32" USING BY REFERENCE F(1) BY VALUE F(5) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_dippr_102" USING BY REFERENCE A(1) BY VALUE A(5) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 13
                IF W32
-                   CALL "rm_chemprops_dippr_104_f32" USING BY REFERENCE F(1) BY VALUE F(6) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_dippr_104_f32" USING BY REFERENCE F(1) BY VALUE F(6) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_dippr_104" USING BY REFERENCE A(1) BY VALUE A(6) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 14
                IF W32
-                   CALL "rm_chemprops_dippr_105_f32" USING BY REFERENCE F(1) BY VALUE F(5) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_dippr_105_f32" USING BY REFERENCE F(1) BY VALUE F(5) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_dippr_105" USING BY REFERENCE A(1) BY VALUE A(5) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 15
                IF W32
-                   CALL "rm_chemprops_dippr_106_f32" USING BY REFERENCE F(1) BY VALUE F(6) F(7) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_dippr_106_f32" USING BY REFERENCE F(1) BY VALUE F(6) F(7) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_dippr_106" USING BY REFERENCE A(1) BY VALUE A(6) A(7) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 16
                IF W32
-                   CALL "rm_chemprops_dippr_107_f32" USING BY REFERENCE F(1) BY VALUE F(6) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_dippr_107_f32" USING BY REFERENCE F(1) BY VALUE F(6) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_dippr_107" USING BY REFERENCE A(1) BY VALUE A(6) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
@@ -334,67 +334,67 @@
                END-IF
            WHEN 18
                IF W32
-                   CALL "rm_chemprops_joback_tb_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_joback_tb_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_joback_tb" USING BY VALUE A(1) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 19
                IF W32
-                   CALL "rm_chemprops_joback_tm_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_joback_tm_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_joback_tm" USING BY VALUE A(1) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 20
                IF W32
-                   CALL "rm_chemprops_joback_tc_f32" USING BY VALUE F(1) F(2) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_joback_tc_f32" USING BY VALUE F(1) F(2) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_joback_tc" USING BY VALUE A(1) A(2) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 21
                IF W32
-                   CALL "rm_chemprops_joback_pc_f32" USING BY VALUE F(1) F(2) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_joback_pc_f32" USING BY VALUE F(1) F(2) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_joback_pc" USING BY VALUE A(1) A(2) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 22
                IF W32
-                   CALL "rm_chemprops_joback_vc_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_joback_vc_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_joback_vc" USING BY VALUE A(1) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 23
                IF W32
-                   CALL "rm_chemprops_joback_hf_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_joback_hf_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_joback_hf" USING BY VALUE A(1) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 24
                IF W32
-                   CALL "rm_chemprops_joback_gf_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_joback_gf_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_joback_gf" USING BY VALUE A(1) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 25
                IF W32
-                   CALL "rm_chemprops_joback_hvap_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_joback_hvap_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_joback_hvap" USING BY VALUE A(1) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 26
                IF W32
-                   CALL "rm_chemprops_joback_hfus_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_joback_hfus_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_joback_hfus" USING BY VALUE A(1) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 27
                IF W32
-                   CALL "rm_chemprops_joback_cp_f32" USING BY REFERENCE F(1) BY VALUE F(5) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_joback_cp_f32" USING BY REFERENCE F(1) BY VALUE F(5) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_joback_cp" USING BY REFERENCE A(1) BY VALUE A(5) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 28
                IF W32
-                   CALL "rm_chemprops_joback_viscosity_f32" USING BY VALUE F(1) BY REFERENCE F(2) BY VALUE F(4)
+                   CALL "rm_cobol_joback_viscosity_f32" USING BY VALUE F(1) BY REFERENCE F(2) BY VALUE F(4)
                        BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_joback_viscosity" USING BY VALUE A(1) BY REFERENCE A(2) BY VALUE A(4)
@@ -402,79 +402,79 @@
                END-IF
            WHEN 29
                IF W32
-                   CALL "rm_chemprops_lydersen_tc_f32" USING BY VALUE F(1) F(2) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_lydersen_tc_f32" USING BY VALUE F(1) F(2) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_lydersen_tc" USING BY VALUE A(1) A(2) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 30
                IF W32
-                   CALL "rm_chemprops_lydersen_pc_f32" USING BY VALUE F(1) F(2) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_lydersen_pc_f32" USING BY VALUE F(1) F(2) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_lydersen_pc" USING BY VALUE A(1) A(2) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 31
                IF W32
-                   CALL "rm_chemprops_lydersen_vc_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_lydersen_vc_f32" USING BY VALUE F(1) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_lydersen_vc" USING BY VALUE A(1) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 32
                IF W32
-                   CALL "rm_chemprops_nasa7_cp_r_f32" USING BY REFERENCE F(1) BY VALUE F(8) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_nasa7_cp_r_f32" USING BY REFERENCE F(1) BY VALUE F(8) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_nasa7_cp_r" USING BY REFERENCE A(1) BY VALUE A(8) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 33
                IF W32
-                   CALL "rm_chemprops_nasa7_h_rt_f32" USING BY REFERENCE F(1) BY VALUE F(8) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_nasa7_h_rt_f32" USING BY REFERENCE F(1) BY VALUE F(8) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_nasa7_h_rt" USING BY REFERENCE A(1) BY VALUE A(8) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 34
                IF W32
-                   CALL "rm_chemprops_nasa7_s_r_f32" USING BY REFERENCE F(1) BY VALUE F(8) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_nasa7_s_r_f32" USING BY REFERENCE F(1) BY VALUE F(8) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_nasa7_s_r" USING BY REFERENCE A(1) BY VALUE A(8) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 35
                IF W32
-                   CALL "rm_chemprops_nasa9_cp_r_f32" USING BY REFERENCE F(1) BY VALUE F(10) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_nasa9_cp_r_f32" USING BY REFERENCE F(1) BY VALUE F(10) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_nasa9_cp_r" USING BY REFERENCE A(1) BY VALUE A(10) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 36
                IF W32
-                   CALL "rm_chemprops_nasa9_h_rt_f32" USING BY REFERENCE F(1) BY VALUE F(10) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_nasa9_h_rt_f32" USING BY REFERENCE F(1) BY VALUE F(10) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_nasa9_h_rt" USING BY REFERENCE A(1) BY VALUE A(10) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 37
                IF W32
-                   CALL "rm_chemprops_nasa9_s_r_f32" USING BY REFERENCE F(1) BY VALUE F(10) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_nasa9_s_r_f32" USING BY REFERENCE F(1) BY VALUE F(10) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_nasa9_s_r" USING BY REFERENCE A(1) BY VALUE A(10) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 38
                IF W32
-                   CALL "rm_chemprops_shomate_cp_f32" USING BY REFERENCE F(1) BY VALUE F(9) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_shomate_cp_f32" USING BY REFERENCE F(1) BY VALUE F(9) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_shomate_cp" USING BY REFERENCE A(1) BY VALUE A(9) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 39
                IF W32
-                   CALL "rm_chemprops_shomate_enthalpy_f32" USING BY REFERENCE F(1) BY VALUE F(9) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_shomate_enthalpy_f32" USING BY REFERENCE F(1) BY VALUE F(9) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_shomate_enthalpy" USING BY REFERENCE A(1) BY VALUE A(9) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 40
                IF W32
-                   CALL "rm_chemprops_shomate_entropy_f32" USING BY REFERENCE F(1) BY VALUE F(9) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_shomate_entropy_f32" USING BY REFERENCE F(1) BY VALUE F(9) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_shomate_entropy" USING BY REFERENCE A(1) BY VALUE A(9) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 41
                IF W32
-                   CALL "rm_chemprops_letsou_stiel_viscosity_f32" USING BY VALUE F(1) F(2) F(3) F(4) F(5)
+                   CALL "rm_cobol_letsou_stiel_viscosity_f32" USING BY VALUE F(1) F(2) F(3) F(4) F(5)
                        BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_letsou_stiel_viscosity" USING BY VALUE A(1) A(2) A(3) A(4) A(5)
@@ -482,7 +482,7 @@
                END-IF
            WHEN 42
                IF W32
-                   CALL "rm_chemprops_chapman_enskog_viscosity_f32" USING BY VALUE F(1) F(2) F(3) F(4)
+                   CALL "rm_cobol_chapman_enskog_viscosity_f32" USING BY VALUE F(1) F(2) F(3) F(4)
                        BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_chapman_enskog_viscosity" USING BY VALUE A(1) A(2) A(3) A(4)
@@ -490,7 +490,7 @@
                END-IF
            WHEN 43
                IF W32
-                   CALL "rm_chemprops_sato_riedel_conductivity_f32" USING BY VALUE F(1) F(2) F(3) F(4)
+                   CALL "rm_cobol_sato_riedel_conductivity_f32" USING BY VALUE F(1) F(2) F(3) F(4)
                        BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_sato_riedel_conductivity" USING BY VALUE A(1) A(2) A(3) A(4)
@@ -498,13 +498,13 @@
                END-IF
            WHEN 44
                IF W32
-                   CALL "rm_chemprops_eucken_conductivity_f32" USING BY VALUE F(1) F(2) F(3) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_eucken_conductivity_f32" USING BY VALUE F(1) F(2) F(3) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_eucken_conductivity" USING BY VALUE A(1) A(2) A(3) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 45
                IF W32
-                   CALL "rm_chemprops_eucken_modified_conductivity_f32" USING BY VALUE F(1) F(2) F(3)
+                   CALL "rm_cobol_eucken_modified_conductivity_f32" USING BY VALUE F(1) F(2) F(3)
                        BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_eucken_modified_conductivity" USING BY VALUE A(1) A(2) A(3)
@@ -512,13 +512,13 @@
                END-IF
            WHEN 46
                IF W32
-                   CALL "rm_chemprops_antoine_pressure_f32" USING BY VALUE F(1) F(2) F(3) F(4) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_antoine_pressure_f32" USING BY VALUE F(1) F(2) F(3) F(4) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_antoine_pressure" USING BY VALUE A(1) A(2) A(3) A(4) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 47
                IF W32
-                   CALL "rm_chemprops_antoine_temperature_f32" USING BY VALUE F(1) F(2) F(3) F(4)
+                   CALL "rm_cobol_antoine_temperature_f32" USING BY VALUE F(1) F(2) F(3) F(4)
                        BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_antoine_temperature" USING BY VALUE A(1) A(2) A(3) A(4)
@@ -526,7 +526,7 @@
                END-IF
            WHEN 48
                IF W32
-                   CALL "rm_chemprops_wagner_pressure_f32" USING BY REFERENCE F(1) BY VALUE F(5) F(6) F(7)
+                   CALL "rm_cobol_wagner_pressure_f32" USING BY REFERENCE F(1) BY VALUE F(5) F(6) F(7)
                        BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_wagner_pressure" USING BY REFERENCE A(1) BY VALUE A(5) A(6) A(7)
@@ -534,7 +534,7 @@
                END-IF
            WHEN 49
                IF W32
-                   CALL "rm_chemprops_wagner36_pressure_f32" USING BY REFERENCE F(1) BY VALUE F(5) F(6) F(7)
+                   CALL "rm_cobol_wagner36_pressure_f32" USING BY REFERENCE F(1) BY VALUE F(5) F(6) F(7)
                        BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_wagner36_pressure" USING BY REFERENCE A(1) BY VALUE A(5) A(6) A(7)
@@ -542,7 +542,7 @@
                END-IF
            WHEN 50
                IF W32
-                   CALL "rm_chemprops_lee_kesler_pressure_f32" USING BY VALUE F(1) F(2) F(3) F(4)
+                   CALL "rm_cobol_lee_kesler_pressure_f32" USING BY VALUE F(1) F(2) F(3) F(4)
                        BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_lee_kesler_pressure" USING BY VALUE A(1) A(2) A(3) A(4)
@@ -550,7 +550,7 @@
                END-IF
            WHEN 51
                IF W32
-                   CALL "rm_chemprops_ambrose_walton_pressure_f32" USING BY VALUE F(1) F(2) F(3) F(4)
+                   CALL "rm_cobol_ambrose_walton_pressure_f32" USING BY VALUE F(1) F(2) F(3) F(4)
                        BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_ambrose_walton_pressure" USING BY VALUE A(1) A(2) A(3) A(4)
@@ -558,19 +558,19 @@
                END-IF
            WHEN 52
                IF W32
-                   CALL "rm_chemprops_acentric_factor_f32" USING BY VALUE F(1) F(2) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_acentric_factor_f32" USING BY VALUE F(1) F(2) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_acentric_factor" USING BY VALUE A(1) A(2) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 53
                IF W32
-                   CALL "rm_chemprops_lee_kesler_acentric_f32" USING BY VALUE F(1) F(2) F(3) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_lee_kesler_acentric_f32" USING BY VALUE F(1) F(2) F(3) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_lee_kesler_acentric" USING BY VALUE A(1) A(2) A(3) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 54
                IF W32
-                   CALL "rm_chemprops_watson_enthalpy_f32" USING BY VALUE F(1) F(2) F(3) F(4) F(5)
+                   CALL "rm_cobol_watson_enthalpy_f32" USING BY VALUE F(1) F(2) F(3) F(4) F(5)
                        BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_watson_enthalpy" USING BY VALUE A(1) A(2) A(3) A(4) A(5)
@@ -578,19 +578,19 @@
                END-IF
            WHEN 55
                IF W32
-                   CALL "rm_chemprops_pitzer_enthalpy_f32" USING BY VALUE F(1) F(2) F(3) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_pitzer_enthalpy_f32" USING BY VALUE F(1) F(2) F(3) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_pitzer_enthalpy" USING BY VALUE A(1) A(2) A(3) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 56
                IF W32
-                   CALL "rm_chemprops_riedel_enthalpy_f32" USING BY VALUE F(1) F(2) F(3) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_riedel_enthalpy_f32" USING BY VALUE F(1) F(2) F(3) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_riedel_enthalpy" USING BY VALUE A(1) A(2) A(3) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
            WHEN 57
                IF W32
-                   CALL "rm_chemprops_chen_enthalpy_f32" USING BY VALUE F(1) F(2) F(3) BY REFERENCE O32 RM-DETAIL RETURNING RC
+                   CALL "rm_cobol_chen_enthalpy_f32" USING BY VALUE F(1) F(2) F(3) BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_chen_enthalpy" USING BY VALUE A(1) A(2) A(3) BY REFERENCE O64 RM-DETAIL RETURNING RC
                END-IF
@@ -618,7 +618,7 @@
                    MOVE A(5 + I) TO RM-RECORD-COEFFICIENT(I)
                END-PERFORM
                IF W32
-                   CALL "rm_chemprops_record_eval_f32" USING BY REFERENCE RM-RECORD BY VALUE F(14)
+                   CALL "rm_cobol_record_eval_f32" USING BY REFERENCE RM-RECORD BY VALUE F(14)
                        BY REFERENCE O32 RM-DETAIL RETURNING RC
                ELSE
                    CALL "rm_chemprops_record_eval" USING BY REFERENCE RM-RECORD BY VALUE A(14)

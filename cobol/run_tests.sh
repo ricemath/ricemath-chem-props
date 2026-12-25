@@ -12,15 +12,15 @@ version="$(cobc --version | head -n 1 | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | h
 [ "${version%%.*}" -ge 3 ] || { echo "cobc $version is too old: GnuCOBOL 3 or later is required"; exit 1; }
 build="$(mktemp -d)"
 trap 'rm -rf "$build"' EXIT
+# New f32 bindings use a typed bridge because CALL promotes scalar COMP-1 values.
+cc -std=c99 -Wall -Wextra -Werror -I"$here/../capi/include" -c "$here/src/f32.c" -o "$build/f32.o"
 for prog in check replay; do
-  cobc -x -free -Wall -fstatic-call -I "$here/copy" -o "$build/$prog" "$here/test/$prog.cob" \
+  cobc -x -free -Wall -fstatic-call -I "$here/copy" -o "$build/$prog" "$here/test/$prog.cob" "$build/f32.o" \
     -L"$lib" -lricemath_chem_props_capi -Q "-Wl,-rpath,$lib"
 done
 "$build/check"
 RICEMATH_CHEM_PROPS_RESULTS="$results" "$build/replay"
 
-# New f32 bindings use a typed bridge because CALL promotes scalar COMP-1 values.
-cc -std=c99 -Wall -Wextra -Werror -I"$here/../capi/include" -c "$here/src/f32.c" -o "$build/f32.o"
 cobc -x -free -Wall -fstatic-call -I "$here/copy" -o "$build/inverse-mixture"   "$here/test/inverse-mixture.cob" "$build/f32.o" -L"$lib" -lricemath_chem_props_capi   -Q "-Wl,-rpath,$lib"
 (cd "$here/.." && "$build/inverse-mixture")
 
