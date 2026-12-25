@@ -267,7 +267,9 @@ export async function load(given) {
       return result;
     };
     /** @type {Record<string, Function>} */
-    const functions = { call, propagate };
+    const functions = { call };
+    // Not enumerable: the members of the plain table stay the keys of the object.
+    Object.defineProperty(functions, 'propagate', { value: propagate });
     for (const [member, name, arguments_] of MEMBERS) {
       /** @param {...(number | string | readonly number[] | RecordResult)} values */
       functions[member] = (...values) => {

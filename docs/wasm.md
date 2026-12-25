@@ -172,7 +172,7 @@ assert.ok(Math.abs(t - 300) < 1e-12);
 assert.throws(() => m.f64.cgTc(0), e => e instanceof ChemPropsError && e.status === 257 && e.code === 'invalid_input' && e.input === 'sum');
 assert.throws(() => m.f64.call('unknown', []), e => e instanceof ChemPropsError && e.status === 100);
 const d = readFileSync('wasm/js/chem-props.d.ts', 'utf8').split('export interface Functions {')[1].split('\n}')[0];
-assert.deepEqual([...new Set([...d.matchAll(/^  (\w+)\(/gm)].map(x => x[1]))].sort(), Object.keys(m.f64).sort());
+assert.deepEqual([...new Set([...d.matchAll(/^  (\w+)\(/gm)].map(x => x[1]))].filter(n => n !== 'propagate').sort(), Object.keys(m.f64).sort());
 console.log(p, t, 'wrapper smoke: PASS');
 JS
 ```
@@ -274,7 +274,7 @@ const r = m.f64.lorentzSigma({ value: 3, stdDev: 0.1 }, { value: 4, stdDev: 0.1 
 
 The inputs are independent by default (identity correlation): the variance is the sum of
 `(gradient[i] * stdDev[i])^2`. To give correlations, call
-`m.f64.propagate('lorentz_sigma', [a, b], [[1, 1], [1, 1]])`: the variance is then the full
+`m.f64.propagate('lorentz_sigma', [a, b], [[1, 1], [1, 1]])` (a method that `Object.keys` does not list): the variance is then the full
 sum over i and j of `gradient[i] * gradient[j] * stdDev[i] * stdDev[j] * r[i][j]`. With
 `a.stdDev = b.stdDev = 0.1` and full correlation, `stdDev` is `|0.5 * 0.1 + 0.5 * 0.1|` = 0.1,
 where independent inputs give 0.0707....
