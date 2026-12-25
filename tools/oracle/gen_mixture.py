@@ -24,7 +24,7 @@ OMEGA = [0.1, 0.3, -0.05, 0.22]
 
 def fl(v: list[float]) -> str:
     """Space-separated floats."""
-    return " ".join(repr(float(a)) for a in v)
+    return " ".join(repr(a) for a in v)
 
 
 def main() -> int:
@@ -33,12 +33,12 @@ def main() -> int:
         "# generator: tools/oracle/gen_mixture.py; mpmath " + mpmath.__version__,
         "# columns: name, x or first input, second input, third input (or -), expected",
     ]
-    for name, prop in [("kay_tc", TC), ("kay_pc", PC), ("kay_omega", OMEGA)]:
+    for name, prop in (("kay_tc", TC), ("kay_pc", PC), ("kay_omega", OMEGA)):
         for x in X:
             v = prop[: len(x)]
             exact = sum((Fraction(a) * Fraction(b) for a, b in zip(x, v, strict=True)), Fraction(0))
             lines.append("\t".join([name, fl(x), fl(v), "-", repr(float(exact))]))
-    for si, sj in [(3.0, 4.0), (2.5, 3.7), (1e-10, 3e-10)]:
+    for si, sj in ((3.0, 4.0), (2.5, 3.7), (1e-10, 3e-10)):
         mean = float((Fraction(si) + Fraction(sj)) / 2)
         lines.append("\t".join(["lorentz_sigma", repr(si), repr(sj), "-", repr(mean)]))
     pairs = [(100.0, 400.0, 0.0), (120.0, 90.0, 0.05), (250.0, 31.0, -0.1), (0.0, 5.0, 0.2)]
