@@ -46,11 +46,8 @@ for my $case (
     is( $e->field, $field, "$label field" );
 }
 
-{
-    package Math::RiceMath::Uncertain;
-    sub new { return bless {}, shift }
-}
-my $ok = eval { Math::RiceMath::ChemProps::lorentz_sigma( Math::RiceMath::Uncertain->new, 4 ); 1 };
+my $fake = bless {}, 'Math::RiceMath::Uncertain';
+my $ok   = eval { Math::RiceMath::ChemProps::lorentz_sigma( $fake, 4 ); 1 };
 like( "$@", qr/correlation/msx, 'Uncertain object is refused for its lost correlations' );
 
 # Given a near_limit note, when the function runs, then carp names the input.
@@ -64,8 +61,8 @@ like( $warn[0], qr/near_limit:\ input\ sigma_j/msx, 'near_limit warning names th
 
 # Given an unavailable note, when the function runs, then it fails.
 $note = 2 + 256;
-ok( !eval { Math::RiceMath::ChemProps::lorentz_sigma( { value => 3, std_dev => 1 }, 4 ); 1 },
-    'no usable output raises an error' );
+my $usable = eval { Math::RiceMath::ChemProps::lorentz_sigma( { value => 3, std_dev => 1 }, 4 ); 1 };
+ok( !$usable, 'no usable output raises an error' );
 $note = 0;
 
 # Given a record function, when a measured t is given, then the record leads and is passed through.
@@ -74,3 +71,5 @@ is( $propagated[2], 'rec', 'record passed first' );
 is( $propagated[3], [300], 'record_eval value' );
 
 done_testing;
+
+1;
