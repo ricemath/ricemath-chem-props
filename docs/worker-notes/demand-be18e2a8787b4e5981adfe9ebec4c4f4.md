@@ -1,1 +1,2 @@
 Plan: features in pyo3 Cargo.toml, keep.rs via tools/gen_keep.py, ctypes fallback to module file, sdist script, wheels.yml jobs, gate steps, docs.
+- 2026-12-25T04:42:26Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-be18e2a8787b4e5981adfe9ebec4c4f4.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/keep.rs, python/pyo3/src/lib.rs, python/pyproject.toml, tools/gen_keep.py.
