@@ -173,10 +173,10 @@ static XLOPER12 *measured_row(int32_t code, const rm_measured_out *out, const ch
     cells[0] = (XLOPER12){.val.num = out->value, .xltype = xltypeNum}; cells[1] = (XLOPER12){.val.num = out->std_dev, .xltype = xltypeNum};
     ascii_cell(&cells[2], note, 200, "");
     if (out->note != 0) {
-        char text[160]; char name[48]; int32_t kind = out->note & 255; int32_t position = (out->note >> 8) - 1;
+        char message[160]; char name[48]; int32_t kind = out->note & 255; int32_t position = (out->note >> 8) - 1;
         input_name(names, position, name, sizeof name);
-        (void)snprintf(text, sizeof text, "%s: input %s", rm_chemprops_note_text(kind), name);
-        ascii_cell(&cells[2], note, 200, text);
+        (void)snprintf(message, sizeof message, "%s: input %s", rm_chemprops_note_text(kind), name);
+        ascii_cell(&cells[2], note, 200, message);
         if (kind == RM_CHEMPROPS_NOTE_UNAVAILABLE) { cells[0] = (XLOPER12){.val.err = xlerrNA, .xltype = xltypeErr}; cells[1] = cells[0]; }
     }
     result = (XLOPER12){.val.array = {cells, 1, 3}, .xltype = xltypeMulti}; return &result;

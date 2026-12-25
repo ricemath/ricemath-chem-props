@@ -36,12 +36,12 @@ static int wide_equals(const XLOPER12 *cell, const char *text) {
 }
 typedef struct { size_t n; double x[5]; double s[5]; double g[5]; double value; } Reference;
 static double next_number(int *ok) {
-    char *token = strtok(NULL, "\t");
+    const char *token = strtok(NULL, "\t");
     if (token == NULL) { *ok = 0; return 0.0; }
     return strtod(token, NULL);
 }
 static int parse_reference(Reference *row) {
-    char *count = strtok(NULL, "\t");
+    const char *count = strtok(NULL, "\t");
     row->n = count == NULL ? 0 : (size_t)strtoul(count, NULL, 10);
     int ok = row->n >= 1 && row->n <= 5;
     for (size_t i = 0; ok && i < row->n; ++i) { row->x[i] = next_number(&ok); row->s[i] = fabs(row->x[i]) * 1e-4; }
@@ -82,11 +82,11 @@ void uncertain_check(HMODULE module) {
     FARPROC address = GetProcAddress(module, "xll_cg_tc_u"); harness_check(address != NULL);
     if (address == NULL) { return; }
     double plain = 0; harness_check(rm_chemprops_cg_tc(2.0, &plain, NULL) == 0);
-    double x[1] = {2.0};
-    double zero[1] = {0.0};
-    double wide[1] = {0.9};
-    double negative[1] = {-1.0};
-    double nan[1] = {NAN};
+    const double x[1] = {2.0};
+    const double zero[1] = {0.0};
+    const double wide[1] = {0.9};
+    const double negative[1] = {-1.0};
+    const double nan[1] = {NAN};
     const XLOPER12 *row = call_u(address, 1, x, zero);
     harness_check(row != NULL && row->xltype == xltypeMulti);
     if (row != NULL && row->xltype == xltypeMulti) {
@@ -98,5 +98,5 @@ void uncertain_check(HMODULE module) {
     if (row != NULL && row->xltype == xltypeMulti) { harness_check(wide_equals(&row->val.array.lparray[2], "near_limit: input sum")); }
     row = call_u(address, 1, x, negative); harness_check(row != NULL && row->xltype == xltypeErr && row->val.err == xlerrNum);
     row = call_u(address, 1, x, nan); harness_check(row != NULL && row->xltype == xltypeErr && row->val.err == xlerrNum);
-    double outside[1] = {-1.0}; row = call_u(address, 1, outside, zero); harness_check(row != NULL && row->xltype == xltypeErr && row->val.err == xlerrNum);
+    const double outside[1] = {-1.0}; row = call_u(address, 1, outside, zero); harness_check(row != NULL && row->xltype == xltypeErr && row->val.err == xlerrNum);
 }
