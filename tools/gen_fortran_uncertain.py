@@ -9,6 +9,7 @@ a measured number is skipped.
 
 import re
 import sys
+from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -76,7 +77,7 @@ def module_text(funcs: list[tuple[str, list[str]]]) -> str:
         PRIVATES=privates,
         GENERICS="\n".join(each("generic.in", names)),
         CBINDS="\n".join(each("cbind.in", names)),
-        PROCS="\n".join(one_proc(n, a) for n, a in funcs),
+        PROCS="\n".join(starmap(one_proc, funcs)),
     )
 
 
