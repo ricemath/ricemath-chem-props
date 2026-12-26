@@ -127,11 +127,11 @@ internal static class UncertainTests
         var outside = Catch(() => ChemProps.RecordEval(record, new Measured(500.0, 0.0)));
         failures += Expect(outside is not null, "a nominal value outside the range is an error");
         var jump = ChemProps.RecordEval(Record("dippr105"), new Measured(600.0, 1.0));
-        var thrown = Catch(() => jump.Value);
+        var thrown = Catch(() => _ = jump.Value);
         failures += Expect(!jump.IsAvailable && thrown is { Kind: ChempropsErrorKind.NoValue } && thrown.Reason.Length > 0, "a jump gives an unavailable output with a reason");
-        failures += Expect(Catch(() => jump.StdDev) is not null && jump.ToString().StartsWith("unavailable", StringComparison.Ordinal), "StdDev of an unavailable output throws");
+        failures += Expect(Catch(() => _ = jump.StdDev) is not null && jump.ToString().StartsWith("unavailable", StringComparison.Ordinal), "StdDev of an unavailable output throws");
         var exact = ChemProps.RecordEval(Record("dippr105"), Measured.Exact(600.0));
-        failures += Expect(exact.IsAvailable && exact.StdDev == 0.0, "an exact input gives std_dev 0");
+        failures += Expect(exact.IsAvailable && exact.StdDev == 0.0, "an exact input gives std_dev 0: " + exact);
         var bad2 = Catch(() => ChemProps.RecordEvalPropagate(record, [300.0], [-1.0]));
         failures += Expect(bad2 is { Field: "std_dev" }, "Propagate refuses a negative std_dev");
         var shape = false;
