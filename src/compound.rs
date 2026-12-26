@@ -1,8 +1,8 @@
 //! The key of a compound: a name, an optional `InChIKey` and an optional `PubChem` CID.
 //!
-//! Design point G6 (`PLAN.md`). The crate keys a compound by name, `InChIKey` and `PubChem` CID,
+//! Design point G6 of the crate keys a compound by name, `InChIKey` and `PubChem` CID,
 //! never by a CAS Registry Number: a public list or search of CAS numbers needs a licence
-//! from CAS (`ricemathplan` file 32). The crate holds no compound table; the loader
+//! from CAS. The crate holds no compound table; the loader
 //! (`crate::loader`) gives a [`Compound`] for each record of a caller file.
 
 use crate::error::{Error, invalid};

@@ -2099,9 +2099,9 @@ console.log(Math.abs(ga * a.stdDev + gb * b.stdDev));
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/validation-report.json) has 118 function and type entries for 59 functions.
+The [validation report](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/validation-report.json) holds the reference-row counts and worst errors for each numerical function with reference data, in double and single precision.
 A 60-digit mpmath oracle gives the reference results.
-The largest `abs(result - oracle) / (epsilon * scale)` is 105.8 for double and 0.4694 for single precision.
+Each entry reports `rows`, `error_rows` and the largest `abs(result - oracle) / (epsilon * scale)`.
 The WebAssembly module gives the same bits as the native build on every platform.
 These checks measure equation evaluation with invented inputs, not physical accuracy.
 No check compares the results with an independent property library.

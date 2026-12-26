@@ -9,9 +9,24 @@ You bring the numbers of your chemical. The library does the maths and gives you
 This Java package calls the same C library as the other languages, so the answers are the same.
 It uses the Foreign Function and Memory API of Java. It needs Java 22 or later. It has no other package.
 
-## Install from Maven Central
+## Install
 
-The jar holds the C library for each platform. Add one dependency and install nothing else.
+The package is not on Maven Central yet.
+
+Until then, build it from the source:
+
+1. Build the C library: `cargo build --release -p ricemath-chem-props-capi`. The file is then in `target/release/`. Its name is `libricemath_chem_props_capi.so` (on macOS `libricemath_chem_props_capi.dylib`, on Windows `ricemath_chem_props_capi.dll`).
+2. Compile the package: `javac --release 22 -d classes $(find java/src/main/java -name '*.java')`.
+3. Make the jar: `jar --create --file ricemath-chem-props.jar -C classes .`
+4. Tell Java where the library file is. The package looks in this order:
+   the system property `ricemath.chem-props.lib` (the full path of the file, for example `-Dricemath.chem-props.lib=/path/to/libricemath_chem_props_capi.so`),
+   the environment variable `RICEMATH_CHEM_PROPS_LIB` (the full path of the file),
+   a library packed in the jar, and then the system library path.
+5. Start Java with `--enable-native-access=ALL-UNNAMED` and the jar on the class path.
+
+When no way works, the error message names the property `ricemath.chem-props.lib` and the file name that it looks for.
+
+When the package is on Maven Central, this command installs it:
 
 Maven:
 
@@ -29,23 +44,10 @@ Gradle:
 implementation 'com.ricemath:ricemath-chem-props:0.1.2'
 ```
 
-Platforms in the jar (`native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64.
+The jar from Maven Central holds the C library for each platform (`native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64.
 The loader writes the file for your platform to a private temporary folder, loads it, and removes it at the end.
 On another platform the error names the platform and the property `ricemath.chem-props.lib`.
 Start Java with `--enable-native-access=ALL-UNNAMED`.
-
-## Install from source
-
-1. Get the C library file `libricemath_chem_props_capi.so` (on macOS `libricemath_chem_props_capi.dylib`, on Windows `ricemath_chem_props_capi.dll`).
-   Build it with `cargo build --release --manifest-path capi/Cargo.toml`. The file is then in `target/release/`.
-2. Compile the package: `javac --release 22 -d classes $(find java/src/main -name '*.java')`.
-3. Tell Java where the library file is. The package looks in this order:
-   the system property `ricemath.chem-props.lib` (the full path of the file),
-   the environment variable `RICEMATH_CHEM_PROPS_LIB` (the full path of the file),
-   a library packed in the jar, and then the system library path.
-4. Start Java with `--enable-native-access=ALL-UNNAMED`.
-
-When no way works, the error message names the property `ricemath.chem-props.lib` and the file name that it looks for.
 
 ## Example
 

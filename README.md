@@ -13,7 +13,7 @@ The crate has these features:
 
 - `no_std` (disable the default `std` feature).
 - No allocation in the correlations.
-- No unsafe code.
+- No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - `f32` and `f64` inputs and results.
 - The same bits on every platform: all transcendental functions use `libm`.
 - Compounds use names, InChIKeys and PubChem CIDs as keys.
@@ -3928,7 +3928,7 @@ Use positive absolute temperatures. The exception is Antoine: its temperature fo
 
 ## Number types
 
-The sealed `Float` trait gives `f32` and `f64`. Each function computes in `f64` and rounds once to the type that you ask for. A result that `f64` can hold may give `NoValue` in `f32`. `parse_record` stores `f64` coefficients. `record_eval` accepts either type. All transcendental functions use `libm`. The core allocates nothing and forbids unsafe code.
+The sealed `Float` trait gives `f32` and `f64`. Each function computes in `f64` and rounds once to the type that you ask for. A result that `f64` can hold may give `NoValue` in `f32`. `parse_record` stores `f64` coefficients. `record_eval` accepts either type. All transcendental functions use `libm`. The core allocates nothing. No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 
 ## Accuracy
 
@@ -5211,6 +5211,10 @@ assert!(r.std_dev > 0.0);
 - **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
 
 Not in this language: record_eval_propagate, record_eval_u, eucken_conductivity_propagate, eucken_conductivity_u, eucken_modified_conductivity_propagate, eucken_modified_conductivity_u, antoine_pressure_propagate, antoine_pressure_u, antoine_temperature_propagate, antoine_temperature_u, acentric_factor_propagate, acentric_factor_u, ambrose_walton_pressure_propagate, ambrose_walton_pressure_u, lee_kesler_acentric_propagate, lee_kesler_acentric_u, lee_kesler_pressure_propagate, lee_kesler_pressure_u, chen_enthalpy_propagate, chen_enthalpy_u, pitzer_enthalpy_propagate, pitzer_enthalpy_u, riedel_enthalpy_propagate, riedel_enthalpy_u, watson_enthalpy_propagate, watson_enthalpy_u, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch (the batch functions of the Rust crate)..
+
+<!-- bibliography:start -->
+Sources: 52 of 165 public functions show a complete source and method; the rest are listed with a reason. See [the bibliography](docs/pages/bibliography.md).
+<!-- bibliography:end -->
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

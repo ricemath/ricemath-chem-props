@@ -1,6 +1,12 @@
 //! Replay the invented fixtures and write deterministic route O measurements as JSON.
 use core::any::type_name;
 use core::str::FromStr;
+use ricemath_chem_props::inverse::{
+    dippr_100_temperature, dippr_101_temperature, dippr_102_temperature, dippr_104_temperature,
+    dippr_105_temperature, dippr_106_temperature, dippr_107_temperature, wagner_temperature,
+    wagner36_temperature,
+};
+use ricemath_chem_props::mixture::{berthelot_epsilon, kay_omega, kay_pc, kay_tc, lorentz_sigma};
 use ricemath_chem_props::{
     Error, Float, Record, acentric_factor, ambrose_walton_pressure, antoine_pressure,
     antoine_temperature, cg_omega, cg_pc, cg_tb, cg_tc, cg_tm, cg_vc, chapman_enskog_viscosity,
@@ -306,13 +312,207 @@ fn loader(out: &mut Vec<String>) -> Result<(), Box<dyn core::error::Error>> {
     scalar!(out, record_eval, c, t, _x; record_eval( &record(c, &lines)?, t));
     Ok(())
 }
+fn data_file(name: &str) -> Result<String, Failure> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/data")
+        .join(name);
+    Ok(std::fs::read_to_string(path)?)
+}
+
+fn space_nums<T: Float>(text: &str) -> Result<Vec<T>, Failure> {
+    text.split(' ')
+        .map(|v| Ok(T::from_f64(v.parse::<f64>()?)))
+        .collect()
+}
+
+fn solve_inverse<T: Float>(name: &str, p: &[T], y: T, lo: T, hi: T) -> Result<T, Failure> {
+    let bad = || -> Failure { format!("{name}: too few parameters").into() };
+    let get = |i: usize| -> Result<T, Failure> { p.get(i).copied().ok_or_else(bad) };
+    let res = match name {
+        "wagner_temperature" => wagner_temperature(
+            &[get(0)?, get(1)?, get(2)?, get(3)?],
+            get(4)?,
+            get(5)?,
+            y,
+            lo,
+            hi,
+        ),
+        "wagner36_temperature" => wagner36_temperature(
+            &[get(0)?, get(1)?, get(2)?, get(3)?],
+            get(4)?,
+            get(5)?,
+            y,
+            lo,
+            hi,
+        ),
+        "dippr_100_temperature" => {
+            dippr_100_temperature(&[get(0)?, get(1)?, get(2)?, get(3)?, get(4)?], y, lo, hi)
+        }
+        "dippr_101_temperature" => {
+            dippr_101_temperature(&[get(0)?, get(1)?, get(2)?, get(3)?, get(4)?], y, lo, hi)
+        }
+        "dippr_102_temperature" => {
+            dippr_102_temperature(&[get(0)?, get(1)?, get(2)?, get(3)?], y, lo, hi)
+        }
+        "dippr_104_temperature" => {
+            dippr_104_temperature(&[get(0)?, get(1)?, get(2)?, get(3)?, get(4)?], y, lo, hi)
+        }
+        "dippr_105_temperature" => {
+            dippr_105_temperature(&[get(0)?, get(1)?, get(2)?, get(3)?], y, lo, hi)
+        }
+        "dippr_106_temperature" => dippr_106_temperature(
+            &[get(0)?, get(1)?, get(2)?, get(3)?, get(4)?],
+            get(5)?,
+            y,
+            lo,
+            hi,
+        ),
+        "dippr_107_temperature" => {
+            dippr_107_temperature(&[get(0)?, get(1)?, get(2)?, get(3)?, get(4)?], y, lo, hi)
+        }
+        other => return Err(format!("unknown inverse function {other}").into()),
+    };
+    Ok(res?)
+}
+
+fn inverse_entry<T: Float>(out: &mut Vec<String>, text: &str, name: &str) -> Result<(), Failure> {
+    let mut rows_count = 0_usize;
+    let mut worst = 0.0_f64;
+    let eps = T::EPSILON.to_f64();
+    for line in text.lines().filter(|l| !l.starts_with('#')) {
+        let fields: Vec<&str> = line.split('\t').collect();
+        let [fname, params, t_str, y_str, lo_str, hi_str] = fields.as_slice() else {
+            return Err("inverse.tsv: bad row".into());
+        };
+        if *fname != name {
+            continue;
+        }
+        rows_count += 1;
+        let p = space_nums::<T>(params)?;
+        let want: f64 = t_str.parse()?;
+        let y = T::from_f64(y_str.parse()?);
+        let lo = T::from_f64(lo_str.parse()?);
+        let hi = T::from_f64(hi_str.parse()?);
+        let got = solve_inverse(name, &p, y, lo, hi)?.to_f64();
+        let error = (got - want).abs();
+        let bound = if T::MANTISSA_DIGITS == 53 {
+            1e-8 * want.abs()
+        } else {
+            4.0 * eps * want.abs()
+        };
+        if error > bound {
+            return Err(format!(
+                "{name} ({}) row {rows_count}: got {got}, want {want}, err {error:.3e} > {bound:.3e}",
+                type_name::<T>()
+            )
+            .into());
+        }
+        if want.abs() > 0.0 {
+            worst = worst.max(error / (eps * want.abs()));
+        }
+    }
+    if rows_count == 0 {
+        return Err(format!("no rows of {name} in inverse.tsv").into());
+    }
+    out.push(format!(
+        "{{\"name\":\"{name}\",\"type\":\"{}\",\"rows\":{rows_count},\"error_rows\":0,\"worst\":{worst:.3e}}}",
+        type_name::<T>()
+    ));
+    Ok(())
+}
+
+fn inverse_entries(out: &mut Vec<String>) -> Result<(), Failure> {
+    let text = data_file("inverse.tsv")?;
+    for name in [
+        "wagner_temperature",
+        "wagner36_temperature",
+        "dippr_100_temperature",
+        "dippr_101_temperature",
+        "dippr_102_temperature",
+        "dippr_104_temperature",
+        "dippr_105_temperature",
+        "dippr_106_temperature",
+        "dippr_107_temperature",
+    ] {
+        inverse_entry::<f64>(out, &text, name)?;
+        inverse_entry::<f32>(out, &text, name)?;
+    }
+    Ok(())
+}
+
+fn mixture_entry<T: Float>(out: &mut Vec<String>, text: &str, name: &str) -> Result<(), Failure> {
+    let mut rows_count = 0_usize;
+    let mut worst = 0.0_f64;
+    let eps = T::EPSILON.to_f64();
+    for line in text.lines().filter(|l| !l.starts_with('#')) {
+        let fields: Vec<&str> = line.split('\t').collect();
+        let [fname, c1, c2, c3, want_str] = fields.as_slice() else {
+            return Err("mixture.tsv: bad row".into());
+        };
+        if *fname != name {
+            continue;
+        }
+        rows_count += 1;
+        let want: f64 = want_str.parse()?;
+        let got = match name {
+            "kay_tc" => kay_tc(&space_nums::<T>(c1)?, &space_nums::<T>(c2)?)?,
+            "kay_pc" => kay_pc(&space_nums::<T>(c1)?, &space_nums::<T>(c2)?)?,
+            "kay_omega" => kay_omega(&space_nums::<T>(c1)?, &space_nums::<T>(c2)?)?,
+            "lorentz_sigma" => lorentz_sigma(T::from_f64(c1.parse()?), T::from_f64(c2.parse()?))?,
+            "berthelot_epsilon" => berthelot_epsilon(
+                T::from_f64(c1.parse()?),
+                T::from_f64(c2.parse()?),
+                T::from_f64(c3.parse()?),
+            )?,
+            other => return Err(format!("unknown mixture function {other}").into()),
+        }
+        .to_f64();
+        let scale = want.abs().max(1e-300);
+        let error = (got - want).abs();
+        let bound = 4.0 * eps * scale;
+        if error > bound {
+            return Err(format!(
+                "{name} ({}) row {rows_count}: got {got}, want {want}, err {error:.3e} > {bound:.3e}",
+                type_name::<T>()
+            )
+            .into());
+        }
+        if want.abs() > 0.0 {
+            worst = worst.max(error / (eps * want.abs()));
+        }
+    }
+    if rows_count == 0 {
+        return Err(format!("no rows of {name} in mixture.tsv").into());
+    }
+    out.push(format!(
+        "{{\"name\":\"{name}\",\"type\":\"{}\",\"rows\":{rows_count},\"error_rows\":0,\"worst\":{worst:.3e}}}",
+        type_name::<T>()
+    ));
+    Ok(())
+}
+
+fn mixture_entries(out: &mut Vec<String>) -> Result<(), Failure> {
+    let text = data_file("mixture.tsv")?;
+    for name in [
+        "kay_tc",
+        "kay_pc",
+        "kay_omega",
+        "lorentz_sigma",
+        "berthelot_epsilon",
+    ] {
+        mixture_entry::<f64>(out, &text, name)?;
+        mixture_entry::<f32>(out, &text, name)?;
+    }
+    Ok(())
+}
+
 fn main() -> Result<(), Box<dyn core::error::Error>> {
     let path = std::env::args_os()
         .nth(1)
         .ok_or("usage: validation_report OUTPUT")?;
     let entries = measurements()?;
     let mut out = io::BufWriter::new(std::fs::File::create(path)?);
-    // The array delimiters share the first and last entry lines: exactly 118 lines.
+    // The array delimiters share the first and last entry lines: exactly 146 lines.
     writeln!(out, "[{}]", entries.join(",\n"))?;
     out.flush()?;
     Ok(())
@@ -377,12 +577,14 @@ fn measurements() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     scalar!(&mut entries, pitzer_enthalpy, c, t, _x; pitzer_enthalpy(one(c, "tc")?, one(c, "omega")?, t));
     scalar!(&mut entries, riedel_enthalpy, c, _t, x; riedel_enthalpy(one(c, "tc")?, one(c, "pc")?, argument(x, 0)));
     scalar!(&mut entries, chen_enthalpy, c, _t, x; chen_enthalpy(one(c, "tc")?, one(c, "pc")?, argument(x, 0)));
-    assert_eq!(entries.len(), 118);
+    inverse_entries(&mut entries)?;
+    mixture_entries(&mut entries)?;
+    assert_eq!(entries.len(), 146);
     Ok(entries)
 }
 #[test]
 fn complete_ordered_report() -> Result<(), Box<dyn core::error::Error>> {
-    // Given all fixtures, when measured twice, then all 118 entries are stable and paired.
+    // Given all fixtures, when measured twice, then all 146 entries are stable and paired.
     let entries = measurements()?;
     assert_eq!(entries, measurements()?);
     assert_eq!(
@@ -400,6 +602,6 @@ fn complete_ordered_report() -> Result<(), Box<dyn core::error::Error>> {
         assert!(a.contains("\"type\":\"f64\""));
         assert!(b.contains("\"type\":\"f32\""));
     }
-    assert_eq!(names.len(), 59);
+    assert_eq!(names.len(), 73);
     Ok(())
 }

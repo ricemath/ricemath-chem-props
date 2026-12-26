@@ -67,6 +67,10 @@ export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$AARCH64_QEMU -L /usr/aarc
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "user pages: no internal work words (plan rows, task names)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-actions
 python3 -I tools/check_action_pins.py --self-test
@@ -242,6 +246,9 @@ CRATE_PACKAGE
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
+
+step "sources and methods of the public functions (standard-library check)"
+python3 -I tools/bibliography.py --check
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
@@ -421,7 +428,25 @@ fi
 
 step "Ada: gnatcheck"
 if ada_tool gprbuild && ada_tool gnatcheck; then
-  (cd ada && gnatcheck -q -P ricemath_chem_props.gpr --subdirs=gnatcheck-out -rules -from=gnatcheck.rules)
+  # gnatcheck -q prints nothing on a finding; its findings are in gnatcheck.out.
+  # Remove an old file first so that no earlier run can be printed.
+  ada_check_out="$RICEMATH_ADA_BUILD/obj/gnatcheck-out/gnatcheck.out"
+  rm -f "$ada_check_out"
+  ada_check_rc=0
+  ada_check_text=$( (cd ada && gnatcheck -q -P ricemath_chem_props.gpr --subdirs=gnatcheck-out -rules -from=gnatcheck.rules) 2>&1) || ada_check_rc=$?
+  if [ "$ada_check_rc" -ne 0 ]; then
+    ada_findings=""
+    if [ -f "$ada_check_out" ]; then
+      ada_findings=$(grep -E '^[^[:space:]].*:[0-9]+:[0-9]+' "$ada_check_out" || true)
+    fi
+    if [ -n "$ada_findings" ]; then
+      printf 'gnatcheck findings (file:line:column: rule), from %s:\n%s\n' "$ada_check_out" "$ada_findings"
+    else
+      printf 'gnatcheck output:\n%s\n' "$ada_check_text"
+      printf 'no finding line with file, line and column in: %s\n' "$ada_check_out"
+    fi
+    fail "gnatcheck failed with exit code $ada_check_rc"
+  fi
 else
   echo "SKIPPED: gnatcheck"
 fi

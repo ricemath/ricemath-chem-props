@@ -17,6 +17,7 @@ formula: "module doc of src/constantinou_gani.rs"
 range_note: "sum > 0 (tc, tb, tm, omega); sum finite (pc, vc)"
 citations:
   - source: "Constantinou, L. and Gani, R. (1994), New group contribution method for estimating properties of pure compounds, AIChE J. 40; Constantinou, L., Gani, R. and O'Connell, J. P. (1995), Fluid Phase Equilib. 103 (acentric factor); the constants as recalled; papers not read; no group table in the crate"
+    work: constantinou1994
     locator: "missing"
     read: none
 validation:

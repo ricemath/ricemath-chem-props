@@ -1,0 +1,113 @@
+ambrose_walton_pressure	the source was not read; the spec records read none
+ambrose_walton_pressure_propagate	same as ambrose_walton_pressure, which is not complete
+ambrose_walton_pressure_u	same as ambrose_walton_pressure, which is not complete
+antoine_pressure	the source was not read; the spec records read none
+antoine_pressure_propagate	same as antoine_pressure, which is not complete
+antoine_pressure_u	same as antoine_pressure, which is not complete
+cg_omega	the source was not read; the spec records read none
+cg_omega_propagate	same as cg_omega, which is not complete
+cg_omega_u	same as cg_omega, which is not complete
+cg_pc	the source was not read; the spec records read none
+cg_pc_propagate	same as cg_pc, which is not complete
+cg_pc_u	same as cg_pc, which is not complete
+cg_tb	the source was not read; the spec records read none
+cg_tb_propagate	same as cg_tb, which is not complete
+cg_tb_u	same as cg_tb, which is not complete
+cg_tc	the source was not read; the spec records read none
+cg_tc_propagate	same as cg_tc, which is not complete
+cg_tc_u	same as cg_tc, which is not complete
+cg_tm	the source was not read; the spec records read none
+cg_tm_propagate	same as cg_tm, which is not complete
+cg_tm_u	same as cg_tm, which is not complete
+cg_vc	the source was not read; the spec records read none
+cg_vc_propagate	same as cg_vc, which is not complete
+cg_vc_u	same as cg_vc, which is not complete
+chapman_enskog_viscosity	the source was not read; the spec records read none
+chapman_enskog_viscosity_propagate	same as chapman_enskog_viscosity, which is not complete
+chapman_enskog_viscosity_u	same as chapman_enskog_viscosity, which is not complete
+chen_enthalpy	the source was not read; the spec records read none
+chen_enthalpy_propagate	same as chen_enthalpy, which is not complete
+chen_enthalpy_u	same as chen_enthalpy, which is not complete
+costald_volume	the source was not read; the spec records read none
+costald_volume_propagate	same as costald_volume, which is not complete
+costald_volume_u	same as costald_volume, which is not complete
+dippr_100	only a paid standard; closed by the owner's decision of 2026-12-25
+dippr_100_batch	same as dippr_100, which is not complete
+dippr_101	only a paid standard; closed by the owner's decision of 2026-12-25
+dippr_102	only a paid standard; closed by the owner's decision of 2026-12-25
+dippr_104	only a paid standard; closed by the owner's decision of 2026-12-25
+dippr_105	only a paid standard; closed by the owner's decision of 2026-12-25
+dippr_106	only a paid standard; closed by the owner's decision of 2026-12-25
+dippr_107	only a paid standard; closed by the owner's decision of 2026-12-25
+eucken_conductivity	the source was not read; the spec records read none
+eucken_conductivity_propagate	same as eucken_conductivity, which is not complete
+eucken_conductivity_u	same as eucken_conductivity, which is not complete
+eucken_modified_conductivity	the source was not read; the spec records read none
+eucken_modified_conductivity_propagate	same as eucken_modified_conductivity, which is not complete
+eucken_modified_conductivity_u	same as eucken_modified_conductivity, which is not complete
+joback_cp	the source was not read; the spec records read none
+joback_gf	the source was not read; the spec records read none
+joback_gf_propagate	same as joback_gf, which is not complete
+joback_gf_u	same as joback_gf, which is not complete
+joback_hf	the source was not read; the spec records read none
+joback_hf_propagate	same as joback_hf, which is not complete
+joback_hf_u	same as joback_hf, which is not complete
+joback_hfus	the source was not read; the spec records read none
+joback_hfus_propagate	same as joback_hfus, which is not complete
+joback_hfus_u	same as joback_hfus, which is not complete
+joback_hvap	the source was not read; the spec records read none
+joback_hvap_propagate	same as joback_hvap, which is not complete
+joback_hvap_u	same as joback_hvap, which is not complete
+joback_pc	the source was not read; the spec records read none
+joback_pc_propagate	same as joback_pc, which is not complete
+joback_pc_u	same as joback_pc, which is not complete
+joback_tb	the source was not read; the spec records read none
+joback_tb_propagate	same as joback_tb, which is not complete
+joback_tb_u	same as joback_tb, which is not complete
+joback_tc	the source was not read; the spec records read none
+joback_tc_propagate	same as joback_tc, which is not complete
+joback_tc_u	same as joback_tc, which is not complete
+joback_tm	the source was not read; the spec records read none
+joback_tm_propagate	same as joback_tm, which is not complete
+joback_tm_u	same as joback_tm, which is not complete
+joback_vc	the source was not read; the spec records read none
+joback_vc_propagate	same as joback_vc, which is not complete
+joback_vc_u	same as joback_vc, which is not complete
+joback_viscosity	the source was not read; the spec records read none
+lee_kesler_pressure	the source was not read; the spec records read none
+lee_kesler_pressure_propagate	same as lee_kesler_pressure, which is not complete
+lee_kesler_pressure_u	same as lee_kesler_pressure, which is not complete
+letsou_stiel_viscosity	the source was not read; the spec records read none
+letsou_stiel_viscosity_propagate	same as letsou_stiel_viscosity, which is not complete
+letsou_stiel_viscosity_u	same as letsou_stiel_viscosity, which is not complete
+lydersen_pc	the source was not read; the spec records read none
+lydersen_pc_propagate	same as lydersen_pc, which is not complete
+lydersen_pc_u	same as lydersen_pc, which is not complete
+lydersen_tc	the source was not read; the spec records read none
+lydersen_tc_propagate	same as lydersen_tc, which is not complete
+lydersen_tc_u	same as lydersen_tc, which is not complete
+lydersen_vc	the source was not read; the spec records read none
+lydersen_vc_propagate	same as lydersen_vc, which is not complete
+lydersen_vc_u	same as lydersen_vc, which is not complete
+nasa7_cp_r	the source was not read; the spec records read none
+nasa7_cp_r_batch	same as nasa7_cp_r, which is not complete
+nasa9_cp_r	the source was not read; the spec records read none
+pitzer_enthalpy	the source was not read; the spec records read none
+pitzer_enthalpy_propagate	same as pitzer_enthalpy, which is not complete
+pitzer_enthalpy_u	same as pitzer_enthalpy, which is not complete
+rackett_volume	the source was not read; the spec records read none
+rackett_volume_propagate	same as rackett_volume, which is not complete
+rackett_volume_u	same as rackett_volume, which is not complete
+riedel_enthalpy	the source was not read; the spec records read none
+riedel_enthalpy_propagate	same as riedel_enthalpy, which is not complete
+riedel_enthalpy_u	same as riedel_enthalpy, which is not complete
+sato_riedel_conductivity	the source was not read; the spec records read none
+sato_riedel_conductivity_propagate	same as sato_riedel_conductivity, which is not complete
+sato_riedel_conductivity_u	same as sato_riedel_conductivity, which is not complete
+shomate_cp	the source was not read; the spec records read none
+shomate_cp_batch	same as shomate_cp, which is not complete
+wagner36_pressure	the source was not read; the spec records read none
+wagner_pressure	the source was not read; the spec records read none
+watson_enthalpy	the source was not read; the spec records read none
+watson_enthalpy_propagate	same as watson_enthalpy, which is not complete
+watson_enthalpy_u	same as watson_enthalpy, which is not complete

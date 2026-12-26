@@ -1,5 +1,6 @@
 # Release notes
 
+- Make `cargo test` pass with only Rust installed: a test that needs another program prints a SKIP line and returns, and fails in the gate (`RICEMATH_REPO_TESTS=1`).
 - Add user pages for Fortran and COBOL, and run the tests of `fortran/` and `cobol/` in the gate.
 - Expose the 14 inverse-temperature and mixture rules across the C, Java, wasm, Python, Perl, MATLAB, R, Fortran, COBOL, Office.js and XLL bindings.
 
@@ -9,6 +10,7 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 ## Unreleased
 
 - New guide: [numbers with an uncertainty](docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side in each language. The README has a later section with a short example. The function list says, for each function, which limits and corners give a warning. Plain calls do not change.
+- Gate: when `gnatcheck` fails, the Ada step prints each finding (file, line, column and rule) from `gnatcheck.out` and no longer stops with no reason; the old `gnatcheck.out` is deleted before each run.
 - New in Excel (Office.js add-in and XLL): a `_U` twin for each of 39 in-scope functions, for example `CHEMPROPS.CG_TC_U(1.5, 0.1)`. It takes the inputs, then one standard deviation for each input, and returns a row of value, std_dev and note. Existing formulas do not change.
 - New in Perl: each in-scope scalar function takes `{ value => ..., std_dev => ... }` records in place of numbers, in the same argument order, and gives `{ value, std_dev, gradient }`. Plain calls do not change.
 

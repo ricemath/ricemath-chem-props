@@ -1,6 +1,9 @@
 //! The Fortran page shows the plain call first and the measured call later.
 
 use std::fs;
+
+#[cfg(unix)]
+mod tool_present;
 use std::sync::Mutex;
 
 /// The generator test rewrites the Fortran files; the tests that read them wait for it.
@@ -47,8 +50,15 @@ fn fortran_sources_keep_plain_specifics() {
 }
 
 /// Given the generator, when it runs again, then the committed module is the same text.
+#[cfg(unix)]
 #[test]
 fn fortran_module_matches_generator() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
+    if !tool_present::tool_present("git", "--version") {
+        return;
+    }
     let _guard = FORTRAN_FILES
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);

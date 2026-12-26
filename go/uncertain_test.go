@@ -31,7 +31,10 @@ func TestPropagationIndependentAndCorrelated(t *testing.T) {
 	if math.Abs(r[0].StdDev-want) > 1e-12 {
 		t.Fatal(r[0].StdDev, want)
 	}
-	r, _ = lin("a", "b").Propagate([]Measured{{1, 0}, {2, 0}}, nil)
+	r, err = lin("a", "b").Propagate([]Measured{{1, 0}, {2, 0}}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if r[0].StdDev != 0 || r[0].Gradient[1] != 2 {
 		t.Fatal(r[0])
 	}

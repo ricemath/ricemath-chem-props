@@ -1,0 +1,27 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: compound
+module: compound
+status: implemented
+row: CHEMPROPS-VALIDATION-REPORT-HAS-EVERY-FUNCTION
+functions: [is_inchikey]
+signatures: |
+  pub fn is_inchikey(key: &str) -> bool
+summary: "syntax check for a standard 27-character InChIKey"
+fixture: none
+formula: "14 ASCII upper-case letters, '-', 10 ASCII upper-case letters, '-', 1 ASCII upper-case letter (check digit not verified)"
+range_note: "any UTF-8 string; never returns an error"
+citations:
+  - source: "Standard InChIKey 27-character layout (14-10-1 ASCII upper-case letters); no specification document read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "format predicate with no numerical reference rows; valid and invalid forms checked in unit tests"
+    test: src/compound.rs
+  - route: S
+    what: "checked alongside Compound::new key validation"
+    test: src/compound.rs
+  - route: P
+    what: "length, hyphen positions, case sensitivity and extra characters"
+    test: src/compound.rs
+types: [str]

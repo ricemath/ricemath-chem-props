@@ -2383,10 +2383,9 @@ See the [Python guide](https://github.com/ricemath/ricemath-chem-props/blob/main
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/validation-report.json) has 118 function and type entries for 59 functions.
-It counts 2,228 test rows, and 1,102 of them expect an error.
+The [validation report](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/validation-report.json) holds the reference-row counts and worst errors for each numerical function with reference data, in double and single precision.
 A 60-digit mpmath oracle gives the reference results.
-The largest `abs(result - oracle) / (epsilon * scale)` is 105.8 for double and 0.4694 for single precision.
+Each entry reports `rows`, `error_rows` and the largest `abs(result - oracle) / (epsilon * scale)`.
 These checks measure equation evaluation with invented inputs, not physical accuracy.
 No check compares the results with an independent property library.
 The method constants are not yet checked against the cited originals.

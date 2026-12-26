@@ -11,24 +11,29 @@ It targets .NET 10 and later. It has no other package. F# and Visual Basic use t
 
 ## Install
 
-Add the package. It carries the C library, so there is nothing else to install:
+The package is not on NuGet yet.
+
+Until then, build it from the source:
+
+1. Build the C library: `cargo build --release -p ricemath-chem-props-capi`. The file is then in `target/release/`.
+2. Build the assembly: `dotnet build csharp/src/RiceMath.ChemProps.csproj`.
+3. Add it to your project: `dotnet add reference csharp/src/RiceMath.ChemProps.csproj`.
+4. Set the environment variable `RICEMATH_CHEM_PROPS_LIB` to the full path of the C library file.
+
+When the package is on NuGet, this command installs it:
 
 ```text
 dotnet add package RiceMath.ChemProps
 ```
 
-The package has the C library in `runtimes/<rid>/native/` for these platforms:
+The NuGet package has the C library in `runtimes/<rid>/native/` for these platforms:
 linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
 The platform win-arm64 is not built (the C archives and the release workflow do not build it),
-so the package has no library for it. On win-arm64 build the library yourself and set the variable below.
+so the package has no library for it. On win-arm64 build the library yourself and set the variable `RICEMATH_CHEM_PROPS_LIB`.
 
-To build the package from the source tree instead:
-
-1. Build the C library with `cargo build --release --manifest-path capi/Cargo.toml`. The file is then in `target/release/`.
-2. Build the assembly: `dotnet build csharp/src/RiceMath.ChemProps.csproj`. Add it to your project with a project reference.
-3. Tell the program where the library file is. It looks in this order:
-   the environment variable `RICEMATH_CHEM_PROPS_LIB` (the full path of the file),
-   the folder `runtimes/<rid>/native` next to the assembly, and then the system library path.
+The program looks for the library in this order:
+the environment variable `RICEMATH_CHEM_PROPS_LIB` (the full path of the file),
+the folder `runtimes/<rid>/native` next to the assembly, and then the system library path.
 
 When no way works, the error message names the variable `RICEMATH_CHEM_PROPS_LIB` and the file name that it looks for.
 

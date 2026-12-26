@@ -14,6 +14,7 @@ formula: "module doc of src/lydersen.rs"
 range_note: "tb, mw > 0; sum finite"
 citations:
   - source: "Lydersen, A. L. (1955), Estimation of critical properties of organic compounds, Univ. Wisconsin Coll. Eng., Eng. Exp. Stn. Rep. 3; the equation constants as recalled; report not read; no group table in the crate"
+    work: lydersen1955
     locator: "missing"
     read: none
 validation:

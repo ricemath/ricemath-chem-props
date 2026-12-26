@@ -1,9 +1,18 @@
 //! C99 end to end test of both uncertainty calling forms, and the page that documents them.
 #![cfg(test)]
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
+
+#[cfg(all(unix, not(target_env = "musl")))]
 use core::time::Duration;
+#[cfg(all(unix, not(target_env = "musl")))]
 use std::fs;
-use std::path::{Path, PathBuf};
+#[cfg(all(unix, not(target_env = "musl")))]
+use std::path::Path;
+use std::path::PathBuf;
+#[cfg(all(unix, not(target_env = "musl")))]
 use std::process::Command;
+#[cfg(all(unix, not(target_env = "musl")))]
 use std::time::Instant;
 
 const PAGE: &str = include_str!("../../docs/c-api.md");
@@ -14,6 +23,7 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 /// The static library; the gate builds it first, a plain test run builds it here.
 fn library() -> PathBuf {
     let lib = root().join("target/release/libricemath_chem_props_capi.a");
@@ -33,6 +43,7 @@ fn library() -> PathBuf {
     lib
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn build(source: &Path, exe: &Path) {
     fs::create_dir_all(exe.parent().expect("folder")).expect("folder");
     let out = Command::new("cc")
@@ -55,8 +66,12 @@ fn build(source: &Path, exe: &Path) {
 /// then it exits 0 within one minute (replay, error preservation, warnings, four threads).
 /// Feature scenarios: C99 reference replay, C99 error preservation, C99 warnings and jumps,
 /// Four concurrent callers.
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn c99_program_passes_against_the_library() {
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
     let dir = root().join("target/capi-c99-uncertain");
     let exe = dir.join("c99_uncertain");
     build(&root().join("capi/tests/c99_uncertain.c"), &exe);
@@ -110,8 +125,12 @@ fn page_has_the_uncertainty_section_after_the_plain_portion() {
 /// Given the documented example and the optional header, when the example compiles and runs,
 /// then it prints the page output with the note of a successful warning, and the header says to
 /// inspect note. Scenario: Documented C example.
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn documented_example_runs_and_header_says_inspect_note() {
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
     let after = PAGE
         .split_once("\n<!-- uncertain-program -->\n")
         .expect("marker")
