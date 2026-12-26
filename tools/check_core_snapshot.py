@@ -46,7 +46,7 @@ def check(folder: Path) -> list[str]:
     problems = [p for p in found if p]
     for full in sorted(folder.rglob("*")):
         rel = full.relative_to(folder).as_posix()
-        if rel in listed or rel == "SNAPSHOT" or full.is_dir() and not full.is_symlink():
+        if rel in listed or rel == "SNAPSHOT" or (full.is_dir() and not full.is_symlink()):
             continue
         problems.append(f"{rel}: extra file")
     return problems

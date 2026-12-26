@@ -9,6 +9,8 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased
 
+- Rust API change (for release 0.2.0): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` of `uncertain` are the shared types of `ricemath-core`, re-exported at the same paths, and `Fraction` is re-exported. `Measured::new` gives the shared `num_core::measured::UncertainError`, which converts into `UncertainError` with `?`. `WarningKind` has one more variant, `OutsideCalibration`. Results, warnings and error texts are the same.
+
 - CI: the GitHub gate runs for pushes to `main`, `dev-*` and `release/**` and for tags, and for pull requests; pushes to `task/...` branches no longer start a run.
 
 - New in C#: a `Measured(Value, StdDev)` type and an overload with the same name for each of 39 in-scope functions, for example `ChemProps.CgTc(new Measured(1.5, 0.1))`. The result `Propagated` has `Value`, `StdDev`, `Gradient`, `Warnings` and `IsAvailable`. The method `<Name>Propagate` takes spans and a correlation matrix. Plain calls do not change. `tools/gen_csharp_uncertain.py` writes the generated files.

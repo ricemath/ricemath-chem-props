@@ -10,6 +10,10 @@
 //! range of an input gives the result with a `near_limit` warning. A point where the slope of
 //! the output is infinite, or a pole within 2 standard deviations, gives an unavailable
 //! result with a reason; the library never returns an infinite or NaN `std_dev`.
+//!
+//! The types [`Measured`], [`Uncertain`], [`Warning`], [`WarningKind`], [`Unavailable`] and
+//! [`Field`] are shared by the ricemath libraries: they come from `ricemath-core` and are
+//! re-exported here.
 
 use core::fmt;
 

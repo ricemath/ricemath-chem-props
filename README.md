@@ -112,6 +112,8 @@ bad input t: t + c must be greater than 0
 
 ## Functions
 
+The `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` types are shared by the ricemath libraries: they come from `ricemath-core` and are re-exported at the same paths.
+
 Temperatures are in K and pressures in Pa unless stated otherwise. `tc`, `pc` and `tb` are the critical temperature, the critical pressure and the normal boiling temperature. `omega` and compressibility factors have no unit. Group sums use the unit of each method; the crate has no contribution tables.
 
 Guides by task:

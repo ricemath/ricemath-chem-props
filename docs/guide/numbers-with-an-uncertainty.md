@@ -57,6 +57,8 @@ uncertain = 1.2252798573828638 +/- 0.05645784003739876
 
 The result is an `Uncertain` with the fields `value`, `std_dev` and `warning`. In Rust the `_u` functions of one module are in that module. The names of all of them are in [the function list](../pages/functions.md).
 
+The `Measured` type is shared by the ricemath libraries (it comes from `ricemath-core`), so a measured value of this library can go into another ricemath library with no conversion.
+
 ### Go
 
 The function has the suffix `U` and takes `Measured` values.
