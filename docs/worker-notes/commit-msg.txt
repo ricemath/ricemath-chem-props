@@ -1,5 +1,0 @@
-CHEMPROPS-GITHUB-GATE-RUNS-ONLY-FOR-SHARED-BRANCHES: run the GitHub gate only for shared branches
-
-Replace the workflow trigger with push limited to main, dev-*, release/** and tags, plus pull_request, with a concurrency group. Task branches keep their local gate.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
