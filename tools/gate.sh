@@ -760,23 +760,6 @@ CARGO_TARGET_DIR="$PWD/target/pyo3" cargo check --offline --locked $J --manifest
 step "Python: source package holds the sources and no built file; install it with no C library and replay"
 python3 -I -c 'import shutil; shutil.rmtree("target/sdist-out", ignore_errors=True)'
 (cd python && CARGO_TARGET_DIR="$REPO/target/pyo3" maturin sdist --out "$REPO/target/sdist-out")
-# maturin does not follow a [patch] path: add the checked copy of the shared number crate to the source package.
-python3 -I - target/sdist-out vendor/generated/num-core <<'SDIST_VENDOR'
-import sys
-import tarfile
-from pathlib import Path
-
-(archive,) = sorted(Path(sys.argv[1]).glob("*.tar.gz"))
-top = archive.name[: -len(".tar.gz")]
-rewritten = archive.with_suffix(".new")
-with tarfile.open(archive) as old, tarfile.open(rewritten, "w:gz") as new:
-    for member in old.getmembers():
-        new.addfile(member, old.extractfile(member) if member.isfile() else None)
-    for path in sorted(Path(sys.argv[2]).rglob("*")):
-        if path.is_file() and not path.is_symlink():
-            new.add(path, arcname=f"{top}/{path.as_posix()}", recursive=False)
-rewritten.replace(archive)
-SDIST_VENDOR
 python3 -I - target/sdist-out <<'SDIST_LISTING'
 import sys
 import tarfile
@@ -788,7 +771,8 @@ if len(archives) != 1:
 with tarfile.open(archives[0]) as archive:
     names = [name.split("/", 1)[1] for name in archive.getnames() if "/" in name]
 for needed in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
-               "python/pyo3/Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+               "python/pyo3/Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE",
+               "vendor/generated/num-core/Cargo.toml"):
     if needed not in names:
         raise SystemExit(f"gate: ERROR: the source package holds no {needed}")
 built = [name for name in names if name.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
