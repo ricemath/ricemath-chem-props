@@ -1,0 +1,1 @@
+Plan: replace the `on: [push, pull_request]` line in .github/workflows/ci.yml with the owner's exact block (push limited to main, dev-*, release/**, tags; pull_request; concurrency group). Check for tests/tools that read the old line, update them only if present. Add one CHANGELOG line under Unreleased. Run only the focused check, not the full gate.
