@@ -290,6 +290,7 @@ for tool in ("python3", "node", "git"):
 env = dict(os.environ, PATH=str(bin_dir), CARGO_TARGET_DIR=os.path.join(repo, "target", "package-test"))
 env.setdefault("HOME", str(Path.home()))
 env.pop("RICEMATH_REPO_TESTS", None)
+env["RICEMATH_CORE_PATCH_DIR"] = os.path.join(repo, "vendor", "generated", "num-core")
 # Test binaries hold the folder of the unpacked package, so each run starts with a clean target folder.
 shutil.rmtree(env["CARGO_TARGET_DIR"], ignore_errors=True)
 result = subprocess.run(

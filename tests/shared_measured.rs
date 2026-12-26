@@ -35,6 +35,10 @@ fn bad_std_dev_text_is_unchanged() {
 
 #[test]
 fn changed_byte_in_a_copy_fails_and_names_the_file() {
+    // The package holds no tools folder: this check is for the repository only.
+    if !std::path::Path::new("tools/check_core_snapshot.py").is_file() {
+        return;
+    }
     let dst = "target/shared_measured_copy";
     let _ = std::fs::remove_dir_all(dst);
     let copy = Command::new("cp")
