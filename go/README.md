@@ -4981,7 +4981,7 @@ std dev: 1549
 
 ## Numbers with an uncertainty
 
-The functions with the suffix `U` take `Measured` values and give a result with a standard deviation. The plain functions above do not change. The [guide for numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md) shows both calls side by side.
+The functions with the suffix `U` take `Measured` values and give a result with a standard deviation. The plain functions above do not change. The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows both calls side by side.
 
 ## Errors
 
