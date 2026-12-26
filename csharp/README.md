@@ -99,6 +99,47 @@ catch (ChempropsException e)
 InvalidInput field=a position=0
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same signature, same result, same speed, no new argument and no new package.
+If an input is a measured number, give each input as `Measured(value, stdDev)`, in the order of the plain method.
+`Measured.Exact(x)` is an input with no uncertainty. The method has the same name; its result is a `Propagated`.
+
+```csharp
+using RiceMath.ChemProps;
+
+// Plain call.
+var plain = ChemProps.AntoinePressure(4.5, 1500.0, -60.0, 300.0);
+Console.WriteLine(plain.ToString("0.000000", System.Globalization.CultureInfo.InvariantCulture));
+
+// The same call with a standard deviation for each input but c.
+var result = ChemProps.AntoinePressure(
+    new Measured(4.5, 0.01),
+    new Measured(1500.0, 5.0),
+    Measured.Exact(-60.0),
+    new Measured(300.0, 0.5));
+Console.WriteLine($"{result.Value:0.000000} +/- {result.StdDev:0.000000}");
+
+// A warning: t is within 2 standard deviations of the end of its range.
+var record = ChemProps.ParseRecord("example;;;p;antoine;250;450;5.0 1200.0 -40.0")!.Value;
+var near = ChemProps.RecordEval(record, new Measured(449.0, 1.0));
+Console.WriteLine(string.Join(", ", near.Warnings));
+```
+
+<!-- expected output of the uncertain example -->
+```text
+0.017783
+0.017783 +/- 0.001086
+near_limit: t
+
+```
+
+- `Value` has the same bits as the plain result. `StdDev` has the unit of the value. All inputs exact gives `StdDev` 0.
+- `Gradient` holds the partial derivatives for each input. `Warnings` holds texts such as `near_limit: t`; `ToString` shows them. A warning is not a failure: the result is complete.
+- When an output is not available (a jump, or a slope that is not finite), `IsAvailable` is `false` and `Value` and `StdDev` throw a `ChempropsException` with the reason.
+- A `stdDev` that is negative, infinite or NaN throws a `ChempropsException` with kind `InvalidInput` and field `std_dev`.
+- The lower-level method `<Name>Propagate(x, u, r)` takes spans of values and standard deviations and an optional row-major correlation matrix `r`. An empty `r` means independent inputs.
+
 ## Types
 
 - `double` is the f64 form. A method with `float` arguments is the f32 form of the same function.
@@ -116,7 +157,7 @@ InvalidInput field=a position=0
 - `rm_chemprops_is_inchikey_f32`: it gives the same answer as `IsInchikey` and has no float input, so it is the method `IsInchikeyF32`.
 - `rm_chemprops_parse_record_f32`: it gives the same answer as `ParseRecord` and has no float input, so it is the method `ParseRecordF32`.
 
-Not in this language: note_text, record_eval_propagate, record_eval_u, eucken_conductivity_propagate, eucken_conductivity_u, eucken_modified_conductivity_propagate, eucken_modified_conductivity_u, antoine_pressure_propagate, antoine_pressure_u, antoine_temperature_propagate, antoine_temperature_u, acentric_factor_propagate, acentric_factor_u, ambrose_walton_pressure_propagate, ambrose_walton_pressure_u, lee_kesler_acentric_propagate, lee_kesler_acentric_u, lee_kesler_pressure_propagate, lee_kesler_pressure_u, chen_enthalpy_propagate, chen_enthalpy_u, pitzer_enthalpy_propagate, pitzer_enthalpy_u, riedel_enthalpy_propagate, riedel_enthalpy_u, watson_enthalpy_propagate, watson_enthalpy_u, joback_vc_u, joback_vc_propagate, joback_hf_u, joback_hf_propagate, joback_gf_u, joback_gf_propagate, joback_hvap_u, joback_hvap_propagate, joback_hfus_u, joback_hfus_propagate, lydersen_tc_u, lydersen_tc_propagate, lydersen_pc_u, lydersen_pc_propagate, lydersen_vc_u, lydersen_vc_propagate, lorentz_sigma_u, lorentz_sigma_propagate, berthelot_epsilon_u, berthelot_epsilon_propagate, letsou_stiel_viscosity_u, letsou_stiel_viscosity_propagate, chapman_enskog_viscosity_u, chapman_enskog_viscosity_propagate, sato_riedel_conductivity_u, sato_riedel_conductivity_propagate, cg_tc_u, cg_tc_propagate, cg_pc_u, cg_pc_propagate, cg_vc_u, cg_vc_propagate, cg_tb_u, cg_tb_propagate, cg_tm_u, cg_tm_propagate, cg_omega_u, cg_omega_propagate, rackett_volume_u, rackett_volume_propagate, rackett_volume_ref_u, rackett_volume_ref_propagate, costald_volume_u, costald_volume_propagate, joback_tb_u, joback_tb_propagate, joback_tm_u, joback_tm_propagate, joback_tc_u, joback_tc_propagate, joback_pc_u, joback_pc_propagate, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch (the batch functions of the Rust crate)..
+Not in this language: note_text, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch (the batch functions of the Rust crate)..
 
 ## Functions
 

@@ -130,7 +130,7 @@ internal static class UncertainTests
         var thrown = Catch(() => _ = jump.Value);
         failures += Expect(!jump.IsAvailable && thrown is { Kind: ChempropsErrorKind.NoValue } && thrown.Reason.Length > 0, "a jump gives an unavailable output with a reason");
         failures += Expect(Catch(() => _ = jump.StdDev) is not null && jump.ToString().StartsWith("unavailable", StringComparison.Ordinal), "StdDev of an unavailable output throws");
-        var exact = ChemProps.RecordEval(Record("dippr105"), Measured.Exact(600.0));
+        var exact = ChemProps.RecordEval(record, Measured.Exact(350.0));
         failures += Expect(exact.IsAvailable && exact.StdDev == 0.0, "an exact input gives std_dev 0: " + exact);
         var bad2 = Catch(() => ChemProps.RecordEvalPropagate(record, [300.0], [-1.0]));
         failures += Expect(bad2 is { Field: "std_dev" }, "Propagate refuses a negative std_dev");
