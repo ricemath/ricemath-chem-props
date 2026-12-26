@@ -657,10 +657,6 @@ of = "eucken_modified_conductivity"
 kind = "same-as"
 of = "eucken_modified_conductivity"
 
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured-accessors"
-
 ["antoine_pressure"]
 kind = "published"
 method = "docs/methods/vapor.md#antoine_pressure"

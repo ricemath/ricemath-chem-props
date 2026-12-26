@@ -2,10 +2,6 @@ Compound::cid
 Compound::inchikey
 Compound::name
 Compound::new
-Measured::exact
-Measured::new
-Measured::std_dev
-Measured::value
 acentric_factor
 acentric_factor_propagate
 acentric_factor_u

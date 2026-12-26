@@ -244,11 +244,16 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 CRATE_PACKAGE
 
+step "vendored shared number crate matches its SNAPSHOT"
+python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/check_core_snapshot.py
+
 step "crates.io package: unpack and run its tests with no python3, node or git"
 PKG_TMP="$(python3 -I -c 'import tempfile; print(tempfile.mkdtemp(prefix="pkgtest-"))')"
 PKG_REPO="$PWD"
 PKG_DIR="${CARGO_TARGET_DIR:-$PKG_REPO/target}"
-cargo package --no-verify --allow-dirty --offline
+# The shared number crate is not published yet: the patch of the checked copy also applies to the package.
+cargo package --no-verify --allow-dirty --offline --config "patch.crates-io.ricemath-core.path='$PKG_REPO/vendor/generated/num-core'"
 PKG_STATUS=0
 python3 -I - "$PKG_REPO" "$PKG_TMP" "$PKG_DIR" <<'PACKAGE_TEST' || PKG_STATUS=$?
 import glob
@@ -285,10 +290,12 @@ for tool in ("python3", "node", "git"):
 env = dict(os.environ, PATH=str(bin_dir), CARGO_TARGET_DIR=os.path.join(repo, "target", "package-test"))
 env.setdefault("HOME", str(Path.home()))
 env.pop("RICEMATH_REPO_TESTS", None)
+env["RICEMATH_CORE_PATCH_DIR"] = os.path.join(repo, "vendor", "generated", "num-core")
 # Test binaries hold the folder of the unpacked package, so each run starts with a clean target folder.
 shutil.rmtree(env["CARGO_TARGET_DIR"], ignore_errors=True)
 result = subprocess.run(
-    [str(bin_dir / "cargo"), "test", "--offline", "--no-fail-fast"], cwd=crate_dir, env=env,
+    [str(bin_dir / "cargo"), "test", "--offline", "--no-fail-fast",
+     "--config", f"patch.crates-io.ricemath-core.path='{repo}/vendor/generated/num-core'"], cwd=crate_dir, env=env,
     capture_output=True, text=True, check=False,
 )
 passed = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", result.stdout))
@@ -745,6 +752,23 @@ CARGO_TARGET_DIR="$PWD/target/pyo3" cargo check --offline --locked $J --manifest
 step "Python: source package holds the sources and no built file; install it with no C library and replay"
 python3 -I -c 'import shutil; shutil.rmtree("target/sdist-out", ignore_errors=True)'
 (cd python && CARGO_TARGET_DIR="$REPO/target/pyo3" maturin sdist --out "$REPO/target/sdist-out")
+# maturin does not follow a [patch] path: add the checked copy of the shared number crate to the source package.
+python3 -I - target/sdist-out vendor/generated/num-core <<'SDIST_VENDOR'
+import sys
+import tarfile
+from pathlib import Path
+
+(archive,) = sorted(Path(sys.argv[1]).glob("*.tar.gz"))
+top = archive.name[: -len(".tar.gz")]
+rewritten = archive.with_suffix(".new")
+with tarfile.open(archive) as old, tarfile.open(rewritten, "w:gz") as new:
+    for member in old.getmembers():
+        new.addfile(member, old.extractfile(member) if member.isfile() else None)
+    for path in sorted(Path(sys.argv[2]).rglob("*")):
+        if path.is_file() and not path.is_symlink():
+            new.add(path, arcname=f"{top}/{path.as_posix()}", recursive=False)
+rewritten.replace(archive)
+SDIST_VENDOR
 python3 -I - target/sdist-out <<'SDIST_LISTING'
 import sys
 import tarfile

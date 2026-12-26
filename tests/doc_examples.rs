@@ -59,8 +59,13 @@ fn readme_examples_print_the_shown_result() -> Result<(), Box<dyn core::error::E
     let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("readme_examples");
     std::fs::create_dir_all(dir.join("src"))?;
     let manifest = format!(
-        "[package]\nname = \"readme-examples\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[dependencies]\nricemath-chem-props = {{ path = {:?} }}\n\n[workspace]\n",
-        env!("CARGO_MANIFEST_DIR")
+        "[package]\nname = \"readme-examples\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[dependencies]\nricemath-chem-props = {{ path = {:?} }}\n\n[patch.crates-io]\nricemath-core = {{ path = {:?} }}\n\n[workspace]\n",
+        env!("CARGO_MANIFEST_DIR"),
+        // The unpacked package holds no vendor folder: the gate gives the checked copy in the variable.
+        std::env::var_os("RICEMATH_CORE_PATCH_DIR").map_or_else(
+            || std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor/generated/num-core"),
+            std::path::PathBuf::from
+        )
     );
     std::fs::write(dir.join("Cargo.toml"), manifest)?;
     std::fs::write(dir.join("src/main.rs"), program)?;
