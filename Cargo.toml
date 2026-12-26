@@ -30,6 +30,7 @@ include = [
     "!/tests/fortran_uncertain_page.rs", "!/tests/functions_page_detail.rs",
     "!/tests/gate_aarch64.rs", "!/tests/guide_uncertainty_page.rs", "!/tests/matlab_uncertain.rs",
     "!/tests/maven_workflow.rs", "!/tests/nuget_workflow.rs", "!/tests/perl_page_examples.rs",
+    "!/tests/release_ci_crate_folder.rs",
     "!/tests/perl_uncertain.rs", "!/tests/py_version.rs", "!/tests/python_uncertain.rs",
     "!/tests/r_uncertain.rs", "!/tests/user_pages_today.rs", "!/tests/validation_report_coverage.rs",
     "!/tests/wasm_js_uncertain.rs", "!/tests/wheels_manylinux.rs", "!/tests/python_uncertain/**",
