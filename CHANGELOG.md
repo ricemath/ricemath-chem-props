@@ -1,5 +1,6 @@
 # Release notes
 
+- Gate: the Ada gnatcheck step finds the tool in `$HOME/.local/opt/gnatcheck/gate-bin`, the rule file uses `Metrics_Cyclomatic_Complexity:20`, a missing AUnit with gprbuild is an error, and `Read_Number` in the Ada loader is split to complexity 20.
 - Make `cargo test` pass with only Rust installed: a test that needs another program prints a SKIP line and returns, and fails in the gate (`RICEMATH_REPO_TESTS=1`).
 - Add user pages for Fortran and COBOL, and run the tests of `fortran/` and `cobol/` in the gate.
 - Expose the 14 inverse-temperature and mixture rules across the C, Java, wasm, Python, Perl, MATLAB, R, Fortran, COBOL, Office.js and XLL bindings.
