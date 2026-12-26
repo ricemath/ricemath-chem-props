@@ -21,6 +21,20 @@ include = [
     # Repository-only tests: they check tools/gate.sh and the workspace lint tables, which a
     # packed Cargo.toml no longer holds.
     "!/tests/lint_standard.rs", "!/tests/fn_docs.rs", "!/tests/plain_api_unchanged.rs",
+    # Repository tests that read files outside the package or start another program (python3,
+    # node, git, a compiler); tools/gate.sh runs them in the repository.
+    "!/tests/ada_uncertain_coverage.rs", "!/tests/ada_uncertain_page.rs",
+    "!/tests/chemprops_examples.rs", "!/tests/doc_links.rs", "!/tests/chemprops_java_delivery.rs",
+    "!/tests/chemprops_java_overloads.rs", "!/tests/chemprops_java_propagate.rs",
+    "!/tests/chem_props_js_types.rs", "!/tests/cobol_uncertain_page.rs",
+    "!/tests/fortran_uncertain_page.rs", "!/tests/functions_page_detail.rs",
+    "!/tests/gate_aarch64.rs", "!/tests/guide_uncertainty_page.rs", "!/tests/matlab_uncertain.rs",
+    "!/tests/maven_workflow.rs", "!/tests/nuget_workflow.rs", "!/tests/perl_page_examples.rs",
+    "!/tests/perl_uncertain.rs", "!/tests/py_version.rs", "!/tests/python_uncertain.rs",
+    "!/tests/r_uncertain.rs", "!/tests/user_pages_today.rs", "!/tests/validation_report_coverage.rs",
+    "!/tests/wasm_js_uncertain.rs", "!/tests/wheels_manylinux.rs", "!/tests/python_uncertain/**",
+    "!/tests/r_uncertain/**", "!/tests/bibliography/**", "!/tests/tool_present/**",
+    "!/tests/binding_page_examples.mjs",
 ]
 
 [lib]
