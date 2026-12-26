@@ -302,12 +302,12 @@ func TestSecondGroupDiagnostics(t *testing.T) {
 		t.Errorf("lorentz plain error: %v %v", r, err)
 	}
 	var sde *StdDevError
-	if _, err := BerthelotEpsilonPropagate([]float64{1, 2, 0.1}, []float64{0, -1, 0}, nil); !errors.As(err, &sde) || sde.Input != "eps_j" {
-		t.Errorf("negative std_dev: %v", err)
+	if _, perr := BerthelotEpsilonPropagate([]float64{1, 2, 0.1}, []float64{0, -1, 0}, nil); !errors.As(perr, &sde) || sde.Input != "eps_j" {
+		t.Errorf("negative std_dev: %v", perr)
 	}
 	var ce *CorrelationError
-	if _, err := ChenEnthalpyPropagate([]float64{600, 4e6, 400}, []float64{1, 1, 1}, [][]float64{{1, 2, 0}, {2, 1, 0}, {0, 0, 1}}); !errors.As(err, &ce) {
-		t.Errorf("bad matrix: %v", err)
+	if _, perr := ChenEnthalpyPropagate([]float64{600, 4e6, 400}, []float64{1, 1, 1}, [][]float64{{1, 2, 0}, {2, 1, 0}, {0, 0, 1}}); !errors.As(perr, &ce) {
+		t.Errorf("bad matrix: %v", perr)
 	}
 	// Berthelot has a square-root edge at 0: the nominal point inside gets the result and a warning.
 	r, err = BerthelotEpsilonU(ms(1e-3, 1e-3), ms(120, 1), ms(0.1, 0.01))
@@ -392,7 +392,10 @@ func TestSecondGroupLinkedTemperatures(t *testing.T) {
 		t.Errorf("pitzer exact: %v %v", p, err)
 	}
 	// Plain calls are unchanged by the new forms: the bits are those of the plain function.
-	v, _ := PitzerEnthalpy(500.0, 0.3, 300.0)
+	v, verr := PitzerEnthalpy(500.0, 0.3, 300.0)
+	if verr != nil {
+		t.Fatal(verr)
+	}
 	if math.Float64bits(p.Value) != math.Float64bits(v) {
 		t.Error("pitzer value bits")
 	}
