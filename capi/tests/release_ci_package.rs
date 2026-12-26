@@ -41,9 +41,34 @@ fn each_job_tests_the_unpacked_package() {
             "{name}: crate name from LIB_CRATE"
         );
     }
-    assert!(job(&text, "native").contains("cargo test --release)"));
-    assert!(job(&text, "musl").contains("cargo test --release)"));
-    assert!(job(&text, "emulated").contains("cross test --release --target ${{ matrix.target }})"));
+    assert!(job(&text, "native").contains("cargo test --release --config 'patch.crates-io.ricemath-core.path=\"vendor/generated/num-core\"'"));
+    assert!(job(&text, "musl").contains("cargo test --release --config \"patch.crates-io.ricemath-core.path=\\\"vendor/generated/num-core\\\"\""));
+    assert!(job(&text, "emulated").contains("cross test --release --config 'patch.crates-io.ricemath-core.path=\"vendor/generated/num-core\"' --target ${{ matrix.target }})"));
+}
+
+/// Given the three jobs, when read, then each packages and tests the crate with the local copy of ricemath-core.
+#[test]
+fn each_job_uses_the_local_number_crate() {
+    let text = workflow();
+    for name in ["native", "musl", "emulated"] {
+        let body = job(&text, name);
+        assert!(
+            body.contains("cargo package --no-verify --allow-dirty --locked --config"),
+            "{name}: package config"
+        );
+        assert!(
+            body.contains("patch.crates-io.ricemath-core.path=") && body.contains("vendor/generated/num-core"),
+            "{name}: local ricemath-core path"
+        );
+        assert!(
+            body.contains("cp -R vendor/generated/num-core"),
+            "{name}: copy of ricemath-core into the unpacked folder"
+        );
+        assert!(
+            body.contains("ricemath-core 0.1.3 is on crates.io"),
+            "{name}: removal comment"
+        );
+    }
 }
 
 /// Given the native and Alpine jobs, when read, then each checks for exactly one crate file.
