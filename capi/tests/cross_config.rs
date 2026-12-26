@@ -1,5 +1,5 @@
 //! Checks that `.github/cross.toml` keeps the native runner for s390x and powerpc64le,
-//! that every target of the job `emulated` has a table, and that the job sets CROSS_CONFIG.
+//! that every target of the job `emulated` has a table, and that the job sets `CROSS_CONFIG`.
 
 use std::fs;
 use std::path::Path;
