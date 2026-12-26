@@ -87,3 +87,147 @@ kind = "dataset"
 authors = ["DIPPR Project 801 (AIChE)"]
 title = "DIPPR Project 801 equation forms"
 checked = "no"
+
+[shomate1954]
+kind = "paper"
+authors = ["Shomate, C. H."]
+title = "A Method for Evaluating and Correlating Thermodynamic Data"
+year = 1954
+container = "The Journal of Physical Chemistry"
+volume = "58"
+issue = "4"
+pages = "368-372"
+doi = "10.1021/j150514a018"
+checked = "Crossref register, 2026-12-25"
+
+[letsou1973]
+kind = "paper"
+authors = ["Letsou, A.", "Stiel, L. I."]
+title = "Viscosity of saturated nonpolar liquids at elevated pressures"
+year = 1973
+container = "AIChE Journal"
+volume = "19"
+issue = "2"
+pages = "409-411"
+doi = "10.1002/aic.690190241"
+checked = "Crossref register, 2026-12-25"
+
+[neufeld1972]
+kind = "paper"
+authors = ["Neufeld, P. D.", "Janzen, A. R.", "Aziz, R. A."]
+title = "Empirical Equations to Calculate 16 of the Transport Collision Integrals Ω(l, s)* for the Lennard-Jones (12–6) Potential"
+year = 1972
+container = "The Journal of Chemical Physics"
+volume = "57"
+issue = "3"
+pages = "1100-1102"
+doi = "10.1063/1.1678363"
+checked = "Crossref register, 2026-12-25"
+
+[wagner1973]
+kind = "paper"
+authors = ["Wagner, W."]
+title = "New vapour pressure measurements for argon and nitrogen and a new method for establishing rational vapour pressure equations"
+year = 1973
+container = "Cryogenics"
+volume = "13"
+issue = "8"
+pages = "470-482"
+doi = "10.1016/0011-2275(73)90003-9"
+checked = "Crossref register, 2026-12-25"
+
+[ambrose1989]
+kind = "paper"
+authors = ["Ambrose, D.", "Walton, J."]
+title = "Vapour pressures up to their critical temperatures of normal alkanes and 1-alkanols"
+year = 1989
+container = "Pure and Applied Chemistry"
+volume = "61"
+issue = "8"
+pages = "1395-1403"
+doi = "10.1351/pac198961081395"
+checked = "Crossref register, 2026-12-25"
+
+[lee1975]
+kind = "paper"
+authors = ["Lee, B. I.", "Kesler, M. G."]
+title = "A generalized thermodynamic correlation based on three‐parameter corresponding states"
+year = 1975
+container = "AIChE Journal"
+volume = "21"
+issue = "3"
+pages = "510-527"
+doi = "10.1002/aic.690210313"
+checked = "Crossref register, 2026-12-25"
+
+[pitzer1955]
+kind = "paper"
+authors = ["Pitzer, K. S.", "Lippmann, D. Z.", "Curl, R. F.", "Huggins, C. M.", "et al."]
+title = "The Volumetric and Thermodynamic Properties of Fluids. II. Compressibility Factor, Vapor Pressure and Entropy of Vaporization 1"
+year = 1955
+container = "Journal of the American Chemical Society"
+volume = "77"
+issue = "13"
+pages = "3433-3440"
+doi = "10.1021/ja01618a002"
+checked = "Crossref register, 2026-12-25"
+
+[watson1943]
+kind = "paper"
+authors = ["Watson, K. M."]
+title = "Thermodynamics of the Liquid State"
+year = 1943
+container = "Industrial & Engineering Chemistry"
+volume = "35"
+issue = "4"
+pages = "398-406"
+doi = "10.1021/ie50400a004"
+checked = "Crossref register, 2026-12-25"
+
+[riedel1954]
+kind = "paper"
+authors = ["Riedel, L."]
+title = "Eine neue universelle Dampfdruckformel Untersuchungen über eine Erweiterung des Theorems der übereinstimmenden Zustände. Teil I"
+year = 1954
+container = "Chemie Ingenieur Technik"
+volume = "26"
+issue = "2"
+pages = "83-89"
+doi = "10.1002/cite.330260206"
+checked = "Crossref register, 2026-12-25"
+
+[chen1965]
+kind = "paper"
+authors = ["Chen, N. H."]
+title = "Generalized Correlation for Latent Heat of Vaporization."
+year = 1965
+container = "Journal of Chemical & Engineering Data"
+volume = "10"
+issue = "2"
+pages = "207-210"
+doi = "10.1021/je60025a047"
+checked = "Crossref register, 2026-12-25"
+
+[antoine1888]
+kind = "paper"
+authors = ["Antoine, C."]
+title = "Tensions des vapeurs: nouvelle relation entre les tensions et les temperatures"
+year = 1888
+container = "Comptes Rendus de l'Academie des Sciences"
+volume = "107"
+checked = "no"
+
+[mcbride2002]
+kind = "report"
+authors = ["McBride, B. J.", "Zehe, M. J.", "Gordon, S."]
+title = "NASA Glenn coefficients for calculating thermodynamic properties of individual species"
+year = 2002
+container = "NASA/TP-2002-211556"
+checked = "no"
+
+[reid_prausnitz_poling]
+kind = "book"
+authors = ["Reid, R. C.", "Prausnitz, J. M.", "Poling, B. E."]
+title = "The Properties of Gases and Liquids"
+publisher = "McGraw-Hill"
+checked = "no"

@@ -508,3 +508,322 @@ of = "nasa7_cp_r"
 ["shomate_cp_batch"]
 kind = "same-as"
 of = "shomate_cp"
+
+["nasa7_cp_r"]
+kind = "published"
+method = "docs/methods/nasa.md#nasa7_cp_r"
+refs = [
+  { work = "mcbride2002", locator = "missing", read = "none", role = "formula" },
+]
+
+["nasa9_cp_r"]
+kind = "published"
+method = "docs/methods/nasa.md#nasa9_cp_r"
+refs = [
+  { work = "mcbride2002", locator = "missing", read = "none", role = "formula" },
+]
+
+["shomate_cp"]
+kind = "published"
+method = "docs/methods/nasa.md#shomate_cp"
+refs = [
+  { work = "shomate1954", locator = "missing", read = "none", role = "formula" },
+]
+
+["nasa7_h_rt"]
+kind = "derived"
+method = "docs/methods/nasa.md#nasa7_h_rt"
+refs = [
+  { work = "mcbride2002", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived here; the starting equation is from a work that was not read, so the work is see-also. The integration constant is a coefficient of the form."
+
+["nasa7_s_r"]
+kind = "derived"
+method = "docs/methods/nasa.md#nasa7_s_r"
+refs = [
+  { work = "mcbride2002", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived here; the starting equation is from a work that was not read, so the work is see-also. The integration constant is a coefficient of the form."
+
+["nasa9_h_rt"]
+kind = "derived"
+method = "docs/methods/nasa.md#nasa9_h_rt"
+refs = [
+  { work = "mcbride2002", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived here; the starting equation is from a work that was not read, so the work is see-also. The integration constant is a coefficient of the form."
+
+["nasa9_s_r"]
+kind = "derived"
+method = "docs/methods/nasa.md#nasa9_s_r"
+refs = [
+  { work = "mcbride2002", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived here; the starting equation is from a work that was not read, so the work is see-also. The integration constant is a coefficient of the form."
+
+["shomate_enthalpy"]
+kind = "derived"
+method = "docs/methods/nasa.md#shomate_enthalpy"
+refs = [
+  { work = "shomate1954", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived here; the starting equation is from a work that was not read, so the work is see-also. The integration constant is a coefficient of the form."
+
+["shomate_entropy"]
+kind = "derived"
+method = "docs/methods/nasa.md#shomate_entropy"
+refs = [
+  { work = "shomate1954", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived here; the starting equation is from a work that was not read, so the work is see-also. The integration constant is a coefficient of the form."
+
+["letsou_stiel_viscosity"]
+kind = "published"
+method = "docs/methods/transport.md#letsou_stiel_viscosity"
+refs = [
+  { work = "letsou1973", locator = "missing", read = "none", role = "formula" },
+]
+
+["chapman_enskog_viscosity"]
+kind = "published"
+method = "docs/methods/transport.md#chapman_enskog_viscosity"
+refs = [
+  { work = "neufeld1972", locator = "missing", read = "none", role = "formula" },
+]
+note = "The collision integral is the fit of Neufeld, Janzen and Aziz; no source is named for the prefactor 2.669e-6 of the Chapman-Enskog form."
+
+["sato_riedel_conductivity"]
+kind = "textbook"
+method = "docs/methods/transport.md#sato_riedel_conductivity"
+refs = [
+  { work = "reid_prausnitz_poling", locator = "missing", read = "none", role = "formula" },
+]
+note = "The spec names the textbook literature (Reid, Prausnitz and Poling) without an edition or a page."
+
+["eucken_conductivity"]
+kind = "textbook"
+method = "docs/methods/transport.md#eucken_conductivity"
+refs = [
+  { work = "reid_prausnitz_poling", locator = "missing", read = "none", role = "formula" },
+]
+note = "The spec names the textbook literature (Reid, Prausnitz and Poling) without an edition or a page."
+
+["eucken_modified_conductivity"]
+kind = "textbook"
+method = "docs/methods/transport.md#eucken_modified_conductivity"
+refs = [
+  { work = "reid_prausnitz_poling", locator = "missing", read = "none", role = "formula" },
+]
+note = "The spec names the textbook literature (Reid, Prausnitz and Poling) without an edition or a page."
+
+["letsou_stiel_viscosity_u"]
+kind = "same-as"
+of = "letsou_stiel_viscosity"
+
+["letsou_stiel_viscosity_propagate"]
+kind = "same-as"
+of = "letsou_stiel_viscosity"
+
+["chapman_enskog_viscosity_u"]
+kind = "same-as"
+of = "chapman_enskog_viscosity"
+
+["chapman_enskog_viscosity_propagate"]
+kind = "same-as"
+of = "chapman_enskog_viscosity"
+
+["sato_riedel_conductivity_u"]
+kind = "same-as"
+of = "sato_riedel_conductivity"
+
+["sato_riedel_conductivity_propagate"]
+kind = "same-as"
+of = "sato_riedel_conductivity"
+
+["eucken_conductivity_u"]
+kind = "same-as"
+of = "eucken_conductivity"
+
+["eucken_conductivity_propagate"]
+kind = "same-as"
+of = "eucken_conductivity"
+
+["eucken_modified_conductivity_u"]
+kind = "same-as"
+of = "eucken_modified_conductivity"
+
+["eucken_modified_conductivity_propagate"]
+kind = "same-as"
+of = "eucken_modified_conductivity"
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured-accessors"
+
+["antoine_pressure"]
+kind = "published"
+method = "docs/methods/vapor.md#antoine_pressure"
+refs = [
+  { work = "antoine1888", locator = "missing", read = "none", role = "formula" },
+]
+
+["antoine_temperature"]
+kind = "derived"
+method = "docs/methods/vapor.md#antoine_temperature"
+refs = [
+  { work = "antoine1888", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived here; the starting equation is from a work that was not read, so the work is see-also."
+
+["wagner_pressure"]
+kind = "published"
+method = "docs/methods/vapor.md#wagner_pressure"
+refs = [
+  { work = "wagner1973", locator = "missing", read = "none", role = "formula" },
+]
+
+["wagner36_pressure"]
+kind = "published"
+method = "docs/methods/vapor.md#wagner36_pressure"
+refs = [
+  { work = "wagner1973", locator = "missing", read = "none", role = "formula" },
+]
+
+["antoine_pressure_u"]
+kind = "same-as"
+of = "antoine_pressure"
+
+["antoine_pressure_propagate"]
+kind = "same-as"
+of = "antoine_pressure"
+
+["antoine_temperature_u"]
+kind = "same-as"
+of = "antoine_temperature"
+
+["antoine_temperature_propagate"]
+kind = "same-as"
+of = "antoine_temperature"
+
+["lee_kesler_pressure"]
+kind = "published"
+method = "docs/methods/vapor_cs.md#lee_kesler_pressure"
+refs = [
+  { work = "lee1975", locator = "missing", read = "none", role = "formula" },
+]
+
+["ambrose_walton_pressure"]
+kind = "published"
+method = "docs/methods/vapor_cs.md#ambrose_walton_pressure"
+refs = [
+  { work = "ambrose1989", locator = "missing", read = "none", role = "formula" },
+]
+
+["acentric_factor"]
+kind = "definition"
+method = "docs/methods/vapor_cs.md#acentric_factor"
+refs = [
+  { work = "pitzer1955", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The equation is the definition of the acentric factor; the work of Pitzer et al. was not read and is see-also."
+
+["lee_kesler_acentric"]
+kind = "derived"
+method = "docs/methods/vapor_cs.md#lee_kesler_acentric"
+refs = [
+  { work = "lee1975", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived here; the starting equation is from a work that was not read, so the work is see-also."
+
+["lee_kesler_pressure_u"]
+kind = "same-as"
+of = "lee_kesler_pressure"
+
+["lee_kesler_pressure_propagate"]
+kind = "same-as"
+of = "lee_kesler_pressure"
+
+["ambrose_walton_pressure_u"]
+kind = "same-as"
+of = "ambrose_walton_pressure"
+
+["ambrose_walton_pressure_propagate"]
+kind = "same-as"
+of = "ambrose_walton_pressure"
+
+["acentric_factor_u"]
+kind = "same-as"
+of = "acentric_factor"
+
+["acentric_factor_propagate"]
+kind = "same-as"
+of = "acentric_factor"
+
+["lee_kesler_acentric_u"]
+kind = "same-as"
+of = "lee_kesler_acentric"
+
+["lee_kesler_acentric_propagate"]
+kind = "same-as"
+of = "lee_kesler_acentric"
+
+["watson_enthalpy"]
+kind = "published"
+method = "docs/methods/vaporization.md#watson_enthalpy"
+refs = [
+  { work = "watson1943", locator = "missing", read = "none", role = "formula" },
+]
+
+["watson_enthalpy_u"]
+kind = "same-as"
+of = "watson_enthalpy"
+
+["watson_enthalpy_propagate"]
+kind = "same-as"
+of = "watson_enthalpy"
+
+["pitzer_enthalpy"]
+kind = "published"
+method = "docs/methods/vaporization.md#pitzer_enthalpy"
+refs = [
+  { work = "pitzer1955", locator = "missing", read = "none", role = "formula" },
+]
+
+["pitzer_enthalpy_u"]
+kind = "same-as"
+of = "pitzer_enthalpy"
+
+["pitzer_enthalpy_propagate"]
+kind = "same-as"
+of = "pitzer_enthalpy"
+
+["riedel_enthalpy"]
+kind = "published"
+method = "docs/methods/vaporization.md#riedel_enthalpy"
+refs = [
+  { work = "riedel1954", locator = "missing", read = "none", role = "formula" },
+]
+
+["riedel_enthalpy_u"]
+kind = "same-as"
+of = "riedel_enthalpy"
+
+["riedel_enthalpy_propagate"]
+kind = "same-as"
+of = "riedel_enthalpy"
+
+["chen_enthalpy"]
+kind = "published"
+method = "docs/methods/vaporization.md#chen_enthalpy"
+refs = [
+  { work = "chen1965", locator = "missing", read = "none", role = "formula" },
+]
+
+["chen_enthalpy_u"]
+kind = "same-as"
+of = "chen_enthalpy"
+
+["chen_enthalpy_propagate"]
+kind = "same-as"
+of = "chen_enthalpy"

@@ -1,19 +1,9 @@
-Measured::exact	next part
-Measured::new	next part
-Measured::std_dev	next part
-Measured::value	next part
-acentric_factor	next part
-acentric_factor_propagate	next part
-acentric_factor_u	next part
-ambrose_walton_pressure	next part
-ambrose_walton_pressure_propagate	next part
-ambrose_walton_pressure_u	next part
-antoine_pressure	next part
-antoine_pressure_propagate	next part
-antoine_pressure_u	next part
-antoine_temperature	next part
-antoine_temperature_propagate	next part
-antoine_temperature_u	next part
+ambrose_walton_pressure	the source was not read; the spec records read none
+ambrose_walton_pressure_propagate	same as ambrose_walton_pressure, which is not complete
+ambrose_walton_pressure_u	same as ambrose_walton_pressure, which is not complete
+antoine_pressure	the source was not read; the spec records read none
+antoine_pressure_propagate	same as antoine_pressure, which is not complete
+antoine_pressure_u	same as antoine_pressure, which is not complete
 cg_omega	the source was not read; the spec records read none
 cg_omega_propagate	same as cg_omega, which is not complete
 cg_omega_u	same as cg_omega, which is not complete
@@ -32,12 +22,12 @@ cg_tm_u	same as cg_tm, which is not complete
 cg_vc	the source was not read; the spec records read none
 cg_vc_propagate	same as cg_vc, which is not complete
 cg_vc_u	same as cg_vc, which is not complete
-chapman_enskog_viscosity	next part
-chapman_enskog_viscosity_propagate	next part
-chapman_enskog_viscosity_u	next part
-chen_enthalpy	next part
-chen_enthalpy_propagate	next part
-chen_enthalpy_u	next part
+chapman_enskog_viscosity	the source was not read; the spec records read none
+chapman_enskog_viscosity_propagate	same as chapman_enskog_viscosity, which is not complete
+chapman_enskog_viscosity_u	same as chapman_enskog_viscosity, which is not complete
+chen_enthalpy	the source was not read; the spec records read none
+chen_enthalpy_propagate	same as chen_enthalpy, which is not complete
+chen_enthalpy_u	same as chen_enthalpy, which is not complete
 costald_volume	the source was not read; the spec records read none
 costald_volume_propagate	same as costald_volume, which is not complete
 costald_volume_u	same as costald_volume, which is not complete
@@ -49,12 +39,12 @@ dippr_104	only a paid standard; closed by the owner's decision of 2026-12-25
 dippr_105	only a paid standard; closed by the owner's decision of 2026-12-25
 dippr_106	only a paid standard; closed by the owner's decision of 2026-12-25
 dippr_107	only a paid standard; closed by the owner's decision of 2026-12-25
-eucken_conductivity	next part
-eucken_conductivity_propagate	next part
-eucken_conductivity_u	next part
-eucken_modified_conductivity	next part
-eucken_modified_conductivity_propagate	next part
-eucken_modified_conductivity_u	next part
+eucken_conductivity	the source was not read; the spec records read none
+eucken_conductivity_propagate	same as eucken_conductivity, which is not complete
+eucken_conductivity_u	same as eucken_conductivity, which is not complete
+eucken_modified_conductivity	the source was not read; the spec records read none
+eucken_modified_conductivity_propagate	same as eucken_modified_conductivity, which is not complete
+eucken_modified_conductivity_u	same as eucken_modified_conductivity, which is not complete
 joback_cp	the source was not read; the spec records read none
 joback_gf	the source was not read; the spec records read none
 joback_gf_propagate	same as joback_gf, which is not complete
@@ -84,15 +74,12 @@ joback_vc	the source was not read; the spec records read none
 joback_vc_propagate	same as joback_vc, which is not complete
 joback_vc_u	same as joback_vc, which is not complete
 joback_viscosity	the source was not read; the spec records read none
-lee_kesler_acentric	next part
-lee_kesler_acentric_propagate	next part
-lee_kesler_acentric_u	next part
-lee_kesler_pressure	next part
-lee_kesler_pressure_propagate	next part
-lee_kesler_pressure_u	next part
-letsou_stiel_viscosity	next part
-letsou_stiel_viscosity_propagate	next part
-letsou_stiel_viscosity_u	next part
+lee_kesler_pressure	the source was not read; the spec records read none
+lee_kesler_pressure_propagate	same as lee_kesler_pressure, which is not complete
+lee_kesler_pressure_u	same as lee_kesler_pressure, which is not complete
+letsou_stiel_viscosity	the source was not read; the spec records read none
+letsou_stiel_viscosity_propagate	same as letsou_stiel_viscosity, which is not complete
+letsou_stiel_viscosity_u	same as letsou_stiel_viscosity, which is not complete
 lydersen_pc	the source was not read; the spec records read none
 lydersen_pc_propagate	same as lydersen_pc, which is not complete
 lydersen_pc_u	same as lydersen_pc, which is not complete
@@ -102,31 +89,25 @@ lydersen_tc_u	same as lydersen_tc, which is not complete
 lydersen_vc	the source was not read; the spec records read none
 lydersen_vc_propagate	same as lydersen_vc, which is not complete
 lydersen_vc_u	same as lydersen_vc, which is not complete
-nasa7_cp_r	next part
+nasa7_cp_r	the source was not read; the spec records read none
 nasa7_cp_r_batch	same as nasa7_cp_r, which is not complete
-nasa7_h_rt	next part
-nasa7_s_r	next part
-nasa9_cp_r	next part
-nasa9_h_rt	next part
-nasa9_s_r	next part
-pitzer_enthalpy	next part
-pitzer_enthalpy_propagate	next part
-pitzer_enthalpy_u	next part
+nasa9_cp_r	the source was not read; the spec records read none
+pitzer_enthalpy	the source was not read; the spec records read none
+pitzer_enthalpy_propagate	same as pitzer_enthalpy, which is not complete
+pitzer_enthalpy_u	same as pitzer_enthalpy, which is not complete
 rackett_volume	the source was not read; the spec records read none
 rackett_volume_propagate	same as rackett_volume, which is not complete
 rackett_volume_u	same as rackett_volume, which is not complete
-riedel_enthalpy	next part
-riedel_enthalpy_propagate	next part
-riedel_enthalpy_u	next part
-sato_riedel_conductivity	next part
-sato_riedel_conductivity_propagate	next part
-sato_riedel_conductivity_u	next part
-shomate_cp	next part
+riedel_enthalpy	the source was not read; the spec records read none
+riedel_enthalpy_propagate	same as riedel_enthalpy, which is not complete
+riedel_enthalpy_u	same as riedel_enthalpy, which is not complete
+sato_riedel_conductivity	the source was not read; the spec records read none
+sato_riedel_conductivity_propagate	same as sato_riedel_conductivity, which is not complete
+sato_riedel_conductivity_u	same as sato_riedel_conductivity, which is not complete
+shomate_cp	the source was not read; the spec records read none
 shomate_cp_batch	same as shomate_cp, which is not complete
-shomate_enthalpy	next part
-shomate_entropy	next part
-wagner36_pressure	next part
-wagner_pressure	next part
-watson_enthalpy	next part
-watson_enthalpy_propagate	next part
-watson_enthalpy_u	next part
+wagner36_pressure	the source was not read; the spec records read none
+wagner_pressure	the source was not read; the spec records read none
+watson_enthalpy	the source was not read; the spec records read none
+watson_enthalpy_propagate	same as watson_enthalpy, which is not complete
+watson_enthalpy_u	same as watson_enthalpy, which is not complete
