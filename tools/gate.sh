@@ -254,6 +254,7 @@ python3 -I - "$PKG_REPO" "$PKG_TMP" "$PKG_DIR" <<'PACKAGE_TEST' || PKG_STATUS=$?
 import glob
 import os
 import re
+import shutil
 import stat
 import subprocess
 import sys
@@ -284,6 +285,8 @@ for tool in ("python3", "node", "git"):
 env = dict(os.environ, PATH=str(bin_dir), CARGO_TARGET_DIR=os.path.join(repo, "target", "package-test"))
 env.setdefault("HOME", str(Path.home()))
 env.pop("RICEMATH_REPO_TESTS", None)
+# Test binaries hold the folder of the unpacked package, so each run starts with a clean target folder.
+shutil.rmtree(env["CARGO_TARGET_DIR"], ignore_errors=True)
 result = subprocess.run(
     [str(bin_dir / "cargo"), "test", "--offline", "--no-fail-fast"], cwd=crate_dir, env=env,
     capture_output=True, text=True, check=False,
