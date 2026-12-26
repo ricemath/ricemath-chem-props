@@ -1,6 +1,6 @@
 # Bibliography
 
-52 of 165 public functions have a complete entry. The others are in `docs/missing-citations.txt` with the reason.
+48 of 161 public functions have a complete entry. The others are in `docs/missing-citations.txt` with the reason.
 
 ## ambrose1989
 
