@@ -473,9 +473,15 @@ test('Given no gprbuild, when Ada gate steps run, then all five steps skip', () 
 });
 ADA_GATE_TEST
 
+# The gnatcheck tool is in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  export PATH
+fi
+export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
 ada_tool() { command -v "$1" >/dev/null 2>&1; }
 ada_aunit() {
-  gprls -P aunit >/dev/null 2>&1 || gprls -aP/usr/share/gpr -P aunit >/dev/null 2>&1
+  gprls -P aunit >/dev/null 2>&1
 }
 
 step "Ada: build with warnings as errors (ada/)"
@@ -525,7 +531,9 @@ else
 fi
 
 step "Ada: AUnit tests for Float and Long_Float"
-if ada_tool gprbuild && ada_aunit; then
+if ada_tool gprbuild && ! ada_aunit; then
+  fail "AUnit is missing: gprbuild is installed but gprls cannot find the project aunit (/usr/share/gpr/aunit.gpr)"
+elif ada_tool gprbuild; then
   gprbuild -j2 -p -q -P ada/ricemath_chem_props.gpr -XRICEMATH_ADA_MODE=tests --implicit-with=aunit
   RICEMATH_CARGO_TOML="$PWD/Cargo.toml" "$RICEMATH_ADA_BUILD/tests-bin/test_runner"
 else
