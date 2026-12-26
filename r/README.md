@@ -55,7 +55,7 @@ invalid_input (status 257), input 'sum': must be finite and greater than 0
 
 ## Measured inputs
 
-The [guide for numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md) shows this call in each language.
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows this call in each language.
 
 
 A function also takes an S3 object of class `"uncertain"` in place of a plain number. The caller
