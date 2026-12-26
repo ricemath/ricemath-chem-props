@@ -25,6 +25,10 @@ Keep its package name `pyrmathchemprops` and URL `https://pypi.org/p/pyrmathchem
 The wheel checks run `python/tests/test_replay.py` with `fixture_results.tsv`.
 They require the installed PyO3 extension. The template catalog replay does not apply here.
 
+## Package test
+
+Each job of `release-ci.yml` tests the core crate from the unpacked `.crate` file (`cargo package`, then `cargo test` or `cross test` in the unpacked folder), not from the repository. A test that reads a file outside the package or starts another program is left out of `include` in `Cargo.toml`; the gate runs it in the repository.
+
 ## Layers a library may lack
 
 - No C library: delete `c-release.yml` and the C steps of `release-ci.yml`.

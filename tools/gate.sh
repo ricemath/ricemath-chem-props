@@ -248,6 +248,65 @@ step "vendored shared number crate matches its SNAPSHOT"
 python3 -I tools/check_core_snapshot.py --self-test
 python3 -I tools/check_core_snapshot.py
 
+step "crates.io package: unpack and run its tests with no python3, node or git"
+PKG_TMP="$(python3 -I -c 'import tempfile; print(tempfile.mkdtemp(prefix="pkgtest-"))')"
+PKG_REPO="$PWD"
+PKG_DIR="${CARGO_TARGET_DIR:-$PKG_REPO/target}"
+cargo package --no-verify --allow-dirty --offline
+PKG_STATUS=0
+python3 -I - "$PKG_REPO" "$PKG_TMP" "$PKG_DIR" <<'PACKAGE_TEST' || PKG_STATUS=$?
+import glob
+import os
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tarfile
+from pathlib import Path
+
+repo, tmp, target = sys.argv[1:4]
+crates = glob.glob(os.path.join(target, "package", "ricemath-chem-props-*.crate"))
+if len(crates) != 1:
+    raise SystemExit(f"gate: ERROR: package test: expected exactly one .crate file, found {crates}")
+unpacked = Path(tmp, "unpacked")
+unpacked.mkdir()
+with tarfile.open(crates[0]) as tar:
+    tar.extractall(unpacked, filter="data")
+(crate_dir,) = [p for p in unpacked.iterdir() if p.is_dir()]
+bin_dir = Path(tmp, "bin")
+bin_dir.mkdir()
+for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+    for folder in os.environ["PATH"].split(os.pathsep):
+        found = Path(folder, tool)
+        if found.is_file() and os.access(found, os.X_OK):
+            (bin_dir / tool).symlink_to(found)
+            break
+for tool in ("python3", "node", "git"):
+    script = bin_dir / tool
+    script.write_text(f"#!/bin/sh\necho 'gate: {tool} is not available in the package test' >&2\nexit 127\n")
+    script.chmod(script.stat().st_mode | stat.S_IXUSR)
+env = dict(os.environ, PATH=str(bin_dir), CARGO_TARGET_DIR=os.path.join(repo, "target", "package-test"))
+env.setdefault("HOME", str(Path.home()))
+env.pop("RICEMATH_REPO_TESTS", None)
+# Test binaries hold the folder of the unpacked package, so each run starts with a clean target folder.
+shutil.rmtree(env["CARGO_TARGET_DIR"], ignore_errors=True)
+result = subprocess.run(
+    [str(bin_dir / "cargo"), "test", "--offline", "--no-fail-fast"], cwd=crate_dir, env=env,
+    capture_output=True, text=True, check=False,
+)
+passed = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", result.stdout))
+if result.returncode != 0:
+    print(result.stdout[-20000:])
+    print(result.stderr[-5000:])
+    raise SystemExit(f"gate: ERROR: package test: cargo test failed (exit {result.returncode})")
+print(f"package test: {passed} tests passed")
+if passed == 0:
+    raise SystemExit("gate: ERROR: package test: no test ran")
+PACKAGE_TEST
+python3 -I -c 'import shutil, sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$PKG_TMP"
+test "$PKG_STATUS" -eq 0
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -690,6 +749,23 @@ CARGO_TARGET_DIR="$PWD/target/pyo3" cargo check --offline --locked $J --manifest
 step "Python: source package holds the sources and no built file; install it with no C library and replay"
 python3 -I -c 'import shutil; shutil.rmtree("target/sdist-out", ignore_errors=True)'
 (cd python && CARGO_TARGET_DIR="$REPO/target/pyo3" maturin sdist --out "$REPO/target/sdist-out")
+# maturin does not follow a [patch] path: add the checked copy of the shared number crate to the source package.
+python3 -I - target/sdist-out vendor/generated/num-core <<'SDIST_VENDOR'
+import sys
+import tarfile
+from pathlib import Path
+
+(archive,) = sorted(Path(sys.argv[1]).glob("*.tar.gz"))
+top = archive.name[: -len(".tar.gz")]
+rewritten = archive.with_suffix(".new")
+with tarfile.open(archive) as old, tarfile.open(rewritten, "w:gz") as new:
+    for member in old.getmembers():
+        new.addfile(member, old.extractfile(member) if member.isfile() else None)
+    for path in sorted(Path(sys.argv[2]).rglob("*")):
+        if path.is_file() and not path.is_symlink():
+            new.add(path, arcname=f"{top}/{path.as_posix()}", recursive=False)
+rewritten.replace(archive)
+SDIST_VENDOR
 python3 -I - target/sdist-out <<'SDIST_LISTING'
 import sys
 import tarfile
