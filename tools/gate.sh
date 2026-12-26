@@ -252,7 +252,8 @@ step "crates.io package: unpack and run its tests with no python3, node or git"
 PKG_TMP="$(python3 -I -c 'import tempfile; print(tempfile.mkdtemp(prefix="pkgtest-"))')"
 PKG_REPO="$PWD"
 PKG_DIR="${CARGO_TARGET_DIR:-$PKG_REPO/target}"
-cargo package --no-verify --allow-dirty --offline
+# The shared number crate is not published yet: the patch of the checked copy also applies to the package.
+cargo package --no-verify --allow-dirty --offline --config "patch.crates-io.ricemath-core.path='$PKG_REPO/vendor/generated/num-core'"
 PKG_STATUS=0
 python3 -I - "$PKG_REPO" "$PKG_TMP" "$PKG_DIR" <<'PACKAGE_TEST' || PKG_STATUS=$?
 import glob
@@ -292,7 +293,8 @@ env.pop("RICEMATH_REPO_TESTS", None)
 # Test binaries hold the folder of the unpacked package, so each run starts with a clean target folder.
 shutil.rmtree(env["CARGO_TARGET_DIR"], ignore_errors=True)
 result = subprocess.run(
-    [str(bin_dir / "cargo"), "test", "--offline", "--no-fail-fast"], cwd=crate_dir, env=env,
+    [str(bin_dir / "cargo"), "test", "--offline", "--no-fail-fast",
+     "--config", f"patch.crates-io.ricemath-core.path='{repo}/vendor/generated/num-core'"], cwd=crate_dir, env=env,
     capture_output=True, text=True, check=False,
 )
 passed = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", result.stdout))
