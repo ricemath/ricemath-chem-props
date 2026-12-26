@@ -10,6 +10,8 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased
 
+- Release CI: the native, Alpine and emulated jobs package and test the crate with the local copy of `ricemath-core` (`vendor/generated/num-core`), because `ricemath-core` 0.1.3 is not on crates.io yet. This goes away when it is.
+
 - Python source package: the shared number crate `ricemath-core` is a path dependency of the pyo3 module, so maturin packs it and pip can build the source package with no copy step.
 
 - Rust API change (for release 0.2.0): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` of `uncertain` are the shared types of `ricemath-core`, re-exported at the same paths, and `Fraction` is re-exported. `Measured::new` gives the shared `num_core::measured::UncertainError`, which converts into `UncertainError` with `?`. `WarningKind` has one more variant, `OutsideCalibration`. Results, warnings and error texts are the same.

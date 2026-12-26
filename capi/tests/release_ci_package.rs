@@ -57,7 +57,8 @@ fn each_job_uses_the_local_number_crate() {
             "{name}: package config"
         );
         assert!(
-            body.contains("patch.crates-io.ricemath-core.path=") && body.contains("vendor/generated/num-core"),
+            body.contains("patch.crates-io.ricemath-core.path=")
+                && body.contains("vendor/generated/num-core"),
             "{name}: local ricemath-core path"
         );
         assert!(
@@ -65,7 +66,7 @@ fn each_job_uses_the_local_number_crate() {
             "{name}: copy of ricemath-core into the unpacked folder"
         );
         assert!(
-            body.contains("ricemath-core 0.1.3 is on crates.io"),
+            body.contains("goes away when ricemath-core 0.1.3 is on crates.io"),
             "{name}: removal comment"
         );
     }

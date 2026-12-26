@@ -27,7 +27,7 @@ They require the installed PyO3 extension. The template catalog replay does not 
 
 ## Package test
 
-Each job of `release-ci.yml` tests the core crate from the unpacked `.crate` file (`cargo package`, then `cargo test` or `cross test` in the unpacked folder), not from the repository. A test that reads a file outside the package or starts another program is left out of `include` in `Cargo.toml`; the gate runs it in the repository.
+Each job of `release-ci.yml` tests the core crate from the unpacked `.crate` file (`cargo package`, then `cargo test` or `cross test` in the unpacked folder), not from the repository. Until ricemath-core 0.1.3 is on crates.io, each job packs and tests with the local copy in `vendor/generated/num-core` (a `--config` patch, copied into the unpacked folder). A test that reads a file outside the package or starts another program is left out of `include` in `Cargo.toml`; the gate runs it in the repository.
 
 ## Layers a library may lack
 
