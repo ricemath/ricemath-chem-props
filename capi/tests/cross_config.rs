@@ -64,7 +64,11 @@ fn every_target_of_the_emulated_job_has_a_table() {
     let cfg = read_root(".github/cross.toml");
     let job = emulated_job(&read_root(".github/workflows/release-ci.yml"));
     let targets = matrix_targets(&job);
-    assert_eq!(targets.len(), 5, "expected five emulated targets, got {targets:?}");
+    assert_eq!(
+        targets.len(),
+        5,
+        "expected five emulated targets, got {targets:?}"
+    );
     for target in &targets {
         assert!(table(&cfg, target).is_some(), "no [target.{target}] table");
     }
@@ -74,7 +78,12 @@ fn every_target_of_the_emulated_job_has_a_table() {
 fn emulated_job_sets_cross_config_and_installs_handlers_first() {
     let job = emulated_job(&read_root(".github/workflows/release-ci.yml"));
     assert!(job.contains("CROSS_CONFIG=\"$GITHUB_WORKSPACE/.github/cross.toml\""));
-    let handlers = job.find("Install QEMU handlers and cross").expect("no QEMU step");
+    let handlers = job
+        .find("Install QEMU handlers and cross")
+        .expect("no QEMU step");
     let cross_test = job.find("cross test").expect("no cross test step");
-    assert!(handlers < cross_test, "QEMU handlers must be installed before cross test");
+    assert!(
+        handlers < cross_test,
+        "QEMU handlers must be installed before cross test"
+    );
 }
