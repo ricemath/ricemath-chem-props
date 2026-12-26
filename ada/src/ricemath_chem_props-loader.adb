@@ -65,6 +65,7 @@ is
       NF   : Natural := 0;
       Expo : Natural := 0;
       Down : Boolean := False;
+      Bad  : Boolean;
       procedure Digits_Of (Text : in out String; Count : in out Natural) is
       begin
          while I <= S'Last and then S (I) in '0' .. '9' loop
@@ -73,6 +74,24 @@ is
             I := I + 1;
          end loop;
       end Digits_Of;
+      --  The sign and digits after the e; Bad when there is nothing after it.
+      procedure Read_Exponent (Bad : out Boolean) is
+      begin
+         Bad := False;
+         if I <= S'Last and then S (I) in '+' | '-' then
+            Down := S (I) = '-';
+            I := I + 1;
+         end if;
+         if I > S'Last then
+            Bad := True;
+            return;
+         end if;
+         while I <= S'Last and then S (I) in '0' .. '9' loop
+            Expo :=
+              Natural'Min (Expo * 10 + Character'Pos (S (I)) - 48, 99_999);
+            I := I + 1;
+         end loop;
+      end Read_Exponent;
    begin
       Ok := False;
       X := 0.0;
@@ -95,18 +114,10 @@ is
       end if;
       if I <= S'Last and then S (I) in 'e' | 'E' then
          I := I + 1;
-         if I <= S'Last and then S (I) in '+' | '-' then
-            Down := S (I) = '-';
-            I := I + 1;
-         end if;
-         if I > S'Last then
+         Read_Exponent (Bad);
+         if Bad then
             return;
          end if;
-         while I <= S'Last and then S (I) in '0' .. '9' loop
-            Expo :=
-              Natural'Min (Expo * 10 + Character'Pos (S (I)) - 48, 99_999);
-            I := I + 1;
-         end loop;
       end if;
       if I <= S'Last then
          return;
