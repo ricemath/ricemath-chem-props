@@ -130,8 +130,12 @@ def main() -> int:
             + f"    internal static partial int rm_chemprops_{name}_propagate("
             + f"{lead}{SPANS}, {MARSHAL});\n"
         )
-        met.append(propagate_method(name, names, record=record))
-        met.append(overload_method(name, names, record=record))
+        met.extend(
+            (
+                propagate_method(name, names, record=record),
+                overload_method(name, names, record=record),
+            )
+        )
     nat.append("}\n")
     met.append("}\n")
     NATIVE.write_text("".join(nat))
