@@ -1,0 +1,4 @@
+- Plan: set ci.yml trigger to the packet text; fix the one obsolete trigger assertion in .github/workflows/gate-prerequisites.mjs (hint allows it); add CHANGELOG line; run the prerequisite test and the ci.yml check only.
+- Reason: gate fails only because that assertion still expects the old 'on: [push, pull_request]' line.
+- Edited assertion line 290; running prerequisite test.
+- Last: committing; 120/120 prerequisite tests pass.
