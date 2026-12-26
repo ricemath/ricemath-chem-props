@@ -131,7 +131,6 @@ Console.WriteLine(string.Join(", ", near.Warnings));
 0.017783
 0.017783 +/- 0.001086
 near_limit: t
-
 ```
 
 - `Value` has the same bits as the plain result. `StdDev` has the unit of the value. All inputs exact gives `StdDev` 0.
