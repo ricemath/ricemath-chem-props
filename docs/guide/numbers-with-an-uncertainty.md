@@ -8,7 +8,7 @@ Some numbers come from a measurement. A thermometer reads 400 K, but it may be w
 
 Use a number with an uncertainty when you know how far each input can be wrong and you want to know how far the result can be wrong. Give each input as a pair: a value and a standard deviation, in that order. The standard deviation has the unit of its input. For a temperature it is a temperature difference. A standard deviation of 0 means the input is exact.
 
-The result has the same value as the plain call, bit for bit. It also has a standard deviation, and it can have a warning. The function name is the plain name, with the suffix `_u` in Rust, Go and COBOL. In Python, R, JavaScript, Perl, MATLAB, Java, Ada and Fortran the name does not change.
+The result has the same value as the plain call, bit for bit. It also has a standard deviation, and it can have a warning. The function name is the plain name, with the suffix `_u` in Rust, Go and COBOL. In Python, R, JavaScript, Perl, MATLAB, Java, C#, Ada and Fortran the name does not change.
 
 ## Without uncertainty nothing changes
 
@@ -82,6 +82,15 @@ Plain call and uncertain call:
 ```java
 double p = ChemProps.antoinePressure(4.0, 1200.0, -50.0, 300.0);
 Propagated p = ChemProps.antoinePressure(Measured.exact(4.0), Measured.exact(1200.0), Measured.exact(-50.0), new Measured(300.0, 0.5));
+```
+
+### C# and .NET
+
+Plain call and uncertain call:
+
+```csharp
+double p = ChemProps.AntoinePressure(4.0, 1200.0, -50.0, 300.0);
+Propagated r = ChemProps.AntoinePressure(Measured.Exact(4.0), Measured.Exact(1200.0), Measured.Exact(-50.0), new Measured(300.0, 0.5));
 ```
 
 ### JavaScript, Perl and MATLAB
@@ -165,6 +174,7 @@ In the other languages the warning is shown like this:
 |---|---|
 | Go | the field `Warning` of the result is not `nil` |
 | Java | `warnings()` of the result `Propagated` |
+| C# | `Warnings` of the result `Propagated`; `ToString` shows them |
 | Python | a `NearLimitWarning` |
 | JavaScript | the field `warnings` of the result |
 | Perl | a `carp` message `near_limit` that names the input |

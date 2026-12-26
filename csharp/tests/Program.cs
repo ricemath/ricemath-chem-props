@@ -6,6 +6,7 @@ foreach (var (name, run) in new (string, Func<int>)[]
 {
     ("replay", () => ReplayTests.All(fx)),
     ("coverage", () => OtherTests.Coverage(fx)),
+    ("uncertain", () => UncertainTests.All(fx)),
     ("errors", OtherTests.Errors),
     ("threads", () => OtherTests.Threads(fx)),
     ("page", () => OtherTests.Page(fx)),

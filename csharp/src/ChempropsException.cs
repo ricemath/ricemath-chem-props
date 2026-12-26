@@ -43,6 +43,15 @@ public sealed class ChempropsException : Exception
         Description = Describe(Kind, Position, Field, Reason);
     }
 
+    internal ChempropsException(ChempropsErrorKind kind, int position, string field, string reason)
+    {
+        Kind = kind;
+        Position = position;
+        Field = field;
+        Reason = reason;
+        Description = Describe(kind, position, field, reason);
+    }
+
     /// <summary>Gets the error kind.</summary>
     public ChempropsErrorKind Kind { get; }
 
@@ -76,6 +85,9 @@ public sealed class ChempropsException : Exception
     private string Description { get; }
 
     internal static ChempropsException From(int status, in NativeDetail detail) => new(status, in detail);
+
+    internal static ChempropsException From(ChempropsErrorKind kind, in NativeDetail detail) =>
+        new(kind, -1, NativeDetail.Text(detail.Field), NativeDetail.Text(detail.Reason));
 
     private static string Describe(ChempropsErrorKind kind, int position, string field, string reason)
     {
