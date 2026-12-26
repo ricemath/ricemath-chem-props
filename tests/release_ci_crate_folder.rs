@@ -78,13 +78,12 @@ fn run_sh(script: &str, cwd: &Path, unpacked: &Path) -> std::process::Output {
 }
 
 fn no_star_names(unpacked: &Path) -> bool {
-    fs::read_dir(unpacked)
-        .map(|entries| {
-            entries
-                .flatten()
-                .all(|entry| !entry.file_name().to_string_lossy().contains('*'))
-        })
-        .unwrap_or(true)
+    let Ok(entries) = fs::read_dir(unpacked) else {
+        return true;
+    };
+    entries
+        .flatten()
+        .all(|entry| !entry.file_name().to_string_lossy().contains('*'))
 }
 
 /// Given the native job lines, when run with one unpacked folder, then the num-core copy lands in that folder and no folder holds a star.
