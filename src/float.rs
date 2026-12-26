@@ -29,7 +29,8 @@ mod private {
 /// assert_eq!(<f64 as Float>::from_f64(1.5).to_f64(), 1.5);
 /// ```
 pub trait Float:
-    Copy
+    num_core::measured::MeasuredFloat
+    + Copy
     + Debug
     + Display
     + PartialOrd
