@@ -2041,7 +2041,7 @@ When it is thrown:
 
 ## Numbers with an uncertainty
 
-The [guide for numbers with an uncertainty](../../docs/guide/numbers-with-an-uncertainty.md) shows this call in each language.
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows this call in each language.
 
 A plain call does not change: numbers in, one number out. The same member also takes a
 `{ value, stdDev }` record in place of a number, in the same argument order. The plain call
