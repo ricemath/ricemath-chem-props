@@ -14,6 +14,7 @@ The order follows the [README task groups](../../README.md#what-you-can-compute)
 - [Estimate enthalpy of vaporization](enthalpy-of-vaporization.md): Scale latent heat with Watson or estimate it with Pitzer, Riedel, or Chen.
 - [Estimate properties from group contributions](properties-from-group-contributions.md): Supply method-specific sums for Joback-Reid, Lydersen, or Constantinou-Gani estimates.
 - [Load and evaluate caller coefficients](load-and-evaluate-caller-coefficients.md): Parse a borrowed text record and evaluate its selected equation within inclusive temperature bounds.
+- [Use numbers with an uncertainty](numbers-with-an-uncertainty.md): Give each input a standard deviation and read the standard deviation of the result. The plain calls do not change.
 
 ## Which function do I need?
 

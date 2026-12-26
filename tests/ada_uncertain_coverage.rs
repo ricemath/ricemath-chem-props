@@ -177,5 +177,21 @@ fn ada_page_is_generated() {
     let after = read("docs/ada.md");
     fs::write("docs/ada.md", &before).expect("restore");
     assert!(status.success());
-    assert_eq!(before, after);
+    if before != after {
+        let line = before
+            .lines()
+            .zip(after.lines())
+            .position(|(a, b)| a != b)
+            .unwrap_or_else(|| before.lines().count().min(after.lines().count()));
+        let show = |t: &str| {
+            let l = t.lines().nth(line).unwrap_or("<end of page>");
+            l.chars().take(200).collect::<String>()
+        };
+        panic!(
+            "docs/ada.md differs from the generator at line {}:\n page: {}\n made: {}",
+            line + 1,
+            show(&before),
+            show(&after)
+        );
+    }
 }

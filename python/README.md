@@ -76,6 +76,8 @@ t: must be finite and greater than 0
 
 ## Measured inputs
 
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows this call in each language.
+
 A function also takes a measured number in place of a plain number. A measured number is an
 object that has the attributes `nominal` and `std_dev`; the caller supplies its class. The function
 name and the argument order do not change. A measured call returns a measured result, and a plain

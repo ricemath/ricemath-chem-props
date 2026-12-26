@@ -74,6 +74,8 @@ status +0000000257 field sum
 
 ## Measured inputs
 
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows this call in each language.
+
 Each scalar function has a paragraph that ends in `-U` (copybooks `RMCPUNC`, `RMCPUNL`, `RMCPUNP`). It takes measured numbers and gives the value and the combined standard deviation. Plain calls do not change.
 The function list is in [uncertainty-scope.md](../docs/uncertainty-scope.md).
 

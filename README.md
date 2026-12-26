@@ -3884,6 +3884,37 @@ assert!(p.output.std_dev >= 0.0);
 
 - **Method:** The variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
 
+## Numbers with an uncertainty
+
+You can also pass each input as a measured number, a value and a standard deviation, to the function with the suffix `_u`. The value is the same as in the plain call. You also get a standard deviation. A plain call, as in the sections above, does not change. The [guide](docs/guide/numbers-with-an-uncertainty.md) has more.
+
+```rust
+use ricemath_chem_props::antoine_pressure;
+use ricemath_chem_props::uncertain::Measured;
+use ricemath_chem_props::vapor::antoine_pressure_u;
+
+fn main() -> Result<(), Box<dyn core::error::Error>> {
+    let m = |value, std_dev| Measured::new(value, std_dev);
+    let plain = antoine_pressure(4.5_f64, 1500.0, -60.0, 400.0)?;
+    let r = antoine_pressure_u(
+        m(4.5, 0.01)?,
+        m(1500.0, 5.0)?,
+        m(-60.0, 0.5)?,
+        m(400.0, 0.5)?,
+    )?;
+    println!("plain = {plain}");
+    println!("uncertain = {r}");
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+plain = 1.2252798573828638
+uncertain = 1.2252798573828638 +/- 0.05645784003739876
+```
+
 ## Errors
 
 `Error` is non-exhaustive. Include a fallback arm when you match it.

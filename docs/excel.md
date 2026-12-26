@@ -2035,6 +2035,8 @@ The tests check that the equations are evaluated as written. They do not check h
 
 ## Standard deviations
 
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows this call in each language.
+
 Existing formulas do not change. This section is for a sheet where a measured input has a standard deviation. Each function in the table has a twin with `_U` at the end.
 
 The same name cannot return the standard deviation, because one cell holds one number. The `_U` twin takes the inputs, then one standard deviation for each input, and returns a row of three cells.

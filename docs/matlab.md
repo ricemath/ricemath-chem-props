@@ -1905,6 +1905,8 @@ fprintf('%.12g\n', x);
 
 ## Numbers with an uncertainty
 
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows this call in each language.
+
 Plain calls do not change. The scalar functions of [the uncertainty scope](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/uncertainty-scope.md) also take a scalar struct with the fields `value` and `std_dev` in place of a number, in the same argument order. The gateway looks for structs only after it finds an argument that is not a plain number. Both calls, side by side:
 
 ```matlab

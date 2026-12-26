@@ -170,6 +170,8 @@ Temperatures are in K. Pressures are in Pa unless the coefficients use another u
 
 **Method:** The Wagner equation with the powers 1, 1.5, 2.5 and 5 of the distance from the critical point.
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### wagner36_pressure
 
 **In plain words:** Tells you the vapor pressure from the critical point and four Wagner numbers of the second form. Use it when your Wagner fit is of the 3-6 form.
@@ -185,6 +187,8 @@ Temperatures are in K. Pressures are in Pa unless the coefficients use another u
 **It fails when:** An input is not finite, `tc`, `pc` or `t` is 0 or less, `t` is above `tc`, or the result does not fit in the number type.
 
 **Method:** The Wagner equation with the powers 1, 1.5, 3 and 6 of the distance from the critical point.
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### lee_kesler_pressure
 
@@ -386,6 +390,8 @@ In these functions, `c` holds your coefficients in the units of your source. The
 
 **Method:** DIPPR form 100, `A + B t + C t² + D t³ + E t⁴`.
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### dippr_101
 
 **In plain words:** Works out a property that changes by a large factor with temperature, such as vapor pressure or viscosity of a liquid.
@@ -401,6 +407,8 @@ In these functions, `c` holds your coefficients in the units of your source. The
 **It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result is 0 or less or does not fit in the number type.
 
 **Method:** DIPPR form 101, `exp(A + B / t + C ln t + D t^E)`.
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### dippr_102
 
@@ -418,6 +426,8 @@ In these functions, `c` holds your coefficients in the units of your source. The
 
 **Method:** DIPPR form 102, `A t^B / (1 + C / t + D / t²)`.
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### dippr_104
 
 **In plain words:** Works out a property that has terms in inverse powers of the temperature, such as the second virial coefficient of a gas.
@@ -433,6 +443,8 @@ In these functions, `c` holds your coefficients in the units of your source. The
 **It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
 
 **Method:** DIPPR form 104, `A + B / t + C / t³ + D / t⁸ + E / t⁹`.
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### dippr_105
 
@@ -450,6 +462,8 @@ In these functions, `c` holds your coefficients in the units of your source. The
 
 **Method:** DIPPR form 105, `A / B^(1 + (1 - t / C)^D)`.
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### dippr_106
 
 **In plain words:** Works out a property that falls to zero at the critical temperature, such as the enthalpy of vaporization or the surface tension.
@@ -465,6 +479,8 @@ In these functions, `c` holds your coefficients in the units of your source. The
 **It fails when:** A coefficient, `tc` or `t` is not finite, `tc` or `t` is 0 or less, `t` is above `tc`, or the result does not fit in the number type.
 
 **Method:** DIPPR form 106, `A (1 - tr)^(B + C tr + D tr² + E tr³)` with `tr = t / tc`.
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### dippr_107
 
@@ -486,6 +502,8 @@ In these functions, `c` holds your coefficients in the units of your source. The
 
 You choose the temperature range of your fit and pass its coefficients. `t` is the temperature in K (above 0).
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### nasa7_cp_r
 
 **In plain words:** Tells you how much heat an ideal gas needs to warm up by 1 K, as a ratio to the gas constant. You need the 7 NASA numbers of the right temperature range.
@@ -501,6 +519,8 @@ You choose the temperature range of your fit and pass its coefficients. `t` is t
 **It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
 
 **Method:** The NASA 7-term polynomial for heat capacity.
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### nasa7_h_rt
 
@@ -518,6 +538,8 @@ You choose the temperature range of your fit and pass its coefficients. `t` is t
 
 **Method:** The NASA 7-term polynomial for enthalpy.
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### nasa7_s_r
 
 **In plain words:** Tells you the entropy of an ideal gas, as a ratio to the gas constant. Use it for balances of energy that need entropy.
@@ -533,6 +555,8 @@ You choose the temperature range of your fit and pass its coefficients. `t` is t
 **It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
 
 **Method:** The NASA 7-term polynomial for entropy.
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### nasa9_cp_r
 
@@ -550,6 +574,8 @@ You choose the temperature range of your fit and pass its coefficients. `t` is t
 
 **Method:** The NASA 9-term polynomial for heat capacity.
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### nasa9_h_rt
 
 **In plain words:** Tells you the enthalpy of an ideal gas, as a ratio to `R t`. Use it when your source gives 9 NASA numbers.
@@ -565,6 +591,8 @@ You choose the temperature range of your fit and pass its coefficients. `t` is t
 **It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
 
 **Method:** The NASA 9-term polynomial for enthalpy.
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### nasa9_s_r
 
@@ -582,6 +610,8 @@ You choose the temperature range of your fit and pass its coefficients. `t` is t
 
 **Method:** The NASA 9-term polynomial for entropy.
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### shomate_cp
 
 **In plain words:** Tells you how much heat one mole of an ideal gas needs to warm up by 1 K. Use it when your source gives Shomate numbers.
@@ -598,6 +628,8 @@ You choose the temperature range of your fit and pass its coefficients. `t` is t
 
 **Method:** The Shomate equation for heat capacity, with `t / 1000` as the variable.
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### shomate_enthalpy
 
 **In plain words:** Tells you how much heat one mole of an ideal gas gains when it warms from 298.15 K to the temperature `t`.
@@ -613,6 +645,8 @@ You choose the temperature range of your fit and pass its coefficients. `t` is t
 **It fails when:** A coefficient or `t` is not finite, `t` is 0 or less, or the result does not fit in the number type.
 
 **Method:** The Shomate equation for enthalpy.
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### shomate_entropy
 
@@ -633,6 +667,8 @@ You choose the temperature range of your fit and pass its coefficients. `t` is t
 ## Viscosity and thermal conductivity
 
 Molar mass `mw` is in g/mol.
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### letsou_stiel_viscosity
 
@@ -735,6 +771,8 @@ You make each sum with `group_sum`, with the contributions from the paper of the
 **It fails when:** A count is not finite or is below 0, the lists differ in length, a value is not finite, or the sum does not fit in the number type.
 
 **Method:** The sum of `counts[k] * values[k]`, added in order.
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### joback_tb
 
@@ -896,6 +934,8 @@ You make each sum with `group_sum`, with the contributions from the paper of the
 
 **Method:** Joback: a polynomial of the third degree in the temperature.
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### joback_viscosity
 
 **In plain words:** Estimates the viscosity of a liquid at a given temperature from the groups in its molecule.
@@ -911,6 +951,8 @@ You make each sum with `group_sum`, with the contributions from the paper of the
 **It fails when:** An input is not finite, `mw` or `t` is 0 or less, or the result is below 0 or does not fit in the number type.
 
 **Method:** Joback: `mw * exp((s0 - 597.82) / t + s1 - 11.202)`.
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### lydersen_tc
 
@@ -1074,6 +1116,8 @@ You make each sum with `group_sum`, with the contributions from the paper of the
 
 **Method:** The function splits the line, checks each field in order and keeps the coefficients in the record.
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### record_eval
 
 **In plain words:** Works out the property of a record at a temperature. It picks the right equation from the form of the record.
@@ -1108,6 +1152,8 @@ You make each sum with `group_sum`, with the contributions from the paper of the
 
 **Method:** The function checks the length and the character classes of the three parts of the key.
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### Compound::new
 
 **In plain words:** Makes a checked key for a chemical from its name and, if you have them, its InChIKey and PubChem CID. Use it to label your records.
@@ -1135,6 +1181,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 A batch function runs one single-value function for many temperatures in one call. You give a list of temperatures and a list for the results. `batch_kernel` tells you which kernel does the work.
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### batch_kernel
 **In plain words:** Tells you which kernel the batch functions use.
 **More detail:** The batch functions run the same maths as the single-value functions on many values at once. Without the cargo feature `simd`, the kernel is `scalar`. With `simd`, the kernel is `avx2` when the processor supports AVX2, `neon` on ARM64, or `scalar` when neither supported SIMD kernel is available.
@@ -1143,6 +1191,8 @@ A batch function runs one single-value function for many temperatures in one cal
 **Result:** The text `scalar` without `simd`; with `simd`, `avx2` on a processor with AVX2, `neon` on ARM64, or `scalar` when no supported SIMD kernel is available.
 **It fails when:** It does not fail.
 **Method:** It returns `scalar` without `simd`. With `simd`, it returns `avx2` when AVX2 is available, `neon` on ARM64, and `scalar` otherwise.
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### dippr_100_batch
 **In plain words:** Runs `dippr_100` for many temperatures in one call.
@@ -1153,6 +1203,8 @@ A batch function runs one single-value function for many temperatures in one cal
 **It fails when:** `out` and `t` differ in length. Nothing is written.
 **Method:** It calls `dippr_100` for each lane.
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### nasa7_cp_r_batch
 **In plain words:** Runs `nasa7_cp_r` for many temperatures in one call.
 **More detail:** This function runs `nasa7_cp_r` for each temperature of the list `t` and writes the results into `out`. Each slot of `out` holds the same value, or the same error, as the single call gives for that temperature. A bad temperature in one slot does not stop the others. The two lists must have the same length. If they do not, the function writes nothing and returns an error. The library has batch functions for only these three forms, which are sums of powers of the temperature.
@@ -1161,6 +1213,8 @@ A batch function runs one single-value function for many temperatures in one cal
 **Result:** One result for each temperature, as `nasa7_cp_r` gives.
 **It fails when:** `out` and `t` differ in length. Nothing is written.
 **Method:** It calls `nasa7_cp_r` for each lane.
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### shomate_cp_batch
 **In plain words:** Runs `shomate_cp` for many temperatures in one call.
@@ -1176,6 +1230,8 @@ A batch function runs one single-value function for many temperatures in one cal
 Each function below needs a range `t_lo` to `t_hi` in which the form rises all the way or falls all the way (it is checked on 64 steps). The root is found by bisection.
 
 ![A rising curve between t_lo and t_hi and a horizontal line at the target value y. Each step halves the interval and keeps the half that holds y, so the steps close in on the answer t. Illustration, not to scale.](../images/inverse-bisection.svg)
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### wagner_temperature
 
@@ -1195,6 +1251,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Method:** Bracketed bisection on the present forward function (derived, no paper read).
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### wagner36_temperature
 
 **In plain words:** Gives the temperature at which the Wagner 3-6 vapor pressure equals `p`. It is the reverse of the forward function of the same name without `_temperature`.
@@ -1212,6 +1270,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Example:** `let t = wagner36_temperature(&coef, 560.0, 4.5e6, p, 300.0, 500.0)?;`
 
 **Method:** Bracketed bisection on the present forward function (derived, no paper read).
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### dippr_100_temperature
 
@@ -1231,6 +1291,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Method:** Bracketed bisection on the present forward function (derived, no paper read).
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### dippr_101_temperature
 
 **In plain words:** Gives the temperature at which DIPPR form 101 has the value `y`. It is the reverse of the forward function of the same name without `_temperature`.
@@ -1248,6 +1310,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Example:** `let t = dippr_101_temperature(&c, y, 200.0, 400.0)?;`
 
 **Method:** Bracketed bisection on the present forward function (derived, no paper read).
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### dippr_102_temperature
 
@@ -1267,6 +1331,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Method:** Bracketed bisection on the present forward function (derived, no paper read).
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### dippr_104_temperature
 
 **In plain words:** Gives the temperature at which DIPPR form 104 has the value `y`. It is the reverse of the forward function of the same name without `_temperature`.
@@ -1284,6 +1350,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Example:** `let t = dippr_104_temperature(&c, y, 200.0, 400.0)?;`
 
 **Method:** Bracketed bisection on the present forward function (derived, no paper read).
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### dippr_105_temperature
 
@@ -1303,6 +1371,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Method:** Bracketed bisection on the present forward function (derived, no paper read).
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### dippr_106_temperature
 
 **In plain words:** Gives the temperature at which DIPPR form 106 has the value `y`. It is the reverse of the forward function of the same name without `_temperature`.
@@ -1320,6 +1390,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Example:** `let t = dippr_106_temperature(&c, 600.0, y, 200.0, 500.0)?;`
 
 **Method:** Bracketed bisection on the present forward function (derived, no paper read).
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### dippr_107_temperature
 
@@ -1341,6 +1413,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 ## Mixture rules
 
+**Uncertainty:** This function takes plain numbers only.
+
 ### kay_tc, kay_pc, kay_omega
 
 **In plain words:** The mole-fraction average of the critical temperature, critical pressure or acentric factor of the components.
@@ -1358,6 +1432,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Example:** `let t = kay_tc(&[0.25, 0.75], &[400.0, 600.0])?;`
 
 **Method:** `y = sum x_i v_i`.
+
+**Uncertainty:** This function takes plain numbers only.
 
 ### lorentz_sigma
 
@@ -1407,6 +1483,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `cg_tc`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
 
+**Limits and jumps:** Input limits of the plain call: sum>0; sum>=1 for nonnegative result. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
 **Method:** First-order propagation with exact derivatives of the formula of `cg_tc`.
@@ -1438,6 +1516,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `cg_pc`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
 
 **Result:** The same value as `cg_pc`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**Limits and jumps:** Input limits of the plain call: sum finite; sum!=-0.10022. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. sum=-0.10022: pole. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
@@ -1471,6 +1551,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `cg_vc`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
 
+**Limits and jumps:** Input limits of the plain call: sum finite; sum>=0.00435. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
 **Method:** First-order propagation with exact derivatives of the formula of `cg_vc`.
@@ -1502,6 +1584,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `cg_tb`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
 
 **Result:** The same value as `cg_tb`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**Limits and jumps:** Input limits of the plain call: sum>0; sum>=1 for nonnegative result. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
@@ -1535,6 +1619,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `cg_tm`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
 
+**Limits and jumps:** Input limits of the plain call: sum>0; sum>=1 for nonnegative result. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
 **Method:** First-order propagation with exact derivatives of the formula of `cg_tm`.
@@ -1566,6 +1652,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `cg_omega`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
 
 **Result:** The same value as `cg_omega`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**Limits and jumps:** Input limits of the plain call: sum>0. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
@@ -1599,6 +1687,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `rackett_volume`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
 
+**Limits and jumps:** Input limits of the plain call: tc,pc,zra,t>0; t<=tc. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. t=tc: critical edge; t_ref edge absent. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
 **Method:** First-order propagation with exact derivatives of the formula of `rackett_volume`.
@@ -1630,6 +1720,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `rackett_volume_ref`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
 
 **Result:** The same value as `rackett_volume_ref`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**Limits and jumps:** Input limits of the plain call: tc,zra,t_ref,v_ref,t>0; t_ref<=tc; t<=tc. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. t=tc and t_ref=tc: critical edges. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
@@ -1663,6 +1755,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `costald_volume`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
 
+**Limits and jumps:** Input limits of the plain call: tc,v_star,t>0; omega finite; 0.25<=t/tc<=0.95. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. t/tc=0.25,0.95: validity edges, no formula switch. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
 **Method:** First-order propagation with exact derivatives of the formula of `costald_volume`.
@@ -1694,6 +1788,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `joback_tb`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
 
 **Result:** The same value as `joback_tb`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**Limits and jumps:** Input limits of the plain call: sum finite; sum>=-198. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
@@ -1727,6 +1823,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `joback_tm`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
 
+**Limits and jumps:** Input limits of the plain call: sum finite; sum>=-122.5. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
 **Method:** First-order propagation with exact derivatives of the formula of `joback_tm`.
@@ -1758,6 +1856,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `joback_tc`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
 
 **Result:** The same value as `joback_tc`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**Limits and jumps:** Input limits of the plain call: tb>0; sum finite; 0.584+0.965 sum-sum^2>0. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. zeros of denominator: poles; negative result rejected. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
@@ -1791,6 +1891,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `joback_pc`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
 
+**Limits and jumps:** Input limits of the plain call: atoms>0; sum finite; d=0.113+0.0032 atoms-sum nonzero. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. d=0: pole. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
 **Method:** First-order propagation with exact derivatives of the formula of `joback_pc`.
@@ -1822,6 +1924,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `joback_vc`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
 
 **Result:** The same value as `joback_vc`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**Limits and jumps:** Input limits of the plain call: sum finite; sum>=-17.5. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
@@ -1855,6 +1959,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `joback_hf`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
 
+**Limits and jumps:** Input limits of the plain call: sum finite. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
 **Method:** First-order propagation with exact derivatives of the formula of `joback_hf`.
@@ -1886,6 +1992,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `joback_gf`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
 
 **Result:** The same value as `joback_gf`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**Limits and jumps:** Input limits of the plain call: sum finite. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
@@ -1919,6 +2027,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `joback_hvap`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
 
+**Limits and jumps:** Input limits of the plain call: sum finite; sum>=-15.30. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
 **Method:** First-order propagation with exact derivatives of the formula of `joback_hvap`.
@@ -1950,6 +2060,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `joback_hfus`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
 
 **Result:** The same value as `joback_hfus`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**Limits and jumps:** Input limits of the plain call: sum finite (signed output allowed). A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
@@ -1983,6 +2095,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `lydersen_tc`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
 
+**Limits and jumps:** Input limits of the plain call: tb>0; sum finite; 0.567+sum-sum^2>0. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. zeros of denominator: poles; negative result rejected. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
 **Method:** First-order propagation with exact derivatives of the formula of `lydersen_tc`.
@@ -2014,6 +2128,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `lydersen_pc`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
 
 **Result:** The same value as `lydersen_pc`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**Limits and jumps:** Input limits of the plain call: mw>0; sum finite; sum!=-0.34. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. sum=-0.34: pole. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
@@ -2047,6 +2163,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `lydersen_vc`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
 
+**Limits and jumps:** Input limits of the plain call: sum finite; sum>=-40. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
 **Method:** First-order propagation with exact derivatives of the formula of `lydersen_vc`.
@@ -2078,6 +2196,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `lorentz_sigma`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
 
 **Result:** The same value as `lorentz_sigma`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**Limits and jumps:** Input limits of the plain call: sigma_i,sigma_j>0. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
@@ -2111,6 +2231,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `berthelot_epsilon`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
 
+**Limits and jumps:** Input limits of the plain call: eps_i,eps_j>=0; k_ij finite and <1. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. eps_i=0 or eps_j=0: square-root boundary. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
 **Method:** First-order propagation with exact derivatives of the formula of `berthelot_epsilon`.
@@ -2142,6 +2264,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `letsou_stiel_viscosity`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
 
 **Result:** The same value as `letsou_stiel_viscosity`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**Limits and jumps:** Input limits of the plain call: tc,pc,mw,t>0; omega finite; output>=0. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
@@ -2175,6 +2299,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `chapman_enskog_viscosity`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
 
+**Limits and jumps:** Input limits of the plain call: mw,sigma,eps_k,t>0. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
 **Method:** First-order propagation with exact derivatives of the formula of `chapman_enskog_viscosity`.
@@ -2206,6 +2332,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `sato_riedel_conductivity`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input). A count or a flag stays plain.
 
 **Result:** The same value as `sato_riedel_conductivity`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range or of a corner of the formula.
+
+**Limits and jumps:** Input limits of the plain call: tc,tb,mw,t>0; tb<tc; t<=tc. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. t=tc: critical edge. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail. A jump of the formula within 2 standard deviations gives an error for a function with one result.
 
@@ -2239,6 +2367,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `eucken_conductivity`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
 
+**Limits and jumps:** Input limits of the plain call: mw,cv,eta>0. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
 
 **Method:** First-order propagation with exact derivatives of the formula of `eucken_conductivity`.
@@ -2270,6 +2400,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `eucken_modified_conductivity`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input).
 
 **Result:** The same value as `eucken_modified_conductivity`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
+
+**Limits and jumps:** Input limits of the plain call: mw,cv,eta>0. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
 
@@ -2303,6 +2435,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `antoine_pressure`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
 
+**Limits and jumps:** Input limits of the plain call: a,b,c finite; t>0; t+c>0. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. t+c=0: singular domain edge; no valid other side. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
 
 **Method:** First-order propagation with exact derivatives of the formula of `antoine_pressure`.
@@ -2334,6 +2468,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `antoine_temperature`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input).
 
 **Result:** The same value as `antoine_temperature`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
+
+**Limits and jumps:** Input limits of the plain call: a,b,c finite; p>0; q=b/(a-log10(p))>0; result finite. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. a-log10(p)=0: pole; q<=0 rejected. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, the plain call would fail, or the pole is within 2 standard deviations.
 
@@ -2367,6 +2503,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `record_eval`, with its standard deviation and a warning when `t` is near the end of a range.
 
+**Limits and jumps:** Input limits of the plain call: fixed Record; t>0; tmin<=t<=tmax; selected form's limits also apply. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: Inherited numerical clamps. tmin,tmax validity edges; Dippr107 inherits hyperbolic-overflow clamps (below). An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
 
 **Method:** First-order propagation with the exact derivative of the form of the record.
@@ -2398,6 +2536,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `lee_kesler_pressure`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input).
 
 **Result:** The same value as `lee_kesler_pressure`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
+
+**Limits and jumps:** Input limits of the plain call: tc,pc,t>0; omega finite; t<=tc. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. t=tc: domain edge, not clamped. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
 
@@ -2431,6 +2571,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `ambrose_walton_pressure`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
 
+**Limits and jumps:** Input limits of the plain call: tc,pc,t>0; omega finite; t<=tc. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. t=tc: domain edge, not clamped. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
 
 **Method:** First-order propagation with exact derivatives of the formula of `ambrose_walton_pressure`.
@@ -2462,6 +2604,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `acentric_factor`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input).
 
 **Result:** The same value as `acentric_factor`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
+
+**Limits and jumps:** Input limits of the plain call: pc,psat>0. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
 
@@ -2495,6 +2639,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `lee_kesler_acentric`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
 
+**Limits and jumps:** Input limits of the plain call: tc,pc,tb>0; tb<tc; f1(tb/tc) nonzero. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. zeros of f1: pole; tb=tc is excluded. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, the plain call would fail, or a pole is within 2 standard deviations.
 
 **Method:** First-order propagation with exact derivatives of the formula of `lee_kesler_acentric`.
@@ -2526,6 +2672,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `watson_enthalpy`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input).
 
 **Result:** The same value as `watson_enthalpy`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
+
+**Limits and jumps:** Input limits of the plain call: tc,t_ref,h_ref,n,t>0; t_ref<tc; t<=tc. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. t=tc: critical edge; derivative depends on n. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
 
@@ -2559,6 +2707,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `pitzer_enthalpy`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
 
+**Limits and jumps:** Input limits of the plain call: tc,t>0; omega finite; t<=tc; output>=0. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. t=tc: critical edge. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
 
 **Method:** First-order propagation with exact derivatives of the formula of `pitzer_enthalpy`.
@@ -2590,6 +2740,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **Inputs:** The same inputs as `riedel_enthalpy`, in the same order. Each real input is one measured number: a value and a standard deviation (0 for an exact input).
 
 **Result:** The same value as `riedel_enthalpy`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
+
+**Limits and jumps:** Input limits of the plain call: tc,pc,tb>0; tb<tc; tb/tc!=0.930; output>=0. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. tb/tc=0.930: pole. An output with a jump within 2 standard deviations is unavailable, with the reason.
 
 **It fails when:** A standard deviation is negative, infinite or not a number, the plain call would fail, or the pole is within 2 standard deviations.
 
@@ -2623,6 +2775,8 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 
 **Result:** The same value as `chen_enthalpy`, with its standard deviation and a warning when the nominal value is within 2 standard deviations of the end of an input range.
 
+**Limits and jumps:** Input limits of the plain call: tc,pc,tb>0; tb<tc; output>=0. A nominal value inside a limit but within 2 standard deviations of it gives the near_limit warning. Corners and jumps: No interior seam. Smooth on each successful domain component. An output with a jump within 2 standard deviations is unavailable, with the reason.
+
 **It fails when:** A standard deviation is negative, infinite or not a number, or the plain call would fail.
 
 **Method:** First-order propagation with exact derivatives of the formula of `chen_enthalpy`.
@@ -2642,3 +2796,7 @@ Each function below needs a range `t_lo` to `t_hi` in which the form rises all t
 **It fails when:** A standard deviation is negative, infinite or not a number, the matrix is not valid, or the plain call would fail.
 
 **Method:** The same derivatives as `chen_enthalpy_u`: variance is the sum of g[i] g[j] u[i] u[j] r[i][j].
+
+## Numbers with an uncertainty
+
+Each function that has a form for numbers with an uncertainty has an entry with the suffix `_u` above. The entry names the limits and the corners that give a warning, and the jumps where an output is unavailable. A function that has no such entry takes plain numbers only. The [guide for numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.

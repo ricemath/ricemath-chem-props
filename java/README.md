@@ -92,6 +92,8 @@ error reason: must be finite
 
 ## Uncertainty
 
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows this call in each language.
+
 The plain call above does not change. A call with `Measured` arguments has the same method name and gives
 a `Propagated` result with the value, the standard deviation, the gradient and the warnings. Plain calls
 with `double` or `float` arguments compile without a cast and give the same bits as before.
