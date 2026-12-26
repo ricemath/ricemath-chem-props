@@ -24,7 +24,7 @@ include = [
     # Repository tests that read files outside the package or start another program (python3,
     # node, git, a compiler); tools/gate.sh runs them in the repository.
     "!/tests/ada_uncertain_coverage.rs", "!/tests/ada_uncertain_page.rs",
-    "!/tests/chemprops_examples.rs", "!/tests/chemprops_java_delivery.rs",
+    "!/tests/chemprops_examples.rs", "!/tests/doc_links.rs", "!/tests/chemprops_java_delivery.rs",
     "!/tests/chemprops_java_overloads.rs", "!/tests/chemprops_java_propagate.rs",
     "!/tests/chem_props_js_types.rs", "!/tests/cobol_uncertain_page.rs",
     "!/tests/fortran_uncertain_page.rs", "!/tests/functions_page_detail.rs",

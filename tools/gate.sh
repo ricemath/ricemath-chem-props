@@ -285,7 +285,7 @@ env = dict(os.environ, PATH=str(bin_dir), CARGO_TARGET_DIR=os.path.join(repo, "t
 env.setdefault("HOME", str(Path.home()))
 env.pop("RICEMATH_REPO_TESTS", None)
 result = subprocess.run(
-    [str(bin_dir / "cargo"), "test", "--offline"], cwd=crate_dir, env=env,
+    [str(bin_dir / "cargo"), "test", "--offline", "--no-fail-fast"], cwd=crate_dir, env=env,
     capture_output=True, text=True, check=False,
 )
 passed = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", result.stdout))
