@@ -64,10 +64,6 @@ done
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$AARCH64_QEMU -L /usr/aarch64-linux-gnu"
 
-step "vendored shared number crate matches its SNAPSHOT"
-python3 -I tools/check_core_snapshot.py --self-test
-python3 -I tools/check_core_snapshot.py
-
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -247,6 +243,10 @@ if size > LIMIT:
     fail(f"archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 CRATE_PACKAGE
+
+step "vendored shared number crate matches its SNAPSHOT"
+python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/check_core_snapshot.py
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
