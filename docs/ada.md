@@ -1689,8 +1689,6 @@ R : constant Mixture.Result := Mixture.Berthelot_Epsilon (Eps_I, Eps_J, K_Ij);
 
 ## Numbers with an uncertainty
 
-The [guide for numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) shows this call in each language.
-
 Some numbers come from a measurement. A measured number is a `Measured` record: a `Value` and a `Std_Dev`. A `Std_Dev` of 0.0 is an exact number. Plain calls do not change: the same signatures, the same result types, the same result bits and the same errors. This part adds a second call under the same name. At present `Antoine_Pressure` and `Antoine_Temperature` have it. The other functions are still plain only. The Rust crate names the measured forms antoine_pressure_u, antoine_pressure_propagate, antoine_temperature_u and antoine_temperature_propagate; in Ada they are these overloads, and the gradient is in the result.
 
 Both calls side by side, with the plain call first:
