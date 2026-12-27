@@ -27,8 +27,17 @@ fn root() -> PathBuf {
 /// The static library; the gate builds it first, a plain test run builds it here.
 /// The folder is `CARGO_TARGET_DIR` when that is set (the Alpine job sets it), else `target`.
 fn library() -> PathBuf {
-    let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map_or_else(|| root().join("target"), |dir| root().join(dir));
+    let target = std::env::var_os("CARGO_TARGET_DIR").map_or_else(
+        || root().join("target"),
+        |dir| {
+            let dir = PathBuf::from(dir);
+            if dir.is_absolute() {
+                dir
+            } else {
+                root().join(dir)
+            }
+        },
+    );
     let lib = target.join("release/libricemath_chem_props_capi.a");
     if !lib.exists() {
         let status = Command::new("cargo")
