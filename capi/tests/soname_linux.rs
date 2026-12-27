@@ -8,13 +8,15 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_chem_props_capi.so";
 
+type TestResult = Result<(), String>;
+
 /// Finds the shared library in the target folder (debug first, then release), building the
 /// cdylib first when `cargo test` has not built it.
-fn built_library() -> PathBuf {
+fn built_library() -> Result<PathBuf, String> {
     // CARGO_TARGET_TMPDIR is <target>/tmp, so its parent is the target folder.
     let target = Path::new(env!("CARGO_TARGET_TMPDIR"))
         .parent()
-        .expect("target folder");
+        .ok_or("the target folder is missing")?;
     let find = || {
         ["debug", "release"]
             .iter()
@@ -22,7 +24,7 @@ fn built_library() -> PathBuf {
             .find(|path| path.is_file())
     };
     if let Some(path) = find() {
-        return path;
+        return Ok(path);
     }
     let status = Command::new(env!("CARGO"))
         .args([
@@ -33,20 +35,24 @@ fn built_library() -> PathBuf {
             "ricemath-chem-props-capi",
         ])
         .status()
-        .expect("cargo runs");
-    assert!(status.success(), "the shared library did not build");
-    find().unwrap_or_else(|| panic!("{SHORT} is not in the target folder"))
+        .map_err(|e| format!("cargo does not run: {e}"))?;
+    if !status.success() {
+        return Err("the shared library did not build".to_string());
+    }
+    find().ok_or_else(|| format!("{SHORT} is not in the target folder"))
 }
 
 /// Returns the values of the `(NEEDED)` and `(SONAME)` entries of an ELF file, read with readelf.
-fn dynamic_entries(file: &Path, key: &str) -> Vec<String> {
+fn dynamic_entries(file: &Path, key: &str) -> Result<Vec<String>, String> {
     let out = Command::new("readelf")
         .arg("-d")
         .arg(file)
         .output()
-        .expect("readelf runs");
-    assert!(out.status.success(), "readelf failed on {}", file.display());
-    String::from_utf8_lossy(&out.stdout)
+        .map_err(|e| format!("readelf does not run: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("readelf failed on {}", file.display()));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout)
         .lines()
         .filter(|line| line.contains(key))
         .filter_map(|line| {
@@ -56,24 +62,25 @@ fn dynamic_entries(file: &Path, key: &str) -> Vec<String> {
                 .next()
                 .map(str::to_string)
         })
-        .collect()
+        .collect())
 }
 
 /// Given a Linux build, when the SONAME of the shared library is read, then it is lib<name>.so.
 #[test]
-fn soname_is_the_short_name() {
-    let lib = built_library();
-    assert_eq!(dynamic_entries(&lib, "(SONAME)"), vec![SHORT.to_string()]);
+fn soname_is_the_short_name() -> TestResult {
+    let lib = built_library()?;
+    assert_eq!(dynamic_entries(&lib, "(SONAME)")?, vec![SHORT.to_string()]);
+    Ok(())
 }
 
 /// Given a program linked with the full path of the shared library, when its NEEDED list is read,
 /// then it names the library by the short name only, not by the build folder.
 #[test]
-fn program_needs_the_short_name_only() {
-    let lib = built_library();
+fn program_needs_the_short_name_only() -> TestResult {
+    let lib = built_library()?;
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("soname-linux");
-    fs::create_dir_all(&dir).expect("temporary folder");
+    fs::create_dir_all(&dir).map_err(|e| format!("temporary folder: {e}"))?;
     let exe = dir.join("smoke-full-path");
     let status = Command::new("cc")
         .args(["-std=c99", "-I"])
@@ -83,12 +90,15 @@ fn program_needs_the_short_name_only() {
         .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&exe)
         .status()
-        .expect("cc runs");
-    assert!(status.success(), "the program did not link");
-    let needed = dynamic_entries(&exe, "(NEEDED)");
+        .map_err(|e| format!("cc does not run: {e}"))?;
+    if !status.success() {
+        return Err("the program did not link".to_string());
+    }
+    let needed = dynamic_entries(&exe, "(NEEDED)")?;
     assert!(needed.contains(&SHORT.to_string()), "NEEDED is {needed:?}");
     assert!(
         needed.iter().all(|name| !name.contains('/')),
         "NEEDED has a path: {needed:?}"
     );
+    Ok(())
 }
