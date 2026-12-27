@@ -22,7 +22,7 @@ every coefficient in the tests is an invented test input.
    Used only by the generator, for the float mirror of the methods that sets the tolerance
    factors of the fixtures. No code of it is in this repository.
 
-4. libm (Rust crate), the only dependency, MIT (its Cargo.toml says so). Its licence text is in
+4. libm (Rust crate), the only dependency, MIT (its Cargo.toml says so; not dual-licensed). Its licence text is in
    the section "Licence texts of the code that compiled packages contain" at the end of this file.
 
 A later data table adds its line here (source, licence, citation) before it is embedded: see
