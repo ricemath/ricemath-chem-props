@@ -104,15 +104,9 @@ All coefficients are caller inputs. Enum numbers: the C error kinds are 0 ok, 1 
 - `#NUM!`: the C function returned an error kind (invalid input, no value, or a non-finite argument).
 - `#VALUE!`: an argument has the wrong Excel type (for example a number where text is needed, or a bad range).
 
-## The declarations
-
-`excel-xll/src/xll_abi.h` holds own declarations, written as text from the public Excel C API reference.
-No Microsoft SDK file is in the tree or fetched. This avoids the licence of the SDK header. Static size checks
-pin the layout (32 bytes for `XLOPER12`, type at offset 24).
-
 ## Example
 
-The harness prints these lines from the exported UDFs (12 significant digits) and compares them with this block.
+These example results use 12 significant digits.
 
 <!-- expected output of the XLL harness example -->
 ```text
@@ -371,7 +365,15 @@ Result (six decimal places): `200.000000`.
 
 ## Technical notes
 
+### The declarations
+
+`excel-xll/src/xll_abi.h` holds own declarations, written as text from the public Excel C API reference.
+No Microsoft SDK file is in the tree or fetched. This avoids the licence of the SDK header. Static size checks
+pin the layout (32 bytes for `XLOPER12`, type at offset 24).
+
 ### Lint and tests
+
+The harness prints these lines from the exported UDFs (12 significant digits) and compares them with this block.
 
 - gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -fanalyzer` and more (see `tools/gate.sh`).
 - clang-tidy and cppcheck run on the source and the harness.

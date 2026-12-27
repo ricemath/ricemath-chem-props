@@ -1907,7 +1907,7 @@ fprintf('%.12g\n', x);
 
 The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows this call in each language.
 
-Plain calls do not change. The scalar functions of [the uncertainty scope](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/uncertainty-scope.md) also take a scalar struct with the fields `value` and `std_dev` in place of a number, in the same argument order. The gateway looks for structs only after it finds an argument that is not a plain number. Both calls, side by side:
+Plain calls do not change. The scalar functions of [the uncertainty scope](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/uncertainty-scope.md) also take a scalar struct with the fields `value` and `std_dev` in place of a number, in the same argument order. The MEX gateway looks for structs only after it finds an argument that is not a plain number. Both calls, side by side:
 
 ```matlab
 plain = ricemath.chemprops.lorentz_sigma(3, 4);    % 3.5, a plain number
@@ -1923,7 +1923,7 @@ g = r.gradient; s = 0.1;
 correlated = abs(g(1) * s + g(2) * s);    % 0.1
 ```
 
-An input whose interval of two standard deviations leaves its range, or a nearby corner, makes the call emit a MATLAB warning with the identifier `ricemath:chemprops:near_limit`. The result is still returned. A nominal value out of range, a negative, infinite or NaN `std_dev`, and a struct array throw an error; the error for a bad deviation names `std_dev`. When a nearby jump makes the output unavailable, the error says so. A RiceMath `Uncertain` handle is stored in a plain `double`, so the gateway cannot tell it from a number and cannot recognize it: pass the value and the `std_dev` instead, because the correlations of a handle would be lost. Functions that take arrays stay plain.
+An input whose interval of two standard deviations leaves its range, or a nearby corner, makes the call emit a MATLAB warning with the identifier `ricemath:chemprops:near_limit`. The result is still returned. A nominal value out of range, a negative, infinite or NaN `std_dev`, and a struct array throw an error; the error for a bad deviation names `std_dev`. When a nearby jump makes the output unavailable, the error says so. A RiceMath `Uncertain` handle is stored in a plain `double`, so the MEX gateway cannot tell it from a number and cannot recognize it: pass the value and the `std_dev` instead, because the correlations of a handle would be lost. Functions that take arrays stay plain.
 
 ## Errors
 
@@ -1938,7 +1938,7 @@ Every function accepts `out = ricemath.chemprops.name(...)` and `[out, err] = ri
 MATLAB and Octave differ in these points:
 
 - Octave installs the package with `pkg install -local` and loads it with `pkg load`. MATLAB uses `addpath`.
-- MATLAB builds the gateway with `mex`. Octave builds it with `mkoctfile --mex`.
+- MATLAB builds its gateway with `mex`. Octave builds it with `mkoctfile --mex`.
 
 ## Number types
 
