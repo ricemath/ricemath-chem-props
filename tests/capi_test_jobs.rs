@@ -39,7 +39,12 @@ fn test_files() -> BTreeSet<String> {
     for entry in fs::read_dir(root().join("capi/tests")).expect("capi/tests") {
         let path = entry.expect("entry").path();
         if path.extension().is_some_and(|e| e == "rs") {
-            names.insert(path.file_stem().expect("stem").to_string_lossy().into_owned());
+            names.insert(
+                path.file_stem()
+                    .expect("stem")
+                    .to_string_lossy()
+                    .into_owned(),
+            );
         }
     }
     names
@@ -73,12 +78,17 @@ fn each_capi_test_file_runs_in_a_job_or_is_excepted() {
     let mut missing = Vec::new();
     for file in test_files() {
         let whole = JOBS.iter().any(|j| job(&text, j).contains(PACKAGE_RUN));
-        let named = JOBS.iter().any(|j| named_tests(&job(&text, j)).contains(&file));
+        let named = JOBS
+            .iter()
+            .any(|j| named_tests(&job(&text, j)).contains(&file));
         if !(whole || named || excepted.contains(&file)) {
             missing.push(file);
         }
     }
-    assert!(missing.is_empty(), "capi test files in no job and no exception: {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "capi test files in no job and no exception: {missing:?}"
+    );
 }
 
 /// Given the exceptions list, when each entry is read, then it names an existing test file and
@@ -96,7 +106,10 @@ fn each_exception_names_a_file_and_a_reason() {
         let parts: Vec<&str> = rest.splitn(2, " | ").collect();
         assert_eq!(parts.len(), 2, "exception needs a job and a reason: {line}");
         assert!(JOBS.contains(&parts[0]), "unknown job in exception: {line}");
-        assert!(!parts[1].trim().is_empty(), "exception has no reason: {line}");
+        assert!(
+            !parts[1].trim().is_empty(),
+            "exception has no reason: {line}"
+        );
     }
 }
 
@@ -105,6 +118,9 @@ fn each_exception_names_a_file_and_a_reason() {
 fn native_and_musl_run_the_whole_c_package() {
     let text = workflow();
     for name in ["native", "musl"] {
-        assert!(job(&text, name).contains(PACKAGE_RUN), "{name}: whole package run");
+        assert!(
+            job(&text, name).contains(PACKAGE_RUN),
+            "{name}: whole package run"
+        );
     }
 }
