@@ -754,6 +754,21 @@ for member in pyrmathchemprops/_native_pyo3.abi3.so pyrmathchemprops/_native.py 
   pyrmathchemprops/__init__.py pyrmathchemprops/py.typed; do
   grep -q "^$member " target/wheels/listing.txt || fail "the wheel holds no $member: $WHEELS"
 done
+python3 -I - "$WHEELS" <<'WHEEL_LICENCES'
+import sys
+import zipfile
+from pathlib import Path
+
+wheel = Path(sys.argv[1])
+with zipfile.ZipFile(wheel) as archive:
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        matches = [member for member in archive.namelist() if member.rsplit("/", 1)[-1] == name]
+        if not matches:
+            raise SystemExit(f"gate: ERROR: wheel holds no {name}")
+        expected = Path(name).read_bytes()
+        if any(archive.read(member) != expected for member in matches):
+            raise SystemExit(f"gate: ERROR: wheel {name} differs from the root file")
+WHEEL_LICENCES
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
 mkdir -p target/wheel-run
