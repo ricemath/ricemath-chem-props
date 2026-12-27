@@ -3,5 +3,6 @@
 RICEMATH_CHEM_PROPS_LIBDIR ?= $(CURDIR)/../../target/release
 RICEMATH_CHEM_PROPS_INCLUDE ?= $(CURDIR)/../../capi/include
 PKG_CPPFLAGS = -I"$(RICEMATH_CHEM_PROPS_INCLUDE)"
-# Static link: the package keeps no path to the build folder, so it loads after that folder is gone.
-PKG_LIBS = -L"$(RICEMATH_CHEM_PROPS_LIBDIR)" -lricemath_chem_props_capi -ldl -lpthread -lm
+# Static link by the file name: the package keeps no path to the build folder, so it loads after that
+# folder is gone. A -l name would pick the shared library when both files are there.
+PKG_LIBS = "$(RICEMATH_CHEM_PROPS_LIBDIR)/libricemath_chem_props_capi.a" -ldl -lpthread -lm
