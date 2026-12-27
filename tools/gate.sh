@@ -546,6 +546,11 @@ python3 -I tools/gen_capi.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-chem-props-capi
 mkdir -p target/capi
+# Stage the C archive with its notices and compare every copied licence file to the root.
+mkdir -p target/capi/package
+cp LICENSE-MIT LICENSE-APACHE NOTICE target/capi/package/
+cp target/release/libricemath_chem_props_capi.a target/capi/package/
+for name in LICENSE-MIT LICENSE-APACHE NOTICE; do cmp "$name" "target/capi/package/$name"; done
 
 step "C library: header names equal the exported symbols"
 nm -D --defined-only target/release/libricemath_chem_props_capi.so | awk '{print $3}' | grep '^rm_chemprops_' | sort > target/capi/exported.txt
@@ -730,6 +735,12 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CHEM_PROPS_LIB="$PWD/target
 step "Python: inverse and mixture reference replay, ctypes and pyo3"
 node python/tests/inverse-mixture.mjs
 
+step "third-party notices: NOTICE is current (third_party_notices --check)"
+python3 -I tools/third_party_notices.py --check
+
+# The wheel carries the licence files and NOTICE (copies, kept out of git).
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
 python3 -I -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
 REPO=$PWD
@@ -743,6 +754,21 @@ for member in pyrmathchemprops/_native_pyo3.abi3.so pyrmathchemprops/_native.py 
   pyrmathchemprops/__init__.py pyrmathchemprops/py.typed; do
   grep -q "^$member " target/wheels/listing.txt || fail "the wheel holds no $member: $WHEELS"
 done
+python3 -I - "$WHEELS" <<'WHEEL_LICENCES'
+import sys
+import zipfile
+from pathlib import Path
+
+wheel = Path(sys.argv[1])
+with zipfile.ZipFile(wheel) as archive:
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        matches = [member for member in archive.namelist() if member.rsplit("/", 1)[-1] == name]
+        if not matches:
+            raise SystemExit(f"gate: ERROR: wheel holds no {name}")
+        expected = Path(name).read_bytes()
+        if any(archive.read(member) != expected for member in matches):
+            raise SystemExit(f"gate: ERROR: wheel {name} differs from the root file")
+WHEEL_LICENCES
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
 mkdir -p target/wheel-run
@@ -759,7 +785,7 @@ CARGO_TARGET_DIR="$PWD/target/pyo3" cargo check --offline --locked $J --manifest
 
 step "Python: source package holds the sources and no built file; install it with no C library and replay"
 python3 -I -c 'import shutil; shutil.rmtree("target/sdist-out", ignore_errors=True)'
-(cd python && CARGO_TARGET_DIR="$REPO/target/pyo3" maturin sdist --out "$REPO/target/sdist-out")
+CARGO_TARGET_DIR="$REPO/target/pyo3" bash tools/python/build_sdist.sh target/sdist-out
 python3 -I - target/sdist-out <<'SDIST_LISTING'
 import sys
 import tarfile
