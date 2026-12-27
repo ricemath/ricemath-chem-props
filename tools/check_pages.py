@@ -6,21 +6,19 @@ import tempfile
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-chem-props/blob/main/"
-UC = "docs/pages/under-construction.md#"
 LANGS = (
     "Rust|README.md;Go|go/README.md;Python|python/README.md;"
-    "JavaScript and TypeScript|wasm/js/README.md;C|docs/c-api.md;R|r/README.md;Perl|docs/perl.md;"
-    "Java|java/README.md;Ada|docs/ada.md;Kotlin|#kotlin;Fortran|fortran/README.md;COBOL|cobol/README.md;"
-    "MATLAB and Octave|docs/matlab.md;"
-    "C# and .NET|csharp/README.md;Excel|docs/excel.md;PHP|#php;Swift|#swift;Visual Basic|#vb"
+    "JavaScript and TypeScript|wasm/js/README.md;C|docs/c-api.md;R|r/README.md;"
+    "Perl|docs/perl.md;Java|java/README.md;Ada|docs/ada.md;Kotlin|kotlin/README.md;"
+    "Fortran|fortran/README.md;COBOL|cobol/README.md;MATLAB and Octave|docs/matlab.md;"
+    "C# and .NET|csharp/README.md;Excel|docs/excel.md;PHP|php/README.md;"
+    "Swift|swift/README.md;Visual Basic|vb/README.md"
 )
 
 
 def language_entry(item: str) -> str:
     """Return the Markdown link of one language."""
     name, path = item.split("|")
-    if path.startswith("#"):
-        return f"[{name} (under construction)]({BASE}{UC}{path[1:]})"
     return f"[{name}]({BASE}{path})"
 
 
@@ -94,6 +92,7 @@ def check_functions_page(root: Path, funcs: list[str]) -> tuple[list[str], dict[
     return errors, words
 
 
+PREP = "<!-- package: in preparation -->"
 STRICT_PAGES = ("r/README.md", "fortran/README.md", "cobol/README.md")
 
 
@@ -152,7 +151,7 @@ def check_layout(rel: str, text: str) -> list[str]:
 def check_page(rel: str, text: str, funcs: list[str], words: dict[str, str]) -> list[str]:
     """Check one user page."""
     errors = check_layout(rel, text)
-    if rel not in SPECIAL:
+    if rel not in SPECIAL and PREP not in text.splitlines():
         skipped = set()
         for match in re.finditer(r"^Not in this language:(.*)$", text, re.MULTILINE):
             skipped.update(norm(w) for w in re.findall(r"[A-Za-z_]\w*", match.group(1)))
@@ -178,6 +177,7 @@ def run(root: Path) -> list[str]:
     names = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
     names += ["java/README.md", "csharp/README.md", "r/README.md"]
     names += ["fortran/README.md", "cobol/README.md", GUIDE]
+    names += ["kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md"]
     for pattern in ("docs/*.md", "docs/pages/*.md"):
         names += sorted(str(p.relative_to(root)) for p in root.glob(pattern))
     for rel in (n for n in names if (root / n).exists()):
@@ -215,6 +215,10 @@ def self_test() -> int:
         "technical-notes": (tech, None),
         "no-header": (good.replace("### FooBar", "").replace(pw, ""), "not documented"),
     }
+    body = PREP + "\n\nThe Kotlin package is in preparation.\n\n"
+    prep = good.replace("### FooBar\n\n" + pw, body)
+    cases["in-preparation"] = (prep, None)
+    cases["no-longer-in-preparation"] = (prep.replace(PREP, ""), "not documented")
     failed = []
     for label, (page, expect) in cases.items():
         with tempfile.TemporaryDirectory() as tmp:
