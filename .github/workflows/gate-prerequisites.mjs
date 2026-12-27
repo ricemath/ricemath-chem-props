@@ -183,7 +183,39 @@ if (process.argv.includes('--check-actions')) {
     const result = checkReleaseFiles((folder) => writeFileSync(join(folder, '.zenodo.json'), '{'));
     assert.equal(result.status, 1, result.stderr);
   });
-  // CI_TEST_HERE
+  // The gate job runs in the shared tool image with a full checkout; each rule is checked on its own below.
+  function checkCi(workflow) {
+    assert.match(workflow, /^name: gate$/m);
+    assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
+    assert.match(workflow, /^permissions:\n  contents: read$/m);
+    assert.match(workflow, /^jobs:\n  gate:\n    runs-on: ubuntu-24\.04\n    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046\n    steps:$/m);
+    assert.match(workflow, /^      - uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n        with:\n          fetch-depth: 0$/m);
+    assert.match(workflow, /^      - run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"$/m);
+    assert.doesNotMatch(workflow, /rustup|setup-node|setup-go|dtolnay|apt-get|pip install|npm install|go install/);
+    const commands = ['git config --global --add safe.directory "$GITHUB_WORKSPACE"', 'bash .github/workflows/gate-setup.sh', 'node --test .github/workflows/gate-prerequisites.mjs', 'nice -n 10 tools/gate.sh'];
+    let previous = -1;
+    for (const command of commands) {
+      const index = workflow.indexOf(`- run: ${command}`);
+      assert.ok(index > previous, `missing or misordered CI command: ${command}`);
+      previous = index;
+    }
+  }
+  test('Given CI workflow, when inspected, then the gate job runs in the pinned image with a full checkout', () => {
+    checkCi(readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8'));
+    checkActions(join(root, '.github/workflows'));
+    const syntax = spawnSync('/bin/bash', ['-n', join(root, '.github/workflows/gate-setup.sh')]);
+    assert.equal(syntax.status, 0, String(syntax.stderr));
+  });
+  for (const [name, change] of [
+    ['a tag instead of the image digest', (text) => text.replace(/@sha256:[0-9a-f]{64}/, ':latest')],
+    ['a shallow checkout', (text) => text.replace('fetch-depth: 0', 'fetch-depth: 1')],
+    ['no safe.directory line', (text) => text.replace(/      - run: git config --global --add safe\.directory .*\n/, '')],
+    ['a tool install step', (text) => text.replace('      - run: bash', '      - run: sudo apt-get install -y clang-tidy\n      - run: bash')],
+  ]) {
+    test(`Given ${name} in CI, when inspected, then it fails`, () => {
+      assert.throws(() => checkCi(change(readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8'))));
+    });
+  }
 
   function checkCratePackage(cargoBody) {
     const folder = mkdtempSync(join(tmpdir(), 'chemprops-crate-'));
