@@ -1170,13 +1170,6 @@ System.out.printf(java.util.Locale.ROOT, "%.6f%n", ChemProps.berthelotEpsilon(10
 
 More: [https://github.com/ricemath/ricemath-chem-props/tree/main/java](https://github.com/ricemath/ricemath-chem-props/tree/main/java)
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Measured values and propagation
 
 `Measured(value, stdDev)` and `Measured.exact(x)` hold an input with its standard deviation; an invalid
@@ -1186,3 +1179,14 @@ and a row-major correlation matrix `r` (`null` for independent inputs). The resu
 `value()`, `stdDev()`, `gradient()`, `warnings()` and `isAvailable()`; reading `value()` of an
 unavailable output throws `ChempropsException` of kind `NO_VALUE`. A `near_limit` warning is also
 logged once at level WARNING by the `System.Logger` named `com.ricemath.chemprops`.
+
+## Technical notes
+
+The Java methods call the C library through the Foreign Function and Memory API.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

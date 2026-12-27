@@ -1,8 +1,27 @@
 # Excel XLL add-in
 
-## Status
+## Install
 
 The XLL runs in 64-bit Excel for Windows only. It is not signed and not published.
+
+### Build
+
+Build the XLL with mingw-w64 and the Rust windows-gnu target:
+
+```sh
+tools/gate.sh
+```
+
+The output is `target/xll/ricemath_chemprops.xll`. The build has no signing step and no certificate placeholder.
+
+### Unblock and load
+
+Do these steps by hand on your computer.
+
+1. Copy the XLL to a trusted folder.
+2. The add-in is never code-signed. If the file was downloaded, right-click it, choose Properties, tick Unblock, and select OK.
+3. In Excel choose File > Options > Add-ins > Excel Add-ins > Go > Browse, then select the XLL.
+4. Windows SmartScreen or Excel may warn that the add-in is unsigned. This is expected; accept it only for a file you built yourself.
 
 ## Which route
 
@@ -85,38 +104,11 @@ All coefficients are caller inputs. Enum numbers: the C error kinds are 0 ok, 1 
 - `#NUM!`: the C function returned an error kind (invalid input, no value, or a non-finite argument).
 - `#VALUE!`: an argument has the wrong Excel type (for example a number where text is needed, or a bad range).
 
-## Build
-
-The gate builds the XLL with mingw-w64 and the Rust windows-gnu target:
-
-```sh
-tools/gate.sh
-```
-
-The output is `target/xll/ricemath_chemprops.xll`. The build has no signing step and no certificate placeholder.
-
-## Install and unblock
-
-These are owner steps; the build does not do them.
-
-1. Copy the XLL to a trusted folder.
-2. The add-in is never signed (owner decision D55). If the file was downloaded, right-click it, choose Properties, tick Unblock, and select OK.
-3. In Excel choose File > Options > Add-ins > Excel Add-ins > Go > Browse, then select the XLL.
-4. Windows SmartScreen or Excel may warn that the add-in is unsigned. This is expected; accept it only for a file you built yourself.
-
 ## The declarations
 
 `excel-xll/src/xll_abi.h` holds own declarations, written as text from the public Excel C API reference.
 No Microsoft SDK file is in the tree or fetched. This avoids the licence of the SDK header. Static size checks
 pin the layout (32 bytes for `XLOPER12`, type at offset 24).
-
-## Lint and tests
-
-- gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -fanalyzer` and more (see `tools/gate.sh`).
-- clang-tidy and cppcheck run on the source and the harness.
-- The wine harness `target/xll/harness.exe` loads the XLL, replays every fixture row and checks this document.
-- The wine prefix is `target/xll/wine`. The DLL overrides are `WINEDLLOVERRIDES="mscoree,mshtml="`.
-- The harness uses the Windows exception syntax of the compiler; `tools/lint/baseline.txt` holds its one lint exception.
 
 ## Example
 
@@ -377,3 +369,17 @@ Inputs: `eps_i`: finite caller values; `eps_j`: finite caller values; `k_ij`: fi
 
 Result (six decimal places): `200.000000`.
 
+## Technical notes
+
+### Lint and tests
+
+- gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -fanalyzer` and more (see `tools/gate.sh`).
+- clang-tidy and cppcheck run on the source and the harness.
+- The wine harness `target/xll/harness.exe` loads the XLL, replays every fixture row and checks this document.
+- The wine prefix is `target/xll/wine`. The DLL overrides are `WINEDLLOVERRIDES="mscoree,mshtml="`.
+- The harness uses the Windows exception syntax of the compiler; `tools/lint/baseline.txt` holds its one lint exception.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-APACHE), at your option.

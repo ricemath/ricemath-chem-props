@@ -54,7 +54,7 @@ HTTPS server and certificate. The build does not install them.
    `/excel/src/ricemath_chem_props_wasm.wasm`.
 5. In Excel, choose **Insert > Add-ins > Upload My Add-in** and upload
    `target/excel/dist/manifest.xml`. Availability and wording depend on the host
-   and the owner's add-in policy. Try `=CHEMPROPS.JOBACK_TB(100)`.
+   and your organization's add-in policy. Try `=CHEMPROPS.JOBACK_TB(100)`.
 
 The build checks the manifest on your computer. To check the manifest online, run
 `office-addin-manifest validate target/excel/dist/manifest.xml` with a validator that you install.
@@ -63,7 +63,6 @@ You must also test the sideload and the Excel host yourself.
 ## Quick start
 
 Type this formula in a cell. It gives the normal boiling point in K of a chemical whose Joback group sum is 100.
-The test of this page runs each formula block and compares the cell value (12 significant digits) with the text block after it.
 
 ```excel
 =CHEMPROPS.JOBACK_TB(100)
@@ -2118,6 +2117,8 @@ The full list for all languages is in [CHANGELOG.md](https://github.com/ricemath
 
 If something does not work, open an issue: [https://github.com/ricemath/ricemath-chem-props/issues](https://github.com/ricemath/ricemath-chem-props/issues).
 
+Not in this language: record_eval_propagate, eucken_conductivity_propagate, eucken_modified_conductivity_propagate, antoine_pressure_propagate, antoine_temperature_propagate, acentric_factor_propagate, ambrose_walton_pressure_propagate, lee_kesler_acentric_propagate, lee_kesler_pressure_propagate, chen_enthalpy_propagate, pitzer_enthalpy_propagate, riedel_enthalpy_propagate, watson_enthalpy_propagate, joback_vc_propagate, joback_hf_propagate, joback_gf_propagate, joback_hvap_propagate, joback_hfus_propagate, lydersen_tc_propagate, lydersen_pc_propagate, lydersen_vc_propagate, lorentz_sigma_propagate, berthelot_epsilon_propagate, letsou_stiel_viscosity_propagate, chapman_enskog_viscosity_propagate, sato_riedel_conductivity_propagate, cg_tc_propagate, cg_pc_propagate, cg_vc_propagate, cg_tb_propagate, cg_tm_propagate, cg_omega_propagate, rackett_volume_propagate, rackett_volume_ref_propagate, costald_volume_propagate, joback_tb_propagate, joback_tm_propagate, joback_tc_propagate, joback_pc_propagate, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch (the batch functions of the Rust crate)..
+
 ## Technical notes
 
 These notes are for people who work on the add-in.
@@ -2136,6 +2137,8 @@ wrapper, which calls Rust wasm through the C boundary to the core correlations.
 See [the wasm document](wasm.md) for ABI and engine rules. Do not overlap calls on one instance.
 
 ### Lint and tests
+
+The test of this page runs each formula block and compares the cell value (12 significant digits) with the text block after it.
 
 Run `nice -n 10 tools/gate.sh` from the repository root. Its last line must be
 `GATE GREEN`. The Excel steps check generated metadata, strict TypeScript types,
@@ -2256,5 +2259,3 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-Not in this language: record_eval_propagate, eucken_conductivity_propagate, eucken_modified_conductivity_propagate, antoine_pressure_propagate, antoine_temperature_propagate, acentric_factor_propagate, ambrose_walton_pressure_propagate, lee_kesler_acentric_propagate, lee_kesler_pressure_propagate, chen_enthalpy_propagate, pitzer_enthalpy_propagate, riedel_enthalpy_propagate, watson_enthalpy_propagate, joback_vc_propagate, joback_hf_propagate, joback_gf_propagate, joback_hvap_propagate, joback_hfus_propagate, lydersen_tc_propagate, lydersen_pc_propagate, lydersen_vc_propagate, lorentz_sigma_propagate, berthelot_epsilon_propagate, letsou_stiel_viscosity_propagate, chapman_enskog_viscosity_propagate, sato_riedel_conductivity_propagate, cg_tc_propagate, cg_pc_propagate, cg_vc_propagate, cg_tb_propagate, cg_tm_propagate, cg_omega_propagate, rackett_volume_propagate, rackett_volume_ref_propagate, costald_volume_propagate, joback_tb_propagate, joback_tm_propagate, joback_tc_propagate, joback_pc_propagate, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch (the batch functions of the Rust crate)..
