@@ -8,15 +8,26 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_chem_props_capi.so";
 
-/// Finds the built shared library in the target folder (debug first, then release).
+/// Finds the shared library in the target folder (debug first, then release), building the
+/// cdylib first when `cargo test` has not built it.
 fn built_library() -> PathBuf {
     // CARGO_TARGET_TMPDIR is <target>/tmp, so its parent is the target folder.
     let target = Path::new(env!("CARGO_TARGET_TMPDIR")).parent().expect("target folder");
-    ["debug", "release"]
-        .iter()
-        .map(|profile| target.join(profile).join(SHORT))
-        .find(|path| path.is_file())
-        .unwrap_or_else(|| panic!("{SHORT} is not built; run cargo build -p ricemath-chem-props-capi"))
+    let find = || {
+        ["debug", "release"]
+            .iter()
+            .map(|profile| target.join(profile).join(SHORT))
+            .find(|path| path.is_file())
+    };
+    if let Some(path) = find() {
+        return path;
+    }
+    let status = Command::new(env!("CARGO"))
+        .args(["build", "--offline", "--locked", "-p", "ricemath-chem-props-capi"])
+        .status()
+        .expect("cargo runs");
+    assert!(status.success(), "the shared library did not build");
+    find().unwrap_or_else(|| panic!("{SHORT} is not in the target folder"))
 }
 
 /// Returns the values of the `(NEEDED)` and `(SONAME)` entries of an ELF file, read with readelf.
