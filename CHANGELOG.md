@@ -1,5 +1,6 @@
 # Release notes
 
+- Release CI: every test file of `capi/tests/` runs in the native and Alpine jobs (`cargo test --release --locked -p ricemath-chem-props-capi`) and in the emulated jobs under cross, except `c99_uncertain`, which runs natively and in Alpine. A check in `tests/capi_test_jobs.rs` fails when a test file is in no job and not in the exceptions list. The C99 test finds the built library under `CARGO_TARGET_DIR`.
 - Release CI: the platform jobs copy the number crate into the one unpacked crate folder found by a glob (no folder with a star in its name), and stop with a message when there is not exactly one.
 - Gate: the Ada gnatcheck step finds the tool in `$HOME/.local/opt/gnatcheck/gate-bin`, the rule file uses `Metrics_Cyclomatic_Complexity:20`, a missing AUnit with gprbuild is an error, and `Read_Number` in the Ada loader is split to complexity 20.
 - Make `cargo test` pass with only Rust installed: a test that needs another program prints a SKIP line and returns, and fails in the gate (`RICEMATH_REPO_TESTS=1`).

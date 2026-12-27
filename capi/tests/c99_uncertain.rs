@@ -25,8 +25,20 @@ fn root() -> PathBuf {
 
 #[cfg(all(unix, not(target_env = "musl")))]
 /// The static library; the gate builds it first, a plain test run builds it here.
+/// The folder is `CARGO_TARGET_DIR` when that is set (the Alpine job sets it), else `target`.
 fn library() -> PathBuf {
-    let lib = root().join("target/release/libricemath_chem_props_capi.a");
+    let target = std::env::var_os("CARGO_TARGET_DIR").map_or_else(
+        || root().join("target"),
+        |dir| {
+            let dir = PathBuf::from(dir);
+            if dir.is_absolute() {
+                dir
+            } else {
+                root().join(dir)
+            }
+        },
+    );
+    let lib = target.join("release/libricemath_chem_props_capi.a");
     if !lib.exists() {
         let status = Command::new("cargo")
             .args([
@@ -36,6 +48,7 @@ fn library() -> PathBuf {
                 "-p",
                 "ricemath-chem-props-capi",
             ])
+            .env("CARGO_TARGET_DIR", &target)
             .current_dir(root())
             .status();
         assert!(status.is_ok_and(|s| s.success()), "cargo build failed");
