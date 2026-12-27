@@ -12,7 +12,9 @@ const SHORT: &str = "libricemath_chem_props_capi.so";
 /// cdylib first when `cargo test` has not built it.
 fn built_library() -> PathBuf {
     // CARGO_TARGET_TMPDIR is <target>/tmp, so its parent is the target folder.
-    let target = Path::new(env!("CARGO_TARGET_TMPDIR")).parent().expect("target folder");
+    let target = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .parent()
+        .expect("target folder");
     let find = || {
         ["debug", "release"]
             .iter()
@@ -23,7 +25,13 @@ fn built_library() -> PathBuf {
         return path;
     }
     let status = Command::new(env!("CARGO"))
-        .args(["build", "--offline", "--locked", "-p", "ricemath-chem-props-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-chem-props-capi",
+        ])
         .status()
         .expect("cargo runs");
     assert!(status.success(), "the shared library did not build");
@@ -41,7 +49,13 @@ fn dynamic_entries(file: &Path, key: &str) -> Vec<String> {
     String::from_utf8_lossy(&out.stdout)
         .lines()
         .filter(|line| line.contains(key))
-        .filter_map(|line| line.split('[').nth(1)?.split(']').next().map(str::to_string))
+        .filter_map(|line| {
+            line.split('[')
+                .nth(1)?
+                .split(']')
+                .next()
+                .map(str::to_string)
+        })
         .collect()
 }
 
