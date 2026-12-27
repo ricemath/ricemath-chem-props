@@ -78,6 +78,10 @@ test('npm pack tarball installs offline; load() and load(bytes) match the fixtur
     execFileSync('npm', ['install', '--offline', '--no-audit', '--no-fund', '--no-package-lock',
       join(folder, packed[0].filename)], { cwd: app, encoding: 'utf8' });
     const installed = join(app, 'node_modules/@ricemath/chem-props');
+    for (const name of ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
+      assert.deepEqual(readFileSync(join(installed, name)), readFileSync(join(root, name)),
+        `installed package ${name} matches the repository root`);
+    }
     const entry = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8')).exports['.'].import;
     const { load } = await import(pathToFileURL(join(installed, entry)).href);
 

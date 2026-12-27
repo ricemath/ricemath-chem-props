@@ -546,6 +546,11 @@ python3 -I tools/gen_capi.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-chem-props-capi
 mkdir -p target/capi
+# Stage the C archive with its notices and compare every copied licence file to the root.
+mkdir -p target/capi/package
+cp LICENSE-MIT LICENSE-APACHE NOTICE target/capi/package/
+cp target/release/libricemath_chem_props_capi.a target/capi/package/
+for name in LICENSE-MIT LICENSE-APACHE NOTICE; do cmp "$name" "target/capi/package/$name"; done
 
 step "C library: header names equal the exported symbols"
 nm -D --defined-only target/release/libricemath_chem_props_capi.so | awk '{print $3}' | grep '^rm_chemprops_' | sort > target/capi/exported.txt
