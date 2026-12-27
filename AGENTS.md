@@ -133,3 +133,5 @@ The fixed kind, kind-name and version functions have no detail argument.
 Write outputs only on success, then write the whole detail once.
 Use the core error field name, or the argument name for a null pointer.
 Keep no stored error state.
+
+- The folders `kotlin/`, `php/`, `swift/` and `vb/` each hold a package, its tests, its page and its own `gate.sh`; a task of one language changes only its folder and its generator in `tools/`.
