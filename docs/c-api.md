@@ -35,6 +35,8 @@ cc -std=c99 -I capi/include my_program.c -L target/release -lricemath_chem_props
 
 The run path (`rpath`) is relative to the program. For another folder layout, change it to the folder that holds the shared library.
 
+The shared library names itself by its file name, not by the build folder, so the program finds it through the run path or a standard folder.
+
 ## Prebuilt archives
 
 Prebuilt archives are on the releases page: https://github.com/ricemath/ricemath-chem-props/releases

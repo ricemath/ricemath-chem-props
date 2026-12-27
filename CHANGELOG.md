@@ -12,6 +12,8 @@ This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased
 
+- The C shared library now names itself by its file name (`libricemath_chem_props_capi.so`, or `@rpath/...dylib` on macOS), so a program that links with it starts on another computer without the build folder.
+
 - Release CI: the native, Alpine and emulated jobs package and test the crate with the local copy of `ricemath-core` (`vendor/generated/num-core`), because `ricemath-core` 0.1.3 is not on crates.io yet. This goes away when it is.
 
 - Python source package: the shared number crate `ricemath-core` is a path dependency of the pyo3 module, so maturin packs it and pip can build the source package with no copy step.
