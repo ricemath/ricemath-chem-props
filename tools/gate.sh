@@ -730,6 +730,12 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CHEM_PROPS_LIB="$PWD/target
 step "Python: inverse and mixture reference replay, ctypes and pyo3"
 node python/tests/inverse-mixture.mjs
 
+step "third-party notices: NOTICE is current (third_party_notices --check)"
+python3 -I tools/third_party_notices.py --check
+
+# The wheel carries the licence files and NOTICE (copies, kept out of git).
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
 python3 -I -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
 REPO=$PWD

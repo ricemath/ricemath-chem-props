@@ -16,3 +16,6 @@ __pycache__/
 /wasm/js/*.tgz
 /ada/obj/
 /ada/bin/
+/python/LICENSE-MIT
+/python/LICENSE-APACHE
+/python/NOTICE
