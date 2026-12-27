@@ -15,7 +15,12 @@ read_page_examples <- function(lines) {
       code <- paste(lines[start:(end - 1L)], collapse = "\n")
       j <- end + 1L
       while (j <= n && !nzchar(lines[j])) j <- j + 1L
-      has_output <- j + 1L <= n && identical(lines[j], "Output:") && identical(lines[j + 1L], "```")
+      has_output <- FALSE
+      if (j <= n && identical(lines[j], "Output:")) {
+        k <- j + 1L
+        while (k <= n && !nzchar(lines[k])) k <- k + 1L
+        has_output <- k <= n && identical(lines[k], "```")
+      }
       if (has_output) examples <- c(examples, code)
       i <- end + 1L
     } else {
