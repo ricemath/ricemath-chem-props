@@ -17,7 +17,7 @@ The package is in this repository only. It is not on File Exchange, in an Octave
 
 - Rust and `cargo`, to build the C library.
 - A C compiler that your MATLAB (`mex`) or Octave (`mkoctfile`) supports.
-- Octave 8.0.0 or newer, or MATLAB R2018a or newer. The gate (the test run of this repository) runs Octave only. It does not run MATLAB.
+- Octave 8.0.0 or newer, or MATLAB R2018a or newer.
 - Linux. Build the Rust static library for the same platform as your MATLAB or Octave. Build again for each Octave ABI (binary interface) and each platform.
 
 The import line for Octave is `pkg load ricemath-chemprops`. For MATLAB, call `addpath` as shown below. Then call every function as `ricemath.chemprops.name(...)`.
@@ -58,7 +58,7 @@ addpath(fullfile(pwd, 'matlab', 'src'), fullfile(pwd, 'matlab', 'generated'), ..
         fullfile(pwd, 'target', 'matlab'));
 ```
 
-Use MATLAB's supported compiler and a Rust static library built for the same platform. MATLAB uses these paths rather than the Octave tarball. The gate has no MATLAB licence and does not run MATLAB.
+Use MATLAB's supported compiler and a Rust static library built for the same platform. MATLAB uses these paths rather than the Octave tarball.
 
 ## Quick start
 
@@ -1907,7 +1907,7 @@ fprintf('%.12g\n', x);
 
 The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows this call in each language.
 
-Plain calls do not change. The scalar functions of [the uncertainty scope](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/uncertainty-scope.md) also take a scalar struct with the fields `value` and `std_dev` in place of a number, in the same argument order. The gateway looks for structs only after it finds an argument that is not a plain number. Both calls, side by side:
+Plain calls do not change. The scalar functions of [the uncertainty scope](https://github.com/ricemath/ricemath-chem-props/blob/main/docs/uncertainty-scope.md) also take a scalar struct with the fields `value` and `std_dev` in place of a number, in the same argument order. The MEX gateway looks for structs only after it finds an argument that is not a plain number. Both calls, side by side:
 
 ```matlab
 plain = ricemath.chemprops.lorentz_sigma(3, 4);    % 3.5, a plain number
@@ -1923,7 +1923,7 @@ g = r.gradient; s = 0.1;
 correlated = abs(g(1) * s + g(2) * s);    % 0.1
 ```
 
-An input whose interval of two standard deviations leaves its range, or a nearby corner, makes the call emit a MATLAB warning with the identifier `ricemath:chemprops:near_limit`. The result is still returned. A nominal value out of range, a negative, infinite or NaN `std_dev`, and a struct array throw an error; the error for a bad deviation names `std_dev`. When a nearby jump makes the output unavailable, the error says so. A RiceMath `Uncertain` handle is stored in a plain `double`, so the gateway cannot tell it from a number and cannot recognize it: pass the value and the `std_dev` instead, because the correlations of a handle would be lost. Functions that take arrays stay plain.
+An input whose interval of two standard deviations leaves its range, or a nearby corner, makes the call emit a MATLAB warning with the identifier `ricemath:chemprops:near_limit`. The result is still returned. A nominal value out of range, a negative, infinite or NaN `std_dev`, and a struct array throw an error; the error for a bad deviation names `std_dev`. When a nearby jump makes the output unavailable, the error says so. A RiceMath `Uncertain` handle is stored in a plain `double`, so the MEX gateway cannot tell it from a number and cannot recognize it: pass the value and the `std_dev` instead, because the correlations of a handle would be lost. Functions that take arrays stay plain.
 
 ## Errors
 
@@ -1938,8 +1938,7 @@ Every function accepts `out = ricemath.chemprops.name(...)` and `[out, err] = ri
 MATLAB and Octave differ in these points:
 
 - Octave installs the package with `pkg install -local` and loads it with `pkg load`. MATLAB uses `addpath`.
-- MATLAB builds the gateway with `mex`. Octave builds it with `mkoctfile --mex`.
-- The gate runs Octave only. MATLAB is checked by hand.
+- MATLAB builds its gateway with `mex`. Octave builds it with `mkoctfile --mex`.
 
 ## Number types
 
@@ -1964,11 +1963,15 @@ Newest first. The full list is in the [CHANGELOG](https://github.com/ricemath/ri
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-chem-props/issues).
 
+Not in this language: record_eval_propagate, record_eval_u, eucken_conductivity_propagate, eucken_conductivity_u, eucken_modified_conductivity_propagate, eucken_modified_conductivity_u, antoine_pressure_propagate, antoine_pressure_u, antoine_temperature_propagate, antoine_temperature_u, acentric_factor_propagate, acentric_factor_u, ambrose_walton_pressure_propagate, ambrose_walton_pressure_u, lee_kesler_acentric_propagate, lee_kesler_acentric_u, lee_kesler_pressure_propagate, lee_kesler_pressure_u, chen_enthalpy_propagate, chen_enthalpy_u, pitzer_enthalpy_propagate, pitzer_enthalpy_u, riedel_enthalpy_propagate, riedel_enthalpy_u, watson_enthalpy_propagate, watson_enthalpy_u, joback_vc_u, joback_vc_propagate, joback_hf_u, joback_hf_propagate, joback_gf_u, joback_gf_propagate, joback_hvap_u, joback_hvap_propagate, joback_hfus_u, joback_hfus_propagate, lydersen_tc_u, lydersen_tc_propagate, lydersen_pc_u, lydersen_pc_propagate, lydersen_vc_u, lydersen_vc_propagate, lorentz_sigma_u, lorentz_sigma_propagate, berthelot_epsilon_u, berthelot_epsilon_propagate, letsou_stiel_viscosity_u, letsou_stiel_viscosity_propagate, chapman_enskog_viscosity_u, chapman_enskog_viscosity_propagate, sato_riedel_conductivity_u, sato_riedel_conductivity_propagate, cg_tc_u, cg_tc_propagate, cg_pc_u, cg_pc_propagate, cg_vc_u, cg_vc_propagate, cg_tb_u, cg_tb_propagate, cg_tm_u, cg_tm_propagate, cg_omega_u, cg_omega_propagate, rackett_volume_u, rackett_volume_propagate, rackett_volume_ref_u, rackett_volume_ref_propagate, costald_volume_u, costald_volume_propagate, joback_tb_u, joback_tb_propagate, joback_tm_u, joback_tm_propagate, joback_tc_u, joback_tc_propagate, joback_pc_u, joback_pc_propagate, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch (the batch functions of the Rust crate)..
+
 ## Technical notes
 
 This section is for maintainers.
 
 ### Lint and tests
+
+- The gate runs Octave only. MATLAB is checked by hand.
 
 Run `nice -n 10 tools/gate.sh` from the checkout; success ends with `GATE GREEN`. The gate checks generated files with `python3 -I tools/matlab/gen_mex.py --check`, runs
 `mh_style --single matlab`, `mh_lint --single matlab` and `mh_metric --single --ci matlab`, then checks the gateway C with GCC warnings and analyzer, clang-tidy and
@@ -2270,5 +2273,3 @@ fprintf('%.6f\n', ricemath.chemprops.berthelot_epsilon(100.0, 400.0, 0.0));
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-chem-props/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-Not in this language: record_eval_propagate, record_eval_u, eucken_conductivity_propagate, eucken_conductivity_u, eucken_modified_conductivity_propagate, eucken_modified_conductivity_u, antoine_pressure_propagate, antoine_pressure_u, antoine_temperature_propagate, antoine_temperature_u, acentric_factor_propagate, acentric_factor_u, ambrose_walton_pressure_propagate, ambrose_walton_pressure_u, lee_kesler_acentric_propagate, lee_kesler_acentric_u, lee_kesler_pressure_propagate, lee_kesler_pressure_u, chen_enthalpy_propagate, chen_enthalpy_u, pitzer_enthalpy_propagate, pitzer_enthalpy_u, riedel_enthalpy_propagate, riedel_enthalpy_u, watson_enthalpy_propagate, watson_enthalpy_u, joback_vc_u, joback_vc_propagate, joback_hf_u, joback_hf_propagate, joback_gf_u, joback_gf_propagate, joback_hvap_u, joback_hvap_propagate, joback_hfus_u, joback_hfus_propagate, lydersen_tc_u, lydersen_tc_propagate, lydersen_pc_u, lydersen_pc_propagate, lydersen_vc_u, lydersen_vc_propagate, lorentz_sigma_u, lorentz_sigma_propagate, berthelot_epsilon_u, berthelot_epsilon_propagate, letsou_stiel_viscosity_u, letsou_stiel_viscosity_propagate, chapman_enskog_viscosity_u, chapman_enskog_viscosity_propagate, sato_riedel_conductivity_u, sato_riedel_conductivity_propagate, cg_tc_u, cg_tc_propagate, cg_pc_u, cg_pc_propagate, cg_vc_u, cg_vc_propagate, cg_tb_u, cg_tb_propagate, cg_tm_u, cg_tm_propagate, cg_omega_u, cg_omega_propagate, rackett_volume_u, rackett_volume_propagate, rackett_volume_ref_u, rackett_volume_ref_propagate, costald_volume_u, costald_volume_propagate, joback_tb_u, joback_tb_propagate, joback_tm_u, joback_tm_propagate, joback_tc_u, joback_tc_propagate, joback_pc_u, joback_pc_propagate, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch (the batch functions of the Rust crate)..

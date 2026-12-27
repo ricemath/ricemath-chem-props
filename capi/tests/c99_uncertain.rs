@@ -116,6 +116,10 @@ fn page_has_the_uncertainty_section_after_the_plain_portion() {
     assert_eq!(PAGE.matches(SECTION).count(), 1);
     let section = &PAGE[at..];
     let section = section.split("\n## Technical notes").next().expect("part");
+    let section = section
+        .split("\nNot in this language:")
+        .next()
+        .expect("part");
     for need in [
         "rm_chemprops_cg_tc(sum, &out, &detail)",
         "rm_chemprops_cg_tc_u(sum, &out, &detail)",
