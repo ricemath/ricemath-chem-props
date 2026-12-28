@@ -115,7 +115,8 @@ final class Native
 
     public static function record(FFI $ffi, Record $r): CData
     {
-        $c = $ffi->new('RmChempropsRecord');
+        $array = $ffi->new('RmChempropsRecord[1]');
+        $c = $array[0];
         $c->present = 1;
         $c->form = $r->form;
         $c->count = $r->count;
@@ -126,7 +127,7 @@ final class Native
                 $c->coefficients[$i] = $v;
             }
         }
-        return $c;
+        return $array;
     }
 
     public static function recordOut(CData $c): ?Record
