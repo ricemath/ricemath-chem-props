@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Kotlin package: generator check, compile with -Werror, tests, example of the page.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "${BASH_SOURCE[0]%/*}/.."
 
 command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
 for tool in javac java; do
