@@ -49,12 +49,12 @@ class Func:
     args: list[Arg] = field(default_factory=list)
 
 
-def camel(snake: str, upper: bool = False) -> str:
-    """Return the lowerCamelCase (or UpperCamelCase) form of a snake_case name."""
+def camel(snake: str) -> str:
+    """Return the lowerCamelCase form of a snake_case name."""
     parts = snake.split("_")
     words = [p[:1].upper() + p[1:] for p in parts]
     text = "".join(words)
-    return text if upper else text[:1].lower() + text[1:]
+    return text[:1].lower() + text[1:]
 
 
 def swift_name(snake: str) -> str:
@@ -66,7 +66,9 @@ def swift_name(snake: str) -> str:
 def parse_headers(root: Path) -> list[Func]:
     """Read every function of both headers, in file order."""
     funcs = []
-    pattern = re.compile(r"^(?:const char \*|int32_t )(rm_chemprops_\w+)\((.*?)\);\s*(?:/\*(.*)\*/)?")
+    pattern = re.compile(
+        r"^(?:const char \*|int32_t )(rm_chemprops_\w+)\((.*?)\);\s*(?:/\*(.*)\*/)?"
+    )
     for header in ("ricemath_chemprops.h", "ricemath_chemprops_uncertain.h"):
         text = (root / "capi/include" / header).read_text(encoding="utf-8")
         for line in text.splitlines():
@@ -88,7 +90,9 @@ def parse_headers(root: Path) -> list[Func]:
 def fixed_lengths(root: Path) -> dict[str, dict[str, int]]:
     """Map each exported function to the length of its fixed array inputs."""
     text = (root / "capi/src/lib.rs").read_text(encoding="utf-8")
-    pattern = re.compile(r'export!\("[^"]*",\s*(rm_chemprops_\w+),\s*(rm_chemprops_\w+),\s*\(([^)]*)\)')
+    pattern = re.compile(
+        r'export!\("[^"]*",\s*(rm_chemprops_\w+),\s*(rm_chemprops_\w+),\s*\(([^)]*)\)'
+    )
     out: dict[str, dict[str, int]] = {}
     for match in pattern.finditer(text):
         sizes = {}
@@ -105,7 +109,7 @@ def fixed_lengths(root: Path) -> dict[str, dict[str, int]]:
 def classify(func: Func, lengths: dict[str, dict[str, int]]) -> None:
     """Fill base, form, precision and the inputs of one function."""
     base = func.name[len(PREFIX) :]
-    func.single = base.endswith("_f32") or base.endswith("_f32_u")
+    func.single = base.endswith(("_f32", "_f32_u"))
     base = base.replace("_f32", "")
     func.form = "plain"
     if base.endswith("_u"):
@@ -113,6 +117,8 @@ def classify(func: Func, lengths: dict[str, dict[str, int]]) -> None:
     elif base.endswith("_propagate"):
         func.form, base = "propagate", base[: -len("_propagate")]
     func.base = base
+    if func.name[len(PREFIX) :] in HAND_WRITTEN:
+        return
     real = "Float" if func.single else "Double"
     measured = "MeasuredFloat" if func.single else "Measured"
     sizes = lengths.get(func.name, {})
@@ -125,7 +131,7 @@ def classify(func: Func, lengths: dict[str, dict[str, int]]) -> None:
             func.args.append(Arg("measured", name, measured))
         elif ctype.startswith("const RmChempropsRecord"):
             func.args.append(Arg("record", name, "ChempropsRecord"))
-        elif ctype.startswith("const double") or ctype.startswith("const float"):
+        elif ctype.startswith(("const double", "const float")):
             slice_arg = any(n == name + "_len" for _, n in func.params)
             func.args.append(Arg("array", name, f"[{real}]", sizes.get(name, 0), slice_arg))
         else:
@@ -163,7 +169,7 @@ def call_parts(func: Func) -> tuple[list[str], list[str], list[str]]:
     count = propagate_count(func) if func.form == "propagate" else 0
     for arg in func.args:
         sw = swift_name(arg.name)
-        if arg.kind in ("real",):
+        if arg.kind == "real":
             call.append(sw)
         elif arg.kind == "measured":
             ctor = "rm_measured_f32" if func.single else "rm_measured"
@@ -222,9 +228,9 @@ def emit(func: Func) -> list[str]:
         call += ["&out", "&detail"]
     lines.append("    var detail = RmChempropsErrorDetail()")
     expr = f"{func.name}({', '.join(call)})"
-    body = nest(expr, wraps, 2 if wraps else 1)
+    body = nest(expr, wraps, 1)
     if wraps:
-        lines.append("    let code = try " + body[0].strip().removeprefix("try "))
+        lines.append("    let code = " + body[0].strip())
         lines += body[1:]
     else:
         lines.append(f"    let code = {expr}")
@@ -235,7 +241,8 @@ def emit(func: Func) -> list[str]:
         lines.append("    return MeasuredResult" + ("Float" if func.single else "") + "(out)")
     else:
         suffix = "Float" if func.single else ""
-        lines.append(f"    return Propagated{suffix}(result: MeasuredResult{suffix}(out), gradient: gradient)")
+        result = f"MeasuredResult{suffix}(out)"
+        lines.append(f"    return Propagated{suffix}(result: {result}, gradient: gradient)")
     lines.append("}")
     return lines
 
@@ -258,7 +265,8 @@ def dispatch_entry(func: Func) -> str:
     items = []
     for arg in func.args:
         if arg.kind == "real":
-            items.append(f'{cast}(a.scalar("{arg.name}"))' if func.single else f'a.scalar("{arg.name}")')
+            item = f'a.scalar("{arg.name}")'
+            items.append(f"{cast}({item})" if func.single else item)
         else:
             tail = ".map { Float($0) }" if func.single else ""
             items.append(f'a.array("{arg.name}"){tail}')

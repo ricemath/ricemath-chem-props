@@ -1,0 +1,6 @@
+module CRiceMathChemProps [system] {
+    header "../../../capi/include/ricemath_chemprops.h"
+    header "../../../capi/include/ricemath_chemprops_uncertain.h"
+    link "ricemath_chem_props_capi"
+    export *
+}
