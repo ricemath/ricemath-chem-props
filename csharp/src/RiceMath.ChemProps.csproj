@@ -12,19 +12,23 @@
     <Version>0.1.2</Version>
     <PackageId>RiceMath.ChemProps</PackageId>
     <Description>Chemical property correlations for one pure chemical (vapor pressure, heat capacity, liquid volume, viscosity, thermal conductivity, group contributions). Calls the ricemath-chem-props C library, which the package carries for each platform.</Description>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ricemath/ricemath-chem-props</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>chemistry;thermodynamics;properties;vapor-pressure</PackageTags>
+    <NativeDir Condition="'$(NativeDir)' == ''"></NativeDir>
   </PropertyGroup>
 
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="" />
-    <!-- csharp/native/<rid>/native/<file> goes to runtimes/<rid>/native/<file> in the package. -->
-    <None Include="../native/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- NativeDir/<rid>/native/<file> goes to runtimes/<rid>/native/<file> in the package. -->
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
 
 </Project>
