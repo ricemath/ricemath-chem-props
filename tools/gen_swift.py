@@ -21,6 +21,22 @@ HAND_WRITTEN = {
     "error_kind", "error_kind_name", "version", "note_text",
     "is_inchikey", "is_inchikey_f32", "parse_record", "parse_record_f32",
 }  # fmt: skip
+SPECIAL_ROWS = {
+    "error_kind": ("errorKind", "A numeric status code (no unit).", "The kind, a whole number."),
+    "error_kind_name": ("errorKindName", "A numeric status code.", "The name of the kind."),
+    "version": ("chempropsVersion", "None.", "The version text of the C library."),
+    "note_text": ("noteText", "A note code (no unit).", "The text of the kind of the note."),
+    "is_inchikey": (
+        "isInchikey",
+        "`key`: the text to check.",
+        "True or false. `isInchikeyF32` gives the same answer.",
+    ),
+    "parse_record": (
+        "parseRecord",
+        "`line`: one text line of a record.",
+        "A `ChempropsRecord` (temperatures in K), or nil. `parseRecordF32` gives the same answer.",
+    ),
+}
 TABLE_START = "<!-- functions-table:start -->"
 TABLE_END = "<!-- functions-table:end -->"
 
@@ -327,6 +343,16 @@ def field_text(body: str, label: str) -> str:
     return text
 
 
+def extra_words(docs: dict[str, str], base: str) -> str:
+    """Return the plain words of the measured and propagate forms of one function."""
+    text = ""
+    for suffix, label in (("_u", "Measured inputs"), ("_propagate", "Arrays of inputs")):
+        words = field_text(docs.get(base + suffix, ""), "In plain words")
+        if words:
+            text += f" {label} (`{base}{suffix}`): {words}"
+    return text
+
+
 def forms_text(funcs: list[Func], base: str) -> str:
     """Return the list of forms of one function, for the table."""
     forms = ["Double"]
@@ -354,11 +380,18 @@ def table_text(root: Path, funcs: list[Func]) -> str:
         seen.append(func.base)
         body = docs.get(func.base, "")
         plain = field_text(body, "In plain words") or func.doc.replace("|", "/")
+        plain += extra_words(docs, func.base)
         inputs = field_text(body, "Inputs") or "See the C header."
         result = field_text(body, "Result") or "See the C header."
         forms = forms_text(funcs, func.base)
-        rows.append(f"| `{swift_name(func.base)}` | {plain} | {inputs} | {result} | {forms} |")
-    missing = sorted(set(docs) - set(seen))
+        name = swift_name(func.base)
+        if func.base in SPECIAL_ROWS:
+            name, inputs, result = SPECIAL_ROWS[func.base]
+            forms = "one form"
+        rows.append(f"| `{name}` | {plain} | {inputs} | {result} | {forms} |")
+    done = {re.sub(r"_(u|propagate)$", "", n) for n in seen}
+    stems = {n: re.sub(r"_(u|propagate)$", "", n) for n in docs}
+    missing = sorted(n for n in docs if n not in done and stems[n] not in done)
     tail = "Not in this language: " + ", ".join(missing) + "." if missing else ""
     return "\n".join(rows) + "\n\n" + tail + "\n"
 
