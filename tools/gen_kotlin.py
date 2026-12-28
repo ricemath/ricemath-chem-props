@@ -212,7 +212,7 @@ def function_sections() -> dict[str, dict[str, str]]:
         for head in parts[i].split(","):
             word = head.strip().strip("`")
             if re.fullmatch(r"[a-z][a-z0-9_]*", word):
-                out[word.replace("_", "")] = {**fields, "name": word}
+                out[word.replace("_", "")] = fields | {"name": word}
     return out
 
 
