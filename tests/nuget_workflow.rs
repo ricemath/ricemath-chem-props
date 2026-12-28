@@ -16,7 +16,13 @@ fn nuget_workflow_uploads_the_artifact_and_has_no_publish_step_and_no_key() {
     };
     assert!(nuget.contains("name: nuget-package"));
     assert!(nuget.contains("bash csharp/pack.sh target/csharp/native"));
-    for word in ["nuget push", "secrets.", "environment:", "NUGET_API_KEY", "api-key"] {
+    for word in [
+        "nuget push",
+        "secrets.",
+        "environment:",
+        "NUGET_API_KEY",
+        "api-key",
+    ] {
         assert!(!nuget.contains(word), "{word}");
     }
     for line in nuget.lines() {
