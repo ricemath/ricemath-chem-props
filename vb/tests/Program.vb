@@ -33,10 +33,10 @@ Module Program
         Return Array.ConvertAll(s.Split(","c), AddressOf Num)
     End Function
 
-    Private Function Rows(file As String) As List(Of String())
+    Private Function Rows(fileName As String) As List(Of String())
         Dim result As New List(Of String())
         Dim head As Boolean = True
-        For Each line As String In File.ReadAllLines(Path.Combine(root, "tests/fixtures", file))
+        For Each line As String In File.ReadAllLines(Path.Combine(root, "tests/fixtures", fileName))
             If line.StartsWith("#", StringComparison.Ordinal) OrElse line.Length = 0 Then Continue For
             If head Then
                 head = False
@@ -75,12 +75,12 @@ Module Program
     End Function
 
     ' Given the replay rows, when Visual Basic calls the function, then the value is inside the bound of the row.
-    Private Sub Replay(file As String, f32 As Boolean, keys As String(), counts As Integer())
+    Private Sub Replay(fileName As String, f32 As Boolean, keys As String(), counts As Integer())
         Dim eps As Double = Math.Pow(2.0, If(f32, -23, -52))
-        For Each row As String() In Rows(file)
+        For Each row As String() In Rows(fileName)
             If Array.IndexOf(keys, row(0)) < 0 Then Continue For
             counts(0) += 1
-            Dim at As String = $"{file} {row(0)} case {row(1)} t {row(2)}"
+            Dim at As String = $"{fileName} {row(0)} case {row(1)} t {row(2)}"
             Dim got As Double = Double.NaN
             Dim err As ChempropsException = Nothing
             Try
