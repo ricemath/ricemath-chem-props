@@ -67,7 +67,7 @@ def parse_params(text: str) -> list[tuple[str, str]]:
 def java_methods() -> list[Method]:
     """Return the public static methods of ChemProps with their Javadoc."""
     pattern = re.compile(
-        r"/\*\*(.*?)\*/\s*(?:@\w+(?:\([^)]*\))?\s*)*public static ([\w<>\[\]]+) (\w+)\((.*?)\)\s*\{",
+        r"/\*\*((?:(?!\*/).)*?)\*/\s*(?:@\w+(?:\([^)]*\))?\s*)*public static ([\w<>\[\]]+) (\w+)\((.*?)\)\s*\{",
         re.DOTALL,
     )
     found = []
@@ -201,16 +201,19 @@ def gap_lines(methods: list[Method]) -> list[str]:
     return lines
 
 
-def snake_sections() -> dict[str, dict[str, str]]:
+def function_sections() -> dict[str, dict[str, str]]:
     """Map the normal name of each section of functions.md to its fields."""
     parts = re.split(r"^### +(.+)$", read(FUNCTIONS), flags=re.MULTILINE)
-    out = {}
+    out: dict[str, dict[str, str]] = {}
     for i in range(1, len(parts) - 1, 2):
         fields = {}
         for label in ("In plain words", "Inputs", "Result"):
             match = re.search(rf"\*\*{label}:\*\*(.*?)(?:\n\s*\n|$)", parts[i + 1], re.DOTALL)
             fields[label] = " ".join(match.group(1).split()) if match else ""
-        out[parts[i].strip().strip("`").replace("_", "").lower()] = fields
+        for head in parts[i].split(","):
+            word = head.strip().strip("`")
+            if re.fullmatch(r"[a-z][a-z0-9_]*", word):
+                out[word.replace("_", "")] = {**fields, "name": word}
     return out
 
 
@@ -227,10 +230,10 @@ def signature(method: Method) -> str:
 
 def table(methods: list[Method]) -> str:
     """Return the function table of the page, one line for each function."""
-    sections = snake_sections()
+    sections = function_sections()
     groups: dict[str, list[Method]] = {}
     for method in methods:
-        groups.setdefault(method.name.removesuffix("Propagate"), []).append(method)
+        groups.setdefault(method.name, []).append(method)
     rows = [
         "| Function | Forms | In plain words | Inputs | Result |",
         "| --- | --- | --- | --- | --- |",
@@ -243,6 +246,9 @@ def table(methods: list[Method]) -> str:
             f"| `{name}` | {forms} | {cell(' '.join(words.split()))} "
             f"| {cell(info.get('Inputs', ''))} | {cell(info.get('Result', ''))} |"
         )
+    rows.append("")
+    absent = [v["name"] for k, v in sections.items() if k not in {n.lower() for n in groups}]
+    rows.append("Not in this language: " + ", ".join(absent) + ".")
     return "\n".join(rows)
 
 
