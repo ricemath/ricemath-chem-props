@@ -153,3 +153,160 @@ func replayTableFloat() -> [String: (ReplayArgs) throws -> Double] {
     table["berthelot_epsilon"] = { a in try Double(berthelotEpsilon(Float(a.scalar("eps_i")), Float(a.scalar("eps_j")), Float(a.scalar("k_ij")))) }
     return table
 }
+
+func replayTablePropagate() -> [String: ([Double]) throws -> [Double]] {
+    var table: [String: ([Double]) throws -> [Double]] = [:]
+    table["cg_tc"] = { x in
+        let p = try cgTcPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["cg_pc"] = { x in
+        let p = try cgPcPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["cg_vc"] = { x in
+        let p = try cgVcPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["cg_tb"] = { x in
+        let p = try cgTbPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["cg_tm"] = { x in
+        let p = try cgTmPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["cg_omega"] = { x in
+        let p = try cgOmegaPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["rackett_volume"] = { x in
+        let p = try rackettVolumePropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["rackett_volume_ref"] = { x in
+        let p = try rackettVolumeRefPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["costald_volume"] = { x in
+        let p = try costaldVolumePropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["joback_tb"] = { x in
+        let p = try jobackTbPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["joback_tm"] = { x in
+        let p = try jobackTmPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["joback_tc"] = { x in
+        let p = try jobackTcPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["joback_pc"] = { x in
+        let p = try jobackPcPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["joback_vc"] = { x in
+        let p = try jobackVcPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["joback_hf"] = { x in
+        let p = try jobackHfPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["joback_gf"] = { x in
+        let p = try jobackGfPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["joback_hvap"] = { x in
+        let p = try jobackHvapPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["joback_hfus"] = { x in
+        let p = try jobackHfusPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["lydersen_tc"] = { x in
+        let p = try lydersenTcPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["lydersen_pc"] = { x in
+        let p = try lydersenPcPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["lydersen_vc"] = { x in
+        let p = try lydersenVcPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["letsou_stiel_viscosity"] = { x in
+        let p = try letsouStielViscosityPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["chapman_enskog_viscosity"] = { x in
+        let p = try chapmanEnskogViscosityPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["sato_riedel_conductivity"] = { x in
+        let p = try satoRiedelConductivityPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["eucken_conductivity"] = { x in
+        let p = try euckenConductivityPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["eucken_modified_conductivity"] = { x in
+        let p = try euckenModifiedConductivityPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["antoine_pressure"] = { x in
+        let p = try antoinePressurePropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["antoine_temperature"] = { x in
+        let p = try antoineTemperaturePropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["lee_kesler_pressure"] = { x in
+        let p = try leeKeslerPressurePropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["ambrose_walton_pressure"] = { x in
+        let p = try ambroseWaltonPressurePropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["acentric_factor"] = { x in
+        let p = try acentricFactorPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["lee_kesler_acentric"] = { x in
+        let p = try leeKeslerAcentricPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["watson_enthalpy"] = { x in
+        let p = try watsonEnthalpyPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["pitzer_enthalpy"] = { x in
+        let p = try pitzerEnthalpyPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["riedel_enthalpy"] = { x in
+        let p = try riedelEnthalpyPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["chen_enthalpy"] = { x in
+        let p = try chenEnthalpyPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["lorentz_sigma"] = { x in
+        let p = try lorentzSigmaPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    table["berthelot_epsilon"] = { x in
+        let p = try berthelotEpsilonPropagate(x, [Double](repeating: 0, count: x.count))
+        return [p.result.value] + p.gradient
+    }
+    return table
+}

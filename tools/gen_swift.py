@@ -288,7 +288,23 @@ def dispatch_file(funcs: list[Func]) -> str:
             ):
                 lines.append(dispatch_entry(func))
         lines += ["    return table", "}", ""]
+    lines += propagate_table(funcs)
     return "\n".join(lines)
+
+
+def propagate_table(funcs: list[Func]) -> list[str]:
+    """Return the Swift lines of the table of the propagate functions of the replay."""
+    lines = ["func replayTablePropagate() -> [String: ([Double]) throws -> [Double]] {"]
+    lines.append("    var table: [String: ([Double]) throws -> [Double]] = [:]")
+    for func in funcs:
+        if func.form == "propagate" and not func.single and func.args[0].kind == "array":
+            name = swift_name(func.base) + "Propagate"
+            call = f"try {name}(x, [Double](repeating: 0, count: x.count))"
+            lines.append(f'    table["{func.base}"] = {{ x in')
+            lines.append(f"        let p = {call}")
+            lines.append("        return [p.result.value] + p.gradient")
+            lines.append("    }")
+    return [*lines, "    return table", "}", ""]
 
 
 def sections(text: str) -> dict[str, str]:
