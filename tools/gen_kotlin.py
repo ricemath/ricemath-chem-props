@@ -1,4 +1,4 @@
-"""Write the Kotlin wrapper, its gap list and its page table: python3 -I tools/gen_kotlin.py [--check]."""
+"""Write the Kotlin wrapper, gap list and page table: python3 -I tools/gen_kotlin.py [--check]."""
 
 import re
 import sys
@@ -67,7 +67,8 @@ def parse_params(text: str) -> list[tuple[str, str]]:
 def java_methods() -> list[Method]:
     """Return the public static methods of ChemProps with their Javadoc."""
     pattern = re.compile(
-        r"/\*\*((?:(?!\*/).)*?)\*/\s*(?:@\w+(?:\([^)]*\))?\s*)*public static ([\w<>\[\]]+) (\w+)\((.*?)\)\s*\{",
+        r"/\*\*((?:(?!\*/).)*?)\*/\s*(?:@\w+(?:\([^)]*\))?\s*)*"
+        r"public static ([\w<>\[\]]+) (\w+)\((.*?)\)\s*\{",
         re.DOTALL,
     )
     found = []
@@ -125,10 +126,8 @@ def kt_function(method: Method) -> list[str]:
     if method.returns.startswith("Optional"):
         call += ".orElse(null)"
     head = f"fun {method.name}({kt_params(method)}): {kt_return(method)} ="
-    if len(head) + len(call) + 2 <= 100:
-        body = [f"{head} {call}"]
-    else:
-        body = [head, f"    {call}"]
+    one = f"{head} {call}"
+    body = [one] if len(one) <= 100 else [head, f"    {call}"]
     return [*kdoc(method.doc), *body, ""]
 
 
