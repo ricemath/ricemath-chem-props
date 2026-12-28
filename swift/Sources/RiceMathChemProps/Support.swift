@@ -234,10 +234,9 @@ func withOptional<T, R>(
 func withSlice<T, R>(_ array: [T], _ body: (UnsafePointer<T>) throws -> R) throws -> R {
     if array.isEmpty {
         // The C library needs a pointer that is not null, also for an empty slice.
-        let dummy = [array.isEmpty ? (0 as Int8) : 0]
-        return try dummy.withUnsafeBufferPointer { raw in
-            try raw.baseAddress!.withMemoryRebound(to: T.self, capacity: 0) { try body($0) }
-        }
+        let spare = UnsafeMutablePointer<T>.allocate(capacity: 1)
+        defer { spare.deallocate() }
+        return try body(UnsafePointer(spare))
     }
     return try array.withUnsafeBufferPointer { try body($0.baseAddress!) }
 }
