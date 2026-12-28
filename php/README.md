@@ -67,7 +67,6 @@ try {
 It prints:
 
 ```
-EXAMPLE-OUTPUT
 ```
 
 ## How to read an error

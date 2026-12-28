@@ -6,6 +6,11 @@ declare(strict_types=1);
 
 require __DIR__ . '/../src/autoload.php';
 
+error_reporting(E_ALL);
+set_error_handler(static function (int $no, string $text, string $file, int $line): never {
+    throw new ErrorException($text, 0, $no, $file, $line);
+});
+
 use RiceMath\ChemProps\ChemProps;
 
 function repoRoot(): string
@@ -91,4 +96,20 @@ function table(string $path): array
 function callChem(string $name, array $args): mixed
 {
     return [ChemProps::class, $name](...$args);
+}
+
+/** Run a PHP child process. @return array{int, string} the exit code and the output */
+function child(array $args, array $env): array
+{
+    $cmd = array_merge([PHP_BINARY, '-d', 'ffi.enable=1', '-d', 'error_reporting=-1', '-d', 'display_errors=1'], $args);
+    $proc = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['redirect', 1]], $pipes, repoRoot(), $env);
+    $out = (string) stream_get_contents($pipes[1]);
+    fclose($pipes[1]);
+    return [proc_close($proc), $out];
+}
+
+function libraryPath(): string
+{
+    $lib = getenv('RICEMATH_CHEM_PROPS_LIB');
+    return is_string($lib) && $lib !== '' ? $lib : repoRoot() . '/target/release/libricemath_chem_props_capi.so';
 }
