@@ -162,7 +162,7 @@ Module Program
         Dim page As String = File.ReadAllText(Path.Combine(root, "vb/README.md"))
         Dim names As New HashSet(Of String)
         For Each m As Match In Regex.Matches(page, "^\| `?([A-Z][A-Za-z0-9]*)`? \|", RegexOptions.Multiline)
-            names.Add(m.Groups(1).Value)
+            If m.Groups(1).Value <> "Function" Then names.Add(m.Groups(1).Value)
         Next
         Check(names.Count > 50, "the table of the page has few lines: " & names.Count)
         For Each n As String In names
