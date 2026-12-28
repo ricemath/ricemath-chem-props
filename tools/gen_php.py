@@ -92,10 +92,10 @@ def declarations(root: Path) -> str:
             for ln in text.splitlines()
             if not ln.lstrip().startswith("#") and ln.strip() not in ('extern "C" {', "}")
         ]
-        for stmt in "\n".join(lines).split(";"):
+        for stmt in re.findall(r"[^;{}]*\{[^}]*\}[^;]*;|[^;{}]+;", "\n".join(lines)):
             flat = " ".join(stmt.split())
-            if flat and flat + ";" not in seen:
-                seen.append(flat + ";")
+            if flat and flat not in seen:
+                seen.append(flat)
     return "\n".join(seen) + "\n"
 
 
