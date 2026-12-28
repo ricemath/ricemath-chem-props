@@ -8,38 +8,23 @@ fn read(path: &str) -> Option<String> {
 }
 
 #[test]
-fn nuget_workflow_publishes_only_on_version_tags_with_pinned_actions() {
-    // Given nuget.yml, when read, then only a v* tag publishes, each action has a full commit id
-    // and no uses line names a workflow of another repository.
+fn nuget_workflow_uploads_the_artifact_and_has_no_publish_step_and_no_key() {
+    // Given nuget.yml, when read, then it uploads nuget-package, has no publish step or key, and each
+    // action has a full commit id.
     let Some(nuget) = read(".github/workflows/nuget.yml") else {
         return;
     };
-    let release = read(".github/workflows/c-release.yml").unwrap();
-    let targets = |text: &str| {
-        text.lines()
-            .filter_map(|line| line.trim().strip_prefix("- target: ").map(str::to_owned))
-            .collect::<Vec<_>>()
-    };
-    // The C release adds Windows on ARM64 and level builds of the same targets.
-    let mut release_targets = targets(&release);
-    release_targets.retain(|target| target != "aarch64-pc-windows-msvc");
-    release_targets.dedup_by(|b, a| a == b);
-    let mut seen = Vec::new();
-    release_targets.retain(|target| {
-        let new = !seen.contains(target);
-        seen.push(target.clone());
-        new
-    });
-    assert_eq!(targets(&nuget), release_targets);
-    assert!(nuget.contains("tags: ['v*']"));
-    assert!(nuget.contains("workflow_dispatch:"));
-    assert!(nuget.contains("environment: nuget"));
-    assert_eq!(nuget.matches("environment:").count(), 1);
-    assert!(
-        nuget.contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
-    );
-    assert!(nuget.contains("is not set in the environment nuget"));
-    assert!(nuget.contains("already on NuGet"));
+    assert!(nuget.contains("name: nuget-package"));
+    assert!(nuget.contains("bash csharp/pack.sh target/csharp/native"));
+    for word in [
+        "nuget push",
+        "secrets.",
+        "environment:",
+        "NUGET_API_KEY",
+        "api-key",
+    ] {
+        assert!(!nuget.contains(word), "{word}");
+    }
     for line in nuget.lines() {
         let line = line.trim().trim_start_matches("- ");
         if let Some(action) = line.strip_prefix("uses: ") {
@@ -50,6 +35,20 @@ fn nuget_workflow_publishes_only_on_version_tags_with_pinned_actions() {
             assert!(revision.bytes().all(|byte| byte.is_ascii_hexdigit()));
         }
     }
+}
+
+#[test]
+fn gate_runs_the_pack_script_and_the_script_replays_from_the_package() {
+    // Given tools/gate.sh and csharp/pack.sh, when read, then the gate runs the script and the
+    // script makes the package and replays the fixtures from it.
+    let Some(gate) = read("tools/gate.sh") else {
+        return;
+    };
+    assert!(gate.contains("\nbash csharp/pack.sh\n"));
+    let pack = read("csharp/pack.sh").unwrap();
+    assert!(pack.contains("dotnet pack csharp/src"));
+    assert!(pack.contains("dotnet restore \"$out/pkgtest\" --source \"$out/pkg\""));
+    assert!(pack.contains("PackageReplay.dll"));
 }
 
 #[test]
