@@ -76,7 +76,9 @@ def read_functions(root: Path) -> list[Func]:
                         message = f"cannot read parameter {raw!r}"
                         raise ValueError(message)
                     params.append(Param(got.group(1), bool(got.group(2)), got.group(3)))
-            funcs.append(Func(match.group(2), "char" in match.group(1), tuple(params), match.group(4)))
+            funcs.append(
+                Func(match.group(2), "char" in match.group(1), tuple(params), match.group(4))
+            )
     return funcs
 
 
@@ -138,29 +140,28 @@ def add_input(func: Func, index: int, body: Body) -> None:
         body.prep.append(f"${var}C = Native::measured($ffi, '{p.ctype}', ${var});")
         body.args.append(f"${var}C")
     elif p.pointer:
-        add_array(func, p, has_len, body)
+        add_array(func, p, body, has_len=has_len)
     else:
         body.sig.append(f"float ${var}")
         body.args.append(f"${var}")
 
 
-def add_array(func: Func, p: Param, has_len: bool, body: Body) -> None:
+def add_array(func: Func, p: Param, body: Body, *, has_len: bool) -> None:
     """Add an array input: a list with a length argument, or a fixed or propagate array."""
     var = camel(p.name)
     ctype = scalar_type(p.ctype)
     if "propagate" in func.base and p.name in ("x", "u", "r"):
-        count = f"Native::count({func.doc!r})"
+        count = str(value_count(func))
         if p.name == "r":
             body.sig.append(f"?array ${var} = null")
             size = f"{count} * {count}"
             body.prep.append(
-                f"${var}C = ${var} === null ? null : Native::array($ffi, '{ctype}', ${var}, {size}, '{var}');"
+                f"${var}C = ${var} === null ? null"
+                f" : Native::array($ffi, '{ctype}', ${var}, {size}, '{var}');"
             )
         else:
             body.sig.append(f"array ${var}")
-            body.prep.append(
-                f"${var}C = Native::array($ffi, '{ctype}', ${var}, {count}, '{var}');"
-            )
+            body.prep.append(f"${var}C = Native::array($ffi, '{ctype}', ${var}, {count}, '{var}');")
         body.args.append(f"${var}C")
         return
     body.sig.append(f"array ${var}")
@@ -171,6 +172,15 @@ def add_array(func: Func, p: Param, has_len: bool, body: Body) -> None:
         size = fixed_length(func.base)
         body.prep.append(f"${var}C = Native::array($ffi, '{ctype}', ${var}, {size}, '{var}');")
         body.args.append(f"${var}C")
+
+
+def value_count(func: Func) -> int:
+    """Return the number of input values of a propagate call, read from its comment."""
+    match = re.search(r"(\d+) values?", func.doc)
+    if not match:
+        message = f"no value count in the comment of {func.name}"
+        raise ValueError(message)
+    return int(match.group(1))
 
 
 def method(func: Func) -> str:
@@ -187,17 +197,23 @@ def method(func: Func) -> str:
             add_input(func, index, body)
     kind = next(p for p in outs if p.name == "out").ctype
     ret, make, fetch = output(kind, func)
-    lines = [f"    /** {doc} */", f"    public static function {name}({', '.join(body.sig)}): {ret}", "    {"]
+    lines = [
+        f"    /** {doc} */",
+        f"    public static function {name}({', '.join(body.sig)}): {ret}",
+        "    {",
+    ]
     lines.append("        $ffi = Native::ffi();")
     lines += [f"        {ln}" for ln in body.prep]
     lines.append(f"        $out = $ffi->new('{make}[1]');")
     call = [*body.args, "$out"]
     if any(p.name == "gradient" for p in outs):
         grad = scalar_type(kind)
-        lines.append(f"        $gradient = $ffi->new('{grad}[' . Native::count({func.doc!r}) . ']');")
+        lines.append(f"        $gradient = $ffi->new('{grad}[{value_count(func)}]');")
         call.append("$gradient")
     lines.append("        $detail = $ffi->new('RmChempropsErrorDetail[1]');")
-    lines.append(f"        Native::check($ffi->{func.name}({', '.join([*call, '$detail'])}), $detail);")
+    lines.append(
+        f"        Native::check($ffi->{func.name}({', '.join([*call, '$detail'])}), $detail);"
+    )
     lines.append(f"        return {fetch};")
     return "\n".join([*lines, "    }"])
 
@@ -293,7 +309,10 @@ def table(root: Path, funcs: list[Func]) -> str:
         key = group_key(func.base)
         groups.setdefault(key, []).append(f"`{camel(func.base)}`")
         firsts.setdefault(key, func)
-    rows = ["| PHP methods | What it does | Inputs, with units | Result, with unit |", "|---|---|---|---|"]
+    rows = [
+        "| PHP methods | What it does | Inputs, with units | Result, with unit |",
+        "|---|---|---|---|",
+    ]
     for key, names in groups.items():
         body = docs.get(key, "")
         first = firsts[key]
