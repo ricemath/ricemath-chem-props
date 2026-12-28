@@ -168,6 +168,20 @@ echo "replay f32 rows {$c32[0]} error rows {$c32[1]}\n";
 if ($c64[0] < 1000 || $c32[0] < 1000 || $c64[1] === 0) {
     $failures[] = 'too few rows replayed';
 }
+$replayed = [];
+foreach (['values.tsv', 'values_f32.tsv'] as $file) {
+    foreach (table(repoRoot() . '/tests/fixtures/' . $file) as $row) {
+        $replayed[$row[0]] = true;
+    }
+}
+$inData = (string) file_get_contents(repoRoot() . '/tests/data/inverse.tsv') . (string) file_get_contents(repoRoot() . '/tests/data/mixture.tsv');
+foreach (array_keys($header) as $name) {
+    $base = substr($name, strlen('rm_chemprops_'));
+    if (preg_match('/(_f32|_u|_propagate)$/', $base) || isset($replayed[$base]) || str_contains($inData, "\n" . $base . "\t")) {
+        continue;
+    }
+    echo "no replay data: $base (the data of the Java tests has no row for it)\n";
+}
 if ($failures !== []) {
     fail('replay', $failures);
 }

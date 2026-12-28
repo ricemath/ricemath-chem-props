@@ -102,6 +102,12 @@ It gives a `Propagated` object with `result` (a `MeasuredResult`) and the `gradi
 - The names of the inputs are lowerCamelCase in PHP: `eps_k` is `$epsK`, `t_ref` is `$tRef`.
 - `version()` gives the version text of the C library.
 
+## Functions without a PHP method
+
+The C library has no call for the whole-column (`batch`) functions of the Rust crate. They have no PHP method. Call the single-value method in a loop.
+
+Not in this language: batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch
+
 ## Functions
 
 Each line is one function. The `F32` form and the `U` and `Propagate` forms share its line.
