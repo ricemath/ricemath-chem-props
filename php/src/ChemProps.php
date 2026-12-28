@@ -6,8 +6,6 @@ declare(strict_types=1);
 
 namespace RiceMath\ChemProps;
 
-use FFI;
-
 /** The functions of the C library. */
 final class ChemProps
 {
@@ -22,14 +20,14 @@ final class ChemProps
     public static function errorKindName(int $code): string
     {
         $ffi = Native::ffi();
-        return FFI::string($ffi->rm_chemprops_error_kind_name($code));
+        return (string) $ffi->rm_chemprops_error_kind_name($code);
     }
 
     /** Returns the static zero-terminated crate version, without units. */
     public static function version(): string
     {
         $ffi = Native::ffi();
-        return FFI::string($ffi->rm_chemprops_version());
+        return (string) $ffi->rm_chemprops_version();
     }
 
     /** Checks `InChIKey` syntax; output is dimensionless (0 or 1). */
@@ -1592,7 +1590,7 @@ final class ChemProps
     public static function noteText(int $note): string
     {
         $ffi = Native::ffi();
-        return FFI::string($ffi->rm_chemprops_note_text($note));
+        return (string) $ffi->rm_chemprops_note_text($note);
     }
 
     /** Uncertain `cg_tc`; one measured number per input; result in K. */

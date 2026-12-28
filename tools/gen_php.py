@@ -238,7 +238,7 @@ def text_method(func: Func, name: str, doc: str) -> str:
     sig = ", ".join(f"int ${camel(p.name)}" for p in func.params)
     args = ", ".join(f"${camel(p.name)}" for p in func.params)
     if func.returns_text:
-        ret, expr = "string", f"FFI::string($ffi->{func.name}({args}))"
+        ret, expr = "string", f"(string) $ffi->{func.name}({args})"
     else:
         ret, expr = "int", f"$ffi->{func.name}({args})"
     return "\n".join(
@@ -264,8 +264,6 @@ def wrapper_class(funcs: list[Func]) -> str:
         "",
         "namespace RiceMath\\ChemProps;",
         "",
-        "use FFI;",
-        "",
         "/** The functions of the C library. */",
         "final class ChemProps",
         "{",
@@ -290,8 +288,8 @@ def field(body: str, label: str) -> str:
 
 
 def group_key(base: str) -> str:
-    """Return the name that the plain, f32, uncertain and propagate forms share."""
-    return re.sub(r"(_f32)?(_u|_propagate)?(_f32)?$", "", base)
+    """Return the name that a function and its f32 form share."""
+    return base.removesuffix("_f32")
 
 
 def cell(text: str) -> str:
