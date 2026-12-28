@@ -295,8 +295,8 @@ def dispatch_file(funcs: list[Func]) -> str:
     """Return the replay table of the tests."""
     lines = [BANNER, "@testable import RiceMathChemProps\n"]
     for single, label in ((False, "Double"), (True, "Float")):
-        lines.append(f"func replayTable{label}() -> [String: (ReplayArgs) throws -> Double] {{")
-        lines.append("    var table: [String: (ReplayArgs) throws -> Double] = [:]")
+        head = f"func replayTable{label}() -> [String: (ReplayArgs) throws -> Double] {{"
+        lines.extend((head, "    var table: [String: (ReplayArgs) throws -> Double] = [:]"))
         for func in funcs:
             wanted = func.form == "plain" and func.single == single
             if wanted and func.base not in HAND_WRITTEN and not any(
@@ -316,10 +316,14 @@ def propagate_table(funcs: list[Func]) -> list[str]:
         if func.form == "propagate" and not func.single and func.args[0].kind == "array":
             name = swift_name(func.base) + "Propagate"
             call = f"try {name}(x, [Double](repeating: 0, count: x.count))"
-            lines.append(f'    table["{func.base}"] = {{ x in')
-            lines.append(f"        let p = {call}")
-            lines.append("        return [p.result.value] + p.gradient")
-            lines.append("    }")
+            lines.extend(
+                (
+                    f'    table["{func.base}"] = {{ x in',
+                    f"        let p = {call}",
+                    "        return [p.result.value] + p.gradient",
+                    "    }",
+                )
+            )
     return [*lines, "    return table", "}", ""]
 
 
