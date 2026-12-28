@@ -71,7 +71,7 @@ private fun header(file: String): List<CFunction> {
     }.toList()
 }
 
-private fun wrapperMethods(): List<Method> = facade.methods.filter { Modifier.isStatic(it.modifiers) }
+private fun wrapperMethods(): List<Method> = facade.methods.filter { Modifier.isStatic(it.modifiers) && !it.isSynthetic }
 
 // ---- coverage ----
 
@@ -371,13 +371,13 @@ private fun block(text: String, from: Int, fence: String): String {
     val start = text.indexOf(fence, from)
     if (start < 0) fail("the page has no block $fence")
     val body = start + fence.length
-    return text.substring(body, text.indexOf("\n```", body)).strip()
+    return text.substring(body, text.indexOf("\n```", body)).trim()
 }
 
 private fun page() {
     val readme = Files.readString(root.resolve("kotlin/README.md"))
     if (readme.contains("<!-- package: in preparation -->")) fail("the page says the package is in preparation")
-    val source = Files.readString(root.resolve("kotlin/src/test/kotlin/Example.kt")).strip()
+    val source = Files.readString(root.resolve("kotlin/src/test/kotlin/Example.kt")).trim()
     if (block(readme, 0, "```kotlin\n") != source) fail("the example of the page is not Example.kt")
     val printsAt = readme.indexOf("It prints:")
     if (printsAt < 0) fail("the page has no 'It prints:'")
@@ -390,7 +390,7 @@ private fun page() {
     } finally {
         System.setOut(saved)
     }
-    val output = buffer.toString(Charsets.UTF_8).strip()
+    val output = buffer.toString(Charsets.UTF_8).trim()
     if (output != expected) fail("the example printed:\n$output\nthe page says:\n$expected")
     for (name in wrapperMethods().map { it.name }.toSortedSet()) {
         if (!readme.contains("| `$name` |")) fail("the page has no table line for $name")
