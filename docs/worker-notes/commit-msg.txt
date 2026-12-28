@@ -1,0 +1,7 @@
+CHEMPROPS-SWIFT-1: Swift package over the C library, tests, gate and page
+
+Add swift/Package.swift, the C system library target, the generated wrappers
+(tools/gen_swift.py), XCTest tests (replay, coverage, errors, threads, uncertain),
+swift/gate.sh and the page swift/README.md.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
