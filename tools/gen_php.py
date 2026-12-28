@@ -210,11 +210,13 @@ def method(func: Func) -> str:
         grad = scalar_type(kind)
         lines.append(f"        $gradient = $ffi->new('{grad}[{value_count(func)}]');")
         call.append("$gradient")
-    lines.append("        $detail = $ffi->new('RmChempropsErrorDetail[1]');")
-    lines.append(
-        f"        Native::check($ffi->{func.name}({', '.join([*call, '$detail'])}), $detail);"
+    lines.extend(
+        (
+            "        $detail = $ffi->new('RmChempropsErrorDetail[1]');",
+            f"        Native::check($ffi->{func.name}({', '.join([*call, '$detail'])}), $detail);",
+            f"        return {fetch};",
+        )
     )
-    lines.append(f"        return {fetch};")
     return "\n".join([*lines, "    }"])
 
 
