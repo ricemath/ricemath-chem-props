@@ -455,21 +455,18 @@ const end = gate.indexOf('step "C library: header is generated"', start);
 assert.ok(start >= 0 && end > start, 'Ada gate steps must exist');
 const steps = gate.slice(start, end);
 
-test('Given no gprbuild, when Ada gate steps run, then all five steps skip', () => {
+test('Given no gprbuild, when Ada gate steps run, then gate fails and names the tool', () => {
   const bin = mkdtempSync(join(tmpdir(), 'chemprops-ada-gate-'));
   // Other Ada tools must not run when the project builder is absent.
   for (const tool of ['gnatformat', 'gnatcheck', 'gnatprove', 'gprls']) {
     writeFileSync(join(bin, tool), '#!/bin/bash\nexit 79\n', { mode: 0o755 });
   }
   const result = spawnSync('/bin/bash', ['-c',
-    `set -euo pipefail\nstep() { :; }\n${steps}\necho 'GATE GREEN'\n`,
+    `set -euo pipefail\nstep() { :; }\nfail() { echo "ERROR: $*" >&2; exit 1; }\n${steps}\necho 'GATE GREEN'\n`,
   ], { env: { PATH: bin }, encoding: 'utf8', timeout: 1000 });
   assert.equal(result.error, undefined);
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.equal(result.stdout, [
-    'SKIPPED: gprbuild', 'SKIPPED: gnatformat', 'SKIPPED: gnatcheck',
-    'SKIPPED: gnatprove', 'SKIPPED: aunit', 'GATE GREEN', '',
-  ].join('\n'));
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /gprbuild/);
 });
 ADA_GATE_TEST
 
@@ -488,7 +485,7 @@ step "Ada: build with warnings as errors (ada/)"
 if ada_tool gprbuild; then
   gprbuild -j2 -p -q -P ada/ricemath_chem_props.gpr
 else
-  echo "SKIPPED: gprbuild"
+  fail "gprbuild is missing: install the package gprbuild to build and test the Ada package"
 fi
 
 step "Ada: gnatformat --check"
