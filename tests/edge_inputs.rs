@@ -46,8 +46,8 @@ fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<
 }
 
 /// The values of a batch when each lane is a value; the first lane error otherwise.
-fn lanes(out: &[Result<f64, Error>]) -> Result<Vec<f64>, Error> {
-    out.iter().copied().collect()
+fn lanes(out: &[Result<f64, Error>]) -> Result<Vec<f64>, String> {
+    out.iter().map(|x| x.map_err(|e| format!("{e:?}"))).collect()
 }
 
 /// Puts each special value in each argument, alone and in two arguments at the same time.
@@ -245,15 +245,15 @@ fn record_and_batch_calls() {
         };
         dippr_100_batch(a = 2.0, b = 0.5, c = 0.001, t1 = 300.0, t2 = 400.0) => {
             let mut out = [Ok(0.0); 2];
-            dippr_100_batch(&[a, b, c, 0.0, 0.0], &[t1, t2], &mut out).map(|()| lanes(&out))
+            dippr_100_batch(&[a, b, c, 0.0, 0.0], &[t1, t2], &mut out).map_err(|e| format!("{e:?}")).and_then(|()| lanes(&out))
         };
         nasa7_cp_r_batch(a = 3.0, b = 0.001, c = 1e-6, t1 = 300.0, t2 = 400.0) => {
             let mut out = [Ok(0.0); 2];
-            nasa7_cp_r_batch(&[a, b, c, 0.0, 0.0, 100.0, 2.0], &[t1, t2], &mut out).map(|()| lanes(&out))
+            nasa7_cp_r_batch(&[a, b, c, 0.0, 0.0, 100.0, 2.0], &[t1, t2], &mut out).map_err(|e| format!("{e:?}")).and_then(|()| lanes(&out))
         };
         shomate_cp_batch(a = 30.0, b = 1.0, c = 2.0, t1 = 300.0, t2 = 400.0) => {
             let mut out = [Ok(0.0); 2];
-            shomate_cp_batch(&[a, b, c, 3.0, 0.1, 4.0, 5.0, 6.0], &[t1, t2], &mut out).map(|()| lanes(&out))
+            shomate_cp_batch(&[a, b, c, 3.0, 0.1, 4.0, 5.0, 6.0], &[t1, t2], &mut out).map_err(|e| format!("{e:?}")).and_then(|()| lanes(&out))
         };
     }
 }

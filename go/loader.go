@@ -151,7 +151,7 @@ func RecordEval[T Float](record *Record[T], t T) (T, error) {
 	if err := checkArgument("t", float64(t), true); err != nil {
 		return 0, err
 	}
-	if float64(t) < record.Tmin || float64(t) > record.Tmax {
+	if !(float64(t) >= record.Tmin && float64(t) <= record.Tmax) {
 		return 0, &InvalidInputError{Name: "t", Reason: "must be in the record temperature range"}
 	}
 	result, err := recordDispatch(record.Form, record.Coefficients, float64(t))
