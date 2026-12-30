@@ -35,7 +35,7 @@ async def _run_probe() -> bytes:
     process = await asyncio.create_subprocess_exec(
         sys.executable,
         str(PROBE),
-        env={**os.environ, "PYTHONPATH": str(PROBE.parent.parent)},
+        env=os.environ | {"PYTHONPATH": str(PROBE.parent.parent)},
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
     )
