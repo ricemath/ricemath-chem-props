@@ -404,3 +404,23 @@ fn emit_plain_api_snapshot() {
     }
     std::io::stdout().write_all(output.as_bytes()).unwrap();
 }
+
+// not here: batch_kernel: gives a text and has no numbers
+// not here: force_scalar_kernel: a switch with no numbers; the batch tests cover both kernels
+// not here: is_inchikey: takes a text only
+// not here: error_kind: helper of the C and binding layers; it maps an error to a code
+// not here: error_kind_name: helper of the C and binding layers; it gives a text
+// not here: note_text: helper of the C and binding layers; it gives a text
+// not here: version: helper of the C and binding layers; it gives a text
+
+#[test]
+fn libm_version_is_exact() {
+    // Given Cargo.toml, when it is read, then libm is fixed to the version of the stored results.
+    let manifest = read("Cargo.toml");
+    let line = manifest
+        .lines()
+        .find(|line| line.trim_start().starts_with("libm"))
+        .expect("Cargo.toml names libm");
+    assert!(line.contains("\"=0.2.16\""), "libm is not exact: {line}");
+    assert!(!manifest.contains("force-soft-floats"));
+}

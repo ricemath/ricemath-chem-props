@@ -15,6 +15,7 @@ use std::panic::catch_unwind;
 // not here: error_kind_name: C and binding helper that gives a text
 // not here: note_text: C and binding helper that gives a text
 // not here: version: C and binding helper that gives a text
+// not here: new: constructor of Compound; it takes a text, an optional key and a whole number id
 
 const SPECIAL: [f64; 12] = [
     f64::NAN,
