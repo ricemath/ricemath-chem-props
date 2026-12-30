@@ -13,16 +13,13 @@ fn gate_scope_self_test_passes() {
         eprintln!("SKIP gate_scope: tools/gate_scope.py is not in this package");
         return;
     }
-    let output = match Command::new("python3")
+    let Ok(output) = Command::new("python3")
         .args(["-I", "tools/gate_scope.py", "--self-test"])
         .current_dir(root)
         .output()
-    {
-        Ok(output) => output,
-        Err(_) => {
-            eprintln!("SKIP gate_scope: python3 is not installed");
-            return;
-        }
+    else {
+        eprintln!("SKIP gate_scope: python3 is not installed");
+        return;
     };
     let text = String::from_utf8_lossy(&output.stdout);
     assert!(
