@@ -25,7 +25,10 @@ fn ada_authors_are_final() {
 fn ada_maintainers_are_final() {
     // Given the Ada package file, when read, then maintainers is exactly the final contact.
     let Some(text) = alire() else { return };
-    let lines: Vec<&str> = text.lines().filter(|l| l.starts_with("maintainers")).collect();
+    let lines: Vec<&str> = text
+        .lines()
+        .filter(|l| l.starts_with("maintainers"))
+        .collect();
     assert_eq!(
         lines,
         vec!["maintainers = [\"Kevin J. Rice <info@ricemath.com>\"]"]
