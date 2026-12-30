@@ -1,0 +1,1 @@
+Release workflows: cpan.yml installs cpanminus with PERL5LIB and PATH, compares the v of tag and tarball; maven.yml uses setup-java 25 (temurin) in each Java job; new test tests/workflow_programs.rs. No fault found in release.yml, npm.yml, wheels.yml, nuget.yml.
