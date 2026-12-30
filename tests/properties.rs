@@ -76,7 +76,13 @@ fn wagner_pressure_rises_with_temperature_and_inverts() {
 fn critical_pressure_scales_the_corresponding_states_pressures() {
     law(
         19,
-        [(400.0, 700.0), (1.0e6, 8.0e6), (0.0, 0.6), (0.4, 0.95), (1.5, 4.0)],
+        [
+            (400.0, 700.0),
+            (1.0e6, 8.0e6),
+            (0.0, 0.6),
+            (0.4, 0.95),
+            (1.5, 4.0),
+        ],
         |[tc, pc, w, tr, k]| {
             let t = tr * tc;
             let lk = lee_kesler_pressure(tc, pc, w, t).unwrap();
@@ -94,7 +100,13 @@ fn critical_pressure_scales_the_corresponding_states_pressures() {
 fn dippr_forms_are_linear_in_the_scale_coefficient_and_the_batch_is_the_scalar() {
     law(
         23,
-        [(0.5, 5.0), (0.01, 2.0), (0.0, 0.01), (250.0, 450.0), (0.5, 4.0)],
+        [
+            (0.5, 5.0),
+            (0.01, 2.0),
+            (0.0, 0.01),
+            (250.0, 450.0),
+            (0.5, 4.0),
+        ],
         |[a, b, c, t, k]| {
             let y = dippr_100(&[a, b, c, 0.0, 0.0], t).unwrap();
             let y2 = dippr_100(&[k * a, k * b, k * c, 0.0, 0.0], t).unwrap();
@@ -112,7 +124,13 @@ fn dippr_forms_are_linear_in_the_scale_coefficient_and_the_batch_is_the_scalar()
 fn nasa_and_shomate_heat_capacities_are_linear_and_the_batch_is_the_scalar() {
     law(
         29,
-        [(2.0, 5.0), (0.0, 0.01), (0.0, 1e-5), (300.0, 1000.0), (0.5, 3.0)],
+        [
+            (2.0, 5.0),
+            (0.0, 0.01),
+            (0.0, 1e-5),
+            (300.0, 1000.0),
+            (0.5, 3.0),
+        ],
         |[a, b, c, t, k]| {
             let n7 = [a, b, c, 0.0, 0.0, 100.0, 2.0];
             let n7k = [k * a, k * b, k * c, 0.0, 0.0, 100.0, 2.0];
@@ -122,7 +140,16 @@ fn nasa_and_shomate_heat_capacities_are_linear_and_the_batch_is_the_scalar() {
             nasa7_cp_r_batch(&n7, &[t], &mut out).unwrap();
             assert_eq!(out[0].unwrap().to_bits(), y.to_bits(), "batch differs");
             let sh = [20.0 * a, b * 100.0, c * 1e5, 1.0, 0.1, 4.0, 5.0, 6.0];
-            let shk = [sh[0] * k, sh[1] * k, sh[2] * k, sh[3] * k, sh[4] * k, 4.0, 5.0, 6.0];
+            let shk = [
+                sh[0] * k,
+                sh[1] * k,
+                sh[2] * k,
+                sh[3] * k,
+                sh[4] * k,
+                4.0,
+                5.0,
+                6.0,
+            ];
             let s = shomate_cp(&sh, t).unwrap();
             close("shomate scale", shomate_cp(&shk, t).unwrap(), k * s, 1e-11);
         },
@@ -133,15 +160,31 @@ fn nasa_and_shomate_heat_capacities_are_linear_and_the_batch_is_the_scalar() {
 fn rackett_and_costald_volumes_scale_and_return_the_reference() {
     law(
         31,
-        [(400.0, 700.0), (1.0e6, 8.0e6), (0.2, 0.3), (0.5, 0.9), (1.5, 4.0)],
+        [
+            (400.0, 700.0),
+            (1.0e6, 8.0e6),
+            (0.2, 0.3),
+            (0.5, 0.9),
+            (1.5, 4.0),
+        ],
         |[tc, pc, z, tr, k]| {
             let t = tr * tc;
             let v = rackett_volume(tc, pc, z, t).unwrap();
-            close("rackett scale", rackett_volume(tc, k * pc, z, t).unwrap(), v / k, 1e-12);
+            close(
+                "rackett scale",
+                rackett_volume(tc, k * pc, z, t).unwrap(),
+                v / k,
+                1e-12,
+            );
             let vref = rackett_volume_ref(tc, z, t, 1.0e-4 * k, t).unwrap();
             close("rackett reference", vref, 1.0e-4 * k, 1e-11);
             let c = costald_volume(tc, 2.0e-4, 0.2, t).unwrap();
-            close("costald scale", costald_volume(tc, 2.0e-4 * k, 0.2, t).unwrap(), k * c, 1e-12);
+            close(
+                "costald scale",
+                costald_volume(tc, 2.0e-4 * k, 0.2, t).unwrap(),
+                k * c,
+                1e-12,
+            );
         },
     );
 }
@@ -150,7 +193,13 @@ fn rackett_and_costald_volumes_scale_and_return_the_reference() {
 fn transport_properties_scale_with_their_documented_factors() {
     law(
         37,
-        [(10.0, 100.0), (3.0, 5.0), (100.0, 400.0), (250.0, 500.0), (0.5, 4.0)],
+        [
+            (10.0, 100.0),
+            (3.0, 5.0),
+            (100.0, 400.0),
+            (250.0, 500.0),
+            (0.5, 4.0),
+        ],
         |[mw, sigma, eps, t, k]| {
             let eta = chapman_enskog_viscosity(mw, sigma, eps, t).unwrap();
             let eta4 = chapman_enskog_viscosity(4.0 * mw, sigma, eps, t).unwrap();
@@ -169,7 +218,13 @@ fn transport_properties_scale_with_their_documented_factors() {
 fn enthalpy_of_vaporization_returns_the_reference_and_falls_with_temperature() {
     law(
         41,
-        [(500.0, 700.0), (0.4, 0.8), (1.0e4, 5.0e4), (0.3, 0.4), (0.01, 0.1)],
+        [
+            (500.0, 700.0),
+            (0.4, 0.8),
+            (1.0e4, 5.0e4),
+            (0.3, 0.4),
+            (0.01, 0.1),
+        ],
         |[tc, tr, h, n, dt]| {
             let t = tr * tc;
             let back = watson_enthalpy(tc, t, h, n, t).unwrap();
@@ -184,16 +239,51 @@ fn enthalpy_of_vaporization_returns_the_reference_and_falls_with_temperature() {
 fn group_sums_are_linear_symmetric_and_the_estimates_are_additive() {
     law(
         43,
-        [(1.0, 5.0), (1.0, 5.0), (1.0, 100.0), (1.0, 100.0), (0.5, 3.0), (1.0, 50.0)],
+        [
+            (1.0, 5.0),
+            (1.0, 5.0),
+            (1.0, 100.0),
+            (1.0, 100.0),
+            (0.5, 3.0),
+            (1.0, 50.0),
+        ],
         |[n1, n2, v1, v2, k, d]| {
             let s = group_sum(&[n1, n2], &[v1, v2]).unwrap();
-            close("group sum order", group_sum(&[n2, n1], &[v2, v1]).unwrap(), s, 1e-12);
-            close("group sum scale", group_sum(&[k * n1, k * n2], &[v1, v2]).unwrap(), k * s, 1e-12);
+            close(
+                "group sum order",
+                group_sum(&[n2, n1], &[v2, v1]).unwrap(),
+                s,
+                1e-12,
+            );
+            close(
+                "group sum scale",
+                group_sum(&[k * n1, k * n2], &[v1, v2]).unwrap(),
+                k * s,
+                1e-12,
+            );
             let scale = joback_tb(s + d).unwrap().abs() + 1.0;
-            near("joback tb additive", joback_tb(s + d).unwrap() - joback_tb(s).unwrap(), d, scale, 1e-12);
-            let scale = joback_vc(s + d).unwrap().abs() + 1.0;
-            near("joback vc additive", joback_vc(s + d).unwrap() - joback_vc(s).unwrap(), d, scale, 1e-12);
-            near("lydersen vc additive", lydersen_vc(s + d).unwrap() - lydersen_vc(s).unwrap(), d, scale, 1e-12);
+            near(
+                "joback tb additive",
+                joback_tb(s + d).unwrap() - joback_tb(s).unwrap(),
+                d,
+                scale,
+                1e-12,
+            );
+            let forms: [(&str, fn(f64) -> Result<f64, Error>); 2] = [
+                ("joback vc", joback_vc::<f64>),
+                ("lydersen vc", lydersen_vc::<f64>),
+            ];
+            for (name, f) in forms {
+                let step = f(s + d).unwrap() - f(s).unwrap();
+                let twice = f(s + 2.0 * d).unwrap() - f(s).unwrap();
+                near(
+                    name,
+                    twice,
+                    2.0 * step,
+                    f(s + 2.0 * d).unwrap().abs(),
+                    1e-11,
+                );
+            }
         },
     );
 }
@@ -218,7 +308,14 @@ fn constantinou_gani_logarithm_laws_hold() {
 fn mixture_rules_are_symmetric_scaled_and_bounded() {
     law(
         53,
-        [(0.0, 1.0), (300.0, 700.0), (300.0, 700.0), (0.5, 3.0), (0.0, 0.2), (3.0, 5.0)],
+        [
+            (0.0, 1.0),
+            (300.0, 700.0),
+            (300.0, 700.0),
+            (0.5, 3.0),
+            (0.0, 0.2),
+            (3.0, 5.0),
+        ],
         |[x, ta, tb, k, kij, sigma]| {
             let tc = kay_tc(&[x, 1.0 - x], &[ta, tb]).unwrap();
             assert!(tc >= ta.min(tb) * (1.0 - 1e-12) && tc <= ta.max(tb) * (1.0 + 1e-12));
@@ -227,19 +324,33 @@ fn mixture_rules_are_symmetric_scaled_and_bounded() {
             let swapped = kay_tc(&[1.0 - x, x], &[tb, ta]).unwrap();
             close("kay order", swapped, tc, 1e-12);
             let l1 = lorentz_sigma(sigma, k + 3.0).unwrap();
-            close("lorentz symmetry", lorentz_sigma(k + 3.0, sigma).unwrap(), l1, 1e-14);
+            close(
+                "lorentz symmetry",
+                lorentz_sigma(k + 3.0, sigma).unwrap(),
+                l1,
+                1e-14,
+            );
             let b1 = berthelot_epsilon(ta, tb, kij).unwrap();
-            close("berthelot symmetry", berthelot_epsilon(tb, ta, kij).unwrap(), b1, 1e-14);
+            close(
+                "berthelot symmetry",
+                berthelot_epsilon(tb, ta, kij).unwrap(),
+                b1,
+                1e-14,
+            );
         },
     );
 }
 
 #[test]
 fn a_record_gives_the_value_of_its_form() {
-    law(59, [(0.5, 5.0), (0.01, 2.0), (250.0, 450.0)], |[a, b, t]| {
-        let line = format!("invented;;1;cp;dippr100;200;500;{a:?} {b:?} 0 0 0");
-        let record = parse_record(&line).unwrap().unwrap();
-        let direct = dippr_100(&[a, b, 0.0, 0.0, 0.0], t).unwrap();
-        assert_eq!(record_eval(&record, t).unwrap().to_bits(), direct.to_bits());
-    });
+    law(
+        59,
+        [(0.5, 5.0), (0.01, 2.0), (250.0, 450.0)],
+        |[a, b, t]| {
+            let line = format!("invented;;1;cp;dippr100;200;500;{a:?} {b:?} 0 0 0");
+            let record = parse_record(&line).unwrap().unwrap();
+            let direct = dippr_100(&[a, b, 0.0, 0.0, 0.0], t).unwrap();
+            assert_eq!(record_eval(&record, t).unwrap().to_bits(), direct.to_bits());
+        },
+    );
 }

@@ -48,7 +48,9 @@ fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<
 
 /// The values of a batch when each lane is a value; the first lane error otherwise.
 fn lanes(out: &[Result<f64, Error>]) -> Result<Vec<f64>, String> {
-    out.iter().map(|x| x.map_err(|e| format!("{e:?}"))).collect()
+    out.iter()
+        .map(|x| x.map_err(|e| format!("{e:?}")))
+        .collect()
 }
 
 /// Puts each special value in each argument, alone and in two arguments at the same time.
@@ -235,7 +237,9 @@ fn inverse_functions() {
 
 #[test]
 fn record_and_batch_calls() {
-    let base = parse_record("invented;;1;cp;dippr100;200;500;2 0.5 0 0 0").unwrap().unwrap();
+    let base = parse_record("invented;;1;cp;dippr100;200;500;2 0.5 0 0 0")
+        .unwrap()
+        .unwrap();
     sweeps! {
         record_eval(a = 2.0, b = 0.5, c = 0.0, lo = 200.0, hi = 500.0, t = 350.0) => {
             let mut r = base;
@@ -261,14 +265,23 @@ fn record_and_batch_calls() {
 
 #[test]
 fn parse_record_takes_special_numbers_in_text() {
-    for x in ["NaN", "inf", "-inf", "1e999", "-0", "5e-324", "1.7976931348623157e308"] {
+    for x in [
+        "NaN",
+        "inf",
+        "-inf",
+        "1e999",
+        "-0",
+        "5e-324",
+        "1.7976931348623157e308",
+    ] {
         for line in [
             format!("invented;;1;cp;dippr100;{x};500;2 0.5 0 0 0"),
             format!("invented;;1;cp;dippr100;200;{x};2 0.5 0 0 0"),
             format!("invented;;1;cp;dippr100;200;500;{x} 0.5 0 0 0"),
             format!("invented;;{x};cp;dippr100;200;500;2 0.5 0 0 0"),
         ] {
-            let result = catch_unwind(|| parse_record(&line).map(|r| r.map(|r| record_eval(&r, 300.0_f64))));
+            let result =
+                catch_unwind(|| parse_record(&line).map(|r| r.map(|r| record_eval(&r, 300.0_f64))));
             let result = result.unwrap_or_else(|_| panic!("panic in parse_record({line})"));
             if let Ok(Some(Ok(value))) = result {
                 assert!(!value.is_nan(), "parse_record({line}) gave NaN");
@@ -298,11 +311,24 @@ fn empty_lists_and_wrong_lengths() {
     for (n_in, n_out) in [(0, 0), (0, 1), (1, 0), (3, 2), (2, 3)] {
         let t = vec![300.0; n_in];
         let mut out = vec![Ok(0.0); n_out];
-        run(name, &[], || dippr_100_batch(&c, &t, &mut out).map(|()| out.clone()));
-        run(name, &[], || nasa7_cp_r_batch(&a7, &t, &mut out).map(|()| out.clone()));
-        run(name, &[], || shomate_cp_batch(&c8, &t, &mut out).map(|()| out.clone()));
+        run(name, &[], || {
+            dippr_100_batch(&c, &t, &mut out).map(|()| out.clone())
+        });
+        run(name, &[], || {
+            nasa7_cp_r_batch(&a7, &t, &mut out).map(|()| out.clone())
+        });
+        run(name, &[], || {
+            shomate_cp_batch(&c8, &t, &mut out).map(|()| out.clone())
+        });
     }
-    for line in ["", "#", ";;;;;;;", "a;b;c", "invented;;1;cp;dippr100;200;500;", "invented;;1;cp;dippr100;200;500;1 2 3 4 5 6 7 8 9 10"] {
+    for line in [
+        "",
+        "#",
+        ";;;;;;;",
+        "a;b;c",
+        "invented;;1;cp;dippr100;200;500;",
+        "invented;;1;cp;dippr100;200;500;1 2 3 4 5 6 7 8 9 10",
+    ] {
         run(name, &[], || parse_record(line));
     }
 }
