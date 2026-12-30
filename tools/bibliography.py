@@ -1,6 +1,6 @@
 """Register of the sources and methods of the public functions (standard library only).
 
-python3 -I tools/bibliography.py --check    fail when the register is wrong (it writes the two made files)
+python3 -I tools/bibliography.py --check    write the made files; fail when the register is wrong
 python3 -I tools/bibliography.py --write    write works.bib and the bibliography page
 python3 -I tools/bibliography.py --root DIR ...   use another tree (the tests use a small sample)
 
@@ -282,11 +282,10 @@ class Register:
 
     def outputs(self) -> dict[str, str]:
         """{path: text} of each written file."""
-        out = {
+        return {
             "docs/bibliography/works.bib": self.render_bib(),
             "docs/pages/bibliography.md": self.render_page(),
         }
-        return out
 
 
 def main(argv: list[str]) -> int:
