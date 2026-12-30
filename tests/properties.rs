@@ -35,6 +35,9 @@ fn close(what: &str, got: f64, want: f64, tolerance: f64) {
     );
 }
 
+/// A calculation with one number.
+type Calculation = fn(f64) -> Result<f64, Error>;
+
 /// The two numbers agree to `tolerance` of the scale `scale`.
 fn near(what: &str, got: f64, want: f64, scale: f64, tolerance: f64) {
     assert!(
@@ -269,7 +272,7 @@ fn group_sums_are_linear_symmetric_and_the_estimates_are_additive() {
                 scale,
                 1e-12,
             );
-            let forms: [(&str, fn(f64) -> Result<f64, Error>); 2] = [
+            let forms: [(&str, Calculation); 2] = [
                 ("joback vc", joback_vc::<f64>),
                 ("lydersen vc", lydersen_vc::<f64>),
             ];
@@ -291,7 +294,7 @@ fn group_sums_are_linear_symmetric_and_the_estimates_are_additive() {
 #[test]
 fn constantinou_gani_logarithm_laws_hold() {
     law(47, [(2.0, 30.0), (2.0, 30.0)], |[a, b]| {
-        let forms: [(&str, fn(f64) -> Result<f64, Error>); 3] = [
+        let forms: [(&str, Calculation); 3] = [
             ("cg_tb", cg_tb::<f64>),
             ("cg_tc", cg_tc::<f64>),
             ("cg_tm", cg_tm::<f64>),
