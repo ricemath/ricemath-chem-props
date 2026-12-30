@@ -64,11 +64,12 @@ done
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$AARCH64_QEMU -L /usr/aarch64-linux-gnu"
 
+step "gate prerequisite regression tests"
+node --test .github/workflows/gate-prerequisites.mjs
+
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
 python3 -I tools/bibliography.py --write
-step "gate prerequisite regression tests"
-node --test .github/workflows/gate-prerequisites.mjs
 
 step "user pages: no internal work words (plan rows, task names)"
 python3 -I tools/check_user_text.py --self-test
