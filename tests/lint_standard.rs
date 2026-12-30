@@ -31,6 +31,13 @@ fn exceptions(source: &str) -> Option<(usize, String)> {
 }
 
 fn checker(arguments: &[&str]) -> Option<Output> {
+    // The baseline is a joined file that is not in git: make it, as the gate does.
+    let joined = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--write"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .ok()?;
+    assert!(joined.status.success(), "{joined:?}");
     Command::new("python3")
         .args(["-I", "tools/lint/check_lints.py"])
         .args(arguments)

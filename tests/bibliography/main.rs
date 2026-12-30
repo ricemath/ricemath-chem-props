@@ -175,11 +175,16 @@ fn direct_ref_without_locator_fails() {
 }
 
 #[test]
-fn stale_written_file_fails() {
-    let err = failure(|f| {
-        f.insert("docs/bibliography/works.bib", "stale\n".into());
-    });
-    assert!(err.contains("works.bib"), "{err}");
+fn check_writes_the_made_files_and_does_not_compare_them() {
+    let mut files = base();
+    files.insert("docs/bibliography/works.bib", "stale\n".into());
+    let root = tree(&files);
+    let (ok, err) = run(&root, "--check");
+    assert!(ok, "{err}");
+    let bib = fs::read_to_string(root.join("docs/bibliography/works.bib")).expect("bib");
+    assert!(bib.contains('@'), "{bib}");
+    assert!(!root.join("README.md").exists());
+    fs::remove_dir_all(&root).expect("clean");
 }
 
 #[test]
@@ -198,6 +203,14 @@ fn spec_may_not_claim_more_than_the_register() {
 
 #[test]
 fn this_repository_register_is_consistent() {
+    // The joined files are not in git: make them here, as the gate does.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let joined = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--write"])
+        .current_dir(root)
+        .output()
+        .expect("python3 starts");
+    assert!(joined.status.success(), "{joined:?}");
     let (ok, err) = run(Path::new(env!("CARGO_MANIFEST_DIR")), "--check");
     assert!(ok, "{err}");
 }

@@ -12,6 +12,7 @@
 This file lists what is new for a user in each release of `ricemath-chem-props`.
 
 ## Unreleased
+<!-- parts -->
 - C#: `csharp/pack.sh` builds and tests the NuGet package RiceMath.ChemProps; `nuget.yml` uploads the artifact `nuget-package` and publishes nothing.
 
 - The C shared library now names itself by its file name (`libricemath_chem_props_capi.so`, or `@rpath/...dylib` on macOS), so a program that links with it starts on another computer without the build folder.

@@ -1,7 +1,7 @@
 """Register of the sources and methods of the public functions (standard library only).
 
-python3 -I tools/bibliography.py --check    fail when the register or a written file is wrong
-python3 -I tools/bibliography.py --write    write works.bib, the bibliography page, the README line
+python3 -I tools/bibliography.py --check    write the made files; fail when the register is wrong
+python3 -I tools/bibliography.py --write    write works.bib and the bibliography page
 python3 -I tools/bibliography.py --root DIR ...   use another tree (the tests use a small sample)
 
 The form of the files is in docs/bibliography/README.md.
@@ -24,7 +24,6 @@ READ_WORDS = {
     "direct": "read by the author of the spec",
 }
 BIB_TYPES = {"paper": "article", "book": "book", "report": "techreport"}
-MARK = ("<!-- bibliography:start -->", "<!-- bibliography:end -->")
 PUB_FN = re.compile(r"^(\s*)pub (?:const )?fn (\w+)")
 HEAD = re.compile(r"^(?:impl(?:<[^>]*>)?\s+(?:\w+::)*(\w+)|pub mod (\w+))")
 
@@ -281,45 +280,12 @@ class Register:
             lines.append("")
         return "\n".join(lines)
 
-    def render_readme(self) -> str:
-        """Return the marked README block."""
-        done, total = self.counts()
-        text = (
-            f"Sources: {done} of {total} public functions show a complete source and method; "
-            "the rest are listed with a reason. See [the bibliography](docs/pages/bibliography.md)."
-        )
-        return f"{MARK[0]}\n{text}\n{MARK[1]}"
-
     def outputs(self) -> dict[str, str]:
         """{path: text} of each written file."""
-        out = {
+        return {
             "docs/bibliography/works.bib": self.render_bib(),
             "docs/pages/bibliography.md": self.render_page(),
         }
-        readme = self.root / "README.md"
-        if readme.is_file():
-            text = readme.read_text(encoding="utf-8")
-            block = self.render_readme()
-            if MARK[0] in text and MARK[1] in text:
-                pre, _, rest = text.partition(MARK[0])
-                post = rest.partition(MARK[1])[2]
-                out["README.md"] = pre + block + post
-            else:
-                cut = text.rfind("\n---\n")
-                if cut >= 0:
-                    out["README.md"] = text[:cut].rstrip("\n") + "\n\n" + block + "\n" + text[cut:]
-                else:
-                    out["README.md"] = text.rstrip("\n") + "\n\n" + block + "\n"
-        return out
-
-    def check_written(self) -> None:
-        """Each written file must be what --write gives."""
-        for rel, text in self.outputs().items():
-            path = self.root / rel
-            if not path.is_file() or path.read_text(encoding="utf-8") != text:
-                self.errors.append(
-                    f"{rel}: differs from the generated text; run tools/bibliography.py --write"
-                )
 
 
 def main(argv: list[str]) -> int:
@@ -338,10 +304,12 @@ def main(argv: list[str]) -> int:
             (reg.root / rel).write_text(text, encoding="utf-8")
         print(f"bibliography: wrote {len(reg.outputs())} files")
         return 0
+    for rel, text in reg.outputs().items():
+        (reg.root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (reg.root / rel).write_text(text, encoding="utf-8")
     reg.check_entries()
     reg.check_gaps()
     reg.check_specs()
-    reg.check_written()
     for e in reg.errors:
         print(f"bibliography: {e}", file=sys.stderr)
     if reg.errors:

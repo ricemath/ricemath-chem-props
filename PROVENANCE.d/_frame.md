@@ -16,6 +16,7 @@ rules are in `PLAN.md` (section "Data rules"; plan file 32 of the owner's plan r
 | Wikipedia and Wikidata tables of group contributions or constants | any | CC BY-SA / CC0 copies of book tables | no | not used |
 | mpmath | 1.4.1 | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py` |
 | numpy | 2.5.5 | BSD-3-Clause | documentation | the float mirror of the methods in the generator (tolerance factors) |
+<!-- parts -->
 
 Values: mpmath 1.4.1 and numpy 2.5.5 (Python 3.14.4) in the oracle environment of the owner. The
 generator computes every reference value from the equations; no value of another library and no
