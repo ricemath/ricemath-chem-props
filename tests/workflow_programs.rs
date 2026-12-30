@@ -9,12 +9,9 @@ use std::path::Path;
 /// The workflow files, or `None` when the folder is absent (unpacked crate file).
 fn workflows() -> Option<Vec<(String, String)>> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows");
-    let entries = match fs::read_dir(&dir) {
-        Ok(entries) => entries,
-        Err(_) => {
-            println!("no .github/workflows folder here; check skipped");
-            return None;
-        }
+    let Ok(entries) = fs::read_dir(&dir) else {
+        println!("no .github/workflows folder here; check skipped");
+        return None;
     };
     let mut files = Vec::new();
     for entry in entries {
