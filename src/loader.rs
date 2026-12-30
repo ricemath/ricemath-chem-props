@@ -261,7 +261,7 @@ pub fn parse_record<'a>(line: &'a str) -> Result<Option<Record<'a>>, Error> {
 /// [`parse_record`] for a related calculation.
 pub fn record_eval<T: Float>(record: &Record<'_>, t: T) -> Result<T, Error> {
     let t = positive("t", t)?;
-    if t < record.tmin || t > record.tmax {
+    if !(t >= record.tmin && t <= record.tmax) {
         return Err(invalid("t", "must be in the record temperature range"));
     }
     let [a, b, c, d, e, f, g, h] = record.coefficients;
