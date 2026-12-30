@@ -71,6 +71,10 @@ python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
 python3 -I tools/bibliography.py --write
 
+step "repository basics: files, one version, workflows, links, words, package"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
+
 step "user pages: no internal work words (plan rows, task names)"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
@@ -577,6 +581,22 @@ target/capi/example-static > target/capi/example-static.txt
 target/capi/example-shared > target/capi/example-shared.txt
 diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
+
+step "C library: parts list and pkg-config file of the C archive"
+sbom_dir=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-chem-props-capi "$sbom_dir/capi.cdx.json"
+python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["bomFormat"]=="CycloneDX" and d["components"]' "$sbom_dir/capi.cdx.json"
+pc_dir=$(mktemp -d)
+mkdir -p "$pc_dir/include" "$pc_dir/lib"
+cp capi/include/*.h "$pc_dir/include/"
+cp target/release/libricemath_chem_props_capi.so "$pc_dir/lib/"
+python3 -I tools/c_pkg_config.py "$pc_dir" ricemath_chem_props_capi
+PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --exists ricemath_chem_props_capi
+cc -std=c99 -Wall -Wextra -Werror -pedantic capi/examples/example.c \
+  $(PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --cflags --libs ricemath_chem_props_capi) \
+  -Wl,-rpath,"$pc_dir/lib" -o "$pc_dir/example"
+"$pc_dir/example" > "$pc_dir/example.txt"
+diff -u target/capi/example-expected.txt "$pc_dir/example.txt"
 
 step "Java: javac -Xlint:all -Werror, javadoc -Xdoclint:all with no warning (java/)"
 rm -rf target/java
