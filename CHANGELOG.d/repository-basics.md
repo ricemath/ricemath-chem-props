@@ -1,0 +1,1 @@
+- Release CI: the crate file and the C archives get a parts list (SBOM) and a build proof, the C archives get a pkg-config file, and the gate checks the small rules of the repository.
