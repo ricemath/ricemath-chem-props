@@ -182,7 +182,7 @@ fn check_writes_the_made_files_and_does_not_compare_them() {
     let (ok, err) = run(&root, "--check");
     assert!(ok, "{err}");
     let bib = fs::read_to_string(root.join("docs/bibliography/works.bib")).expect("bib");
-    assert!(bib.contains("@"), "{bib}");
+    assert!(bib.contains('@'), "{bib}");
     assert!(!root.join("README.md").exists());
     fs::remove_dir_all(&root).expect("clean");
 }
