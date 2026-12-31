@@ -403,7 +403,27 @@ if (process.argv.includes('--check-actions')) {
     });
   }
 
+  test('Given a fresh checkout, when gate regression tests start, then joined files already exist', () => {
+    const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+    const joinAt = gate.indexOf('python3 -I tools/parts.py --write');
+    assert.ok(joinAt >= 0 && joinAt < gate.indexOf('node --test .github/workflows/gate-prerequisites.mjs'));
+  });
+
+  for (const module of ['build', 'maturin']) {
+    test(`Given no Python module ${module}, when preflight runs with the maturin program, then checks can start`, () => {
+      const result = runGate({ module, preflightOnly: true });
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+      assert.equal(result.stdout, 'PREFLIGHT READY\n');
+      assert.equal(result.stderr, '');
+    });
+  }
+
   test('Given no ruff, when lint configuration is checked, then it fails by name', () => {
+    // Standalone runs need the same joined baseline as the gate, even in a fresh checkout.
+    const joined = spawnSync('/usr/bin/python3', ['-I', 'tools/parts.py', '--write'], {
+      cwd: root, encoding: 'utf8', timeout: 5000,
+    });
+    assert.equal(joined.status, 0, joined.stdout + joined.stderr);
     const result = spawnSync('/usr/bin/python3', ['-I', 'tools/lint/check_lints.py'], {
       cwd: root, env: { ...process.env, PATH: '/nonexistent' }, encoding: 'utf8', timeout: 5000,
     });
@@ -439,7 +459,7 @@ if (process.argv.includes('--check-actions')) {
   });
   for (const [module, name] of [
     ['FFI::Platypus', 'Perl module FFI::Platypus'], ['Test2::V0', 'Perl module Test2::V0'],
-    ...['pytest', 'build', 'pip', 'venv'].map((name) => [name, `Python module ${name}`]),
+    ...['pytest', 'pip', 'venv'].map((name) => [name, `Python module ${name}`]),
     ...['testthat', 'codetools'].map((name) => [name, `R module ${name}`]),
     ['aunit', 'AUnit'], ['extension_loaded', 'PHP extension ffi'],
     ['@types/node', 'Node package @types/node'], ['typescript-eslint', 'Node package typescript-eslint'],

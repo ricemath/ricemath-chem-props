@@ -117,11 +117,11 @@ if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
   fi
   unset SKYBUILD_REVIEW_BASE
 fi
-step "gate prerequisite regression tests"
-node --test .github/workflows/gate-prerequisites.mjs
-
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
+
+step "gate prerequisite regression tests"
+node --test .github/workflows/gate-prerequisites.mjs
 python3 -I tools/bibliography.py --write
 
 step "repository basics: files, one version, workflows, links, words, package"
