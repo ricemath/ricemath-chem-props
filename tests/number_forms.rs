@@ -36,10 +36,13 @@ fn each_list_has_complete_examples_and_reasons() {
 #[test]
 fn exact_mean_accepts_both_integer_widths_and_rejects_invalid_ratios() {
     // Given integer and ratio inputs, when averaged, then the public form stays exact.
-    assert_eq!(lorentz_sigma_ratio(3_i32, 4_i64), Fraction::new(7, 2));
     assert_eq!(
-        lorentz_sigma_ratio((1_i32, 3_i32), (2_i64, 3_i64)),
-        Fraction::new(1, 2)
+        lorentz_sigma_ratio(3_i32, 4_i64).unwrap(),
+        Fraction::new(7, 2).unwrap()
+    );
+    assert_eq!(
+        lorentz_sigma_ratio((1_i64, 3_i64), (2_i64, 3_i64)).unwrap(),
+        Fraction::new(1, 2).unwrap()
     );
     assert!(lorentz_sigma_ratio((1_i64, 0_i64), 1_i32).is_err());
     assert!(lorentz_sigma_ratio(-1_i32, 4_i64).is_err());
