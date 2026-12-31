@@ -65,7 +65,7 @@ def check() -> None:
 def main() -> None:
     """Run the requested command."""
     args = sys.argv[1:]
-    if args == ["--check"] or args == ["--check", "--complete"]:
+    if args in (["--check"], ["--check", "--complete"]):
         check()
     elif args == ["--join"]:
         JOINED.write_text(
