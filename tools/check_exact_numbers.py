@@ -103,7 +103,7 @@ def marked_lines(comments: dict[int, str], stop: int, path: str) -> tuple[set[in
         match = MARK.fullmatch(comments.get(line, ""))
         if match:
             kind, ending, reason = match.groups()
-            if ending == "-end":
+            if ending == "-end" and reason is None:
                 active.discard(kind)
             elif reason is None or not reason.strip():
                 errors.append(f"{path}:{line}: {kind}{ending or ''}: mark needs text")
@@ -168,6 +168,8 @@ def self_test() -> None:
         "// cited-begin: source\n0.1\n// cited-end\n0.1",
         "0.1; // note: cited: x",
         "// exact-ok-begin:",
+        "// cited-end:",
+        "// exact-ok-end:",
         "// exact-ok-begin: formula\n0.1\n// exact-ok-end\n0.1",
         "0..1.1",
         "0..=1.1",
