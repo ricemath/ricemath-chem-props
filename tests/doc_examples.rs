@@ -5,8 +5,7 @@ use ricemath_chem_props::Error;
 /// Given the worked examples page, when its blocks are read, then each example has Rust and Python.
 #[test]
 fn worked_examples_page_has_paired_language_blocks() {
-    let page_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("docs/pages/examples.md");
+    let page_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/examples.md");
     let Ok(page) = std::fs::read_to_string(page_path) else {
         // Cargo packages omit repository-only pages; the checkout gate runs this check there.
         return;
@@ -40,8 +39,7 @@ fn readme_examples_print_the_shown_result() -> Result<(), Box<dyn core::error::E
         include_str!("../README.md").to_string(),
         include_str!("../docs/guide/numbers-with-an-uncertainty.md").to_string(),
     ];
-    let page_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("docs/pages/examples.md");
+    let page_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/examples.md");
     if let Ok(page) = std::fs::read_to_string(page_path) {
         both.push(page);
     }
