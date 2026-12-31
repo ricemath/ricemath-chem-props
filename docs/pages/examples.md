@@ -12,13 +12,12 @@ use ricemath_chem_props::{antoine_pressure, antoine_temperature};
 let pressure = antoine_pressure(4.5_f64, 1500.0, -60.0, 400.0)?;
 let temperature = antoine_temperature(4.5_f64, 1500.0, -60.0, pressure)?;
 println!("pressure = {pressure:.6}; temperature = {temperature:.6}");
-Ok::<(), ricemath_chem_props::Error>(())
 ```
 
 Printed result:
 
 ```text
-pressure = 1.22528; temperature = 400.000000
+pressure = 1.225280; temperature = 400.000000
 ```
 
 ```python
@@ -41,7 +40,6 @@ use ricemath_chem_props::dippr_100;
 let coefficients = [30.0_f64, 0.01, 0.0, 0.0, 0.0];
 let heat_capacity = dippr_100(&coefficients, 400.0)?;
 println!("heat capacity = {heat_capacity:.6} J/(mol K)");
-Ok::<(), ricemath_chem_props::Error>(())
 ```
 
 Printed result:
@@ -69,7 +67,6 @@ use ricemath_chem_props::rackett_volume;
 let at_320 = rackett_volume(640.0_f64, 3.2e6, 0.27, 320.0)?;
 let at_400 = rackett_volume(640.0_f64, 3.2e6, 0.27, 400.0)?;
 println!("v(320 K) = {at_320:.6e}; v(400 K) = {at_400:.6e} m^3/mol");
-Ok::<(), ricemath_chem_props::Error>(())
 ```
 
 Printed result:
