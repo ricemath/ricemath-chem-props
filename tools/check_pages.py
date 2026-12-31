@@ -244,7 +244,7 @@ def self_test() -> int:
     cases["in-preparation"] = (prep, None)
     cases["no-longer-in-preparation"] = (prep.replace(PREP, ""), "not documented")
     cases["registry-absent"] = (good + "\nThe package is not on NuGet yet.\n", "docs/go.md")
-    cases["registry-absent-pypi"] = (good + "\nNot on PyPI yet.\n", "not on PyPI")
+    cases["registry-absent-pypi"] = (good + "\nNot on PyPI yet.\n", "Not on PyPI")
     cases["registry-present"] = (good + "\nThe package is on NuGet.\n", None)
     failed = []
     for label, (page, expect) in cases.items():
