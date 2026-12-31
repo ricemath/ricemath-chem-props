@@ -2,6 +2,21 @@
 
 use ricemath_chem_props::Error;
 
+/// Given the worked examples page, when its blocks are read, then each example has Rust and Python.
+#[test]
+fn worked_examples_page_has_paired_language_blocks() {
+    let page_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/examples.md");
+    let Ok(page) = std::fs::read_to_string(page_path) else {
+        // Cargo packages omit repository-only pages; the checkout gate runs this check there.
+        return;
+    };
+    assert!(page.starts_with("# Worked examples\n"));
+    assert_eq!(page.matches("\n## ").count(), 3);
+    assert_eq!(page.matches("```rust\n").count(), 3);
+    assert_eq!(page.matches("```python\n").count(), 3);
+    assert_eq!(page.matches("Printed result:\n\n```text\n").count(), 3);
+}
+
 /// Given invented coefficients, when Antoine pressure is inverted, then temperature is recovered.
 #[test]
 fn readme_quick_start_block_1() -> Result<(), Error> {
@@ -20,14 +35,17 @@ fn readme_quick_start_block_1() -> Result<(), Error> {
 /// Given README example blocks, when each is run, then it prints the result that follows it.
 #[test]
 fn readme_examples_print_the_shown_result() -> Result<(), Box<dyn core::error::Error>> {
-    let both = [
-        include_str!("../README.md"),
-        include_str!("../docs/guide/numbers-with-an-uncertainty.md"),
-    ]
-    .join("\n");
-    let readme = both.as_str();
+    let mut both = vec![
+        include_str!("../README.md").to_string(),
+        include_str!("../docs/guide/numbers-with-an-uncertainty.md").to_string(),
+    ];
+    let page_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/examples.md");
+    if let Ok(page) = std::fs::read_to_string(page_path) {
+        both.push(page);
+    }
+    let readme = both.join("\n");
     let mut pairs: Vec<(&str, &str)> = Vec::new();
-    let mut rest = readme;
+    let mut rest = readme.as_str();
     while let Some((_, after)) = rest.split_once("```rust\n") {
         let (code, after_code) = after.split_once("\n```\n").ok_or("unclosed block")?;
         rest = after_code;
