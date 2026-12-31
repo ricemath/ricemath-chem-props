@@ -129,4 +129,66 @@ pub fn dippr_106_temperature_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn wagner_temperature_forms() {
+        assert_eq!(wagner_temperature_ratio(&[-1.0, 0.0, 0.0, 0.0], 600_i64, 1_i64, 1_i64, 300_i64, 600_i64), super::super::wagner_temperature(&[-1.0, 0.0, 0.0, 0.0], 600.0, 1.0, 1.0, 300.0, 600.0));
+        let big = wagner_temperature_ratio(&[-1.0, 0.0, 0.0, 0.0], 9_007_199_254_740_993_i64, 1_i64, 1_i64, 300_i64, 600_i64);
+        assert_eq!(big.err(), Some(number::refused("tc")));
+    }
+
+    #[test]
+    fn wagner36_temperature_forms() {
+        assert_eq!(wagner36_temperature_ratio(&[-1.0, 0.0, 0.0, 0.0], 600_i64, 1_i64, 1_i64, 300_i64, 600_i64), super::super::wagner36_temperature(&[-1.0, 0.0, 0.0, 0.0], 600.0, 1.0, 1.0, 300.0, 600.0));
+        let big = wagner36_temperature_ratio(&[-1.0, 0.0, 0.0, 0.0], 9_007_199_254_740_993_i64, 1_i64, 1_i64, 300_i64, 600_i64);
+        assert_eq!(big.err(), Some(number::refused("tc")));
+    }
+
+    #[test]
+    fn dippr_100_temperature_forms() {
+        assert_eq!(dippr_100_temperature_ratio(&[0.0, 1.0, 0.0, 0.0, 0.0], 400_i64, 300_i64, 500_i64), super::super::dippr_100_temperature(&[0.0, 1.0, 0.0, 0.0, 0.0], 400.0, 300.0, 500.0));
+        let big = dippr_100_temperature_ratio(&[0.0, 1.0, 0.0, 0.0, 0.0], 9_007_199_254_740_993_i64, 300_i64, 500_i64);
+        assert_eq!(big.err(), Some(number::refused("y")));
+    }
+
+    #[test]
+    fn dippr_101_temperature_forms() {
+        assert_eq!(dippr_101_temperature_ratio(&[0.0, 0.0, 1.0, 0.0, 1.0], 400_i64, 300_i64, 500_i64), super::super::dippr_101_temperature(&[0.0, 0.0, 1.0, 0.0, 1.0], 400.0, 300.0, 500.0));
+        let big = dippr_101_temperature_ratio(&[0.0, 0.0, 1.0, 0.0, 1.0], 9_007_199_254_740_993_i64, 300_i64, 500_i64);
+        assert_eq!(big.err(), Some(number::refused("y")));
+    }
+
+    #[test]
+    fn dippr_102_temperature_forms() {
+        assert_eq!(dippr_102_temperature_ratio(&[1.0, 1.0, 0.0, 0.0], 400_i64, 300_i64, 500_i64), super::super::dippr_102_temperature(&[1.0, 1.0, 0.0, 0.0], 400.0, 300.0, 500.0));
+        let big = dippr_102_temperature_ratio(&[1.0, 1.0, 0.0, 0.0], 9_007_199_254_740_993_i64, 300_i64, 500_i64);
+        assert_eq!(big.err(), Some(number::refused("y")));
+    }
+
+    #[test]
+    fn dippr_104_temperature_forms() {
+        assert_eq!(dippr_104_temperature_ratio(&[0.0, 300.0, 0.0, 0.0, 0.0], (3, 4), 300_i64, 600_i64), super::super::dippr_104_temperature(&[0.0, 300.0, 0.0, 0.0, 0.0], 0.75, 300.0, 600.0));
+        let big = dippr_104_temperature_ratio(&[0.0, 300.0, 0.0, 0.0, 0.0], 9_007_199_254_740_993_i64, 300_i64, 600_i64);
+        assert_eq!(big.err(), Some(number::refused("y")));
+    }
+
+    #[test]
+    fn dippr_105_temperature_forms() {
+        assert_eq!(dippr_105_temperature_ratio(&[4.0, 2.0, 600.0, 1.0], (3, 2), 100_i64, 500_i64), super::super::dippr_105_temperature(&[4.0, 2.0, 600.0, 1.0], 1.5, 100.0, 500.0));
+        let big = dippr_105_temperature_ratio(&[4.0, 2.0, 600.0, 1.0], 9_007_199_254_740_993_i64, 100_i64, 500_i64);
+        assert_eq!(big.err(), Some(number::refused("y")));
+    }
+
+    #[test]
+    fn dippr_107_temperature_forms() {
+        assert_eq!(dippr_107_temperature_ratio(&[0.0, 1.0, 1.0, 0.0, 1.0], (9, 10), 1_i64, 10_i64), super::super::dippr_107_temperature(&[0.0, 1.0, 1.0, 0.0, 1.0], 0.9, 1.0, 10.0));
+        let big = dippr_107_temperature_ratio(&[0.0, 1.0, 1.0, 0.0, 1.0], 9_007_199_254_740_993_i64, 1_i64, 10_i64);
+        assert_eq!(big.err(), Some(number::refused("y")));
+    }
+
+    #[test]
+    fn dippr_106_temperature_forms() {
+        assert_eq!(dippr_106_temperature_ratio(&[2.0, 1.0, 0.0, 0.0, 0.0], 600_i64, 1_i64, 200_i64, 400_i64), super::super::dippr_106_temperature(&[2.0, 1.0, 0.0, 0.0, 0.0], 600.0, 1.0, 200.0, 400.0));
+        let big = dippr_106_temperature_ratio(&[2.0, 1.0, 0.0, 0.0, 0.0], 9_007_199_254_740_993_i64, 1_i64, 200_i64, 400_i64);
+        assert_eq!(big.err(), Some(number::refused("tc")));
+    }
 }

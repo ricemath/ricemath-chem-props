@@ -1,8 +1,8 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-dippr_100	yes	native	-	rounded	yes		&[2.0_f64, 0.5, 0.0, 0.0, 0.0], 300.0	?
-dippr_101	yes	native	-	rounded	yes		&[1.0_f64, 0.0, 0.0, 0.0, 1.0], 300.0	?
-dippr_102	yes	native	-	rounded	yes		&[1.0_f64, 0.5, 0.0, 0.0], 300.0	?
-dippr_104	yes	native	-	rounded	yes		&[1.0_f64, 0.0, 0.0, 0.0, 0.0], 300.0	?
-dippr_105	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 600.0, 0.3], 300.0	?
-dippr_106	yes	native	-	rounded	yes		&[2.0_f64, 0.5, 0.0, 0.0, 0.0], 600.0, 300.0	?
-dippr_107	yes	native	-	rounded	yes		&[1.0_f64, 1.0, 1.0, 1.0, 1.0], 300.0	?
+dippr_100	yes	native	-	rounded	yes		&[2.0_f64, 0.5, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+dippr_101	yes	native	-	rounded	yes		&[1.0_f64, 0.0, 0.0, 0.0, 1.0], 300.0	uncertain: to do
+dippr_102	yes	native	-	rounded	yes		&[1.0_f64, 0.5, 0.0, 0.0], 300.0	uncertain: to do
+dippr_104	yes	native	-	rounded	yes		&[1.0_f64, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+dippr_105	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 600.0, 0.3], 300.0	uncertain: to do
+dippr_106	yes	native	-	rounded	yes		&[2.0_f64, 0.5, 0.0, 0.0, 0.0], 600.0, 300.0	uncertain: to do
+dippr_107	yes	native	-	rounded	yes		&[1.0_f64, 1.0, 1.0, 1.0, 1.0], 300.0	uncertain: to do

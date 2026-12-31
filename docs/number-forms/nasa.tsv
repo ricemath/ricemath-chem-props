@@ -1,10 +1,10 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-nasa7_cp_r	yes	native	-	rounded	yes		?	?
-nasa7_h_rt	yes	native	-	rounded	yes		&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	?
-nasa7_s_r	yes	native	-	rounded	yes		&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	?
-nasa9_cp_r	yes	native	-	rounded	yes		&[0.0_f64, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	?
-nasa9_h_rt	yes	native	-	rounded	yes		&[0.0_f64, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	?
-nasa9_s_r	yes	native	-	rounded	yes		&[0.0_f64, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	?
-shomate_cp	yes	native	-	rounded	yes		&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	?
-shomate_enthalpy	yes	native	-	rounded	yes		&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	?
-shomate_entropy	yes	native	-	rounded	yes		&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	?
+nasa7_cp_r	yes	native	-	rounded	yes		&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+nasa7_h_rt	yes	native	-	rounded	yes		&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+nasa7_s_r	yes	native	-	rounded	yes		&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+nasa9_cp_r	yes	native	-	rounded	yes		&[0.0_f64, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+nasa9_h_rt	yes	native	-	rounded	yes		&[0.0_f64, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+nasa9_s_r	yes	native	-	rounded	yes		&[0.0_f64, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+shomate_cp	yes	native	-	rounded	yes		&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+shomate_enthalpy	yes	native	-	rounded	yes		&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+shomate_entropy	yes	native	-	rounded	yes		&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
