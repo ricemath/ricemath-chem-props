@@ -1,8 +1,5 @@
 //! Given/When/Then checks of the release workflows: each program is installed, each `LIB_` name is
 //! defined, and the CPAN version step compares the tag with the tarball.
-#[cfg(unix)]
-mod tool_present;
-
 use std::fs;
 use std::path::Path;
 
@@ -135,11 +132,25 @@ fn programs_are_installed_in_the_job_that_calls_them() {
     }
 }
 
+/// True when bash starts; the gate treats a missing bash as an error.
+#[cfg(unix)]
+fn bash_present() -> bool {
+    let starts = std::process::Command::new("bash")
+        .arg("--version")
+        .output()
+        .is_ok_and(|o| o.status.success());
+    assert!(
+        starts || std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+        "the gate needs bash"
+    );
+    starts
+}
+
 #[cfg(unix)]
 #[test]
 fn cpan_version_step_matches_tag_and_tarball() {
     // Given an empty tarball 0.2.0, when the step runs, then v0.2.0 and perl-v0.2.0 pass, v0.2.1 fails.
-    if !tool_present::tool_present("bash", "--version") {
+    if !bash_present() {
         return;
     }
     if workflows().is_none() {

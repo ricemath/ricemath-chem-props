@@ -35,7 +35,7 @@ include = [
     "!/tests/r_uncertain.rs", "!/tests/user_pages_today.rs", "!/tests/validation_report_coverage.rs",
     "!/tests/wasm_js_uncertain.rs", "!/tests/wheels_manylinux.rs", "!/tests/python_uncertain/**",
     "!/tests/r_uncertain/**", "!/tests/bibliography/**", "!/tests/tool_present/**",
-    "!/tests/workflow_programs.rs", "!/tests/binding_page_examples.mjs",
+    "!/tests/binding_page_examples.mjs",
 ]
 
 [lib]
