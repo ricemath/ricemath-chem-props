@@ -50,7 +50,7 @@ require_tools() {
   if command -v cargo >/dev/null 2>&1; then
     for component in fmt clippy; do
       if ! cargo "$component" --version >/dev/null 2>&1; then
-        printf 'MISSING TOOL: Rust component %s\n' "$component" >&2
+        printf 'MISSING TOOL: Rust component %s\n' "${component/fmt/rustfmt}" >&2
         missing=1
       fi
     done
@@ -152,7 +152,7 @@ try:
     text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
     require(re.search(r'^  push:\n    tags: \["py-v\*"\]$', text, re.M), "push trigger must be tags py-v*")
     require(not re.search(r'tags: \["v\*"\]', text), "wheels.yml must not trigger on the v* tag")
-    require(re.search(r"^  workflow_dispatch:$", text, re.M), "workflow_dispatch trigger")
+    require(re.search(r"^  workflow_dispatch:$", text, re.M), "workflow_dispatch trigger is missing")
     jobs = dict(re.findall(r"^  ([a-z][a-z-]*):\n((?:    .*\n|\n)*)", text, re.M))
     require("publish" in jobs, "wheels.yml has no publish job")
     publish = jobs["publish"]
@@ -518,7 +518,7 @@ test('Given no gprbuild, when Ada gate steps run, then gate fails and names the 
     writeFileSync(join(bin, tool), '#!/bin/bash\nexit 79\n', { mode: 0o755 });
   }
   const result = spawnSync('/bin/bash', ['-c',
-    `set -euo pipefail\nstep() { :; }\nfail() { echo "ERROR: $*" >&2; exit 1; }\n${steps}\necho 'GATE GREEN'\n`,
+    `set -euo pipefail\nstep() { :; }\nfail() { echo "ERROR: $*" >&2; exit 1; }\nrequire_tool() { command -v "$1" >/dev/null 2>&1 || fail "MISSING TOOL: $1"; }\n${steps}\necho 'GATE GREEN'\n`,
   ], { env: { PATH: bin }, encoding: 'utf8', timeout: 1000 });
   assert.equal(result.error, undefined);
   assert.notEqual(result.status, 0, result.stdout + result.stderr);
@@ -548,6 +548,7 @@ step "Ada: gnatformat --check"
 if ada_tool gprbuild && ada_tool gnatformat; then
   (cd ada && gnatformat --check -P ricemath_chem_props.gpr)
 else
+  require_tool gprbuild
   require_tool gnatformat
 fi
 
@@ -573,6 +574,7 @@ if ada_tool gprbuild && ada_tool gnatcheck; then
     fail "gnatcheck failed with exit code $ada_check_rc"
   fi
 else
+  require_tool gprbuild
   require_tool gnatcheck
 fi
 
@@ -580,6 +582,7 @@ step "Ada: gnatprove level 2 (silver) on the SPARK units"
 if ada_tool gprbuild && ada_tool gnatprove; then
   (cd ada && gnatprove -P ricemath_chem_props.gpr --level=2 --mode=silver --report=fail --checks-as-errors=on --warnings=error -j2)
 else
+  require_tool gprbuild
   require_tool gnatprove
 fi
 

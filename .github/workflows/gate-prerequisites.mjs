@@ -450,7 +450,7 @@ if (process.argv.includes('--check-actions')) {
   }
   for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
     test(`Given missing ${name}, when gate runs, then component validation fails`, () => {
-      expectFailure({ component }, `Rust component ${component}`);
+      expectFailure({ component }, `Rust component ${name}`);
     });
   }
   for (const [name, content, status, pattern = /ci.yml:1: workflow actions must be pinned/] of [

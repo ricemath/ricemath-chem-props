@@ -9,7 +9,11 @@ fn python_available() -> bool {
             true
         }
         Err(error) => {
-            eprintln!("SKIP: python3 cannot start: {error}");
+            assert!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+                "MISSING TOOL: python3: {error}"
+            );
+            eprintln!("Package-only check omitted: python3: {error}");
             false
         }
     }
