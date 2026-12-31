@@ -83,6 +83,9 @@ def simple(value: object) -> object:
         return {k: simple(getattr(value, k)) for k, _ in value._fields_}
     if isinstance(value, ctypes.Array):
         return [simple(x) for x in value]
+    if type(value).__name__ == "Record":
+        fields = ("present", "form", "count", "tmin", "tmax", "coefficients")
+        return {k: simple(getattr(value, k)) for k in fields}
     if hasattr(value, "_asdict"):
         return {k: simple(v) for k, v in value._asdict().items()}
     if isinstance(value, list | tuple):
