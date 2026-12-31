@@ -113,7 +113,10 @@ pub mod vaporization;
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
 /// it depends on the caller's inputs and the scalar correlation's applicability and range.
 #[doc(inline)]
-pub use batch::{BatchError, batch_kernel, dippr_100_batch, nasa7_cp_r_batch, shomate_cp_batch};
+pub use batch::{
+    BatchError, batch_kernel, dippr_100_batch, dippr_100_batch_ratio, nasa7_cp_r_batch,
+    nasa7_cp_r_batch_ratio, shomate_cp_batch, shomate_cp_batch_ratio,
+};
 
 pub use compound::{Compound, INCHIKEY_LEN, is_inchikey};
 

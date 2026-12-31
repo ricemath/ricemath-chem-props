@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::Path;
 
-use ricemath_chem_props::{Fraction, lorentz_sigma_ratio};
+use ricemath_chem_props::{ExactNumber, Fraction, lorentz_sigma_ratio};
 
 #[test]
 fn each_list_has_complete_examples_and_reasons() {
