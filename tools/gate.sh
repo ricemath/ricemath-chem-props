@@ -996,3 +996,6 @@ step "lint of the other languages (tools/lint.sh)"
 sh tools/lint.sh --all
 
 printf '\nGATE GREEN\n'
+
+step "Number forms: f64, f32, uncertain, ratio and integer"
+python3 -I tools/gen_number_forms.py --check
