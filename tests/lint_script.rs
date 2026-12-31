@@ -98,6 +98,7 @@ fn script_selects_changed_languages_and_reports_findings() {
     assert!(!text.contains("lint: perl"), "{text}");
 
     // A finding: exit 1 and the language is named.
+    fs::remove_file(work.join("go/b.go")).expect("remove");
     fs::write(work.join("perl/lib/A.pm"), "1; BAD\n").expect("finding");
     let (ok, text) = lint(&work, &path, &[]);
     assert!(!ok, "{text}");
