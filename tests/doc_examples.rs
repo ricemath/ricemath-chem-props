@@ -483,6 +483,7 @@ fn every_correlation_documents_accuracy_limits() -> Result<(), Box<dyn core::err
         if names
             .trim_matches(['{', '}'])
             .split(',')
+            .filter(|name| !name.trim().is_empty())
             .all(|name| generated.contains(name.trim()))
         {
             continue;
