@@ -110,7 +110,7 @@ def page_functions(root: Path) -> list[str]:
         for head in sections(path.read_text(encoding="utf-8")):
             for raw in head.split(","):
                 word = raw.strip().strip("`")
-        if re.fullmatch(r"[a-z][a-z0-9_]*", word) and word not in names:
+                if re.fullmatch(r"[a-z][a-z0-9_]*", word) and word not in names:
                     names.append(word)
     return names
 
