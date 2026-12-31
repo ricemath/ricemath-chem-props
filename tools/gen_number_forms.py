@@ -5,6 +5,7 @@ The generator writes f32 and ratio wrappers from rows in docs/number-forms.
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -16,8 +17,6 @@ HEAD = "function\tf64\tf32\tuncertain\tratio\tinteger\tformula\texample\treason\
 
 def modules() -> list[str]:
     """Return source modules with public functions, excluding support modules."""
-    import re
-
     found = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
         if path.stem in {"lib", "number"} or "generated" in path.parts:
@@ -58,7 +57,8 @@ def check() -> None:
         }
         expected = joined([module for module in listed if module in names])
         if JOINED.read_text(encoding="utf-8") != expected:
-            raise SystemExit("docs/number-forms.tsv: is old; run tools/gen_number_forms.py --join")
+            message = "docs/number-forms.tsv: is old; run tools/gen_number_forms.py --join"
+            raise SystemExit(message)
     print(f"number forms: ok, {len(listed)} modules; without a list: {' '.join(missing) or 'none'}")
 
 
@@ -77,7 +77,8 @@ def main() -> None:
             encoding="utf-8",
         )
     elif args[:1] == ["--write"] and len(args) > 1:
-        raise SystemExit("number forms: module generation requires a reviewed list row")
+        message = "number forms: module generation requires a reviewed list row"
+        raise SystemExit(message)
     else:
         raise SystemExit(__doc__)
 
