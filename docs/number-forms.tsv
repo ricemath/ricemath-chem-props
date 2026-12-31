@@ -1,0 +1,79 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	batch_kernel	-	-	-	-	-			no real number
+batch	dippr_100_batch	yes	native	-	rounded	yes		&[2.0, 0.5, 0.0, 0.0, 0.0], &[300.0, -1.0], &mut out	no exact ratio form for batch outputs
+batch	nasa7_cp_r_batch	yes	native	-	rounded	yes		&[3.0, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0], &[500.0], &mut out	no exact ratio form for batch outputs
+batch	shomate_cp_batch	yes	native	-	rounded	yes		&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[300.0], &mut out	no exact ratio form for batch outputs
+compound	is_inchikey	-	-	-	-	-			no real number
+constantinou_gani	cg_tc	yes	native	yes	rounded	yes		2.0_f64	
+constantinou_gani	cg_pc	yes	native	yes	rounded	yes		2.0_f64	
+constantinou_gani	cg_vc	yes	native	yes	rounded	yes		2.0_f64	
+constantinou_gani	cg_tb	yes	native	yes	rounded	yes		2.0_f64	
+constantinou_gani	cg_tm	yes	native	yes	rounded	yes		2.0_f64	
+constantinou_gani	cg_omega	yes	native	yes	rounded	yes		2.0_f64	
+density	rackett_volume	yes	native	yes	rounded	yes		640.0_f64, 3.2e6, 0.27, 320.0	
+density	rackett_volume_ref	yes	native	yes	rounded	yes		640.0_f64, 0.27, 320.0, 0.0001, 400.0	
+density	costald_volume	yes	native	yes	rounded	yes		640.0_f64, 0.0002, 0.2, 320.0	
+dippr	dippr_100	yes	native	-	rounded	yes		&[2.0_f64, 0.5, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+dippr	dippr_101	yes	native	-	rounded	yes		&[1.0_f64, 0.0, 0.0, 0.0, 1.0], 300.0	uncertain: to do
+dippr	dippr_102	yes	native	-	rounded	yes		&[1.0_f64, 0.5, 0.0, 0.0], 300.0	uncertain: to do
+dippr	dippr_104	yes	native	-	rounded	yes		&[1.0_f64, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+dippr	dippr_105	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 600.0, 0.3], 300.0	uncertain: to do
+dippr	dippr_106	yes	native	-	rounded	yes		&[2.0_f64, 0.5, 0.0, 0.0, 0.0], 600.0, 300.0	uncertain: to do
+dippr	dippr_107	yes	native	-	rounded	yes		&[1.0_f64, 1.0, 1.0, 1.0, 1.0], 300.0	uncertain: to do
+groups	group_sum	yes	native	-	rounded	yes		&[2.0_f64, 1.0], &[0.25, -0.125]	uncertain: to do
+inverse	wagner_temperature	yes	native	-	rounded	yes		&[-1.0, 0.0, 0.0, 0.0], 600.0, 1.0, 1.0, 300.0, 600.0	uncertain: to do
+inverse	wagner36_temperature	yes	native	-	rounded	yes		&[-1.0, 0.0, 0.0, 0.0], 600.0, 1.0, 1.0, 300.0, 600.0	uncertain: to do
+inverse	dippr_100_temperature	yes	native	-	rounded	yes		&[0.0, 1.0, 0.0, 0.0, 0.0], 400.0, 300.0, 500.0	uncertain: to do
+inverse	dippr_101_temperature	yes	native	-	rounded	yes		&[0.0, 0.0, 1.0, 0.0, 1.0], 400.0, 300.0, 500.0	uncertain: to do
+inverse	dippr_102_temperature	yes	native	-	rounded	yes		&[1.0, 1.0, 0.0, 0.0], 400.0, 300.0, 500.0	uncertain: to do
+inverse	dippr_104_temperature	yes	native	-	rounded	yes		&[0.0, 300.0, 0.0, 0.0, 0.0], 0.75, 300.0, 600.0	uncertain: to do
+inverse	dippr_105_temperature	yes	native	-	rounded	yes		&[4.0, 2.0, 600.0, 1.0], 1.5, 100.0, 500.0	uncertain: to do
+inverse	dippr_107_temperature	yes	native	-	rounded	yes		&[0.0, 1.0, 1.0, 0.0, 1.0], 0.9, 1.0, 10.0	uncertain: to do
+inverse	dippr_106_temperature	yes	native	-	rounded	yes		&[2.0, 1.0, 0.0, 0.0, 0.0], 600.0, 1.0, 200.0, 400.0	uncertain: to do
+joback	joback_tb	yes	native	yes	rounded	yes		12.5_f64	
+joback	joback_tm	yes	native	yes	rounded	yes		20.0_f64	
+joback	joback_tc	yes	native	yes	rounded	yes		300.0_f64, 0.2	
+joback	joback_pc	yes	native	yes	rounded	yes		10.0_f64, 0.01	
+joback	joback_vc	yes	native	yes	rounded	yes		20.0_f64	
+joback	joback_hf	yes	native	yes	rounded	yes		20.0_f64	
+joback	joback_gf	yes	native	yes	rounded	yes		20.0_f64	
+joback	joback_hvap	yes	native	yes	rounded	yes		20.0_f64	
+joback	joback_hfus	yes	native	yes	rounded	yes		20.0_f64	
+joback	joback_cp	yes	native	-	rounded	yes		&[40.0_f64, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+joback	joback_viscosity	yes	native	-	rounded	yes		44.0_f64, &[500.0, -10.0], 300.0	uncertain: to do
+loader	parse_record	-	-	-	-	-			no real number
+loader	record_eval	yes	native	yes	rounded	yes		&crate::loader::parse_record("demo;;;cp;dippr100;200;500;2 0 0 0 0").unwrap().unwrap(), 300.0	
+lydersen	lydersen_tc	yes	native	yes	rounded	yes		300.0_f64, 0.25	
+lydersen	lydersen_pc	yes	native	yes	rounded	yes		44.0_f64, 0.2	
+lydersen	lydersen_vc	yes	native	yes	rounded	yes		20.0_f64	
+mixture	kay_tc	yes	native	-	rounded	yes		&[0.25_f64, 0.75], &[400.0, 600.0]	uncertain: to do
+mixture	kay_pc	yes	native	-	rounded	yes		&[0.5_f64, 0.5], &[4.0e6, 6.0e6]	uncertain: to do
+mixture	kay_omega	yes	native	-	rounded	yes		&[0.5_f64, 0.5], &[0.1, 0.3]	uncertain: to do
+mixture	lorentz_sigma	yes	native	yes	exact	yes	(sigma_i + sigma_j) / 2	3.0_f64, 4.0	
+mixture	berthelot_epsilon	yes	native	yes	rounded	yes		100.0_f64, 400.0, 0.0	
+nasa	nasa7_cp_r	yes	native	-	rounded	yes		&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+nasa	nasa7_h_rt	yes	native	-	rounded	yes		&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+nasa	nasa7_s_r	yes	native	-	rounded	yes		&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+nasa	nasa9_cp_r	yes	native	-	rounded	yes		&[0.0_f64, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+nasa	nasa9_h_rt	yes	native	-	rounded	yes		&[0.0_f64, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+nasa	nasa9_s_r	yes	native	-	rounded	yes		&[0.0_f64, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+nasa	shomate_cp	yes	native	-	rounded	yes		&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+nasa	shomate_enthalpy	yes	native	-	rounded	yes		&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+nasa	shomate_entropy	yes	native	-	rounded	yes		&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	uncertain: to do
+transport	letsou_stiel_viscosity	yes	native	yes	rounded	yes		640.0_f64, 3.2e6, 0.2, 44.0, 400.0	
+transport	chapman_enskog_viscosity	yes	native	yes	rounded	yes		44.0_f64, 3.5, 200.0, 300.0	
+transport	sato_riedel_conductivity	yes	native	yes	rounded	yes		600.0_f64, 390.0, 81.0, 390.0	
+transport	eucken_conductivity	yes	native	yes	rounded	yes		44.0_f64, 30.0, 0.00001	
+transport	eucken_modified_conductivity	yes	native	yes	rounded	yes		44.0_f64, 30.0, 0.00001	
+vapor	antoine_pressure	yes	native	yes	rounded	yes		4.5_f64, 1500.0, -60.0, 360.0	
+vapor	antoine_temperature	yes	native	yes	rounded	yes		4.5, 1500.0, -60.0, 1.0	
+vapor	wagner_pressure	yes	native	-	rounded	yes		&[-1.0, 0.0, 0.0, 0.0], 600.0, 100000.0, 300.0	uncertain: to do
+vapor	wagner36_pressure	yes	native	-	rounded	yes		&[-1.0, 0.0, 0.0, 0.0], 600.0, 100000.0, 300.0	uncertain: to do
+vapor_cs	lee_kesler_pressure	yes	native	yes	rounded	yes		560.0_f64, 4.5e6, 0.35, 300.0	
+vapor_cs	ambrose_walton_pressure	yes	native	yes	rounded	yes		560.0_f64, 4.5e6, 0.35, 560.0	
+vapor_cs	acentric_factor	yes	native	yes	rounded	yes		3.2e6_f64, 32000.0	
+vapor_cs	lee_kesler_acentric	yes	native	yes	rounded	yes		640.0_f64, 3.2e6, 400.0	
+vaporization	watson_enthalpy	yes	native	yes	rounded	yes		560.0_f64, 300.0, 3.0e4, 0.38, 300.0	
+vaporization	pitzer_enthalpy	yes	native	yes	rounded	yes		560.0_f64, 0.3, 560.0	
+vaporization	riedel_enthalpy	yes	native	yes	rounded	yes		560.0_f64, 4.5e6, 336.0	
+vaporization	chen_enthalpy	yes	native	yes	rounded	yes		560.0_f64, 4.5e6, 336.0	
