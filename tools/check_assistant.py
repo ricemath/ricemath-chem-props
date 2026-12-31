@@ -67,7 +67,7 @@ def build(kind: object, value: object) -> object:
     """Make a package record, including its fixed-size ctypes coefficient array."""
     if isinstance(value, dict) and isinstance(kind, type):
         if issubclass(kind, ctypes.Structure):
-            fields = dict(kind._fields_)
+            fields = {field[0]: field[1] for field in kind._fields_}
             return kind(
                 **{k: fields[k](*v) if isinstance(v, list) else v for k, v in value.items()}
             )
@@ -80,14 +80,14 @@ def build(kind: object, value: object) -> object:
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
     if isinstance(value, ctypes.Structure):
-        return {k: simple(getattr(value, k)) for k, _ in value._fields_}
+        return {field[0]: simple(getattr(value, field[0])) for field in value._fields_}
     if isinstance(value, ctypes.Array):
         return [simple(x) for x in value]
     if type(value).__name__ == "Record":
         fields = ("present", "form", "count", "tmin", "tmax", "coefficients")
         return {k: simple(getattr(value, k)) for k in fields}
     if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+        return {k: simple(v) for k, v in getattr(value, "_asdict")().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
