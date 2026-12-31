@@ -807,7 +807,6 @@ for f in $PERL_PMS; do
 done
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-for f in $PERL_FILES; do perlcritic --profile perl/.perlcriticrc "$f"; done
 if grep -nE '##[[:space:]]*no critic' -r perl --include='*.pm' --include='*.t' --include='*.pl' --include='Makefile.PL' | grep -vE '## no critic \([A-Za-z:]+\) -- .+'; then
   echo "a no critic line lacks a named policy and a reason"; exit 1
 fi
@@ -867,8 +866,6 @@ python3 -I tools/matlab/gen_mex.py --check
 
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 # --single avoids a POSIX semaphore. Some sandboxes deny multiprocessing.SemLock.
-mh_style --single matlab
-mh_lint --single matlab
 mh_metric --single --ci matlab
 if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style -- .+'; then
   echo "an mh:ignore_style line lacks a reason"; exit 1
@@ -901,7 +898,6 @@ else
 fi
 
 step "Excel: tsc --strict --noEmit"
-tsc -p excel/tsconfig.json --noEmit
 if [ ! -d "$JS_TOOLS/node_modules/@types/node" ]; then
   fail "required Node package @types/node is missing"
 fi
@@ -995,5 +991,8 @@ done
 step "user pages: functions page, languages line, footer, banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
+
+step "lint of the other languages (tools/lint.sh)"
+sh tools/lint.sh --all
 
 printf '\nGATE GREEN\n'

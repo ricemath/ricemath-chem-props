@@ -15,6 +15,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-chem-props-capi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install Perl test dependencies
         run: cpanm --notest FFI::Platypus Test2::V0
       - name: Build and test the CPAN tarball
@@ -52,11 +57,11 @@ jobs:
         shell: bash
         run: |
           tag="${GITHUB_REF_NAME#perl-}"
-          tag="${tag#v}"
           archive=(dist/Math-RiceMath-ChemProps-*.tar.gz)
           test -f "${archive[0]}"
-          version="$(basename "${archive[0]}" .tar.gz | sed 's/^Math-RiceMath-ChemProps-//')"
-          if [ "$version" != "$tag" ]; then
+          name="$(basename "${archive[0]}" .tar.gz)"
+          version="${name#Math-RiceMath-ChemProps-}"
+          if [ "${version#v}" != "${tag#v}" ]; then
             echo "tarball version $version does not match tag $GITHUB_REF_NAME"
             exit 1
           fi
@@ -70,6 +75,12 @@ jobs:
             echo "MetaCPAN returned HTTP $status"
             exit 1
           fi
+      - name: Install cpanm
+        if: steps.duplicate.outputs.exists != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install CPAN uploader
         if: steps.duplicate.outputs.exists != 'true'
         run: cpanm --notest CPAN::Uploader
