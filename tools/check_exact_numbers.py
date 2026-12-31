@@ -60,6 +60,8 @@ def lex(text: str) -> tuple[list[tuple[int, str]], dict[int, str], str]:
             pattern = INTEGER if previous == "." else NUMBER
             match = pattern.match(text, pos) or IDENTIFIER.match(text, pos)
             end = match.end() if match else pos + 1
+            if text.startswith("..", pos):
+                end = pos + (3 if text.startswith("..=", pos) else 2)
             token = text[pos:end]
             if token[0].isdigit():
                 numbers.append((line, token))
@@ -83,11 +85,11 @@ def ignored_end(text: str, pos: int) -> int:
 
 def is_exact(token: str) -> bool:
     """Decide decimal rational exactness without any binary floating conversion."""
-    if token.lower().startswith(("0x", "0o", "0b")):
+    if token.lower().startswith(("0x", "0o", "0b")) or re.fullmatch(
+        r"[0-9][0-9_]*(?:[ui](?:8|16|32|64|128|size))?", token
+    ):
         return True
     value = re.sub(r"f(?:32|64)$", "", token).replace("_", "")
-    if not any(c in value for c in ".eE") and value == token.replace("_", ""):
-        return True
     denominator = Fraction(Decimal(value)).denominator
     return denominator & (denominator - 1) == 0
 
@@ -146,6 +148,10 @@ def self_test() -> None:
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
+        "3usize + 4isize + 7_i128 + 1..=2",
+        "'x'; b'x'; '\\n'; '\\u{0030}'; 1.0",
+        'r##"0.1 "# 0.2"##; br#"0.3"#; b"0.1"',
+        '"text\n#[cfg(test)]\ntext"; 1.0',
     ]
     failures = [
         "0.3333333333333333",
@@ -161,6 +167,14 @@ def self_test() -> None:
         "// cited-begin:",
         "// cited-begin: source\n0.1\n// cited-end\n0.1",
         "0.1; // note: cited: x",
+        "// exact-ok-begin:",
+        "// exact-ok-begin: formula\n0.1\n// exact-ok-end\n0.1",
+        "0..1.1",
+        "0..=1.1",
+        '"text\n#[cfg(test)]\ntext"; 0.1',
+        'r##"0.1"##; 0.2',
+        "/* text\n#[cfg(test)]\n*/ 0.1",
+        "0.1; // cited:   ",
     ]
     for text in passes:
         assert not check_text(text, "memory.rs"), text
