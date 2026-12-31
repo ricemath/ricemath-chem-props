@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch_kernel	-	-	-	-	-			no real number
+dippr_100_batch	yes	native	-	rounded	yes		&[2.0, 0.5, 0.0, 0.0, 0.0], &[300.0, -1.0], &mut out	?
+nasa7_cp_r_batch	yes	native	-	rounded	yes		&[3.0, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0], &[500.0], &mut out	?
+shomate_cp_batch	yes	native	-	rounded	yes		&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[300.0], &mut out	?
