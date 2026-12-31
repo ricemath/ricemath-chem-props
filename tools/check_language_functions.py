@@ -9,7 +9,7 @@ This list only becomes shorter: --write takes lines away, and makes the file whe
 """
 
 import re
-import subprocess
+import struct
 import sys
 from collections import Counter
 from fnmatch import fnmatch
@@ -49,6 +49,7 @@ ENDINGS = {
 BAD_REASON = re.compile(
     r"not written|to ?do|tbd|later|missing|not done|under construction", re.IGNORECASE
 )
+SHT_DYNSYM = 11
 Row = tuple[str, str, str]
 
 
@@ -115,7 +116,7 @@ def exceptions(root: Path) -> list[Row]:
     path = root / TABLE
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
     rows = [[c.strip(" `") for c in x.strip("| ").split("|", 2)] for x in text.splitlines()]
-    return [(r[0], r[1], r[2]) for r in rows if len(r) == len(Row.__args__) and r[0] in LANGUAGES]
+    return [(r[0], r[1], r[2]) for r in rows if len(r) == 3 and r[0] in LANGUAGES]
 
 
 def absent(all_names: list[str], have: dict[str, set[str]]) -> set[tuple[str, str]]:
@@ -168,11 +169,32 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     return out
 
 
+def dynamic_names(library: str) -> set[str]:
+    """Return the defined dynamic symbol names of a 64-bit little-endian ELF library."""
+    data = Path(library).read_bytes()
+    if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
+        sys.exit(f"{library}: not a 64-bit little-endian ELF file")
+    (shoff,) = struct.unpack_from("<Q", data, 0x28)
+    shentsize, shnum = struct.unpack_from("<HH", data, 0x3A)
+    sections = [
+        struct.unpack_from("<IIQQQQIIQQ", data, shoff + i * shentsize) for i in range(shnum)
+    ]
+    found: set[str] = set()
+    for section in sections:
+        if section[1] != SHT_DYNSYM:
+            continue
+        strings = sections[section[6]][4]
+        for offset in range(section[4], section[4] + section[5], 24):
+            name, _info, _other, index = struct.unpack_from("<IBBH", data, offset)
+            if index:
+                end = data.index(b"\0", strings + name)
+                found.add(data[strings + name : end].decode("ascii", "replace"))
+    return found
+
+
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
-    command = ["nm", "--dynamic", "--defined-only", "--format=posix", library]
-    done = subprocess.run(command, capture_output=True, text=True, check=True)  # noqa: S603
-    there = {x.split()[0] for x in done.stdout.splitlines() if x.startswith("rm_")}
+    there = {x for x in dynamic_names(library) if x.startswith("rm_")}
     want = c_names(root)
     out = [f"{n} is in the header and not in the library" for n in sorted(want - there)]
     return out + [f"{n} is in the library and not in the header" for n in sorted(there - want)]
