@@ -40,25 +40,7 @@ If the registry does not have this version, build it from the source:
 
 When no way works, the error message names the property `ricemath.chem-props.lib` and the file name that it looks for.
 
-When the package is on Maven Central, this command installs it:
-
-Maven:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-chem-props</artifactId>
-  <version>0.1.2</version>
-</dependency>
-```
-
-Gradle:
-
-```groovy
-implementation 'com.ricemath:ricemath-chem-props:0.1.2'
-```
-
-The jar from Maven Central holds the C library for each platform (`native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64.
+The jar from the registry holds the C library for each platform (`native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64.
 The loader writes the file for your platform to a private temporary folder, loads it, and removes it at the end.
 On another platform the error names the platform and the property `ricemath.chem-props.lib`.
 Start Java with `--enable-native-access=ALL-UNNAMED`.

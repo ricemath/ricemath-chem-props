@@ -170,17 +170,41 @@ def check_page(rel: str, text: str, funcs: list[str], words: dict[str, str]) -> 
     return [f"{rel}: {e}" for e in errors]
 
 
-def run(root: Path) -> list[str]:
-    """Return all faults of the pages under root."""
-    funcs = crate_functions(root)
-    errors, words = check_functions_page(root, funcs)
+# A user page must not say that a package is missing from a registry: a published
+# package keeps its page for ever, so such a sentence would stay untrue.
+ABSENT_IN_REGISTRY = re.compile(
+    r"\bnot (?:yet )?(?:on|in)\s+(?:the\s+)?(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
+
+
+def user_page_names(root: Path) -> list[str]:
+    """Paths of the user pages that exist under root."""
     names = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
     names += ["java/README.md", "csharp/README.md", "r/README.md"]
     names += ["fortran/README.md", "cobol/README.md", GUIDE]
     names += ["kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md"]
     for pattern in ("docs/*.md", "docs/pages/*.md"):
         names += sorted(str(p.relative_to(root)) for p in root.glob(pattern))
-    for rel in (n for n in names if (root / n).exists()):
+    return [n for n in names if (root / n).exists()]
+
+
+def check_registry_text(rel: str, text: str) -> list[str]:
+    """Name each sentence of a user page that says a package is absent from a registry."""
+    return [
+        f"{rel}: says '{m.group(0)}' (an install text must be true after publication; "
+        "give the install command and the build steps instead)"
+        for m in ABSENT_IN_REGISTRY.finditer(text)
+    ]
+
+
+def run(root: Path) -> list[str]:
+    """Return all faults of the pages under root."""
+    funcs = crate_functions(root)
+    errors, words = check_functions_page(root, funcs)
+    for rel in user_page_names(root):
+        errors.extend(check_registry_text(rel, (root / rel).read_text(encoding="utf-8")))
+    for rel in user_page_names(root):
         text = (root / rel).read_text(encoding="utf-8")
         if MARKER in text.splitlines():
             errors.extend(check_page(rel, text, funcs, words))
@@ -219,6 +243,9 @@ def self_test() -> int:
     prep = good.replace("### FooBar\n\n" + pw, body)
     cases["in-preparation"] = (prep, None)
     cases["no-longer-in-preparation"] = (prep.replace(PREP, ""), "not documented")
+    cases["registry-absent"] = (good + "\nThe package is not on NuGet yet.\n", "docs/go.md")
+    cases["registry-absent-pypi"] = (good + "\nNot on PyPI yet.\n", "not on PyPI")
+    cases["registry-present"] = (good + "\nThe package is on NuGet.\n", None)
     failed = []
     for label, (page, expect) in cases.items():
         with tempfile.TemporaryDirectory() as tmp:
