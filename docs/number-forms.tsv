@@ -1,8 +1,8 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch	batch_kernel	-	-	-	-	-			no real number
-batch	dippr_100_batch	yes	native	-	rounded	yes		&[2.0, 0.5, 0.0, 0.0, 0.0], &[300.0, -1.0], &mut out	the exact batch output is a slice of floating point results
-batch	nasa7_cp_r_batch	yes	native	-	rounded	yes		&[3.0, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0], &[500.0], &mut out	the exact batch output is a slice of floating point results
-batch	shomate_cp_batch	yes	native	-	rounded	yes		&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[300.0], &mut out	the exact batch output is a slice of floating point results
+batch	dippr_100_batch	yes	native	-	-	-		&[2.0, 0.5, 0.0, 0.0, 0.0], &[300.0, -1.0], &mut out	exact ratios cannot represent output slices
+batch	nasa7_cp_r_batch	yes	native	-	-	-		&[3.0, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0], &[500.0], &mut out	exact ratios cannot represent output slices
+batch	shomate_cp_batch	yes	native	-	-	-		&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[300.0], &mut out	exact ratios cannot represent output slices
 compound	is_inchikey	-	-	-	-	-			no real number
 constantinou_gani	cg_tc	yes	native	yes	rounded	yes		2.0_f64	
 constantinou_gani	cg_pc	yes	native	yes	rounded	yes		2.0_f64	
