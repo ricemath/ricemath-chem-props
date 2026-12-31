@@ -23,7 +23,11 @@ fn run(dir: &Path, program: &str, args: &[&str], path: &str) -> Output {
 
 fn git(dir: &Path, args: &[&str]) {
     let out = run(dir, "git", args, "/usr/bin:/bin");
-    assert!(out.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 fn write_tool(bin: &Path, name: &str, body: &str) {
@@ -52,7 +56,11 @@ fn setup(script: &str) -> (PathBuf, PathBuf, String) {
     for ok in ["gofmt", "go", "golangci-lint", "podchecker"] {
         write_tool(&bin, ok, "exit 0");
     }
-    write_tool(&bin, "perlcritic", "grep -q BAD perl/lib/A.pm && { echo finding; exit 1; }; exit 0");
+    write_tool(
+        &bin,
+        "perlcritic",
+        "grep -q BAD perl/lib/A.pm && { echo finding; exit 1; }; exit 0",
+    );
     let path = format!("{}:/usr/bin:/bin", bin.display());
     git(&origin, &["init", "-q", "-b", "main"]);
     git(&origin, &["add", "-A"]);
@@ -88,7 +96,10 @@ fn script_selects_changed_languages_and_reports_findings() {
     // A clean branch: no language.
     let (ok, text) = lint(&work, &path, &[]);
     assert!(ok, "{text}");
-    assert!(!text.contains("lint: go") && !text.contains("lint: perl"), "{text}");
+    assert!(
+        !text.contains("lint: go") && !text.contains("lint: perl"),
+        "{text}"
+    );
 
     // A new file that is not in git: only its language.
     fs::write(work.join("go/b.go"), "package a\n").expect("new file");
