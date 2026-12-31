@@ -27,8 +27,8 @@ pip install pyrmathchemprops
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS and Windows (CPython 3.11 or later) | Wheels | On PyPI |
-| Any other platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | Not on PyPI yet |
-| Free-threaded Python 3.14t | Wheels for the free-threaded build | Built by the workflow; not on PyPI yet |
+| Any other platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | Build it from the source (see the install steps) |
+| Free-threaded Python 3.14t | Wheels for the free-threaded build | Built by the workflow; install from the source |
 
 Use this line to import the package:
 

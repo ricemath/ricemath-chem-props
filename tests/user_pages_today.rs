@@ -20,27 +20,29 @@ fn unsafe_claim_names_feature_simd() {
 }
 
 #[test]
-fn csharp_and_java_put_source_steps_first() {
-    // Given each page, when read, then source steps come before the registry command.
-    for (page, registry, cmd) in [
+fn csharp_and_java_put_install_command_first() {
+    // Given each page, when read, then the install command comes before the build steps,
+    // and the page never says that the registry lacks the package.
+    for (page, cmd) in [
         (
             "csharp/README.md",
-            "When the package is on NuGet, this command installs it:",
-            "dotnet add package",
+            "dotnet add package RiceMath.ChemProps --version 0.1.2",
         ),
         (
-            "java/README.md",
-            "When the package is on Maven Central, this command installs it:",
-            "<dependency>",
+            "vb/README.md",
+            "dotnet add package RiceMath.ChemProps --version 0.1.2",
         ),
+        ("java/README.md", "<dependency>"),
     ] {
         let text = read(page);
-        let source = text.find("Until then, build it from the source").unwrap();
-        let reg = text.find(registry).unwrap();
-        assert!(source < reg, "{page}");
-        assert!(reg < text.find(cmd).unwrap(), "{page}");
+        let install = text.find(cmd).unwrap();
+        let sentence =
+            text.find("If the registry does not have this version, build it from the source:");
+        let source = text.find("Build the C library").unwrap();
+        assert!(install < sentence.unwrap(), "{page}");
+        assert!(sentence.unwrap() < source, "{page}");
         assert!(text.contains("cargo build --release -p ricemath-chem-props-capi"));
-        assert!(text.contains("RICEMATH_CHEM_PROPS_LIB"));
+        assert!(text.contains("RICEMATH_CHEM_PROPS_LIB") || page == "java/README.md");
     }
     let cs = read("csharp/README.md");
     assert!(cs.contains("dotnet build csharp/src/RiceMath.ChemProps.csproj"));
@@ -49,6 +51,7 @@ fn csharp_and_java_put_source_steps_first() {
     assert!(java.contains("javac --release 22"));
     assert!(java.contains("jar --create"));
     assert!(java.contains("ricemath.chem-props.lib"));
+    assert!(java.contains("implementation 'com.ricemath:ricemath-chem-props:0.1.2'"));
 }
 
 #[test]

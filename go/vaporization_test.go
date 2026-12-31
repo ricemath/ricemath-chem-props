@@ -188,7 +188,7 @@ func pendingGoHas(name string) bool {
 
 // isNotFunctionExport reports whether a Rust root export is a type, a constant or a batch name.
 func isNotFunctionExport(name string) bool {
-	return name == "Error" || name == "Float" || name == "Compound" || name == "Form" || name == "Record" || name == "INCHIKEY_LEN" || rustOnlyBatch(name)
+	return name == "Error" || name == "Float" || name == "ExactNumber" || name == "Fraction" || name == "Compound" || name == "Form" || name == "Record" || name == "INCHIKEY_LEN" || rustOnlyBatch(name)
 }
 
 // checkPendingSeen fails for a pendingGo name that is no longer a Rust export.

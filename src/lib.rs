@@ -16,6 +16,7 @@
 //! data (the licence rules of the plan). Compounds are keyed by name, `InChIKey` and `PubChem`
 //! CID, never by CAS number. The functions compute in `f64` also for `f32` arguments and round
 //! the result.
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -52,6 +53,7 @@ mod batch;
 mod compound;
 mod error;
 mod float;
+mod number;
 #[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
@@ -126,6 +128,7 @@ pub use constantinou_gani::{
 };
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;

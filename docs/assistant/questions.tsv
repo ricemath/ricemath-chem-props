@@ -1,0 +1,39 @@
+How much vapor pressure is above this liquid with three fitted numbers?	antoine_pressure
+At what temperature will my liquid boil at this pressure?	antoine_temperature
+Can I estimate vapor pressure without fitted coefficients?	lee_kesler_pressure
+What is the molecular shape factor from pressure at seventy percent of critical temperature?	acentric_factor
+How can I estimate the acentric factor from the normal boiling point?	lee_kesler_acentric
+What volume does a mole of saturated liquid occupy from its critical point and fitted factor?	rackett_volume
+How does a known liquid molar volume change at a new temperature?	rackett_volume_ref
+What is the liquid molar volume using its characteristic volume?	costald_volume
+How much heat evaporates a mole at a new temperature if I know the heat at one temperature?	watson_enthalpy
+How much latent heat is needed at the normal boiling point from critical constants?	riedel_enthalpy
+How much energy evaporates a mole given its critical temperature and acentric factor?	pitzer_enthalpy
+What is the property value from a fourth degree polynomial in temperature?	dippr_100
+What is the gas second virial coefficient from inverse temperature powers?	dippr_104
+What is the density of my saturated liquid from four fitted numbers?	dippr_105
+How does surface tension fall to zero at the critical point?	dippr_106
+What is the ideal gas heat capacity from a hyperbolic fit?	dippr_107
+What is ideal gas heat capacity divided by the gas constant using seven coefficients?	nasa7_cp_r
+What is ideal gas entropy divided by the gas constant using nine coefficients?	nasa9_s_r
+What is the heat content change from the reference temperature with an eight number fit?	shomate_enthalpy
+What is the absolute molar entropy using eight coefficients?	shomate_entropy
+How viscous is a dilute gas with this molecular diameter and interaction energy?	chapman_enskog_viscosity
+What is the liquid thermal conductivity from boiling point and molar mass?	sato_riedel_conductivity
+What is the gas thermal conductivity from viscosity and constant volume heat capacity?	eucken_conductivity
+How do I total the counts times contributions of molecular groups?	group_sum
+What is the normal boiling point from molecular groups?	joback_tb
+How much heat melts a mole of solid using molecular groups?	joback_hfus
+What is the Gibbs free energy of formation from molecular groups?	joback_gf
+What is critical pressure using atom count and group contributions?	joback_pc
+What critical temperature follows from a boiling point and Lydersen groups?	lydersen_tc
+What critical temperature follows from Constantinou Gani molecular groups?	cg_tc
+Can I read a semicolon separated line of chemical property coefficients?	parse_record
+Can I evaluate the property from a loaded record within its temperature range?	record_eval
+Is the length and letter pattern of my chemical identifier valid?	is_inchikey
+What temperature gives this vapor pressure within a bracket for a 3 6 fit?	wagner36_temperature
+What temperature gives this value from a fourth degree polynomial fit?	dippr_100_temperature
+What is the mixture critical temperature from mole fractions?	kay_tc
+What is the mixture critical pressure from mole fractions?	kay_pc
+What molecular diameter should I use for an unlike pair of molecules?	lorentz_sigma
+What attraction energy should I use for two unlike molecules with a binary correction?	berthelot_epsilon
