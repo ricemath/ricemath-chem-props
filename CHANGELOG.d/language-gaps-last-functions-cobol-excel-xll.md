@@ -1,0 +1,1 @@
+- Add the `version` function to the Excel XLL (`CHEMPROPS.VERSION`) and to the COBOL page, and take both from the language gap list.
