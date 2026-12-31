@@ -1,8 +1,8 @@
 //! Exact input numbers for the `_ratio` forms, and the one rounding of the `_f32` and `_ratio` forms.
 //! The forms are in `src/generated/`. `tools/gen_number_forms.py` writes them.
 
-use crate::error::invalid;
 use crate::Error;
+use crate::error::invalid;
 
 pub use crate::uncertain::Fraction;
 
@@ -222,6 +222,8 @@ mod tests {
         assert_eq!(of(i128::MAX, 1).checked_add(of(1, 1)), None);
         assert!(exact(None).is_err());
         agrees(Ok(of(1, 3)), 1.0 / 3.0);
+        // The pair (1, 3) and the Fraction 1/3 are read as the same number.
+        assert_eq!((1_i64, 3_i64).to_fraction(), Some(of(1, 3)));
     }
 
     #[test]
