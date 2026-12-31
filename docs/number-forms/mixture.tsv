@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+kay_tc	yes	native	-	rounded	yes		&[0.25_f64, 0.75], &[400.0, 600.0]	?
+kay_pc	yes	native	-	rounded	yes		&[0.5_f64, 0.5], &[4.0e6, 6.0e6]	?
+kay_omega	yes	native	-	rounded	yes		&[0.5_f64, 0.5], &[0.1, 0.3]	?
+lorentz_sigma	yes	native	yes	rounded	yes		3.0_f64, 4.0	
+berthelot_epsilon	yes	native	yes	rounded	yes		100.0_f64, 400.0, 0.0	

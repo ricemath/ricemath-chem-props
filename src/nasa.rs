@@ -385,3 +385,8 @@ pub fn shomate_entropy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error> {
     let s = positive("t", t)? / 1000.0;
     value((a * libm::log(s) + s * (b + s * (c / 2.0 + s * (d / 3.0)))) - e / (2.0 * (s * s)) + g)
 }
+
+#[rustfmt::skip]
+#[path = "generated/nasa.rs"]
+mod forms;
+pub use forms::*;

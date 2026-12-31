@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+antoine_pressure	yes	native	yes	rounded	yes		4.5_f64, 1500.0, -60.0, 360.0	
+antoine_temperature	yes	native	yes	rounded	yes		?	
+wagner_pressure	yes	native	-	rounded	yes		?	?
+wagner36_pressure	yes	native	-	rounded	yes		?	?

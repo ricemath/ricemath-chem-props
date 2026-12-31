@@ -1,0 +1,10 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+wagner_temperature	yes	native	-	rounded	yes		?	?
+wagner36_temperature	yes	native	-	rounded	yes		?	?
+dippr_100_temperature	yes	native	-	rounded	yes		?	?
+dippr_101_temperature	yes	native	-	rounded	yes		?	?
+dippr_102_temperature	yes	native	-	rounded	yes		?	?
+dippr_104_temperature	yes	native	-	rounded	yes		?	?
+dippr_105_temperature	yes	native	-	rounded	yes		?	?
+dippr_107_temperature	yes	native	-	rounded	yes		?	?
+dippr_106_temperature	yes	native	-	rounded	yes		?	?

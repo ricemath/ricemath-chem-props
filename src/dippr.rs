@@ -332,3 +332,8 @@ pub fn dippr_107<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
     let s = if ch.is_infinite() { 0.0 } else { v / ch };
     value((a + b * (r * r)) + d * (s * s))
 }
+
+#[rustfmt::skip]
+#[path = "generated/dippr.rs"]
+mod forms;
+pub use forms::*;

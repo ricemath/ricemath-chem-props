@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+lee_kesler_pressure	yes	native	yes	rounded	yes		560.0_f64, 4.5e6, 0.35, 300.0	
+ambrose_walton_pressure	yes	native	yes	rounded	yes		560.0_f64, 4.5e6, 0.35, 560.0	
+acentric_factor	yes	native	yes	rounded	yes		3.2e6_f64, 32000.0	
+lee_kesler_acentric	yes	native	yes	rounded	yes		640.0_f64, 3.2e6, 400.0	

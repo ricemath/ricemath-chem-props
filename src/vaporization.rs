@@ -664,3 +664,8 @@ pub fn chen_enthalpy_propagate<T: Float>(
     let [xv0, xv1, xv2] = x;
     run_propagate(&CHEN_ENTHALPY_SPEC, chen_enthalpy(xv0, xv1, xv2), x, u, r)
 }
+
+#[rustfmt::skip]
+#[path = "generated/vaporization.rs"]
+mod forms;
+pub use forms::*;

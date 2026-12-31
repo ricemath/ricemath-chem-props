@@ -1,0 +1,12 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+joback_tb	yes	native	yes	rounded	yes		12.5_f64	
+joback_tm	yes	native	yes	rounded	yes		20.0_f64	
+joback_tc	yes	native	yes	rounded	yes		300.0_f64, 0.2	
+joback_pc	yes	native	yes	rounded	yes		10.0_f64, 0.01	
+joback_vc	yes	native	yes	rounded	yes		20.0_f64	
+joback_hf	yes	native	yes	rounded	yes		20.0_f64	
+joback_gf	yes	native	yes	rounded	yes		20.0_f64	
+joback_hvap	yes	native	yes	rounded	yes		20.0_f64	
+joback_hfus	yes	native	yes	rounded	yes		20.0_f64	
+joback_cp	yes	native	-	rounded	yes		&[40.0_f64, 0.0, 0.0, 0.0], 300.0	?
+joback_viscosity	yes	native	-	rounded	yes		44.0_f64, &[500.0, -10.0], 300.0	?
