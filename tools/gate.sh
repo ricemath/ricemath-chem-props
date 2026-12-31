@@ -64,7 +64,7 @@ require_tools() {
     done
   fi
   if command -v python3 >/dev/null 2>&1; then
-    for module in pytest build pip venv; do
+    for module in pytest pip venv; do
       if ! python3 -c "import $module" >/dev/null 2>&1; then
         printf 'MISSING TOOL: Python module %s\n' "$module" >&2
         missing=1
