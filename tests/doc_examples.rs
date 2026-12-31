@@ -23,6 +23,7 @@ fn readme_examples_print_the_shown_result() -> Result<(), Box<dyn core::error::E
     let both = [
         include_str!("../README.md"),
         include_str!("../docs/guide/numbers-with-an-uncertainty.md"),
+        include_str!("../docs/pages/examples.md"),
     ]
     .join("\n");
     let readme = both.as_str();
