@@ -569,6 +569,11 @@ nm -D --defined-only target/release/libricemath_chem_props_capi.so | awk '{print
 grep -ohE 'rm_chemprops_[a-z0-9_]+\(' capi/include/ricemath_chemprops.h capi/include/ricemath_chemprops_uncertain.h | tr -d '(' | sort > target/capi/declared.txt
 diff -u target/capi/declared.txt target/capi/exported.txt
 
+step "languages: each language has each function of the C header"
+python3 -I tools/check_language_functions.py --self-test
+python3 -I tools/check_language_functions.py
+python3 -I tools/check_language_functions.py --exports target/release/libricemath_chem_props_capi.so
+
 step "C library: header is valid C99 and C++11"
 echo '#include "capi/include/ricemath_chemprops.h"' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I . -x c -
 echo '#include "capi/include/ricemath_chemprops.h"' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I . -x c++ -
