@@ -63,7 +63,7 @@ if (process.argv.includes('--check-actions')) {
     assert.throws(() => checkSetup(setupSource.replace("git ls-files '*Cargo.lock'", 'git ls-files')), /Cargo\.lock/);
   });
 
-  function runGate({ missingTool, missingTarget, rustupFails, module, component } = {}) {
+  function runGate({ missingTool, missingTarget, rustupFails, module, component, preflightOnly = false } = {}) {
     const folder = mkdtempSync(join(tmpdir(), 'chemprops-gate-'));
     try {
       const bin = join(folder, 'bin');
@@ -72,7 +72,12 @@ if (process.argv.includes('--check-actions')) {
       for (const name of ['@types/node', 'typescript-eslint']) {
         if (name !== module) mkdirSync(join(folder, 'js-tools/node_modules', name), { recursive: true });
       }
-      copyFileSync(join(root, 'tools/gate.sh'), join(folder, 'tools/gate.sh'));
+      const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+      if (preflightOnly) {
+        writeFileSync(join(folder, 'tools/gate.sh'), gate.split('step "gate prerequisite regression tests"')[0] + "printf 'PREFLIGHT READY\\n'\n");
+      } else {
+        copyFileSync(join(root, 'tools/gate.sh'), join(folder, 'tools/gate.sh'));
+      }
       for (const utility of ['dirname', 'grep']) {
         symlinkSync(`/usr/bin/${utility}`, join(bin, utility));
       }
@@ -371,6 +376,39 @@ if (process.argv.includes('--check-actions')) {
   test('Given wheels.yml still on the v* tag, when the wheels publish check runs, then it fails', () => {
     const result = checkWheels((path) => writeFileSync(path, readFileSync(path, 'utf8').replace('tags: ["py-v*"]', 'tags: ["v*"]')));
     assert.equal(result.status, 1, result.stdout + result.stderr);
+  });
+
+  test('Given all prerequisites, when preflight runs, then checks can start', () => {
+    const result = runGate({ preflightOnly: true });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(result.stdout, 'PREFLIGHT READY\n');
+    assert.equal(result.stderr, '');
+  });
+
+  test('Given the executable list, when tested, then every gate executable has a missing-tool case', () => {
+    const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+    const list = gate.split('\nrequire_tools \\\n')[1].split('\nexport ')[0].replaceAll('\\', '').trim().split(/\s+/);
+    assert.deepEqual(list.filter((tool) => !tools.includes(tool)), []);
+    assert.ok(gate.indexOf('export RICEMATH_REPO_TESTS=1') < gate.indexOf('step "cargo test"'));
+  });
+
+  for (const [language, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+    test(`Given no ${tool}, when ${language} gate runs, then it fails by name`, () => {
+      const result = spawnSync('/bin/bash', [join(root, language, 'gate.sh')], {
+        env: { PATH: '/nonexistent', HOME: tmpdir() }, encoding: 'utf8', timeout: 1000,
+      });
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      assert.equal(result.stderr.trim(), `MISSING TOOL: ${tool}`);
+      assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
+    });
+  }
+
+  test('Given no ruff, when lint configuration is checked, then it fails by name', () => {
+    const result = spawnSync('/usr/bin/python3', ['-I', 'tools/lint/check_lints.py'], {
+      cwd: root, env: { ...process.env, PATH: '/nonexistent' }, encoding: 'utf8', timeout: 5000,
+    });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout + result.stderr, /MISSING TOOL: ruff/);
   });
 
   test('Given several absent tools, when preflight runs, then it names every tool at once', () => {

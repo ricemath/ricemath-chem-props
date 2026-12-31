@@ -41,10 +41,10 @@ fn given_the_built_module_when_node_tests_run_then_all_pass() {
             root.join("target/wasm32-unknown-unknown/release/ricemath_chem_props_wasm.wasm");
         if !built.is_ok_and(|s| s.success()) || !source.exists() {
             assert!(
-            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
-            "MISSING TOOL: wasm32-unknown-unknown build"
-        );
-        eprintln!("Package-only check omitted: wasm32-unknown-unknown build");
+                std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+                "MISSING TOOL: wasm32-unknown-unknown build"
+            );
+            eprintln!("Package-only check omitted: wasm32-unknown-unknown build");
             return;
         }
         std::fs::create_dir_all(root.join("target/wasm")).unwrap();
