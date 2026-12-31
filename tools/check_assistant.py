@@ -1,4 +1,4 @@
-"""Check docs/assistant/: entries, executable examples and plain-word search.
+"""Check docs/assistant/: an entry for each function, true examples, a word search that finds them.
 
 Usage: PYTHONPATH=python check_assistant.py PACKAGE [--write | --self-test]
 PACKAGE is the Python package. --write puts the results of the examples and the copy into it.
@@ -20,7 +20,7 @@ from types import ModuleType
 ROOT = Path(__file__).resolve().parent.parent
 DATA, QUESTIONS = "docs/assistant/functions.json", "docs/assistant/questions.tsv"
 FORMS = ("_u", "_propagate", "_f32", "_batch", "_exact")
-FIELDS = {
+FIELDS = {  # each field of an entry and its type
     "function": str,
     "summary": str,
     "other_names": list,
@@ -94,7 +94,7 @@ def simple(value: object) -> object:
 
 
 def same(a: object, b: object) -> bool:
-    """Compare results, allowing the last digits to differ on another computer."""
+    """Compare two results; the last digits of a number may differ on another computer."""
     if isinstance(a, dict) and isinstance(b, dict):
         return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
     if isinstance(a, list) and isinstance(b, list):
@@ -123,7 +123,7 @@ def run(function: Function, entry: Entry) -> object:
 
 
 def search(entries: list[Entry], question: str) -> list[str]:
-    """Return functions in the order of the word search of the MCP server."""
+    """Return the functions in the order of the word search of the MCP server."""
     asked = [w for w in words(question) if w not in COMMON]
     texts = [{f: words(e[f]) for f, _ in WEIGHTS} for e in entries]
 
