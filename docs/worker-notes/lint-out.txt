@@ -1,1 +1,0 @@
-lint standard v1: ok, 2 baseline exceptions
