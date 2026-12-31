@@ -8,6 +8,8 @@ Fortran and COBOL now have user pages: [Fortran](https://github.com/ricemath/ric
 
 ## In plain words
 
+Number forms: `name` takes `f64`; `name_f32` takes `f32` and rounds one time; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact when its formula has only addition, subtraction, multiplication and division and fits in `Fraction`. A 64-bit integer that `f64` cannot hold exactly is an error. See `docs/number-forms.tsv` for the list. For example, `antoine_pressure(4.5_f64, 1500.0, -60.0, 400.0)` returns `Ok(1.2252798573828638)`, while `lorentz_sigma_ratio(3_i32, 4_i64)` returns `Ok(Fraction { numerator: 7, denominator: 2 })`.
+
 This library works out the properties of one [pure chemical substance](https://en.wikipedia.org/wiki/Chemical_substance), such as the [vapor pressure](https://en.wikipedia.org/wiki/Vapor_pressure) of a liquid or the heat that it takes to warm it.
 It holds no data: you bring the numbers for your chemical, and the library does the maths.
 
