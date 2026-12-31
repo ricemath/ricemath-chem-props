@@ -1,0 +1,1 @@
+- Add assistant descriptions, executable examples and plain-language search questions for the Python API, package the catalog in wheels, and check search and installed resources in the gate.
