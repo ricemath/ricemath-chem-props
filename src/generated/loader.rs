@@ -16,4 +16,10 @@ pub fn record_eval_ratio(record: &Record<'_>, t: impl ExactNumber) -> Result<f64
 mod tests {
     use super::*;
 
+    #[test]
+    fn record_eval_forms() {
+        assert_eq!(record_eval_ratio(&crate::loader::parse_record("demo;;;cp;dippr100;200;500;2 0 0 0 0").unwrap().unwrap(), 300_i64), super::super::record_eval(&crate::loader::parse_record("demo;;;cp;dippr100;200;500;2 0 0 0 0").unwrap().unwrap(), 300.0));
+        let big = record_eval_ratio(&crate::loader::parse_record("demo;;;cp;dippr100;200;500;2 0 0 0 0").unwrap().unwrap(), 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
 }

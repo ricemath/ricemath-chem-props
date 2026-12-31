@@ -80,6 +80,13 @@ mod tests {
     use super::*;
 
     #[test]
+    fn nasa7_cp_r_forms() {
+        assert_eq!(nasa7_cp_r_ratio(&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300_i64), super::super::nasa7_cp_r(&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0));
+        let big = nasa7_cp_r_ratio(&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
     fn nasa7_h_rt_forms() {
         assert_eq!(nasa7_h_rt_ratio(&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300_i64), super::super::nasa7_h_rt(&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0));
         let big = nasa7_h_rt_ratio(&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 9_007_199_254_740_993_i64);
