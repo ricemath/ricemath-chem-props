@@ -33,8 +33,8 @@ if (process.argv.includes('--check-actions')) {
   }
 } else {
   const { test } = await import('node:test');
-  const tools = 'c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint java javac javadoc maturin mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
-  const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+  const tools = 'aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cobc cppcheck dotnet eslint fpm g++ gcc gfortran gnatcheck gnatformat gnatprove go gofmt gofumpt goimports golangci-lint gprbuild gprls jar java javac javadoc kotlinc make maturin mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy php podchecker prettier prove python3 R Rscript ruff rustup staticcheck swift tsc wine x86_64-w64-mingw32-gcc qemu-aarch64'.split(' ');
+  const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu'];
 
   // The gate tools come from the shared gate image, so setup installs no tool and only fetches crates.
   const setupSource = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
@@ -69,6 +69,9 @@ if (process.argv.includes('--check-actions')) {
       const bin = join(folder, 'bin');
       mkdirSync(bin);
       mkdirSync(join(folder, 'tools'));
+      for (const name of ['@types/node', 'typescript-eslint']) {
+        if (name !== module) mkdirSync(join(folder, 'js-tools/node_modules', name), { recursive: true });
+      }
       copyFileSync(join(root, 'tools/gate.sh'), join(folder, 'tools/gate.sh'));
       for (const utility of ['dirname', 'grep']) {
         symlinkSync(`/usr/bin/${utility}`, join(bin, utility));
@@ -80,7 +83,7 @@ if (process.argv.includes('--check-actions')) {
           body = rustupFails ? 'exit 9' : `printf '%s\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`;
         } else if (tool === 'cargo') {
           body = `if [[ "$2" == --version ]]; then\n  [[ "$1" != '${component ?? ''}' ]]\n  exit $?\nfi\necho 'unexpected cargo invocation' >&2\nexit 73`;
-        } else if (tool === 'perl' || tool === 'python3') {
+        } else if (['perl', 'python3', 'Rscript', 'gprls', 'php'].includes(tool)) {
           body = `[[ "$*" != *'${module ?? 'never-missing'}'* ]]`;
         }
         const path = join(bin, tool);
@@ -100,7 +103,7 @@ if (process.argv.includes('--check-actions')) {
     const result = runGate(options);
     assert.equal(result.error, undefined);
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${message}`), result.stderr);
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
   }
 
@@ -385,26 +388,31 @@ if (process.argv.includes('--check-actions')) {
 
   for (const tool of tools) {
     test(`Given missing ${tool}, when gate runs, then it fails before cargo`, () => {
-      expectFailure({ missingTool: tool }, `required tool ${tool} is not installed`);
+      expectFailure({ missingTool: tool }, tool === 'qemu-aarch64' ? 'qemu-aarch64 or qemu-aarch64-static' : tool);
     });
   }
   for (const target of targets) {
-    test(`Given missing ${target}, when gate runs, then it fails with the install command`, () => {
-      expectFailure({ missingTarget: target }, `required Rust target ${target} is not installed (rustup target add ${target})`);
+    test(`Given missing ${target}, when gate runs, then it fails by target name`, () => {
+      expectFailure({ missingTarget: target }, `Rust target ${target}`);
     });
   }
   test('Given failing rustup, when gate runs, then target discovery fails explicitly', () => {
-    expectFailure({ rustupFails: true }, 'cannot list installed Rust targets');
+    expectFailure({ rustupFails: true }, 'rustup target list --installed');
   });
-  for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest']) {
-    test(`Given missing ${module}, when gate runs, then module validation fails`, () => {
-      const language = module === 'pytest' ? 'Python' : 'Perl';
-      expectFailure({ module }, `required ${language} module ${module} is missing`);
+  for (const [module, name] of [
+    ['FFI::Platypus', 'Perl module FFI::Platypus'], ['Test2::V0', 'Perl module Test2::V0'],
+    ...['pytest', 'build', 'pip', 'venv'].map((name) => [name, `Python module ${name}`]),
+    ...['testthat', 'codetools'].map((name) => [name, `R module ${name}`]),
+    ['aunit', 'AUnit'], ['extension_loaded', 'PHP extension ffi'],
+    ['@types/node', 'Node package @types/node'], ['typescript-eslint', 'Node package typescript-eslint'],
+  ]) {
+    test(`Given missing ${name}, when gate runs, then module validation fails`, () => {
+      expectFailure({ module }, name);
     });
   }
   for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
     test(`Given missing ${name}, when gate runs, then component validation fails`, () => {
-      expectFailure({ component }, `required Rust component ${name} is not installed`);
+      expectFailure({ component }, `Rust component ${component}`);
     });
   }
   for (const [name, content, status, pattern = /ci.yml:1: workflow actions must be pinned/] of [
