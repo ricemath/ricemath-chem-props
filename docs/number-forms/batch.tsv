@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch_kernel	-	-	-	-	-			no real number
+dippr_100_batch	yes	native	-	-	-		&[2.0, 0.5, 0.0, 0.0, 0.0], &[300.0, -1.0], &mut out	exact ratios cannot represent output slices
+nasa7_cp_r_batch	yes	native	-	-	-		&[3.0, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0], &[500.0], &mut out	exact ratios cannot represent output slices
+shomate_cp_batch	yes	native	-	-	-		&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[300.0], &mut out	exact ratios cannot represent output slices
