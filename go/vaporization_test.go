@@ -1,6 +1,7 @@
 package chemprops
 
 import (
+	"io/fs"
 	"math"
 	"regexp"
 	"strings"
@@ -221,6 +222,18 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"watson_enthalpy": WatsonEnthalpy[float64], "pitzer_enthalpy": PitzerEnthalpy[float64], "riedel_enthalpy": RiedelEnthalpy[float64], "chen_enthalpy": ChenEnthalpy[float64],
 	}
 	exports := regexp.MustCompile(`(?ms)^pub use [^;]+;`).FindAllString(string(data), -1)
+	// Generated forms follow their plain functions; language ports have separate tasks.
+	generated := make(map[string]bool)
+	folder := repoDir(t, "src/generated")
+	files, err := fs.ReadDir(folder, ".")
+	require(t, err == nil, "read generated forms")
+	for _, file := range files {
+		data, err := fs.ReadFile(folder, file.Name())
+		require(t, err == nil, file.Name())
+		for _, match := range regexp.MustCompile(`(?m)^pub fn (\w+)`).FindAllSubmatch(data, -1) {
+			generated[string(match[1])] = true
+		}
+	}
 	seen := make(map[string]bool)
 	pendingSeen := make(map[string]bool)
 	for _, export := range exports {
@@ -228,7 +241,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		require(t, ok, export)
 		for _, name := range strings.FieldsFunc(names, func(r rune) bool { return r == '{' || r == '}' || r == ',' || r == ';' || r == ' ' || r == '\n' }) {
 			// Public types and constants are not function exports.
-			if isNotFunctionExport(name) {
+			if isNotFunctionExport(name) || generated[name] {
 				continue
 			}
 			if pendingGoHas(name) {

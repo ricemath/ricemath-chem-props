@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+rackett_volume	yes	native	yes	rounded	yes		640.0_f64, 3.2e6, 0.27, 320.0	
+rackett_volume_ref	yes	native	yes	rounded	yes		640.0_f64, 0.27, 320.0, 0.0001, 400.0	
+costald_volume	yes	native	yes	rounded	yes		640.0_f64, 0.0002, 0.2, 320.0	

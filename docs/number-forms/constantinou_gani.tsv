@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+cg_tc	yes	native	yes	rounded	yes		2.0_f64	
+cg_pc	yes	native	yes	rounded	yes		2.0_f64	
+cg_vc	yes	native	yes	rounded	yes		2.0_f64	
+cg_tb	yes	native	yes	rounded	yes		2.0_f64	
+cg_tm	yes	native	yes	rounded	yes		2.0_f64	
+cg_omega	yes	native	yes	rounded	yes		2.0_f64	

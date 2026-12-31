@@ -486,3 +486,8 @@ pub fn record_eval_propagate<T: Float>(
     let [uv] = u;
     record_uncertain(record, xv, uv, r, true)
 }
+
+#[rustfmt::skip]
+#[path = "generated/loader.rs"]
+mod forms;
+pub use forms::*;

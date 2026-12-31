@@ -512,3 +512,8 @@ pub fn dippr_106_temperature<T: Float>(
     }
     value(solve(|t| to64(dippr_106::<f64>(&k, tcv, t)), y, lo, hi)?)
 }
+
+#[rustfmt::skip]
+#[path = "generated/inverse.rs"]
+mod forms;
+pub use forms::*;

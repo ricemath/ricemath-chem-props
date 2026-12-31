@@ -463,3 +463,8 @@ pub fn lydersen_vc_propagate<T: Float>(
     let [xv0] = x;
     run_propagate(&LYDERSEN_VC_SPEC, lydersen_vc(xv0), x, u, r)
 }
+
+#[rustfmt::skip]
+#[path = "generated/lydersen.rs"]
+mod forms;
+pub use forms::*;

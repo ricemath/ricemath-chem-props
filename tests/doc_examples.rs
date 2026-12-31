@@ -2,6 +2,8 @@
 
 use ricemath_chem_props::Error;
 
+mod number_forms_support;
+
 /// Given the worked examples page, when its blocks are read, then each example has Rust and Python.
 #[test]
 fn worked_examples_page_has_paired_language_blocks() {
@@ -118,13 +120,14 @@ fn readme_indexes_all_root_functions() {
     ]
     .join("\n");
     let readme = both.as_str();
+    let generated = number_forms_support::names();
     for export in root.split("pub use ").skip(1) {
         let statement = export.split(';').next().unwrap_or_default();
         let Some((_, names)) = statement.split_once("::") else {
             continue;
         };
         for name in names.trim_matches(['{', '}']).split(',').map(str::trim) {
-            if name.chars().next().is_some_and(char::is_lowercase) {
+            if name.chars().next().is_some_and(char::is_lowercase) && !generated.contains(name) {
                 assert!(
                     readme.contains(&format!("- [`{name}`](#{name}): ")),
                     "missing index line {name}"
@@ -470,10 +473,19 @@ fn inchikey_len_has_compiling_example() -> Result<(), Box<dyn core::error::Error
 #[test]
 fn every_correlation_documents_accuracy_limits() -> Result<(), Box<dyn core::error::Error>> {
     let root = include_str!("../src/lib.rs");
+    let generated = number_forms_support::names();
     for export in root.split("pub use ").skip(1) {
         let statement = export.split(';').next().ok_or("export statement")?;
         let (module, names) = statement.split_once("::").ok_or("export path")?;
         if matches!(module, "compound" | "error" | "float" | "loader") {
+            continue;
+        }
+        if names
+            .trim_matches(['{', '}'])
+            .split(',')
+            .filter(|name| !name.trim().is_empty())
+            .all(|name| generated.contains(name.trim()))
+        {
             continue;
         }
         let declaration = format!("pub use {statement};");
