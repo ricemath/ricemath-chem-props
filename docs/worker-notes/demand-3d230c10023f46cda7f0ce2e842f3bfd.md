@@ -1,0 +1,3 @@
+- Fixed rustfmt findings in tests/user_pages_today.rs (rustfmt --check passes; 4 focused tests pass).
+- Not done: install-text rewrites (CHANGELOG.d/_frame.md:39 still says 'Not on PyPI yet'), and the new page check in tools/check_pages.py is not in the gate.
+- Stopped after the lint fix: the remaining work needs more turns than this run has.
