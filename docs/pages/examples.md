@@ -25,7 +25,7 @@ import pyrmathchemprops as chem
 
 pressure = chem.antoine_pressure(4.5, 1500.0, -60.0, 400.0)
 temperature = chem.antoine_temperature(4.5, 1500.0, -60.0, pressure)
-print(f"pressure = {pressure:.6g}; temperature = {temperature:.6f}")
+print(f"pressure = {pressure:.6f}; temperature = {temperature:.6f}")
 ```
 
 The pressure is the vapor pressure for this fit, and the inverse call recovers the starting temperature.
@@ -72,7 +72,7 @@ println!("v(320 K) = {at_320:.6e}; v(400 K) = {at_400:.6e} m^3/mol");
 Printed result:
 
 ```text
-v(320 K) = 0.000000e0; v(400 K) = 0.000000e0 m^3/mol
+v(320 K) = 1.533753e-4; v(400 K) = 1.669413e-4 m^3/mol
 ```
 
 ```python

@@ -2,6 +2,17 @@
 
 use ricemath_chem_props::Error;
 
+/// Given the worked examples page, when its blocks are read, then each example has Rust and Python.
+#[test]
+fn worked_examples_page_has_paired_language_blocks() {
+    let page = include_str!("../docs/pages/examples.md");
+    assert!(page.starts_with("# Worked examples\n"));
+    assert_eq!(page.matches("\n## ").count(), 3);
+    assert_eq!(page.matches("```rust\n").count(), 3);
+    assert_eq!(page.matches("```python\n").count(), 3);
+    assert_eq!(page.matches("Printed result:\n\n```text\n").count(), 3);
+}
+
 /// Given invented coefficients, when Antoine pressure is inverted, then temperature is recovered.
 #[test]
 fn readme_quick_start_block_1() -> Result<(), Error> {
