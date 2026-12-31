@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+letsou_stiel_viscosity	yes	native	yes	rounded	yes		640.0_f64, 3.2e6, 0.2, 44.0, 400.0	
+chapman_enskog_viscosity	yes	native	yes	rounded	yes		44.0_f64, 3.5, 200.0, 300.0	
+sato_riedel_conductivity	yes	native	yes	rounded	yes		600.0_f64, 390.0, 81.0, 390.0	
+eucken_conductivity	yes	native	yes	rounded	yes		44.0_f64, 30.0, 0.00001	
+eucken_modified_conductivity	yes	native	yes	rounded	yes		44.0_f64, 30.0, 0.00001	

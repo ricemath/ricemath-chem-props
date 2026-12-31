@@ -682,3 +682,8 @@ pub fn lee_kesler_acentric_propagate<T: Float>(
         r,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/vapor_cs.rs"]
+mod forms;
+pub use forms::*;

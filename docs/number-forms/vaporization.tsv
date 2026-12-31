@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+watson_enthalpy	yes	native	yes	rounded	yes		560.0_f64, 300.0, 3.0e4, 0.38, 300.0	
+pitzer_enthalpy	yes	native	yes	rounded	yes		560.0_f64, 0.3, 560.0	
+riedel_enthalpy	yes	native	yes	rounded	yes		560.0_f64, 4.5e6, 336.0	
+chen_enthalpy	yes	native	yes	rounded	yes		560.0_f64, 4.5e6, 336.0	

@@ -1,0 +1,1 @@
+- Add number-form lists and generated ratio forms for the compound, correlation, inverse, loader and mixture modules. The Lorentz mean returns an exact fraction; empirical correlations retain their floating-point evaluation. Documentation and language coverage readers follow the plain functions for generated forms.

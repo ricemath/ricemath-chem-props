@@ -119,7 +119,9 @@ def main() -> int:
     """Check every Rust module in the crate without external dependencies."""
     faults = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
-        faults.extend(check_source(path.relative_to(ROOT), path.read_text(encoding="utf-8")))
+        # Generated forms inherit the documentation of their plain functions.
+        if path.parent.name != "generated":
+            faults.extend(check_source(path.relative_to(ROOT), path.read_text(encoding="utf-8")))
     if faults:
         print("\n".join(faults))
         return 1

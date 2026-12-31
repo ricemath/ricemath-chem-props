@@ -806,3 +806,8 @@ pub fn cg_omega_propagate<T: Float>(
     let [xv0] = x;
     run_propagate(&CG_OMEGA_SPEC, cg_omega(xv0), x, u, r)
 }
+
+#[rustfmt::skip]
+#[path = "generated/constantinou_gani.rs"]
+mod forms;
+pub use forms::*;

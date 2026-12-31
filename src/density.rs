@@ -690,3 +690,8 @@ pub fn costald_volume_propagate<T: Float>(
         r,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/density.rs"]
+mod forms;
+pub use forms::*;

@@ -10,6 +10,10 @@ fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
         .collect();
     entries.sort();
     for p in entries {
+        // Generated forms inherit the documentation of their plain functions.
+        if p.file_name().is_some_and(|name| name == "generated") {
+            continue;
+        }
         if p.is_dir() {
             rust_files(&p, out);
         } else if p.extension().is_some_and(|e| e == "rs") {

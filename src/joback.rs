@@ -1302,3 +1302,8 @@ pub fn joback_hfus_propagate<T: Float>(
     let [xv0] = x;
     run_propagate(&JOBACK_HFUS_SPEC, joback_hfus(xv0), x, u, r)
 }
+
+#[rustfmt::skip]
+#[path = "generated/joback.rs"]
+mod forms;
+pub use forms::*;

@@ -442,3 +442,8 @@ pub fn antoine_temperature_propagate<T: Float>(
         r,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/vapor.rs"]
+mod forms;
+pub use forms::*;
