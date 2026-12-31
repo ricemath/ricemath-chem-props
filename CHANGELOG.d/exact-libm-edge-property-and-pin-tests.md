@@ -1,0 +1,3 @@
+- libm is fixed to `=0.2.16`; a test reads Cargo.toml and fails on another version.
+- New tests: `tests/edge_inputs.rs` (NaN, infinity, -0.0, subnormal and largest numbers in each plain function), `tests/properties.rs` (laws with a fixed seed), `tests/api_names.rs` (each plain function is in the pins, the edge test and the validation report or `docs/validation-gaps.tsv`).
+- Fix: `record_eval` (Rust, Go and Ada) accepted a record whose `tmin` or `tmax` was NaN and gave a value; it now gives an `InvalidInput` error for `t`.

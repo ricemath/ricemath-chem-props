@@ -373,7 +373,7 @@ is
    begin
       if not Checked.Ok then
          return N.Fail (Checked.Err);
-      elsif Time < Rec.Tmin or else Time > Rec.Tmax then
+      elsif not (Time >= Rec.Tmin and then Time <= Rec.Tmax) then
          return
            N.Fail (Invalid ("t", "must be in the record temperature range"));
       end if;

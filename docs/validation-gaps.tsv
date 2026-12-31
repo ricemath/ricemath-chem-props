@@ -1,0 +1,9 @@
+# function	reason
+batch_kernel	gives a text
+error_kind	gives a code of an error kind, no number is computed
+error_kind_name	gives a text
+force_scalar_kernel	a switch with no result; the kernels are compared bit for bit in tests/batch.rs
+is_inchikey	takes a text and gives a truth value
+new	constructor of a compound: takes text and a whole number id
+note_text	gives a text
+version	gives a text
