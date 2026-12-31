@@ -24,13 +24,20 @@ fn csharp_and_java_put_install_command_first() {
     // Given each page, when read, then the install command comes before the build steps,
     // and the page never says that the registry lacks the package.
     for (page, cmd) in [
-        ("csharp/README.md", "dotnet add package RiceMath.ChemProps --version 0.1.2"),
-        ("vb/README.md", "dotnet add package RiceMath.ChemProps --version 0.1.2"),
+        (
+            "csharp/README.md",
+            "dotnet add package RiceMath.ChemProps --version 0.1.2",
+        ),
+        (
+            "vb/README.md",
+            "dotnet add package RiceMath.ChemProps --version 0.1.2",
+        ),
         ("java/README.md", "<dependency>"),
     ] {
         let text = read(page);
         let install = text.find(cmd).unwrap();
-        let sentence = text.find("If the registry does not have this version, build it from the source:");
+        let sentence =
+            text.find("If the registry does not have this version, build it from the source:");
         let source = text.find("Build the C library").unwrap();
         assert!(install < sentence.unwrap(), "{page}");
         assert!(sentence.unwrap() < source, "{page}");
