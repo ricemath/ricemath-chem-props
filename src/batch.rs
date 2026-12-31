@@ -155,8 +155,3 @@ pub fn shomate_cp_batch<T: Float>(
 ) -> Result<(), BatchError> {
     kernel::run_poly("c", c, true, t, out, |ti| shomate_cp(c, ti))
 }
-
-#[rustfmt::skip]
-#[path = "generated/batch.rs"]
-mod forms;
-pub use forms::*;
