@@ -11,9 +11,23 @@ It uses the Foreign Function and Memory API of Java. It needs Java 22 or later. 
 
 ## Install
 
-The package is not on Maven Central yet.
+Maven:
 
-Until then, build it from the source:
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-chem-props</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-chem-props:0.1.2'
+```
+
+If the registry does not have this version, build it from the source:
 
 1. Build the C library: `cargo build --release -p ricemath-chem-props-capi`. The file is then in `target/release/`. Its name is `libricemath_chem_props_capi.so` (on macOS `libricemath_chem_props_capi.dylib`, on Windows `ricemath_chem_props_capi.dll`).
 2. Compile the package: `javac --release 22 -d classes $(find java/src/main/java -name '*.java')`.

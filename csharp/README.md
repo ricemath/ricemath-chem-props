@@ -11,8 +11,13 @@ It targets .NET 10 and later. It has no other package. F# and Visual Basic use t
 
 ## Install
 
-The package is built and tested by `csharp/pack.sh`. It is not on nuget.org today.
-Until then, build it from the source:
+The package is built and tested by `csharp/pack.sh`.
+
+```text
+dotnet add package RiceMath.ChemProps --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source:
 
 1. Build the C library: `cargo build --release -p ricemath-chem-props-capi`. The file is then in `target/release/`.
 2. Build the project: `dotnet build csharp/src/RiceMath.ChemProps.csproj`.
@@ -20,12 +25,6 @@ Until then, build it from the source:
 4. Set the environment variable `RICEMATH_CHEM_PROPS_LIB` to the full path of the C library file.
 
 To use the package from a local folder, run `bash csharp/pack.sh` and add `target/csharp/pkg` as a package source.
-
-When the package is on NuGet, this command installs it:
-
-```text
-dotnet add package RiceMath.ChemProps
-```
 
 The NuGet package has the C library in `runtimes/<rid>/native/` for these platforms:
 linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.

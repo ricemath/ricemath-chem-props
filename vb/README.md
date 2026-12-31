@@ -11,7 +11,11 @@ VBA in Office is not covered. For Excel, read the page [Excel](https://github.co
 
 ## Install
 
-The package is not on NuGet.
+```text
+dotnet add package RiceMath.ChemProps --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source:
 
 1. Build the C library: `cargo build --release -p ricemath-chem-props-capi`. The file is then in `target/release/`.
 2. Add a project reference to the C# assembly in your `.vbproj` file:
