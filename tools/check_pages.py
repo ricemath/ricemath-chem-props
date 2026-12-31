@@ -50,10 +50,16 @@ def norm(name: str) -> str:
 def crate_functions(root: Path) -> list[str]:
     """Lower-case names that the crate root exports with `pub use`."""
     text = (root / "src/lib.rs").read_text(encoding="utf-8")
+    # Generated forms inherit the page of their plain functions.
+    generated = {
+        name
+        for path in (root / "src/generated").glob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)
+    }
     names = []
     for match in re.finditer(r"^pub use [a-z_0-9]+::(\{[^}]*\}|\w+);", text, re.MULTILINE):
         for word in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", match.group(1)):
-            if word[0].islower() and word not in names:
+            if word[0].islower() and word not in names and word not in generated:
                 names.append(word)
     return names
 
@@ -104,7 +110,7 @@ def page_functions(root: Path) -> list[str]:
         for head in sections(path.read_text(encoding="utf-8")):
             for raw in head.split(","):
                 word = raw.strip().strip("`")
-                if re.fullmatch(r"[a-z][a-z0-9_]*", word) and word not in names:
+        if re.fullmatch(r"[a-z][a-z0-9_]*", word) and word not in names:
                     names.append(word)
     return names
 

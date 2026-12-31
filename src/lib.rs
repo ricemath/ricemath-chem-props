@@ -122,9 +122,10 @@ pub use compound::{Compound, INCHIKEY_LEN, is_inchikey};
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
 pub use constantinou_gani::{
-    cg_omega, cg_omega_propagate, cg_omega_u, cg_pc, cg_pc_propagate, cg_pc_u, cg_tb,
-    cg_tb_propagate, cg_tb_u, cg_tc, cg_tc_propagate, cg_tc_u, cg_tm, cg_tm_propagate, cg_tm_u,
-    cg_vc, cg_vc_propagate, cg_vc_u,
+    cg_omega, cg_omega_propagate, cg_omega_ratio, cg_omega_u, cg_pc, cg_pc_propagate, cg_pc_ratio,
+    cg_pc_u, cg_tb, cg_tb_propagate, cg_tb_ratio, cg_tb_u, cg_tc, cg_tc_propagate, cg_tc_ratio,
+    cg_tc_u, cg_tm, cg_tm_propagate, cg_tm_ratio, cg_tm_u, cg_vc, cg_vc_propagate, cg_vc_ratio,
+    cg_vc_u,
 };
 pub use error::Error;
 pub use float::Float;
@@ -135,44 +136,54 @@ pub use number::{ExactNumber, Fraction};
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
 pub use density::{
-    costald_volume, costald_volume_propagate, costald_volume_u, rackett_volume,
-    rackett_volume_propagate, rackett_volume_ref, rackett_volume_ref_propagate,
-    rackett_volume_ref_u, rackett_volume_u,
+    costald_volume, costald_volume_propagate, costald_volume_ratio, costald_volume_u,
+    rackett_volume, rackett_volume_propagate, rackett_volume_ratio, rackett_volume_ref,
+    rackett_volume_ref_propagate, rackett_volume_ref_ratio, rackett_volume_ref_u, rackett_volume_u,
 };
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
-pub use dippr::{dippr_100, dippr_101, dippr_102, dippr_104, dippr_105, dippr_106, dippr_107};
+pub use dippr::{
+    dippr_100, dippr_100_ratio, dippr_101, dippr_101_ratio, dippr_102, dippr_102_ratio, dippr_104,
+    dippr_104_ratio, dippr_105, dippr_105_ratio, dippr_106, dippr_106_ratio, dippr_107,
+    dippr_107_ratio,
+};
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
-pub use groups::group_sum;
+pub use groups::{group_sum, group_sum_ratio};
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
 pub use joback::{
-    joback_cp, joback_gf, joback_gf_propagate, joback_gf_u, joback_hf, joback_hf_propagate,
-    joback_hf_u, joback_hfus, joback_hfus_propagate, joback_hfus_u, joback_hvap,
-    joback_hvap_propagate, joback_hvap_u, joback_pc, joback_pc_propagate, joback_pc_u, joback_tb,
-    joback_tb_propagate, joback_tb_u, joback_tc, joback_tc_propagate, joback_tc_u, joback_tm,
-    joback_tm_propagate, joback_tm_u, joback_vc, joback_vc_propagate, joback_vc_u,
-    joback_viscosity,
+    joback_cp, joback_cp_ratio, joback_gf, joback_gf_propagate, joback_gf_ratio, joback_gf_u,
+    joback_hf, joback_hf_propagate, joback_hf_ratio, joback_hf_u, joback_hfus,
+    joback_hfus_propagate, joback_hfus_ratio, joback_hfus_u, joback_hvap, joback_hvap_propagate,
+    joback_hvap_ratio, joback_hvap_u, joback_pc, joback_pc_propagate, joback_pc_ratio, joback_pc_u,
+    joback_tb, joback_tb_propagate, joback_tb_ratio, joback_tb_u, joback_tc, joback_tc_propagate,
+    joback_tc_ratio, joback_tc_u, joback_tm, joback_tm_propagate, joback_tm_ratio, joback_tm_u,
+    joback_vc, joback_vc_propagate, joback_vc_ratio, joback_vc_u, joback_viscosity,
+    joback_viscosity_ratio,
 };
-pub use loader::{Form, Record, parse_record, record_eval, record_eval_propagate, record_eval_u};
+pub use loader::{
+    Form, Record, parse_record, record_eval, record_eval_propagate, record_eval_ratio,
+    record_eval_u,
+};
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
 /// Predictive accuracy: agreement with physical measurements is not guaranteed;
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
 pub use lydersen::{
-    lydersen_pc, lydersen_pc_propagate, lydersen_pc_u, lydersen_tc, lydersen_tc_propagate,
-    lydersen_tc_u, lydersen_vc, lydersen_vc_propagate, lydersen_vc_u,
+    lydersen_pc, lydersen_pc_propagate, lydersen_pc_ratio, lydersen_pc_u, lydersen_tc,
+    lydersen_tc_propagate, lydersen_tc_ratio, lydersen_tc_u, lydersen_vc, lydersen_vc_propagate,
+    lydersen_vc_ratio, lydersen_vc_u,
 };
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
@@ -180,8 +191,10 @@ pub use lydersen::{
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
 pub use nasa::{
-    nasa7_cp_r, nasa7_h_rt, nasa7_s_r, nasa9_cp_r, nasa9_h_rt, nasa9_s_r, shomate_cp,
-    shomate_enthalpy, shomate_entropy,
+    nasa7_cp_r, nasa7_cp_r_ratio, nasa7_h_rt, nasa7_h_rt_ratio, nasa7_s_r, nasa7_s_r_ratio,
+    nasa9_cp_r, nasa9_cp_r_ratio, nasa9_h_rt, nasa9_h_rt_ratio, nasa9_s_r, nasa9_s_r_ratio,
+    shomate_cp, shomate_cp_ratio, shomate_enthalpy, shomate_enthalpy_ratio, shomate_entropy,
+    shomate_entropy_ratio,
 };
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
@@ -189,12 +202,13 @@ pub use nasa::{
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
 pub use transport::{
-    chapman_enskog_viscosity, chapman_enskog_viscosity_propagate, chapman_enskog_viscosity_u,
-    eucken_conductivity, eucken_conductivity_propagate, eucken_conductivity_u,
-    eucken_modified_conductivity, eucken_modified_conductivity_propagate,
+    chapman_enskog_viscosity, chapman_enskog_viscosity_propagate, chapman_enskog_viscosity_ratio,
+    chapman_enskog_viscosity_u, eucken_conductivity, eucken_conductivity_propagate,
+    eucken_conductivity_ratio, eucken_conductivity_u, eucken_modified_conductivity,
+    eucken_modified_conductivity_propagate, eucken_modified_conductivity_ratio,
     eucken_modified_conductivity_u, letsou_stiel_viscosity, letsou_stiel_viscosity_propagate,
-    letsou_stiel_viscosity_u, sato_riedel_conductivity, sato_riedel_conductivity_propagate,
-    sato_riedel_conductivity_u,
+    letsou_stiel_viscosity_ratio, letsou_stiel_viscosity_u, sato_riedel_conductivity,
+    sato_riedel_conductivity_propagate, sato_riedel_conductivity_ratio, sato_riedel_conductivity_u,
 };
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
@@ -202,8 +216,10 @@ pub use transport::{
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
 pub use vapor::{
-    antoine_pressure, antoine_pressure_propagate, antoine_pressure_u, antoine_temperature,
-    antoine_temperature_propagate, antoine_temperature_u, wagner_pressure, wagner36_pressure,
+    antoine_pressure, antoine_pressure_propagate, antoine_pressure_ratio, antoine_pressure_u,
+    antoine_temperature, antoine_temperature_propagate, antoine_temperature_ratio,
+    antoine_temperature_u, wagner_pressure, wagner_pressure_ratio, wagner36_pressure,
+    wagner36_pressure_ratio,
 };
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
@@ -211,10 +227,11 @@ pub use vapor::{
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
 pub use vapor_cs::{
-    acentric_factor, acentric_factor_propagate, acentric_factor_u, ambrose_walton_pressure,
-    ambrose_walton_pressure_propagate, ambrose_walton_pressure_u, lee_kesler_acentric,
-    lee_kesler_acentric_propagate, lee_kesler_acentric_u, lee_kesler_pressure,
-    lee_kesler_pressure_propagate, lee_kesler_pressure_u,
+    acentric_factor, acentric_factor_propagate, acentric_factor_ratio, acentric_factor_u,
+    ambrose_walton_pressure, ambrose_walton_pressure_propagate, ambrose_walton_pressure_ratio,
+    ambrose_walton_pressure_u, lee_kesler_acentric, lee_kesler_acentric_propagate,
+    lee_kesler_acentric_ratio, lee_kesler_acentric_u, lee_kesler_pressure,
+    lee_kesler_pressure_propagate, lee_kesler_pressure_ratio, lee_kesler_pressure_u,
 };
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
@@ -222,9 +239,10 @@ pub use vapor_cs::{
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
 pub use vaporization::{
-    chen_enthalpy, chen_enthalpy_propagate, chen_enthalpy_u, pitzer_enthalpy,
-    pitzer_enthalpy_propagate, pitzer_enthalpy_u, riedel_enthalpy, riedel_enthalpy_propagate,
-    riedel_enthalpy_u, watson_enthalpy, watson_enthalpy_propagate, watson_enthalpy_u,
+    chen_enthalpy, chen_enthalpy_propagate, chen_enthalpy_ratio, chen_enthalpy_u, pitzer_enthalpy,
+    pitzer_enthalpy_propagate, pitzer_enthalpy_ratio, pitzer_enthalpy_u, riedel_enthalpy,
+    riedel_enthalpy_propagate, riedel_enthalpy_ratio, riedel_enthalpy_u, watson_enthalpy,
+    watson_enthalpy_propagate, watson_enthalpy_ratio, watson_enthalpy_u,
 };
 
 /// The molar gas constant `R` in J/(mol K): the product of the exact SI values of the
@@ -245,6 +263,15 @@ pub const GAS_CONSTANT: f64 = 8.314_462_618_153_24;
 /// ```
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+pub use inverse::{
+    dippr_100_temperature_ratio, dippr_101_temperature_ratio, dippr_102_temperature_ratio,
+    dippr_104_temperature_ratio, dippr_105_temperature_ratio, dippr_106_temperature_ratio,
+    dippr_107_temperature_ratio, wagner_temperature_ratio, wagner36_temperature_ratio,
+};
+pub use mixture::{
+    berthelot_epsilon_ratio, kay_omega_ratio, kay_pc_ratio, kay_tc_ratio, lorentz_sigma_ratio,
+};
+
 #[cfg(test)]
 mod tests {
     #[test]
@@ -252,45 +279,3 @@ mod tests {
         assert_ne!(super::VERSION, "");
     }
 }
-
-// Generated number forms follow the public paths of their plain functions.
-pub use constantinou_gani::{cg_tc_ratio, cg_pc_ratio, cg_vc_ratio, cg_tb_ratio, cg_tm_ratio, cg_omega_ratio};
-
-// Generated number forms follow the public paths of their plain functions.
-pub use density::{rackett_volume_ratio, rackett_volume_ref_ratio, costald_volume_ratio};
-
-// Generated number forms follow the public paths of their plain functions.
-pub use dippr::{dippr_100_ratio, dippr_101_ratio, dippr_102_ratio, dippr_104_ratio, dippr_105_ratio, dippr_106_ratio, dippr_107_ratio};
-
-// Generated number forms follow the public paths of their plain functions.
-pub use groups::{group_sum_ratio};
-
-// Generated number forms follow the public paths of their plain functions.
-pub use inverse::{wagner_temperature_ratio, wagner36_temperature_ratio, dippr_100_temperature_ratio, dippr_101_temperature_ratio, dippr_102_temperature_ratio, dippr_104_temperature_ratio, dippr_105_temperature_ratio, dippr_107_temperature_ratio, dippr_106_temperature_ratio};
-
-// Generated number forms follow the public paths of their plain functions.
-pub use joback::{joback_tb_ratio, joback_tm_ratio, joback_tc_ratio, joback_pc_ratio, joback_vc_ratio, joback_hf_ratio, joback_gf_ratio, joback_hvap_ratio, joback_hfus_ratio, joback_cp_ratio, joback_viscosity_ratio};
-
-// Generated number forms follow the public paths of their plain functions.
-pub use loader::{record_eval_ratio};
-
-// Generated number forms follow the public paths of their plain functions.
-pub use lydersen::{lydersen_tc_ratio, lydersen_pc_ratio, lydersen_vc_ratio};
-
-// Generated number forms follow the public paths of their plain functions.
-pub use mixture::{kay_tc_ratio, kay_pc_ratio, kay_omega_ratio, lorentz_sigma_ratio, berthelot_epsilon_ratio};
-
-// Generated number forms follow the public paths of their plain functions.
-pub use nasa::{nasa7_cp_r_ratio, nasa7_h_rt_ratio, nasa7_s_r_ratio, nasa9_cp_r_ratio, nasa9_h_rt_ratio, nasa9_s_r_ratio, shomate_cp_ratio, shomate_enthalpy_ratio, shomate_entropy_ratio};
-
-// Generated number forms follow the public paths of their plain functions.
-pub use transport::{letsou_stiel_viscosity_ratio, chapman_enskog_viscosity_ratio, sato_riedel_conductivity_ratio, eucken_conductivity_ratio, eucken_modified_conductivity_ratio};
-
-// Generated number forms follow the public paths of their plain functions.
-pub use vapor::{antoine_pressure_ratio, antoine_temperature_ratio, wagner_pressure_ratio, wagner36_pressure_ratio};
-
-// Generated number forms follow the public paths of their plain functions.
-pub use vapor_cs::{lee_kesler_pressure_ratio, ambrose_walton_pressure_ratio, acentric_factor_ratio, lee_kesler_acentric_ratio};
-
-// Generated number forms follow the public paths of their plain functions.
-pub use vaporization::{watson_enthalpy_ratio, pitzer_enthalpy_ratio, riedel_enthalpy_ratio, chen_enthalpy_ratio};
