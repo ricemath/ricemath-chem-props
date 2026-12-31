@@ -63,3 +63,63 @@ fn exact_number_refuses_integers_that_f64_cannot_hold() {
     );
     assert_eq!((1, 0).to_f64(), None);
 }
+
+/// Given the generator and a module, when a function or an open cell is added, then check reports it.
+#[test]
+fn generator_check_finds_new_functions_and_open_cells() {
+    use std::fs;
+    use std::path::{Path, PathBuf};
+    use std::process::Command;
+
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if Command::new("python3").arg("--version").output().is_err() || !here.join("tools").is_dir() {
+        eprintln!("SKIP: tools/ or python3 is absent from the package");
+        return;
+    }
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
+    let _ = fs::remove_dir_all(&root);
+    for folder in ["src", "tools"] {
+        fs::create_dir_all(root.join(folder)).unwrap();
+    }
+    let script = "tools/gen_number_forms.py";
+    fs::copy(here.join(script), root.join(script)).unwrap();
+    let source = root.join("src/a.rs");
+    fs::write(
+        &source,
+        "/// `half(1.0)`\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n",
+    )
+    .unwrap();
+    let run = |args: &[&str]| {
+        Command::new("python3")
+            .arg("-I")
+            .arg(root.join(script))
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    assert!(run(&["--write", "a"]).status.success());
+    let checked = run(&["--check"]);
+    assert!(checked.status.success());
+
+    let text = fs::read_to_string(&source).unwrap();
+    fs::write(
+        &source,
+        format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n"),
+    )
+    .unwrap();
+    let stale = run(&["--check"]);
+    let stale_text = String::from_utf8([stale.stdout, stale.stderr].concat()).unwrap();
+    assert!(
+        !stale.status.success() && stale_text.contains("a.tsv: is old"),
+        "{stale_text}"
+    );
+    assert!(run(&["--write", "a"]).status.success());
+    let incomplete = run(&["--check"]);
+    let incomplete_text =
+        String::from_utf8([incomplete.stdout, incomplete.stderr].concat()).unwrap();
+    assert!(
+        !incomplete.status.success() && incomplete_text.contains("twice: replace the `?`"),
+        "{incomplete_text}"
+    );
+    fs::remove_dir_all(root).unwrap();
+}
