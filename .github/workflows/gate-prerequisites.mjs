@@ -74,7 +74,7 @@ if (process.argv.includes('--check-actions')) {
         symlinkSync(`/usr/bin/${utility}`, join(bin, utility));
       }
       for (const tool of tools) {
-        if (tool === missingTool) continue;
+        if ([missingTool].flat().includes(tool)) continue;
         let body = 'exit 0';
         if (tool === 'rustup') {
           body = rustupFails ? 'exit 9' : `printf '%s\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`;
@@ -368,6 +368,19 @@ if (process.argv.includes('--check-actions')) {
   test('Given wheels.yml still on the v* tag, when the wheels publish check runs, then it fails', () => {
     const result = checkWheels((path) => writeFileSync(path, readFileSync(path, 'utf8').replace('tags: ["py-v*"]', 'tags: ["v*"]')));
     assert.equal(result.status, 1, result.stdout + result.stderr);
+  });
+
+  test('Given several absent tools, when preflight runs, then it names every tool at once', () => {
+    const result = runGate({ missingTool: ['gcc', 'go', 'node'] });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    for (const tool of ['gcc', 'go', 'node']) assert.ok(result.stderr.includes(`MISSING TOOL: ${tool}\n`), result.stderr);
+    assert.doesNotMatch(result.stdout + result.stderr, /GATE GREEN|unexpected cargo invocation/);
+  });
+
+  test('Given gate scripts, when searched, then no missing prerequisite is skipped', () => {
+    for (const path of ['tools/gate.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh']) {
+      assert.doesNotMatch(readFileSync(join(root, path), 'utf8'), /SKIPPED/, path);
+    }
   });
 
   for (const tool of tools) {
