@@ -103,6 +103,9 @@ def language(title: str) -> str | None:
     # This step checks tools/ and tests/, rather than the Python binding.
     if title == "Python lint v1":
         return None
+    # Repository export checks need the C build, but scoped changes do not need C binding tests.
+    if title.startswith("C library:") and title != "C library: release build":
+        return "capi"
     found = [
         k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
     ]

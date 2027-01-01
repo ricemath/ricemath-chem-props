@@ -93,6 +93,8 @@ for path in ('src/vapor.rs', 'capi/src/lib.rs', 'unknown/file', 'tools/gate_scop
 short, omitted = g['shorten'](g['GATE'].read_text(), {'rust'})
 assert 'cargo test' not in omitted
 assert 'cargo clippy -D warnings' not in omitted
+assert 'C library: C99 smoke test' in omitted
+assert 'C library: release build' not in omitted
 assert not any(g['language'](title) for title, _ in g['sections'](short))
 assert 'user pages:' in short
 "#,
