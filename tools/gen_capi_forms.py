@@ -11,6 +11,8 @@ allocation by the library.
 """
 
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 from typing import NamedTuple
@@ -86,7 +88,7 @@ def one(match: re.Match[str], args: list[str], form: str, *, exact: bool) -> str
     convert = "        let value = ratio_out(value)?;\n" if exact else ""
     sep = ", " if args else ""
     return f"""
-/// {doc.rstrip('.')}: {what}; {result}.
+/// {doc.rstrip(".")}: {what}; {result}.
 ///
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
@@ -152,12 +154,25 @@ def generate() -> str:
     return text
 
 
+def formatted(text: str) -> str:
+    """Return the text as `cargo fmt` writes it, so the file is the same after the format step."""
+    tool = shutil.which("rustfmt") or "rustfmt"
+    done = subprocess.run(
+        [tool, "--edition", "2024", "--emit", "stdout"],
+        input=text,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return done.stdout.replace("\n\n\n", "\n\n")
+
+
 def main(argv: list[str]) -> int:
     """Write the file, or with --check compare it."""
     if argv not in ([], ["--check"]):
         sys.stderr.write("usage: python3 -I tools/gen_capi_forms.py [--check]\n")
         return 2
-    files = [(TARGET, generate()), (CALLS, generate_calls())]
+    files = [(TARGET, formatted(generate())), (CALLS, formatted(generate_calls()))]
     status = 0
     for path, text in files:
         if argv:
