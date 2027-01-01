@@ -5,3 +5,4 @@ Initial inspection found unknown-path fallback for tests, language tooling and o
 Added four Rust Given/When/Then regressions. mw-test default selection passed an unsupported collect-only flag to cargo; rerunning the explicitly named target with --full.
 All four new regressions failed on the base as expected. Implemented tests-only Rust scope, neutral documents, language-owned tooling, and retention of repository Python lint; expanded the built-in self-test.
 Focused tests exposed PATH assignments retaining unrelated Ada, R and Fortran test steps. Preserve their PATH setup separately, including saved-path variables, and filter language-specific gate parts without changing the merge gate.
+Added a small executable-shell regression for saved PATH restoration and language-specific gate-part filtering. Focused Rust target and formatter/lint checks are running; merge gate remains unchanged.

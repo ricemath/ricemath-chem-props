@@ -137,3 +137,51 @@ assert g['kept']([]) is None
 "#,
     );
 }
+
+#[test]
+fn scoped_shell_keeps_path_setup_and_skips_unrelated_gate_parts() {
+    // Given an unrelated step sets PATH and language gate parts exist, when the scoped shell runs,
+    // then setup and shared checks work without executing the unrelated tests or parts.
+    check_scope(
+        r#"
+import subprocess
+import tempfile
+from pathlib import Path
+
+text = '''set -eu
+step() { :; }
+step "R: tests"
+PATH_BEFORE_R="$PATH"
+export PATH="$PATH:/unused"
+exit 92
+PATH="$PATH_BEFORE_R"
+step "PHP package tests"
+printf 'php step\\n'
+# A step of a task
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
+printf '\\nGATE GREEN\\n'
+'''
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    parts = root / 'tools/gate.d'
+    parts.mkdir(parents=True)
+    (parts / '65-php.sh').write_text("printf 'php part\\n'\n")
+    (parts / '66-swift.sh').write_text('exit 91\n')
+    (parts / '67-shared.sh').write_text("printf 'shared check\\n'\n")
+    g['shorten'].__globals__['ROOT'] = root
+    short, omitted = g['shorten'](text, {'php'})
+    assert 'R: tests' in omitted
+    assert 'exit 92' not in short
+    result = subprocess.run(['bash', '-c', short], cwd=root, capture_output=True, text=True,
+                            timeout=2, check=False)
+    assert result.returncode == 0, result.stderr
+    assert 'php step' in result.stdout
+    assert 'php part' in result.stdout
+    assert 'shared check' in result.stdout
+    assert 'GATE GREEN (SCOPED)' in result.stdout
+"#,
+    );
+}

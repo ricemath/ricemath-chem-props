@@ -198,7 +198,9 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         )
         body = parts[i][1]
         shared = folders(body) & folders(later)
-        if i in out and (shared or any(uses(later, name) for name in names(body) - {"PATH"})):
+        if i in out and (
+            shared or any(uses(later, name) for name in names(body) - names(paths.get(i, "")))
+        ):
             out.remove(i)
     short = "".join(paths.get(i, "") if i in out else body for i, (_, body) in enumerate(parts))
     # Parts run in their own shell, so they have no setup dependencies on later steps.
