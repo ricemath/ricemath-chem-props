@@ -1,0 +1,1 @@
+- Independently recheck verification repairs, retain grade B for three source/comparison limits, and distinguish focused evidence from pending factory gate execution.

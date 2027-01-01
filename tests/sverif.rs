@@ -395,6 +395,34 @@ fn argument_edges() {
     antoine_edges();
 }
 #[test]
+fn report_grade_matches_open_findings() {
+    // Given finding dispositions, when the final grade is read, then it is the lowest open grade.
+    let report = include_str!("../docs/sverif/report.md");
+    let grades = ["A", "B", "C", "D", "F"];
+    let mut worst = 0;
+    let mut findings = 0;
+    for line in report.lines().filter(|line| line.starts_with('F')) {
+        let Some((_, disposition)) = line.split_once(", ") else {
+            continue;
+        };
+        let Some((_, grade)) = line.split_once(" (") else {
+            continue;
+        };
+        let grade = grade.split_once(')').unwrap().0;
+        let rank = grades.iter().position(|value| *value == grade).unwrap();
+        findings += 1;
+        if disposition.starts_with("OPEN:") || disposition.starts_with("LIMIT:") {
+            worst = worst.max(rank);
+        } else {
+            assert!(disposition.starts_with("CLOSED:"), "{line}");
+        }
+    }
+    assert_eq!(findings, 3);
+    let footer: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
+    assert_eq!(footer[1], grades[worst]);
+}
+
+#[test]
 fn source_audit_status() {
     // Given the report, when checked, then each recalled constant has a read locator or an unresolved record.
     let report = include_str!("../docs/sverif/report.md");
