@@ -196,3 +196,14 @@ fn every_function_has_a_section_with_all_parts() {
         );
     }
 }
+
+/// Given either C page, when number forms are explained, then one section owns the examples.
+#[test]
+fn number_types_has_one_section_in_each_c_page() {
+    for page in [PAGE, include_str!("../README.md")] {
+        assert_eq!(page.lines().filter(|line| *line == "## Number types").count(), 1);
+        for ending in ["_f32", "_ratio", "_i64"] {
+            assert!(page.contains(ending), "missing {ending} explanation");
+        }
+    }
+}
