@@ -1,1 +1,0 @@
-- lint fix: cargo fmt reflowed one assert in src/uncertain.rs test; fmt check now clean. Committed.
