@@ -65,6 +65,10 @@ public final class ErrorTest {
     // Given a platform that the jar does not hold, when the loader runs, then the error names it.
     String text = loaderMessage("-Dos.arch=riscv64");
     check(text.contains("linux-riscv64") || text.contains("-riscv64"), "platform in message: " + text);
+    // Given a platform without a native linker, the library loader still gives its own message.
+    String unsupported = loaderMessage("-Dos.arch=sparcv9");
+    check(unsupported.contains("sparcv9"), "platform in message: " + unsupported);
+    check(!unsupported.contains("ExceptionInInitializerError"), "initializer error: " + unsupported);
     System.out.println("ErrorTest OK");
   }
 
