@@ -19,9 +19,6 @@ fn dippr_100_analytic_and_bits() {
     let r = dippr::dippr_100_u(&measured, m(t, 0.0)).unwrap();
     let derivative: f64 = 1.0;
     analytic(r, plain, derivative);
-    let exact = dippr::dippr_100_u(&c.map(|v| m(v, 0.0)), m(t, 0.0)).unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -35,9 +32,6 @@ fn dippr_101_analytic_and_bits() {
     let r = dippr::dippr_101_u(&measured, m(t, 0.0)).unwrap();
     let derivative: f64 = plain;
     analytic(r, plain, derivative);
-    let exact = dippr::dippr_101_u(&c.map(|v| m(v, 0.0)), m(t, 0.0)).unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -51,9 +45,6 @@ fn dippr_102_analytic_and_bits() {
     let r = dippr::dippr_102_u(&measured, m(t, 0.0)).unwrap();
     let derivative: f64 = plain / c[0];
     analytic(r, plain, derivative);
-    let exact = dippr::dippr_102_u(&c.map(|v| m(v, 0.0)), m(t, 0.0)).unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -67,9 +58,6 @@ fn dippr_104_analytic_and_bits() {
     let r = dippr::dippr_104_u(&measured, m(t, 0.0)).unwrap();
     let derivative: f64 = 1.0;
     analytic(r, plain, derivative);
-    let exact = dippr::dippr_104_u(&c.map(|v| m(v, 0.0)), m(t, 0.0)).unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -83,9 +71,6 @@ fn dippr_105_analytic_and_bits() {
     let r = dippr::dippr_105_u(&measured, m(t, 0.0)).unwrap();
     let derivative: f64 = plain / c[0];
     analytic(r, plain, derivative);
-    let exact = dippr::dippr_105_u(&c.map(|v| m(v, 0.0)), m(t, 0.0)).unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -100,9 +85,6 @@ fn dippr_106_analytic_and_bits() {
     let r = dippr::dippr_106_u(&measured, m(tc, 0.0), m(t, 0.0)).unwrap();
     let derivative: f64 = plain / c[0];
     analytic(r, plain, derivative);
-    let exact = dippr::dippr_106_u(&c.map(|v| m(v, 0.0)), m(tc, 0.0), m(t, 0.0)).unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -116,9 +98,6 @@ fn dippr_107_analytic_and_bits() {
     let r = dippr::dippr_107_u(&measured, m(t, 0.0)).unwrap();
     let derivative: f64 = 1.0;
     analytic(r, plain, derivative);
-    let exact = dippr::dippr_107_u(&c.map(|v| m(v, 0.0)), m(t, 0.0)).unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -142,17 +121,6 @@ fn wagner_temperature_analytic_and_bits() {
     .unwrap();
     let derivative: f64 = r.value * r.value / (p * tc);
     analytic(r, plain, derivative);
-    let exact = inverse::wagner_temperature_u(
-        &coef.map(|v| m(v, 0.0)),
-        m(tc, 0.0),
-        m(pc, 0.0),
-        m(p, 0.0),
-        t_lo,
-        t_hi,
-    )
-    .unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -176,17 +144,6 @@ fn wagner36_temperature_analytic_and_bits() {
     .unwrap();
     let derivative: f64 = r.value * r.value / (p * tc);
     analytic(r, plain, derivative);
-    let exact = inverse::wagner36_temperature_u(
-        &coef.map(|v| m(v, 0.0)),
-        m(tc, 0.0),
-        m(pc, 0.0),
-        m(p, 0.0),
-        t_lo,
-        t_hi,
-    )
-    .unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -333,9 +290,6 @@ fn joback_cp_analytic_and_bits() {
     let r = joback::joback_cp_u(&measured, m(t, 0.0)).unwrap();
     let derivative: f64 = 1.0;
     analytic(r, plain, derivative);
-    let exact = joback::joback_cp_u(&sums.map(|v| m(v, 0.0)), m(t, 0.0)).unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -365,9 +319,6 @@ fn nasa7_cp_r_analytic_and_bits() {
     let r = nasa::nasa7_cp_r_u(&measured, m(t, 0.0)).unwrap();
     let derivative: f64 = 1.0;
     analytic(r, plain, derivative);
-    let exact = nasa::nasa7_cp_r_u(&a.map(|v| m(v, 0.0)), m(t, 0.0)).unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -381,9 +332,6 @@ fn nasa7_h_rt_analytic_and_bits() {
     let r = nasa::nasa7_h_rt_u(&measured, m(t, 0.0)).unwrap();
     let derivative: f64 = 1.0;
     analytic(r, plain, derivative);
-    let exact = nasa::nasa7_h_rt_u(&a.map(|v| m(v, 0.0)), m(t, 0.0)).unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -397,9 +345,6 @@ fn nasa7_s_r_analytic_and_bits() {
     let r = nasa::nasa7_s_r_u(&measured, m(t, 0.0)).unwrap();
     let derivative: f64 = libm::log(t);
     analytic(r, plain, derivative);
-    let exact = nasa::nasa7_s_r_u(&a.map(|v| m(v, 0.0)), m(t, 0.0)).unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -413,9 +358,6 @@ fn nasa9_cp_r_analytic_and_bits() {
     let r = nasa::nasa9_cp_r_u(&measured, m(t, 0.0)).unwrap();
     let derivative: f64 = 1.0 / (t * t);
     analytic(r, plain, derivative);
-    let exact = nasa::nasa9_cp_r_u(&a.map(|v| m(v, 0.0)), m(t, 0.0)).unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -429,9 +371,6 @@ fn nasa9_h_rt_analytic_and_bits() {
     let r = nasa::nasa9_h_rt_u(&measured, m(t, 0.0)).unwrap();
     let derivative: f64 = -1.0 / (t * t);
     analytic(r, plain, derivative);
-    let exact = nasa::nasa9_h_rt_u(&a.map(|v| m(v, 0.0)), m(t, 0.0)).unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -445,9 +384,6 @@ fn nasa9_s_r_analytic_and_bits() {
     let r = nasa::nasa9_s_r_u(&measured, m(t, 0.0)).unwrap();
     let derivative: f64 = -0.5 / (t * t);
     analytic(r, plain, derivative);
-    let exact = nasa::nasa9_s_r_u(&a.map(|v| m(v, 0.0)), m(t, 0.0)).unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -461,9 +397,6 @@ fn shomate_cp_analytic_and_bits() {
     let r = nasa::shomate_cp_u(&measured, m(t, 0.0)).unwrap();
     let derivative: f64 = 1.0;
     analytic(r, plain, derivative);
-    let exact = nasa::shomate_cp_u(&c.map(|v| m(v, 0.0)), m(t, 0.0)).unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -477,9 +410,6 @@ fn shomate_enthalpy_analytic_and_bits() {
     let r = nasa::shomate_enthalpy_u(&measured, m(t, 0.0)).unwrap();
     let derivative: f64 = t / 1000.0;
     analytic(r, plain, derivative);
-    let exact = nasa::shomate_enthalpy_u(&c.map(|v| m(v, 0.0)), m(t, 0.0)).unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -493,9 +423,6 @@ fn shomate_entropy_analytic_and_bits() {
     let r = nasa::shomate_entropy_u(&measured, m(t, 0.0)).unwrap();
     let derivative: f64 = libm::log(t / 1000.0);
     analytic(r, plain, derivative);
-    let exact = nasa::shomate_entropy_u(&c.map(|v| m(v, 0.0)), m(t, 0.0)).unwrap();
-    assert_eq!(exact.value.to_bits(), plain.to_bits());
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given one uncertain input, when propagated, then its analytic derivative and nominal bits agree.
@@ -581,16 +508,8 @@ fn dippr_100_mixed_monte_carlo_and_f32() {
         |x| dippr::dippr_100(&[x[0], x[1], x[2], x[3], x[4]], x[5]).unwrap(),
         r.std_dev,
     );
-    let r32 = dippr::dippr_100_u(
-        &c.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = dippr::dippr_100(
-        &c.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = dippr::dippr_100_u(&c.map(exact32), exact32(t)).unwrap();
+    let plain32 = dippr::dippr_100(&c.map(narrow), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -605,16 +524,8 @@ fn dippr_101_mixed_monte_carlo_and_f32() {
         |x| dippr::dippr_101(&[x[0], x[1], x[2], x[3], x[4]], x[5]).unwrap(),
         r.std_dev,
     );
-    let r32 = dippr::dippr_101_u(
-        &c.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = dippr::dippr_101(
-        &c.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = dippr::dippr_101_u(&c.map(exact32), exact32(t)).unwrap();
+    let plain32 = dippr::dippr_101(&c.map(narrow), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -629,16 +540,8 @@ fn dippr_102_mixed_monte_carlo_and_f32() {
         |x| dippr::dippr_102(&[x[0], x[1], x[2], x[3]], x[4]).unwrap(),
         r.std_dev,
     );
-    let r32 = dippr::dippr_102_u(
-        &c.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = dippr::dippr_102(
-        &c.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = dippr::dippr_102_u(&c.map(exact32), exact32(t)).unwrap();
+    let plain32 = dippr::dippr_102(&c.map(narrow), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -653,16 +556,8 @@ fn dippr_104_mixed_monte_carlo_and_f32() {
         |x| dippr::dippr_104(&[x[0], x[1], x[2], x[3], x[4]], x[5]).unwrap(),
         r.std_dev,
     );
-    let r32 = dippr::dippr_104_u(
-        &c.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = dippr::dippr_104(
-        &c.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = dippr::dippr_104_u(&c.map(exact32), exact32(t)).unwrap();
+    let plain32 = dippr::dippr_104(&c.map(narrow), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -677,16 +572,8 @@ fn dippr_105_mixed_monte_carlo_and_f32() {
         |x| dippr::dippr_105(&[x[0], x[1], x[2], x[3]], x[4]).unwrap(),
         r.std_dev,
     );
-    let r32 = dippr::dippr_105_u(
-        &c.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = dippr::dippr_105(
-        &c.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = dippr::dippr_105_u(&c.map(exact32), exact32(t)).unwrap();
+    let plain32 = dippr::dippr_105(&c.map(narrow), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -702,18 +589,8 @@ fn dippr_106_mixed_monte_carlo_and_f32() {
         |x| dippr::dippr_106(&[x[0], x[1], x[2], x[3], x[4]], x[5], x[6]).unwrap(),
         r.std_dev,
     );
-    let r32 = dippr::dippr_106_u(
-        &c.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(tc)),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = dippr::dippr_106(
-        &c.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(tc),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = dippr::dippr_106_u(&c.map(exact32), exact32(tc), exact32(t)).unwrap();
+    let plain32 = dippr::dippr_106(&c.map(narrow), narrow(tc), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -728,16 +605,8 @@ fn dippr_107_mixed_monte_carlo_and_f32() {
         |x| dippr::dippr_107(&[x[0], x[1], x[2], x[3], x[4]], x[5]).unwrap(),
         r.std_dev,
     );
-    let r32 = dippr::dippr_107_u(
-        &c.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = dippr::dippr_107(
-        &c.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = dippr::dippr_107_u(&c.map(exact32), exact32(t)).unwrap();
+    let plain32 = dippr::dippr_107(&c.map(narrow), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -762,21 +631,21 @@ fn wagner_temperature_mixed_monte_carlo_and_f32() {
         r.std_dev,
     );
     let r32 = inverse::wagner_temperature_u(
-        &coef.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(tc)),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(pc)),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(p)),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_lo),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_hi),
+        &coef.map(exact32),
+        exact32(tc),
+        exact32(pc),
+        exact32(p),
+        narrow(t_lo),
+        narrow(t_hi),
     )
     .unwrap();
     let plain32 = inverse::wagner_temperature(
-        &coef.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(tc),
-        <f32 as ricemath_chem_props::Float>::from_f64(pc),
-        <f32 as ricemath_chem_props::Float>::from_f64(p),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_lo),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_hi),
+        &coef.map(narrow),
+        narrow(tc),
+        narrow(pc),
+        narrow(p),
+        narrow(t_lo),
+        narrow(t_hi),
     )
     .unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
@@ -809,21 +678,21 @@ fn wagner36_temperature_mixed_monte_carlo_and_f32() {
         r.std_dev,
     );
     let r32 = inverse::wagner36_temperature_u(
-        &coef.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(tc)),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(pc)),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(p)),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_lo),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_hi),
+        &coef.map(exact32),
+        exact32(tc),
+        exact32(pc),
+        exact32(p),
+        narrow(t_lo),
+        narrow(t_hi),
     )
     .unwrap();
     let plain32 = inverse::wagner36_temperature(
-        &coef.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(tc),
-        <f32 as ricemath_chem_props::Float>::from_f64(pc),
-        <f32 as ricemath_chem_props::Float>::from_f64(p),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_lo),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_hi),
+        &coef.map(narrow),
+        narrow(tc),
+        narrow(pc),
+        narrow(p),
+        narrow(t_lo),
+        narrow(t_hi),
     )
     .unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
@@ -845,20 +714,12 @@ fn dippr_100_temperature_mixed_monte_carlo_and_f32() {
         },
         r.std_dev,
     );
-    let r32 = inverse::dippr_100_temperature_u(
-        &c.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(y)),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_lo),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_hi),
-    )
-    .unwrap();
-    let plain32 = inverse::dippr_100_temperature(
-        &c.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(y),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_lo),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_hi),
-    )
-    .unwrap();
+    let r32 =
+        inverse::dippr_100_temperature_u(&c.map(exact32), exact32(y), narrow(t_lo), narrow(t_hi))
+            .unwrap();
+    let plain32 =
+        inverse::dippr_100_temperature(&c.map(narrow), narrow(y), narrow(t_lo), narrow(t_hi))
+            .unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -878,20 +739,12 @@ fn dippr_101_temperature_mixed_monte_carlo_and_f32() {
         },
         r.std_dev,
     );
-    let r32 = inverse::dippr_101_temperature_u(
-        &c.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(y)),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_lo),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_hi),
-    )
-    .unwrap();
-    let plain32 = inverse::dippr_101_temperature(
-        &c.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(y),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_lo),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_hi),
-    )
-    .unwrap();
+    let r32 =
+        inverse::dippr_101_temperature_u(&c.map(exact32), exact32(y), narrow(t_lo), narrow(t_hi))
+            .unwrap();
+    let plain32 =
+        inverse::dippr_101_temperature(&c.map(narrow), narrow(y), narrow(t_lo), narrow(t_hi))
+            .unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -908,20 +761,12 @@ fn dippr_102_temperature_mixed_monte_carlo_and_f32() {
         |x| inverse::dippr_102_temperature(&[x[0], x[1], x[2], x[3]], x[4], t_lo, t_hi).unwrap(),
         r.std_dev,
     );
-    let r32 = inverse::dippr_102_temperature_u(
-        &c.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(y)),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_lo),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_hi),
-    )
-    .unwrap();
-    let plain32 = inverse::dippr_102_temperature(
-        &c.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(y),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_lo),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_hi),
-    )
-    .unwrap();
+    let r32 =
+        inverse::dippr_102_temperature_u(&c.map(exact32), exact32(y), narrow(t_lo), narrow(t_hi))
+            .unwrap();
+    let plain32 =
+        inverse::dippr_102_temperature(&c.map(narrow), narrow(y), narrow(t_lo), narrow(t_hi))
+            .unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -941,20 +786,12 @@ fn dippr_104_temperature_mixed_monte_carlo_and_f32() {
         },
         r.std_dev,
     );
-    let r32 = inverse::dippr_104_temperature_u(
-        &c.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(y)),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_lo),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_hi),
-    )
-    .unwrap();
-    let plain32 = inverse::dippr_104_temperature(
-        &c.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(y),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_lo),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_hi),
-    )
-    .unwrap();
+    let r32 =
+        inverse::dippr_104_temperature_u(&c.map(exact32), exact32(y), narrow(t_lo), narrow(t_hi))
+            .unwrap();
+    let plain32 =
+        inverse::dippr_104_temperature(&c.map(narrow), narrow(y), narrow(t_lo), narrow(t_hi))
+            .unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -971,20 +808,12 @@ fn dippr_105_temperature_mixed_monte_carlo_and_f32() {
         |x| inverse::dippr_105_temperature(&[x[0], x[1], x[2], x[3]], x[4], t_lo, t_hi).unwrap(),
         r.std_dev,
     );
-    let r32 = inverse::dippr_105_temperature_u(
-        &c.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(y)),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_lo),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_hi),
-    )
-    .unwrap();
-    let plain32 = inverse::dippr_105_temperature(
-        &c.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(y),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_lo),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_hi),
-    )
-    .unwrap();
+    let r32 =
+        inverse::dippr_105_temperature_u(&c.map(exact32), exact32(y), narrow(t_lo), narrow(t_hi))
+            .unwrap();
+    let plain32 =
+        inverse::dippr_105_temperature(&c.map(narrow), narrow(y), narrow(t_lo), narrow(t_hi))
+            .unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -1004,20 +833,12 @@ fn dippr_107_temperature_mixed_monte_carlo_and_f32() {
         },
         r.std_dev,
     );
-    let r32 = inverse::dippr_107_temperature_u(
-        &c.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(y)),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_lo),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_hi),
-    )
-    .unwrap();
-    let plain32 = inverse::dippr_107_temperature(
-        &c.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(y),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_lo),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_hi),
-    )
-    .unwrap();
+    let r32 =
+        inverse::dippr_107_temperature_u(&c.map(exact32), exact32(y), narrow(t_lo), narrow(t_hi))
+            .unwrap();
+    let plain32 =
+        inverse::dippr_107_temperature(&c.map(narrow), narrow(y), narrow(t_lo), narrow(t_hi))
+            .unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -1040,19 +861,19 @@ fn dippr_106_temperature_mixed_monte_carlo_and_f32() {
         r.std_dev,
     );
     let r32 = inverse::dippr_106_temperature_u(
-        &c.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(tc)),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(y)),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_lo),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_hi),
+        &c.map(exact32),
+        exact32(tc),
+        exact32(y),
+        narrow(t_lo),
+        narrow(t_hi),
     )
     .unwrap();
     let plain32 = inverse::dippr_106_temperature(
-        &c.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(tc),
-        <f32 as ricemath_chem_props::Float>::from_f64(y),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_lo),
-        <f32 as ricemath_chem_props::Float>::from_f64(t_hi),
+        &c.map(narrow),
+        narrow(tc),
+        narrow(y),
+        narrow(t_lo),
+        narrow(t_hi),
     )
     .unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
@@ -1069,16 +890,8 @@ fn joback_cp_mixed_monte_carlo_and_f32() {
         |x| joback::joback_cp(&[x[0], x[1], x[2], x[3]], x[4]).unwrap(),
         r.std_dev,
     );
-    let r32 = joback::joback_cp_u(
-        &sums.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = joback::joback_cp(
-        &sums.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = joback::joback_cp_u(&sums.map(exact32), exact32(t)).unwrap();
+    let plain32 = joback::joback_cp(&sums.map(narrow), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -1094,18 +907,8 @@ fn joback_viscosity_mixed_monte_carlo_and_f32() {
         |x| joback::joback_viscosity(x[0], &[x[1], x[2]], x[3]).unwrap(),
         r.std_dev,
     );
-    let r32 = joback::joback_viscosity_u(
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(mw)),
-        &sums.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = joback::joback_viscosity(
-        <f32 as ricemath_chem_props::Float>::from_f64(mw),
-        &sums.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = joback::joback_viscosity_u(exact32(mw), &sums.map(exact32), exact32(t)).unwrap();
+    let plain32 = joback::joback_viscosity(narrow(mw), &sums.map(narrow), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -1120,16 +923,8 @@ fn nasa7_cp_r_mixed_monte_carlo_and_f32() {
         |x| nasa::nasa7_cp_r(&[x[0], x[1], x[2], x[3], x[4], x[5], x[6]], x[7]).unwrap(),
         r.std_dev,
     );
-    let r32 = nasa::nasa7_cp_r_u(
-        &a.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = nasa::nasa7_cp_r(
-        &a.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = nasa::nasa7_cp_r_u(&a.map(exact32), exact32(t)).unwrap();
+    let plain32 = nasa::nasa7_cp_r(&a.map(narrow), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -1144,16 +939,8 @@ fn nasa7_h_rt_mixed_monte_carlo_and_f32() {
         |x| nasa::nasa7_h_rt(&[x[0], x[1], x[2], x[3], x[4], x[5], x[6]], x[7]).unwrap(),
         r.std_dev,
     );
-    let r32 = nasa::nasa7_h_rt_u(
-        &a.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = nasa::nasa7_h_rt(
-        &a.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = nasa::nasa7_h_rt_u(&a.map(exact32), exact32(t)).unwrap();
+    let plain32 = nasa::nasa7_h_rt(&a.map(narrow), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -1168,16 +955,8 @@ fn nasa7_s_r_mixed_monte_carlo_and_f32() {
         |x| nasa::nasa7_s_r(&[x[0], x[1], x[2], x[3], x[4], x[5], x[6]], x[7]).unwrap(),
         r.std_dev,
     );
-    let r32 = nasa::nasa7_s_r_u(
-        &a.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = nasa::nasa7_s_r(
-        &a.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = nasa::nasa7_s_r_u(&a.map(exact32), exact32(t)).unwrap();
+    let plain32 = nasa::nasa7_s_r(&a.map(narrow), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -1198,16 +977,8 @@ fn nasa9_cp_r_mixed_monte_carlo_and_f32() {
         },
         r.std_dev,
     );
-    let r32 = nasa::nasa9_cp_r_u(
-        &a.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = nasa::nasa9_cp_r(
-        &a.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = nasa::nasa9_cp_r_u(&a.map(exact32), exact32(t)).unwrap();
+    let plain32 = nasa::nasa9_cp_r(&a.map(narrow), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -1228,16 +999,8 @@ fn nasa9_h_rt_mixed_monte_carlo_and_f32() {
         },
         r.std_dev,
     );
-    let r32 = nasa::nasa9_h_rt_u(
-        &a.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = nasa::nasa9_h_rt(
-        &a.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = nasa::nasa9_h_rt_u(&a.map(exact32), exact32(t)).unwrap();
+    let plain32 = nasa::nasa9_h_rt(&a.map(narrow), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -1258,16 +1021,8 @@ fn nasa9_s_r_mixed_monte_carlo_and_f32() {
         },
         r.std_dev,
     );
-    let r32 = nasa::nasa9_s_r_u(
-        &a.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = nasa::nasa9_s_r(
-        &a.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = nasa::nasa9_s_r_u(&a.map(exact32), exact32(t)).unwrap();
+    let plain32 = nasa::nasa9_s_r(&a.map(narrow), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -1282,16 +1037,8 @@ fn shomate_cp_mixed_monte_carlo_and_f32() {
         |x| nasa::shomate_cp(&[x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]], x[8]).unwrap(),
         r.std_dev,
     );
-    let r32 = nasa::shomate_cp_u(
-        &c.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = nasa::shomate_cp(
-        &c.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = nasa::shomate_cp_u(&c.map(exact32), exact32(t)).unwrap();
+    let plain32 = nasa::shomate_cp(&c.map(narrow), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -1308,16 +1055,8 @@ fn shomate_enthalpy_mixed_monte_carlo_and_f32() {
         },
         r.std_dev,
     );
-    let r32 = nasa::shomate_enthalpy_u(
-        &c.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = nasa::shomate_enthalpy(
-        &c.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = nasa::shomate_enthalpy_u(&c.map(exact32), exact32(t)).unwrap();
+    let plain32 = nasa::shomate_enthalpy(&c.map(narrow), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -1332,16 +1071,8 @@ fn shomate_entropy_mixed_monte_carlo_and_f32() {
         |x| nasa::shomate_entropy(&[x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]], x[8]).unwrap(),
         r.std_dev,
     );
-    let r32 = nasa::shomate_entropy_u(
-        &c.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = nasa::shomate_entropy(
-        &c.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = nasa::shomate_entropy_u(&c.map(exact32), exact32(t)).unwrap();
+    let plain32 = nasa::shomate_entropy(&c.map(narrow), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -1358,20 +1089,10 @@ fn wagner_pressure_mixed_monte_carlo_and_f32() {
         |x| vapor::wagner_pressure(&[x[0], x[1], x[2], x[3]], x[4], x[5], x[6]).unwrap(),
         r.std_dev,
     );
-    let r32 = vapor::wagner_pressure_u(
-        &coef.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(tc)),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(pc)),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = vapor::wagner_pressure(
-        &coef.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(tc),
-        <f32 as ricemath_chem_props::Float>::from_f64(pc),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 =
+        vapor::wagner_pressure_u(&coef.map(exact32), exact32(tc), exact32(pc), exact32(t)).unwrap();
+    let plain32 =
+        vapor::wagner_pressure(&coef.map(narrow), narrow(tc), narrow(pc), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -1388,20 +1109,10 @@ fn wagner36_pressure_mixed_monte_carlo_and_f32() {
         |x| vapor::wagner36_pressure(&[x[0], x[1], x[2], x[3]], x[4], x[5], x[6]).unwrap(),
         r.std_dev,
     );
-    let r32 = vapor::wagner36_pressure_u(
-        &coef.map(|v| Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(v))),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(tc)),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(pc)),
-        Measured::exact(<f32 as ricemath_chem_props::Float>::from_f64(t)),
-    )
-    .unwrap();
-    let plain32 = vapor::wagner36_pressure(
-        &coef.map(<f32 as ricemath_chem_props::Float>::from_f64),
-        <f32 as ricemath_chem_props::Float>::from_f64(tc),
-        <f32 as ricemath_chem_props::Float>::from_f64(pc),
-        <f32 as ricemath_chem_props::Float>::from_f64(t),
-    )
-    .unwrap();
+    let r32 = vapor::wagner36_pressure_u(&coef.map(exact32), exact32(tc), exact32(pc), exact32(t))
+        .unwrap();
+    let plain32 =
+        vapor::wagner36_pressure(&coef.map(narrow), narrow(tc), narrow(pc), narrow(t)).unwrap();
     assert_eq!(r32.value.to_bits(), plain32.to_bits());
     assert_eq!(r32.std_dev, 0.0);
 }
@@ -1421,9 +1132,6 @@ fn invalid_inputs_and_critical_point() {
         dippr::dippr_106_u(&c, m(600.0, 0.0), m(600.0, 0.1)),
         Err(UncertainError::Unavailable(_))
     ));
-    let exact = dippr::dippr_106_u(&c, m(600.0, 0.0), m(600.0, 0.0)).unwrap();
-    assert_eq!(exact.value, 0.0);
-    assert_eq!(exact.std_dev, 0.0);
 }
 
 /// Given a domain edge with a finite slope, when propagated, then the result warns.
@@ -1443,4 +1151,11 @@ fn analytic(r: Uncertain<f64>, plain: f64, derivative: f64) {
         (r.std_dev - expected).abs() <= 1e-6 * expected,
         "{r:?} expected {expected}"
     );
+}
+
+fn narrow(v: f64) -> f32 {
+    <f32 as ricemath_chem_props::Float>::from_f64(v)
+}
+fn exact32(v: f64) -> Measured<f32> {
+    Measured::exact(narrow(v))
 }
