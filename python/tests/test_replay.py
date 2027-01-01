@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import importlib
+import ctypes
 import os
 import struct
 import sysconfig
@@ -170,9 +171,11 @@ def _call_arguments(row: ReplayRow) -> tuple[object, ...]:
         record.present, record.form, record.count = (int(value) for value in args[:3])
         record.tmin, record.tmax = args[3:5]
         # The pyo3 getter returns a copy: change it, then set it back (ctypes takes it too).
-        coefficients = list(record.coefficients)
-        coefficients[:] = args[5:13]
-        record.coefficients = coefficients
+        coefficients = record.coefficients
+        if isinstance(coefficients, ctypes.Array):
+            coefficients[:] = args[5:13]
+        else:
+            record.coefficients = args[5:13]
         return (record, args[13])
     if not isinstance(layout, tuple):
         msg = f"Unknown argument layout for {row.name}: {layout}"
