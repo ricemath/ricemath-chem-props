@@ -187,6 +187,13 @@ exact: code 0, 5/2
 2^53 + 1: kind 1
 ```
 
+- Statuses and booleans are `int32_t`. `rm_chemprops_is_inchikey` writes 0 or 1.
+- Lengths and counts are `size_t` or `uint64_t`.
+- Text is a `const char *` with a `size_t` length. It is UTF-8 and needs no zero byte at the end.
+- `RmChempropsRecord` holds the numbers of one parsed line: `int32_t present`, `int32_t form`, `uint64_t count`, `double tmin`, `double tmax` and `double coefficients[8]`. It holds no text. A blank or comment line gives `present = 0`. The `_f32` parser also stores `double` coefficients.
+- The form codes 0 to 11 are Antoine, Wagner25, Wagner36, Dippr100, Dippr101, Dippr102, Dippr104, Dippr105, Dippr106, Dippr107, Nasa7 and Shomate. Make a record with `rm_chemprops_parse_record`: do not fill the fields by hand.
+- **Threads:** the library keeps no error state. Each call uses the `out` and `detail` objects of the caller. Many threads may read the same input. Each thread needs its own `out` and `detail`, or the threads must take turns.
+
 ## Functions
 
 How to call every function:
@@ -5430,16 +5437,6 @@ The error detail is a `RmChempropsErrorDetail`:
 - Strings are UTF-8 and end with a zero byte. The library cuts a long string at a character boundary.
 - The library does not allocate an error text. You do not free anything.
 - The default build catches an internal panic and reports kind 4.
-
-## Number types
-
-- `double` is the main type. The `_f32` functions take and give `float`. They compute in `double` and round once at the end.
-- Statuses and booleans are `int32_t`. `rm_chemprops_is_inchikey` writes 0 or 1.
-- Lengths and counts are `size_t` or `uint64_t`.
-- Text is a `const char *` with a `size_t` length. It is UTF-8 and needs no zero byte at the end.
-- `RmChempropsRecord` holds the numbers of one parsed line: `int32_t present`, `int32_t form`, `uint64_t count`, `double tmin`, `double tmax` and `double coefficients[8]`. It holds no text. A blank or comment line gives `present = 0`. The `_f32` parser also stores `double` coefficients.
-- The form codes 0 to 11 are Antoine, Wagner25, Wagner36, Dippr100, Dippr101, Dippr102, Dippr104, Dippr105, Dippr106, Dippr107, Nasa7 and Shomate. Make a record with `rm_chemprops_parse_record`: do not fill the fields by hand.
-- **Threads:** the library keeps no error state. Each call uses the `out` and `detail` objects of the caller. Many threads may read the same input. Each thread needs its own `out` and `detail`, or the threads must take turns.
 
 ## Accuracy
 
