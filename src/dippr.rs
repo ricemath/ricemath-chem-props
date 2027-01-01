@@ -338,6 +338,7 @@ pub fn dippr_107<T: Float>(c: &[T; 5], t: T) -> Result<T, Error> {
 mod forms;
 pub use forms::*;
 
-
 // Measured coefficient forms share the finite-difference propagation engine.
-pub use crate::measured_forms::{dippr_100_u, dippr_101_u, dippr_102_u, dippr_104_u, dippr_105_u, dippr_106_u, dippr_107_u};
+pub use crate::measured_forms::{
+    dippr_100_u, dippr_101_u, dippr_102_u, dippr_104_u, dippr_105_u, dippr_106_u, dippr_107_u,
+};

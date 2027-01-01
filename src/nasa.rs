@@ -391,6 +391,8 @@ pub fn shomate_entropy<T: Float>(c: &[T; 8], t: T) -> Result<T, Error> {
 mod forms;
 pub use forms::*;
 
-
 // Measured coefficient forms share the finite-difference propagation engine.
-pub use crate::measured_forms::{nasa7_cp_r_u, nasa7_h_rt_u, nasa7_s_r_u, nasa9_cp_r_u, nasa9_h_rt_u, nasa9_s_r_u, shomate_cp_u, shomate_enthalpy_u, shomate_entropy_u};
+pub use crate::measured_forms::{
+    nasa7_cp_r_u, nasa7_h_rt_u, nasa7_s_r_u, nasa9_cp_r_u, nasa9_h_rt_u, nasa9_s_r_u, shomate_cp_u,
+    shomate_enthalpy_u, shomate_entropy_u,
+};

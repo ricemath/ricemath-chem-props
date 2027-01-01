@@ -53,9 +53,9 @@ mod batch;
 mod compound;
 mod error;
 mod float;
+mod measured_forms;
 mod number;
 mod numeric_slope;
-mod measured_forms;
 #[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
@@ -85,7 +85,7 @@ pub mod simd_hook {
     ///
     /// # How it fits
     ///
-    /// Call this function before a batch call to pin the scalar kernel, for example in a test. Call [`batch_kernel`](crate::batch_kernel) after it to read the kernel name. The batch functions, such as [`dippr_100_batch`](crate::dippr_100_b <<cut 112 chars by kit>>
+    /// Call this function before a batch call to pin the scalar kernel, for example in a test. Call [`batch_kernel`](crate::batch_kernel) after it to read the kernel name. The batch functions, such as [`dippr_100_batch`](crate::dippr_100_batch), then use that kernel. Read about [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
     ///
     /// # See also
     /// [`batch_kernel`](crate::batch_kernel) for the name of the kernel in use.
@@ -241,5 +241,43 @@ pub use vapor_cs::{
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
 pub use vaporization::{
-    chen_enthalpy, chen_enthalpy_propagate, chen_enthalpy_ratio, chen_ent
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1549 bytes)
+    chen_enthalpy, chen_enthalpy_propagate, chen_enthalpy_ratio, chen_enthalpy_u, pitzer_enthalpy,
+    pitzer_enthalpy_propagate, pitzer_enthalpy_ratio, pitzer_enthalpy_u, riedel_enthalpy,
+    riedel_enthalpy_propagate, riedel_enthalpy_ratio, riedel_enthalpy_u, watson_enthalpy,
+    watson_enthalpy_propagate, watson_enthalpy_ratio, watson_enthalpy_u,
+};
+
+/// The molar gas constant `R` in J/(mol K): the product of the exact SI values of the
+/// Avogadro and Boltzmann constants.
+///
+/// Source-read status: derived from exact SI definitions; no data table was read. It is an
+/// `f64` only; for `f32` results the functions round after computing in `f64`.
+///
+/// ```
+/// assert!((ricemath_chem_props::GAS_CONSTANT - 8.314_462_618).abs() < 1e-9);
+/// ```
+pub const GAS_CONSTANT: f64 = 8.314_462_618_153_24;
+
+/// The crate version, from `Cargo.toml`. Unitless text; no source was read.
+///
+/// ```
+/// assert!(!ricemath_chem_props::VERSION.is_empty());
+/// ```
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+pub use inverse::{
+    dippr_100_temperature_ratio, dippr_101_temperature_ratio, dippr_102_temperature_ratio,
+    dippr_104_temperature_ratio, dippr_105_temperature_ratio, dippr_106_temperature_ratio,
+    dippr_107_temperature_ratio, wagner_temperature_ratio, wagner36_temperature_ratio,
+};
+pub use mixture::{
+    berthelot_epsilon_ratio, kay_omega_ratio, kay_pc_ratio, kay_tc_ratio, lorentz_sigma_ratio,
+};
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert_ne!(super::VERSION, "");
+    }
+}
