@@ -5,6 +5,8 @@ package body Ricemath_Chem_Props.Uncertain
 is
 
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+   Infinity : constant Long_Float :=
+     Long_Float'Last * Long_Float'Value ("2.0");
 
    function Image (N : Note) return String
    is (case N.Kind is
@@ -134,7 +136,7 @@ is
       if Finite (Sum) then
          return Math.Sqrt (Long_Float'Max (Sum, 0.0));
       elsif not Finite (M) then
-         return Long_Float'Last * 2.0;
+         return Infinity;
       end if;
       for I in C'Range loop
          for J in C'Range loop
