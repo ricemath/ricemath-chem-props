@@ -263,7 +263,7 @@ pub fn dippr_107_u<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{inverse::wagner_temperature_u, uncertain::Measured};
-/// let r = wagner_temperature_u(&[-1.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(600.0, 0.01).unwrap(), Measured::new(1.0, 0.01).unwrap(), Measured::new(1.0, 0.01).unwrap(), 300.0, 600.0).unwrap();
+/// let r = wagner_temperature_u(&[-1.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(600.0, 0.01).unwrap(), Measured::new(1.0, 0.01).unwrap(), Measured::new(0.6, 0.01).unwrap(), 300.0, 550.0).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 /// # How it fits
@@ -316,7 +316,7 @@ pub fn wagner_temperature_u<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{inverse::wagner36_temperature_u, uncertain::Measured};
-/// let r = wagner36_temperature_u(&[-1.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(600.0, 0.01).unwrap(), Measured::new(1.0, 0.01).unwrap(), Measured::new(1.0, 0.01).unwrap(), 300.0, 600.0).unwrap();
+/// let r = wagner36_temperature_u(&[-1.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(600.0, 0.01).unwrap(), Measured::new(1.0, 0.01).unwrap(), Measured::new(0.6, 0.01).unwrap(), 300.0, 550.0).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 /// # How it fits
