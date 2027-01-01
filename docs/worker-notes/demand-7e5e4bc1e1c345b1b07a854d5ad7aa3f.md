@@ -1,2 +1,3 @@
 Plan: check 4 funcs (group_sum, kay_*), write reasons or _u forms in measured_forms.rs, update tsv, test marks.
 Done: 4 _u forms in measured_forms.rs, tsv, tests, bibliography; focused tests + clippy + gen checks green. Not run: tools/gate.sh, go/python/ada coverage tests.
+- 2027-01-01T07:48:29Z launcher: no commit for 60 s; 317 s elapsed. Files changed so far: CHANGELOG.d/sverif-fix-open-findings-lint.md, CHANGELOG.d/sverif-fix-open-findings.md, CHANGELOG.d/uncertain-rest-2.md, docs/bibliography/functions.d/rest-2.toml, docs/methods/measured_forms.md, docs/number-forms.tsv, docs/number-forms/groups.tsv, docs/number-forms/mixture.tsv, docs/sverif/followups.md, docs/sverif/report.md, docs/uncertainty-scope.md, docs/worker-notes/demand-7e5e4bc1e1c345b1b07a854d5ad7aa3f.md.
