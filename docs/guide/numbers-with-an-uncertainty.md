@@ -232,6 +232,447 @@ The standard deviation uses the slope at your values only. When the function ben
 
 [The function list](../pages/functions.md) names the uncertain form of each function, the limits and corners that give a warning, and the jumps where an output is unavailable. A function that is not in the list takes plain numbers only. Back to the [guides](index.md).
 
+## Measured coefficient forms
+
+These Rust module functions accept measured coefficients and physical inputs independently.
+Inverse temperature bounds remain exact settings. The result uses the plain function units.
+
+- [`dippr_100_u`](#dippr_100_u): uncertainty of `dippr::dippr_100`, in the plain result units.
+- [`dippr_101_u`](#dippr_101_u): uncertainty of `dippr::dippr_101`, in the plain result units.
+- [`dippr_102_u`](#dippr_102_u): uncertainty of `dippr::dippr_102`, in the plain result units.
+- [`dippr_104_u`](#dippr_104_u): uncertainty of `dippr::dippr_104`, in the plain result units.
+- [`dippr_105_u`](#dippr_105_u): uncertainty of `dippr::dippr_105`, in the plain result units.
+- [`dippr_106_u`](#dippr_106_u): uncertainty of `dippr::dippr_106`, in the plain result units.
+- [`dippr_107_u`](#dippr_107_u): uncertainty of `dippr::dippr_107`, in the plain result units.
+- [`wagner_temperature_u`](#wagner_temperature_u): uncertainty of `inverse::wagner_temperature`, in the plain result units.
+- [`wagner36_temperature_u`](#wagner36_temperature_u): uncertainty of `inverse::wagner36_temperature`, in the plain result units.
+- [`dippr_100_temperature_u`](#dippr_100_temperature_u): uncertainty of `inverse::dippr_100_temperature`, in the plain result units.
+- [`dippr_101_temperature_u`](#dippr_101_temperature_u): uncertainty of `inverse::dippr_101_temperature`, in the plain result units.
+- [`dippr_102_temperature_u`](#dippr_102_temperature_u): uncertainty of `inverse::dippr_102_temperature`, in the plain result units.
+- [`dippr_104_temperature_u`](#dippr_104_temperature_u): uncertainty of `inverse::dippr_104_temperature`, in the plain result units.
+- [`dippr_105_temperature_u`](#dippr_105_temperature_u): uncertainty of `inverse::dippr_105_temperature`, in the plain result units.
+- [`dippr_107_temperature_u`](#dippr_107_temperature_u): uncertainty of `inverse::dippr_107_temperature`, in the plain result units.
+- [`dippr_106_temperature_u`](#dippr_106_temperature_u): uncertainty of `inverse::dippr_106_temperature`, in the plain result units.
+- [`joback_cp_u`](#joback_cp_u): uncertainty of `joback::joback_cp`, in the plain result units.
+- [`joback_viscosity_u`](#joback_viscosity_u): uncertainty of `joback::joback_viscosity`, in the plain result units.
+- [`nasa7_cp_r_u`](#nasa7_cp_r_u): uncertainty of `nasa::nasa7_cp_r`, in the plain result units.
+- [`nasa7_h_rt_u`](#nasa7_h_rt_u): uncertainty of `nasa::nasa7_h_rt`, in the plain result units.
+- [`nasa7_s_r_u`](#nasa7_s_r_u): uncertainty of `nasa::nasa7_s_r`, in the plain result units.
+- [`nasa9_cp_r_u`](#nasa9_cp_r_u): uncertainty of `nasa::nasa9_cp_r`, in the plain result units.
+- [`nasa9_h_rt_u`](#nasa9_h_rt_u): uncertainty of `nasa::nasa9_h_rt`, in the plain result units.
+- [`nasa9_s_r_u`](#nasa9_s_r_u): uncertainty of `nasa::nasa9_s_r`, in the plain result units.
+- [`shomate_cp_u`](#shomate_cp_u): uncertainty of `nasa::shomate_cp`, in the plain result units.
+- [`shomate_enthalpy_u`](#shomate_enthalpy_u): uncertainty of `nasa::shomate_enthalpy`, in the plain result units.
+- [`shomate_entropy_u`](#shomate_entropy_u): uncertainty of `nasa::shomate_entropy`, in the plain result units.
+- [`wagner_pressure_u`](#wagner_pressure_u): uncertainty of `vapor::wagner_pressure`, in the plain result units.
+- [`wagner36_pressure_u`](#wagner36_pressure_u): uncertainty of `vapor::wagner36_pressure`, in the plain result units.
+
+### `dippr_100_u`
+
+**In plain words:** Evaluates `dippr::dippr_100` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`dippr_100`](../../src/dippr.rs).
+
+### `dippr_101_u`
+
+**In plain words:** Evaluates `dippr::dippr_101` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`dippr_101`](../../src/dippr.rs).
+
+### `dippr_102_u`
+
+**In plain words:** Evaluates `dippr::dippr_102` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`dippr_102`](../../src/dippr.rs).
+
+### `dippr_104_u`
+
+**In plain words:** Evaluates `dippr::dippr_104` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`dippr_104`](../../src/dippr.rs).
+
+### `dippr_105_u`
+
+**In plain words:** Evaluates `dippr::dippr_105` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`dippr_105`](../../src/dippr.rs).
+
+### `dippr_106_u`
+
+**In plain words:** Evaluates `dippr::dippr_106` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`dippr_106`](../../src/dippr.rs).
+
+### `dippr_107_u`
+
+**In plain words:** Evaluates `dippr::dippr_107` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`dippr_107`](../../src/dippr.rs).
+
+### `wagner_temperature_u`
+
+**In plain words:** Evaluates `inverse::wagner_temperature` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`wagner_temperature`](../../src/inverse.rs).
+
+### `wagner36_temperature_u`
+
+**In plain words:** Evaluates `inverse::wagner36_temperature` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`wagner36_temperature`](../../src/inverse.rs).
+
+### `dippr_100_temperature_u`
+
+**In plain words:** Evaluates `inverse::dippr_100_temperature` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`dippr_100_temperature`](../../src/inverse.rs).
+
+### `dippr_101_temperature_u`
+
+**In plain words:** Evaluates `inverse::dippr_101_temperature` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`dippr_101_temperature`](../../src/inverse.rs).
+
+### `dippr_102_temperature_u`
+
+**In plain words:** Evaluates `inverse::dippr_102_temperature` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`dippr_102_temperature`](../../src/inverse.rs).
+
+### `dippr_104_temperature_u`
+
+**In plain words:** Evaluates `inverse::dippr_104_temperature` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`dippr_104_temperature`](../../src/inverse.rs).
+
+### `dippr_105_temperature_u`
+
+**In plain words:** Evaluates `inverse::dippr_105_temperature` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`dippr_105_temperature`](../../src/inverse.rs).
+
+### `dippr_107_temperature_u`
+
+**In plain words:** Evaluates `inverse::dippr_107_temperature` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`dippr_107_temperature`](../../src/inverse.rs).
+
+### `dippr_106_temperature_u`
+
+**In plain words:** Evaluates `inverse::dippr_106_temperature` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`dippr_106_temperature`](../../src/inverse.rs).
+
+### `joback_cp_u`
+
+**In plain words:** Evaluates `joback::joback_cp` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`joback_cp`](../../src/joback.rs).
+
+### `joback_viscosity_u`
+
+**In plain words:** Evaluates `joback::joback_viscosity` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`joback_viscosity`](../../src/joback.rs).
+
+### `nasa7_cp_r_u`
+
+**In plain words:** Evaluates `nasa::nasa7_cp_r` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`nasa7_cp_r`](../../src/nasa.rs).
+
+### `nasa7_h_rt_u`
+
+**In plain words:** Evaluates `nasa::nasa7_h_rt` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`nasa7_h_rt`](../../src/nasa.rs).
+
+### `nasa7_s_r_u`
+
+**In plain words:** Evaluates `nasa::nasa7_s_r` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`nasa7_s_r`](../../src/nasa.rs).
+
+### `nasa9_cp_r_u`
+
+**In plain words:** Evaluates `nasa::nasa9_cp_r` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`nasa9_cp_r`](../../src/nasa.rs).
+
+### `nasa9_h_rt_u`
+
+**In plain words:** Evaluates `nasa::nasa9_h_rt` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`nasa9_h_rt`](../../src/nasa.rs).
+
+### `nasa9_s_r_u`
+
+**In plain words:** Evaluates `nasa::nasa9_s_r` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`nasa9_s_r`](../../src/nasa.rs).
+
+### `shomate_cp_u`
+
+**In plain words:** Evaluates `nasa::shomate_cp` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`shomate_cp`](../../src/nasa.rs).
+
+### `shomate_enthalpy_u`
+
+**In plain words:** Evaluates `nasa::shomate_enthalpy` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`shomate_enthalpy`](../../src/nasa.rs).
+
+### `shomate_entropy_u`
+
+**In plain words:** Evaluates `nasa::shomate_entropy` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`shomate_entropy`](../../src/nasa.rs).
+
+### `wagner_pressure_u`
+
+**In plain words:** Evaluates `vapor::wagner_pressure` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`wagner_pressure`](../../src/vapor.rs).
+
+### `wagner36_pressure_u`
+
+**In plain words:** Evaluates `vapor::wagner36_pressure` and propagates independent input standard deviations.
+
+**Inputs:** Measured coefficient arrays and physical scalar inputs; exact solver bounds.
+
+**Result:** The plain value bit for bit, its standard deviation in the same units, and an optional near-limit warning.
+
+**It fails when:** The nominal call fails, a varied input has no finite converged slope, or the output deviation overflows.
+
+**Method:** First-order independent propagation using checked central differences.
+
+Precision: derivatives use f64; the nominal value retains the caller type. This local linear estimate does not represent correlations. See [`wagner36_pressure`](../../src/vapor.rs).
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

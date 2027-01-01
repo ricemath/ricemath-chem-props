@@ -55,6 +55,7 @@ mod error;
 mod float;
 mod number;
 mod numeric_slope;
+mod measured_forms;
 #[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
@@ -84,7 +85,7 @@ pub mod simd_hook {
     ///
     /// # How it fits
     ///
-    /// Call this function before a batch call to pin the scalar kernel, for example in a test. Call [`batch_kernel`](crate::batch_kernel) after it to read the kernel name. The batch functions, such as [`dippr_100_batch`](crate::dippr_100_batch), then use that kernel. Read about [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+    /// Call this function before a batch call to pin the scalar kernel, for example in a test. Call [`batch_kernel`](crate::batch_kernel) after it to read the kernel name. The batch functions, such as [`dippr_100_batch`](crate::dippr_100_b <<cut 112 chars by kit>>
     ///
     /// # See also
     /// [`batch_kernel`](crate::batch_kernel) for the name of the kernel in use.
@@ -150,7 +151,6 @@ pub use dippr::{
     dippr_100, dippr_100_ratio, dippr_101, dippr_101_ratio, dippr_102, dippr_102_ratio, dippr_104,
     dippr_104_ratio, dippr_105, dippr_105_ratio, dippr_106, dippr_106_ratio, dippr_107,
     dippr_107_ratio,
-    dippr_100_u, dippr_101_u, dippr_102_u, dippr_104_u, dippr_105_u, dippr_106_u, dippr_107_u,
 };
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
@@ -172,7 +172,6 @@ pub use joback::{
     joback_tc_ratio, joback_tc_u, joback_tm, joback_tm_propagate, joback_tm_ratio, joback_tm_u,
     joback_vc, joback_vc_propagate, joback_vc_ratio, joback_vc_u, joback_viscosity,
     joback_viscosity_ratio,
-    joback_cp_u, joback_viscosity_u,
 };
 pub use loader::{
     Form, Record, parse_record, record_eval, record_eval_propagate, record_eval_ratio,
@@ -198,7 +197,6 @@ pub use nasa::{
     nasa9_cp_r, nasa9_cp_r_ratio, nasa9_h_rt, nasa9_h_rt_ratio, nasa9_s_r, nasa9_s_r_ratio,
     shomate_cp, shomate_cp_ratio, shomate_enthalpy, shomate_enthalpy_ratio, shomate_entropy,
     shomate_entropy_ratio,
-    nasa7_cp_r_u, nasa7_h_rt_u, nasa7_s_r_u, nasa9_cp_r_u, nasa9_h_rt_u, nasa9_s_r_u, shomate_cp_u, shomate_enthalpy_u, shomate_entropy_u,
 };
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
@@ -224,7 +222,6 @@ pub use vapor::{
     antoine_temperature, antoine_temperature_propagate, antoine_temperature_ratio,
     antoine_temperature_u, wagner_pressure, wagner_pressure_ratio, wagner36_pressure,
     wagner36_pressure_ratio,
-    wagner_pressure_u, wagner36_pressure_u,
 };
 
 /// Numerical accuracy: fixture bounds check equation evaluation on invented inputs.
@@ -244,44 +241,5 @@ pub use vapor_cs::{
 /// it depends on the caller's inputs and the correlation's applicability and range.
 #[doc(inline)]
 pub use vaporization::{
-    chen_enthalpy, chen_enthalpy_propagate, chen_enthalpy_ratio, chen_enthalpy_u, pitzer_enthalpy,
-    pitzer_enthalpy_propagate, pitzer_enthalpy_ratio, pitzer_enthalpy_u, riedel_enthalpy,
-    riedel_enthalpy_propagate, riedel_enthalpy_ratio, riedel_enthalpy_u, watson_enthalpy,
-    watson_enthalpy_propagate, watson_enthalpy_ratio, watson_enthalpy_u,
-};
-
-/// The molar gas constant `R` in J/(mol K): the product of the exact SI values of the
-/// Avogadro and Boltzmann constants.
-///
-/// Source-read status: derived from exact SI definitions; no data table was read. It is an
-/// `f64` only; for `f32` results the functions round after computing in `f64`.
-///
-/// ```
-/// assert!((ricemath_chem_props::GAS_CONSTANT - 8.314_462_618).abs() < 1e-9);
-/// ```
-pub const GAS_CONSTANT: f64 = 8.314_462_618_153_24;
-
-/// The crate version, from `Cargo.toml`. Unitless text; no source was read.
-///
-/// ```
-/// assert!(!ricemath_chem_props::VERSION.is_empty());
-/// ```
-pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-
-pub use inverse::{
-    dippr_100_temperature_ratio, dippr_101_temperature_ratio, dippr_102_temperature_ratio,
-    dippr_104_temperature_ratio, dippr_105_temperature_ratio, dippr_106_temperature_ratio,
-    dippr_107_temperature_ratio, wagner_temperature_ratio, wagner36_temperature_ratio,
-    wagner_temperature_u, wagner36_temperature_u, dippr_100_temperature_u, dippr_101_temperature_u, dippr_102_temperature_u, dippr_104_temperature_u, dippr_105_temperature_u, dippr_107_temperature_u, dippr_106_temperature_u,
-};
-pub use mixture::{
-    berthelot_epsilon_ratio, kay_omega_ratio, kay_pc_ratio, kay_tc_ratio, lorentz_sigma_ratio,
-};
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn version_is_set() {
-        assert_ne!(super::VERSION, "");
-    }
-}
+    chen_enthalpy, chen_enthalpy_propagate, chen_enthalpy_ratio, chen_ent
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1549 bytes)

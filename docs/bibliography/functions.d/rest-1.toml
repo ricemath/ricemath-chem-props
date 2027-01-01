@@ -1,0 +1,144 @@
+["dippr_100_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_100_u"
+note = "First-order propagation of dippr::dippr_100; its source status and nominal equation are unchanged."
+
+["dippr_101_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_101_u"
+note = "First-order propagation of dippr::dippr_101; its source status and nominal equation are unchanged."
+
+["dippr_102_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_102_u"
+note = "First-order propagation of dippr::dippr_102; its source status and nominal equation are unchanged."
+
+["dippr_104_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_104_u"
+note = "First-order propagation of dippr::dippr_104; its source status and nominal equation are unchanged."
+
+["dippr_105_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_105_u"
+note = "First-order propagation of dippr::dippr_105; its source status and nominal equation are unchanged."
+
+["dippr_106_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_106_u"
+note = "First-order propagation of dippr::dippr_106; its source status and nominal equation are unchanged."
+
+["dippr_107_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_107_u"
+note = "First-order propagation of dippr::dippr_107; its source status and nominal equation are unchanged."
+
+["wagner_temperature_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#wagner_temperature_u"
+note = "First-order propagation of inverse::wagner_temperature; its source status and nominal equation are unchanged."
+
+["wagner36_temperature_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#wagner36_temperature_u"
+note = "First-order propagation of inverse::wagner36_temperature; its source status and nominal equation are unchanged."
+
+["dippr_100_temperature_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_100_temperature_u"
+note = "First-order propagation of inverse::dippr_100_temperature; its source status and nominal equation are unchanged."
+
+["dippr_101_temperature_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_101_temperature_u"
+note = "First-order propagation of inverse::dippr_101_temperature; its source status and nominal equation are unchanged."
+
+["dippr_102_temperature_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_102_temperature_u"
+note = "First-order propagation of inverse::dippr_102_temperature; its source status and nominal equation are unchanged."
+
+["dippr_104_temperature_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_104_temperature_u"
+note = "First-order propagation of inverse::dippr_104_temperature; its source status and nominal equation are unchanged."
+
+["dippr_105_temperature_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_105_temperature_u"
+note = "First-order propagation of inverse::dippr_105_temperature; its source status and nominal equation are unchanged."
+
+["dippr_107_temperature_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_107_temperature_u"
+note = "First-order propagation of inverse::dippr_107_temperature; its source status and nominal equation are unchanged."
+
+["dippr_106_temperature_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_106_temperature_u"
+note = "First-order propagation of inverse::dippr_106_temperature; its source status and nominal equation are unchanged."
+
+["joback_cp_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#joback_cp_u"
+note = "First-order propagation of joback::joback_cp; its source status and nominal equation are unchanged."
+
+["joback_viscosity_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#joback_viscosity_u"
+note = "First-order propagation of joback::joback_viscosity; its source status and nominal equation are unchanged."
+
+["nasa7_cp_r_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#nasa7_cp_r_u"
+note = "First-order propagation of nasa::nasa7_cp_r; its source status and nominal equation are unchanged."
+
+["nasa7_h_rt_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#nasa7_h_rt_u"
+note = "First-order propagation of nasa::nasa7_h_rt; its source status and nominal equation are unchanged."
+
+["nasa7_s_r_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#nasa7_s_r_u"
+note = "First-order propagation of nasa::nasa7_s_r; its source status and nominal equation are unchanged."
+
+["nasa9_cp_r_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#nasa9_cp_r_u"
+note = "First-order propagation of nasa::nasa9_cp_r; its source status and nominal equation are unchanged."
+
+["nasa9_h_rt_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#nasa9_h_rt_u"
+note = "First-order propagation of nasa::nasa9_h_rt; its source status and nominal equation are unchanged."
+
+["nasa9_s_r_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#nasa9_s_r_u"
+note = "First-order propagation of nasa::nasa9_s_r; its source status and nominal equation are unchanged."
+
+["shomate_cp_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#shomate_cp_u"
+note = "First-order propagation of nasa::shomate_cp; its source status and nominal equation are unchanged."
+
+["shomate_enthalpy_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#shomate_enthalpy_u"
+note = "First-order propagation of nasa::shomate_enthalpy; its source status and nominal equation are unchanged."
+
+["shomate_entropy_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#shomate_entropy_u"
+note = "First-order propagation of nasa::shomate_entropy; its source status and nominal equation are unchanged."
+
+["wagner_pressure_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#wagner_pressure_u"
+note = "First-order propagation of vapor::wagner_pressure; its source status and nominal equation are unchanged."
+
+["wagner36_pressure_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#wagner36_pressure_u"
+note = "First-order propagation of vapor::wagner36_pressure; its source status and nominal equation are unchanged."
