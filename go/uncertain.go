@@ -157,21 +157,14 @@ func checkCorrelation(r [][]float64) error {
 func combinedSD(g, u []float64, r [][]float64) float64 {
 	v := 0.0
 	for i := range g {
-		if u[i] == 0 || g[i] == 0 {
+		if zeroContribution(g[i], u[i]) {
 			continue
 		}
 		for j := range g {
-			if u[j] == 0 || g[j] == 0 {
+			if zeroContribution(g[j], u[j]) {
 				continue
 			}
-			c := 0.0
-			if r == nil {
-				if i == j {
-					c = 1
-				}
-			} else {
-				c = r[i][j]
-			}
+			c := correlationAt(r, i, j)
 			if c == 0 {
 				continue
 			}
@@ -181,42 +174,62 @@ func combinedSD(g, u []float64, r [][]float64) float64 {
 	if !math.IsNaN(v) && !math.IsInf(v, 0) {
 		return math.Sqrt(math.Max(v, 0))
 	}
+	m, ok := uncertaintyScale(g, u)
+	if !ok {
+		return math.NaN()
+	}
+	w := normalizedVariance(g, u, r, m)
+	if math.IsNaN(w) {
+		return math.NaN()
+	}
+	return m * math.Sqrt(math.Max(w, 0))
+}
+
+func zeroContribution(g, u float64) bool {
+	return g == 0 || u == 0
+}
+
+func correlationAt(r [][]float64, i, j int) float64 {
+	if r != nil {
+		return r[i][j]
+	}
+	if i == j {
+		return 1
+	}
+	return 0
+}
+
+func uncertaintyScale(g, u []float64) (float64, bool) {
 	m := 0.0
 	for i := range g {
 		a := math.Abs(g[i] * u[i])
 		if math.IsNaN(a) || math.IsInf(a, 0) {
-			return math.NaN()
+			return 0, false
 		}
 		if a > m {
 			m = a
 		}
 	}
+	return m, true
+}
+
+func normalizedVariance(g, u []float64, r [][]float64, m float64) float64 {
 	w := 0.0
 	for i := range g {
-		if u[i] == 0 || g[i] == 0 {
+		if zeroContribution(g[i], u[i]) {
 			continue
 		}
 		for j := range g {
-			if u[j] == 0 || g[j] == 0 {
+			if zeroContribution(g[j], u[j]) {
 				continue
 			}
-			c := 0.0
-			if r == nil {
-				if i == j {
-					c = 1
-				}
-			} else {
-				c = r[i][j]
-			}
+			c := correlationAt(r, i, j)
 			if c != 0 {
 				w += (g[i] * u[i] / m) * (g[j] * u[j] / m) * c
 			}
 		}
 	}
-	if math.IsNaN(w) {
-		return math.NaN()
-	}
-	return m * math.Sqrt(math.Max(w, 0))
+	return w
 }
 
 func unavailable(n int, err error) Result {
