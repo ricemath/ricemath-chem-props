@@ -6,3 +6,4 @@ Confirmed registry and C ratio prerequisites. Added the initial failing Node tes
 Generated F32 and Ratio methods and declarations; plain bindings stay intact. Initial focused test and type/lint checks are running against the locally built wasm module.
 Expanded registry-wide Node tests and boundary cases. Added one-rounding bigint fraction conversion, page examples, package assets, and Excel coverage reasons; removing resolved language gaps.
 Registry and boundary tests pass (5 tests, under one second), and language coverage passes. Cargo fmt, workspace Clippy, Ruff, and lint checker pass; mw-test Rust dispatch failed on an unsupported --collect-only option, so focused cargo invocation is needed.
+Fixture replay passes all 2228 rows with equal bits. Fixed consumer regressions found by focused tests: package-copy test omitted new runtime assets, README had an existing Number types section, and installer needed a declaration in its generated .d.ts.

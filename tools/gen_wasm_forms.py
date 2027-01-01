@@ -90,6 +90,12 @@ export interface NumberForms {
         + "\n".join(methods)
         + "\n}\n"
     )
+    declarations += """/** Internal installer used by the package entry point. */
+export function installNumberForms(
+  wide: Record<string, Function>, single: Record<string, Function>,
+  fail: (input: string, reason: string) => never,
+): void;
+"""
     return {JS / "number-forms.js": runtime, JS / "number-forms.d.ts": declarations}
 
 

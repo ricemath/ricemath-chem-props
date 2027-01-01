@@ -48,7 +48,7 @@ function installedCopy() {
   const folder = mkdtempSync(join(tmpdir(), 'chem-props-readme-'));
   const installed = join(folder, 'node_modules/@ricemath/chem-props');
   mkdirSync(installed, { recursive: true });
-  for (const f of ['package.json', 'chem-props.js', 'chem-props.d.ts']) {
+  for (const f of ['package.json', 'chem-props.js', 'chem-props.d.ts', 'number-forms.js', 'number-forms.d.ts', 'number-runtime.js']) {
     copyFileSync(join(pkgDir, f), join(installed, f));
   }
   copyFileSync(builtWasm(), join(installed, 'chem-props.wasm'));

@@ -147,3 +147,8 @@ export interface NumberForms {
   berthelotEpsilonF32(epsI: number, epsJ: number, kIj: number): number;
   berthelotEpsilonRatio(epsI: RatioInput, epsJ: RatioInput, kIj: RatioInput): number;
 }
+/** Internal installer used by the package entry point. */
+export function installNumberForms(
+  wide: Record<string, Function>, single: Record<string, Function>,
+  fail: (input: string, reason: string) => never,
+): void;

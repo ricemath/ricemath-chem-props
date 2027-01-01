@@ -299,7 +299,8 @@ export async function load(given) {
     return /** @type {Functions} */ (/** @type {unknown} */ (functions));
   };
   const f64 = precision(false), f32 = precision(true);
-  installNumberForms(f64, f32, (input, reason) => {
+  installNumberForms(/** @type {Record<string, Function>} */ (/** @type {unknown} */ (f64)),
+    /** @type {Record<string, Function>} */ (/** @type {unknown} */ (f32)), (input, reason) => {
     throw new ChemPropsError(STATUS.INVALID_INPUT, 'invalid_input', input, reason);
   });
   return Object.freeze({ version: text(abi('version')), exports, functionNames,
