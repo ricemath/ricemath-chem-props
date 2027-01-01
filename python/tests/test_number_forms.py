@@ -9,6 +9,7 @@ import inspect
 import operator
 import struct
 import sys
+from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -189,3 +190,26 @@ def test_dispatch_preserves_signature(name: str, suffix: str) -> None:
     """Given a wrapped function, when inspected, then its public signature stays intact."""
     function = getattr(pkg, name + suffix)
     _ok(inspect.signature(function) == inspect.signature(inspect.unwrap(function)))
+
+
+@dataclass
+class _Measured:
+    """Minimal measured input whose offset exposes the propagated gradient."""
+
+    nominal: float
+    std_dev: float
+    offset: float = 1.0
+
+    def __sub__(self, other: float) -> float:
+        return self.nominal + self.offset - other
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize("companion", [5.0, 5, Fraction(5)])
+def test_measured_dispatch(suffix: str, companion: float | Fraction) -> None:
+    """Given measured inputs, when number dispatch runs, then propagation remains available."""
+    function = getattr(pkg, "lorentz_sigma" + suffix)
+    _ok(inspect.signature(function).return_annotation is float)
+    nominal, shifted = 4.0, 4.5
+    _ok(function(_Measured(3.0, 0.1), companion) == shifted)
+    _ok(function(sigma_j=companion, sigma_i=_Measured(3.0, 0.0)) == nominal)
