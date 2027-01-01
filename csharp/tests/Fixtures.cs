@@ -109,6 +109,12 @@ internal sealed class Fixtures
         var result = new List<CFunction>();
         foreach (Match m in Regex.Matches(text, @"^(?:const char \*|int32_t )(rm_chemprops_\w+)\((.*?)\);", RegexOptions.Multiline))
         {
+            if (m.Groups[1].Value.EndsWith("_ratio") || m.Groups[1].Value.EndsWith("_i64"))
+            {
+                // The exact-number forms of this language come with its own task.
+                continue;
+            }
+
             var ps = new List<CParam>();
             if (m.Groups[2].Value != "void")
             {

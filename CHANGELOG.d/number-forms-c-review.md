@@ -1,0 +1,3 @@
+- Correct MATLAB coverage for deferred C ratio and integer forms, retaining failures for other skipped bindings.
+- Combine the C API number-type guidance into one section and check both C pages for duplicate sections.
+- Generate Swift exclusions for deferred C ratio and integer forms, and verify each has its plain Swift call.

@@ -112,9 +112,22 @@ end
 %! assert (size (ricemath.chemprops.dippr_100 ([1; 0; 0; 0; 0], zeros (0, 3))), [0 3]);
 
 %!test
+%! % Given C number forms, when skipped bindings are listed, then only deferred forms appear.
 %! [status, text] = system ('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert (status, 0);
-%! assert (text, '');
+%! header = fileread ('capi/include/ricemath_chemprops.h');
+%! entries = regexp (header, 'int32_t rm_chemprops_(\w+)\(', 'tokens');
+%! bound = ricemath_chemprops_mex ('functions');
+%! expected = '';
+%! for k = 1:numel (entries)
+%!   name = entries{k}{1};
+%!   plain = regexprep (name, '_(ratio|i64)$', '');
+%!   if ! strcmp (name, plain) && any (strcmp (bound, plain))
+%!     expected = [expected name ': the forms of this language come with its own task' char(10)];
+%!   end
+%! end
+%! assert (! isempty (expected));
+%! assert (text, expected);
 
 %!test
 %! % Given slice inputs, when a matrix is passed, then both precisions reject its shape.

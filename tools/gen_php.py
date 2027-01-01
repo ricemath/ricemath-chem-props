@@ -66,7 +66,8 @@ def read_functions(root: Path) -> list[Func]:
     for rel in HEADERS:
         for line in (root / rel).read_text(encoding="utf-8").splitlines():
             match = PROTO.match(line)
-            if not match:
+            if not match or match.group(2).endswith(("_ratio", "_i64")):
+                # The exact-number forms of this language come with its own task.
                 continue
             params = []
             if match.group(3) != "void":

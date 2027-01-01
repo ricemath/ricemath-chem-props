@@ -19,6 +19,9 @@ OPTIONAL_LINE = re.compile(
 SCALARS = {"i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t", "i64": "int64_t"}
 SCALARS |= {"usize": "size_t", "f64": "double", "f32": "float", "c_char": "char"}
 DETAIL = "RmChempropsErrorDetail"
+# Rust struct names that have another C name.
+RENAMED = {"RmRatio": "rm_ratio"}
+FORMS = ROOT / "capi" / "src" / "forms.rs"
 # Types equal in each library: C name, guard name; each guard is also defined inside itself.
 GUARDED = {
     "RmMeasured": ("rm_measured", "RM_MEASURED"),
@@ -81,7 +84,7 @@ def unique(seen: set[str], name: str) -> str:
 
 def conv(rust: str, real: str, known: set[str], item: str) -> str:
     """Convert one Rust type text to a C type text; fail naming the item."""
-    text = rust.strip()
+    text = RENAMED.get(rust.strip(), rust.strip())
     if text in {"$ty", "T"}:
         return real
     wrapped = re.fullmatch(r"(\w+)<\$ty>", text)
@@ -168,7 +171,9 @@ def structs(src: str, seen: set[str]) -> tuple[list[str], set[str]]:
                     f"typedef struct {{ {body} }} {unique(seen, ctwin)};\n#endif"
                 )
                 continue
-            lines.append(f"typedef struct {unique(seen, twin)} {{ {body} }} {twin};")
+            cname = RENAMED.get(twin, twin)
+            names.add(cname)
+            lines.append(f"typedef struct {unique(seen, cname)} {{ {body} }} {cname};")
     return lines, names
 
 
@@ -206,6 +211,29 @@ def fixed_functions(src: str, known: set[str], seen: set[str]) -> list[tuple[int
     return result
 
 
+def form_functions(text: str, known: set[str], seen: set[str]) -> list[tuple[int, str]]:
+    """Return the declarations of the generated `_ratio` and `_i64` functions of forms.rs."""
+    pattern = re.compile(
+        r'((?:^///.*\n)*)#\[unsafe\(no_mangle\)\]\n'
+        r'pub unsafe extern "C" fn (\w+)\(([^)]*)\) -> i32 \{',
+        re.MULTILINE,
+    )
+    found = list(pattern.finditer(text))
+    if len(found) != text.count('pub unsafe extern "C" fn'):
+        fail("a generated function cannot be read")
+    result = []
+    for match in found:
+        doc, name, params = match.groups()
+        args = []
+        for param in filter(None, (p.strip() for p in params.split(","))):
+            pname, _, ptype = param.partition(":")
+            args.append(declare(conv(ptype, "double", known, name), pname.strip()))
+        head = declare("int32_t", unique(seen, name))
+        first = doc.split("/// # Safety")[0].replace("///", "")
+        result.append((match.start() + 10**9, f"{head}({', '.join(args)});{comment(first, name)}"))
+    return result
+
+
 def exports(src: str, known: set[str], seen: set[str]) -> list[tuple[int, str]]:
     """Return the declarations of the export! lines, f64 and f32."""
     arms = abi_arms(src)
@@ -237,6 +265,7 @@ def generate() -> tuple[str, str]:
     defines = constants(src, seen)
     typedefs, known = structs(src, seen)
     declarations = fixed_functions(src, known, seen) + exports(src, known, seen)
+    declarations += form_functions(FORMS.read_text(encoding="utf-8"), known, seen)
     body = defines + typedefs + [line for _, line in sorted(declarations)]
     optional = [line for line in body if OPTIONAL_LINE.search(line)]
     plain = [line for line in body if not OPTIONAL_LINE.search(line)]

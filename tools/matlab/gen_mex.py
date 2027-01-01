@@ -69,6 +69,9 @@ def classify() -> tuple[Bound, dict[str, str]]:
     for name, (why, inputs, unit) in found.items():
         if name.endswith("_f32"):
             continue
+        if re.search(r"_(ratio|i64)$", name) and name.rsplit("_", 1)[0] in found:
+            left[name] = "the forms of this language come with its own task"
+            continue
         arrays = [kind for kind, _ in inputs if kind == "A"]
         if why or name + "_f32" not in found or found[name + "_f32"][0]:
             left[name] = why or "no f32 twin"

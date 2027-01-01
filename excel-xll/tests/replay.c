@@ -29,7 +29,17 @@ static int ends_with(const char *name, const char *tail) {
     return len > tail_len && strcmp(name + len - tail_len, tail) == 0;
 }
 static int plain_name(const char *name) {
-    return strstr(name, "_f32") == NULL && strcmp(name, "error_kind") != 0 && !ends_with(name, "_u") && !ends_with(name, "_propagate");
+    /* The number forms of this language come with their own task. */
+    static const char *const forms[] = {"_f32", "_ratio", "_i64"};
+    size_t row_count = 0; const UdfRow *rows = harness_rows(&row_count);
+    for (size_t i = 0; i < sizeof forms / sizeof forms[0]; ++i) {
+        if (!ends_with(name, forms[i])) { continue; }
+        char plain[128]; size_t len = strlen(name) - strlen(forms[i]);
+        if (len >= sizeof plain) { continue; }
+        memcpy(plain, name, len); plain[len] = '\0';
+        if (has_symbol(rows, row_count, plain)) { return 0; }
+    }
+    return strcmp(name, "error_kind") != 0 && !ends_with(name, "_u") && !ends_with(name, "_propagate");
 }
 static int uncertain_name(const char *name) { return ends_with(name, "_u") && strstr(name, "_f32") == NULL; }
 /* Count the declarations of a header that pass the filter; each one must be a registered UDF, and a missing one is named. */
@@ -49,6 +59,16 @@ static unsigned scan_header(const char *path, int (*wanted)(const char *)) {
     return count;
 }
 void coverage(void) {
+    /* Given registered plain UDFs, only their deferred number forms are excluded. */
+    harness_check(!plain_name("cg_tc_f32"));
+    harness_check(!plain_name("cg_tc_ratio"));
+    harness_check(!plain_name("cg_tc_i64"));
+    harness_check(plain_name("missing_f32"));
+    harness_check(plain_name("missing_ratio"));
+    harness_check(plain_name("missing_i64"));
+    harness_check(plain_name("cg_tc_ratio_extra"));
+    harness_check(plain_name("cg_tc_other"));
+    harness_check(plain_name("cg_tc"));
     harness_check(scan_header("capi/include/ricemath_chemprops.h", plain_name) == 74);
     /* Each uncertain form of the second header must be a registered UDF. */
     harness_check(scan_header("capi/include/ricemath_chemprops_uncertain.h", uncertain_name) == 39);
