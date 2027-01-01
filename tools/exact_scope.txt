@@ -12,3 +12,5 @@ src/simd/aarch64.rs
 src/simd/mod.rs
 src/simd/x86_64.rs
 src/vapor.rs
+
+src/numeric_slope.rs

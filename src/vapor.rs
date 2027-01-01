@@ -447,3 +447,69 @@ pub fn antoine_temperature_propagate<T: Float>(
 #[path = "generated/vapor.rs"]
 mod forms;
 pub use forms::*;
+
+/// Independent first-order uncertainty of [`wagner_pressure`], in the plain result's units.
+///
+/// # Usage
+/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
+/// Solver bounds, when present, remain plain settings. Correlations are not represented.
+///
+/// Precision: the nominal value is the plain call bit for bit; slopes use converged central
+/// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
+///
+/// # Errors
+/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
+/// input has no single finite slope or the standard deviation cannot be represented.
+/// A range boundary within two standard deviations gives a near-limit warning.
+///
+/// # Examples
+/// ```
+/// use ricemath_chem_props::{vapor::wagner_pressure_u, uncertain::Measured};
+/// let r = wagner_pressure_u(&[-1.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(600.0, 0.01).unwrap(), Measured::new(100000.0, 0.01).unwrap(), Measured::new(300.0, 0.01).unwrap()).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+/// Use [`wagner_pressure`] for exact inputs without propagation. Coefficients are caller inputs.
+///
+/// # See also
+/// [`wagner_pressure`] for the model, range and units.
+pub fn wagner_pressure_u<T: Float>(coef: &[Measured<T>; 4], tc: Measured<T>, pc: Measured<T>, t: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let plain = wagner_pressure(&coef.map(|m| m.value()), tc.value(), pc.value(), t.value())?;
+    crate::numeric_slope::propagate(plain, [coef[0], coef[1], coef[2], coef[3], tc, pc, t],
+        &["coef.0", "coef.1", "coef.2", "coef.3", "tc", "pc", "t"],
+        |x: &[f64; 7]| wagner_pressure(&[x[0], x[1], x[2], x[3]], x[4], x[5], x[6]).ok().map(|v| [v]))
+}
+
+/// Independent first-order uncertainty of [`wagner36_pressure`], in the plain result's units.
+///
+/// # Usage
+/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
+/// Solver bounds, when present, remain plain settings. Correlations are not represented.
+///
+/// Precision: the nominal value is the plain call bit for bit; slopes use converged central
+/// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
+///
+/// # Errors
+/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
+/// input has no single finite slope or the standard deviation cannot be represented.
+/// A range boundary within two standard deviations gives a near-limit warning.
+///
+/// # Examples
+/// ```
+/// use ricemath_chem_props::{vapor::wagner36_pressure_u, uncertain::Measured};
+/// let r = wagner36_pressure_u(&[-1.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(600.0, 0.01).unwrap(), Measured::new(100000.0, 0.01).unwrap(), Measured::new(300.0, 0.01).unwrap()).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # How it fits
+/// Use [`wagner36_pressure`] for exact inputs without propagation. Coefficients are caller inputs.
+///
+/// # See also
+/// [`wagner36_pressure`] for the model, range and units.
+pub fn wagner36_pressure_u<T: Float>(coef: &[Measured<T>; 4], tc: Measured<T>, pc: Measured<T>, t: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let plain = wagner36_pressure(&coef.map(|m| m.value()), tc.value(), pc.value(), t.value())?;
+    crate::numeric_slope::propagate(plain, [coef[0], coef[1], coef[2], coef[3], tc, pc, t],
+        &["coef.0", "coef.1", "coef.2", "coef.3", "tc", "pc", "t"],
+        |x: &[f64; 7]| wagner36_pressure(&[x[0], x[1], x[2], x[3]], x[4], x[5], x[6]).ok().map(|v| [v]))
+}
