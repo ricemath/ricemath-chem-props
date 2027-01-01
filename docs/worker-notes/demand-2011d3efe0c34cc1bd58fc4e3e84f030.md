@@ -1,2 +1,4 @@
 - Plan: fix variance sum overflow in src/uncertain.rs (private helper, skip zero terms, scale by m when sum non-finite), add tests, check go/ada copies.
 - Base already has fix in src, go, ada. Gate fails: gocyclo combinedSD (26) and gnatcheck ada uncertain.adb:96 (23). Splitting helpers.
+- Refactored Go combinedSD (plainVariance) and Ada (Scaled_Variance). Go focused tests pass.
+- Final: Go and Ada complexity fixed, Rust uncertain tests pass (7). Committing.
