@@ -42,10 +42,7 @@ fn check_scope(code: &str) {
     if !root.join("tools/gate_scope.py").is_file() {
         return;
     }
-    let source = format!(
-        "import runpy\ng = runpy.run_path(\"tools/gate_scope.py\")\n{}",
-        code
-    );
+    let source = format!("import runpy\ng = runpy.run_path(\"tools/gate_scope.py\")\n{code}");
     let output = Command::new("python3")
         .args(["-I", "-c", &source])
         .current_dir(root)
@@ -84,7 +81,7 @@ fn tests_only_change_keeps_rust_and_core_change_runs_whole_gate() {
     // Given Rust tests alone change, when selecting review steps, then Rust stays without bindings;
     // given core sources change instead, then selection falls back to the whole gate.
     check_scope(
-        r#"
+        r"
 assert g['kept'](['tests/vapor.rs']) == {'rust'}
 assert g['kept'](['tests/common/mod.rs', 'tests/fixtures/vapor.csv']) == {'rust'}
 for path in ('src/vapor.rs', 'capi/src/lib.rs', 'unknown/file', 'tools/gate_scope.py'):
@@ -97,7 +94,7 @@ assert 'C library: C99 smoke test' in omitted
 assert 'C library: release build' not in omitted
 assert not any(g['language'](title) for title, _ in g['sections'](short))
 assert 'user pages:' in short
-"#,
+",
     );
 }
 
@@ -106,7 +103,7 @@ fn language_tooling_is_scoped_and_shared_gate_part_is_whole() {
     // Given language tooling changes, when ownership is resolved, then only that language is
     // selected; a shared or unknown gate part requires the whole gate.
     check_scope(
-        r#"
+        r"
 for path in ('tools/gate.d/65-php.sh', 'tools/language_gaps/php.txt',
              'tools/language_gaps/php/missing.txt', 'tools/lint/php.toml',
              'tools/lint/php/check.php', 'tools/gen_php.py'):
@@ -115,7 +112,7 @@ for path in ('tools/gate.d/64-language-gate-tools.sh', 'tools/gate.d/99-unknown.
              'tools/language_gaps.txt', 'tools/lint/ruff.toml'):
     assert g['kept']([path]) is None, path
 assert g['kept'](['tools/gate.d/65-php.sh', 'tools/lint/swift.toml']) == {'php', 'swift'}
-"#,
+",
     );
 }
 
@@ -124,7 +121,7 @@ fn neutral_documents_keep_their_repository_checks() {
     // Given neutral text changes, when review steps are selected, then repository checks stay
     // without a whole-gate fallback or unrelated language tests.
     check_scope(
-        r#"
+        r"
 for path in ('AGENTS.md', 'README.md', 'docs/design.md', 'docs/worker-notes/task.md',
              'CHANGELOG.d/scope.md', 'PROVENANCE.d/scope.md'):
     assert g['kept']([path]) == set(), path
@@ -136,7 +133,7 @@ assert 'user pages:' in short
 assert 'repository basics:' in short
 assert 'Python lint v1' in short
 assert g['kept']([]) is None
-"#,
+",
     );
 }
 
