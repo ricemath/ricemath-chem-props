@@ -5,3 +5,4 @@ Confirmed registry and C ratio prerequisites. Added the initial failing Node tes
 - 2027-01-01T16:36:26Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/worker-notes/demand-e64fbdadacbf45ff81a07a60095fcef1.md, wasm/tests/number-forms.mjs.
 Generated F32 and Ratio methods and declarations; plain bindings stay intact. Initial focused test and type/lint checks are running against the locally built wasm module.
 Expanded registry-wide Node tests and boundary cases. Added one-rounding bigint fraction conversion, page examples, package assets, and Excel coverage reasons; removing resolved language gaps.
+Registry and boundary tests pass (5 tests, under one second), and language coverage passes. Cargo fmt, workspace Clippy, Ruff, and lint checker pass; mw-test Rust dispatch failed on an unsupported --collect-only option, so focused cargo invocation is needed.
