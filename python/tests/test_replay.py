@@ -3,9 +3,11 @@
 
 from __future__ import annotations
 
+import ctypes
 import importlib
 import os
 import struct
+import sysconfig
 from dataclasses import dataclass
 from pathlib import Path
 from unittest.mock import patch
@@ -170,8 +172,10 @@ def _call_arguments(row: ReplayRow) -> tuple[object, ...]:
         record.tmin, record.tmax = args[3:5]
         # The pyo3 getter returns a copy: change it, then set it back (ctypes takes it too).
         coefficients = record.coefficients
-        coefficients[:] = args[5:13]
-        record.coefficients = coefficients
+        if isinstance(coefficients, ctypes.Array):
+            coefficients[:] = args[5:13]
+        else:
+            record.coefficients = args[5:13]
         return (record, args[13])
     if not isinstance(layout, tuple):
         msg = f"Unknown argument layout for {row.name}: {layout}"
@@ -265,7 +269,13 @@ def test_package_uses_the_pyo3_module() -> None:
     native = importlib.import_module("pyrmathchemprops._native_pyo3")
     suffix = Path(str(native.__file__)).suffix
     _require(suffix in {".so", ".pyd"}, f"pyrmathchemprops._native_pyo3 is not compiled: {native}")
+    installed = Path(sysconfig.get_paths()["platlib"]).resolve()
+    _require(Path(str(native.__file__)).resolve().is_relative_to(installed), "module not installed")
+    _require(vars(pkg)["_backend"] is native, "backend is not pyo3")
+    _require(struct.pack("d", pkg.cg_tc(2.0)) == struct.pack("d", native.cg_tc(2.0)))
     for name in FUNCTIONS:
         for twin in (name, name + "_f32"):
-            _require(getattr(pkg, twin) is getattr(native, twin), f"{twin} is not pyo3")
+            wrapped = getattr(pkg, twin)
+            original = getattr(wrapped, "__wrapped__", wrapped)
+            _require(original is getattr(native, twin), f"{twin} does not use pyo3")
     _require(pkg.ChemPropsError is native.ChemPropsError, "error classes are not the pyo3 ones")

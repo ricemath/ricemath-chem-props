@@ -2375,11 +2375,44 @@ See the [Python guide](https://github.com/ricemath/ricemath-chem-props/blob/main
 
 ## Number types
 
-- Pass `float` or `int` values for real inputs. Pass a list or tuple of numbers for a sequence.
-- Every numerical function returns a Python `float`.
-- The `_f32` form rounds the inputs and the result to single precision.
-- `is_inchikey` takes a `str` and returns a `bool`.
-- `parse_record` takes a `str` and returns a `Record`. `record_eval` takes that `Record`.
+The existing name chooses the number form from its real inputs, including list elements.
+All Python `float` inputs keep the same double-precision answer as before.
+All `numpy.float32` inputs choose single precision. The package never imports NumPy for you.
+The existing `_f32` names also remain available and return a Python `float`.
+
+Integers and `fractions.Fraction` inputs choose the ratio form. Most results are rounded once
+per input and returned as a `float`. `lorentz_sigma` returns an exact `Fraction` when all its
+inputs are integers or fractions. A Python float beside an integer or fraction chooses the
+plain form. Each integer must fit a float exactly, including integers inside a list; for
+example, `2**53 + 1` raises an error on a rounded path. `bool` is not a real input.
+The C ratio boundary requires a signed 64-bit numerator and a positive signed 64-bit denominator.
+A fraction with denominator zero raises `ZeroDivisionError` when it is made.
+Single-precision calls reject inputs outside their finite range.
+
+```python
+from fractions import Fraction
+import numpy as np
+import pyrmathchemprops as chem
+
+print(chem.lorentz_sigma(3.0, 4.0))
+print(chem.lorentz_sigma(np.float32(3), np.float32(4)))
+print(chem.lorentz_sigma(3, 4))
+print(chem.lorentz_sigma(Fraction(3, 2), Fraction(5, 2)))
+```
+
+```text
+3.5
+3.5
+7/2
+2
+```
+
+Lists and tuples use caller-owned Python storage; the numerical library allocates no memory.
+Their rounded ratio calls check integers and convert fractions before calling the plain function.
+A `Record` retains its stored double-precision coefficients; `record_eval` selects the form
+from its temperature. `parse_record` and `is_inchikey` have no numeric forms because their
+input is text. The batch functions `dippr_100_batch`, `nasa7_cp_r_batch` and
+`shomate_cp_batch` have no Python forms: this binding has no caller-owned output-buffer API.
 
 ## Accuracy
 

@@ -9,28 +9,13 @@ import os
 import sys
 from pathlib import Path
 
+from ._abi import Detail
 from ._missing import LibraryNotFoundError
 
 __all__ = ["LIB", "PROTOTYPES", "Detail", "LibraryNotFoundError", "library_name", "load"]
 
 ENV_NAME = "RICEMATH_CHEM_PROPS_LIB"
 _SUFFIXES = {"darwin": "dylib", "win32": "dll"}
-
-
-class Detail(ctypes.Structure):
-    """Mirror of `RmChempropsErrorDetail`."""
-
-    _fields_ = (
-        ("code", ctypes.c_int32),
-        ("set", ctypes.c_uint32),
-        ("expected", ctypes.c_uint64),
-        ("found", ctypes.c_uint64),
-        ("index", ctypes.c_uint64),
-        ("expected_value", ctypes.c_double),
-        ("found_value", ctypes.c_double),
-        ("field", ctypes.c_char * 32),
-        ("reason", ctypes.c_char * 128),
-    )
 
 
 # Argument kinds: "real" (double or float), "aN" (pointer to N reals), "slice" (pointer and

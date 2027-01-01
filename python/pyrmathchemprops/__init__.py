@@ -60,6 +60,10 @@ __all__ = [
     "UnknownError",
     "__version__",
 ]
+from ._number_forms import _install
+
+_install(_FUNCTIONS)
+
 # The functions come from one table, so they join `__all__` at import time;
 # `__init__.pyi` declares each name for type checkers.
 globals().update(_FUNCTIONS, __all__=[*__all__, *_FUNCTIONS])
