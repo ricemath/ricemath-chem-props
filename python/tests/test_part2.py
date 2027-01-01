@@ -229,7 +229,9 @@ def test_record_type(suffix: str) -> None:
 )
 @pytest.mark.parametrize("position_byte", [0, 1, 7, 255])
 def test_status_exception_classes(
-    kind: int, expected: type[pkg.ChemPropsError], position_byte: int
+    kind: int,
+    expected: type[pkg.ChemPropsError],
+    position_byte: int,
 ) -> None:
     """Given encoded statuses, when checked, then class, detail and position survive."""
     status = kind | (position_byte << 8)
@@ -253,7 +255,7 @@ def test_status_exception_classes(
             3: "null_pointer",
             4: "panic",
             5: "unknown_error",
-        }.get(kind, "unknown")
+        }.get(kind, "unknown"),
     )
 
 
