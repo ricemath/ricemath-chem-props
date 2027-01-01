@@ -127,8 +127,7 @@ def test_large_rounded_integer(name: str) -> None:
 def test_exact_result_and_large_integer() -> None:
     """Given exact inputs, when combined, then integers beyond binary64 remain exact."""
     _ok(pkg.lorentz_sigma(3, 4) == Fraction(7, 2))
-    if not isinstance(pkg.lorentz_sigma(3, 4), Fraction):
-        raise AssertionError
+    _ok(isinstance(pkg.lorentz_sigma(3, 4), Fraction))
     _ok(pkg.lorentz_sigma(2**53 + 1, 1) == Fraction(2**53 + 2, 2))
     _ok(pkg.lorentz_sigma(sigma_j=Fraction(5, 2), sigma_i=Fraction(3, 2)) == Fraction(2))
 
