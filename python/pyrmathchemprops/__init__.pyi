@@ -1,13 +1,13 @@
 # Copyright (c) 2026 Kevin J. Rice
 from collections.abc import Sequence
 from fractions import Fraction
-from typing import Protocol, TypeVar, overload, override
+from typing import Protocol, TypeAlias, TypeVar, overload, override
 
 class _Float32(Protocol):
     dtype: object
     def __float__(self) -> float: ...
 
-_Real = float | int | Fraction | _Float32
+_Real: TypeAlias = float | int | Fraction | _Float32
 
 __version__: str
 

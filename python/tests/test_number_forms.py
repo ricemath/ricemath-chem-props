@@ -133,6 +133,8 @@ def test_bool_refused(args: tuple[object, ...]) -> None:
     with pytest.raises(TypeError, match="bool"):
         pkg.lorentz_sigma(*args)
     with pytest.raises(TypeError, match="bool"):
+        pkg.lorentz_sigma_f32(*args)
+    with pytest.raises(TypeError, match="bool"):
         pkg.dippr_100([True, 0.0, 0.0, 0.0, 0.0], 300.0)
 
 

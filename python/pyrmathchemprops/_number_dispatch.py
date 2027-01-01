@@ -106,10 +106,12 @@ def _wrap(
     name: str,
     form: tuple[tuple[str, ...], tuple[str, ...], str, bool, bool, bool],
     functions: Mapping[str, Callable[..., object]],
+    *,
+    force_f32: bool = False,
 ) -> Callable[..., object]:
     """Keep the original signature and plain backend, selecting a form only when needed."""
     params, kinds, mode, c_ratio, f32, integer = form
-    plain = functions[name]
+    plain = functions[name + "_f32"] if force_f32 else functions[name]
     single = functions[name + "_f32"] if f32 else None
     signature = inspect.Signature(
         [inspect.Parameter(param, inspect.Parameter.POSITIONAL_OR_KEYWORD) for param in params]
@@ -123,6 +125,8 @@ def _wrap(
         if any(isinstance(value, bool) for value in values):
             msg = "bool is not a real input"
             raise TypeError(msg)
+        if force_f32:
+            return plain(*_converted(arguments, kinds))
         if values and all(_is_float32(value) for value in values):
             if single is None:
                 msg = f"{name} has no f32 form"

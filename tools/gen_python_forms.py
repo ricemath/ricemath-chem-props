@@ -73,6 +73,8 @@ def generate() -> str:
         "    original = functions.copy()",
         "    for name, form in _FORMS.items():",
         "        functions[name] = _wrap(name, form, original)",
+        "        if form[4]:",
+        '            functions[name + "_f32"] = _wrap(name, form, original, force_f32=True)',
         "",
     ]
     return "\n".join(lines)
