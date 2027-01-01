@@ -471,6 +471,8 @@ pub fn berthelot_epsilon_propagate<T: Float>(
     )
 }
 
+pub use crate::measured_forms::{kay_omega_u, kay_pc_u, kay_tc_u};
+
 #[rustfmt::skip]
 #[path = "generated/mixture.rs"]
 mod forms;

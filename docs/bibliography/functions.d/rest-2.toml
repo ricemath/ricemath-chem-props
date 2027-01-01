@@ -1,0 +1,15 @@
+["group_sum_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#group_sum_u"
+
+["kay_tc_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#kay_tc_u"
+
+["kay_pc_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#kay_pc_u"
+
+["kay_omega_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#kay_omega_u"

@@ -134,3 +134,19 @@ Applies the derivation above to [`wagner_pressure`](vapor.md#wagner_pressure). U
 ## wagner36_pressure_u
 
 Applies the derivation above to [`wagner36_pressure`](vapor.md#wagner36_pressure). Units and nominal errors are those of that model. The test `wagner36_pressure_analytic_and_bits` in `tests/uncertain_rest.rs` checks an analytic partial derivative and identical nominal bits.
+
+## group_sum_u
+
+First-order propagation of the bilinear sum `sum a_i b_i` for independent inputs: the variance is `sum (b_i s_ai)^2 + (a_i s_bi)^2`. The value is the plain result. No source is needed; coefficients are caller inputs.
+
+## kay_tc_u
+
+First-order propagation of the bilinear sum `sum a_i b_i` for independent inputs: the variance is `sum (b_i s_ai)^2 + (a_i s_bi)^2`. The value is the plain result. No source is needed; coefficients are caller inputs.
+
+## kay_pc_u
+
+First-order propagation of the bilinear sum `sum a_i b_i` for independent inputs: the variance is `sum (b_i s_ai)^2 + (a_i s_bi)^2`. The value is the plain result. No source is needed; coefficients are caller inputs.
+
+## kay_omega_u
+
+First-order propagation of the bilinear sum `sum a_i b_i` for independent inputs: the variance is `sum (b_i s_ai)^2 + (a_i s_bi)^2`. The value is the plain result. No source is needed; coefficients are caller inputs.
