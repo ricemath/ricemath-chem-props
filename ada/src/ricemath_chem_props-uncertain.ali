@@ -1,0 +1,161 @@
+V "GNAT Lib v14"
+A -gnatc
+A -gnat2022
+P NO
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_ELABORATION_CODE
+
+U ricemath_chem_props.uncertain%b  ricemath_chem_props-uncertain.adb  a6a6663f OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+W ada.numerics.generic_elementary_functions%s
+W ricemath_chem_props%s	ricemath_chem_props.adb	ricemath_chem_props.ali
+
+U ricemath_chem_props.uncertain%s  ricemath_chem_props-uncertain.ads  fbb4458d EE OO PK GE
+W ricemath_chem_props%s	ricemath_chem_props.adb	ricemath_chem_props.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D ricemath_chem_props.ads  20270101192219 70c39989 ricemath_chem_props%s
+D ricemath_chem_props-uncertain.ads  20270101192219 8b77dc04 ricemath_chem_props.uncertain%s
+D ricemath_chem_props-uncertain.adb  20270101192246 78d7cb55 ricemath_chem_props.uncertain%b
+D system.ads		20250523110204 14286b0f system%s
+G a e
+G c Z s b [uncertain ricemath_chem_props 8 29 none]
+X 1 ada.ads
+16K9*Ada 20e8 6|1r6 7r24
+X 2 a-numeri.ads
+16K13*Numerics 35e17 6|1r10 7r28
+X 3 a-ngelfu.ads
+39k22*Generic_Elementary_Functions 208e46 6|1w19 7r37
+53V13 Sqrt{long_float} 6|174s22[7] 185s26[7]
+X 4 ricemath_chem_props.ads
+4K9*Ricemath_Chem_Props 121e24 5|8r9 112r5 6|3r14 255r5
+25V13*Invalid{16R9} 6|63s23 71s29 86s29
+40V13*Message{string} 6|62s20 71s20 85s26
+X 5 ricemath_chem_props-uncertain.ads
+7F9 Real 12r17 13r17 16r28 19r56 20r67 46r39 47r41 66r18 84r18 108r22 109r22
+. 6|31r39 39r41 190r18 215r37 224r18
+8k29*Uncertain 4|4k9 5|7z9 106E9 112l25 112e34 6|3b34 255l25 255t34
+11R9*Measured 14e14 16r41 57r56
+12*7 Value{7F9} 17m8
+13*7 Std_Dev{7F9} 17m24 6|57r54 117r27 118r35 125r65 126r67 143r24 147r67
+. 157r27 158r35 167r45 168r45 241r24
+16V13*Exact{11R9} 16>20
+16*20 Value{7F9} 17r17
+19A9*Gradient_Array(7F9)<integer> 53r18 67r18 85r18 102r11 6|108r16 135r11
+. 191r18 225r18 231r16
+20A9*Matrix(7F9)<integer><integer> 61r42
+24X4*Uncertain_Error 6|60r22 70r19 83r28
+27X4*Unavailable_Value 6|34r16 42r16
+29E9*Note_Kind 29e56 33r21 6|17r31
+29n23*No_Note{29E9} 33r34 6|13r15
+29n32*Near_Limit{29E9} 6|14r15 217r46
+29n44*Unavailable{29E9} 6|15r15 202r43 210r26
+32R9*Note 36e14 39r24 48r41 110r22 6|11r24 17r64 19r16 47r41
+33e7 Kind{29E9} 6|12r15 21m14
+34i7 Text_Length{natural} 6|14r62 15r63 22m14
+35a7 Text{string} 6|14r49 15r50 23m14
+39V13*Image{string} 39>20 6|11b13 34s39 42s39
+39r20 N{32R9} 6|12r13 14r47 14r60 15r48 15r61
+42R9*Output 44r28 46r24 47r26 48r26 52r18 106c9 111e14 6|28r28 31r24 39r26
+. 47r26
+44V13*Available{boolean} 44>24 6|28b13
+44r24 O{42R9} 6|29r8
+46V13*Value{7F9} 46>20 6|31b13 37l8 37t13
+46r20 O{42R9} 6|31b20 33r14 34r46 36r14
+47V13*Std_Dev{7F9} 47>22 6|39b13 45l8 45t15
+47r22 O{42R9} 6|39b22 41r14 42r46 44r14
+48V13*Note_Of{32R9} 48>22 6|47b13
+48r22 O{42R9} 6|48r8
+51R9*Propagated 51d21 54e14 71r39 89r39 6|195r39 197r16 229r39
+51i21 Count{positive} 53r39
+52r7 Result{42R9} 6|202m17 209m20 213m17 214m17 215m17 217m20
+53a7 Gradient{19A9} 6|198m50
+57A9*Measured_Array(11R9)<integer> 63r30 68r18 86r18 102r36 6|53r30 109r16
+. 135r36 192r18 226r18
+61P9*Matrix_Access(20A9) 63r50 69r18 87r18 102r56 6|53r50 97r42 110r16 135r56
+. 193r18 227r18
+63U14*Check 63>21 63>46 6|53b14 94l8 94t13 200s7 235s7
+63a21 Inputs{57A9} 6|53b21 55r16 68r29 68r67
+63p46 R{61P9} 6|53b46 67r10 68r13 68r51 73r19 74r22 76r58 80r46
+65V13*Combine{51R9} 66>7 67>7 68>7 69>7 70>7 71>7 6|189b13 221l8 221t15 247s12
+. 250s17 252s14
+66*7 Nominal{7F9} 6|190b7 214r35
+67a7 Gradient{19A9} 74r8 76r17 6|191b7 197r28 198r19 198r62 206r54
+68a7 Inputs{57A9} 75r17 76r35 6|192b7 200r14 206r64
+69p7 R{61P9} 6|193b7 200r22 206r72
+70a7 Near{string} 6|194b7 216r13 217r58
+71a7 Pole{string} 6|195b7 201r10 202r56
+83V13*Build{51R9} 84>7 85>7 86>7 87>7 88>7 89>7 6|223b13 253l8 253t13
+84*7 Nominal{7F9} 6|224b7 248r15 250r26 252r23
+85a7 Gradient{19A9} 92r8 94r17 6|225b7 231r34 236r16 237r37
+86a7 Inputs{57A9} 93r17 94r35 6|226b7 235r14 241r13 248r30 250r41 252r38
+87p7 R{61P9} 6|227b7 235r22 248r38 250r49 252r46
+88a7 Near{string} 6|228b7 252r49
+89a7 Pole{string} 6|229b7 252r55
+97V13*Below{boolean} 97>20 97>23 97>26
+97f20 X{long_float} 98r8
+97f23 S{long_float} 98r18
+97f26 Low{long_float} 98r22
+101V13*Linear_Std_Dev{long_float} 102>7 102>27 102>52 6|134b13 187l8 187t22
+. 206s38
+102a7 C{19A9} 6|135b7 142r16 143r48 147r35 149r19 159r24 160r24 165r32 166r34
+. 179r54
+102a27 Inputs{57A9} 6|135b27 143r13 147r56 157r16 158r24 167r34 168r34 179r57
+102p52 R{61P9} 6|135b52 152r19 155r35 179r65
+107b7 Is_Available{boolean} 6|29r10 33r16 41r16 213m24
+108*7 Nominal{7F9} 6|36r16 214m24
+109*7 Deviation{7F9} 6|44r16 215m24
+110r7 Info{32R9} 6|34r48 42r48 48r10 202m24 209m27 217m27
+X 6 ricemath_chem_props-uncertain.adb
+7K12 Math[3|39] 174r17 185r21
+8f4 Infinity{long_float} 176r17 183r20
+17V13 Make_Note{5|32R9} 17b13 17>24 17>42 26l8 26t17 202s32 210s15 217s35
+17e24 Kind{5|29E9} 21r22
+17a42 Text{string} 18r49 24r9 24r15 24r29
+18i7 Length{natural} 22r29 23r25 24r42
+19r7 Result{5|32R9} 21m7 22m7 23m7 25r14
+50V13 Finite{boolean} 50>21 59s20 78s26 173s10 175s17 208s17 237s17
+50f21 X{long_float} 51r8 51r12 51r27
+55r11 M{5|11R9} 57r52
+57f13 S{long_float} 59r28 59r39
+73i14 I{integer} 76r61 80r52 81r30
+74i17 J{integer} 76r64 80r49 81r34
+76f19 V{long_float} 78r34 79r33 80r29 81r45
+97V13 Rho_Of{long_float} 97b13 97>21 97>24 97>38 105l8 105t14 121s24 127s22
+97i21 I{positive} 99r10 104r29
+97i24 J{positive} 99r14 104r32
+97p38 R{5|61P9} 101r13 104r26
+107V13 Scaled_Variance{long_float} 107b13 108>7 109>7 110>7 111>7 132l8 132t23
+. 179s37
+108a7 C{5|19A9} 115r16 116r19 119r24 120r24 125r33 126r35
+109a7 Inputs{5|57A9} 117r16 118r24 125r54 126r56
+110p7 R{5|61P9} 121r38 127r36
+111f7 M{long_float} 125r76 126r78
+113f7 W{long_float} 123m16 124r18 131r14
+115i11 I{integer} 117r24 119r27 121r32 125r36 125r62 127r30
+116i14 J{integer} 118r32 120r27 121r35 126r38 126r64 127r33
+138f7 Sum{long_float} 163m16 164r18 173r18 174r44
+139f7 Rho{long_float} 151m16 153m16 155m16 161r24 169r22
+140f7 M{long_float} 144m13 146r18 175r25 179r68 185r17
+142i11 I{integer} 143r21 143r51 147r38 147r64 150r16 155r38 157r24 159r27
+. 165r35 167r42
+149i14 J{integer} 150r20 155r41 158r32 160r27 166r37 168r42
+179f10 W{long_float} 182r13 182r18 185r48
+197r7 Result{5|51R9} 202m10 203r17 209m13 211r20 213m10 214m10 215m10 217m13
+. 220r14
+206f10 Sd{long_float} 208r25 215r43
+231a7 Safe{5|19A9} 239m13 248r24 250r35 252r32
+232b7 Spread{boolean} 242m13 249r17
+233b7 Bad{boolean} 238m13 245r10
+236i11 I{integer} 237r47 239r19 241r21
+
