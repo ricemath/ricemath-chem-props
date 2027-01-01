@@ -16,29 +16,21 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
 use crate::vapor::{wagner_pressure, wagner36_pressure};
 
 /// Independent first-order uncertainty of [`dippr_100`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{dippr::dippr_100_u, uncertain::Measured};
 /// let r = dippr_100_u(&[2.0_f64, 0.5, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`dippr_100`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`dippr_100`] for the model, range and units.
 pub fn dippr_100_u<T: Float>(
@@ -59,29 +51,21 @@ pub fn dippr_100_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`dippr_101`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{dippr::dippr_101_u, uncertain::Measured};
 /// let r = dippr_101_u(&[1.0_f64, 0.0, 0.0, 0.0, 1.0].map(Measured::exact), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`dippr_101`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`dippr_101`] for the model, range and units.
 pub fn dippr_101_u<T: Float>(
@@ -102,29 +86,21 @@ pub fn dippr_101_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`dippr_102`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{dippr::dippr_102_u, uncertain::Measured};
 /// let r = dippr_102_u(&[1.0_f64, 0.5, 0.0, 0.0].map(Measured::exact), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`dippr_102`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`dippr_102`] for the model, range and units.
 pub fn dippr_102_u<T: Float>(
@@ -141,29 +117,21 @@ pub fn dippr_102_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`dippr_104`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{dippr::dippr_104_u, uncertain::Measured};
 /// let r = dippr_104_u(&[1.0_f64, 0.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`dippr_104`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`dippr_104`] for the model, range and units.
 pub fn dippr_104_u<T: Float>(
@@ -184,29 +152,21 @@ pub fn dippr_104_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`dippr_105`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{dippr::dippr_105_u, uncertain::Measured};
 /// let r = dippr_105_u(&[1.0_f64, 2.0, 600.0, 0.3].map(Measured::exact), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`dippr_105`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`dippr_105`] for the model, range and units.
 pub fn dippr_105_u<T: Float>(
@@ -223,29 +183,21 @@ pub fn dippr_105_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`dippr_106`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{dippr::dippr_106_u, uncertain::Measured};
 /// let r = dippr_106_u(&[2.0_f64, 0.5, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(600.0, 0.01).unwrap(), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`dippr_106`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`dippr_106`] for the model, range and units.
 pub fn dippr_106_u<T: Float>(
@@ -267,29 +219,21 @@ pub fn dippr_106_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`dippr_107`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{dippr::dippr_107_u, uncertain::Measured};
 /// let r = dippr_107_u(&[1.0_f64, 1.0, 1.0, 1.0, 1.0].map(Measured::exact), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`dippr_107`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`dippr_107`] for the model, range and units.
 pub fn dippr_107_u<T: Float>(
@@ -309,29 +253,21 @@ pub fn dippr_107_u<T: Float>(
     )
 }
 /// Independent first-order uncertainty of [`wagner_temperature`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{inverse::wagner_temperature_u, uncertain::Measured};
 /// let r = wagner_temperature_u(&[-1.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(600.0, 0.01).unwrap(), Measured::new(1.0, 0.01).unwrap(), Measured::new(1.0, 0.01).unwrap(), 300.0, 600.0).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`wagner_temperature`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`wagner_temperature`] for the model, range and units.
 pub fn wagner_temperature_u<T: Float>(
@@ -370,29 +306,21 @@ pub fn wagner_temperature_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`wagner36_temperature`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{inverse::wagner36_temperature_u, uncertain::Measured};
 /// let r = wagner36_temperature_u(&[-1.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(600.0, 0.01).unwrap(), Measured::new(1.0, 0.01).unwrap(), Measured::new(1.0, 0.01).unwrap(), 300.0, 600.0).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`wagner36_temperature`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`wagner36_temperature`] for the model, range and units.
 pub fn wagner36_temperature_u<T: Float>(
@@ -431,29 +359,21 @@ pub fn wagner36_temperature_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`dippr_100_temperature`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{inverse::dippr_100_temperature_u, uncertain::Measured};
 /// let r = dippr_100_temperature_u(&[0.0, 1.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(400.0, 0.01).unwrap(), 300.0, 500.0).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`dippr_100_temperature`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`dippr_100_temperature`] for the model, range and units.
 pub fn dippr_100_temperature_u<T: Float>(
@@ -481,29 +401,21 @@ pub fn dippr_100_temperature_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`dippr_101_temperature`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{inverse::dippr_101_temperature_u, uncertain::Measured};
 /// let r = dippr_101_temperature_u(&[0.0, 0.0, 1.0, 0.0, 1.0].map(Measured::exact), Measured::new(400.0, 0.01).unwrap(), 300.0, 500.0).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`dippr_101_temperature`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`dippr_101_temperature`] for the model, range and units.
 pub fn dippr_101_temperature_u<T: Float>(
@@ -531,29 +443,21 @@ pub fn dippr_101_temperature_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`dippr_102_temperature`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{inverse::dippr_102_temperature_u, uncertain::Measured};
 /// let r = dippr_102_temperature_u(&[1.0, 1.0, 0.0, 0.0].map(Measured::exact), Measured::new(400.0, 0.01).unwrap(), 300.0, 500.0).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`dippr_102_temperature`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`dippr_102_temperature`] for the model, range and units.
 pub fn dippr_102_temperature_u<T: Float>(
@@ -581,29 +485,21 @@ pub fn dippr_102_temperature_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`dippr_104_temperature`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{inverse::dippr_104_temperature_u, uncertain::Measured};
 /// let r = dippr_104_temperature_u(&[0.0, 300.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(0.75, 0.01).unwrap(), 300.0, 600.0).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`dippr_104_temperature`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`dippr_104_temperature`] for the model, range and units.
 pub fn dippr_104_temperature_u<T: Float>(
@@ -631,29 +527,21 @@ pub fn dippr_104_temperature_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`dippr_105_temperature`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{inverse::dippr_105_temperature_u, uncertain::Measured};
 /// let r = dippr_105_temperature_u(&[4.0, 2.0, 600.0, 1.0].map(Measured::exact), Measured::new(1.5, 0.01).unwrap(), 100.0, 500.0).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`dippr_105_temperature`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`dippr_105_temperature`] for the model, range and units.
 pub fn dippr_105_temperature_u<T: Float>(
@@ -681,29 +569,21 @@ pub fn dippr_105_temperature_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`dippr_107_temperature`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{inverse::dippr_107_temperature_u, uncertain::Measured};
 /// let r = dippr_107_temperature_u(&[0.0, 1.0, 1.0, 0.0, 1.0].map(Measured::exact), Measured::new(0.9, 0.01).unwrap(), 1.0, 10.0).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`dippr_107_temperature`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`dippr_107_temperature`] for the model, range and units.
 pub fn dippr_107_temperature_u<T: Float>(
@@ -731,29 +611,21 @@ pub fn dippr_107_temperature_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`dippr_106_temperature`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{inverse::dippr_106_temperature_u, uncertain::Measured};
 /// let r = dippr_106_temperature_u(&[2.0, 1.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(600.0, 0.01).unwrap(), Measured::new(1.0, 0.01).unwrap(), 200.0, 400.0).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`dippr_106_temperature`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`dippr_106_temperature`] for the model, range and units.
 pub fn dippr_106_temperature_u<T: Float>(
@@ -782,29 +654,21 @@ pub fn dippr_106_temperature_u<T: Float>(
     )
 }
 /// Independent first-order uncertainty of [`joback_cp`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{joback::joback_cp_u, uncertain::Measured};
 /// let r = joback_cp_u(&[40.0_f64, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`joback_cp`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`joback_cp`] for the model, range and units.
 pub fn joback_cp_u<T: Float>(
@@ -821,29 +685,21 @@ pub fn joback_cp_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`joback_viscosity`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{joback::joback_viscosity_u, uncertain::Measured};
 /// let r = joback_viscosity_u(Measured::new(44.0_f64, 0.01).unwrap(), &[500.0, -10.0].map(Measured::exact), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`joback_viscosity`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`joback_viscosity`] for the model, range and units.
 pub fn joback_viscosity_u<T: Float>(
@@ -864,29 +720,21 @@ pub fn joback_viscosity_u<T: Float>(
     )
 }
 /// Independent first-order uncertainty of [`nasa7_cp_r`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{nasa::nasa7_cp_r_u, uncertain::Measured};
 /// let r = nasa7_cp_r_u(&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`nasa7_cp_r`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`nasa7_cp_r`] for the model, range and units.
 pub fn nasa7_cp_r_u<T: Float>(
@@ -907,29 +755,21 @@ pub fn nasa7_cp_r_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`nasa7_h_rt`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{nasa::nasa7_h_rt_u, uncertain::Measured};
 /// let r = nasa7_h_rt_u(&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`nasa7_h_rt`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`nasa7_h_rt`] for the model, range and units.
 pub fn nasa7_h_rt_u<T: Float>(
@@ -950,29 +790,21 @@ pub fn nasa7_h_rt_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`nasa7_s_r`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{nasa::nasa7_s_r_u, uncertain::Measured};
 /// let r = nasa7_s_r_u(&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`nasa7_s_r`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`nasa7_s_r`] for the model, range and units.
 pub fn nasa7_s_r_u<T: Float>(
@@ -993,29 +825,21 @@ pub fn nasa7_s_r_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`nasa9_cp_r`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{nasa::nasa9_cp_r_u, uncertain::Measured};
 /// let r = nasa9_cp_r_u(&[0.0_f64, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`nasa9_cp_r`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`nasa9_cp_r`] for the model, range and units.
 pub fn nasa9_cp_r_u<T: Float>(
@@ -1041,29 +865,21 @@ pub fn nasa9_cp_r_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`nasa9_h_rt`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{nasa::nasa9_h_rt_u, uncertain::Measured};
 /// let r = nasa9_h_rt_u(&[0.0_f64, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`nasa9_h_rt`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`nasa9_h_rt`] for the model, range and units.
 pub fn nasa9_h_rt_u<T: Float>(
@@ -1089,29 +905,21 @@ pub fn nasa9_h_rt_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`nasa9_s_r`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{nasa::nasa9_s_r_u, uncertain::Measured};
 /// let r = nasa9_s_r_u(&[0.0_f64, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`nasa9_s_r`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`nasa9_s_r`] for the model, range and units.
 pub fn nasa9_s_r_u<T: Float>(
@@ -1137,29 +945,21 @@ pub fn nasa9_s_r_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`shomate_cp`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{nasa::shomate_cp_u, uncertain::Measured};
 /// let r = shomate_cp_u(&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`shomate_cp`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`shomate_cp`] for the model, range and units.
 pub fn shomate_cp_u<T: Float>(
@@ -1180,29 +980,21 @@ pub fn shomate_cp_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`shomate_enthalpy`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{nasa::shomate_enthalpy_u, uncertain::Measured};
 /// let r = shomate_enthalpy_u(&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`shomate_enthalpy`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`shomate_enthalpy`] for the model, range and units.
 pub fn shomate_enthalpy_u<T: Float>(
@@ -1223,29 +1015,21 @@ pub fn shomate_enthalpy_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`shomate_entropy`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{nasa::shomate_entropy_u, uncertain::Measured};
 /// let r = shomate_entropy_u(&[3.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`shomate_entropy`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`shomate_entropy`] for the model, range and units.
 pub fn shomate_entropy_u<T: Float>(
@@ -1265,29 +1049,21 @@ pub fn shomate_entropy_u<T: Float>(
     )
 }
 /// Independent first-order uncertainty of [`wagner_pressure`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{vapor::wagner_pressure_u, uncertain::Measured};
 /// let r = wagner_pressure_u(&[-1.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(600.0, 0.01).unwrap(), Measured::new(100000.0, 0.01).unwrap(), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`wagner_pressure`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`wagner_pressure`] for the model, range and units.
 pub fn wagner_pressure_u<T: Float>(
@@ -1310,29 +1086,21 @@ pub fn wagner_pressure_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`wagner36_pressure`], in the plain result's units.
-///
 /// # Usage
-/// Supply a measured number for each coefficient and physical input. Zero deviation is exact.
-/// Solver bounds, when present, remain plain settings. Correlations are not represented.
-///
+/// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
 /// Precision: the nominal value is the plain call bit for bit; slopes use converged central
 /// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
-///
 /// # Errors
-/// Returns the plain error for invalid nominal inputs, or an unavailable error when a varied
-/// input has no single finite slope or the standard deviation cannot be represented.
-/// A range boundary within two standard deviations gives a near-limit warning.
-///
+/// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
+/// of a domain boundary the result carries a near-limit warning.
 /// # Examples
 /// ```
 /// use ricemath_chem_props::{vapor::wagner36_pressure_u, uncertain::Measured};
 /// let r = wagner36_pressure_u(&[-1.0, 0.0, 0.0, 0.0].map(Measured::exact), Measured::new(600.0, 0.01).unwrap(), Measured::new(100000.0, 0.01).unwrap(), Measured::new(300.0, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
 /// # How it fits
 /// Use [`wagner36_pressure`] for exact inputs without propagation. Coefficients are caller inputs.
-///
 /// # See also
 /// [`wagner36_pressure`] for the model, range and units.
 pub fn wagner36_pressure_u<T: Float>(
