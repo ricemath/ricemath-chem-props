@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Calls of the C functions. Each call uses its own confined arena. */
 @SuppressWarnings("restricted")
 final class Native {
-  private static final Linker LINKER = Linker.nativeLinker();
+  private static final Linker LINKER = loadLinker();
   private static final Map<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
   private static final int DETAIL_SIZE = 208;
   private static final int RECORD_SIZE = 96;
@@ -30,6 +30,25 @@ final class Native {
   }
 
   private Native() {}
+
+  private static Linker loadLinker() {
+    Library.lookup();
+    try {
+      return Linker.nativeLinker();
+    } catch (UnsupportedOperationException e) {
+      UnsatisfiedLinkError error =
+          new UnsatisfiedLinkError(
+              "cannot link the chemprops C library "
+                  + Library.fileName()
+                  + " for the platform "
+                  + Library.platform()
+                  + ". Set the system property "
+                  + Library.PROPERTY
+                  + " to a library supported by a JVM with a native linker for this platform.");
+      error.initCause(e);
+      throw error;
+    }
+  }
 
   private static final System.Logger LOG = System.getLogger("com.ricemath.chemprops");
 

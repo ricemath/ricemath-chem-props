@@ -39,7 +39,7 @@ final class Library {
     return "lib" + BASE + ".so";
   }
 
-  private static String platform() {
+  static String platform() {
     String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
     String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
     String family = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux";
