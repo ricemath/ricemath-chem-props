@@ -42,7 +42,9 @@ fn kay_tc_u_value_and_analytic_sd() {
     let r = kay_tc_u(&x, &t).unwrap();
     assert_eq!(
         r.value.to_bits(),
-        kay_tc(&[0.25, 0.75], &[400.0, 600.0]).unwrap().to_bits()
+        kay_tc(&[0.25_f64, 0.75], &[400.0, 600.0])
+            .unwrap()
+            .to_bits()
     );
     let var: f64 = (400.0_f64 * 0.01).powi(2)
         + (600.0_f64 * 0.02).powi(2)
@@ -61,7 +63,9 @@ fn group_sum_u_matches_analytic() {
     let r = group_sum_u(&n, &v).unwrap();
     assert_eq!(
         r.value.to_bits(),
-        group_sum(&[2.0, 1.0], &[0.25, -0.125]).unwrap().to_bits()
+        group_sum(&[2.0_f64, 1.0], &[0.25, -0.125])
+            .unwrap()
+            .to_bits()
     );
     let sd = ((2.0_f64 * 0.1).powi(2) + 0.2_f64.powi(2)).sqrt();
     assert!((r.std_dev - sd).abs() <= 1e-6 * sd);
