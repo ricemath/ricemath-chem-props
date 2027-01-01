@@ -102,8 +102,10 @@ is
    begin
       for I in C'Range loop
          if Inputs (I).Std_Dev /= 0.0 and then C (I) /= 0.0 then
-            M := Long_Float'Max
-              (M, abs (Long_Float (C (I)) * Long_Float (Inputs (I).Std_Dev)));
+            M :=
+              Long_Float'Max
+                (M,
+                 abs (Long_Float (C (I)) * Long_Float (Inputs (I).Std_Dev)));
          end if;
          for J in C'Range loop
             if I = J then
@@ -113,8 +115,11 @@ is
             else
                Rho := Long_Float (R (I, J));
             end if;
-            if Inputs (I).Std_Dev /= 0.0 and then Inputs (J).Std_Dev /= 0.0
-              and then C (I) /= 0.0 and then C (J) /= 0.0 and then Rho /= 0.0
+            if Inputs (I).Std_Dev /= 0.0
+              and then Inputs (J).Std_Dev /= 0.0
+              and then C (I) /= 0.0
+              and then C (J) /= 0.0
+              and then Rho /= 0.0
             then
                Sum :=
                  Sum
@@ -133,8 +138,10 @@ is
       end if;
       for I in C'Range loop
          for J in C'Range loop
-            if Inputs (I).Std_Dev /= 0.0 and then Inputs (J).Std_Dev /= 0.0
-              and then C (I) /= 0.0 and then C (J) /= 0.0
+            if Inputs (I).Std_Dev /= 0.0
+              and then Inputs (J).Std_Dev /= 0.0
+              and then C (I) /= 0.0
+              and then C (J) /= 0.0
             then
                if I = J then
                   Rho := 1.0;
@@ -144,9 +151,14 @@ is
                   Rho := Long_Float (R (I, J));
                end if;
                if Rho /= 0.0 then
-                  W := W
-                    + (Long_Float (C (I)) * Long_Float (Inputs (I).Std_Dev) / M)
-                      * (Long_Float (C (J)) * Long_Float (Inputs (J).Std_Dev) / M)
+                  W :=
+                    W
+                    + (Long_Float (C (I))
+                       * Long_Float (Inputs (I).Std_Dev)
+                       / M)
+                      * (Long_Float (C (J))
+                         * Long_Float (Inputs (J).Std_Dev)
+                         / M)
                       * Rho;
                end if;
             end if;
