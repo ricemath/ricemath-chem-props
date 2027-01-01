@@ -151,12 +151,10 @@ def _wrap(
     force_f32: bool = False,
 ) -> Callable[..., object]:
     """Keep the original signature and plain backend, selecting a form only when needed."""
-    params, kinds, mode, c_ratio, f32, integer = form
+    _params, kinds, mode, c_ratio, f32, integer = form
     plain = functions[name + "_f32"] if force_f32 else functions[name]
     single = functions[name + "_f32"] if f32 else None
-    signature = inspect.Signature(
-        [inspect.Parameter(param, inspect.Parameter.POSITIONAL_OR_KEYWORD) for param in params],
-    )
+    signature = inspect.signature(plain)
 
     @functools.wraps(plain)
     def dispatch(*args: object, **kwargs: object) -> object:

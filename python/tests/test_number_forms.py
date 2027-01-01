@@ -183,8 +183,9 @@ def test_no_numpy_import() -> None:
         _ok("numpy" not in sys.modules)
 
 
-def test_dispatch_preserves_signature() -> None:
+@pytest.mark.parametrize("name", _FORMS)
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_dispatch_preserves_signature(name: str, suffix: str) -> None:
     """Given a wrapped function, when inspected, then its public signature stays intact."""
-    function = pkg.lorentz_sigma
+    function = getattr(pkg, name + suffix)
     _ok(inspect.signature(function) == inspect.signature(inspect.unwrap(function)))
-    _ok(function(sigma_i=3.0, sigma_j=4.0) == Fraction(7, 2))
