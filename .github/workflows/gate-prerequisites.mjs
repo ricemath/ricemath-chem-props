@@ -63,7 +63,7 @@ if (process.argv.includes('--check-actions')) {
     assert.throws(() => checkSetup(setupSource.replace("git ls-files '*Cargo.lock'", 'git ls-files')), /Cargo\.lock/);
   });
 
-  function runGate({ missingTool, missingTarget, rustupFails, module, component, preflightOnly = false } = {}) {
+  function runGate({ missingTool, missingTarget, rustupFails, module, component, cobolFails, preflightOnly = false } = {}) {
     const folder = mkdtempSync(join(tmpdir(), 'chemprops-gate-'));
     try {
       const bin = join(folder, 'bin');
@@ -78,7 +78,7 @@ if (process.argv.includes('--check-actions')) {
       } else {
         copyFileSync(join(root, 'tools/gate.sh'), join(folder, 'tools/gate.sh'));
       }
-      for (const utility of ['dirname', 'grep']) {
+      for (const utility of ['dirname', 'grep', 'mktemp', 'rm']) {
         symlinkSync(`/usr/bin/${utility}`, join(bin, utility));
       }
       for (const tool of tools) {
@@ -88,6 +88,8 @@ if (process.argv.includes('--check-actions')) {
           body = rustupFails ? 'exit 9' : `printf '%s\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`;
         } else if (tool === 'cargo') {
           body = `if [[ "$2" == --version ]]; then\n  [[ "$1" != '${component ?? ''}' ]]\n  exit $?\nfi\necho 'unexpected cargo invocation' >&2\nexit 73`;
+        } else if (tool === 'cobc' && cobolFails) {
+          body = 'echo "fatal error: libcob.h: No such file or directory" >&2; exit 1';
         } else if (['perl', 'python3', 'Rscript', 'gprls', 'php'].includes(tool)) {
           body = `[[ "$*" != *'${module ?? 'never-missing'}'* ]]`;
         }
@@ -454,6 +456,10 @@ if (process.argv.includes('--check-actions')) {
       expectFailure({ missingTarget: target }, `Rust target ${target}`);
     });
   }
+  test('Given cobc without its C headers, when preflight runs, then it fails before checks start', () => {
+    expectFailure({ cobolFails: true }, 'GnuCOBOL C toolchain (libcob headers and library)');
+  });
+
   test('Given failing rustup, when gate runs, then target discovery fails explicitly', () => {
     expectFailure({ rustupFails: true }, 'rustup target list --installed');
   });
