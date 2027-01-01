@@ -375,7 +375,10 @@ mod tests {
     #[test]
     fn quad_sd_ordinary_case_is_unchanged() {
         let r = [[1.0, 0.0], [0.0, 1.0]];
-        assert_eq!(super::quad_sd(&[1.0, 2.0], &[0.5, 0.25], &r), 0.5_f64.sqrt());
+        assert_eq!(
+            super::quad_sd(&[1.0, 2.0], &[0.5, 0.25], &r),
+            0.5_f64.sqrt()
+        );
     }
 
     #[test]
