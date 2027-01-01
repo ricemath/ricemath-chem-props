@@ -2,8 +2,6 @@
 use core::ptr::null_mut;
 use ricemath_chem_props_capi::*;
 
-mod calls;
-
 /// Make an exact ratio of a `double` that is a whole number divided by a power of 2.
 fn ratio(x: f64) -> RmRatio {
     let mut den = 1_i64;
@@ -14,14 +12,33 @@ fn ratio(x: f64) -> RmRatio {
     }
     RmRatio {
         // The loop above keeps the example in the range of `i64`.
-        num: num as i64,
+        num: whole(num),
         den,
     }
 }
 
+/// The `float` of an example.
+#[expect(clippy::cast_possible_truncation, reason = "the test rounds an example to `float`")]
+fn single(x: f64) -> f32 {
+    x as f32
+}
+
+/// The `double` of an exact result.
+#[expect(clippy::cast_precision_loss, reason = "the test compares with the plain result")]
+fn value(r: RmRatio) -> f64 {
+    r.num as f64 / r.den as f64
+}
+
 /// Round an example to the whole number that the `_i64` form gets.
+#[expect(clippy::cast_possible_truncation, reason = "the examples are small")]
 fn whole(x: f64) -> i64 {
     x.round() as i64
+}
+
+/// The `double` of the whole number of an example.
+#[expect(clippy::cast_precision_loss, reason = "the examples are small")]
+fn whole_real(x: f64) -> f64 {
+    whole(x) as f64
 }
 
 /// One call of each form of a function with a rounded result.
@@ -32,14 +49,14 @@ macro_rules! form_test {
             let (mut want, mut got, mut small) = (0.0_f64, 0.0_f64, 0.0_f32);
             // SAFETY: each output is a live local; detail is null.
             unsafe {
-                let plain = $plain($($x,)* &mut want, null_mut());
-                assert_eq!($ratio_fn($(ratio($x),)* &mut got, null_mut()), plain);
+                let plain = ricemath_chem_props_capi::$plain($($x,)* &mut want, null_mut());
+                assert_eq!(ricemath_chem_props_capi::$ratio_fn($(ratio($x),)* &mut got, null_mut()), plain);
                 assert_eq!(got.to_bits(), want.to_bits());
-                let again = $plain($(whole($x) as f64,)* &mut want, null_mut());
-                assert_eq!($whole_fn($(whole($x),)* &mut got, null_mut()), again);
+                let again = ricemath_chem_props_capi::$plain($(whole_real($x),)* &mut want, null_mut());
+                assert_eq!(ricemath_chem_props_capi::$whole_fn($(whole($x),)* &mut got, null_mut()), again);
                 assert_eq!(got.to_bits(), want.to_bits());
-                let single_status = $single($($x as f32,)* &mut small, null_mut());
-                assert_eq!(single_status, $plain($($x,)* &mut want, null_mut()));
+                let single_status = ricemath_chem_props_capi::$single($(single($x),)* &mut small, null_mut());
+                assert_eq!(single_status, ricemath_chem_props_capi::$plain($($x,)* &mut want, null_mut()));
                 if single_status == 0 {
                     assert!((f64::from(small) - want).abs() <= 1e-3 * want.abs().max(1e-30));
                 }
@@ -56,17 +73,20 @@ macro_rules! exact_form_test {
             let (mut want, mut got, mut small) = (0.0_f64, RmRatio::default(), 0.0_f32);
             // SAFETY: each output is a live local; detail is null.
             unsafe {
-                assert_eq!($plain($($x,)* &mut want, null_mut()), 0);
-                assert_eq!($ratio_fn($(ratio($x),)* &mut got, null_mut()), 0);
-                assert_eq!(got.num as f64 / got.den as f64, want);
-                assert_eq!($plain($(whole($x) as f64,)* &mut want, null_mut()), 0);
-                assert_eq!($whole_fn($(whole($x),)* &mut got, null_mut()), 0);
-                assert_eq!(got.num as f64 / got.den as f64, want);
-                assert_eq!($single($($x as f32,)* &mut small, null_mut()), 0);
+                assert_eq!(ricemath_chem_props_capi::$plain($($x,)* &mut want, null_mut()), 0);
+                assert_eq!(ricemath_chem_props_capi::$ratio_fn($(ratio($x),)* &mut got, null_mut()), 0);
+                assert_eq!(value(got), want);
+                assert_eq!(ricemath_chem_props_capi::$plain($(whole_real($x),)* &mut want, null_mut()), 0);
+                assert_eq!(ricemath_chem_props_capi::$whole_fn($(whole($x),)* &mut got, null_mut()), 0);
+                assert_eq!(value(got), want);
+                assert_eq!(ricemath_chem_props_capi::$single($(single($x),)* &mut small, null_mut()), 0);
             }
         }
     };
 }
+
+#[path = "number_forms/calls.rs"]
+mod calls;
 
 #[test]
 fn an_integer_above_2_pow_53_is_an_error() {
@@ -105,7 +125,7 @@ fn a_value_above_the_range_of_f32_is_an_error() {
     let mut out = 0.0_f32;
     // SAFETY: the output is a live local; detail is null.
     unsafe {
-        let code = rm_chemprops_cg_tc_f32(1e300_f64 as f32, &mut out, null_mut());
+        let code = rm_chemprops_cg_tc_f32(single(1e300), &mut out, null_mut());
         assert_ne!(code, 0);
     }
 }
@@ -118,11 +138,7 @@ fn an_exact_result_that_does_not_fit_is_an_error() {
     unsafe {
         let code = rm_chemprops_lorentz_sigma_ratio(big, one, &mut exact, null_mut());
         assert_eq!(rm_chemprops_error_kind(code), RM_CHEMPROPS_INVALID_INPUT);
-        let code = rm_chemprops_lorentz_sigma_ratio(RmRatio { num: 3, den: 1 }, null_ratio(), null_mut(), null_mut());
+        let code = rm_chemprops_lorentz_sigma_ratio(ratio(3.0), ratio(4.0), null_mut(), null_mut());
         assert_eq!(rm_chemprops_error_kind(code), RM_CHEMPROPS_NULL_POINTER);
     }
-}
-
-fn null_ratio() -> RmRatio {
-    RmRatio { num: 4, den: 1 }
 }
