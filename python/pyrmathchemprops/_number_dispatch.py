@@ -8,14 +8,13 @@ import functools
 import inspect
 import math
 import sys
-from collections.abc import Iterable
 from fractions import Fraction
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from ._abi import Detail
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable, Iterable, Mapping
 
 
 _PACKAGE = __name__.rpartition(".")[0]
@@ -117,11 +116,8 @@ def _exact_call(name: str, args: list[object], *, exact: bool) -> object:
 
 
 def _array(value: object) -> Iterable[object]:
-    """Validate the iterable boundary before reading numeric elements."""
-    if not isinstance(value, Iterable):
-        msg = "array inputs must be iterable"
-        raise TypeError(msg)
-    return value
+    """Describe array inputs without restricting the backend sequence protocol."""
+    return cast("Iterable[object]", value)
 
 
 def _values(args: tuple[object, ...], kinds: tuple[str, ...]) -> list[object]:
