@@ -6,3 +6,5 @@ Reproduced clang-tidy failure and changed the version adapter to initialize the 
 The language checker and page checker pass. Cppcheck also found a version local shadowing the text helper; renamed it without changing behavior. mw-test cannot route C tests (it passes pytest options to cargo), so using the declared focused native commands.
 Cppcheck now passes, as do all gate generator checks and the page self-test. Windows C library build passes; building and running the XLL replay next.
 All five XLL translation units pass clang-tidy; rerunning the source check after the local rename. The base diff removes only the requested version gap and adds no new gaps.
+The native COBOL version contract passes (check ok), and C-export coverage passes. XLL compiles with all strict flags; Wine needs a shorter temporary runtime path because of its socket length limit.
+COBOL fixture replay passes all 2228 rows; clang-tidy and cppcheck both pass. Re-running the XLL harness with a short task-specific temporary runtime directory.
