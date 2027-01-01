@@ -212,6 +212,15 @@ def test_package_picks_pyo3_first_else_ctypes(native: ModuleType, tmp_path: Path
     # The pyo3 route needs no C library at all.
     env["RICEMATH_CHEM_PROPS_LIB"] = str(tmp_path / "none.so")
     ours = asyncio.run(_python("-c", PROBE, str(both), env=env))
+    # Number forms must use the compiled module's C exports even with an invalid C override.
+    forms = (
+        "import sys; sys.path.insert(0, sys.argv[1]); "
+        "import pyrmathchemprops as p; from fractions import Fraction; "
+        "assert p.lorentz_sigma(3, 4) == Fraction(7, 2); "
+        "assert p.joback_tb(20) == p.joback_tb(20.0); "
+        "print('compiled number forms')"
+    )
+    _ok(asyncio.run(_python("-c", forms, str(both), env=env)) == "compiled number forms")
     _ok(ours.split()[0] == "pyrmathchemprops._native_pyo3")
     _ok(ours.split()[2:4] == ["pyrmathchemprops._native_pyo3", "pyrmathchemprops._native_pyo3"])
     _ok(ours.split()[4] == "True")

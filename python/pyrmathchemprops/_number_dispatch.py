@@ -11,8 +11,7 @@ import sys
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
-from ._errors import ChemPropsError, check
-from ._native import LIB, Detail
+from ._abi import Detail
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -55,30 +54,56 @@ def _ratio(value: int | Fraction) -> _Ratio:
     return _Ratio(fraction.numerator, fraction.denominator)
 
 
+@functools.cache
+def _ratio_library() -> ctypes.CDLL:
+    """Use the selected backend, including its embedded C exports for a compiled wheel."""
+    backend = vars(sys.modules[__package__]).get("_backend")
+    if backend is not None:
+        return ctypes.CDLL(backend.__file__)
+    return sys.modules[f"{__package__}._native"].LIB
+
+
+def _check(status: int, detail: Detail) -> None:
+    """Keep the public exception type and detail fields of the selected backend."""
+    if status == 0:
+        return
+    package = sys.modules[__package__]
+    if vars(package).get("_backend") is None:
+        sys.modules[f"{__package__}._errors"].check(status, detail)
+        return
+    classes = {1: "InvalidInputError", 2: "NoValueError", 3: "NullPointerError", 4: "PanicError"}
+    fields = {
+        name: getattr(detail, name) if detail.set & bit else None
+        for bit, name in (
+            (1, "expected"),
+            (2, "found"),
+            (4, "index"),
+            (8, "expected_value"),
+            (16, "found_value"),
+        )
+    }
+    error_type = getattr(package, classes.get(status & 255, "UnknownError"))
+    raise error_type(
+        status,
+        detail.field.decode("utf-8", "replace"),
+        detail.reason.decode("utf-8", "replace"),
+        **fields,
+    )
+
+
 def _exact_call(name: str, args: list[object], *, exact: bool) -> object:
     """Call the C ratio entry, including its domain and overflow checks."""
     if not exact:
         for value in args:
             _checked(value)
-    function = getattr(LIB, f"rm_chemprops_{name}_ratio")
+    function = getattr(_ratio_library(), f"rm_chemprops_{name}_ratio")
     output_type = _Ratio if exact else ctypes.c_double
     function.argtypes = [_Ratio] * len(args) + [ctypes.POINTER(output_type), ctypes.POINTER(Detail)]
     function.restype = ctypes.c_int32
     output = output_type()
     detail = Detail()
     ratios = [_ratio(value) for value in args]
-    try:
-        check(function(*ratios, ctypes.byref(output), ctypes.byref(detail)), detail)
-    except ChemPropsError as error:
-        error_type = getattr(sys.modules[__package__], type(error).__name__)
-        if error_type is type(error):
-            raise
-        fields = {
-            field: getattr(error, field)
-            for field in ("expected", "found", "index", "expected_value", "found_value")
-        }
-        public_error = error_type(error.status, error.name, error.reason, **fields)
-        raise public_error from error
+    _check(function(*ratios, ctypes.byref(output), ctypes.byref(detail)), detail)
     return Fraction(output.num, output.den) if exact else output.value
 
 
