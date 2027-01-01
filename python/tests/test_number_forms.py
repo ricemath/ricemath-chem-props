@@ -69,7 +69,10 @@ def test_each_example(row: dict[str, str], form: str) -> None:
         result = function(*exact_args)
         if row["ratio"] == "exact":
             assert isinstance(result, Fraction)
-            assert result == (exact_args[0] + exact_args[1]) / 2
+            left, right = exact_args
+            assert isinstance(left, (int, Fraction))
+            assert isinstance(right, (int, Fraction))
+            assert result == (left + right) / 2
         else:
             assert isinstance(result, float)
             assert _bits(result) == _bits(function(*args))
@@ -128,7 +131,7 @@ def test_mixed_float_and_exact_inputs() -> None:
 
 
 @pytest.mark.parametrize("args", [(True, 4.0), (3.0, False)])
-def test_bool_refused(args: tuple[object, ...]) -> None:
+def test_bool_refused(args: tuple[bool | float, ...]) -> None:
     """Given a bool real input, when called, then it is refused as a type error."""
     with pytest.raises(TypeError, match="bool"):
         pkg.lorentz_sigma(*args)
@@ -166,3 +169,10 @@ def test_no_numpy_import() -> None:
         assert pkg.lorentz_sigma(3.0, 4.0) == 3.5
         assert pkg.lorentz_sigma(3, 4) == Fraction(7, 2)
         assert "numpy" not in sys.modules
+
+
+def test_dispatch_preserves_signature() -> None:
+    """Given a wrapped function, when inspected, then its public signature stays intact."""
+    function = pkg.lorentz_sigma
+    assert tuple(inspect.signature(function).parameters) == ("sigma_i", "sigma_j")
+    assert function(sigma_i=3.0, sigma_j=4.0) == 3.5

@@ -9,12 +9,15 @@ import inspect
 import math
 import sys
 from fractions import Fraction
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from ._abi import Detail
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable, Iterable, Mapping
+
+
+_PACKAGE = __name__.rpartition(".")[0]
 
 
 class _Ratio(ctypes.Structure):
@@ -57,19 +60,19 @@ def _ratio(value: int | Fraction) -> _Ratio:
 @functools.cache
 def _ratio_library() -> ctypes.CDLL:
     """Use the selected backend, including its embedded C exports for a compiled wheel."""
-    backend = vars(sys.modules[__package__]).get("_backend")
+    backend = vars(sys.modules[_PACKAGE]).get("_backend")
     if backend is not None:
         return ctypes.CDLL(backend.__file__)
-    return sys.modules[f"{__package__}._native"].LIB
+    return sys.modules[f"{_PACKAGE}._native"].LIB
 
 
 def _check(status: int, detail: Detail) -> None:
     """Keep the public exception type and detail fields of the selected backend."""
     if status == 0:
         return
-    package = sys.modules[__package__]
+    package = sys.modules[_PACKAGE]
     if vars(package).get("_backend") is None:
-        sys.modules[f"{__package__}._errors"].check(status, detail)
+        sys.modules[f"{_PACKAGE}._errors"].check(status, detail)
         return
     classes = {1: "InvalidInputError", 2: "NoValueError", 3: "NullPointerError", 4: "PanicError"}
     fields = {
@@ -102,9 +105,14 @@ def _exact_call(name: str, args: list[object], *, exact: bool) -> object:
     function.restype = ctypes.c_int32
     output = output_type()
     detail = Detail()
-    ratios = [_ratio(value) for value in args]
+    ratios = []
+    for value in args:
+        if not isinstance(value, (int, Fraction)):
+            msg = "ratio inputs must be integers or fractions"
+            raise TypeError(msg)
+        ratios.append(_ratio(value))
     _check(function(*ratios, ctypes.byref(output), ctypes.byref(detail)), detail)
-    return Fraction(output.num, output.den) if exact else output.value
+    return Fraction(output.num, output.den) if isinstance(output, _Ratio) else output.value
 
 
 def _values(args: tuple[object, ...], kinds: tuple[str, ...]) -> list[object]:
@@ -114,7 +122,7 @@ def _values(args: tuple[object, ...], kinds: tuple[str, ...]) -> list[object]:
         if kind == "real":
             result.append(value)
         elif kind == "array":
-            result.extend(value)
+            result.extend(cast("Iterable[object]", value))
     return result
 
 
@@ -123,7 +131,7 @@ def _converted(args: tuple[object, ...], kinds: tuple[str, ...]) -> list[object]
     return [
         _checked(value)
         if kind == "real"
-        else [_checked(item) for item in value]
+        else [_checked(item) for item in cast("Iterable[object]", value)]
         if kind == "array"
         else value
         for value, kind in zip(args, kinds, strict=True)
@@ -171,5 +179,5 @@ def _wrap(
             return _exact_call(name, list(arguments), exact=mode == "exact")
         return plain(*_converted(arguments, kinds))
 
-    dispatch.__signature__ = signature
+    dispatch.__dict__["__signature__"] = signature
     return dispatch

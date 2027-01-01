@@ -43,7 +43,10 @@ def generate() -> str:
             continue
         node = signatures[name]
         params = tuple(arg.arg for arg in node.args.args)
-        annotations = [ast.unparse(arg.annotation) for arg in node.args.args]
+        annotations = [
+            ast.unparse(arg.annotation) if arg.annotation is not None else ""
+            for arg in node.args.args
+        ]
         kinds = tuple(
             "array" if "Sequence" in a else "record" if a == "Record" else "real"
             for a in annotations
