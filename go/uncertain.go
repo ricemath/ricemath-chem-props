@@ -157,8 +157,11 @@ func checkCorrelation(r [][]float64) error {
 func combinedSD(g, u []float64, r [][]float64) float64 {
 	v := 0.0
 	for i := range g {
+		if u[i] == 0 || g[i] == 0 {
+			continue
+		}
 		for j := range g {
-			if u[i] == 0 || u[j] == 0 {
+			if u[j] == 0 || g[j] == 0 {
 				continue
 			}
 			c := 0.0
@@ -169,10 +172,51 @@ func combinedSD(g, u []float64, r [][]float64) float64 {
 			} else {
 				c = r[i][j]
 			}
+			if c == 0 {
+				continue
+			}
 			v += g[i] * g[j] * u[i] * u[j] * c
 		}
 	}
-	return math.Sqrt(math.Max(v, 0))
+	if !math.IsNaN(v) && !math.IsInf(v, 0) {
+		return math.Sqrt(math.Max(v, 0))
+	}
+	m := 0.0
+	for i := range g {
+		a := math.Abs(g[i] * u[i])
+		if math.IsNaN(a) || math.IsInf(a, 0) {
+			return math.NaN()
+		}
+		if a > m {
+			m = a
+		}
+	}
+	w := 0.0
+	for i := range g {
+		if u[i] == 0 || g[i] == 0 {
+			continue
+		}
+		for j := range g {
+			if u[j] == 0 || g[j] == 0 {
+				continue
+			}
+			c := 0.0
+			if r == nil {
+				if i == j {
+					c = 1
+				}
+			} else {
+				c = r[i][j]
+			}
+			if c != 0 {
+				w += (g[i] * u[i] / m) * (g[j] * u[j] / m) * c
+			}
+		}
+	}
+	if math.IsNaN(w) {
+		return math.NaN()
+	}
+	return m * math.Sqrt(math.Max(w, 0))
 }
 
 func unavailable(n int, err error) Result {

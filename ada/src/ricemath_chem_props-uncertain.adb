@@ -97,8 +97,14 @@ is
    is
       Sum : Long_Float := 0.0;
       Rho : Long_Float;
+      M   : Long_Float := 0.0;
+      W   : Long_Float := 0.0;
    begin
       for I in C'Range loop
+         if Inputs (I).Std_Dev /= 0.0 and then C (I) /= 0.0 then
+            M := Long_Float'Max
+              (M, abs (Long_Float (C (I)) * Long_Float (Inputs (I).Std_Dev)));
+         end if;
          for J in C'Range loop
             if I = J then
                Rho := 1.0;
@@ -107,16 +113,46 @@ is
             else
                Rho := Long_Float (R (I, J));
             end if;
-            Sum :=
-              Sum
-              + Long_Float (C (I))
-                * Long_Float (C (J))
-                * Long_Float (Inputs (I).Std_Dev)
-                * Long_Float (Inputs (J).Std_Dev)
-                * Rho;
+            if Inputs (I).Std_Dev /= 0.0 and then Inputs (J).Std_Dev /= 0.0
+              and then C (I) /= 0.0 and then C (J) /= 0.0 and then Rho /= 0.0
+            then
+               Sum :=
+                 Sum
+                 + Long_Float (C (I))
+                   * Long_Float (C (J))
+                   * Long_Float (Inputs (I).Std_Dev)
+                   * Long_Float (Inputs (J).Std_Dev)
+                   * Rho;
+            end if;
          end loop;
       end loop;
-      return Math.Sqrt (Long_Float'Max (Sum, 0.0));
+      if Finite (Sum) then
+         return Math.Sqrt (Long_Float'Max (Sum, 0.0));
+      elsif not Finite (M) then
+         return Long_Float'Last * 2.0;
+      end if;
+      for I in C'Range loop
+         for J in C'Range loop
+            if Inputs (I).Std_Dev /= 0.0 and then Inputs (J).Std_Dev /= 0.0
+              and then C (I) /= 0.0 and then C (J) /= 0.0
+            then
+               if I = J then
+                  Rho := 1.0;
+               elsif R = null then
+                  Rho := 0.0;
+               else
+                  Rho := Long_Float (R (I, J));
+               end if;
+               if Rho /= 0.0 then
+                  W := W
+                    + (Long_Float (C (I)) * Long_Float (Inputs (I).Std_Dev) / M)
+                      * (Long_Float (C (J)) * Long_Float (Inputs (J).Std_Dev) / M)
+                      * Rho;
+               end if;
+            end if;
+         end loop;
+      end loop;
+      return M * Math.Sqrt (Long_Float'Max (W, 0.0));
    end Linear_Std_Dev;
 
    function Combine
