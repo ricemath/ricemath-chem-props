@@ -155,6 +155,23 @@ func checkCorrelation(r [][]float64) error {
 
 // combinedSD returns sqrt(sum g[i] g[j] u[i] u[j] r[i][j]); r nil is the identity.
 func combinedSD(g, u []float64, r [][]float64) float64 {
+	v := plainVariance(g, u, r)
+	if !math.IsNaN(v) && !math.IsInf(v, 0) {
+		return math.Sqrt(math.Max(v, 0))
+	}
+	m, ok := uncertaintyScale(g, u)
+	if !ok {
+		return math.NaN()
+	}
+	w := normalizedVariance(g, u, r, m)
+	if math.IsNaN(w) {
+		return math.NaN()
+	}
+	return m * math.Sqrt(math.Max(w, 0))
+}
+
+// plainVariance returns the sum g[i] g[j] u[i] u[j] r[i][j] in its usual order, skipping zero terms.
+func plainVariance(g, u []float64, r [][]float64) float64 {
 	v := 0.0
 	for i := range g {
 		if zeroContribution(g[i], u[i]) {
@@ -171,18 +188,7 @@ func combinedSD(g, u []float64, r [][]float64) float64 {
 			v += g[i] * g[j] * u[i] * u[j] * c
 		}
 	}
-	if !math.IsNaN(v) && !math.IsInf(v, 0) {
-		return math.Sqrt(math.Max(v, 0))
-	}
-	m, ok := uncertaintyScale(g, u)
-	if !ok {
-		return math.NaN()
-	}
-	w := normalizedVariance(g, u, r, m)
-	if math.IsNaN(w) {
-		return math.NaN()
-	}
-	return m * math.Sqrt(math.Max(w, 0))
+	return v
 }
 
 func zeroContribution(g, u float64) bool {

@@ -93,6 +93,44 @@ is
       end if;
    end Check;
 
+   function Scaled_Variance
+     (C : Gradient_Array; Inputs : Measured_Array; R : Matrix_Access;
+      M : Long_Float) return Long_Float
+   is
+      Rho : Long_Float;
+      W   : Long_Float := 0.0;
+   begin
+      for I in C'Range loop
+         for J in C'Range loop
+            if Inputs (I).Std_Dev /= 0.0
+              and then Inputs (J).Std_Dev /= 0.0
+              and then C (I) /= 0.0
+              and then C (J) /= 0.0
+            then
+               if I = J then
+                  Rho := 1.0;
+               elsif R = null then
+                  Rho := 0.0;
+               else
+                  Rho := Long_Float (R (I, J));
+               end if;
+               if Rho /= 0.0 then
+                  W :=
+                    W
+                    + (Long_Float (C (I))
+                       * Long_Float (Inputs (I).Std_Dev)
+                       / M)
+                      * (Long_Float (C (J))
+                         * Long_Float (Inputs (J).Std_Dev)
+                         / M)
+                      * Rho;
+               end if;
+            end if;
+         end loop;
+      end loop;
+      return W;
+   end Scaled_Variance;
+
    function Linear_Std_Dev
      (C : Gradient_Array; Inputs : Measured_Array; R : Matrix_Access)
       return Long_Float
@@ -100,7 +138,6 @@ is
       Sum : Long_Float := 0.0;
       Rho : Long_Float;
       M   : Long_Float := 0.0;
-      W   : Long_Float := 0.0;
    begin
       for I in C'Range loop
          if Inputs (I).Std_Dev /= 0.0 and then C (I) /= 0.0 then
@@ -138,35 +175,9 @@ is
       elsif not Finite (M) then
          return Infinity;
       end if;
-      for I in C'Range loop
-         for J in C'Range loop
-            if Inputs (I).Std_Dev /= 0.0
-              and then Inputs (J).Std_Dev /= 0.0
-              and then C (I) /= 0.0
-              and then C (J) /= 0.0
-            then
-               if I = J then
-                  Rho := 1.0;
-               elsif R = null then
-                  Rho := 0.0;
-               else
-                  Rho := Long_Float (R (I, J));
-               end if;
-               if Rho /= 0.0 then
-                  W :=
-                    W
-                    + (Long_Float (C (I))
-                       * Long_Float (Inputs (I).Std_Dev)
-                       / M)
-                      * (Long_Float (C (J))
-                         * Long_Float (Inputs (J).Std_Dev)
-                         / M)
-                      * Rho;
-               end if;
-            end if;
-         end loop;
-      end loop;
-      return M * Math.Sqrt (Long_Float'Max (W, 0.0));
+      return
+        M
+        * Math.Sqrt (Long_Float'Max (Scaled_Variance (C, Inputs, R, M), 0.0));
    end Linear_Std_Dev;
 
    function Combine
