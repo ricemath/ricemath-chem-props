@@ -31,20 +31,38 @@ fn no_line_has_to_do() {
 
 #[test]
 fn kay_tc_u_value_and_analytic_sd() {
-    let x = [Measured::new(0.25_f64, 0.01).unwrap(), Measured::new(0.75, 0.02).unwrap()];
-    let t = [Measured::new(400.0_f64, 3.0).unwrap(), Measured::new(600.0, 4.0).unwrap()];
+    let x = [
+        Measured::new(0.25_f64, 0.01).unwrap(),
+        Measured::new(0.75, 0.02).unwrap(),
+    ];
+    let t = [
+        Measured::new(400.0_f64, 3.0).unwrap(),
+        Measured::new(600.0, 4.0).unwrap(),
+    ];
     let r = kay_tc_u(&x, &t).unwrap();
-    assert_eq!(r.value.to_bits(), kay_tc(&[0.25, 0.75], &[400.0, 600.0]).unwrap().to_bits());
-    let var: f64 = (400.0_f64 * 0.01).powi(2) + (600.0_f64 * 0.02).powi(2) + (0.25_f64 * 3.0).powi(2) + (0.75_f64 * 4.0).powi(2);
+    assert_eq!(
+        r.value.to_bits(),
+        kay_tc(&[0.25, 0.75], &[400.0, 600.0]).unwrap().to_bits()
+    );
+    let var: f64 = (400.0_f64 * 0.01).powi(2)
+        + (600.0_f64 * 0.02).powi(2)
+        + (0.25_f64 * 3.0).powi(2)
+        + (0.75_f64 * 4.0).powi(2);
     assert!((r.std_dev - var.sqrt()).abs() <= 1e-6 * var.sqrt());
 }
 
 #[test]
 fn group_sum_u_matches_analytic() {
     let n = [Measured::exact(2.0_f64), Measured::exact(1.0)];
-    let v = [Measured::new(0.25_f64, 0.1).unwrap(), Measured::new(-0.125, 0.2).unwrap()];
+    let v = [
+        Measured::new(0.25_f64, 0.1).unwrap(),
+        Measured::new(-0.125, 0.2).unwrap(),
+    ];
     let r = group_sum_u(&n, &v).unwrap();
-    assert_eq!(r.value.to_bits(), group_sum(&[2.0, 1.0], &[0.25, -0.125]).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        group_sum(&[2.0, 1.0], &[0.25, -0.125]).unwrap().to_bits()
+    );
     let sd = ((2.0_f64 * 0.1).powi(2) + 0.2_f64.powi(2)).sqrt();
     assert!((r.std_dev - sd).abs() <= 1e-6 * sd);
 }
