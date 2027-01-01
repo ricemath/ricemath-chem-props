@@ -43,6 +43,21 @@ func TestPropagationIndependentAndCorrelated(t *testing.T) {
 	}
 }
 
+func TestCombinedSDOverflowDoesNotBecomeZero(t *testing.T) {
+	if got := combinedSD([]float64{1e200, 1}, []float64{0, 1}, nil); got != 1 {
+		t.Fatalf("zero deviation case: got %g, want 1", got)
+	}
+	r := [][]float64{{1, -0.5}, {-0.5, 1}}
+	got := combinedSD([]float64{1e200, 1e200}, []float64{1, 1}, r)
+	if math.Abs(got/1e200-1) > 1e-12 {
+		t.Fatalf("negative correlation case: got %g, want about 1e200", got)
+	}
+	ordinary := combinedSD([]float64{1, 2}, []float64{0.5, 0.25}, nil)
+	if ordinary != math.Sqrt(0.5) {
+		t.Fatalf("ordinary case: got %g", ordinary)
+	}
+}
+
 func TestPropagationInvalidStdDev(t *testing.T) {
 	for _, s := range []float64{-1, math.Inf(1), math.NaN()} {
 		_, err := lin("a", "b").Propagate([]Measured{{1, 0}, {2, s}}, nil)

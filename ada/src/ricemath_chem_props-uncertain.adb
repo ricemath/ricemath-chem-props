@@ -5,6 +5,8 @@ package body Ricemath_Chem_Props.Uncertain
 is
 
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+   Infinity : constant Long_Float :=
+     Long_Float'Last * Long_Float'Value ("2.0");
 
    function Image (N : Note) return String
    is (case N.Kind is
@@ -91,14 +93,59 @@ is
       end if;
    end Check;
 
+   --  The correlation of inputs I and J: 1 on the diagonal, 0 without a matrix.
+   function Rho_Of (I, J : Positive; R : Matrix_Access) return Long_Float is
+   begin
+      if I = J then
+         return 1.0;
+      elsif R = null then
+         return 0.0;
+      end if;
+      return Long_Float (R (I, J));
+   end Rho_Of;
+
+   function Scaled_Variance
+     (C      : Gradient_Array;
+      Inputs : Measured_Array;
+      R      : Matrix_Access;
+      M      : Long_Float) return Long_Float
+   is
+      W : Long_Float := 0.0;
+   begin
+      for I in C'Range loop
+         for J in C'Range loop
+            if Inputs (I).Std_Dev /= 0.0
+              and then Inputs (J).Std_Dev /= 0.0
+              and then C (I) /= 0.0
+              and then C (J) /= 0.0
+              and then Rho_Of (I, J, R) /= 0.0
+            then
+               W :=
+                 W
+                 + (Long_Float (C (I)) * Long_Float (Inputs (I).Std_Dev) / M)
+                   * (Long_Float (C (J)) * Long_Float (Inputs (J).Std_Dev) / M)
+                   * Rho_Of (I, J, R);
+            end if;
+         end loop;
+      end loop;
+      return W;
+   end Scaled_Variance;
+
    function Linear_Std_Dev
      (C : Gradient_Array; Inputs : Measured_Array; R : Matrix_Access)
       return Long_Float
    is
       Sum : Long_Float := 0.0;
       Rho : Long_Float;
+      M   : Long_Float := 0.0;
    begin
       for I in C'Range loop
+         if Inputs (I).Std_Dev /= 0.0 and then C (I) /= 0.0 then
+            M :=
+              Long_Float'Max
+                (M,
+                 abs (Long_Float (C (I)) * Long_Float (Inputs (I).Std_Dev)));
+         end if;
          for J in C'Range loop
             if I = J then
                Rho := 1.0;
@@ -107,16 +154,36 @@ is
             else
                Rho := Long_Float (R (I, J));
             end if;
-            Sum :=
-              Sum
-              + Long_Float (C (I))
-                * Long_Float (C (J))
-                * Long_Float (Inputs (I).Std_Dev)
-                * Long_Float (Inputs (J).Std_Dev)
-                * Rho;
+            if Inputs (I).Std_Dev /= 0.0
+              and then Inputs (J).Std_Dev /= 0.0
+              and then C (I) /= 0.0
+              and then C (J) /= 0.0
+              and then Rho /= 0.0
+            then
+               Sum :=
+                 Sum
+                 + Long_Float (C (I))
+                   * Long_Float (C (J))
+                   * Long_Float (Inputs (I).Std_Dev)
+                   * Long_Float (Inputs (J).Std_Dev)
+                   * Rho;
+            end if;
          end loop;
       end loop;
-      return Math.Sqrt (Long_Float'Max (Sum, 0.0));
+      if Finite (Sum) then
+         return Math.Sqrt (Long_Float'Max (Sum, 0.0));
+      elsif not Finite (M) then
+         return Infinity;
+      end if;
+      declare
+         W : constant Long_Float := Scaled_Variance (C, Inputs, R, M);
+      begin
+         --  A NaN is kept out of Long_Float'Max: it gives not available.
+         if W /= W then
+            return Infinity;
+         end if;
+         return M * Math.Sqrt (Long_Float'Max (W, 0.0));
+      end;
    end Linear_Std_Dev;
 
    function Combine

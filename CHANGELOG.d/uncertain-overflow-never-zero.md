@@ -1,0 +1,1 @@
+- Uncertainty: an overflowing variance sum no longer gives a standard deviation of 0; it is rescaled (exact result, or not available when the scale overflows).

@@ -246,15 +246,7 @@ pub(crate) fn run<T: Float, const N: usize>(
     if let Some(reason) = lim.pole {
         return Err(unavailable(reason));
     }
-    let mut var = 0.0_f64;
-    for (i, (gi, si)) in g.iter().zip(us.iter()).enumerate() {
-        for (j, (gj, sj)) in g.iter().zip(us.iter()).enumerate() {
-            if *si > 0.0 && *sj > 0.0 {
-                var += gi * gj * si * sj * at(&rm, i, j);
-            }
-        }
-    }
-    let sd = libm::sqrt(var.max(0.0));
+    let sd = quad_sd(&g, &us, &rm);
     if !sd.is_finite() || !T::from_f64(sd).to_f64().is_finite() {
         return Err(unavailable("the std_dev is not finite"));
     }
@@ -304,13 +296,57 @@ pub(crate) fn run_propagate<T: Float, const N: usize>(
 
 /// The standard deviation of the linear combination `sum c[i] x[i]` with the correlation `r`.
 pub(crate) fn lin_sd<const N: usize>(c: &[f64; N], u: [f64; N], r: [[f64; N]; N]) -> f64 {
-    let mut v = 0.0;
+    quad_sd(c, &u, &r)
+}
+
+/// The standard deviation `sqrt(sum c[i] c[j] u[i] u[j] r[i][j])`. A term with a zero
+/// deviation or a zero coefficient adds nothing and is skipped. When the plain sum is not
+/// finite, the sum is rescaled by `m`, the largest `|c[i] u[i]|`: `m * sqrt(sum ...)`.
+/// Returns NaN when that `m` is not finite, so the caller reports it as not available.
+pub(crate) fn quad_sd<const N: usize>(c: &[f64; N], u: &[f64; N], r: &[[f64; N]; N]) -> f64 {
+    let mut v = 0.0_f64;
     for (i, (ci, ui)) in c.iter().zip(u.iter()).enumerate() {
+        if *ui == 0.0 || *ci == 0.0 {
+            continue;
+        }
         for (j, (cj, uj)) in c.iter().zip(u.iter()).enumerate() {
-            v += ci * cj * ui * uj * at(&r, i, j);
+            let rij = at(r, i, j);
+            if *uj == 0.0 || *cj == 0.0 || rij == 0.0 {
+                continue;
+            }
+            v += ci * cj * ui * uj * rij;
         }
     }
-    libm::sqrt(v.max(0.0))
+    if v.is_finite() {
+        return libm::sqrt(v.max(0.0));
+    }
+    let mut m = 0.0_f64;
+    for (ci, ui) in c.iter().zip(u.iter()) {
+        let a = (ci * ui).abs();
+        if !a.is_finite() {
+            return f64::NAN;
+        }
+        if a > m {
+            m = a;
+        }
+    }
+    let mut w = 0.0_f64;
+    for (i, (ci, ui)) in c.iter().zip(u.iter()).enumerate() {
+        if *ui == 0.0 || *ci == 0.0 {
+            continue;
+        }
+        for (j, (cj, uj)) in c.iter().zip(u.iter()).enumerate() {
+            let rij = at(r, i, j);
+            if *uj == 0.0 || *cj == 0.0 || rij == 0.0 {
+                continue;
+            }
+            w += (ci * ui / m) * (cj * uj / m) * rij;
+        }
+    }
+    if w.is_nan() {
+        return f64::NAN;
+    }
+    m * libm::sqrt(w.max(0.0))
 }
 
 /// True when `x - 2 u` is below `lo` (a lower limit) or `x + 2 u` is above `hi`.
@@ -322,6 +358,41 @@ pub(crate) fn near(x: f64, u: f64, lo: f64, hi: f64) -> bool {
 mod tests {
     use super::{Measured, Uncertain, UncertainError, check_correlation};
     use core::fmt::Write;
+
+    #[test]
+    fn quad_sd_zero_deviation_next_to_huge_slope_is_exact() {
+        let r = [[1.0, 0.0], [0.0, 1.0]];
+        assert_eq!(super::quad_sd(&[1e200, 1.0], &[0.0, 1.0], &r), 1.0);
+    }
+
+    #[test]
+    fn quad_sd_overflowing_negative_correlation_is_not_zero() {
+        let r = [[1.0, -0.5], [-0.5, 1.0]];
+        let sd = super::quad_sd(&[1e200, 1e200], &[1.0, 1.0], &r);
+        assert!(((sd - 1e200) / 1e200).abs() < 1e-12, "sd = {sd}");
+    }
+
+    #[test]
+    fn quad_sd_ordinary_case_is_unchanged() {
+        let r = [[1.0, 0.0], [0.0, 1.0]];
+        assert_eq!(
+            super::quad_sd(&[1.0, 2.0], &[0.5, 0.25], &r),
+            0.5_f64.sqrt()
+        );
+    }
+
+    #[test]
+    fn quad_sd_infinite_scale_is_not_available() {
+        let r = [[1.0, 0.0], [0.0, 1.0]];
+        assert!(super::quad_sd(&[1e200, 1e200], &[1e200, 1e200], &r).is_nan());
+    }
+
+    #[test]
+    fn lin_sd_overflowing_negative_correlation_is_not_zero() {
+        let r = [[1.0, -0.5], [-0.5, 1.0]];
+        let sd = super::lin_sd(&[1e200, 1e200], [1.0, 1.0], r);
+        assert!(((sd - 1e200) / 1e200).abs() < 1e-12, "sd = {sd}");
+    }
 
     struct Buf([u8; 96], usize);
     impl Write for Buf {
