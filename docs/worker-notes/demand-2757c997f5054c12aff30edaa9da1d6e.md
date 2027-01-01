@@ -4,3 +4,4 @@ Record actual command results, retain source limits, and update only review docu
 The full gate is reserved for factory merge tests under the session rules.
 Read all three verification documents; current table has three source limits and contradictory historical prose. Started focused Rust replay and checked oracle availability.
 - 2027-01-01T07:36:26Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-2757c997f5054c12aff30edaa9da1d6e.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv.
+Base Rust suite passed 13 tests and doctests passed 167. Grade regression failed on stale dispositions; rewrote current report and open-only followups. Fresh regeneration completed, but exact artifact comparison failed; inspect differences and replay. mw-test misdispatches Rust/Python selection, so direct named commands are required.
