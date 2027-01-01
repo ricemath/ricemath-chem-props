@@ -10,12 +10,14 @@ from ._number_dispatch import _wrap
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-# name: (parameters, argument kinds, ratio mode, C ratio entry available)
+# name: (parameters, argument kinds, ratio mode, C ratio entry, f32, integer)
 _FORMS = {
     "cg_tc": (
         ("sum",),
         ("real",),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: cg_tc_ratio, cg_tc_i64
@@ -24,12 +26,16 @@ _FORMS = {
         ("real",),
         "rounded",
         True,
+        True,
+        True,
     ),
     # C entries: cg_pc_ratio, cg_pc_i64
     "cg_vc": (
         ("sum",),
         ("real",),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: cg_vc_ratio, cg_vc_i64
@@ -38,12 +44,16 @@ _FORMS = {
         ("real",),
         "rounded",
         True,
+        True,
+        True,
     ),
     # C entries: cg_tb_ratio, cg_tb_i64
     "cg_tm": (
         ("sum",),
         ("real",),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: cg_tm_ratio, cg_tm_i64
@@ -52,12 +62,16 @@ _FORMS = {
         ("real",),
         "rounded",
         True,
+        True,
+        True,
     ),
     # C entries: cg_omega_ratio, cg_omega_i64
     "rackett_volume": (
         ("tc", "pc", "zra", "t"),
         ("real", "real", "real", "real"),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: rackett_volume_ratio, rackett_volume_i64
@@ -66,12 +80,16 @@ _FORMS = {
         ("real", "real", "real", "real", "real"),
         "rounded",
         True,
+        True,
+        True,
     ),
     # C entries: rackett_volume_ref_ratio, rackett_volume_ref_i64
     "costald_volume": (
         ("tc", "v_star", "omega", "t"),
         ("real", "real", "real", "real"),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: costald_volume_ratio, costald_volume_i64
@@ -80,107 +98,143 @@ _FORMS = {
         ("array", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "dippr_101": (
         ("c", "t"),
         ("array", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "dippr_102": (
         ("c", "t"),
         ("array", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "dippr_104": (
         ("c", "t"),
         ("array", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "dippr_105": (
         ("c", "t"),
         ("array", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "dippr_106": (
         ("c", "tc", "t"),
         ("array", "real", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "dippr_107": (
         ("c", "t"),
         ("array", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "group_sum": (
         ("counts", "values"),
         ("array", "array"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "wagner_temperature": (
         ("coef", "tc", "pc", "p", "t_lo", "t_hi"),
         ("array", "real", "real", "real", "real", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "wagner36_temperature": (
         ("coef", "tc", "pc", "p", "t_lo", "t_hi"),
         ("array", "real", "real", "real", "real", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "dippr_100_temperature": (
         ("c", "y", "t_lo", "t_hi"),
         ("array", "real", "real", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "dippr_101_temperature": (
         ("c", "y", "t_lo", "t_hi"),
         ("array", "real", "real", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "dippr_102_temperature": (
         ("c", "y", "t_lo", "t_hi"),
         ("array", "real", "real", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "dippr_104_temperature": (
         ("c", "y", "t_lo", "t_hi"),
         ("array", "real", "real", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "dippr_105_temperature": (
         ("c", "y", "t_lo", "t_hi"),
         ("array", "real", "real", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "dippr_107_temperature": (
         ("c", "y", "t_lo", "t_hi"),
         ("array", "real", "real", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "dippr_106_temperature": (
         ("c", "tc", "y", "t_lo", "t_hi"),
         ("array", "real", "real", "real", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "joback_tb": (
         ("sum",),
         ("real",),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: joback_tb_ratio, joback_tb_i64
@@ -189,12 +243,16 @@ _FORMS = {
         ("real",),
         "rounded",
         True,
+        True,
+        True,
     ),
     # C entries: joback_tm_ratio, joback_tm_i64
     "joback_tc": (
         ("tb", "sum"),
         ("real", "real"),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: joback_tc_ratio, joback_tc_i64
@@ -203,12 +261,16 @@ _FORMS = {
         ("real", "real"),
         "rounded",
         True,
+        True,
+        True,
     ),
     # C entries: joback_pc_ratio, joback_pc_i64
     "joback_vc": (
         ("sum",),
         ("real",),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: joback_vc_ratio, joback_vc_i64
@@ -217,12 +279,16 @@ _FORMS = {
         ("real",),
         "rounded",
         True,
+        True,
+        True,
     ),
     # C entries: joback_hf_ratio, joback_hf_i64
     "joback_gf": (
         ("sum",),
         ("real",),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: joback_gf_ratio, joback_gf_i64
@@ -231,12 +297,16 @@ _FORMS = {
         ("real",),
         "rounded",
         True,
+        True,
+        True,
     ),
     # C entries: joback_hvap_ratio, joback_hvap_i64
     "joback_hfus": (
         ("sum",),
         ("real",),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: joback_hfus_ratio, joback_hfus_i64
@@ -245,23 +315,31 @@ _FORMS = {
         ("array", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "joback_viscosity": (
         ("mw", "sums", "t"),
         ("real", "array", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "record_eval": (
         ("record", "t"),
         ("record", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "lydersen_tc": (
         ("tb", "sum"),
         ("real", "real"),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: lydersen_tc_ratio, lydersen_tc_i64
@@ -270,12 +348,16 @@ _FORMS = {
         ("real", "real"),
         "rounded",
         True,
+        True,
+        True,
     ),
     # C entries: lydersen_pc_ratio, lydersen_pc_i64
     "lydersen_vc": (
         ("sum",),
         ("real",),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: lydersen_vc_ratio, lydersen_vc_i64
@@ -284,23 +366,31 @@ _FORMS = {
         ("array", "array"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "kay_pc": (
         ("x", "pc"),
         ("array", "array"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "kay_omega": (
         ("x", "omega"),
         ("array", "array"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "lorentz_sigma": (
         ("sigma_i", "sigma_j"),
         ("real", "real"),
         "exact",
+        True,
+        True,
         True,
     ),
     # C entries: lorentz_sigma_ratio, lorentz_sigma_i64
@@ -309,6 +399,8 @@ _FORMS = {
         ("real", "real", "real"),
         "rounded",
         True,
+        True,
+        True,
     ),
     # C entries: berthelot_epsilon_ratio, berthelot_epsilon_i64
     "nasa7_cp_r": (
@@ -316,59 +408,79 @@ _FORMS = {
         ("array", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "nasa7_h_rt": (
         ("a", "t"),
         ("array", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "nasa7_s_r": (
         ("a", "t"),
         ("array", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "nasa9_cp_r": (
         ("a", "t"),
         ("array", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "nasa9_h_rt": (
         ("a", "t"),
         ("array", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "nasa9_s_r": (
         ("a", "t"),
         ("array", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "shomate_cp": (
         ("c", "t"),
         ("array", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "shomate_enthalpy": (
         ("c", "t"),
         ("array", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "shomate_entropy": (
         ("c", "t"),
         ("array", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "letsou_stiel_viscosity": (
         ("tc", "pc", "omega", "mw", "t"),
         ("real", "real", "real", "real", "real"),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: letsou_stiel_viscosity_ratio, letsou_stiel_viscosity_i64
@@ -377,12 +489,16 @@ _FORMS = {
         ("real", "real", "real", "real"),
         "rounded",
         True,
+        True,
+        True,
     ),
     # C entries: chapman_enskog_viscosity_ratio, chapman_enskog_viscosity_i64
     "sato_riedel_conductivity": (
         ("tc", "tb", "mw", "t"),
         ("real", "real", "real", "real"),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: sato_riedel_conductivity_ratio, sato_riedel_conductivity_i64
@@ -391,12 +507,16 @@ _FORMS = {
         ("real", "real", "real"),
         "rounded",
         True,
+        True,
+        True,
     ),
     # C entries: eucken_conductivity_ratio, eucken_conductivity_i64
     "eucken_modified_conductivity": (
         ("mw", "cv", "eta"),
         ("real", "real", "real"),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: eucken_modified_conductivity_ratio, eucken_modified_conductivity_i64
@@ -405,12 +525,16 @@ _FORMS = {
         ("real", "real", "real", "real"),
         "rounded",
         True,
+        True,
+        True,
     ),
     # C entries: antoine_pressure_ratio, antoine_pressure_i64
     "antoine_temperature": (
         ("a", "b", "c", "p"),
         ("real", "real", "real", "real"),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: antoine_temperature_ratio, antoine_temperature_i64
@@ -419,17 +543,23 @@ _FORMS = {
         ("array", "real", "real", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "wagner36_pressure": (
         ("coef", "tc", "pc", "t"),
         ("array", "real", "real", "real"),
         "rounded",
         False,
+        True,
+        True,
     ),
     "lee_kesler_pressure": (
         ("tc", "pc", "omega", "t"),
         ("real", "real", "real", "real"),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: lee_kesler_pressure_ratio, lee_kesler_pressure_i64
@@ -438,12 +568,16 @@ _FORMS = {
         ("real", "real", "real", "real"),
         "rounded",
         True,
+        True,
+        True,
     ),
     # C entries: ambrose_walton_pressure_ratio, ambrose_walton_pressure_i64
     "acentric_factor": (
         ("pc", "psat"),
         ("real", "real"),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: acentric_factor_ratio, acentric_factor_i64
@@ -452,12 +586,16 @@ _FORMS = {
         ("real", "real", "real"),
         "rounded",
         True,
+        True,
+        True,
     ),
     # C entries: lee_kesler_acentric_ratio, lee_kesler_acentric_i64
     "watson_enthalpy": (
         ("tc", "t_ref", "h_ref", "n", "t"),
         ("real", "real", "real", "real", "real"),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: watson_enthalpy_ratio, watson_enthalpy_i64
@@ -466,6 +604,8 @@ _FORMS = {
         ("real", "real", "real"),
         "rounded",
         True,
+        True,
+        True,
     ),
     # C entries: pitzer_enthalpy_ratio, pitzer_enthalpy_i64
     "riedel_enthalpy": (
@@ -473,12 +613,16 @@ _FORMS = {
         ("real", "real", "real"),
         "rounded",
         True,
+        True,
+        True,
     ),
     # C entries: riedel_enthalpy_ratio, riedel_enthalpy_i64
     "chen_enthalpy": (
         ("tc", "pc", "tb"),
         ("real", "real", "real"),
         "rounded",
+        True,
+        True,
         True,
     ),
     # C entries: chen_enthalpy_ratio, chen_enthalpy_i64
@@ -488,5 +632,5 @@ _FORMS = {
 def _install(functions: dict[str, Callable[..., object]]) -> None:
     """Install the generated forms without adding public names."""
     original = functions.copy()
-    for name, (params, kinds, mode, c_ratio) in _FORMS.items():
-        functions[name] = _wrap(name, (params, kinds, mode, c_ratio), original)
+    for name, form in _FORMS.items():
+        functions[name] = _wrap(name, form, original)

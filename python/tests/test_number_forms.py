@@ -22,7 +22,9 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[2]
-ROWS = list(csv.DictReader((ROOT / "docs/number-forms.tsv").open(), delimiter="\t"))
+ROWS = list(
+    csv.DictReader((ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t")
+)
 CASES = [row for row in ROWS if row["function"] in _FORMS]
 
 
@@ -81,11 +83,14 @@ def test_metadata_coverage() -> None:
         if row["f64"] == "-":
             continue
         if name not in _FORMS:
-            assert name in page and "output-buffer API" in page
+            assert name in page
+            assert "output-buffer API" in page
             continue
         assert callable(getattr(pkg, name))
         assert callable(getattr(pkg, name + "_f32"))
         assert _FORMS[name][2] == row["ratio"]
+        assert _FORMS[name][4] == (row["f32"] != "-")
+        assert _FORMS[name][5] == (row["integer"] != "-")
     assert not any(name.endswith(("_ratio", "_i64")) for name in pkg.__all__)
 
 
@@ -143,10 +148,7 @@ def test_zero_denominator_and_c_ratio_range() -> None:
 
 def test_f32_range_and_dispatch() -> None:
     """Given float32 inputs, when called, then the single backend runs and overflow fails."""
-    plain = pkg.joback_tb
-    single = pkg.joback_tb_f32
-    with patch.dict(vars(pkg), {"joback_tb_f32": single}):
-        assert _bits(plain(np.float32(12.5))) == _bits(single(12.5))
+    assert _bits(pkg.joback_tb(np.float32(12.5))) == _bits(pkg.joback_tb_f32(12.5))
     with pytest.raises((pkg.ChemPropsError, ValueError, OverflowError)):
         pkg.joback_tb_f32(1e40)
     with np.errstate(over="ignore"):

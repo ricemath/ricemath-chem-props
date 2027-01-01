@@ -70,8 +70,11 @@ def _exact_call(name: str, args: list[object], *, exact: bool) -> object:
         error_type = getattr(sys.modules[__package__], type(error).__name__)
         if error_type is type(error):
             raise
-        public_error = error_type(str(error))
-        public_error.__dict__.update(vars(error))
+        fields = {
+            field: getattr(error, field)
+            for field in ("expected", "found", "index", "expected_value", "found_value")
+        }
+        public_error = error_type(error.status, error.name, error.reason, **fields)
         raise public_error from error
     return Fraction(output.num, output.den) if exact else output.value
 
@@ -101,13 +104,13 @@ def _converted(args: tuple[object, ...], kinds: tuple[str, ...]) -> list[object]
 
 def _wrap(
     name: str,
-    form: tuple[tuple[str, ...], tuple[str, ...], str, bool],
+    form: tuple[tuple[str, ...], tuple[str, ...], str, bool, bool, bool],
     functions: Mapping[str, Callable[..., object]],
 ) -> Callable[..., object]:
     """Keep the original signature and plain backend, selecting a form only when needed."""
-    params, kinds, mode, c_ratio = form
+    params, kinds, mode, c_ratio, f32, integer = form
     plain = functions[name]
-    single = functions[name + "_f32"]
+    single = functions[name + "_f32"] if f32 else None
     signature = inspect.Signature(
         [inspect.Parameter(param, inspect.Parameter.POSITIONAL_OR_KEYWORD) for param in params]
     )
@@ -121,10 +124,16 @@ def _wrap(
             msg = "bool is not a real input"
             raise TypeError(msg)
         if values and all(_is_float32(value) for value in values):
+            if single is None:
+                msg = f"{name} has no f32 form"
+                raise TypeError(msg)
             return single(*arguments)
         has_exact = any(isinstance(value, (int, Fraction)) for value in values)
         if not has_exact:
             return plain(*args, **kwargs)
+        if mode == "-" or (not integer and any(isinstance(value, int) for value in values)):
+            msg = f"{name} has no form for these exact inputs"
+            raise TypeError(msg)
         # A float beside exact inputs selects the plain path after checking integers.
         if all(isinstance(value, (int, Fraction)) for value in values) and c_ratio:
             if mode != "exact":

@@ -34,7 +34,7 @@ def generate() -> str:
         "if TYPE_CHECKING:",
         "    from collections.abc import Callable",
         "",
-        "# name: (parameters, argument kinds, ratio mode, C ratio entry available)",
+        "# name: (parameters, argument kinds, ratio mode, C ratio entry, f32, integer)",
         "_FORMS = {",
     ]
     for row in rows:
@@ -52,7 +52,14 @@ def generate() -> str:
         lines.append(f'    "{name}": (')
         lines.extend(
             "        " + repr(value).replace("'", '"') + ","
-            for value in (params, kinds, row["ratio"], available)
+            for value in (
+                params,
+                kinds,
+                row["ratio"],
+                available,
+                row["f32"] != "-",
+                row["integer"] != "-",
+            )
         )
         lines.append("    ),")
         if available:
@@ -64,8 +71,8 @@ def generate() -> str:
         "def _install(functions: dict[str, Callable[..., object]]) -> None:",
         '    """Install the generated forms without adding public names."""',
         "    original = functions.copy()",
-        "    for name, (params, kinds, mode, c_ratio) in _FORMS.items():",
-        "        functions[name] = _wrap(name, (params, kinds, mode, c_ratio), original)",
+        "    for name, form in _FORMS.items():",
+        "        functions[name] = _wrap(name, form, original)",
         "",
     ]
     return "\n".join(lines)
