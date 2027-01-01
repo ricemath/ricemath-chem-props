@@ -148,7 +148,8 @@ static int32_t reference_record(const double *a, double *out) {
 #define REF_qb5(core, a, n, out) core((a) + 0, (a)[5], (out), NULL)
 #define REF_qb4(core, a, n, out) core((a) + 0, (a)[4], (out), NULL)
 #define REF_qbb5(core, a, n, out) core((a) + 0, (a)[5], (a)[6], (out), NULL)
-#define REF_version(core, a, n, out) (rm_chemprops_version() == NULL ? RM_CHEMPROPS_UNKNOWN_ERROR : RM_CHEMPROPS_OK)
+/* Text is checked in version_udf; use the text adapter's numeric placeholder here. */
+#define REF_version(core, a, n, out) (core() == NULL ? RM_CHEMPROPS_UNKNOWN_ERROR : REF_text(core, a, n, out))
 #define REF_bb(core, a, n, out) core((a)[0], (a)[1], (out), NULL)
 #define REF_bqb2(core, a, n, out) core((a)[0], (a) + 1, (a)[3], (out), NULL)
 #define REF_qb7(core, a, n, out) core((a) + 0, (a)[7], (out), NULL)
