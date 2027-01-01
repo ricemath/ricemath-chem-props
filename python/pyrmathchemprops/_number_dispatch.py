@@ -10,7 +10,7 @@ import math
 import sys
 from collections.abc import Iterable
 from fractions import Fraction
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from ._abi import Detail
 
@@ -116,6 +116,14 @@ def _exact_call(name: str, args: list[object], *, exact: bool) -> object:
     return Fraction(output.num, output.den) if isinstance(output, _Ratio) else output.value
 
 
+def _array(value: object) -> Iterable[object]:
+    """Validate the iterable boundary before reading numeric elements."""
+    if not isinstance(value, Iterable):
+        msg = "array inputs must be iterable"
+        raise TypeError(msg)
+    return value
+
+
 def _values(args: tuple[object, ...], kinds: tuple[str, ...]) -> list[object]:
     """Read the real arguments, including sequence elements but excluding records and text."""
     result = []
@@ -123,7 +131,7 @@ def _values(args: tuple[object, ...], kinds: tuple[str, ...]) -> list[object]:
         if kind == "real":
             result.append(value)
         elif kind == "array":
-            result.extend(cast(Iterable[object], value))
+            result.extend(_array(value))
     return result
 
 
@@ -132,7 +140,7 @@ def _converted(args: tuple[object, ...], kinds: tuple[str, ...]) -> list[object]
     return [
         _checked(value)
         if kind == "real"
-        else [_checked(item) for item in cast(Iterable[object], value)]
+        else [_checked(item) for item in _array(value)]
         if kind == "array"
         else value
         for value, kind in zip(args, kinds, strict=True)

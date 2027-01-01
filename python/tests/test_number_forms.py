@@ -6,6 +6,7 @@ from __future__ import annotations
 import ast
 import csv
 import inspect
+import operator
 import struct
 import sys
 from fractions import Fraction
@@ -49,7 +50,7 @@ def _bits(value: float) -> bytes:
     return struct.pack("d", value)
 
 
-@pytest.mark.parametrize("row", CASES, ids=lambda row: row["function"])
+@pytest.mark.parametrize("row", CASES, ids=operator.itemgetter("function"))
 @pytest.mark.parametrize("form", ["plain", "f32", "ratio", "integer"])
 def test_each_example(row: dict[str, str], form: str) -> None:
     """Given each metadata example, when a form runs, then it agrees with its native form."""
