@@ -1,0 +1,14 @@
+src/batch.rs
+src/batch/kernel.rs
+src/compound.rs
+src/dippr.rs
+src/error.rs
+src/groups.rs
+src/inverse.rs
+src/loader.rs
+src/nasa.rs
+src/number.rs
+src/simd/aarch64.rs
+src/simd/mod.rs
+src/simd/x86_64.rs
+src/vapor.rs

@@ -3932,6 +3932,10 @@ Use positive absolute temperatures. The exception is Antoine: its temperature fo
 
 ## Number types
 
+The plain form `name` takes `f64`. The `name_f32` form takes `f32` and rounds one time at the result. The `name_u` form takes measured numbers with uncertainty. The `name_ratio` form takes integers and exact ratios. A ratio result is exact when the function's formula uses only addition, subtraction, multiplication and division and the result fits in `Fraction`; otherwise it returns the `f64` result. A 64-bit integer that `f64` cannot hold exactly is an error. The complete list is in `docs/number-forms.tsv`.
+
+For example, `antoine_pressure(4.5_f64, 1500.0, -60.0, 400.0)` returns `Ok(1.2252798573828638)`. Its `_f32` form returns the once-rounded `f32` value `1.2252799`. Its `_u` form returns the measured result `1.2252798573828638 +/- 0.05645784003739876`. For exact arithmetic, `lorentz_sigma_ratio(3_i32, 4_i64)` returns `Ok(Fraction { numerator: 7, denominator: 2 })`.
+
 The sealed `Float` trait gives `f32` and `f64`. Each function computes in `f64` and rounds once to the type that you ask for. A result that `f64` can hold may give `NoValue` in `f32`. `parse_record` stores `f64` coefficients. `record_eval` accepts either type. All transcendental functions use `libm`. The core allocates nothing. No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 
 ## Accuracy

@@ -1,0 +1,2 @@
+- Add a standard-library exact-number checker with lexical self-tests and a gate step; scope its first run to 14 existing handwritten Rust files without changing library values.
+- Document exact-number arithmetic, citation and exception marks, and the 11 source files left for later work.
