@@ -12,6 +12,7 @@ the shell reports an error.
 import asyncio
 import os
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -58,7 +59,7 @@ TOGETHER = re.compile(
 )
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "AGENTS.md", "README.md")
 STEP = re.compile(r'^step "([^"]*)"')
-PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
+PATH = re.compile(r"^(export )?PATH(?:_BEFORE_\w+)?=", re.MULTILINE)
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
@@ -200,6 +201,16 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         if i in out and (shared or any(uses(later, name) for name in names(body) - {"PATH"})):
             out.remove(i)
     short = "".join(paths.get(i, "") if i in out else body for i, (_, body) in enumerate(parts))
+    # Parts run in their own shell, so they have no setup dependencies on later steps.
+    skipped_parts = sorted(
+        shlex.quote(path.relative_to(ROOT).as_posix())
+        for path in (ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")
+        if owner(path.relative_to(ROOT).as_posix()) not in {None, "", *langs}
+    )
+    if skipped_parts:
+        loop = "for part in tools/gate.d/[0-9][0-9]-*.sh; do\n"
+        guard = '    case "$part" in ' + "|".join(skipped_parts) + ") continue ;; esac\n"
+        short = short.replace(loop, loop + guard)
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
         parts[i][0] for i in sorted(out) if parts[i][0]
     ]
