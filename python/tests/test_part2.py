@@ -246,7 +246,10 @@ def test_status_exception_classes(
     _ok(err.kind == kind)
     _ok(err.position == (position_byte - 1 if position_byte else None))
     _ok((err.name, err.reason) == ("input", "invented failure"))
-    _ok(err.kind_name == {1: "invalid_input", 2: "no_value", 3: "null_pointer", 4: "panic"}.get(kind, "unknown"))
+    _ok(
+        err.kind_name
+        == {1: "invalid_input", 2: "no_value", 3: "null_pointer", 4: "panic"}.get(kind, "unknown")
+    )
 
 
 def test_success_status_returns() -> None:
