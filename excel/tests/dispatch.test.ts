@@ -75,7 +75,7 @@ await test("Given wrapper failures, when called, then Excel kinds and details su
 });
 
 const gate = readFileSync("tools/gate.sh", "utf8");
-const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+const excelGate = gate.slice(gate.indexOf('step "Excel: functions.json'));
 
 function excelSnapshot(): string[] {
   return readdirSync("excel", { recursive: true, withFileTypes: true })
@@ -89,17 +89,29 @@ function excelSnapshot(): string[] {
 
 await test("Given missing tools, when Excel gate runs, then it fails and files stay unchanged", (): void => {
   const before = excelSnapshot();
-  const result = spawnSync("bash", ["-eu"], {
-    input: `set -o pipefail
-${excelGate
-  .slice(0, excelGate.indexOf("XLL_CC="))
-  .replace('require_tool "$tool"', 'fail "required tool $tool is not installed"')}`,
-    encoding: "utf8",
-    timeout: 10000,
-  });
-  assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.match(result.stderr, /required tool c\+\+ is not installed/);
-  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
+  const folder = mkdtempSync(join(tmpdir(), "chemprops-excel-tools-"));
+  const modules = join(folder, "node_modules");
+  mkdirSync(modules);
+  mkdirSync(join(modules, "typescript-eslint"));
+  try {
+    // Use the gate helpers and the Excel lint step without running unrelated gate setup.
+    const helpers = gate.slice(gate.indexOf("step() {"), gate.indexOf("# Report all absent"));
+    const lintStep = excelGate.split('step "Excel: eslint')[1]?.split('step "Excel: manifest')[0];
+    assert.ok(lintStep);
+    const result = spawnSync("/bin/bash", ["-eu"], {
+      input: `set -o pipefail\n${helpers}\nstep "Excel: eslint${lintStep}`,
+      env: { ...process.env, PATH: folder, JS_TOOLS: folder },
+      encoding: "utf8",
+      timeout: 1000,
+    });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /MISSING TOOL: eslint/);
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
+  } finally {
+    rmdirSync(join(modules, "typescript-eslint"));
+    rmdirSync(modules);
+    rmdirSync(folder);
+  }
   assert.deepEqual(excelSnapshot(), before);
 });
 

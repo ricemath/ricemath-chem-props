@@ -25,7 +25,11 @@ fn measured_python_inputs_follow_the_plain_first_rules() {
         .env("RICEMATH_CHEM_PROPS_LIB", lib)
         .output();
     let Ok(output) = output else {
-        eprintln!("SKIP: python3 cannot start");
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: python3"
+        );
+        eprintln!("Package-only check omitted: python3");
         return;
     };
     let text = String::from_utf8_lossy(&output.stdout);

@@ -63,7 +63,11 @@ fn given_the_generator_when_checked_then_files_are_current() {
         .args(["-I", "tools/matlab/gen_mex.py", "--check"])
         .output()
     else {
-        println!("SKIPPED: no python3");
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: python3"
+        );
+        eprintln!("Package-only check omitted: python3");
         return;
     };
     assert!(

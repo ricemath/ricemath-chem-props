@@ -1,0 +1,1 @@
+- Fix the Excel missing-tool regression shell input, keep R tools from overriding the system C compiler, and check the GnuCOBOL C toolchain during gate preflight.

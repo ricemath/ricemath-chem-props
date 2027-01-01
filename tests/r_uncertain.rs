@@ -53,7 +53,11 @@ fn uncertain_r_inputs_follow_the_plain_first_rules() {
         .env("RICEMATH_CHEM_PROPS_INCLUDE", root.join("capi/include"))
         .output();
     let Ok(install) = install else {
-        eprintln!("SKIP: R cannot start");
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: R"
+        );
+        eprintln!("Package-only check omitted: R");
         return;
     };
     assert!(install.status.success(), "{install:?}");

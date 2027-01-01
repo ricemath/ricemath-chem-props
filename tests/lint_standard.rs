@@ -15,7 +15,13 @@ fn exceptions(source: &str) -> Option<(usize, String)> {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .map_err(|error| eprintln!("SKIP: python3 cannot start: {error}"))
+        .map_err(|error| {
+            assert!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+                "MISSING TOOL: python3: {error}"
+            );
+            eprintln!("Package-only check omitted: python3: {error}");
+        })
         .ok()?;
     child
         .stdin
@@ -36,6 +42,12 @@ fn checker(arguments: &[&str]) -> Option<Output> {
         .args(["-I", "tools/parts.py", "--write"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
+        .map_err(|error| {
+            assert!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+                "MISSING TOOL: python3: {error}"
+            );
+        })
         .ok()?;
     assert!(joined.status.success(), "{joined:?}");
     Command::new("python3")
@@ -43,7 +55,13 @@ fn checker(arguments: &[&str]) -> Option<Output> {
         .args(arguments)
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
-        .map_err(|error| eprintln!("SKIP: python3 cannot start: {error}"))
+        .map_err(|error| {
+            assert!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+                "MISSING TOOL: python3: {error}"
+            );
+            eprintln!("Package-only check omitted: python3: {error}");
+        })
         .ok()
 }
 

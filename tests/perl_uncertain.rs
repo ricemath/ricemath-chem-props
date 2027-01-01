@@ -13,12 +13,20 @@ fn given_stubbed_ffi_when_perl_test_runs_then_it_passes() {
         .args(["-Iperl/lib", "perl/t/12-uncertain.t"])
         .output()
     else {
-        println!("SKIPPED: no perl");
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: perl"
+        );
+        eprintln!("Package-only check omitted: perl");
         return;
     };
     let text = String::from_utf8_lossy(&out.stdout);
     if !out.status.success() && String::from_utf8_lossy(&out.stderr).contains("Test2/V0") {
-        println!("SKIPPED: no Test2::V0");
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: Perl module Test2::V0"
+        );
+        eprintln!("Package-only check omitted: Perl module Test2::V0");
         return;
     }
     assert!(out.status.success(), "{text}");

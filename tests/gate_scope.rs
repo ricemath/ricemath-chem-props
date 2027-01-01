@@ -18,7 +18,11 @@ fn gate_scope_self_test_passes() {
         .current_dir(root)
         .output()
     else {
-        eprintln!("SKIP gate_scope: python3 is not installed");
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: python3"
+        );
+        eprintln!("Package-only check omitted: python3");
         return;
     };
     let text = String::from_utf8_lossy(&output.stdout);
