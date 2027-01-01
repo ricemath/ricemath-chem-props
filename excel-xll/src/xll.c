@@ -127,10 +127,10 @@ static XLOPER12 *qbbbbb4(Core_qbbbbb4 core, ARG_qbbbbb4) { double value = 0; Vec
 typedef const char *(*Version)(void);
 static XLOPER12 *version(Version core, int unused) {
     static _Thread_local XCHAR buffer[64]; static _Thread_local XLOPER12 cell; (void)unused;
-    const char *text = core(); size_t length = text == NULL ? 0 : strlen(text);
-    if (text == NULL || length >= sizeof buffer / sizeof buffer[0]) { return finish(RM_CHEMPROPS_UNKNOWN_ERROR, 0); }
+    const char *value = core(); size_t length = value == NULL ? 0 : strlen(value);
+    if (value == NULL || length >= sizeof buffer / sizeof buffer[0]) { return finish(RM_CHEMPROPS_UNKNOWN_ERROR, 0); }
     buffer[0] = (XCHAR)length;
-    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)text[i]; }
+    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)value[i]; }
     cell = (XLOPER12){.val.str = buffer, .xltype = xltypeStr}; return &cell;
 }
 #define ARG_scalar double input
