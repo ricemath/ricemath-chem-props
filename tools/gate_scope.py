@@ -231,21 +231,44 @@ def self_test() -> int:
         f"{files}: wrong languages"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
+            (["capi/src/lib.rs"], None),
+            (["unknown/file"], None),
+            (["tools/gate.d/64-language-gate-tools.sh"], None),
+            (["tools/lint/ruff.toml"], None),
+            (["CHANGELOG.md"], set()),
+            (["AGENTS.md", "README.md", "docs/design.md"], set()),
+            (["tests/vapor.rs"], {"rust"}),
+            (["tools/gate.d/65-php.sh"], {"php"}),
+            (["tools/language_gaps/php.txt"], {"php"}),
+            (["tools/lint/php.toml"], {"php"}),
+            (["kotlin/Main.kt"], {"kotlin", "java"}),
+            (["excel-xll/src/main.c"], {"xll", "excel", "wasm"}),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
         )
         if kept(files) != want
     ]
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
+    for lang in (*LANGUAGES, "rust", ""):
+        selected = {lang} if lang else set()
+        short, left_out = shorten(text, selected)
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
         if any(language(title) == lang for title in left_out):
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+        if "Python lint v1" in left_out or any(
+            title.startswith(("repository basics:", "user pages:", "languages:"))
+            for title in left_out
+        ):
+            errors.append(f"{lang}: a repository check is left out")
+        if lang == "rust" and "cargo test" in left_out:
+            errors.append("rust: its tests are left out")
+        if lang in {"rust", ""} and any(
+            language(title) for title, _ in sections(short)
+        ):
+            errors.append(f"{lang}: an unrelated language step stays")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 

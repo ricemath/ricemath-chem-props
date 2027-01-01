@@ -3,3 +3,4 @@ Add focused Rust regression coverage before changing scope classification.
 Keep merge behavior intact; run focused checks only, as required by this packet.
 Initial inspection found unknown-path fallback for tests, language tooling and ordinary documentation; regression coverage will exercise selection and retained repository checks.
 Added four Rust Given/When/Then regressions. mw-test default selection passed an unsupported collect-only flag to cargo; rerunning the explicitly named target with --full.
+All four new regressions failed on the base as expected. Implemented tests-only Rust scope, neutral documents, language-owned tooling, and retention of repository Python lint; expanded the built-in self-test.
