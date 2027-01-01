@@ -11,6 +11,9 @@ import sys
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
+from ._errors import ChemPropsError, check
+from ._native import LIB, Detail
+
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
@@ -33,6 +36,8 @@ def _checked(value: object) -> object:
     if isinstance(value, bool):
         msg = "bool is not a real input"
         raise TypeError(msg)
+    if isinstance(value, Fraction) and value.denominator == 1:
+        value = value.numerator
     if isinstance(value, int):
         rounded = float(value)
         if not math.isfinite(rounded) or int(rounded) != value:
@@ -52,9 +57,6 @@ def _ratio(value: int | Fraction) -> _Ratio:
 
 def _exact_call(name: str, args: list[object], *, exact: bool) -> object:
     """Call the C ratio entry, including its domain and overflow checks."""
-    from ._errors import check
-    from ._native import LIB, Detail
-
     function = getattr(LIB, f"rm_chemprops_{name}_ratio")
     output_type = _Ratio if exact else ctypes.c_double
     function.argtypes = [_Ratio] * len(args) + [ctypes.POINTER(output_type), ctypes.POINTER(Detail)]
@@ -62,7 +64,15 @@ def _exact_call(name: str, args: list[object], *, exact: bool) -> object:
     output = output_type()
     detail = Detail()
     ratios = [_ratio(value) for value in args]
-    check(function(*ratios, ctypes.byref(output), ctypes.byref(detail)), detail)
+    try:
+        check(function(*ratios, ctypes.byref(output), ctypes.byref(detail)), detail)
+    except ChemPropsError as error:
+        error_type = getattr(sys.modules[__package__], type(error).__name__)
+        if error_type is type(error):
+            raise
+        public_error = error_type(str(error))
+        public_error.__dict__.update(vars(error))
+        raise public_error from error
     return Fraction(output.num, output.den) if exact else output.value
 
 
@@ -80,26 +90,27 @@ def _values(args: tuple[object, ...], kinds: tuple[str, ...]) -> list[object]:
 def _converted(args: tuple[object, ...], kinds: tuple[str, ...]) -> list[object]:
     """Keep nonnumeric arguments intact and check every numeric element."""
     return [
-        _checked(value) if kind == "real" else
-        [_checked(item) for item in value] if kind == "array" else value
+        _checked(value)
+        if kind == "real"
+        else [_checked(item) for item in value]
+        if kind == "array"
+        else value
         for value, kind in zip(args, kinds, strict=True)
     ]
 
 
 def _wrap(
     name: str,
-    params: tuple[str, ...],
-    kinds: tuple[str, ...],
-    mode: str,
-    c_ratio: bool,
+    form: tuple[tuple[str, ...], tuple[str, ...], str, bool],
     functions: Mapping[str, Callable[..., object]],
 ) -> Callable[..., object]:
     """Keep the original signature and plain backend, selecting a form only when needed."""
+    params, kinds, mode, c_ratio = form
     plain = functions[name]
     single = functions[name + "_f32"]
-    signature = inspect.Signature([
-        inspect.Parameter(param, inspect.Parameter.POSITIONAL_OR_KEYWORD) for param in params
-    ])
+    signature = inspect.Signature(
+        [inspect.Parameter(param, inspect.Parameter.POSITIONAL_OR_KEYWORD) for param in params]
+    )
 
     @functools.wraps(plain)
     def dispatch(*args: object, **kwargs: object) -> object:

@@ -1,0 +1,1 @@
+- Python chooses single precision, checked integer and ratio forms through existing function names; exact scalar results use Fraction. Generated coverage and edge tests preserve plain fixture results.
