@@ -11,6 +11,9 @@
   "files": [
     "chem-props.js",
     "chem-props.d.ts",
+    "number-forms.js",
+    "number-forms.d.ts",
+    "number-runtime.js",
     "chem-props.wasm",
     "README.md",
     "LICENSE-MIT",
