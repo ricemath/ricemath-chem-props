@@ -1,2 +1,3 @@
 - Python chooses single precision, checked integer and ratio forms through existing function names; exact scalar results use Fraction. Generated coverage and edge tests preserve plain fixture results.
 - Preserve backend parameter and return annotations when selecting Python number forms, including measured-input calls.
+- Use one zero-membership check for uncertainty correlations so the Python package passes refurb.
