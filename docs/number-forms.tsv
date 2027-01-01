@@ -20,7 +20,7 @@ dippr	dippr_104	yes	native	yes	rounded	yes		&[1.0_f64, 0.0, 0.0, 0.0, 0.0], 300.
 dippr	dippr_105	yes	native	yes	rounded	yes		&[1.0_f64, 2.0, 600.0, 0.3], 300.0	
 dippr	dippr_106	yes	native	yes	rounded	yes		&[2.0_f64, 0.5, 0.0, 0.0, 0.0], 600.0, 300.0	
 dippr	dippr_107	yes	native	yes	rounded	yes		&[1.0_f64, 1.0, 1.0, 1.0, 1.0], 300.0	
-groups	group_sum	yes	native	-	rounded	yes		&[2.0_f64, 1.0], &[0.25, -0.125]	uncertain: to do
+groups	group_sum	yes	native	yes	rounded	yes		&[2.0_f64, 1.0], &[0.25, -0.125]	
 inverse	wagner_temperature	yes	native	yes	rounded	yes		&[-1.0, 0.0, 0.0, 0.0], 600.0, 1.0, 1.0, 300.0, 600.0	
 inverse	wagner36_temperature	yes	native	yes	rounded	yes		&[-1.0, 0.0, 0.0, 0.0], 600.0, 1.0, 1.0, 300.0, 600.0	
 inverse	dippr_100_temperature	yes	native	yes	rounded	yes		&[0.0, 1.0, 0.0, 0.0, 0.0], 400.0, 300.0, 500.0	
@@ -46,9 +46,9 @@ loader	record_eval	yes	native	yes	rounded	yes		&crate::loader::parse_record("dem
 lydersen	lydersen_tc	yes	native	yes	rounded	yes		300.0_f64, 0.25	
 lydersen	lydersen_pc	yes	native	yes	rounded	yes		44.0_f64, 0.2	
 lydersen	lydersen_vc	yes	native	yes	rounded	yes		20.0_f64	
-mixture	kay_tc	yes	native	-	rounded	yes		&[0.25_f64, 0.75], &[400.0, 600.0]	uncertain: to do
-mixture	kay_pc	yes	native	-	rounded	yes		&[0.5_f64, 0.5], &[4.0e6, 6.0e6]	uncertain: to do
-mixture	kay_omega	yes	native	-	rounded	yes		&[0.5_f64, 0.5], &[0.1, 0.3]	uncertain: to do
+mixture	kay_tc	yes	native	yes	rounded	yes		&[0.25_f64, 0.75], &[400.0, 600.0]	
+mixture	kay_pc	yes	native	yes	rounded	yes		&[0.5_f64, 0.5], &[4.0e6, 6.0e6]	
+mixture	kay_omega	yes	native	yes	rounded	yes		&[0.5_f64, 0.5], &[0.1, 0.3]	
 mixture	lorentz_sigma	yes	native	yes	exact	yes	(sigma_i + sigma_j) / 2	3.0_f64, 4.0	
 mixture	berthelot_epsilon	yes	native	yes	rounded	yes		100.0_f64, 400.0, 0.0	
 nasa	nasa7_cp_r	yes	native	yes	rounded	yes		&[3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 300.0	

@@ -69,4 +69,10 @@ pub fn group_sum<T: Float>(counts: &[T], values: &[T]) -> Result<T, Error> {
 #[rustfmt::skip]
 #[path = "generated/groups.rs"]
 mod forms;
+pub use crate::measured_forms::group_sum_u;
+pub use forms::*;
+
+#[rustfmt::skip]
+#[path = "generated/groups.rs"]
+mod forms;
 pub use forms::*;
