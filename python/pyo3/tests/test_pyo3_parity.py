@@ -112,7 +112,7 @@ def test_records_parse_and_evaluate_alike(native: ModuleType, suffix: str) -> No
     parse_o = getattr(native, "parse_record" + suffix)
     eval_c = _functions.FUNCTIONS["record_eval" + suffix]
     eval_o = getattr(native, "record_eval" + suffix)
-    for line in [*_record_lines(), "", "# comment", "not a record"]:
+    for line in (*_record_lines(), "", "# comment", "not a record"):
         theirs = _outcome(functools.partial(parse_c, line))
         ours = _outcome(functools.partial(parse_o, line))
         _ok(ours[0] == theirs[0])
