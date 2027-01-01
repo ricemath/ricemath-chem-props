@@ -65,8 +65,6 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
     if name.startswith("tests/"):
         return "rust"
     for lang, (_, folders, stems) in LANGUAGES.items():
@@ -84,9 +82,7 @@ def owner(name: str) -> str | None:
             for match in re.finditer(rf"(?<![A-Za-z0-9])(?:{pattern})(?![A-Za-z0-9])", name)
         }
         return found.pop() if len(found) == 1 else None
-    if name.startswith("docs/"):
-        return ""
-    return None
+    return "" if name.startswith((*NEUTRAL, "docs/")) else None
 
 
 def kept(changed: list[str]) -> set[str] | None:
@@ -186,16 +182,24 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
-    # A program of a later step can need a change of PATH, and no text shows that.
-    out -= {i for i in out if PATH.search(parts[i][1])}
+    # Keep tool search paths without retaining the tests that happen to set them.
+    paths = {
+        i: "".join(
+            line.lstrip() for line in body.splitlines(keepends=True) if PATH.match(line.lstrip())
+        )
+        for i, (_, body) in enumerate(parts)
+        if i in out
+    }
     # A step that sets a name or fills a build folder for a later step stays in the gate.
     for i in reversed(range(len(parts))):
-        later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
+        later = "".join(
+            paths.get(k, "") if k in out else body for k, (_, body) in enumerate(parts) if k > i
+        )
         body = parts[i][1]
         shared = folders(body) & folders(later)
-        if i in out and (shared or any(uses(later, name) for name in names(body))):
+        if i in out and (shared or any(uses(later, name) for name in names(body) - {"PATH"})):
             out.remove(i)
-    short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
+    short = "".join(paths.get(i, "") if i in out else body for i, (_, body) in enumerate(parts))
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
         parts[i][0] for i in sorted(out) if parts[i][0]
     ]
@@ -265,9 +269,7 @@ def self_test() -> int:
             errors.append(f"{lang}: a repository check is left out")
         if lang == "rust" and "cargo test" in left_out:
             errors.append("rust: its tests are left out")
-        if lang in {"rust", ""} and any(
-            language(title) for title, _ in sections(short)
-        ):
+        if lang in {"rust", ""} and any(language(title) for title, _ in sections(short)):
             errors.append(f"{lang}: an unrelated language step stays")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
