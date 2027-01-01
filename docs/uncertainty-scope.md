@@ -299,3 +299,7 @@ These Rust module forms extend the coefficient-array calculations beyond the ori
 | `measured_forms::shomate_entropy_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
 | `measured_forms::wagner_pressure_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
 | `measured_forms::wagner36_pressure_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::group_sum_u` | Out: already propagates measured inputs | Plain model limits | Analytic bilinear slopes; lists of at most 64 entries | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::kay_tc_u` | Out: already propagates measured inputs | Plain model limits | Analytic bilinear slopes; lists of at most 64 entries | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::kay_pc_u` | Out: already propagates measured inputs | Plain model limits | Analytic bilinear slopes; lists of at most 64 entries | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::kay_omega_u` | Out: already propagates measured inputs | Plain model limits | Analytic bilinear slopes; lists of at most 64 entries | [measured_forms.rs](../src/measured_forms.rs) |
