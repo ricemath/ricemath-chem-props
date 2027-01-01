@@ -1,1 +1,2 @@
 - Add the `version` function to the Excel XLL (`CHEMPROPS.VERSION`) and to the COBOL page, and take both from the language gap list.
+- Make the XLL version replay adapter initialize its numeric text placeholder, matching the other text adapter and passing the const-parameter lint.
