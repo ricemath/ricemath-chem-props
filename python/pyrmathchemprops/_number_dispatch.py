@@ -159,7 +159,7 @@ def _wrap(
     plain = functions[name + "_f32"] if force_f32 else functions[name]
     single = functions[name + "_f32"] if f32 else None
     signature = inspect.Signature(
-        [inspect.Parameter(param, inspect.Parameter.POSITIONAL_OR_KEYWORD) for param in params]
+        [inspect.Parameter(param, inspect.Parameter.POSITIONAL_OR_KEYWORD) for param in params],
     )
 
     @functools.wraps(plain)

@@ -120,7 +120,8 @@ def test_records_parse_and_evaluate_alike(native: ModuleType, suffix: str) -> No
             _ok(ours == theirs)
             continue
         c_rec, o_rec = parse_c(line), parse_o(line)
-        assert isinstance(c_rec, _functions.Record)
+        if not isinstance(c_rec, _functions.Record):
+            raise AssertionError
         fields = ("present", "form", "count", "tmin", "tmax")
         _ok([getattr(o_rec, f) for f in fields] == [getattr(c_rec, f) for f in fields])
         _ok(list(o_rec.coefficients) == list(c_rec.coefficients))
