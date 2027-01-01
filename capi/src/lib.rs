@@ -541,8 +541,29 @@ export!("Core `watson_enthalpy`; result in the unit of `h_ref`.", rm_chemprops_w
 export!("Core `pitzer_enthalpy`; result in J/mol.", rm_chemprops_pitzer_enthalpy, rm_chemprops_pitzer_enthalpy_f32, (tc: real, omega: real, t: real, out: output), scalar!(vaporization, pitzer_enthalpy, out, (tc, omega, t)));
 export!("Core `riedel_enthalpy`; result in J/mol.", rm_chemprops_riedel_enthalpy, rm_chemprops_riedel_enthalpy_f32, (tc: real, pc: real, tb: real, out: output), scalar!(vaporization, riedel_enthalpy, out, (tc, pc, tb)));
 export!("Core `chen_enthalpy`; result in J/mol.", rm_chemprops_chen_enthalpy, rm_chemprops_chen_enthalpy_f32, (tc: real, pc: real, tb: real, out: output), scalar!(vaporization, chen_enthalpy, out, (tc, pc, tb)));
+mod forms;
 mod propagation;
+pub use forms::*;
 pub use propagation::*;
+/// An exact ratio of two 64-bit integers (C `rm_ratio`).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RmRatio {
+    /// The numerator.
+    pub num: i64,
+    /// The denominator; not 0.
+    pub den: i64,
+}
+fn ratio_out(value: ricemath_chem_props::Fraction) -> Result<RmRatio, Fault> {
+    match (i64::try_from(value.numer()), i64::try_from(value.denom())) {
+        (Ok(num), Ok(den)) => Ok(RmRatio { num, den }),
+        _ => Err(Fault {
+            code: RM_CHEMPROPS_NO_VALUE,
+            field: "out",
+            reason: "the exact result does not fit in an rm_ratio",
+        }),
+    }
+}
 /// Numeric part of a parsed loader record; `present` is 0 for a blank or comment line.
 /// Texts of the line are not copied. Form codes follow the core order, 0 `antoine` to 11 `shomate`.
 #[repr(C)]

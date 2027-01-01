@@ -41,6 +41,10 @@ function headerFunctions(): array
         $text = (string) file_get_contents(repoRoot() . '/capi/include/' . $file);
         preg_match_all('/^(?:const char \*|int32_t )(rm_chemprops_\w+)\((.*?)\);/m', $text, $m, PREG_SET_ORDER);
         foreach ($m as $hit) {
+            if (preg_match('/_(ratio|i64)$/', $hit[1]) === 1) {
+                // The exact-number forms of this language come with its own task.
+                continue;
+            }
             $params = [];
             if ($hit[2] !== 'void') {
                 foreach (explode(',', $hit[2]) as $p) {

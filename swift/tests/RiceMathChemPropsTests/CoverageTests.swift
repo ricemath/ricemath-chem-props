@@ -56,6 +56,20 @@ final class CoverageTests: XCTestCase {
         print("coverage: \(names.count) functions in the headers, \(excluded.count) with a reason")
     }
 
+    /// Given deferred number forms, each exclusion has a plain Swift call and its task reason.
+    func testDeferredNumberFormsHavePlainCalls() throws {
+        let excluded = try Self.excluded()
+        let text = try Self.wrapperText()
+        XCTAssertFalse(excluded.isEmpty, "no deferred number forms found")
+        for (name, reason) in excluded {
+            let suffix = name.hasSuffix("_ratio") ? "_ratio" : "_i64"
+            XCTAssertTrue(name.hasSuffix(suffix), "unexpected deferred function: \(name)")
+            let plain = String(name.dropLast(suffix.count))
+            XCTAssertTrue(text.contains("\(plain)("), "no plain Swift call for \(name)")
+            XCTAssertEqual(reason, "the forms of this language come with its own task")
+        }
+    }
+
     /// A call of a function that the wrapper does not call must be found: the check has teeth.
     func testTheCheckFindsAMissingFunction() throws {
         let text = try Self.wrapperText()
