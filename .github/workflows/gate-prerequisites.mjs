@@ -63,7 +63,7 @@ if (process.argv.includes('--check-actions')) {
     assert.throws(() => checkSetup(setupSource.replace("git ls-files '*Cargo.lock'", 'git ls-files')), /Cargo\.lock/);
   });
 
-  function runGate({ missingTool, missingTarget, rustupFails, module, component, cobolFails, preflightOnly = false } = {}) {
+  function runGate({ missingTool, missingTarget, rustupFails, module, component, cobolFails, rToolsShadowCompiler, preflightOnly = false } = {}) {
     const folder = mkdtempSync(join(tmpdir(), 'chemprops-gate-'));
     try {
       const bin = join(folder, 'bin');
@@ -71,6 +71,12 @@ if (process.argv.includes('--check-actions')) {
       mkdirSync(join(folder, 'tools'));
       for (const name of ['@types/node', 'typescript-eslint']) {
         if (name !== module) mkdirSync(join(folder, 'js-tools/node_modules', name), { recursive: true });
+      }
+      if (rToolsShadowCompiler) {
+        const rBin = join(folder, '.local/rlang/bin');
+        mkdirSync(rBin, { recursive: true });
+        writeFileSync(join(rBin, 'gcc'), '#!/bin/bash\necho "wrong C sysroot" >&2; exit 1\n');
+        chmodSync(join(rBin, 'gcc'), 0o755);
       }
       const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
       if (preflightOnly) {
@@ -88,6 +94,8 @@ if (process.argv.includes('--check-actions')) {
           body = rustupFails ? 'exit 9' : `printf '%s\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`;
         } else if (tool === 'cargo') {
           body = `if [[ "$2" == --version ]]; then\n  [[ "$1" != '${component ?? ''}' ]]\n  exit $?\nfi\necho 'unexpected cargo invocation' >&2\nexit 73`;
+        } else if (tool === 'cobc' && rToolsShadowCompiler) {
+          body = 'gcc';
         } else if (tool === 'cobc' && cobolFails) {
           body = 'echo "fatal error: libcob.h: No such file or directory" >&2; exit 1';
         } else if (['perl', 'python3', 'Rscript', 'gprls', 'php'].includes(tool)) {
@@ -456,6 +464,13 @@ if (process.argv.includes('--check-actions')) {
       expectFailure({ missingTarget: target }, `Rust target ${target}`);
     });
   }
+  test('Given GCC in the R tools directory, when preflight runs, then it keeps the gate C compiler', () => {
+    const result = runGate({ rToolsShadowCompiler: true, preflightOnly: true });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(result.stdout, 'PREFLIGHT READY\n');
+    assert.equal(result.stderr, '');
+  });
+
   test('Given cobc without its C headers, when preflight runs, then it fails before checks start', () => {
     expectFailure({ cobolFails: true }, 'GnuCOBOL C toolchain (libcob headers and library)');
   });
