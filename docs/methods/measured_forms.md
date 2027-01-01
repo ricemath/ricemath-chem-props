@@ -134,4 +134,3 @@ Applies the derivation above to [`wagner_pressure`](vapor.md#wagner_pressure). U
 ## wagner36_pressure_u
 
 Applies the derivation above to [`wagner36_pressure`](vapor.md#wagner36_pressure). Units and nominal errors are those of that model. The test `wagner36_pressure_analytic_and_bits` in `tests/uncertain_rest.rs` checks an analytic partial derivative and identical nominal bits.
-
