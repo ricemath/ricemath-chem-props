@@ -8,3 +8,4 @@ Cppcheck now passes, as do all gate generator checks and the page self-test. Win
 All five XLL translation units pass clang-tidy; rerunning the source check after the local rename. The base diff removes only the requested version gap and adds no new gaps.
 The native COBOL version contract passes (check ok), and C-export coverage passes. XLL compiles with all strict flags; Wine needs a shorter temporary runtime path because of its socket length limit.
 COBOL fixture replay passes all 2228 rows; clang-tidy and cppcheck both pass. Re-running the XLL harness with a short task-specific temporary runtime directory.
+The first Wine prefix initialization stalled; retrying with both a short temporary prefix and runtime directory, with a bounded timeout. No source or generator changes remain pending.
