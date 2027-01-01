@@ -79,6 +79,10 @@ final class Fixtures {
     List<CFunction> out = new ArrayList<>();
     Pattern param = Pattern.compile("(?:const )?(\\w+)\\s*(\\*?)\\s*(\\w+)");
     while (m.find()) {
+      if (m.group(1).endsWith("_ratio") || m.group(1).endsWith("_i64")) {
+        // The exact-number forms of this language come with its own task.
+        continue;
+      }
       List<Param> params = new ArrayList<>();
       if (!m.group(2).equals("void")) {
         for (String p : m.group(2).split(",")) {
