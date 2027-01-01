@@ -2,12 +2,14 @@
 
 use crate::Float;
 use crate::dippr::{dippr_100, dippr_101, dippr_102, dippr_104, dippr_105, dippr_106, dippr_107};
+use crate::groups::group_sum;
 use crate::inverse::{
     dippr_100_temperature, dippr_101_temperature, dippr_102_temperature, dippr_104_temperature,
     dippr_105_temperature, dippr_106_temperature, dippr_107_temperature, wagner_temperature,
     wagner36_temperature,
 };
 use crate::joback::{joback_cp, joback_viscosity};
+use crate::mixture::{kay_omega, kay_pc, kay_tc};
 use crate::nasa::{
     nasa7_cp_r, nasa7_h_rt, nasa7_s_r, nasa9_cp_r, nasa9_h_rt, nasa9_s_r, shomate_cp,
     shomate_enthalpy, shomate_entropy,
@@ -1134,4 +1136,169 @@ pub fn wagner36_pressure_u<T: Float>(
                 .map(|v| [v])
         },
     )
+}
+
+/// Longest list the list forms take (the crate allocates nothing).
+const LIST_MAX: usize = 64;
+
+/// Calls `plain` on the values of two measured lists, then propagates.
+fn list_u<T: Float>(
+    a: &[Measured<T>],
+    b: &[Measured<T>],
+    plain: impl Fn(&[T], &[T]) -> Result<T, crate::Error>,
+) -> Result<Uncertain<T>, UncertainError> {
+    if a.len() > LIST_MAX || b.len() > LIST_MAX {
+        return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
+            reason: "more than 64 entries",
+        }));
+    }
+    let zero = T::from_f64(0.0);
+    let (mut av, mut bv) = ([zero; LIST_MAX], [zero; LIST_MAX]);
+    for (d, m) in av.iter_mut().zip(a) {
+        *d = m.value();
+    }
+    for (d, m) in bv.iter_mut().zip(b) {
+        *d = m.value();
+    }
+    let (av, bv) = (
+        av.get(..a.len()).unwrap_or(&[]),
+        bv.get(..b.len()).unwrap_or(&[]),
+    );
+    bilinear_u(plain(av, bv), a, b)
+}
+
+/// Standard deviation of `sum a_i b_i` for independent inputs; the value is the plain result.
+fn bilinear_u<T: Float>(
+    plain: Result<T, crate::Error>,
+    a: &[Measured<T>],
+    b: &[Measured<T>],
+) -> Result<Uncertain<T>, UncertainError> {
+    for m in a.iter().chain(b.iter()) {
+        let s = m.std_dev().to_f64();
+        if !(s.is_finite() && s >= 0.0) {
+            return Err(UncertainError::BadStdDev { input: "std_dev" });
+        }
+    }
+    let value = plain?;
+    let mut var = 0.0_f64;
+    for (p, q) in a.iter().zip(b.iter()) {
+        let t1 = q.value().to_f64() * p.std_dev().to_f64();
+        let t2 = p.value().to_f64() * q.std_dev().to_f64();
+        var += t1 * t1 + t2 * t2;
+    }
+    let sd = libm::sqrt(var);
+    if !sd.is_finite() || !T::from_f64(sd).to_f64().is_finite() {
+        return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
+            reason: "the std_dev is not finite",
+        }));
+    }
+    Ok(Uncertain {
+        value,
+        std_dev: T::from_f64(sd),
+        warning: None,
+    })
+}
+
+/// Independent first-order uncertainty of [`group_sum`], in the plain result's units.
+/// # Usage
+/// The counts `n_k` and group values `v_k` are measured; the result is `sum n_k v_k`. Each entry is a [`Measured`]; a zero deviation is exact. The lists have the length of the plain call.
+/// Precision: the nominal value is the plain call bit for bit; the result is bilinear, so the
+/// slopes are the entries of the other list, `s^2 = sum (a_i s_bi)^2 + (b_i s_ai)^2`, in f64.
+/// # Errors
+/// Plain errors survive; a deviation that is negative or not finite fails.
+/// # Examples
+/// ```
+/// use ricemath_chem_props::{groups::group_sum_u, uncertain::Measured};
+/// let a = [2.0_f64, 1.0].map(Measured::exact);
+/// let b = [0.25, -0.125].map(|v| Measured::new(v, 0.5).unwrap());
+/// let r = group_sum_u(&a, &b).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+/// # How it fits
+/// Use [`group_sum`] for exact inputs without propagation. Values are caller inputs.
+/// # See also
+/// [`group_sum`] for the model, range and units.
+pub fn group_sum_u<T: Float>(
+    counts: &[Measured<T>],
+    group_values: &[Measured<T>],
+) -> Result<Uncertain<T>, UncertainError> {
+    list_u(counts, group_values, group_sum)
+}
+
+/// Independent first-order uncertainty of [`kay_tc`], in the plain result's units.
+/// # Usage
+/// The mole fractions `x` and the values are measured; the result is `sum x_i v_i`. The sum rule of `x` is checked on the nominal values only; the inputs are treated as independent. Each entry is a [`Measured`]; a zero deviation is exact. The lists have the length of the plain call.
+/// Precision: the nominal value is the plain call bit for bit; the result is bilinear, so the
+/// slopes are the entries of the other list, `s^2 = sum (a_i s_bi)^2 + (b_i s_ai)^2`, in f64.
+/// # Errors
+/// Plain errors survive; a deviation that is negative or not finite fails.
+/// # Examples
+/// ```
+/// use ricemath_chem_props::{mixture::kay_tc_u, uncertain::Measured};
+/// let a = [0.25_f64, 0.75].map(Measured::exact);
+/// let b = [400.0, 600.0].map(|v| Measured::new(v, 0.5).unwrap());
+/// let r = kay_tc_u(&a, &b).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+/// # How it fits
+/// Use [`kay_tc`] for exact inputs without propagation. Values are caller inputs.
+/// # See also
+/// [`kay_tc`] for the model, range and units.
+pub fn kay_tc_u<T: Float>(
+    x: &[Measured<T>],
+    tc: &[Measured<T>],
+) -> Result<Uncertain<T>, UncertainError> {
+    list_u(x, tc, kay_tc)
+}
+
+/// Independent first-order uncertainty of [`kay_pc`], in the plain result's units.
+/// # Usage
+/// The mole fractions `x` and the values are measured; the result is `sum x_i v_i`. The sum rule of `x` is checked on the nominal values only; the inputs are treated as independent. Each entry is a [`Measured`]; a zero deviation is exact. The lists have the length of the plain call.
+/// Precision: the nominal value is the plain call bit for bit; the result is bilinear, so the
+/// slopes are the entries of the other list, `s^2 = sum (a_i s_bi)^2 + (b_i s_ai)^2`, in f64.
+/// # Errors
+/// Plain errors survive; a deviation that is negative or not finite fails.
+/// # Examples
+/// ```
+/// use ricemath_chem_props::{mixture::kay_pc_u, uncertain::Measured};
+/// let a = [0.5_f64, 0.5].map(Measured::exact);
+/// let b = [4.0e6, 6.0e6].map(|v| Measured::new(v, 0.5).unwrap());
+/// let r = kay_pc_u(&a, &b).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+/// # How it fits
+/// Use [`kay_pc`] for exact inputs without propagation. Values are caller inputs.
+/// # See also
+/// [`kay_pc`] for the model, range and units.
+pub fn kay_pc_u<T: Float>(
+    x: &[Measured<T>],
+    pc: &[Measured<T>],
+) -> Result<Uncertain<T>, UncertainError> {
+    list_u(x, pc, kay_pc)
+}
+
+/// Independent first-order uncertainty of [`kay_omega`], in the plain result's units.
+/// # Usage
+/// The mole fractions `x` and the values are measured; the result is `sum x_i v_i`. The sum rule of `x` is checked on the nominal values only; the inputs are treated as independent. Each entry is a [`Measured`]; a zero deviation is exact. The lists have the length of the plain call.
+/// Precision: the nominal value is the plain call bit for bit; the result is bilinear, so the
+/// slopes are the entries of the other list, `s^2 = sum (a_i s_bi)^2 + (b_i s_ai)^2`, in f64.
+/// # Errors
+/// Plain errors survive; a deviation that is negative or not finite fails.
+/// # Examples
+/// ```
+/// use ricemath_chem_props::{mixture::kay_omega_u, uncertain::Measured};
+/// let a = [0.5_f64, 0.5].map(Measured::exact);
+/// let b = [0.1, 0.3].map(|v| Measured::new(v, 0.5).unwrap());
+/// let r = kay_omega_u(&a, &b).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+/// # How it fits
+/// Use [`kay_omega`] for exact inputs without propagation. Values are caller inputs.
+/// # See also
+/// [`kay_omega`] for the model, range and units.
+pub fn kay_omega_u<T: Float>(
+    x: &[Measured<T>],
+    omega: &[Measured<T>],
+) -> Result<Uncertain<T>, UncertainError> {
+    list_u(x, omega, kay_omega)
 }
