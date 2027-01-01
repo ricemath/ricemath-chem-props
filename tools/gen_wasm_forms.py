@@ -51,33 +51,45 @@ def render() -> dict[Path, str]:
         exact = row["ratio"] == "exact"
         formula = "null"
         if exact and ratio:
-            formula = "(x, ops) => " + expression(ast.parse(row["formula"], mode="eval").body, names.split())
-        entries.append(f"  [{json.dumps(member)}, {json.dumps(kinds)}, {str(single).lower()}, "
-                       f"{str(ratio).lower()}, {json.dumps(names.split())}, {formula}],")
+            formula = "(x, ops) => " + expression(
+                ast.parse(row["formula"], mode="eval").body, names.split()
+            )
+        entries.append(
+            f"  [{json.dumps(member)}, {json.dumps(kinds)}, {str(single).lower()}, "
+            f"{str(ratio).lower()}, {json.dumps(names.split())}, {formula}],"
+        )
         for suffix, enabled in [("F32", single), ("Ratio", ratio)]:
             if not enabled:
                 continue
             arguments = []
             for param, type_ in params:
                 if suffix == "Ratio":
-                    type_ = "readonly RatioInput[]" if "[]" in type_ else "RatioInput"
-                arguments.append(f"{param}: {type_}")
+                    argument_type = "readonly RatioInput[]" if "[]" in type_ else "RatioInput"
+                else:
+                    argument_type = type_
+                arguments.append(f"{param}: {argument_type}")
             result = "Ratio" if suffix == "Ratio" and exact else signature[2]
             methods.append(f"  {member}{suffix}({', '.join(arguments)}): {result};")
     runtime = HEADER + "import { installForms } from './number-runtime.js';\n"
     runtime += "/** @type {import('./number-runtime.js').FormSpec[]} */\nconst forms = [\n"
     runtime += "\n".join(entries) + "\n];\n"
-    runtime += """/** @param {Record<string, Function>} wide @param {Record<string, Function>} single
+    runtime += """/** @param {Record<string, Function>} wide
+ * @param {Record<string, Function>} single
  * @param {(input: string, reason: string) => never} fail */
 export function installNumberForms(wide, single, fail) {
   installForms(forms, wide, single, fail);
 }
 """
-    declarations = HEADER + """import type { RecordResult } from './chem-props.js';
+    declarations = (
+        HEADER
+        + """import type { RecordResult } from './chem-props.js';
 export interface Ratio { readonly num: bigint; readonly den: bigint; }
 export type RatioInput = bigint | Ratio;
 export interface NumberForms {
-""" + "\n".join(methods) + "\n}\n"
+"""
+        + "\n".join(methods)
+        + "\n}\n"
+    )
     return {JS / "number-forms.js": runtime, JS / "number-forms.d.ts": declarations}
 
 

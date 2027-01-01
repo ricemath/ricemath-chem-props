@@ -77,7 +77,8 @@ const forms = [
   ["lorentzSigma", ["real", "real"], true, true, ["sigma_i", "sigma_j"], (x, ops) => ops.div(ops.add(x[0], x[1]), { num: 2n, den: 1n })],
   ["berthelotEpsilon", ["real", "real", "real"], true, true, ["eps_i", "eps_j", "k_ij"], null],
 ];
-/** @param {Record<string, Function>} wide @param {Record<string, Function>} single
+/** @param {Record<string, Function>} wide
+ * @param {Record<string, Function>} single
  * @param {(input: string, reason: string) => never} fail */
 export function installNumberForms(wide, single, fail) {
   installForms(forms, wide, single, fail);

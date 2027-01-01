@@ -19,6 +19,27 @@ function mul(a, b) { return reduce(a.num * b.num, a.den * b.den); }
 /** @param {Ratio} a @param {Ratio} b */
 function div(a, b) { return reduce(a.num * b.den, a.den * b.num); }
 
+/** Round a signed i64 fraction once, with ties to even. The exponent stays within [-63, 63].
+ * @param {Ratio} r @returns {number}
+ */
+function toNumber(r) {
+  if (r.num === 0n) return 0;
+  const negative = r.num < 0n;
+  const num = negative ? -r.num : r.num;
+  let exponent = num.toString(2).length - r.den.toString(2).length;
+  if (exponent >= 0 ? num < (r.den << BigInt(exponent))
+    : (num << BigInt(-exponent)) < r.den) exponent--;
+  const shift = 52 - exponent;
+  const numerator = shift >= 0 ? num << BigInt(shift) : num;
+  const denominator = shift >= 0 ? r.den : r.den << BigInt(-shift);
+  let significand = numerator / denominator;
+  const twiceRemainder = 2n * (numerator % denominator);
+  if (twiceRemainder > denominator
+    || (twiceRemainder === denominator && significand % 2n !== 0n)) significand++;
+  const result = Number(significand) * 2 ** (exponent - 52);
+  return negative ? -result : result;
+}
+
 /** Install generated forms without changing the plain function implementations.
  * @param {FormSpec[]} forms @param {Record<string, Function>} wide
  * @param {Record<string, Function>} single
@@ -43,7 +64,7 @@ export function installForms(forms, wide, single, fail) {
   const roundedRatio = (v, name) => {
     // A bare integer must survive conversion exactly; explicit fractions round once to f64.
     const r = ratioOf(v, name);
-    const result = Number(r.num) / Number(r.den);
+    const result = toNumber(r);
     if (typeof v === 'bigint' && BigInt(result) !== v) {
       return fail(name, 'integer is not exactly representable as a number');
     }
@@ -87,7 +108,7 @@ export function installForms(forms, wide, single, fail) {
         const ratios = /** @type {Ratio[]} */ (converted(values, ratioOf));
         // Validate the plain model's input domain before exact arithmetic. All i64 ratios are
         // finite normal f64 values, and their signs are preserved by this conversion.
-        plain(...ratios.map((r) => Number(r.num) / Number(r.den)));
+        plain(...ratios.map((r) => toNumber(r)));
         return exact(ratios, { add, sub, mul, div });
       };
       wide[`${member}Ratio`] = fn;
