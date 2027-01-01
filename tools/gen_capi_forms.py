@@ -4,7 +4,8 @@ usage, always with `python3 -I tools/gen_capi_forms.py [--check]`
 
 It reads docs/number-forms.tsv and the scalar exports of capi/src/lib.rs. A function with only real
 parameters and one output gets `NAME_ratio` (each real parameter is an `rm_ratio`) and `NAME_i64`
-(each real parameter is an `int64_t`). A row with `-` in the column gets no such function. A function
+(each real parameter is an `int64_t`). A row with `-` in the column gets no such function.
+A function
 with a list or a structure as input has no form: its binding cannot carry the numbers with no
 allocation by the library.
 """
@@ -65,8 +66,10 @@ def params_of(text: str) -> list[str] | None:
     return [name for name, _ in parts[:-1]]
 
 
-def one(name: str, doc: str, module: str, function: str, args: list[str], form: str, exact: bool) -> str:
+def one(match: re.Match[str], args: list[str], form: str, *, exact: bool) -> str:
     """Write the text of one exported function."""
+    name, doc = match["name"], match["doc"]
+    module, function = match["module"], match["function"]
     ratio = form == "ratio"
     arg_type = "RmRatio" if ratio else "i64"
     out_type = "RmRatio" if exact else "f64"
@@ -88,7 +91,10 @@ def one(name: str, doc: str, module: str, function: str, args: list[str], form: 
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn {name}_{form}({signature}{sep}out: *mut {out_type}, detail: *mut RmChempropsErrorDetail) -> i32 {{
+pub unsafe extern "C" fn {name}_{form}(
+    {signature}{sep}out: *mut {out_type},
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {{
     let result = run(&[{checks}{sep}(out.is_null(), "out")], || {{
         let value = ricemath_chem_props::{module}::{function}_ratio({call_args})
             .map_err(|e| fault_of(&e, &[{names}{sep}&["out"]]))?;
@@ -142,9 +148,7 @@ def generate() -> str:
         for form, column in (("ratio", row.ratio), ("i64", row.integer)):
             if column == "-":
                 continue
-            text += one(
-                match["name"], match["doc"], match["module"], function, args, form, row.ratio == "exact"
-            )
+            text += one(match, args, form, exact=row.ratio == "exact")
     return text
 
 

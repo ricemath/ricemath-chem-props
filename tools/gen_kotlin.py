@@ -164,6 +164,17 @@ def has_measured(method: Method) -> bool:
     return any(t == "Measured" for t, _ in method.params)
 
 
+def missing_reason(name: str) -> str:
+    """Return the reason that no wrapper function covers the C name."""
+    if name in ("rm_chemprops_error_kind", "rm_chemprops_error_kind_name"):
+        return "a Kotlin program reads the kind from ChempropsException, not from a status code"
+    if name.endswith(("_ratio", "_i64")):
+        return "the forms of this language come with its own task"
+    if name.endswith(("is_inchikey_f32", "parse_record_f32")):
+        return "it has no float input, so it has no float form"
+    return "the Java package has no method for it"
+
+
 def covered(name: str, methods: list[Method]) -> str:
     """Return an empty text when a wrapper function covers the C name, else the reason."""
     base = name.removeprefix("rm_chemprops_")
@@ -183,13 +194,7 @@ def covered(name: str, methods: list[Method]) -> str:
             return "the Java package has a propagate call with double arrays only"
     if same:
         return ""
-    if name in ("rm_chemprops_error_kind", "rm_chemprops_error_kind_name"):
-        return "a Kotlin program reads the kind from ChempropsException, not from a status code"
-    if name.endswith(("_ratio", "_i64")):
-        return "the forms of this language come with its own task"
-    if name.endswith(("is_inchikey_f32", "parse_record_f32")):
-        return "it has no float input, so it has no float form"
-    return "the Java package has no method for it"
+    return missing_reason(name)
 
 
 def gap_lines(methods: list[Method]) -> list[str]:

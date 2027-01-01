@@ -214,7 +214,8 @@ def fixed_functions(src: str, known: set[str], seen: set[str]) -> list[tuple[int
 def form_functions(text: str, known: set[str], seen: set[str]) -> list[tuple[int, str]]:
     """Return the declarations of the generated `_ratio` and `_i64` functions of forms.rs."""
     pattern = re.compile(
-        r'((?:^///.*\n)*)#\[unsafe\(no_mangle\)\]\npub unsafe extern "C" fn (\w+)\(([^)]*)\) -> i32 \{',
+        r'((?:^///.*\n)*)#\[unsafe\(no_mangle\)\]\n'
+        r'pub unsafe extern "C" fn (\w+)\(([^)]*)\) -> i32 \{',
         re.MULTILINE,
     )
     found = list(pattern.finditer(text))

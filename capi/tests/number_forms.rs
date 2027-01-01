@@ -16,40 +16,29 @@ fn ratio(x: f64) -> RmRatio {
     }
 }
 
-/// The `double` of a whole number of the test.
-#[expect(clippy::cast_precision_loss, reason = "the test numbers are small")]
+/// The `double` of a whole number of the test (through its decimal text: no cast).
 fn value_of(n: i64) -> f64 {
-    n as f64
+    n.to_string().parse().unwrap_or(f64::NAN)
 }
 
-/// The `float` of an example.
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the test rounds an example to `float`"
-)]
+/// The `float` of an example (the decimal text rounds once).
 fn single(x: f64) -> f32 {
-    x as f32
+    x.to_string().parse().unwrap_or(f32::NAN)
 }
 
 /// The `double` of an exact result.
-#[expect(
-    clippy::cast_precision_loss,
-    reason = "the test compares with the plain result"
-)]
 fn value(r: RmRatio) -> f64 {
-    r.num as f64 / r.den as f64
+    value_of(r.num) / value_of(r.den)
 }
 
 /// Round an example to the whole number that the `_i64` form gets.
-#[expect(clippy::cast_possible_truncation, reason = "the examples are small")]
 fn whole(x: f64) -> i64 {
-    x.round() as i64
+    format!("{:.0}", x.round()).parse().unwrap_or(0)
 }
 
 /// The `double` of the whole number of an example.
-#[expect(clippy::cast_precision_loss, reason = "the examples are small")]
 fn whole_real(x: f64) -> f64 {
-    whole(x) as f64
+    value_of(whole(x))
 }
 
 /// One call of each form of a function with a rounded result.
