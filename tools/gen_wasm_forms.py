@@ -58,7 +58,7 @@ def render() -> dict[Path, str]:
             f"  [{json.dumps(member)}, {json.dumps(kinds)}, {str(single).lower()}, "
             f"{str(ratio).lower()}, {json.dumps(names.split())}, {formula}],"
         )
-        for suffix, enabled in [("F32", single), ("Ratio", ratio)]:
+        for suffix, enabled in (("F32", single), ("Ratio", ratio)):
             if not enabled:
                 continue
             arguments = []
