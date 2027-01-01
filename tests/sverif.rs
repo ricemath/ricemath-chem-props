@@ -647,15 +647,20 @@ fn d59_wrapper_mapping_source() {
     assert!(d59.contains("test_status_exception_classes"));
 }
 
-
 #[test]
 fn source_audit_records_are_explicit() {
     // Given unavailable sources, when the report is read, then each limit has a reason and owner action.
     let report = include_str!("../docs/sverif/report.md");
     for id in ["D1.15", "D2.13", "D2.14"] {
-        let row = report.lines().find(|line| line.starts_with(&format!("| {id} |"))).unwrap();
+        let row = report
+            .lines()
+            .find(|line| line.starts_with(&format!("| {id} |")))
+            .unwrap();
         assert!(row.contains("SKIPPED"), "{id}");
-        assert!(row.contains("spec_citations_record_read_and_locator"), "{id}");
+        assert!(
+            row.contains("spec_citations_record_read_and_locator"),
+            "{id}"
+        );
         assert!(row.contains("Owner decision:"), "{id}");
     }
 }
@@ -678,13 +683,19 @@ fn spec_citations_record_read_and_locator() {
         for citation in citations.split("  - source:").skip(1) {
             count += 1;
             let value = |key: &str| {
-                citation.lines().find_map(|line| line.trim().strip_prefix(key))
+                citation
+                    .lines()
+                    .find_map(|line| line.trim().strip_prefix(key))
                     .map(|v| v.trim().trim_matches('"'))
                     .unwrap_or_else(|| panic!("{} missing {key}", path.display()))
             };
             let read = value("read:");
             let locator = value("locator:");
-            assert!(matches!(read, "none" | "direct" | "via"), "{}", path.display());
+            assert!(
+                matches!(read, "none" | "direct" | "via"),
+                "{}",
+                path.display()
+            );
             assert!(!locator.is_empty(), "{}", path.display());
             if read == "none" {
                 assert_eq!(locator, "missing", "{}", path.display());

@@ -5,11 +5,10 @@ from __future__ import annotations
 
 import struct
 
-from pyrmathchemprops._errors import check
-from pyrmathchemprops._native import Detail
-
 import pyrmathchemprops as pkg
 import pytest
+from pyrmathchemprops._errors import check
+from pyrmathchemprops._native import Detail
 
 # Invented caller inputs, not property data.
 A7 = [3.0, 0.001, -0.000002, 0.000000003, -0.000000000001, 100.0, 2.0]
