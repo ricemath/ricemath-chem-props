@@ -57,6 +57,9 @@ def _ratio(value: int | Fraction) -> _Ratio:
 
 def _exact_call(name: str, args: list[object], *, exact: bool) -> object:
     """Call the C ratio entry, including its domain and overflow checks."""
+    if not exact:
+        for value in args:
+            _checked(value)
     function = getattr(LIB, f"rm_chemprops_{name}_ratio")
     output_type = _Ratio if exact else ctypes.c_double
     function.argtypes = [_Ratio] * len(args) + [ctypes.POINTER(output_type), ctypes.POINTER(Detail)]
@@ -140,9 +143,6 @@ def _wrap(
             raise TypeError(msg)
         # A float beside exact inputs selects the plain path after checking integers.
         if all(isinstance(value, (int, Fraction)) for value in values) and c_ratio:
-            if mode != "exact":
-                for value in values:
-                    _checked(value)
             return _exact_call(name, list(arguments), exact=mode == "exact")
         return plain(*_converted(arguments, kinds))
 
