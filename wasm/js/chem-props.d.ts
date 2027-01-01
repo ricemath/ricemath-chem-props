@@ -1,3 +1,5 @@
+import type { NumberForms } from './number-forms.js';
+export type { Ratio, RatioInput } from './number-forms.js';
 /** Numeric loader record, with the field names of RmChempropsRecord. */
 export interface RecordResult {
   readonly present: number;
@@ -33,7 +35,7 @@ export class ChemPropsError extends Error {
   input: string;
   reason: string;
 }
-export interface Functions {
+export interface Functions extends NumberForms {
   wagnerTemperature(coef: readonly number[], tc: number, pc: number, p: number, tLo: number, tHi: number): number;
   wagner36Temperature(coef: readonly number[], tc: number, pc: number, p: number, tLo: number, tHi: number): number;
   dippr100Temperature(c: readonly number[], y: number, tLo: number, tHi: number): number;

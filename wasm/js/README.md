@@ -2032,11 +2032,46 @@ When it is thrown:
 
 ## Number types
 
-- All arguments and results are JavaScript numbers (64-bit floats).
-- A list of numbers is a JavaScript array of numbers (`number[]`).
-- `isInchikey` takes a string and gives a `boolean`.
-- `parseRecord` takes a string and gives a `RecordResult` object. `recordEval` takes that object.
-- `f32` members round each numeric argument to a 32-bit float and widen the result to a 64-bit number.
+The plain methods take JavaScript numbers and return numbers. Add `F32` to round
+all real inputs with `Math.fround` and return a single precision number. Add `Ratio`
+to pass integers as `bigint`, fractions as `{ num, den }` with bigint parts, or a
+mixture of both. Array arguments take arrays of those values. These methods are
+available in both `m.f64` and `m.f32`; their ending chooses the number form.
+
+```js
+console.log(m.f64.lorentzSigma(3, 4)); // 3.5
+console.log(m.f64.lorentzSigmaF32(3, 4)); // 3.5
+console.log(m.f64.lorentzSigmaRatio(3n, 4n)); // { num: 7n, den: 2n }
+console.log(m.f64.lorentzSigmaRatio({ num: 3n, den: 2n }, 4n)); // { num: 11n, den: 4n }
+console.log(m.f64.jobackTbRatio(100n)); // 298
+```
+
+```text
+3.5
+3.5
+{ num: 7n, den: 2n }
+{ num: 11n, den: 4n }
+298
+```
+
+An exact result is a reduced fraction with a positive denominator. Other results
+are numbers: each fraction is rounded once to double precision before the plain
+method runs. A bare bigint that would change when converted to a number is an
+error, so `jobackTbRatio(9007199254740993n)` fails. The exact `lorentzSigmaRatio`
+can keep that integer. Each input integer and each fraction part must fit in a
+signed 64 bit integer. Zero denominators are errors. F32 inputs above its finite
+range become infinity and the model reports an error; a result outside its range
+also reports an error. The plain methods and their errors do not change.
+
+`isInchikey` and `parseRecord` have no number forms because they take text.
+`recordEvalRatio` is absent: loader records store floating point coefficients,
+so they cannot carry exact fractions. `recordEvalF32` rounds the real record
+fields and temperature. The Rust batch functions `dippr_100_batch`,
+`nasa7_cp_r_batch`, and `shomate_cp_batch` have no JavaScript forms: their caller
+owned output slices are not exposed by the existing packed binding. The internal
+`batch_kernel` has no public JavaScript binding. No separate `I64` methods are
+needed: integers use `Ratio` with bigint inputs.
+
 - Temperatures, pressures and other units are the units of the coefficients that you give. Each input table shows the unit.
 
 ## Numbers with an uncertainty

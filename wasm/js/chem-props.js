@@ -1,3 +1,4 @@
+import { installNumberForms } from './number-forms.js';
 /** @typedef {import('./chem-props.js').Functions} Functions */
 /** @typedef {import('./chem-props.js').RecordResult} RecordResult */
 /** @typedef {number | boolean | RecordResult} Result */
@@ -295,8 +296,13 @@ export async function load(given) {
         return call(name, flat);
       };
     }
-    return /** @type {Functions} */ (/** @type {unknown} */ (Object.freeze(functions)));
+    return /** @type {Functions} */ (/** @type {unknown} */ (functions));
   };
+  const f64 = precision(false), f32 = precision(true);
+  installNumberForms(/** @type {Record<string, Function>} */ (/** @type {unknown} */ (f64)),
+    /** @type {Record<string, Function>} */ (/** @type {unknown} */ (f32)), (input, reason) => {
+    throw new ChemPropsError(STATUS.INVALID_INPUT, 'invalid_input', input, reason);
+  });
   return Object.freeze({ version: text(abi('version')), exports, functionNames,
-    f64: precision(false), f32: precision(true) });
+    f64: Object.freeze(f64), f32: Object.freeze(f32) });
 }

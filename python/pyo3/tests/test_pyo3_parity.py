@@ -112,7 +112,7 @@ def test_records_parse_and_evaluate_alike(native: ModuleType, suffix: str) -> No
     parse_o = getattr(native, "parse_record" + suffix)
     eval_c = _functions.FUNCTIONS["record_eval" + suffix]
     eval_o = getattr(native, "record_eval" + suffix)
-    for line in [*_record_lines(), "", "# comment", "not a record"]:
+    for line in (*_record_lines(), "", "# comment", "not a record"):
         theirs = _outcome(functools.partial(parse_c, line))
         ours = _outcome(functools.partial(parse_o, line))
         _ok(ours[0] == theirs[0])
@@ -120,6 +120,8 @@ def test_records_parse_and_evaluate_alike(native: ModuleType, suffix: str) -> No
             _ok(ours == theirs)
             continue
         c_rec, o_rec = parse_c(line), parse_o(line)
+        if not isinstance(c_rec, _functions.Record):
+            raise TypeError
         fields = ("present", "form", "count", "tmin", "tmax")
         _ok([getattr(o_rec, f) for f in fields] == [getattr(c_rec, f) for f in fields])
         _ok(list(o_rec.coefficients) == list(c_rec.coefficients))
@@ -212,6 +214,15 @@ def test_package_picks_pyo3_first_else_ctypes(native: ModuleType, tmp_path: Path
     # The pyo3 route needs no C library at all.
     env["RICEMATH_CHEM_PROPS_LIB"] = str(tmp_path / "none.so")
     ours = asyncio.run(_python("-c", PROBE, str(both), env=env))
+    # Number forms must use the compiled module's C exports even with an invalid C override.
+    forms = (
+        "import sys; sys.path.insert(0, sys.argv[1]); "
+        "import pyrmathchemprops as p; from fractions import Fraction; "
+        "assert p.lorentz_sigma(3, 4) == Fraction(7, 2); "
+        "assert p.joback_tb(20) == p.joback_tb(20.0); "
+        "print('compiled number forms')"
+    )
+    _ok(asyncio.run(_python("-c", forms, str(both), env=env)) == "compiled number forms")
     _ok(ours.split()[0] == "pyrmathchemprops._native_pyo3")
     _ok(ours.split()[2:4] == ["pyrmathchemprops._native_pyo3", "pyrmathchemprops._native_pyo3"])
     _ok(ours.split()[4] == "True")
