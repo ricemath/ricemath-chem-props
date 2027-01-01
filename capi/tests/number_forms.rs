@@ -2,19 +2,19 @@
 use core::ptr::null_mut;
 use ricemath_chem_props_capi::*;
 
-/// Make an exact ratio of a `double` that is a whole number divided by a power of 2.
+/// Make a ratio of a decimal example: the one rounding of the library gives the example back.
 fn ratio(x: f64) -> RmRatio {
     let mut den = 1_i64;
-    let mut num = x;
-    while num.fract() != 0.0 {
-        num *= 2.0;
-        den *= 2;
+    while den < 1_000_000_000_000_000 && value_of(whole(x * value_of(den))) / value_of(den) != x {
+        den *= 10;
     }
-    RmRatio {
-        // The loop above keeps the example in the range of `i64`.
-        num: whole(num),
-        den,
-    }
+    RmRatio { num: whole(x * value_of(den)), den }
+}
+
+/// The `double` of a whole number of the test.
+#[expect(clippy::cast_precision_loss, reason = "the test numbers are small")]
+fn value_of(n: i64) -> f64 {
+    n as f64
 }
 
 /// The `float` of an example.
@@ -98,8 +98,9 @@ fn an_integer_above_2_pow_53_is_an_error() {
         let code = rm_chemprops_cg_tc_i64(big, &mut out, &mut detail);
         assert_eq!(rm_chemprops_error_kind(code), RM_CHEMPROPS_INVALID_INPUT);
         assert_eq!(code >> 8, 1, "the error is at the first parameter");
+        // A ratio is rounded one time to `double`, so the same value as a ratio is accepted.
         let code = rm_chemprops_cg_tc_ratio(RmRatio { num: big, den: 1 }, &mut out, null_mut());
-        assert_eq!(rm_chemprops_error_kind(code), RM_CHEMPROPS_INVALID_INPUT);
+        assert_eq!(code, 0);
         let code = rm_chemprops_cg_tc_i64((1_i64 << 53) - 1, &mut out, null_mut());
         assert_eq!(code, 0);
     }
@@ -133,11 +134,11 @@ fn a_value_above_the_range_of_f32_is_an_error() {
 #[test]
 fn an_exact_result_that_does_not_fit_is_an_error() {
     let mut exact = RmRatio::default();
-    let (big, one) = (RmRatio { num: i64::MAX, den: 1 }, RmRatio { num: 1, den: 1 });
+    let (big, one) = (RmRatio { num: 1, den: i64::MAX }, RmRatio { num: 1, den: i64::MAX - 1 });
     // SAFETY: the output is a live local; detail is null.
     unsafe {
         let code = rm_chemprops_lorentz_sigma_ratio(big, one, &mut exact, null_mut());
-        assert_eq!(rm_chemprops_error_kind(code), RM_CHEMPROPS_INVALID_INPUT);
+        assert_eq!(rm_chemprops_error_kind(code), RM_CHEMPROPS_NO_VALUE);
         let code = rm_chemprops_lorentz_sigma_ratio(ratio(3.0), ratio(4.0), null_mut(), null_mut());
         assert_eq!(rm_chemprops_error_kind(code), RM_CHEMPROPS_NULL_POINTER);
     }
