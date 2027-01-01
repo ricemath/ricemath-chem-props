@@ -89,7 +89,8 @@ def parse_headers(root: Path) -> list[Func]:
         text = (root / "capi/include" / header).read_text(encoding="utf-8")
         for line in text.splitlines():
             match = pattern.match(line)
-            if match is None:
+            if match is None or match.group(1).endswith(("_ratio", "_i64")):
+                # The exact-number forms of this language come with its own task.
                 continue
             params = []
             if match.group(2) != "void":

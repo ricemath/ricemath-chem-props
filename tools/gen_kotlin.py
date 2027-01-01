@@ -185,6 +185,8 @@ def covered(name: str, methods: list[Method]) -> str:
         return ""
     if name in ("rm_chemprops_error_kind", "rm_chemprops_error_kind_name"):
         return "a Kotlin program reads the kind from ChempropsException, not from a status code"
+    if name.endswith(("_ratio", "_i64")):
+        return "the forms of this language come with its own task"
     if name.endswith(("is_inchikey_f32", "parse_record_f32")):
         return "it has no float input, so it has no float form"
     return "the Java package has no method for it"
