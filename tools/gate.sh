@@ -19,7 +19,7 @@ require_tool() { command -v "$1" >/dev/null 2>&1 || { printf 'MISSING TOOL: %s\n
 
 # Report all absent executables, targets, components and modules in one preflight.
 require_tools() {
-  local missing=0 tool installed target module component
+  local missing=0 tool installed target module component cobol_dir cobol_output
   for tool in "$@"; do
     if ! command -v "$tool" >/dev/null 2>&1; then
       printf 'MISSING TOOL: %s\n' "$tool" >&2
@@ -54,6 +54,21 @@ require_tools() {
         missing=1
       fi
     done
+  fi
+  # cobc also needs the C headers and linker library to compile its generated C.
+  if command -v cobc >/dev/null 2>&1; then
+    cobol_dir="$(mktemp -d)" || return 1
+    if ! cobol_output="$(cobc -x -free -o "$cobol_dir/probe" - 2>&1 <<'COBOL_PREFLIGHT'
+identification division.
+program-id. probe.
+procedure division.
+    stop run.
+COBOL_PREFLIGHT
+    )"; then
+      printf 'MISSING TOOL: GnuCOBOL C toolchain (libcob headers and library)\n%s\n' "$cobol_output" >&2
+      missing=1
+    fi
+    rm -rf "$cobol_dir"
   fi
   if command -v perl >/dev/null 2>&1; then
     for module in FFI::Platypus Test2::V0; do

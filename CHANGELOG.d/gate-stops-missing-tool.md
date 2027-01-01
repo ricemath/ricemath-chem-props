@@ -1,0 +1,1 @@
+- Fix the Excel missing-tool regression shell input and check the GnuCOBOL C toolchain during gate preflight.
