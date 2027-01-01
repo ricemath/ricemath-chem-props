@@ -640,7 +640,7 @@ fn d59_wrapper_mapping_source() {
     assert!(src.contains("3: NullPointerError,"));
     assert!(src.contains("4: PanicError,"));
     assert!(src.contains("_CLASSES.get(kind, UnknownError)"));
-    // Given the report, when read, then D5.9 states why no test-only native check exists.
+    // Given the report, when read, then D5.9 names the executable wrapper mapping proof.
     let report = include_str!("../docs/sverif/report.md");
     let d59 = report.lines().find(|l| l.starts_with("| D5.9")).unwrap();
     assert!(d59.contains("yes"));
@@ -686,8 +686,10 @@ fn spec_citations_record_read_and_locator() {
                 citation
                     .lines()
                     .find_map(|line| line.trim().strip_prefix(key))
-                    .map(|v| v.trim().trim_matches('"'))
-                    .unwrap_or_else(|| panic!("{} missing {key}", path.display()))
+                    .map_or_else(
+                        || panic!("{} missing {key}", path.display()),
+                        |v| v.trim().trim_matches('"'),
+                    )
             };
             let read = value("read:");
             let locator = value("locator:");

@@ -247,7 +247,13 @@ def test_status_exception_classes(
     _ok((err.name, err.reason) == ("input", "invented failure"))
     _ok(
         err.kind_name
-        == {1: "invalid_input", 2: "no_value", 3: "null_pointer", 4: "panic"}.get(kind, "unknown")
+        == {
+            1: "invalid_input",
+            2: "no_value",
+            3: "null_pointer",
+            4: "panic",
+            5: "unknown_error",
+        }.get(kind, "unknown")
     )
 
 
