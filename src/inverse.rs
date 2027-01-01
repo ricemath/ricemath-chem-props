@@ -517,3 +517,10 @@ pub fn dippr_106_temperature<T: Float>(
 #[path = "generated/inverse.rs"]
 mod forms;
 pub use forms::*;
+
+// Measured coefficient forms share the finite-difference propagation engine.
+pub use crate::measured_forms::{
+    dippr_100_temperature_u, dippr_101_temperature_u, dippr_102_temperature_u,
+    dippr_104_temperature_u, dippr_105_temperature_u, dippr_106_temperature_u,
+    dippr_107_temperature_u, wagner_temperature_u, wagner36_temperature_u,
+};

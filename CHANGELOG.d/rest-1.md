@@ -1,0 +1,1 @@
+- Add independent measured coefficient forms for the 29 DIPPR, inverse, Joback, NASA, Shomate and Wagner calculations, with nominal-bit and analytic derivative tests.

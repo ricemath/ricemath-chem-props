@@ -447,3 +447,6 @@ pub fn antoine_temperature_propagate<T: Float>(
 #[path = "generated/vapor.rs"]
 mod forms;
 pub use forms::*;
+
+// Measured coefficient forms share the finite-difference propagation engine.
+pub use crate::measured_forms::{wagner_pressure_u, wagner36_pressure_u};

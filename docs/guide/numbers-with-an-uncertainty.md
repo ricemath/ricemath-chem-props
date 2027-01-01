@@ -232,6 +232,48 @@ The standard deviation uses the slope at your values only. When the function ben
 
 [The function list](../pages/functions.md) names the uncertain form of each function, the limits and corners that give a warning, and the jumps where an output is unavailable. A function that is not in the list takes plain numbers only. Back to the [guides](index.md).
 
+## Measured coefficient forms
+
+Each of these Rust module functions accepts a measured number for each coefficient and
+physical input and returns `Uncertain<T>` in the plain result units. Inverse temperature
+bounds stay plain settings. Use these forms only for independent inputs.
+
+Precision: the value is the plain result bit for bit; checked central differences compute
+first-order standard deviations in f64, rounded to the caller type. Invalid nominal calls
+retain their errors; unavailable slopes or overflowing deviations fail. Within two standard
+deviations of a domain edge the result warns. This local estimate omits correlations.
+Joback heat capacity uses analytic polynomial derivatives. Each linked Rust function has a working example.
+
+- [`dippr_100_u`](../../src/measured_forms.rs): uncertainty of `dippr::dippr_100`, in the plain result units.
+- [`dippr_101_u`](../../src/measured_forms.rs): uncertainty of `dippr::dippr_101`, in the plain result units.
+- [`dippr_102_u`](../../src/measured_forms.rs): uncertainty of `dippr::dippr_102`, in the plain result units.
+- [`dippr_104_u`](../../src/measured_forms.rs): uncertainty of `dippr::dippr_104`, in the plain result units.
+- [`dippr_105_u`](../../src/measured_forms.rs): uncertainty of `dippr::dippr_105`, in the plain result units.
+- [`dippr_106_u`](../../src/measured_forms.rs): uncertainty of `dippr::dippr_106`, in the plain result units.
+- [`dippr_107_u`](../../src/measured_forms.rs): uncertainty of `dippr::dippr_107`, in the plain result units.
+- [`wagner_temperature_u`](../../src/measured_forms.rs): uncertainty of `inverse::wagner_temperature`, in the plain result units.
+- [`wagner36_temperature_u`](../../src/measured_forms.rs): uncertainty of `inverse::wagner36_temperature`, in the plain result units.
+- [`dippr_100_temperature_u`](../../src/measured_forms.rs): uncertainty of `inverse::dippr_100_temperature`, in the plain result units.
+- [`dippr_101_temperature_u`](../../src/measured_forms.rs): uncertainty of `inverse::dippr_101_temperature`, in the plain result units.
+- [`dippr_102_temperature_u`](../../src/measured_forms.rs): uncertainty of `inverse::dippr_102_temperature`, in the plain result units.
+- [`dippr_104_temperature_u`](../../src/measured_forms.rs): uncertainty of `inverse::dippr_104_temperature`, in the plain result units.
+- [`dippr_105_temperature_u`](../../src/measured_forms.rs): uncertainty of `inverse::dippr_105_temperature`, in the plain result units.
+- [`dippr_107_temperature_u`](../../src/measured_forms.rs): uncertainty of `inverse::dippr_107_temperature`, in the plain result units.
+- [`dippr_106_temperature_u`](../../src/measured_forms.rs): uncertainty of `inverse::dippr_106_temperature`, in the plain result units.
+- [`joback_cp_u`](../../src/measured_forms.rs): uncertainty of `joback::joback_cp`, in the plain result units.
+- [`joback_viscosity_u`](../../src/measured_forms.rs): uncertainty of `joback::joback_viscosity`, in the plain result units.
+- [`nasa7_cp_r_u`](../../src/measured_forms.rs): uncertainty of `nasa::nasa7_cp_r`, in the plain result units.
+- [`nasa7_h_rt_u`](../../src/measured_forms.rs): uncertainty of `nasa::nasa7_h_rt`, in the plain result units.
+- [`nasa7_s_r_u`](../../src/measured_forms.rs): uncertainty of `nasa::nasa7_s_r`, in the plain result units.
+- [`nasa9_cp_r_u`](../../src/measured_forms.rs): uncertainty of `nasa::nasa9_cp_r`, in the plain result units.
+- [`nasa9_h_rt_u`](../../src/measured_forms.rs): uncertainty of `nasa::nasa9_h_rt`, in the plain result units.
+- [`nasa9_s_r_u`](../../src/measured_forms.rs): uncertainty of `nasa::nasa9_s_r`, in the plain result units.
+- [`shomate_cp_u`](../../src/measured_forms.rs): uncertainty of `nasa::shomate_cp`, in the plain result units.
+- [`shomate_enthalpy_u`](../../src/measured_forms.rs): uncertainty of `nasa::shomate_enthalpy`, in the plain result units.
+- [`shomate_entropy_u`](../../src/measured_forms.rs): uncertainty of `nasa::shomate_entropy`, in the plain result units.
+- [`wagner_pressure_u`](../../src/measured_forms.rs): uncertainty of `vapor::wagner_pressure`, in the plain result units.
+- [`wagner36_pressure_u`](../../src/measured_forms.rs): uncertainty of `vapor::wagner36_pressure`, in the plain result units.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

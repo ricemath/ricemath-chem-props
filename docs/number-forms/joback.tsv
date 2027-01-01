@@ -8,5 +8,5 @@ joback_hf	yes	native	yes	rounded	yes		20.0_f64
 joback_gf	yes	native	yes	rounded	yes		20.0_f64	
 joback_hvap	yes	native	yes	rounded	yes		20.0_f64	
 joback_hfus	yes	native	yes	rounded	yes		20.0_f64	
-joback_cp	yes	native	-	rounded	yes		&[40.0_f64, 0.0, 0.0, 0.0], 300.0	uncertain: to do
-joback_viscosity	yes	native	-	rounded	yes		44.0_f64, &[500.0, -10.0], 300.0	uncertain: to do
+joback_cp	yes	native	yes	rounded	yes		&[40.0_f64, 0.0, 0.0, 0.0], 300.0	
+joback_viscosity	yes	native	yes	rounded	yes		44.0_f64, &[500.0, -10.0], 300.0	

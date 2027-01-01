@@ -1,0 +1,115 @@
+["dippr_100_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_100_u"
+
+["dippr_101_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_101_u"
+
+["dippr_102_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_102_u"
+
+["dippr_104_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_104_u"
+
+["dippr_105_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_105_u"
+
+["dippr_106_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_106_u"
+
+["dippr_107_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_107_u"
+
+["wagner_temperature_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#wagner_temperature_u"
+
+["wagner36_temperature_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#wagner36_temperature_u"
+
+["dippr_100_temperature_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_100_temperature_u"
+
+["dippr_101_temperature_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_101_temperature_u"
+
+["dippr_102_temperature_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_102_temperature_u"
+
+["dippr_104_temperature_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_104_temperature_u"
+
+["dippr_105_temperature_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_105_temperature_u"
+
+["dippr_107_temperature_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_107_temperature_u"
+
+["dippr_106_temperature_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#dippr_106_temperature_u"
+
+["joback_cp_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#joback_cp_u"
+
+["joback_viscosity_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#joback_viscosity_u"
+
+["nasa7_cp_r_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#nasa7_cp_r_u"
+
+["nasa7_h_rt_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#nasa7_h_rt_u"
+
+["nasa7_s_r_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#nasa7_s_r_u"
+
+["nasa9_cp_r_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#nasa9_cp_r_u"
+
+["nasa9_h_rt_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#nasa9_h_rt_u"
+
+["nasa9_s_r_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#nasa9_s_r_u"
+
+["shomate_cp_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#shomate_cp_u"
+
+["shomate_enthalpy_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#shomate_enthalpy_u"
+
+["shomate_entropy_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#shomate_entropy_u"
+
+["wagner_pressure_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#wagner_pressure_u"
+
+["wagner36_pressure_u"]
+kind = "derived"
+method = "docs/methods/measured_forms.md#wagner36_pressure_u"
