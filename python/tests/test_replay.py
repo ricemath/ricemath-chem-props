@@ -3,8 +3,8 @@
 
 from __future__ import annotations
 
-import importlib
 import ctypes
+import importlib
 import os
 import struct
 import sysconfig
