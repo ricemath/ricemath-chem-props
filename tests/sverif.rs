@@ -640,8 +640,72 @@ fn d59_wrapper_mapping_source() {
     assert!(src.contains("3: NullPointerError,"));
     assert!(src.contains("4: PanicError,"));
     assert!(src.contains("_CLASSES.get(kind, UnknownError)"));
-    // Given the report, when read, then D5.9 states why no test-only native check exists.
+    // Given the report, when read, then D5.9 names the executable wrapper mapping proof.
     let report = include_str!("../docs/sverif/report.md");
     let d59 = report.lines().find(|l| l.starts_with("| D5.9")).unwrap();
-    assert!(d59.contains("Reason no test-only way exists"));
+    assert!(d59.contains("yes"));
+    assert!(d59.contains("test_status_exception_classes"));
+}
+
+#[test]
+fn source_audit_records_are_explicit() {
+    // Given unavailable sources, when the report is read, then each limit has a reason and owner action.
+    let report = include_str!("../docs/sverif/report.md");
+    for id in ["D1.15", "D2.13", "D2.14"] {
+        let row = report
+            .lines()
+            .find(|line| line.starts_with(&format!("| {id} |")))
+            .unwrap();
+        assert!(row.contains("SKIPPED"), "{id}");
+        assert!(
+            row.contains("spec_citations_record_read_and_locator"),
+            "{id}"
+        );
+        assert!(row.contains("Owner decision:"), "{id}");
+    }
+}
+
+#[test]
+fn spec_citations_record_read_and_locator() {
+    // Given every spec citation, when audited, then read status and locator are present and consistent.
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spec");
+    let mut specs = 0;
+    for entry in std::fs::read_dir(folder).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "yaml") {
+            continue;
+        }
+        specs += 1;
+        let text = std::fs::read_to_string(&path).unwrap();
+        let citations = text.split_once("citations:\n").unwrap().1;
+        let citations = citations.split_once("\nvalidation:").unwrap().0;
+        let mut count = 0;
+        for citation in citations.split("  - source:").skip(1) {
+            count += 1;
+            let value = |key: &str| {
+                citation
+                    .lines()
+                    .find_map(|line| line.trim().strip_prefix(key))
+                    .map_or_else(
+                        || panic!("{} missing {key}", path.display()),
+                        |v| v.trim().trim_matches('"'),
+                    )
+            };
+            let read = value("read:");
+            let locator = value("locator:");
+            assert!(
+                matches!(read, "none" | "direct" | "via"),
+                "{}",
+                path.display()
+            );
+            assert!(!locator.is_empty(), "{}", path.display());
+            if read == "none" {
+                assert_eq!(locator, "missing", "{}", path.display());
+            } else {
+                assert_ne!(locator, "missing", "{}", path.display());
+            }
+        }
+        assert!(count > 0, "{}", path.display());
+    }
+    assert!(specs >= 12, "all release specs must be audited");
 }

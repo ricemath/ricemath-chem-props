@@ -1,0 +1,1 @@
+- Correct the Python exception-mapping test's trailing commas so strict lint and formatting checks pass; test behavior is unchanged.

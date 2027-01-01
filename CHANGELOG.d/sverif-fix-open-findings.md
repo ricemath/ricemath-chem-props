@@ -1,0 +1,1 @@
+- Add executable ctypes status-to-exception coverage, including unknown kinds and encoded positions; record verification source limits and their required owner actions without claiming source verification or changing numerical results.
