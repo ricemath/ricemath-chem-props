@@ -9,7 +9,8 @@ Taking the variance and using independence removes cross terms, giving
 For a smooth scalar function, central slopes at widths h and h/2 have leading errors
 proportional to h squared. Combining them as `(4*narrow - wide)/3` cancels that term.
 The engine also checks agreement between second-order left and right slopes, tries up to
-eight widths, and permits one-sided slopes only at a domain edge. A failed convergence
+eight widths, and permits one-sided slopes only at a domain edge. Joback heat capacity
+uses its short analytic polynomial gradient through the existing propagation engine. A failed convergence
 check gives an unavailable error. Independent contributions are accumulated with hypot.
 These numerical checks are local estimates, rather than a proof of differentiability.
 

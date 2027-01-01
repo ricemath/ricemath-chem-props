@@ -242,7 +242,7 @@ Precision: the value is the plain result bit for bit; checked central difference
 first-order standard deviations in f64, rounded to the caller type. Invalid nominal calls
 retain their errors; unavailable slopes or overflowing deviations fail. Within two standard
 deviations of a domain edge the result warns. This local estimate omits correlations.
-Each linked Rust function has a working example.
+Joback heat capacity uses analytic polynomial derivatives. Each linked Rust function has a working example.
 
 - [`dippr_100_u`](../../src/measured_forms.rs): uncertainty of `dippr::dippr_100`, in the plain result units.
 - [`dippr_101_u`](../../src/measured_forms.rs): uncertainty of `dippr::dippr_101`, in the plain result units.

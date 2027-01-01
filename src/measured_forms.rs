@@ -12,7 +12,7 @@ use crate::nasa::{
     nasa7_cp_r, nasa7_h_rt, nasa7_s_r, nasa9_cp_r, nasa9_h_rt, nasa9_s_r, shomate_cp,
     shomate_enthalpy, shomate_entropy,
 };
-use crate::uncertain::{Measured, Uncertain, UncertainError};
+use crate::uncertain::{Limits, Measured, Spec, Uncertain, UncertainError, run_u};
 use crate::vapor::{wagner_pressure, wagner36_pressure};
 
 /// Independent first-order uncertainty of [`dippr_100`], in the plain result's units.
@@ -656,8 +656,8 @@ pub fn dippr_106_temperature_u<T: Float>(
 /// Independent first-order uncertainty of [`joback_cp`], in the plain result's units.
 /// # Usage
 /// Measure independent coefficients and physical inputs; zero deviation is exact. Bounds stay plain.
-/// Precision: the nominal value is the plain call bit for bit; slopes use converged central
-/// differences in f64, then the standard deviation rounds to T. This is a local linear estimate.
+/// Precision: the nominal value is the plain call bit for bit; slopes use analytic polynomial
+/// derivatives in f64, then the standard deviation rounds to T. This is a local linear estimate.
 /// # Errors
 /// Plain errors survive; unavailable slopes or output deviations fail. Within two deviations
 /// of a domain boundary the result carries a near-limit warning.
@@ -676,12 +676,26 @@ pub fn joback_cp_u<T: Float>(
     t: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let plain = joback_cp(&sums.map(|m| m.value()), t.value())?;
-    crate::numeric_slope::propagate(
-        plain,
-        [sums[0], sums[1], sums[2], sums[3], t],
-        &["sums.0", "sums.1", "sums.2", "sums.3", "t"],
-        |x: &[f64; 5]| joback_cp(&[x[0], x[1], x[2], x[3]], x[4]).ok().map(|v| [v]),
-    )
+    let spec = Spec {
+        names: ["sums.0", "sums.1", "sums.2", "sums.3", "t"],
+        noslope: ["no finite polynomial slope"; 5],
+        grad: |[_, b, c, d, t]| {
+            [
+                1.0,
+                t,
+                t * t,
+                t * t * t,
+                (b + 21.0 / 100.0)
+                    + 2.0 * t * (c - 391.0 / 1_000_000.0)
+                    + 3.0 * t * t * (d + 206.0 / 1_000_000_000.0),
+            ]
+        },
+        limits: |x, u, _| Limits {
+            warning: (u[4] > 0.0 && x[4] <= 2.0 * u[4]).then_some("t"),
+            pole: None,
+        },
+    };
+    run_u(&spec, Ok(plain), [sums[0], sums[1], sums[2], sums[3], t])
 }
 
 /// Independent first-order uncertainty of [`joback_viscosity`], in the plain result's units.
