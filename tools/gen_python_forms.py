@@ -50,8 +50,10 @@ def generate() -> str:
         )
         available = bool(re.search(r"\brm_chemprops_" + name + r"_ratio\(", header))
         lines.append(f'    "{name}": (')
-        for value in (params, kinds, row["ratio"], available):
-            lines.append("        " + repr(value).replace("'", '"') + ",")
+        lines.extend(
+            "        " + repr(value).replace("'", '"') + ","
+            for value in (params, kinds, row["ratio"], available)
+        )
         lines.append("    ),")
         if available:
             lines.append(f"    # C entries: {name}_ratio, {name}_i64")
