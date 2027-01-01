@@ -21,7 +21,7 @@ public final class ErrorTest {
         ChemProps.version();
         System.out.println("loaded");
       } catch (UnsatisfiedLinkError e) {
-        System.out.println(e.getMessage());
+        e.printStackTrace(System.out);
       }
       return;
     }
@@ -65,15 +65,29 @@ public final class ErrorTest {
     // Given a platform that the jar does not hold, when the loader runs, then the error names it.
     String text = loaderMessage("-Dos.arch=riscv64");
     check(text.contains("linux-riscv64") || text.contains("-riscv64"), "platform in message: " + text);
+    // Given a platform without a native linker, the library loader still gives its own message.
+    String unsupported = loaderMessage("-Dos.arch=sparcv9");
+    check(unsupported.contains("sparcv9"), "platform in message: " + unsupported);
+    check(!unsupported.contains("ExceptionInInitializerError"), "initializer error: " + unsupported);
+    // Given an explicit usable library but no native linker, the error preserves the linker cause.
+    String library = System.getProperty("ricemath.chem-props.lib");
+    if (library != null) {
+      String linker = loaderMessage("-Dos.arch=sparcv9", "-Dricemath.chem-props.lib=" + library);
+      check(linker.contains("UnsatisfiedLinkError") && linker.contains("sparcv9"),
+          "linker message: " + linker);
+      check(linker.contains("Caused by: java.lang.UnsupportedOperationException"),
+          "linker cause: " + linker);
+      check(!linker.contains("ExceptionInInitializerError"), "initializer error: " + linker);
+    }
     System.out.println("ErrorTest OK");
   }
 
-  private static String loaderMessage(String option) throws IOException, InterruptedException {
+  private static String loaderMessage(String... options) throws IOException, InterruptedException {
     String javaBin = ProcessHandle.current().info().command().orElse("java");
     ArrayList<String> cmd = new ArrayList<>();
     cmd.add(javaBin);
     cmd.add("--enable-native-access=ALL-UNNAMED");
-    cmd.add(option);
+    java.util.Collections.addAll(cmd, options);
     cmd.add("-cp");
     cmd.add(System.getProperty("java.class.path"));
     cmd.add("ErrorTest");

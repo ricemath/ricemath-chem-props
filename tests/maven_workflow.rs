@@ -116,3 +116,52 @@ fn maven_jobs_set_up_a_jdk_that_can_compile_the_binding() {
     let pom = read("java/pom.xml").unwrap();
     assert!(pom.contains("<artifactId>maven-compiler-plugin</artifactId>"));
 }
+
+fn read_when_folder_present(folder: &str, path: &str) -> Option<String> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join(folder).is_dir() {
+        eprintln!("Skipping {path}: {folder}/ is absent from this package");
+        return None;
+    }
+    Some(fs::read_to_string(root.join(path)).unwrap_or_else(|error| panic!("{path}: {error}")))
+}
+
+#[test]
+fn loader_error_regressions_run_from_classes_and_jar_on_every_replay_platform() {
+    // Given the gate, when Java runs, then ErrorTest runs from both classes and the jar.
+    if let Some(gate) = read_when_folder_present("tools", "tools/gate.sh") {
+        assert!(gate.contains(
+            "for t in ReplayTest CoverageTest ErrorTest ThreadTest ReadmeTest PropagateTest; do"
+        ));
+        assert!(gate.contains("-cp target/java/classes:target/java/test-classes \"$t\""));
+        assert!(gate.contains("for t in ReplayTest CoverageTest ErrorTest; do"));
+        assert!(gate.contains(
+            "-cp \"target/java-jar/ricemath-chem-props.jar:target/java/test-classes\" \"$t\""
+        ));
+    }
+    // Given the Maven replay, when the jar is tested, then all five platforms run ErrorTest.
+    if let Some(maven) = read_when_folder_present(".github", ".github/workflows/maven.yml") {
+        let replay = maven
+            .split_once("\n  replay:\n")
+            .unwrap()
+            .1
+            .split_once("\n  publish:\n")
+            .unwrap()
+            .0;
+        assert!(replay.contains("for t in ReplayTest CoverageTest ErrorTest; do"));
+        for platform in [
+            "ubuntu-24.04",
+            "ubuntu-24.04-arm",
+            "macos-15-intel",
+            "macos-15",
+            "windows-2025",
+        ] {
+            assert!(
+                replay
+                    .lines()
+                    .any(|line| line.trim() == format!("- os: {platform}"))
+            );
+        }
+        assert!(replay.contains("-cp \"${jar_file}${separator}target/test-classes\" \"$t\""));
+    }
+}
