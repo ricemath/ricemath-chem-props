@@ -142,6 +142,23 @@ fn quick_start_programs_print_the_page_output() {
     }
 }
 
+/// Given the number types section, when its program runs, then its output is the block after it.
+#[cfg(all(unix, not(target_env = "musl")))]
+#[test]
+fn number_types_program_prints_the_page_output() {
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
+    let programs = blocks("<!-- number types -->");
+    assert_eq!(programs.len(), 1);
+    let dir = root().join("target/capi-page-test");
+    for (code, expected) in &programs {
+        let source = format!("{INCLUDES}int main(void)\n{{\n{code}\n    return 0;\n}}\n");
+        let out = compile_and_run(&dir, "number_types", &source);
+        assert_eq!(out.trim_end(), expected.trim_end());
+    }
+}
+
 /// Given the page, when each public function is searched, then it has its own section.
 #[test]
 fn every_function_has_a_section_with_all_parts() {
@@ -150,7 +167,12 @@ fn every_function_has_a_section_with_all_parts() {
         .lines()
         .filter_map(|l| l.strip_prefix("int32_t rm_chemprops_"))
         .filter_map(|l| l.split('(').next())
-        .filter(|n| !n.ends_with("_f32") && !n.starts_with("error_kind"))
+        .filter(|n| {
+            !["_f32", "_ratio", "_i64"]
+                .iter()
+                .any(|end| n.ends_with(end))
+                && !n.starts_with("error_kind")
+        })
         .collect();
     assert_eq!(names.len(), 74);
     for name in names {
