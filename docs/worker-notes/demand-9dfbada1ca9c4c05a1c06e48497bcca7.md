@@ -8,3 +8,5 @@ mw-test cannot dispatch Rust here: it passed unsupported --collect-only to cargo
 The new Rust checks failed on the stale report as expected (2 failed, 11 passed). Updated the report and each finding disposition; no numerical code or tolerance changed.
 Exception cases are running against the built C library; Rust report and citation checks plus doctests are running. Next check formatting, lint and fixture integrity.
 Rust verification: 13 passed, zero ignored; doctests: 167 passed. Corrected the new test expectation for C kind 5 (unknown_error, distinct from unknown kind 99), and a Clippy map_or_else suggestion; no implementation defect found.
+Final focused checks passed: 13 Rust verification tests (0 ignored), 78 ctypes binding tests, 167 doctests; Clippy, formatting, lint standard, user text, fixture hashes and bibliography are green. Full gate remains assigned to factory.
+Complete: repaired the mapping coverage and report wording, recorded reasons for all remaining source limits, and left the full gate for factory validation. No numerical behavior, tolerance, dependency or lint exception changed.
