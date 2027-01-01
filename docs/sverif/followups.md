@@ -1,24 +1,19 @@
-KEY_TAIL: SVERIF-FIX-R4-1-CTYPES-STATUS-CLASSES
-TITLE: Test the ctypes status to exception classes
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-Resolve F3 (D5.9). No ignored test turns on. Files it may change: python/tests/test_part2.py, tests/sverif.rs, docs/sverif/report.md. Limits: tests only. The Rust tests cannot load the capi library, but the Python package tests can call `check` of python/ricemath_chem_props/_errors.py with a status of kind 3, 4 and an unknown kind (for example 99) and a detail, and so check each exception class, its status, kind, kind_name and position without a native panic.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given a status of kind 3, when `check` runs, then it raises NullPointerError with that status and kind 3.
-2. Given a status of kind 4, when `check` runs, then it raises PanicError with that status and kind 4.
-3. Given a status of a kind with no class (for example 99), when `check` runs, then it raises UnknownError with that status.
-4. Given a status with a position byte, when `check` raises, then the position attribute is the encoded position minus one.
-5. Given the new tests pass, when docs/sverif/report.md is read, then D5.9 is yes with the test names as evidence.
-KEY_TAIL: SVERIF-FIX-R4-2-SOURCE-AUDIT-RECORD
-TITLE: Record the source audit limits of D1.15 D2.13 D2.14
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-Resolve F3 (D1.15, D2.13, D2.14) as far as the provenance rules allow. No ignored test turns on. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Add a test that reads each spec/*.yaml citation and checks that it has a read status and a locator field, and that no citation with read:none has a locator other than missing. Record in the report, for each of D1.15, D2.13 and D2.14, which check is possible under PROVENANCE.md and AGENTS.md and which needs an owner decision (source text or upstream access).
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given every spec/*.yaml file, when the new test reads its citations, then each citation has a read field and a locator field.
-2. Given a citation with read:none, when the test checks it, then its locator is missing.
-3. Given docs/sverif/report.md, when the rows D1.15, D2.13 and D2.14 are read, then each names the check that was done and the owner decision that it still needs.
+# Independent verification finding dispositions
+
+Repair record for task base 47ec69274b4184cb017f27cb859490309758dbac.
+No grade is assigned here. Historical report paragraphs retain their original results.
+
+- F1 / D6.2 — repaired on the base. `tests/sverif.rs::group_sum_uses_caller_arithmetic` checks the documented caller-type accumulation. It is active, with no ignore.
+- F2 / D6.1, D6.3, D6.4 — repaired on the base. `src/groups.rs` documents caller arithmetic; `src/compound.rs` has the INCHIKEY_LEN example; `src/lib.rs` distinguishes numerical and predictive accuracy. Proof: `cargo test --offline --locked -j 2 --doc` and `tests/sverif.rs::group_sum_uses_caller_arithmetic`.
+- F3 / D3.1, D3.2 — repaired on the base. `tests/sverif.rs::every_argument_edge_matrix` checks the per-argument edges for both types.
+- F3 / D3.5 — repaired on the base. `tests/sverif.rs::inverse_vapor_singular_neighbours` checks the adjacent singular cases for both types.
+- F3 / D2.1–D2.12, D4.6, D7.2–D7.4 — repaired on the base. `tests/sverif.rs::generated_status_and_fresh_replay` replays fresh independent O/S equation evaluations for all 59 keys in both types under the existing per-key bounds. `fresh_table_requires_complete_distinct_points` rejects empty, incomplete and repeated tables. O/S agreement proves equation evaluation, not source constants.
+- F3 / D5.9 — repaired in this task. `python/tests/test_part2.py::test_status_exception_classes` exercises the actual ctypes check function for all defined kinds and unknown kind 99, with absent, first, intermediate and maximum position bytes; checks exact classes, statuses, C kind/name and copied detail. `test_success_status_returns` checks success. This does not induce a native panic. `tests/sverif.rs::d59_wrapper_mapping_source` also requires the report to name the executable proof; it failed before the report repair.
+- F3 / D1.15 — repaired as an explicit limitation, not as an upstream completeness claim. No permitted upstream public API inventory is present offline, and property-library source/tests may not be read. PLAN.md and src/lib.rs describe local scope only. The owner must supply a permitted inventory and provenance before the external completeness claim can be closed. Proof of local record consistency: `tests/sverif.rs::spec_citations_record_read_and_locator` and `source_audit_records_are_explicit`.
+- F3 / D2.13 — repaired as an explicit limitation, not as verification of constants. The original papers/reports are absent offline; every unread citation retains read:none and locator:missing. The owner must supply the permitted source texts before constants and conversions can be audited. Proof: `tests/sverif.rs::spec_citations_record_read_and_locator` checks every spec, and `source_audit_records_are_explicit` requires this reason and owner action in the report. Fresh equation points cannot resolve this source gap.
+- F3 / D2.14 — repaired as an explicit limitation, not as route X evidence. No independent comparison implementation is installed for an allowed route X; property-library source/tests and downloads remain prohibited. The owner must authorize and supply a permitted independent route with matching variants, units and coefficients. Proof of the recorded limitation: `tests/sverif.rs::source_audit_records_are_explicit`; existing `generated_status_and_fresh_replay` is O/S only.
+- F3 / historical gate skips — the earlier MATLAB package-path failure and resulting Excel/XLL skips describe an earlier head, not the current task base. This session changes no binding implementation or gate step. The packet reserves the full `tools/gate.sh` run for the factory. D7.5 must be re-established there; focused test results do not assert GATE GREEN.
+
+There is no ignored test in tests/sverif.rs to enable. The remaining SKIPPED rows are D1.15, D2.13 and D2.14, each with the reason above. Source limitations stay visible for the next independent check.
+
+- D5.9 lint followup — repaired: added the required trailing commas in the exception-mapping test. `ruff check --config tools/lint/ruff.toml --select ALL python` reports `All checks passed!`; `ruff format --config tools/lint/ruff.toml --check python` reports `26 files already formatted`. The lint check reproduced both COM812 failures before this repair. Focused validation after repair: `python3 -m pytest -q -p no:cacheprovider python/tests/test_part2.py` with the local package and C library configured passes 78 tests; `cargo test --offline --locked -j 2 --test sverif` passes 13 tests, with none ignored. The full gate is reserved for the factory by the task packet.
