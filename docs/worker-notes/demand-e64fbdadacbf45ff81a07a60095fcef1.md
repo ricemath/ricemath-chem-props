@@ -3,3 +3,4 @@ Read repository and wasm rules, preserve plain bindings, and generate wrappers a
 Add focused coverage and boundary tests; run focused checks without the whole gate.
 Confirmed registry and C ratio prerequisites. Added the initial failing Node test; implementing generation from registry and binding signatures next.
 - 2027-01-01T16:36:26Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/worker-notes/demand-e64fbdadacbf45ff81a07a60095fcef1.md, wasm/tests/number-forms.mjs.
+Generated F32 and Ratio methods and declarations; plain bindings stay intact. Initial focused test and type/lint checks are running against the locally built wasm module.
