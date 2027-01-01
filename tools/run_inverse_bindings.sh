@@ -2,12 +2,12 @@
 # Run from the repository root; needs the built C library, R, fpm, gfortran and cobc.
 set -euo pipefail
 fail() { printf "%s\n" "$*" >&2; exit 1; }
-require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is missing"; }
+require_tool() { command -v "$1" >/dev/null 2>&1 || fail "MISSING TOOL: $1"; }
 # The R package metadata has no maintainer email. Exercise its registered C boundary
 # and public wrappers directly, without substituting contact information.
 R_BINDING_HOME="${RICEMATH_R_HOME:-$HOME/.local/rlang}"
 R_BINDING_SCRIPT="$R_BINDING_HOME/bin/Rscript"
-[ -x "$R_BINDING_SCRIPT" ] || fail "required Rscript is missing"
+[ -x "$R_BINDING_SCRIPT" ] || fail "MISSING TOOL: Rscript"
 require_tool gfortran
 require_tool fpm
 require_tool cobc

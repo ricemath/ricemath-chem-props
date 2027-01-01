@@ -220,7 +220,6 @@ sato_riedel_conductivity_u_f32: ada cobol csharp excel excel-xll fortran go java
 shomate_cp_f32: ada cobol excel excel-xll go matlab r wasm
 shomate_enthalpy_f32: ada cobol excel excel-xll go matlab r wasm
 shomate_entropy_f32: ada cobol excel excel-xll go matlab r wasm
-version: cobol excel-xll
 wagner36_pressure_f32: ada cobol excel excel-xll go matlab r wasm
 wagner36_temperature_f32: ada cobol excel excel-xll go matlab r wasm
 wagner_pressure_f32: ada cobol excel excel-xll go matlab r wasm

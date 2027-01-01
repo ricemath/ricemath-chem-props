@@ -81,6 +81,12 @@ static void text_udf(HMODULE module) {
     XCHAR lower[] = {1, 'a'}; input.val.str = lower; value = udf(&input); harness_check(value != NULL && value->xltype == xltypeNum && value->val.num == 0);
     input.xltype = xltypeNum; value = udf(&input); harness_check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrValue);
 }
+static void version_udf(HMODULE module) {
+    typedef XLOPER12 *(WINAPI *Udf)(void); Udf udf; harness_symbol(module, "xll_version", (void *)&udf);
+    if (udf == NULL) { return; }
+    const char *expected = rm_chemprops_version(); const XLOPER12 *value = udf();
+    harness_check(value != NULL && value->xltype == xltypeStr && equals(value, expected));
+}
 static void array_edges(HMODULE module) {
     typedef XLOPER12 *(WINAPI *Pair)(const XLOPER12 *, const XLOPER12 *); typedef XLOPER12 *(WINAPI *Array)(const XLOPER12 *, double);
     Pair group; Array dippr; harness_symbol(module, "xll_group_sum", (void *)&group); harness_symbol(module, "xll_dippr_100", (void *)&dippr); if (group == NULL || dippr == NULL) { return; }
@@ -106,6 +112,7 @@ int main(int argc, char **argv) {
     harness_check(frees == 1); array_edges(module); coverage(); replay(module, argv[2]);
     numeric(module, "xll_cg_tc", rm_chemprops_cg_tc); numeric(module, "xll_cg_pc", rm_chemprops_cg_pc); numeric(module, "xll_cg_vc", rm_chemprops_cg_vc);
     text_udf(module);
+    version_udf(module);
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     if (info != NULL) { harness_check(equals(info(&action), "ricemath chemprops")); action.val.num = 0; harness_check(info(&action)->xltype == xltypeErr); }
     unsigned before = frees; reject_registration = 1; if (open != NULL) { harness_check(open() == 0); } harness_check(frees == before + 1);

@@ -122,6 +122,17 @@ static XLOPER12 *qbbbb5(Core_qbbbb5 core, ARG_qbbbb5) { double value = 0; Vector
 #define PASS_qbbbbb4 a0, a1, a2, a3, a4, a5
 typedef int32_t (*Core_qbbbbb4)(const double *, double, double, double, double, double, double *, RmChempropsErrorDetail *);
 static XLOPER12 *qbbbbb4(Core_qbbbbb4 core, ARG_qbbbbb4) { double value = 0; Vector v = {0}; int32_t code = vector(a0, &v, 4); if (code == 0) { code = core(v.data, a1, a2, a3, a4, a5, &value, NULL); } free(v.data); return finish(code, value); }
+#define ARG_version void
+#define PASS_version 0
+typedef const char *(*Version)(void);
+static XLOPER12 *version(Version core, int unused) {
+    static _Thread_local XCHAR buffer[64]; static _Thread_local XLOPER12 cell; (void)unused;
+    const char *value = core(); size_t length = value == NULL ? 0 : strlen(value);
+    if (value == NULL || length >= sizeof buffer / sizeof buffer[0]) { return finish(RM_CHEMPROPS_UNKNOWN_ERROR, 0); }
+    buffer[0] = (XCHAR)length;
+    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)value[i]; }
+    cell = (XLOPER12){.val.str = buffer, .xltype = xltypeStr}; return &cell;
+}
 #define ARG_scalar double input
 #define PASS_scalar input
 #define ARG_text const XLOPER12 *input

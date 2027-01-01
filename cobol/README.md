@@ -97,6 +97,18 @@ The call name is `rm_chemprops_` and the function name. Every call ends with the
 
 **It fails when:** It never fails. It gives false for a text of the wrong form.
 
+### version
+
+**In plain words:** Gives the version text of the library. Use it to log which library a run used.
+
+**Call:** `CALL "rm_chemprops_version" RETURNING pointer`
+
+**Inputs:** None.
+
+**Result:** A pointer to a static text that ends with a zero byte. Use `SET ADDRESS OF text TO pointer` to read it. Do not change the text and do not free it. The status copybooks do not apply: this call has no output item and no `RM-DETAIL`.
+
+**It fails when:** It never fails.
+
 ### cg_omega
 
 **In plain words:** Estimates the acentric factor of a chemical from its groups, by the Constantinou-Gani method.

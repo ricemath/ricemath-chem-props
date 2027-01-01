@@ -1,10 +1,10 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-wagner_temperature	yes	native	-	rounded	yes		&[-1.0, 0.0, 0.0, 0.0], 600.0, 1.0, 1.0, 300.0, 600.0	uncertain: to do
-wagner36_temperature	yes	native	-	rounded	yes		&[-1.0, 0.0, 0.0, 0.0], 600.0, 1.0, 1.0, 300.0, 600.0	uncertain: to do
-dippr_100_temperature	yes	native	-	rounded	yes		&[0.0, 1.0, 0.0, 0.0, 0.0], 400.0, 300.0, 500.0	uncertain: to do
-dippr_101_temperature	yes	native	-	rounded	yes		&[0.0, 0.0, 1.0, 0.0, 1.0], 400.0, 300.0, 500.0	uncertain: to do
-dippr_102_temperature	yes	native	-	rounded	yes		&[1.0, 1.0, 0.0, 0.0], 400.0, 300.0, 500.0	uncertain: to do
-dippr_104_temperature	yes	native	-	rounded	yes		&[0.0, 300.0, 0.0, 0.0, 0.0], 0.75, 300.0, 600.0	uncertain: to do
-dippr_105_temperature	yes	native	-	rounded	yes		&[4.0, 2.0, 600.0, 1.0], 1.5, 100.0, 500.0	uncertain: to do
-dippr_107_temperature	yes	native	-	rounded	yes		&[0.0, 1.0, 1.0, 0.0, 1.0], 0.9, 1.0, 10.0	uncertain: to do
-dippr_106_temperature	yes	native	-	rounded	yes		&[2.0, 1.0, 0.0, 0.0, 0.0], 600.0, 1.0, 200.0, 400.0	uncertain: to do
+wagner_temperature	yes	native	yes	rounded	yes		&[-1.0, 0.0, 0.0, 0.0], 600.0, 1.0, 1.0, 300.0, 600.0	
+wagner36_temperature	yes	native	yes	rounded	yes		&[-1.0, 0.0, 0.0, 0.0], 600.0, 1.0, 1.0, 300.0, 600.0	
+dippr_100_temperature	yes	native	yes	rounded	yes		&[0.0, 1.0, 0.0, 0.0, 0.0], 400.0, 300.0, 500.0	
+dippr_101_temperature	yes	native	yes	rounded	yes		&[0.0, 0.0, 1.0, 0.0, 1.0], 400.0, 300.0, 500.0	
+dippr_102_temperature	yes	native	yes	rounded	yes		&[1.0, 1.0, 0.0, 0.0], 400.0, 300.0, 500.0	
+dippr_104_temperature	yes	native	yes	rounded	yes		&[0.0, 300.0, 0.0, 0.0, 0.0], 0.75, 300.0, 600.0	
+dippr_105_temperature	yes	native	yes	rounded	yes		&[4.0, 2.0, 600.0, 1.0], 1.5, 100.0, 500.0	
+dippr_107_temperature	yes	native	yes	rounded	yes		&[0.0, 1.0, 1.0, 0.0, 1.0], 0.9, 1.0, 10.0	
+dippr_106_temperature	yes	native	yes	rounded	yes		&[2.0, 1.0, 0.0, 0.0, 0.0], 600.0, 1.0, 200.0, 400.0	

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Swift gate: generator check, build with warnings as errors, XCTest tests, the example of the page.
-# The only reason for SKIPPED is a missing swift tool. Every other fault is an error.
+# A missing prerequisite is an error.
 set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/.."
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 
 step() { printf '\n== %s\n' "$*"; }
 fail() { echo "swift/gate.sh: ERROR: $*" >&2; exit 1; }

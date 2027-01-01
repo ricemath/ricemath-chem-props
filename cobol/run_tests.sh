@@ -7,7 +7,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 lib="$(cd "$1" && pwd)"
 results="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
-command -v cobc >/dev/null 2>&1 || { echo "required tool cobc (GnuCOBOL 3 or later) is not installed"; exit 1; }
+command -v cobc >/dev/null 2>&1 || { echo "MISSING TOOL: cobc" >&2; exit 1; }
 version="$(cobc --version | head -n 1 | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n 1)"
 [ "${version%%.*}" -ge 3 ] || { echo "cobc $version is too old: GnuCOBOL 3 or later is required"; exit 1; }
 build="$(mktemp -d)"

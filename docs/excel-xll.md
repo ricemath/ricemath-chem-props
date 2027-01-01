@@ -39,6 +39,7 @@ All coefficients are caller inputs. Enum numbers: the C error kinds are 0 ok, 1 
 | Excel name | Arguments and result (units) | C function |
 | --- | --- | --- |
 | `CHEMPROPS.IS_INCHIKEY` | key ; output is dimensionless (0 or 1) | `rm_chemprops_is_inchikey` |
+| `CHEMPROPS.VERSION` | no argument ; the library version as text | `rm_chemprops_version` |
 | `CHEMPROPS.CG_TC` | sum ; result in K | `rm_chemprops_cg_tc` |
 | `CHEMPROPS.CG_PC` | sum ; result in Pa | `rm_chemprops_cg_pc` |
 | `CHEMPROPS.CG_VC` | sum ; result in m^3/mol | `rm_chemprops_cg_vc` |

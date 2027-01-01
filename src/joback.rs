@@ -1307,3 +1307,6 @@ pub fn joback_hfus_propagate<T: Float>(
 #[path = "generated/joback.rs"]
 mod forms;
 pub use forms::*;
+
+// Measured coefficient forms share the finite-difference propagation engine.
+pub use crate::measured_forms::{joback_cp_u, joback_viscosity_u};

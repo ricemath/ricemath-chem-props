@@ -11,32 +11,42 @@ use std::process::{Command, Stdio};
 #[cfg(unix)]
 fn preflight(missing: &str) -> std::process::Output {
     let gate = include_str!("../tools/gate.sh");
-    let helpers = gate.split_once("fail() {").unwrap().1;
-    let helpers = helpers.split_once("for tool in \\\n").unwrap().0;
-    let arm = gate.split_once("# ARM64 tools are required").unwrap().1;
-    let arm = arm
-        .split_once("step \"gate prerequisite regression tests\"")
-        .unwrap()
-        .0;
+    let helpers = gate.split_once("require_tools() {").unwrap().1;
+    let helpers = helpers.split_once("# End prerequisite helpers.").unwrap().0;
+    let modules = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("gate-arm64-modules");
+    for name in ["@types/node", "typescript-eslint"] {
+        std::fs::create_dir_all(modules.join("node_modules").join(name)).unwrap();
+    }
     let script = format!(
         r#"set -euo pipefail
-fail() {{ {helpers}
+require_tools() {{{helpers}
 command() {{
   if [[ "$2" == qemu-aarch64 && "$MISSING" == primary ]]; then return 1; fi
   if [[ "$2" == qemu-aarch64* && "$MISSING" == emulator ]]; then return 1; fi
   if [[ "$2" == aarch64-linux-gnu-gcc && "$MISSING" == compiler ]]; then return 1; fi
   return 0
 }}
+cargo() {{ return 0; }}
+perl() {{ return 0; }}
+python3() {{ return 0; }}
+Rscript() {{ return 0; }}
+gprls() {{ return 0; }}
+php() {{ return 0; }}
 rustup() {{
+  echo thumbv7em-none-eabihf
+  echo wasm32-unknown-unknown
+  echo x86_64-pc-windows-gnu
   if [[ "$MISSING" != target ]]; then echo aarch64-unknown-linux-gnu; fi
+  return 0
 }}
-# ARM64 tools are required{arm}
+require_tools aarch64-linux-gnu-gcc
 echo "ARM64 READY: $AARCH64_QEMU"
 "#
     );
     let mut child = Command::new("bash")
         .arg("-s")
         .env("MISSING", missing)
+        .env("JS_TOOLS", modules)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

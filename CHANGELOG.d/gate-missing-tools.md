@@ -1,0 +1,1 @@
+- Fail the gate before checks run when prerequisites are missing; report all missing tools, Rust targets, components and language modules together, and make language gates fail instead of skipping.

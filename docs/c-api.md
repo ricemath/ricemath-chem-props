@@ -5704,6 +5704,42 @@ eucken_conductivity = 0.0129025136302816
 error code=1025 kind=1 name=invalid_input position=3 field=t reason=must be finite and greater than 0
 ```
 
+## Rust measured coefficient forms
+
+These forms operate on Rust measured arrays. The C form comes with its own task.
+
+| Rust function | Reason |
+| --- | --- |
+| `dippr_100_u` | not exported, the C form comes with its own task |
+| `dippr_101_u` | not exported, the C form comes with its own task |
+| `dippr_102_u` | not exported, the C form comes with its own task |
+| `dippr_104_u` | not exported, the C form comes with its own task |
+| `dippr_105_u` | not exported, the C form comes with its own task |
+| `dippr_106_u` | not exported, the C form comes with its own task |
+| `dippr_107_u` | not exported, the C form comes with its own task |
+| `wagner_temperature_u` | not exported, the C form comes with its own task |
+| `wagner36_temperature_u` | not exported, the C form comes with its own task |
+| `dippr_100_temperature_u` | not exported, the C form comes with its own task |
+| `dippr_101_temperature_u` | not exported, the C form comes with its own task |
+| `dippr_102_temperature_u` | not exported, the C form comes with its own task |
+| `dippr_104_temperature_u` | not exported, the C form comes with its own task |
+| `dippr_105_temperature_u` | not exported, the C form comes with its own task |
+| `dippr_107_temperature_u` | not exported, the C form comes with its own task |
+| `dippr_106_temperature_u` | not exported, the C form comes with its own task |
+| `joback_cp_u` | not exported, the C form comes with its own task |
+| `joback_viscosity_u` | not exported, the C form comes with its own task |
+| `nasa7_cp_r_u` | not exported, the C form comes with its own task |
+| `nasa7_h_rt_u` | not exported, the C form comes with its own task |
+| `nasa7_s_r_u` | not exported, the C form comes with its own task |
+| `nasa9_cp_r_u` | not exported, the C form comes with its own task |
+| `nasa9_h_rt_u` | not exported, the C form comes with its own task |
+| `nasa9_s_r_u` | not exported, the C form comes with its own task |
+| `shomate_cp_u` | not exported, the C form comes with its own task |
+| `shomate_enthalpy_u` | not exported, the C form comes with its own task |
+| `shomate_entropy_u` | not exported, the C form comes with its own task |
+| `wagner_pressure_u` | not exported, the C form comes with its own task |
+| `wagner36_pressure_u` | not exported, the C form comes with its own task |
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

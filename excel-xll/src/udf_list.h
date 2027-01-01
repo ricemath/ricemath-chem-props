@@ -17,6 +17,7 @@
 #define TYPE_bbb "QBBB$"
 #define TYPE_qbbb4 "QQBBB$"
 #define TYPE_text "QQ$"
+#define TYPE_version "Q$"
 #define TYPE_parse "QQ$"
 #define TYPE_record "QQB$"
 #define TYPE_group "QQQ$"
@@ -101,3 +102,4 @@ UDF(kay_pc, KAY_PC, group, "x,pc; kay_pc; result in caller units.")
 UDF(kay_omega, KAY_OMEGA, group, "x,omega; kay_omega; result in caller units.")
 UDF(lorentz_sigma, LORENTZ_SIGMA, bb, "sigma_i,sigma_j; lorentz_sigma; result in caller units.")
 UDF(berthelot_epsilon, BERTHELOT_EPSILON, bbb, "eps_i,eps_j,k_ij; berthelot_epsilon; result in caller units.")
+UDF(version, VERSION, version, "; Returns the library version as text.")

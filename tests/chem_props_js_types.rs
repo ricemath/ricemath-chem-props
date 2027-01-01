@@ -12,7 +12,11 @@ fn wrapper_source_has_no_type_error() {
     let wrapper = root.join("wasm/js/chem-props.js");
     if !wrapper.exists() || Command::new("tsc").arg("--version").output().is_err() {
         // The published crate has no wasm/ folder, and its users need no tsc.
-        println!("SKIPPED: needs wasm/js/chem-props.js and tsc");
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: tsc or wasm/js/chem-props.js"
+        );
+        eprintln!("Package-only check omitted: tsc or wasm/js/chem-props.js");
         return;
     }
     let project = Path::new(env!("CARGO_TARGET_TMPDIR")).join("chem-props-js-types.json");

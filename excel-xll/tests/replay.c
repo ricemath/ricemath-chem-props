@@ -80,6 +80,7 @@ static const XLOPER12 *call_qbbbbb4(FARPROC address, const double *a, size_t n) 
     typedef XLOPER12 *(WINAPI *Udf)(const XLOPER12 *, double, double, double, double, double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf);
     if (n != 9) { return NULL; } static XLOPER12 cells[4]; static XLOPER12 input; input = multi(a, 4, cells); return udf(&input, a[4], a[5], a[6], a[7], a[8]);
 }
+static const XLOPER12 *call_version(FARPROC address, const double *a, size_t n) { (void)address; (void)a; (void)n; return NULL; }
 static const XLOPER12 *call_text(FARPROC address, const double *a, size_t n) { (void)address; (void)a; (void)n; return NULL; }
 static const XLOPER12 *call_scalar(FARPROC address, const double *a, size_t n) {
     typedef XLOPER12 *(WINAPI *Udf)(double); Udf udf; memcpy((void *)&udf, (const void *)&address, sizeof udf); if (n != 1) { return NULL; }  return udf(a[0]);
@@ -147,6 +148,8 @@ static int32_t reference_record(const double *a, double *out) {
 #define REF_qb5(core, a, n, out) core((a) + 0, (a)[5], (out), NULL)
 #define REF_qb4(core, a, n, out) core((a) + 0, (a)[4], (out), NULL)
 #define REF_qbb5(core, a, n, out) core((a) + 0, (a)[5], (a)[6], (out), NULL)
+/* Text is checked in version_udf; use the text adapter's numeric placeholder here. */
+#define REF_version(core, a, n, out) (core() == NULL ? RM_CHEMPROPS_UNKNOWN_ERROR : REF_text(core, a, n, out))
 #define REF_bb(core, a, n, out) core((a)[0], (a)[1], (out), NULL)
 #define REF_bqb2(core, a, n, out) core((a)[0], (a) + 1, (a)[3], (out), NULL)
 #define REF_qb7(core, a, n, out) core((a) + 0, (a)[7], (out), NULL)

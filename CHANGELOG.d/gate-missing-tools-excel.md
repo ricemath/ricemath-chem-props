@@ -1,0 +1,1 @@
+- Test the Excel gate's missing lint tool with an isolated PATH and the actual prerequisite helper, without running unrelated repository setup.
