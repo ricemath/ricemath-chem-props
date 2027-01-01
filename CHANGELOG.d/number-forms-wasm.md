@@ -1,0 +1,1 @@
+- Generate JavaScript F32 and Ratio methods and TypeScript declarations from the number-form registry; test coverage, rounding, and integer bounds.

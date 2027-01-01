@@ -29,5 +29,4 @@ function, the table below says why. Functions that a language does not have yet 
 | perl | *_i64 | the forms of this language come with its own task |
 | r | *_ratio | the forms of this language come with its own task |
 | r | *_i64 | the forms of this language come with its own task |
-| wasm | *_ratio | the forms of this language come with its own task |
-| wasm | *_i64 | the forms of this language come with its own task |
+| wasm | *_i64 | Integers use the Ratio form with bigint; there is no separate i64 entry point. |

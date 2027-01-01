@@ -11,6 +11,7 @@ if (!wasmPath) {
 const dir = new URL('../js/', import.meta.url);
 const source = readFileSync(new URL('chem-props.js', dir), 'utf8');
 const types = readFileSync(new URL('chem-props.d.ts', dir), 'utf8');
+const formTypes = readFileSync(new URL('number-forms.d.ts', dir), 'utf8');
 const pkg = JSON.parse(readFileSync(new URL('package.json', dir), 'utf8'));
 const problems = [];
 const sorted = (set) => [...set].sort();
@@ -34,9 +35,10 @@ const typed = sorted([...types.matchAll(valueDecl)].map((x) => x[1]));
 diff('value exports (chem-props.js, chem-props.d.ts)', actual, typed);
 
 // The members of `Functions` are the keys of `f64`.
-const body = /export interface Functions \{([\s\S]*?)^\}/m.exec(types);
+const body = /export interface Functions extends NumberForms \{([\s\S]*?)^\}/m.exec(types);
 const members = body ? [...body[1].matchAll(/^ {2}([A-Za-z_$][\w$]*)\(/gm)].map((x) => x[1])
   .filter((n) => n !== 'propagate') : [];
+members.push(...[...formTypes.matchAll(/^ {2}([A-Za-z_$][\w$]*)\(/gm)].map((x) => x[1]));
 if (members.length === 0) problems.push('no members of Functions found in chem-props.d.ts');
 const { load } = await import(new URL('chem-props.js', dir).href);
 const m = await load(readFileSync(wasmPath));
@@ -49,7 +51,7 @@ if (Object.hasOwn(pkg, 'private')) problems.push('package.json has a "private" k
 const cargo = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
 const cargoVersion = /^\[package\][^[]*?^version\s*=\s*"([^"]+)"/m.exec(cargo)?.[1];
 if (pkg.version !== cargoVersion) problems.push(`package.json version ${pkg.version} is not ${cargoVersion}`);
-const wantFiles = ['chem-props.js', 'chem-props.d.ts', 'chem-props.wasm', 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'];
+const wantFiles = ['chem-props.js', 'chem-props.d.ts', 'number-forms.js', 'number-forms.d.ts', 'number-runtime.js', 'chem-props.wasm', 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'];
 diff('files (package.json, expected)', pkg.files ?? [], wantFiles);
 if (pkg.publishConfig?.access !== 'public') problems.push('package.json publishConfig.access is not public');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
