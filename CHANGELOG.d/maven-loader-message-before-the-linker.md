@@ -1,0 +1,1 @@
+- Load the Java C library before requesting the native linker; report unsupported linkers as UnsatisfiedLinkError with the platform, library setting and original cause. Keep the riscv64 loader regression and add sparcv9 coverage.
