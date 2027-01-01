@@ -156,7 +156,11 @@ fn loader_error_regressions_run_from_classes_and_jar_on_every_replay_platform() 
             "macos-15",
             "windows-2025",
         ] {
-            assert!(replay.lines().any(|line| line.trim() == format!("- os: {platform}")));
+            assert!(
+                replay
+                    .lines()
+                    .any(|line| line.trim() == format!("- os: {platform}"))
+            );
         }
         assert!(replay.contains("-cp \"${jar_file}${separator}target/test-classes\" \"$t\""));
     }
