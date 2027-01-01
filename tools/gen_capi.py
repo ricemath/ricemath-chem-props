@@ -225,7 +225,7 @@ def form_functions(text: str, known: set[str], seen: set[str]) -> list[tuple[int
     for match in found:
         doc, name, params = match.groups()
         args = []
-        for param in (p.strip() for p in params.split(",")):
+        for param in filter(None, (p.strip() for p in params.split(","))):
             pname, _, ptype = param.partition(":")
             args.append(declare(conv(ptype, "double", known, name), pname.strip()))
         head = declare("int32_t", unique(seen, name))
