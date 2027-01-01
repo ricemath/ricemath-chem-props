@@ -8,13 +8,14 @@ import functools
 import inspect
 import math
 import sys
+from collections.abc import Iterable
 from fractions import Fraction
 from typing import TYPE_CHECKING, cast
 
 from ._abi import Detail
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Mapping
+    from collections.abc import Callable, Mapping
 
 
 _PACKAGE = __name__.rpartition(".")[0]
@@ -122,7 +123,7 @@ def _values(args: tuple[object, ...], kinds: tuple[str, ...]) -> list[object]:
         if kind == "real":
             result.append(value)
         elif kind == "array":
-            result.extend(cast("Iterable[object]", value))
+            result.extend(cast(Iterable[object], value))
     return result
 
 
@@ -131,7 +132,7 @@ def _converted(args: tuple[object, ...], kinds: tuple[str, ...]) -> list[object]
     return [
         _checked(value)
         if kind == "real"
-        else [_checked(item) for item in cast("Iterable[object]", value)]
+        else [_checked(item) for item in cast(Iterable[object], value)]
         if kind == "array"
         else value
         for value, kind in zip(args, kinds, strict=True)
