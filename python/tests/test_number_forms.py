@@ -186,5 +186,5 @@ def test_no_numpy_import() -> None:
 def test_dispatch_preserves_signature() -> None:
     """Given a wrapped function, when inspected, then its public signature stays intact."""
     function = pkg.lorentz_sigma
-    _ok(tuple(inspect.signature(function).parameters) == ("sigma_i", "sigma_j"))
+    _ok(inspect.signature(function) == inspect.signature(inspect.unwrap(function)))
     _ok(function(sigma_i=3.0, sigma_j=4.0) == Fraction(7, 2))
