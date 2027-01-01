@@ -9,3 +9,4 @@ All five XLL translation units pass clang-tidy; rerunning the source check after
 The native COBOL version contract passes (check ok), and C-export coverage passes. XLL compiles with all strict flags; Wine needs a shorter temporary runtime path because of its socket length limit.
 COBOL fixture replay passes all 2228 rows; clang-tidy and cppcheck both pass. Re-running the XLL harness with a short task-specific temporary runtime directory.
 The first Wine prefix initialization stalled; retrying with both a short temporary prefix and runtime directory, with a bounded timeout. No source or generator changes remain pending.
+Finished: XLL harness passes with 1114 replay rows, zero differences and zero failures (114 registrations); all Wine attempts completed successfully. COBOL passes 2228 replay rows and its version contract. Focused lint, generator, page, coverage and diff checks pass; the full gate remains reserved for the factory.
