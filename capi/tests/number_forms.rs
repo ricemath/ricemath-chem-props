@@ -8,7 +8,10 @@ fn ratio(x: f64) -> RmRatio {
     while den < 1_000_000_000_000_000 && value_of(whole(x * value_of(den))) / value_of(den) != x {
         den *= 10;
     }
-    RmRatio { num: whole(x * value_of(den)), den }
+    RmRatio {
+        num: whole(x * value_of(den)),
+        den,
+    }
 }
 
 /// The `double` of a whole number of the test.
@@ -18,13 +21,19 @@ fn value_of(n: i64) -> f64 {
 }
 
 /// The `float` of an example.
-#[expect(clippy::cast_possible_truncation, reason = "the test rounds an example to `float`")]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the test rounds an example to `float`"
+)]
 fn single(x: f64) -> f32 {
     x as f32
 }
 
 /// The `double` of an exact result.
-#[expect(clippy::cast_precision_loss, reason = "the test compares with the plain result")]
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "the test compares with the plain result"
+)]
 fn value(r: RmRatio) -> f64 {
     r.num as f64 / r.den as f64
 }
@@ -134,7 +143,16 @@ fn a_value_above_the_range_of_f32_is_an_error() {
 #[test]
 fn an_exact_result_that_does_not_fit_is_an_error() {
     let mut exact = RmRatio::default();
-    let (big, one) = (RmRatio { num: 1, den: i64::MAX }, RmRatio { num: 1, den: i64::MAX - 1 });
+    let (big, one) = (
+        RmRatio {
+            num: 1,
+            den: i64::MAX,
+        },
+        RmRatio {
+            num: 1,
+            den: i64::MAX - 1,
+        },
+    );
     // SAFETY: the output is a live local; detail is null.
     unsafe {
         let code = rm_chemprops_lorentz_sigma_ratio(big, one, &mut exact, null_mut());

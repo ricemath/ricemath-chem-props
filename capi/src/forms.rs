@@ -7,7 +7,11 @@ use super::{RmChempropsErrorDetail, RmRatio, fault_of, finish, put, ratio_out, r
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_cg_tc_ratio(sum: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_cg_tc_ratio(
+    sum: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::constantinou_gani::cg_tc_ratio((sum.num, sum.den))
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -24,7 +28,11 @@ pub unsafe extern "C" fn rm_chemprops_cg_tc_ratio(sum: RmRatio, out: *mut f64, d
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_cg_tc_i64(sum: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_cg_tc_i64(
+    sum: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::constantinou_gani::cg_tc_ratio(sum)
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -41,7 +49,11 @@ pub unsafe extern "C" fn rm_chemprops_cg_tc_i64(sum: i64, out: *mut f64, detail:
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_cg_pc_ratio(sum: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_cg_pc_ratio(
+    sum: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::constantinou_gani::cg_pc_ratio((sum.num, sum.den))
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -58,7 +70,11 @@ pub unsafe extern "C" fn rm_chemprops_cg_pc_ratio(sum: RmRatio, out: *mut f64, d
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_cg_pc_i64(sum: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_cg_pc_i64(
+    sum: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::constantinou_gani::cg_pc_ratio(sum)
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -75,7 +91,11 @@ pub unsafe extern "C" fn rm_chemprops_cg_pc_i64(sum: i64, out: *mut f64, detail:
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_cg_vc_ratio(sum: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_cg_vc_ratio(
+    sum: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::constantinou_gani::cg_vc_ratio((sum.num, sum.den))
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -92,7 +112,11 @@ pub unsafe extern "C" fn rm_chemprops_cg_vc_ratio(sum: RmRatio, out: *mut f64, d
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_cg_vc_i64(sum: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_cg_vc_i64(
+    sum: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::constantinou_gani::cg_vc_ratio(sum)
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -109,7 +133,11 @@ pub unsafe extern "C" fn rm_chemprops_cg_vc_i64(sum: i64, out: *mut f64, detail:
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_cg_tb_ratio(sum: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_cg_tb_ratio(
+    sum: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::constantinou_gani::cg_tb_ratio((sum.num, sum.den))
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -126,7 +154,11 @@ pub unsafe extern "C" fn rm_chemprops_cg_tb_ratio(sum: RmRatio, out: *mut f64, d
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_cg_tb_i64(sum: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_cg_tb_i64(
+    sum: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::constantinou_gani::cg_tb_ratio(sum)
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -143,7 +175,11 @@ pub unsafe extern "C" fn rm_chemprops_cg_tb_i64(sum: i64, out: *mut f64, detail:
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_cg_tm_ratio(sum: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_cg_tm_ratio(
+    sum: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::constantinou_gani::cg_tm_ratio((sum.num, sum.den))
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -160,7 +196,11 @@ pub unsafe extern "C" fn rm_chemprops_cg_tm_ratio(sum: RmRatio, out: *mut f64, d
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_cg_tm_i64(sum: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_cg_tm_i64(
+    sum: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::constantinou_gani::cg_tm_ratio(sum)
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -177,7 +217,11 @@ pub unsafe extern "C" fn rm_chemprops_cg_tm_i64(sum: i64, out: *mut f64, detail:
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_cg_omega_ratio(sum: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_cg_omega_ratio(
+    sum: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::constantinou_gani::cg_omega_ratio((sum.num, sum.den))
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -194,7 +238,11 @@ pub unsafe extern "C" fn rm_chemprops_cg_omega_ratio(sum: RmRatio, out: *mut f64
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_cg_omega_i64(sum: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_cg_omega_i64(
+    sum: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::constantinou_gani::cg_omega_ratio(sum)
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -211,14 +259,35 @@ pub unsafe extern "C" fn rm_chemprops_cg_omega_i64(sum: i64, out: *mut f64, deta
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_rackett_volume_ratio(tc: RmRatio, pc: RmRatio, zra: RmRatio, t: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "pc"), (false, "zra"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::density::rackett_volume_ratio((tc.num, tc.den), (pc.num, pc.den), (zra.num, zra.den), (t.num, t.den))
+pub unsafe extern "C" fn rm_chemprops_rackett_volume_ratio(
+    tc: RmRatio,
+    pc: RmRatio,
+    zra: RmRatio,
+    t: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "pc"),
+            (false, "zra"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::density::rackett_volume_ratio(
+                (tc.num, tc.den),
+                (pc.num, pc.den),
+                (zra.num, zra.den),
+                (t.num, t.den),
+            )
             .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["zra"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -228,14 +297,30 @@ pub unsafe extern "C" fn rm_chemprops_rackett_volume_ratio(tc: RmRatio, pc: RmRa
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_rackett_volume_i64(tc: i64, pc: i64, zra: i64, t: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "pc"), (false, "zra"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::density::rackett_volume_ratio(tc, pc, zra, t)
-            .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["zra"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_rackett_volume_i64(
+    tc: i64,
+    pc: i64,
+    zra: i64,
+    t: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "pc"),
+            (false, "zra"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::density::rackett_volume_ratio(tc, pc, zra, t)
+                .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["zra"], &["t"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -245,14 +330,43 @@ pub unsafe extern "C" fn rm_chemprops_rackett_volume_i64(tc: i64, pc: i64, zra: 
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_rackett_volume_ref_ratio(tc: RmRatio, zra: RmRatio, t_ref: RmRatio, v_ref: RmRatio, t: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "zra"), (false, "t_ref"), (false, "v_ref"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::density::rackett_volume_ref_ratio((tc.num, tc.den), (zra.num, zra.den), (t_ref.num, t_ref.den), (v_ref.num, v_ref.den), (t.num, t.den))
-            .map_err(|e| fault_of(&e, &[&["tc"], &["zra"], &["t_ref"], &["v_ref"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_rackett_volume_ref_ratio(
+    tc: RmRatio,
+    zra: RmRatio,
+    t_ref: RmRatio,
+    v_ref: RmRatio,
+    t: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "zra"),
+            (false, "t_ref"),
+            (false, "v_ref"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::density::rackett_volume_ref_ratio(
+                (tc.num, tc.den),
+                (zra.num, zra.den),
+                (t_ref.num, t_ref.den),
+                (v_ref.num, v_ref.den),
+                (t.num, t.den),
+            )
+            .map_err(|e| {
+                fault_of(
+                    &e,
+                    &[&["tc"], &["zra"], &["t_ref"], &["v_ref"], &["t"], &["out"]],
+                )
+            })?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -262,14 +376,38 @@ pub unsafe extern "C" fn rm_chemprops_rackett_volume_ref_ratio(tc: RmRatio, zra:
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_rackett_volume_ref_i64(tc: i64, zra: i64, t_ref: i64, v_ref: i64, t: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "zra"), (false, "t_ref"), (false, "v_ref"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::density::rackett_volume_ref_ratio(tc, zra, t_ref, v_ref, t)
-            .map_err(|e| fault_of(&e, &[&["tc"], &["zra"], &["t_ref"], &["v_ref"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_rackett_volume_ref_i64(
+    tc: i64,
+    zra: i64,
+    t_ref: i64,
+    v_ref: i64,
+    t: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "zra"),
+            (false, "t_ref"),
+            (false, "v_ref"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value =
+                ricemath_chem_props::density::rackett_volume_ref_ratio(tc, zra, t_ref, v_ref, t)
+                    .map_err(|e| {
+                        fault_of(
+                            &e,
+                            &[&["tc"], &["zra"], &["t_ref"], &["v_ref"], &["t"], &["out"]],
+                        )
+                    })?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -279,14 +417,35 @@ pub unsafe extern "C" fn rm_chemprops_rackett_volume_ref_i64(tc: i64, zra: i64, 
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_costald_volume_ratio(tc: RmRatio, v_star: RmRatio, omega: RmRatio, t: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "v_star"), (false, "omega"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::density::costald_volume_ratio((tc.num, tc.den), (v_star.num, v_star.den), (omega.num, omega.den), (t.num, t.den))
+pub unsafe extern "C" fn rm_chemprops_costald_volume_ratio(
+    tc: RmRatio,
+    v_star: RmRatio,
+    omega: RmRatio,
+    t: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "v_star"),
+            (false, "omega"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::density::costald_volume_ratio(
+                (tc.num, tc.den),
+                (v_star.num, v_star.den),
+                (omega.num, omega.den),
+                (t.num, t.den),
+            )
             .map_err(|e| fault_of(&e, &[&["tc"], &["v_star"], &["omega"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -296,14 +455,30 @@ pub unsafe extern "C" fn rm_chemprops_costald_volume_ratio(tc: RmRatio, v_star: 
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_costald_volume_i64(tc: i64, v_star: i64, omega: i64, t: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "v_star"), (false, "omega"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::density::costald_volume_ratio(tc, v_star, omega, t)
-            .map_err(|e| fault_of(&e, &[&["tc"], &["v_star"], &["omega"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_costald_volume_i64(
+    tc: i64,
+    v_star: i64,
+    omega: i64,
+    t: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "v_star"),
+            (false, "omega"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::density::costald_volume_ratio(tc, v_star, omega, t)
+                .map_err(|e| fault_of(&e, &[&["tc"], &["v_star"], &["omega"], &["t"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -313,7 +488,11 @@ pub unsafe extern "C" fn rm_chemprops_costald_volume_i64(tc: i64, v_star: i64, o
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_joback_tb_ratio(sum: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_joback_tb_ratio(
+    sum: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::joback::joback_tb_ratio((sum.num, sum.den))
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -330,7 +509,11 @@ pub unsafe extern "C" fn rm_chemprops_joback_tb_ratio(sum: RmRatio, out: *mut f6
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_joback_tb_i64(sum: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_joback_tb_i64(
+    sum: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::joback::joback_tb_ratio(sum)
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -347,7 +530,11 @@ pub unsafe extern "C" fn rm_chemprops_joback_tb_i64(sum: i64, out: *mut f64, det
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_joback_tm_ratio(sum: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_joback_tm_ratio(
+    sum: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::joback::joback_tm_ratio((sum.num, sum.den))
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -364,7 +551,11 @@ pub unsafe extern "C" fn rm_chemprops_joback_tm_ratio(sum: RmRatio, out: *mut f6
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_joback_tm_i64(sum: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_joback_tm_i64(
+    sum: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::joback::joback_tm_ratio(sum)
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -381,14 +572,23 @@ pub unsafe extern "C" fn rm_chemprops_joback_tm_i64(sum: i64, out: *mut f64, det
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_joback_tc_ratio(tb: RmRatio, sum: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tb"), (false, "sum"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::joback::joback_tc_ratio((tb.num, tb.den), (sum.num, sum.den))
-            .map_err(|e| fault_of(&e, &[&["tb"], &["sum"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_joback_tc_ratio(
+    tb: RmRatio,
+    sum: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[(false, "tb"), (false, "sum"), (out.is_null(), "out")],
+        || {
+            let value =
+                ricemath_chem_props::joback::joback_tc_ratio((tb.num, tb.den), (sum.num, sum.den))
+                    .map_err(|e| fault_of(&e, &[&["tb"], &["sum"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -398,14 +598,22 @@ pub unsafe extern "C" fn rm_chemprops_joback_tc_ratio(tb: RmRatio, sum: RmRatio,
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_joback_tc_i64(tb: i64, sum: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tb"), (false, "sum"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::joback::joback_tc_ratio(tb, sum)
-            .map_err(|e| fault_of(&e, &[&["tb"], &["sum"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_joback_tc_i64(
+    tb: i64,
+    sum: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[(false, "tb"), (false, "sum"), (out.is_null(), "out")],
+        || {
+            let value = ricemath_chem_props::joback::joback_tc_ratio(tb, sum)
+                .map_err(|e| fault_of(&e, &[&["tb"], &["sum"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -415,14 +623,25 @@ pub unsafe extern "C" fn rm_chemprops_joback_tc_i64(tb: i64, sum: i64, out: *mut
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_joback_pc_ratio(atoms: RmRatio, sum: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "atoms"), (false, "sum"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::joback::joback_pc_ratio((atoms.num, atoms.den), (sum.num, sum.den))
+pub unsafe extern "C" fn rm_chemprops_joback_pc_ratio(
+    atoms: RmRatio,
+    sum: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[(false, "atoms"), (false, "sum"), (out.is_null(), "out")],
+        || {
+            let value = ricemath_chem_props::joback::joback_pc_ratio(
+                (atoms.num, atoms.den),
+                (sum.num, sum.den),
+            )
             .map_err(|e| fault_of(&e, &[&["atoms"], &["sum"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -432,14 +651,22 @@ pub unsafe extern "C" fn rm_chemprops_joback_pc_ratio(atoms: RmRatio, sum: RmRat
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_joback_pc_i64(atoms: i64, sum: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "atoms"), (false, "sum"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::joback::joback_pc_ratio(atoms, sum)
-            .map_err(|e| fault_of(&e, &[&["atoms"], &["sum"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_joback_pc_i64(
+    atoms: i64,
+    sum: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[(false, "atoms"), (false, "sum"), (out.is_null(), "out")],
+        || {
+            let value = ricemath_chem_props::joback::joback_pc_ratio(atoms, sum)
+                .map_err(|e| fault_of(&e, &[&["atoms"], &["sum"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -449,7 +676,11 @@ pub unsafe extern "C" fn rm_chemprops_joback_pc_i64(atoms: i64, sum: i64, out: *
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_joback_vc_ratio(sum: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_joback_vc_ratio(
+    sum: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::joback::joback_vc_ratio((sum.num, sum.den))
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -466,7 +697,11 @@ pub unsafe extern "C" fn rm_chemprops_joback_vc_ratio(sum: RmRatio, out: *mut f6
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_joback_vc_i64(sum: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_joback_vc_i64(
+    sum: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::joback::joback_vc_ratio(sum)
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -483,7 +718,11 @@ pub unsafe extern "C" fn rm_chemprops_joback_vc_i64(sum: i64, out: *mut f64, det
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_joback_hf_ratio(sum: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_joback_hf_ratio(
+    sum: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::joback::joback_hf_ratio((sum.num, sum.den))
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -500,7 +739,11 @@ pub unsafe extern "C" fn rm_chemprops_joback_hf_ratio(sum: RmRatio, out: *mut f6
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_joback_hf_i64(sum: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_joback_hf_i64(
+    sum: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::joback::joback_hf_ratio(sum)
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -517,7 +760,11 @@ pub unsafe extern "C" fn rm_chemprops_joback_hf_i64(sum: i64, out: *mut f64, det
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_joback_gf_ratio(sum: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_joback_gf_ratio(
+    sum: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::joback::joback_gf_ratio((sum.num, sum.den))
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -534,7 +781,11 @@ pub unsafe extern "C" fn rm_chemprops_joback_gf_ratio(sum: RmRatio, out: *mut f6
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_joback_gf_i64(sum: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_joback_gf_i64(
+    sum: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::joback::joback_gf_ratio(sum)
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -551,7 +802,11 @@ pub unsafe extern "C" fn rm_chemprops_joback_gf_i64(sum: i64, out: *mut f64, det
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_joback_hvap_ratio(sum: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_joback_hvap_ratio(
+    sum: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::joback::joback_hvap_ratio((sum.num, sum.den))
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -568,7 +823,11 @@ pub unsafe extern "C" fn rm_chemprops_joback_hvap_ratio(sum: RmRatio, out: *mut 
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_joback_hvap_i64(sum: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_joback_hvap_i64(
+    sum: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::joback::joback_hvap_ratio(sum)
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -585,7 +844,11 @@ pub unsafe extern "C" fn rm_chemprops_joback_hvap_i64(sum: i64, out: *mut f64, d
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_joback_hfus_ratio(sum: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_joback_hfus_ratio(
+    sum: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::joback::joback_hfus_ratio((sum.num, sum.den))
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -602,7 +865,11 @@ pub unsafe extern "C" fn rm_chemprops_joback_hfus_ratio(sum: RmRatio, out: *mut 
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_joback_hfus_i64(sum: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_joback_hfus_i64(
+    sum: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::joback::joback_hfus_ratio(sum)
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -619,14 +886,25 @@ pub unsafe extern "C" fn rm_chemprops_joback_hfus_i64(sum: i64, out: *mut f64, d
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_lydersen_tc_ratio(tb: RmRatio, sum: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tb"), (false, "sum"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::lydersen::lydersen_tc_ratio((tb.num, tb.den), (sum.num, sum.den))
+pub unsafe extern "C" fn rm_chemprops_lydersen_tc_ratio(
+    tb: RmRatio,
+    sum: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[(false, "tb"), (false, "sum"), (out.is_null(), "out")],
+        || {
+            let value = ricemath_chem_props::lydersen::lydersen_tc_ratio(
+                (tb.num, tb.den),
+                (sum.num, sum.den),
+            )
             .map_err(|e| fault_of(&e, &[&["tb"], &["sum"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -636,14 +914,22 @@ pub unsafe extern "C" fn rm_chemprops_lydersen_tc_ratio(tb: RmRatio, sum: RmRati
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_lydersen_tc_i64(tb: i64, sum: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tb"), (false, "sum"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::lydersen::lydersen_tc_ratio(tb, sum)
-            .map_err(|e| fault_of(&e, &[&["tb"], &["sum"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_lydersen_tc_i64(
+    tb: i64,
+    sum: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[(false, "tb"), (false, "sum"), (out.is_null(), "out")],
+        || {
+            let value = ricemath_chem_props::lydersen::lydersen_tc_ratio(tb, sum)
+                .map_err(|e| fault_of(&e, &[&["tb"], &["sum"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -653,14 +939,25 @@ pub unsafe extern "C" fn rm_chemprops_lydersen_tc_i64(tb: i64, sum: i64, out: *m
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_lydersen_pc_ratio(mw: RmRatio, sum: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "mw"), (false, "sum"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::lydersen::lydersen_pc_ratio((mw.num, mw.den), (sum.num, sum.den))
+pub unsafe extern "C" fn rm_chemprops_lydersen_pc_ratio(
+    mw: RmRatio,
+    sum: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[(false, "mw"), (false, "sum"), (out.is_null(), "out")],
+        || {
+            let value = ricemath_chem_props::lydersen::lydersen_pc_ratio(
+                (mw.num, mw.den),
+                (sum.num, sum.den),
+            )
             .map_err(|e| fault_of(&e, &[&["mw"], &["sum"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -670,14 +967,22 @@ pub unsafe extern "C" fn rm_chemprops_lydersen_pc_ratio(mw: RmRatio, sum: RmRati
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_lydersen_pc_i64(mw: i64, sum: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "mw"), (false, "sum"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::lydersen::lydersen_pc_ratio(mw, sum)
-            .map_err(|e| fault_of(&e, &[&["mw"], &["sum"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_lydersen_pc_i64(
+    mw: i64,
+    sum: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[(false, "mw"), (false, "sum"), (out.is_null(), "out")],
+        || {
+            let value = ricemath_chem_props::lydersen::lydersen_pc_ratio(mw, sum)
+                .map_err(|e| fault_of(&e, &[&["mw"], &["sum"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -687,7 +992,11 @@ pub unsafe extern "C" fn rm_chemprops_lydersen_pc_i64(mw: i64, sum: i64, out: *m
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_lydersen_vc_ratio(sum: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_lydersen_vc_ratio(
+    sum: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::lydersen::lydersen_vc_ratio((sum.num, sum.den))
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -704,7 +1013,11 @@ pub unsafe extern "C" fn rm_chemprops_lydersen_vc_ratio(sum: RmRatio, out: *mut 
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_lydersen_vc_i64(sum: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_chemprops_lydersen_vc_i64(
+    sum: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
     let result = run(&[(false, "sum"), (out.is_null(), "out")], || {
         let value = ricemath_chem_props::lydersen::lydersen_vc_ratio(sum)
             .map_err(|e| fault_of(&e, &[&["sum"], &["out"]]))?;
@@ -721,14 +1034,43 @@ pub unsafe extern "C" fn rm_chemprops_lydersen_vc_i64(sum: i64, out: *mut f64, d
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_letsou_stiel_viscosity_ratio(tc: RmRatio, pc: RmRatio, omega: RmRatio, mw: RmRatio, t: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "pc"), (false, "omega"), (false, "mw"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::transport::letsou_stiel_viscosity_ratio((tc.num, tc.den), (pc.num, pc.den), (omega.num, omega.den), (mw.num, mw.den), (t.num, t.den))
-            .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["omega"], &["mw"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_letsou_stiel_viscosity_ratio(
+    tc: RmRatio,
+    pc: RmRatio,
+    omega: RmRatio,
+    mw: RmRatio,
+    t: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "pc"),
+            (false, "omega"),
+            (false, "mw"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::transport::letsou_stiel_viscosity_ratio(
+                (tc.num, tc.den),
+                (pc.num, pc.den),
+                (omega.num, omega.den),
+                (mw.num, mw.den),
+                (t.num, t.den),
+            )
+            .map_err(|e| {
+                fault_of(
+                    &e,
+                    &[&["tc"], &["pc"], &["omega"], &["mw"], &["t"], &["out"]],
+                )
+            })?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -738,14 +1080,38 @@ pub unsafe extern "C" fn rm_chemprops_letsou_stiel_viscosity_ratio(tc: RmRatio, 
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_letsou_stiel_viscosity_i64(tc: i64, pc: i64, omega: i64, mw: i64, t: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "pc"), (false, "omega"), (false, "mw"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::transport::letsou_stiel_viscosity_ratio(tc, pc, omega, mw, t)
-            .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["omega"], &["mw"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_letsou_stiel_viscosity_i64(
+    tc: i64,
+    pc: i64,
+    omega: i64,
+    mw: i64,
+    t: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "pc"),
+            (false, "omega"),
+            (false, "mw"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value =
+                ricemath_chem_props::transport::letsou_stiel_viscosity_ratio(tc, pc, omega, mw, t)
+                    .map_err(|e| {
+                        fault_of(
+                            &e,
+                            &[&["tc"], &["pc"], &["omega"], &["mw"], &["t"], &["out"]],
+                        )
+                    })?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -755,14 +1121,35 @@ pub unsafe extern "C" fn rm_chemprops_letsou_stiel_viscosity_i64(tc: i64, pc: i6
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_chapman_enskog_viscosity_ratio(mw: RmRatio, sigma: RmRatio, eps_k: RmRatio, t: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "mw"), (false, "sigma"), (false, "eps_k"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::transport::chapman_enskog_viscosity_ratio((mw.num, mw.den), (sigma.num, sigma.den), (eps_k.num, eps_k.den), (t.num, t.den))
+pub unsafe extern "C" fn rm_chemprops_chapman_enskog_viscosity_ratio(
+    mw: RmRatio,
+    sigma: RmRatio,
+    eps_k: RmRatio,
+    t: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "mw"),
+            (false, "sigma"),
+            (false, "eps_k"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::transport::chapman_enskog_viscosity_ratio(
+                (mw.num, mw.den),
+                (sigma.num, sigma.den),
+                (eps_k.num, eps_k.den),
+                (t.num, t.den),
+            )
             .map_err(|e| fault_of(&e, &[&["mw"], &["sigma"], &["eps_k"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -772,14 +1159,33 @@ pub unsafe extern "C" fn rm_chemprops_chapman_enskog_viscosity_ratio(mw: RmRatio
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_chapman_enskog_viscosity_i64(mw: i64, sigma: i64, eps_k: i64, t: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "mw"), (false, "sigma"), (false, "eps_k"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::transport::chapman_enskog_viscosity_ratio(mw, sigma, eps_k, t)
-            .map_err(|e| fault_of(&e, &[&["mw"], &["sigma"], &["eps_k"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_chapman_enskog_viscosity_i64(
+    mw: i64,
+    sigma: i64,
+    eps_k: i64,
+    t: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "mw"),
+            (false, "sigma"),
+            (false, "eps_k"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value =
+                ricemath_chem_props::transport::chapman_enskog_viscosity_ratio(mw, sigma, eps_k, t)
+                    .map_err(|e| {
+                        fault_of(&e, &[&["mw"], &["sigma"], &["eps_k"], &["t"], &["out"]])
+                    })?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -789,14 +1195,35 @@ pub unsafe extern "C" fn rm_chemprops_chapman_enskog_viscosity_i64(mw: i64, sigm
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_sato_riedel_conductivity_ratio(tc: RmRatio, tb: RmRatio, mw: RmRatio, t: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "tb"), (false, "mw"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::transport::sato_riedel_conductivity_ratio((tc.num, tc.den), (tb.num, tb.den), (mw.num, mw.den), (t.num, t.den))
+pub unsafe extern "C" fn rm_chemprops_sato_riedel_conductivity_ratio(
+    tc: RmRatio,
+    tb: RmRatio,
+    mw: RmRatio,
+    t: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "tb"),
+            (false, "mw"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::transport::sato_riedel_conductivity_ratio(
+                (tc.num, tc.den),
+                (tb.num, tb.den),
+                (mw.num, mw.den),
+                (t.num, t.den),
+            )
             .map_err(|e| fault_of(&e, &[&["tc"], &["tb"], &["mw"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -806,14 +1233,31 @@ pub unsafe extern "C" fn rm_chemprops_sato_riedel_conductivity_ratio(tc: RmRatio
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_sato_riedel_conductivity_i64(tc: i64, tb: i64, mw: i64, t: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "tb"), (false, "mw"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::transport::sato_riedel_conductivity_ratio(tc, tb, mw, t)
-            .map_err(|e| fault_of(&e, &[&["tc"], &["tb"], &["mw"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_sato_riedel_conductivity_i64(
+    tc: i64,
+    tb: i64,
+    mw: i64,
+    t: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "tb"),
+            (false, "mw"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value =
+                ricemath_chem_props::transport::sato_riedel_conductivity_ratio(tc, tb, mw, t)
+                    .map_err(|e| fault_of(&e, &[&["tc"], &["tb"], &["mw"], &["t"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -823,14 +1267,32 @@ pub unsafe extern "C" fn rm_chemprops_sato_riedel_conductivity_i64(tc: i64, tb: 
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_eucken_conductivity_ratio(mw: RmRatio, cv: RmRatio, eta: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "mw"), (false, "cv"), (false, "eta"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::transport::eucken_conductivity_ratio((mw.num, mw.den), (cv.num, cv.den), (eta.num, eta.den))
+pub unsafe extern "C" fn rm_chemprops_eucken_conductivity_ratio(
+    mw: RmRatio,
+    cv: RmRatio,
+    eta: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "mw"),
+            (false, "cv"),
+            (false, "eta"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::transport::eucken_conductivity_ratio(
+                (mw.num, mw.den),
+                (cv.num, cv.den),
+                (eta.num, eta.den),
+            )
             .map_err(|e| fault_of(&e, &[&["mw"], &["cv"], &["eta"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -840,14 +1302,28 @@ pub unsafe extern "C" fn rm_chemprops_eucken_conductivity_ratio(mw: RmRatio, cv:
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_eucken_conductivity_i64(mw: i64, cv: i64, eta: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "mw"), (false, "cv"), (false, "eta"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::transport::eucken_conductivity_ratio(mw, cv, eta)
-            .map_err(|e| fault_of(&e, &[&["mw"], &["cv"], &["eta"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_eucken_conductivity_i64(
+    mw: i64,
+    cv: i64,
+    eta: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "mw"),
+            (false, "cv"),
+            (false, "eta"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::transport::eucken_conductivity_ratio(mw, cv, eta)
+                .map_err(|e| fault_of(&e, &[&["mw"], &["cv"], &["eta"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -857,14 +1333,32 @@ pub unsafe extern "C" fn rm_chemprops_eucken_conductivity_i64(mw: i64, cv: i64, 
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_eucken_modified_conductivity_ratio(mw: RmRatio, cv: RmRatio, eta: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "mw"), (false, "cv"), (false, "eta"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::transport::eucken_modified_conductivity_ratio((mw.num, mw.den), (cv.num, cv.den), (eta.num, eta.den))
+pub unsafe extern "C" fn rm_chemprops_eucken_modified_conductivity_ratio(
+    mw: RmRatio,
+    cv: RmRatio,
+    eta: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "mw"),
+            (false, "cv"),
+            (false, "eta"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::transport::eucken_modified_conductivity_ratio(
+                (mw.num, mw.den),
+                (cv.num, cv.den),
+                (eta.num, eta.den),
+            )
             .map_err(|e| fault_of(&e, &[&["mw"], &["cv"], &["eta"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -874,14 +1368,29 @@ pub unsafe extern "C" fn rm_chemprops_eucken_modified_conductivity_ratio(mw: RmR
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_eucken_modified_conductivity_i64(mw: i64, cv: i64, eta: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "mw"), (false, "cv"), (false, "eta"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::transport::eucken_modified_conductivity_ratio(mw, cv, eta)
-            .map_err(|e| fault_of(&e, &[&["mw"], &["cv"], &["eta"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_eucken_modified_conductivity_i64(
+    mw: i64,
+    cv: i64,
+    eta: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "mw"),
+            (false, "cv"),
+            (false, "eta"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value =
+                ricemath_chem_props::transport::eucken_modified_conductivity_ratio(mw, cv, eta)
+                    .map_err(|e| fault_of(&e, &[&["mw"], &["cv"], &["eta"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -891,14 +1400,35 @@ pub unsafe extern "C" fn rm_chemprops_eucken_modified_conductivity_i64(mw: i64, 
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_antoine_pressure_ratio(a: RmRatio, b: RmRatio, c: RmRatio, t: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "a"), (false, "b"), (false, "c"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vapor::antoine_pressure_ratio((a.num, a.den), (b.num, b.den), (c.num, c.den), (t.num, t.den))
+pub unsafe extern "C" fn rm_chemprops_antoine_pressure_ratio(
+    a: RmRatio,
+    b: RmRatio,
+    c: RmRatio,
+    t: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "a"),
+            (false, "b"),
+            (false, "c"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::vapor::antoine_pressure_ratio(
+                (a.num, a.den),
+                (b.num, b.den),
+                (c.num, c.den),
+                (t.num, t.den),
+            )
             .map_err(|e| fault_of(&e, &[&["a"], &["b"], &["c"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -908,14 +1438,30 @@ pub unsafe extern "C" fn rm_chemprops_antoine_pressure_ratio(a: RmRatio, b: RmRa
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_antoine_pressure_i64(a: i64, b: i64, c: i64, t: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "a"), (false, "b"), (false, "c"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vapor::antoine_pressure_ratio(a, b, c, t)
-            .map_err(|e| fault_of(&e, &[&["a"], &["b"], &["c"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_antoine_pressure_i64(
+    a: i64,
+    b: i64,
+    c: i64,
+    t: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "a"),
+            (false, "b"),
+            (false, "c"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::vapor::antoine_pressure_ratio(a, b, c, t)
+                .map_err(|e| fault_of(&e, &[&["a"], &["b"], &["c"], &["t"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -925,14 +1471,35 @@ pub unsafe extern "C" fn rm_chemprops_antoine_pressure_i64(a: i64, b: i64, c: i6
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_antoine_temperature_ratio(a: RmRatio, b: RmRatio, c: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "a"), (false, "b"), (false, "c"), (false, "p"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vapor::antoine_temperature_ratio((a.num, a.den), (b.num, b.den), (c.num, c.den), (p.num, p.den))
+pub unsafe extern "C" fn rm_chemprops_antoine_temperature_ratio(
+    a: RmRatio,
+    b: RmRatio,
+    c: RmRatio,
+    p: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "a"),
+            (false, "b"),
+            (false, "c"),
+            (false, "p"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::vapor::antoine_temperature_ratio(
+                (a.num, a.den),
+                (b.num, b.den),
+                (c.num, c.den),
+                (p.num, p.den),
+            )
             .map_err(|e| fault_of(&e, &[&["a"], &["b"], &["c"], &["p"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -942,14 +1509,30 @@ pub unsafe extern "C" fn rm_chemprops_antoine_temperature_ratio(a: RmRatio, b: R
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_antoine_temperature_i64(a: i64, b: i64, c: i64, p: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "a"), (false, "b"), (false, "c"), (false, "p"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vapor::antoine_temperature_ratio(a, b, c, p)
-            .map_err(|e| fault_of(&e, &[&["a"], &["b"], &["c"], &["p"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_antoine_temperature_i64(
+    a: i64,
+    b: i64,
+    c: i64,
+    p: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "a"),
+            (false, "b"),
+            (false, "c"),
+            (false, "p"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::vapor::antoine_temperature_ratio(a, b, c, p)
+                .map_err(|e| fault_of(&e, &[&["a"], &["b"], &["c"], &["p"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -959,14 +1542,35 @@ pub unsafe extern "C" fn rm_chemprops_antoine_temperature_i64(a: i64, b: i64, c:
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_lee_kesler_pressure_ratio(tc: RmRatio, pc: RmRatio, omega: RmRatio, t: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "pc"), (false, "omega"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vapor_cs::lee_kesler_pressure_ratio((tc.num, tc.den), (pc.num, pc.den), (omega.num, omega.den), (t.num, t.den))
+pub unsafe extern "C" fn rm_chemprops_lee_kesler_pressure_ratio(
+    tc: RmRatio,
+    pc: RmRatio,
+    omega: RmRatio,
+    t: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "pc"),
+            (false, "omega"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::vapor_cs::lee_kesler_pressure_ratio(
+                (tc.num, tc.den),
+                (pc.num, pc.den),
+                (omega.num, omega.den),
+                (t.num, t.den),
+            )
             .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["omega"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -976,14 +1580,30 @@ pub unsafe extern "C" fn rm_chemprops_lee_kesler_pressure_ratio(tc: RmRatio, pc:
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_lee_kesler_pressure_i64(tc: i64, pc: i64, omega: i64, t: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "pc"), (false, "omega"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vapor_cs::lee_kesler_pressure_ratio(tc, pc, omega, t)
-            .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["omega"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_lee_kesler_pressure_i64(
+    tc: i64,
+    pc: i64,
+    omega: i64,
+    t: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "pc"),
+            (false, "omega"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::vapor_cs::lee_kesler_pressure_ratio(tc, pc, omega, t)
+                .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["omega"], &["t"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -993,14 +1613,35 @@ pub unsafe extern "C" fn rm_chemprops_lee_kesler_pressure_i64(tc: i64, pc: i64, 
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_ambrose_walton_pressure_ratio(tc: RmRatio, pc: RmRatio, omega: RmRatio, t: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "pc"), (false, "omega"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vapor_cs::ambrose_walton_pressure_ratio((tc.num, tc.den), (pc.num, pc.den), (omega.num, omega.den), (t.num, t.den))
+pub unsafe extern "C" fn rm_chemprops_ambrose_walton_pressure_ratio(
+    tc: RmRatio,
+    pc: RmRatio,
+    omega: RmRatio,
+    t: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "pc"),
+            (false, "omega"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::vapor_cs::ambrose_walton_pressure_ratio(
+                (tc.num, tc.den),
+                (pc.num, pc.den),
+                (omega.num, omega.den),
+                (t.num, t.den),
+            )
             .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["omega"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -1010,14 +1651,31 @@ pub unsafe extern "C" fn rm_chemprops_ambrose_walton_pressure_ratio(tc: RmRatio,
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_ambrose_walton_pressure_i64(tc: i64, pc: i64, omega: i64, t: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "pc"), (false, "omega"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vapor_cs::ambrose_walton_pressure_ratio(tc, pc, omega, t)
-            .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["omega"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_ambrose_walton_pressure_i64(
+    tc: i64,
+    pc: i64,
+    omega: i64,
+    t: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "pc"),
+            (false, "omega"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value =
+                ricemath_chem_props::vapor_cs::ambrose_walton_pressure_ratio(tc, pc, omega, t)
+                    .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["omega"], &["t"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -1027,14 +1685,25 @@ pub unsafe extern "C" fn rm_chemprops_ambrose_walton_pressure_i64(tc: i64, pc: i
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_acentric_factor_ratio(pc: RmRatio, psat: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "pc"), (false, "psat"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vapor_cs::acentric_factor_ratio((pc.num, pc.den), (psat.num, psat.den))
+pub unsafe extern "C" fn rm_chemprops_acentric_factor_ratio(
+    pc: RmRatio,
+    psat: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[(false, "pc"), (false, "psat"), (out.is_null(), "out")],
+        || {
+            let value = ricemath_chem_props::vapor_cs::acentric_factor_ratio(
+                (pc.num, pc.den),
+                (psat.num, psat.den),
+            )
             .map_err(|e| fault_of(&e, &[&["pc"], &["psat"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -1044,14 +1713,22 @@ pub unsafe extern "C" fn rm_chemprops_acentric_factor_ratio(pc: RmRatio, psat: R
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_acentric_factor_i64(pc: i64, psat: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "pc"), (false, "psat"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vapor_cs::acentric_factor_ratio(pc, psat)
-            .map_err(|e| fault_of(&e, &[&["pc"], &["psat"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_acentric_factor_i64(
+    pc: i64,
+    psat: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[(false, "pc"), (false, "psat"), (out.is_null(), "out")],
+        || {
+            let value = ricemath_chem_props::vapor_cs::acentric_factor_ratio(pc, psat)
+                .map_err(|e| fault_of(&e, &[&["pc"], &["psat"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -1061,14 +1738,32 @@ pub unsafe extern "C" fn rm_chemprops_acentric_factor_i64(pc: i64, psat: i64, ou
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_lee_kesler_acentric_ratio(tc: RmRatio, pc: RmRatio, tb: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "pc"), (false, "tb"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vapor_cs::lee_kesler_acentric_ratio((tc.num, tc.den), (pc.num, pc.den), (tb.num, tb.den))
+pub unsafe extern "C" fn rm_chemprops_lee_kesler_acentric_ratio(
+    tc: RmRatio,
+    pc: RmRatio,
+    tb: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "pc"),
+            (false, "tb"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::vapor_cs::lee_kesler_acentric_ratio(
+                (tc.num, tc.den),
+                (pc.num, pc.den),
+                (tb.num, tb.den),
+            )
             .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["tb"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -1078,14 +1773,28 @@ pub unsafe extern "C" fn rm_chemprops_lee_kesler_acentric_ratio(tc: RmRatio, pc:
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_lee_kesler_acentric_i64(tc: i64, pc: i64, tb: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "pc"), (false, "tb"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vapor_cs::lee_kesler_acentric_ratio(tc, pc, tb)
-            .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["tb"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_lee_kesler_acentric_i64(
+    tc: i64,
+    pc: i64,
+    tb: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "pc"),
+            (false, "tb"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::vapor_cs::lee_kesler_acentric_ratio(tc, pc, tb)
+                .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["tb"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -1095,14 +1804,43 @@ pub unsafe extern "C" fn rm_chemprops_lee_kesler_acentric_i64(tc: i64, pc: i64, 
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_watson_enthalpy_ratio(tc: RmRatio, t_ref: RmRatio, h_ref: RmRatio, n: RmRatio, t: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "t_ref"), (false, "h_ref"), (false, "n"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vaporization::watson_enthalpy_ratio((tc.num, tc.den), (t_ref.num, t_ref.den), (h_ref.num, h_ref.den), (n.num, n.den), (t.num, t.den))
-            .map_err(|e| fault_of(&e, &[&["tc"], &["t_ref"], &["h_ref"], &["n"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_watson_enthalpy_ratio(
+    tc: RmRatio,
+    t_ref: RmRatio,
+    h_ref: RmRatio,
+    n: RmRatio,
+    t: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "t_ref"),
+            (false, "h_ref"),
+            (false, "n"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::vaporization::watson_enthalpy_ratio(
+                (tc.num, tc.den),
+                (t_ref.num, t_ref.den),
+                (h_ref.num, h_ref.den),
+                (n.num, n.den),
+                (t.num, t.den),
+            )
+            .map_err(|e| {
+                fault_of(
+                    &e,
+                    &[&["tc"], &["t_ref"], &["h_ref"], &["n"], &["t"], &["out"]],
+                )
+            })?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -1112,14 +1850,38 @@ pub unsafe extern "C" fn rm_chemprops_watson_enthalpy_ratio(tc: RmRatio, t_ref: 
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_watson_enthalpy_i64(tc: i64, t_ref: i64, h_ref: i64, n: i64, t: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "t_ref"), (false, "h_ref"), (false, "n"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vaporization::watson_enthalpy_ratio(tc, t_ref, h_ref, n, t)
-            .map_err(|e| fault_of(&e, &[&["tc"], &["t_ref"], &["h_ref"], &["n"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_watson_enthalpy_i64(
+    tc: i64,
+    t_ref: i64,
+    h_ref: i64,
+    n: i64,
+    t: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "t_ref"),
+            (false, "h_ref"),
+            (false, "n"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value =
+                ricemath_chem_props::vaporization::watson_enthalpy_ratio(tc, t_ref, h_ref, n, t)
+                    .map_err(|e| {
+                        fault_of(
+                            &e,
+                            &[&["tc"], &["t_ref"], &["h_ref"], &["n"], &["t"], &["out"]],
+                        )
+                    })?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -1129,14 +1891,32 @@ pub unsafe extern "C" fn rm_chemprops_watson_enthalpy_i64(tc: i64, t_ref: i64, h
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_pitzer_enthalpy_ratio(tc: RmRatio, omega: RmRatio, t: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "omega"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vaporization::pitzer_enthalpy_ratio((tc.num, tc.den), (omega.num, omega.den), (t.num, t.den))
+pub unsafe extern "C" fn rm_chemprops_pitzer_enthalpy_ratio(
+    tc: RmRatio,
+    omega: RmRatio,
+    t: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "omega"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::vaporization::pitzer_enthalpy_ratio(
+                (tc.num, tc.den),
+                (omega.num, omega.den),
+                (t.num, t.den),
+            )
             .map_err(|e| fault_of(&e, &[&["tc"], &["omega"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -1146,14 +1926,28 @@ pub unsafe extern "C" fn rm_chemprops_pitzer_enthalpy_ratio(tc: RmRatio, omega: 
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_pitzer_enthalpy_i64(tc: i64, omega: i64, t: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "omega"), (false, "t"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vaporization::pitzer_enthalpy_ratio(tc, omega, t)
-            .map_err(|e| fault_of(&e, &[&["tc"], &["omega"], &["t"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_pitzer_enthalpy_i64(
+    tc: i64,
+    omega: i64,
+    t: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "omega"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::vaporization::pitzer_enthalpy_ratio(tc, omega, t)
+                .map_err(|e| fault_of(&e, &[&["tc"], &["omega"], &["t"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -1163,14 +1957,32 @@ pub unsafe extern "C" fn rm_chemprops_pitzer_enthalpy_i64(tc: i64, omega: i64, t
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_riedel_enthalpy_ratio(tc: RmRatio, pc: RmRatio, tb: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "pc"), (false, "tb"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vaporization::riedel_enthalpy_ratio((tc.num, tc.den), (pc.num, pc.den), (tb.num, tb.den))
+pub unsafe extern "C" fn rm_chemprops_riedel_enthalpy_ratio(
+    tc: RmRatio,
+    pc: RmRatio,
+    tb: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "pc"),
+            (false, "tb"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::vaporization::riedel_enthalpy_ratio(
+                (tc.num, tc.den),
+                (pc.num, pc.den),
+                (tb.num, tb.den),
+            )
             .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["tb"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -1180,14 +1992,28 @@ pub unsafe extern "C" fn rm_chemprops_riedel_enthalpy_ratio(tc: RmRatio, pc: RmR
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_riedel_enthalpy_i64(tc: i64, pc: i64, tb: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "pc"), (false, "tb"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vaporization::riedel_enthalpy_ratio(tc, pc, tb)
-            .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["tb"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_riedel_enthalpy_i64(
+    tc: i64,
+    pc: i64,
+    tb: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "pc"),
+            (false, "tb"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::vaporization::riedel_enthalpy_ratio(tc, pc, tb)
+                .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["tb"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -1197,14 +2023,32 @@ pub unsafe extern "C" fn rm_chemprops_riedel_enthalpy_i64(tc: i64, pc: i64, tb: 
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_chen_enthalpy_ratio(tc: RmRatio, pc: RmRatio, tb: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "pc"), (false, "tb"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vaporization::chen_enthalpy_ratio((tc.num, tc.den), (pc.num, pc.den), (tb.num, tb.den))
+pub unsafe extern "C" fn rm_chemprops_chen_enthalpy_ratio(
+    tc: RmRatio,
+    pc: RmRatio,
+    tb: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "pc"),
+            (false, "tb"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::vaporization::chen_enthalpy_ratio(
+                (tc.num, tc.den),
+                (pc.num, pc.den),
+                (tb.num, tb.den),
+            )
             .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["tb"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -1214,14 +2058,28 @@ pub unsafe extern "C" fn rm_chemprops_chen_enthalpy_ratio(tc: RmRatio, pc: RmRat
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_chen_enthalpy_i64(tc: i64, pc: i64, tb: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "tc"), (false, "pc"), (false, "tb"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::vaporization::chen_enthalpy_ratio(tc, pc, tb)
-            .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["tb"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_chen_enthalpy_i64(
+    tc: i64,
+    pc: i64,
+    tb: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "tc"),
+            (false, "pc"),
+            (false, "tb"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::vaporization::chen_enthalpy_ratio(tc, pc, tb)
+                .map_err(|e| fault_of(&e, &[&["tc"], &["pc"], &["tb"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -1231,15 +2089,30 @@ pub unsafe extern "C" fn rm_chemprops_chen_enthalpy_i64(tc: i64, pc: i64, tb: i6
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_lorentz_sigma_ratio(sigma_i: RmRatio, sigma_j: RmRatio, out: *mut RmRatio, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "sigma_i"), (false, "sigma_j"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::mixture::lorentz_sigma_ratio((sigma_i.num, sigma_i.den), (sigma_j.num, sigma_j.den))
+pub unsafe extern "C" fn rm_chemprops_lorentz_sigma_ratio(
+    sigma_i: RmRatio,
+    sigma_j: RmRatio,
+    out: *mut RmRatio,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "sigma_i"),
+            (false, "sigma_j"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::mixture::lorentz_sigma_ratio(
+                (sigma_i.num, sigma_i.den),
+                (sigma_j.num, sigma_j.den),
+            )
             .map_err(|e| fault_of(&e, &[&["sigma_i"], &["sigma_j"], &["out"]]))?;
-        let value = ratio_out(value)?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            let value = ratio_out(value)?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -1249,15 +2122,27 @@ pub unsafe extern "C" fn rm_chemprops_lorentz_sigma_ratio(sigma_i: RmRatio, sigm
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_lorentz_sigma_i64(sigma_i: i64, sigma_j: i64, out: *mut RmRatio, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "sigma_i"), (false, "sigma_j"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::mixture::lorentz_sigma_ratio(sigma_i, sigma_j)
-            .map_err(|e| fault_of(&e, &[&["sigma_i"], &["sigma_j"], &["out"]]))?;
-        let value = ratio_out(value)?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_lorentz_sigma_i64(
+    sigma_i: i64,
+    sigma_j: i64,
+    out: *mut RmRatio,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "sigma_i"),
+            (false, "sigma_j"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::mixture::lorentz_sigma_ratio(sigma_i, sigma_j)
+                .map_err(|e| fault_of(&e, &[&["sigma_i"], &["sigma_j"], &["out"]]))?;
+            let value = ratio_out(value)?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -1267,14 +2152,32 @@ pub unsafe extern "C" fn rm_chemprops_lorentz_sigma_i64(sigma_i: i64, sigma_j: i
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_berthelot_epsilon_ratio(eps_i: RmRatio, eps_j: RmRatio, k_ij: RmRatio, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "eps_i"), (false, "eps_j"), (false, "k_ij"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::mixture::berthelot_epsilon_ratio((eps_i.num, eps_i.den), (eps_j.num, eps_j.den), (k_ij.num, k_ij.den))
+pub unsafe extern "C" fn rm_chemprops_berthelot_epsilon_ratio(
+    eps_i: RmRatio,
+    eps_j: RmRatio,
+    k_ij: RmRatio,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "eps_i"),
+            (false, "eps_j"),
+            (false, "k_ij"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value = ricemath_chem_props::mixture::berthelot_epsilon_ratio(
+                (eps_i.num, eps_i.den),
+                (eps_j.num, eps_j.den),
+                (k_ij.num, k_ij.den),
+            )
             .map_err(|e| fault_of(&e, &[&["eps_i"], &["eps_j"], &["k_ij"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
@@ -1284,14 +2187,29 @@ pub unsafe extern "C" fn rm_chemprops_berthelot_epsilon_ratio(eps_i: RmRatio, ep
 /// # Safety
 /// `out` must be aligned and writable; `detail` is null or aligned and writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_chemprops_berthelot_epsilon_i64(eps_i: i64, eps_j: i64, k_ij: i64, out: *mut f64, detail: *mut RmChempropsErrorDetail) -> i32 {
-    let result = run(&[(false, "eps_i"), (false, "eps_j"), (false, "k_ij"), (out.is_null(), "out")], || {
-        let value = ricemath_chem_props::mixture::berthelot_epsilon_ratio(eps_i, eps_j, k_ij)
-            .map_err(|e| fault_of(&e, &[&["eps_i"], &["eps_j"], &["k_ij"], &["out"]]))?;
-        // SAFETY: run checked null; the caller guarantees a writable output.
-        unsafe { put(out, value) };
-        Ok(())
-    });
+pub unsafe extern "C" fn rm_chemprops_berthelot_epsilon_i64(
+    eps_i: i64,
+    eps_j: i64,
+    k_ij: i64,
+    out: *mut f64,
+    detail: *mut RmChempropsErrorDetail,
+) -> i32 {
+    let result = run(
+        &[
+            (false, "eps_i"),
+            (false, "eps_j"),
+            (false, "k_ij"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let value =
+                ricemath_chem_props::mixture::berthelot_epsilon_ratio(eps_i, eps_j, k_ij)
+                    .map_err(|e| fault_of(&e, &[&["eps_i"], &["eps_j"], &["k_ij"], &["out"]]))?;
+            // SAFETY: run checked null; the caller guarantees a writable output.
+            unsafe { put(out, value) };
+            Ok(())
+        },
+    );
     // SAFETY: detail obeys this function's caller contract.
     unsafe { finish(result, detail) }
 }
