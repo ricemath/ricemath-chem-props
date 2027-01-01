@@ -244,151 +244,35 @@ retain their errors; unavailable slopes or overflowing deviations fail. Within t
 deviations of a domain edge the result warns. This local estimate omits correlations.
 Each linked Rust function has a working example.
 
-- [`dippr_100_u`](#dippr_100_u): uncertainty of `dippr::dippr_100`, in the plain result units.
-- [`dippr_101_u`](#dippr_101_u): uncertainty of `dippr::dippr_101`, in the plain result units.
-- [`dippr_102_u`](#dippr_102_u): uncertainty of `dippr::dippr_102`, in the plain result units.
-- [`dippr_104_u`](#dippr_104_u): uncertainty of `dippr::dippr_104`, in the plain result units.
-- [`dippr_105_u`](#dippr_105_u): uncertainty of `dippr::dippr_105`, in the plain result units.
-- [`dippr_106_u`](#dippr_106_u): uncertainty of `dippr::dippr_106`, in the plain result units.
-- [`dippr_107_u`](#dippr_107_u): uncertainty of `dippr::dippr_107`, in the plain result units.
-- [`wagner_temperature_u`](#wagner_temperature_u): uncertainty of `inverse::wagner_temperature`, in the plain result units.
-- [`wagner36_temperature_u`](#wagner36_temperature_u): uncertainty of `inverse::wagner36_temperature`, in the plain result units.
-- [`dippr_100_temperature_u`](#dippr_100_temperature_u): uncertainty of `inverse::dippr_100_temperature`, in the plain result units.
-- [`dippr_101_temperature_u`](#dippr_101_temperature_u): uncertainty of `inverse::dippr_101_temperature`, in the plain result units.
-- [`dippr_102_temperature_u`](#dippr_102_temperature_u): uncertainty of `inverse::dippr_102_temperature`, in the plain result units.
-- [`dippr_104_temperature_u`](#dippr_104_temperature_u): uncertainty of `inverse::dippr_104_temperature`, in the plain result units.
-- [`dippr_105_temperature_u`](#dippr_105_temperature_u): uncertainty of `inverse::dippr_105_temperature`, in the plain result units.
-- [`dippr_107_temperature_u`](#dippr_107_temperature_u): uncertainty of `inverse::dippr_107_temperature`, in the plain result units.
-- [`dippr_106_temperature_u`](#dippr_106_temperature_u): uncertainty of `inverse::dippr_106_temperature`, in the plain result units.
-- [`joback_cp_u`](#joback_cp_u): uncertainty of `joback::joback_cp`, in the plain result units.
-- [`joback_viscosity_u`](#joback_viscosity_u): uncertainty of `joback::joback_viscosity`, in the plain result units.
-- [`nasa7_cp_r_u`](#nasa7_cp_r_u): uncertainty of `nasa::nasa7_cp_r`, in the plain result units.
-- [`nasa7_h_rt_u`](#nasa7_h_rt_u): uncertainty of `nasa::nasa7_h_rt`, in the plain result units.
-- [`nasa7_s_r_u`](#nasa7_s_r_u): uncertainty of `nasa::nasa7_s_r`, in the plain result units.
-- [`nasa9_cp_r_u`](#nasa9_cp_r_u): uncertainty of `nasa::nasa9_cp_r`, in the plain result units.
-- [`nasa9_h_rt_u`](#nasa9_h_rt_u): uncertainty of `nasa::nasa9_h_rt`, in the plain result units.
-- [`nasa9_s_r_u`](#nasa9_s_r_u): uncertainty of `nasa::nasa9_s_r`, in the plain result units.
-- [`shomate_cp_u`](#shomate_cp_u): uncertainty of `nasa::shomate_cp`, in the plain result units.
-- [`shomate_enthalpy_u`](#shomate_enthalpy_u): uncertainty of `nasa::shomate_enthalpy`, in the plain result units.
-- [`shomate_entropy_u`](#shomate_entropy_u): uncertainty of `nasa::shomate_entropy`, in the plain result units.
-- [`wagner_pressure_u`](#wagner_pressure_u): uncertainty of `vapor::wagner_pressure`, in the plain result units.
-- [`wagner36_pressure_u`](#wagner36_pressure_u): uncertainty of `vapor::wagner36_pressure`, in the plain result units.
-
-### `dippr_100_u`
-
-Measured coefficient form of [`dippr_100`](../../src/dippr.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `dippr_101_u`
-
-Measured coefficient form of [`dippr_101`](../../src/dippr.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `dippr_102_u`
-
-Measured coefficient form of [`dippr_102`](../../src/dippr.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `dippr_104_u`
-
-Measured coefficient form of [`dippr_104`](../../src/dippr.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `dippr_105_u`
-
-Measured coefficient form of [`dippr_105`](../../src/dippr.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `dippr_106_u`
-
-Measured coefficient form of [`dippr_106`](../../src/dippr.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `dippr_107_u`
-
-Measured coefficient form of [`dippr_107`](../../src/dippr.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `wagner_temperature_u`
-
-Measured coefficient form of [`wagner_temperature`](../../src/inverse.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `wagner36_temperature_u`
-
-Measured coefficient form of [`wagner36_temperature`](../../src/inverse.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `dippr_100_temperature_u`
-
-Measured coefficient form of [`dippr_100_temperature`](../../src/inverse.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `dippr_101_temperature_u`
-
-Measured coefficient form of [`dippr_101_temperature`](../../src/inverse.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `dippr_102_temperature_u`
-
-Measured coefficient form of [`dippr_102_temperature`](../../src/inverse.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `dippr_104_temperature_u`
-
-Measured coefficient form of [`dippr_104_temperature`](../../src/inverse.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `dippr_105_temperature_u`
-
-Measured coefficient form of [`dippr_105_temperature`](../../src/inverse.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `dippr_107_temperature_u`
-
-Measured coefficient form of [`dippr_107_temperature`](../../src/inverse.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `dippr_106_temperature_u`
-
-Measured coefficient form of [`dippr_106_temperature`](../../src/inverse.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `joback_cp_u`
-
-Measured coefficient form of [`joback_cp`](../../src/joback.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `joback_viscosity_u`
-
-Measured coefficient form of [`joback_viscosity`](../../src/joback.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `nasa7_cp_r_u`
-
-Measured coefficient form of [`nasa7_cp_r`](../../src/nasa.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `nasa7_h_rt_u`
-
-Measured coefficient form of [`nasa7_h_rt`](../../src/nasa.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `nasa7_s_r_u`
-
-Measured coefficient form of [`nasa7_s_r`](../../src/nasa.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `nasa9_cp_r_u`
-
-Measured coefficient form of [`nasa9_cp_r`](../../src/nasa.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `nasa9_h_rt_u`
-
-Measured coefficient form of [`nasa9_h_rt`](../../src/nasa.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `nasa9_s_r_u`
-
-Measured coefficient form of [`nasa9_s_r`](../../src/nasa.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `shomate_cp_u`
-
-Measured coefficient form of [`shomate_cp`](../../src/nasa.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `shomate_enthalpy_u`
-
-Measured coefficient form of [`shomate_enthalpy`](../../src/nasa.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `shomate_entropy_u`
-
-Measured coefficient form of [`shomate_entropy`](../../src/nasa.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `wagner_pressure_u`
-
-Measured coefficient form of [`wagner_pressure`](../../src/vapor.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
-
-### `wagner36_pressure_u`
-
-Measured coefficient form of [`wagner36_pressure`](../../src/vapor.rs), with the inputs, result units and model range of that plain function. The independent-input and precision rules above apply.
+- [`dippr_100_u`](../../src/measured_forms.rs): uncertainty of `dippr::dippr_100`, in the plain result units.
+- [`dippr_101_u`](../../src/measured_forms.rs): uncertainty of `dippr::dippr_101`, in the plain result units.
+- [`dippr_102_u`](../../src/measured_forms.rs): uncertainty of `dippr::dippr_102`, in the plain result units.
+- [`dippr_104_u`](../../src/measured_forms.rs): uncertainty of `dippr::dippr_104`, in the plain result units.
+- [`dippr_105_u`](../../src/measured_forms.rs): uncertainty of `dippr::dippr_105`, in the plain result units.
+- [`dippr_106_u`](../../src/measured_forms.rs): uncertainty of `dippr::dippr_106`, in the plain result units.
+- [`dippr_107_u`](../../src/measured_forms.rs): uncertainty of `dippr::dippr_107`, in the plain result units.
+- [`wagner_temperature_u`](../../src/measured_forms.rs): uncertainty of `inverse::wagner_temperature`, in the plain result units.
+- [`wagner36_temperature_u`](../../src/measured_forms.rs): uncertainty of `inverse::wagner36_temperature`, in the plain result units.
+- [`dippr_100_temperature_u`](../../src/measured_forms.rs): uncertainty of `inverse::dippr_100_temperature`, in the plain result units.
+- [`dippr_101_temperature_u`](../../src/measured_forms.rs): uncertainty of `inverse::dippr_101_temperature`, in the plain result units.
+- [`dippr_102_temperature_u`](../../src/measured_forms.rs): uncertainty of `inverse::dippr_102_temperature`, in the plain result units.
+- [`dippr_104_temperature_u`](../../src/measured_forms.rs): uncertainty of `inverse::dippr_104_temperature`, in the plain result units.
+- [`dippr_105_temperature_u`](../../src/measured_forms.rs): uncertainty of `inverse::dippr_105_temperature`, in the plain result units.
+- [`dippr_107_temperature_u`](../../src/measured_forms.rs): uncertainty of `inverse::dippr_107_temperature`, in the plain result units.
+- [`dippr_106_temperature_u`](../../src/measured_forms.rs): uncertainty of `inverse::dippr_106_temperature`, in the plain result units.
+- [`joback_cp_u`](../../src/measured_forms.rs): uncertainty of `joback::joback_cp`, in the plain result units.
+- [`joback_viscosity_u`](../../src/measured_forms.rs): uncertainty of `joback::joback_viscosity`, in the plain result units.
+- [`nasa7_cp_r_u`](../../src/measured_forms.rs): uncertainty of `nasa::nasa7_cp_r`, in the plain result units.
+- [`nasa7_h_rt_u`](../../src/measured_forms.rs): uncertainty of `nasa::nasa7_h_rt`, in the plain result units.
+- [`nasa7_s_r_u`](../../src/measured_forms.rs): uncertainty of `nasa::nasa7_s_r`, in the plain result units.
+- [`nasa9_cp_r_u`](../../src/measured_forms.rs): uncertainty of `nasa::nasa9_cp_r`, in the plain result units.
+- [`nasa9_h_rt_u`](../../src/measured_forms.rs): uncertainty of `nasa::nasa9_h_rt`, in the plain result units.
+- [`nasa9_s_r_u`](../../src/measured_forms.rs): uncertainty of `nasa::nasa9_s_r`, in the plain result units.
+- [`shomate_cp_u`](../../src/measured_forms.rs): uncertainty of `nasa::shomate_cp`, in the plain result units.
+- [`shomate_enthalpy_u`](../../src/measured_forms.rs): uncertainty of `nasa::shomate_enthalpy`, in the plain result units.
+- [`shomate_entropy_u`](../../src/measured_forms.rs): uncertainty of `nasa::shomate_entropy`, in the plain result units.
+- [`wagner_pressure_u`](../../src/measured_forms.rs): uncertainty of `vapor::wagner_pressure`, in the plain result units.
+- [`wagner36_pressure_u`](../../src/measured_forms.rs): uncertainty of `vapor::wagner36_pressure`, in the plain result units.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

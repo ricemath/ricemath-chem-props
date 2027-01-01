@@ -265,3 +265,37 @@ threshold rule, with no observable jump in either plain output type.
 | `uncertain::exact` | Out: it makes a measured number and has no formula | None | None | [uncertain.rs](../src/uncertain.rs) |
 | `uncertain::value` | Out: it reads a field and has no formula | None | None | [uncertain.rs](../src/uncertain.rs) |
 | `uncertain::std_dev` | Out: it reads a field and has no formula | None | None | [uncertain.rs](../src/uncertain.rs) |
+
+## Measured coefficient forms
+
+These Rust module forms extend the coefficient-array calculations beyond the original scalar pilot. Their inputs are already measured; another layer of uncertainty propagation is not defined.
+
+| `measured_forms::dippr_100_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::dippr_101_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::dippr_102_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::dippr_104_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::dippr_105_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::dippr_106_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::dippr_107_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::wagner_temperature_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::wagner36_temperature_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::dippr_100_temperature_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::dippr_101_temperature_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::dippr_102_temperature_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::dippr_104_temperature_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::dippr_105_temperature_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::dippr_107_temperature_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::dippr_106_temperature_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::joback_cp_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::joback_viscosity_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::nasa7_cp_r_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::nasa7_h_rt_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::nasa7_s_r_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::nasa9_cp_r_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::nasa9_h_rt_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::nasa9_s_r_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::shomate_cp_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::shomate_enthalpy_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::shomate_entropy_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::wagner_pressure_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
+| `measured_forms::wagner36_pressure_u` | Out: already propagates measured inputs | Plain model limits | Checked finite slopes; domain-edge warnings | [measured_forms.rs](../src/measured_forms.rs) |
