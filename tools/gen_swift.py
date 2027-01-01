@@ -299,8 +299,10 @@ def dispatch_file(funcs: list[Func]) -> str:
         lines.extend((head, "    var table: [String: (ReplayArgs) throws -> Double] = [:]"))
         for func in funcs:
             wanted = func.form == "plain" and func.single == single
-            if wanted and func.base not in HAND_WRITTEN and not any(
-                a.kind == "record" for a in func.args
+            if (
+                wanted
+                and func.base not in HAND_WRITTEN
+                and not any(a.kind == "record" for a in func.args)
             ):
                 lines.append(dispatch_entry(func))
         lines += ["    return table", "}", ""]
