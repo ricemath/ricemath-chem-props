@@ -49,6 +49,16 @@ static unsigned scan_header(const char *path, int (*wanted)(const char *)) {
     return count;
 }
 void coverage(void) {
+    /* Given registered plain UDFs, only their deferred number forms are excluded. */
+    harness_check(!plain_name("cg_tc_f32"));
+    harness_check(!plain_name("cg_tc_ratio"));
+    harness_check(!plain_name("cg_tc_i64"));
+    harness_check(plain_name("missing_f32"));
+    harness_check(plain_name("missing_ratio"));
+    harness_check(plain_name("missing_i64"));
+    harness_check(plain_name("cg_tc_ratio_extra"));
+    harness_check(plain_name("cg_tc_other"));
+    harness_check(plain_name("cg_tc"));
     harness_check(scan_header("capi/include/ricemath_chemprops.h", plain_name) == 74);
     /* Each uncertain form of the second header must be a registered UDF. */
     harness_check(scan_header("capi/include/ricemath_chemprops_uncertain.h", uncertain_name) == 39);
