@@ -3,3 +3,4 @@ Repair supported findings without changing the task plan or weakening checks.
 Run focused tests and document remaining repository or offline limitations.
 The factory will run the full gate after this session, as required by the packet.
 - 2027-01-01T03:06:55Z launcher: no commit for 60 s; 218 s elapsed. Files changed so far: docs/worker-notes/demand-9dfbada1ca9c4c05a1c06e48497bcca7.md.
+Added status-mapping coverage and source-record checks; next run the focused regression before repairing report claims.

@@ -5,6 +5,9 @@ from __future__ import annotations
 
 import struct
 
+from pyrmathchemprops._errors import check
+from pyrmathchemprops._native import Detail
+
 import pyrmathchemprops as pkg
 import pytest
 
@@ -212,3 +215,40 @@ def test_record_type(suffix: str) -> None:
     """Given an arbitrary object, when evaluated, then it cannot reach the C pointer API."""
     with pytest.raises(TypeError, match="needs a Record"):
         getattr(pkg, "record_eval" + suffix)(object(), 300.0)
+
+
+@pytest.mark.parametrize(
+    ("kind", "expected"),
+    [
+        (1, pkg.InvalidInputError),
+        (2, pkg.NoValueError),
+        (3, pkg.NullPointerError),
+        (4, pkg.PanicError),
+        (5, pkg.UnknownError),
+        (99, pkg.UnknownError),
+    ],
+)
+@pytest.mark.parametrize("position_byte", [0, 1, 7, 255])
+def test_status_exception_classes(
+    kind: int, expected: type[pkg.ChemPropsError], position_byte: int
+) -> None:
+    """Given encoded statuses, when checked, then class, detail and position survive."""
+    status = kind | (position_byte << 8)
+    detail = Detail()
+    detail.code = status
+    detail.field = b"input"
+    detail.reason = b"invented failure"
+    with pytest.raises(expected) as info:
+        check(status, detail)
+    err = info.value
+    _ok(type(err) is expected)
+    _ok(err.status == status)
+    _ok(err.kind == kind)
+    _ok(err.position == (position_byte - 1 if position_byte else None))
+    _ok((err.name, err.reason) == ("input", "invented failure"))
+    _ok(err.kind_name == {1: "invalid_input", 2: "no_value", 3: "null_pointer", 4: "panic"}.get(kind, "unknown"))
+
+
+def test_success_status_returns() -> None:
+    """Given success, when checked, then no exception is raised."""
+    _ok(check(0, Detail()) is None)
